@@ -78,6 +78,8 @@ the actual US worksite. Use **Research staff** for confirmed staff appointments 
 degree requirement and first-time H-1B terms for the specific appointment when
 they are available. Recheck the dated references as part of the weekly discovery.
 
+On 30 November 2026 the academic search added TU Ilmenau's 6G hardware integration research staff opening (58/2026, deadline 16 December) and Samsung Research America's 2027 AI Wireless internship notice distributed by UC San Diego. The Klagenfurt ISAC postdoc still accepts applications through 9 December. The Sharjah announcement still provides application instructions. The Swedish and North American searches found no additional dated ISAC postdoc vacancy. In Canada, Alberta's Intelligent Wireless Technologies Group invites postdoc applications through the form on Rashid Mirzavand's faculty profile. Project funding and appointment dates need confirmation. In the US, the Ohio State and Princeton faculty pages and NIST's NextG research associate description remain available. WPI's lab still reports no new PhD openings. ORNL's robotics postdoc application button led to its general careers page.
+
 9 November 2026 academic review: TU Dortmund's 2 November university announcement
 confirms the two ISAC postdoc positions and their 11 November deadline and
 German C1 teaching requirement. The saved link now points to that official notice.
