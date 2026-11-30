@@ -4,27 +4,35 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mindset changes | Bai Liping</title>
-    <meta name="description" content="Three tips for living in Sweden, from timing bill payments and allowing for flight delays to planning for specialist care.">
+    <meta name="description" content="Practical mindset shifts for living in Sweden: timing bank transfers, buffering European flight delays, and planning ahead for specialist care.">
     <link rel="canonical" href="https://bailiping.com/ideas/mindset-changes/">
     <link rel="icon" href="/favicon.ico">
     <link rel="stylesheet" href="/books/styles.css">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Bai Liping">
     <meta property="og:title" content="Mindset changes">
-    <meta property="og:description" content="Three tips for living in Sweden, from timing bill payments and allowing for flight delays to planning for specialist care.">
+    <meta property="og:description" content="Practical mindset shifts for living in Sweden: timing bank transfers, buffering European flight delays, and planning ahead for specialist care.">
     <meta property="og:url" content="https://bailiping.com/ideas/mindset-changes/">
     <meta name="twitter:card" content="summary">
     <style>
-      .skip-link { position: absolute; top: -5rem; left: 1rem; padding: .75rem 1rem; background: white; }
-      .skip-link:focus { top: .5rem; }
-      .tips { max-width: 70ch; margin: 0; padding-inline-start: 1.8rem; }
-      .tips li { padding-inline-start: .35rem; }
-      .tips li + li { margin-top: 2rem; }
-      .tips li::marker { color: var(--accent-dark); font-size: 1.15rem; font-weight: 700; }
-      .tips h2 { margin: 0 0 .5rem; font-size: clamp(1.25rem, 3vw, 1.5rem); line-height: 1.3; }
-      .tips p { margin: 0; line-height: 1.7; }
-      .tips .links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .5rem; font-size: .9375rem; }
+      .skip-link { position: absolute; left: 16px; top: -80px; padding: 12px 18px; background: #fff; z-index: 2; }
+      .skip-link:focus { top: 12px; }
+      .intro { max-width: 66ch; margin: 16px 0 28px; color: #2c3730; font-size: 1.1rem; line-height: 1.65; }
+      .shifts { display: grid; gap: 18px; max-width: 74ch; margin: 0; padding: 0; list-style: none; }
+      .shift { padding: 22px 24px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, .82); scroll-margin-top: 24px; }
+      .shift-meta { margin: 0 0 6px; color: var(--accent-dark); font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+      .shift h2 { margin: 0 0 14px; font-size: clamp(1.22rem, 2.8vw, 1.45rem); line-height: 1.3; letter-spacing: -.015em; }
+      .shift-details { display: grid; gap: 10px; margin: 0; }
+      .shift-details > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 16px; align-items: baseline; }
+      .shift-details dt { color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+      .shift-details dd { margin: 0; font-size: 1rem; line-height: 1.65; }
+      .links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: .92rem; }
       .links a { text-decoration: underline; text-underline-offset: .18em; }
+      @media (max-width: 540px) {
+        .breadcrumbs { font-size: .875rem; }
+        .shift { padding: 18px; }
+        .shift-details > div { grid-template-columns: 1fr; gap: 2px; }
+      }
     </style>
   </head>
   <body>
@@ -45,23 +53,53 @@
       </nav>
       <article aria-labelledby="article-title">
         <h1 id="article-title">Mindset changes</h1>
-        <p class="intro">Practical tips for living in Sweden.</p>
-        <ol class="tips">
-          <li>
+        <p class="intro">Everyday habits that work differently in Sweden—and how to adjust.</p>
+        <ol class="shifts">
+          <li class="shift" id="bills">
+            <p class="shift-meta">01 · Banking</p>
             <h2>Count back from a bill’s due date</h2>
-            <p>Many transfers between Swedish banks clear in batches on banking days. A transfer sent after Friday’s cutoff may reach the recipient on Monday, or later if Monday is a holiday. When paying a bill, check your bank’s cutoff for that type of payment and schedule it so the money arrives by the due date.</p>
-            <p class="links"><a href="https://seb.se/privat/betalningar-konton-och-kort/betala-rakningar/overforingar-och-bryttider" hreflang="sv">SEB’s payment cutoff times (in Swedish)</a></p>
+            <dl class="shift-details">
+              <div>
+                <dt>Reality</dt>
+                <dd>Swedish interbank transfers clear in batches on banking days. Money sent after Friday’s cutoff arrives Monday, or later after holidays.</dd>
+              </div>
+              <div>
+                <dt>Action</dt>
+                <dd>Check your bank’s cutoff for that payment type and schedule bills so funds arrive by the due date.</dd>
+              </div>
+            </dl>
+            <p class="links"><a href="https://seb.se/privat/betalningar-konton-och-kort/betala-rakningar/overforingar-och-bryttider" hreflang="sv">SEB payment cutoff times (in Swedish)</a></p>
           </li>
-          <li>
-            <h2>Leave room for flight delays</h2>
-            <p>When flying in Europe, leave time between your scheduled landing and your next flight, train or appointment. If a delay would mean missing the last train home, look up a night bus or choose an earlier flight when you book.</p>
+          <li class="shift" id="flights">
+            <p class="shift-meta">02 · Flights</p>
+            <h2>Leave buffer for flight delays</h2>
+            <dl class="shift-details">
+              <div>
+                <dt>Reality</dt>
+                <dd>Delays on European flights can easily break tight onward connections.</dd>
+              </div>
+              <div>
+                <dt>Action</dt>
+                <dd>Leave margin before your next flight, train, or appointment. If a delay could mean missing the last train home, book an earlier flight or check a night-bus backup.</dd>
+              </div>
+            </dl>
             <p class="links"><a href="https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_en.htm">EU air passenger rights</a></p>
           </li>
-          <li>
-            <h2>Ask about the wait for specialist care</h2>
-            <p>Residents have access to publicly funded healthcare in Sweden, but a non-urgent specialist appointment can mean waiting months. Ask your clinic how long the wait is and whether another clinic could see you sooner. If you’re used to getting appointments quickly in China, private health insurance may be worth considering for faster access to planned care. Check which clinics and treatments a policy covers.</p>
+          <li class="shift" id="healthcare">
+            <p class="shift-meta">03 · Healthcare</p>
+            <h2>Plan ahead for specialist care</h2>
+            <dl class="shift-details">
+              <div>
+                <dt>Reality</dt>
+                <dd>Public healthcare covers residents, but non-urgent specialist waits can stretch to months—a shift if you’re used to quick appointments in China.</dd>
+              </div>
+              <div>
+                <dt>Action</dt>
+                <dd>Ask the wait time and whether another clinic is faster. For quicker planned care, consider private health insurance and check covered clinics and treatments.</dd>
+              </div>
+            </dl>
             <p class="links">
-              <a href="https://www.1177.se/en/Vastra-Gotaland/other-languages/other-languages/regler-och-rattigheter---andra-sprak/vardgaranti-andra-sprak-vgr/">1177’s guide to the healthcare guarantee</a>
+              <a href="https://www.1177.se/en/Vastra-Gotaland/other-languages/other-languages/regler-och-rattigheter---andra-sprak/vardgaranti-andra-sprak-vgr/">1177 healthcare guarantee</a>
               <a href="https://www.konsumenternas.se/forsakringar/personforsakringar/sjukvardsforsakringar/privat-sjukvardsforsakring/" hreflang="sv">Private health insurance guide (in Swedish)</a>
             </p>
           </li>
