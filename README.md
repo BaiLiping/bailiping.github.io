@@ -9,16 +9,31 @@ profile links (email, Google Scholar, GitHub, IEEE Xplore, X, Chalmers). The
 page uses the decks' self-hosted Source Serif 4 and IBM Plex Mono from
 `assets/fonts/` and makes no third-party requests.
 
-The homepage has one horizontal row of category tabs. Work is selected by
-default; selecting a tab shows only that category's pages. URLs such as
-`/#life` and `/#random-thoughts` restore the selected tab on reload, and browser
-Back/Forward restores earlier selections. Arrow keys, Home, and End navigate
-the tabs. On narrow screens the tab row scrolls horizontally. Without JavaScript,
-the category links jump to the corresponding sections and all pages stay visible.
+The homepage has one horizontal row of category links. Work is selected by
+default. Each category has its own static page: `/work/`, `/tools/`, `/slam/`,
+`/career/`, `/ideas/`, `/random-thoughts/`, `/life/`, and `/cars/`. Direct entry,
+refresh, opening a new tab, and browser Back/Forward use ordinary page navigation.
+Old homepage links such as `/#ideas` and `/#group-life` are redirected to their
+clean paths while preserving query parameters. Arrow keys, Home, and End move
+focus along the category row, and Enter opens the focused link. On narrow screens
+the row scrolls horizontally. Each category page also works without JavaScript.
+The root homepage shows all its sections when JavaScript is disabled.
 
 Work uses research rows with an existing project figure, title, author details,
 and links to public materials. Edit the entries in `index.html`; the homepage
-styles and tab behavior are in `assets/home.css` and `assets/home.js`.
+styles and navigation behavior are in `assets/home.css` and `assets/home.js`.
+After changing a category's entries or the shared header, regenerate the category
+pages from `index.html` before regenerating search discovery:
+
+```sh
+python3 scripts/build-category-pages.py
+python3 scripts/build-category-pages.py --check
+```
+
+Cars retains its existing preview metadata and separate generator. After changing
+the shared header or the Cars list, also run `python3 scripts/build-cars-preview.py`.
+The category generator deliberately leaves the existing Cars preview untouched.
+
 The small WebP previews in `assets/home/` come from the existing public
 Extended-Target Handover figure and the Target Handover presentation's coverage
 diagram. The nuScenes preview, `assets/home/nuscenes-crossing.webp`, is a

@@ -8,6 +8,8 @@ on:
       - sitemap.xml
       - robots.txt
       - scripts/build-search-index.py
+      - scripts/build-category-pages.py
+      - assets/home.js
       - scripts/crawl-potential-jobs.py
       - scripts/render-potential-jobs.py
       - career/job-sources.json
@@ -21,6 +23,8 @@ on:
       - sitemap.xml
       - robots.txt
       - scripts/build-search-index.py
+      - scripts/build-category-pages.py
+      - assets/home.js
       - scripts/crawl-potential-jobs.py
       - scripts/render-potential-jobs.py
       - career/job-sources.json
@@ -39,6 +43,10 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - name: Check category pages and navigation syntax
+        run: |
+          python3 scripts/build-category-pages.py --check
+          node --check assets/home.js
       - name: Check sitemap and public page directory
         run: python3 scripts/build-search-index.py --check
       - name: Validate job watch snapshot and civilian scope
