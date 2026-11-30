@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Decision quality, noisy outcomes, and a control theory perspective: limit the downside, reason backward, build feedback loops, and acquire information before committing.">
+    <link rel="canonical" href="https://bailiping.com/ideas/decision-making-under-uncertainty/">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/books/styles.css">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Bai Liping">
+    <meta property="og:title" content="Decision Making Under Uncertainty">
+    <meta property="og:description" content="How can we make better decisions, and learn from them, when both the situation and the feedback are uncertain?">
+    <meta property="og:url" content="https://bailiping.com/ideas/decision-making-under-uncertainty/">
+    <meta name="twitter:card" content="summary">
+    <title>Decision Making Under Uncertainty | Bai Liping</title>
+    <style>
+      body { font-size: 1rem; }
+      .skip-link { position: absolute; left: 16px; top: -80px; padding: 12px 18px; background: #fff; z-index: 2; }
+      .skip-link:focus { top: 12px; }
+      .idea-intro { max-width: 72ch; margin: 22px 0 28px; font-size: 1.15rem; line-height: 1.75; }
+      .idea-nav { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 28px 0 36px; }
+      .idea-nav a { text-decoration: underline; text-underline-offset: .18em; }
+      .essay { max-width: 76ch; font-size: 1.0625rem; line-height: 1.85; }
+      .essay p { margin: 0 0 20px; }
+      .essay a { text-decoration: underline; text-underline-offset: .18em; }
+      .essay section { margin-top: 38px; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+      .essay h2 { margin: 0 0 18px; font-size: clamp(1.4rem, 3vw, 1.75rem); line-height: 1.35; letter-spacing: -.02em; }
+      .essay h3 { margin: 24px 0 10px; font-size: 1.12rem; line-height: 1.4; }
+      .principle { margin: 26px 0; padding: 20px 24px; border-left: 3px solid var(--accent); background: rgba(255, 255, 255, .7); }
+      .principle p { margin: 0; }
+      .reference { font-size: .85em; white-space: nowrap; }
+      .sources { padding-left: 24px; font-size: .9375rem; line-height: 1.7; }
+      .sources li { margin-bottom: 14px; padding-left: 4px; scroll-margin-top: 24px; }
+      .site-footer { font-size: 1rem; }
+      @media (max-width: 540px) {
+        .breadcrumbs { font-size: .875rem; }
+        .idea-nav { gap: 12px 20px; }
+        .principle { padding: 18px 20px; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to article</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="Bai Liping home"><span class="brand-mark">BLP</span></a>
+        <a class="home-link" href="/">Home</a>
+      </div>
+    </header>
+    <main id="main-content">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><a href="/#ideas">Ideas</a></li>
+          <li aria-current="page">Decision Making Under Uncertainty</li>
+        </ol>
+      </nav>
+      <article aria-labelledby="article-title">
+        <h1 id="article-title">Decision Making Under Uncertainty</h1>
+        <p class="idea-intro">How can we tell whether we made a good decision? The outcome alone rarely settles the question. We act with incomplete information, and the feedback we receive is often noisy. The challenge is to make better choices while learning from evidence that does not speak for itself.</p>
+
+        <nav class="idea-nav" aria-label="Four decision heuristics">
+          <a href="#downside">Consider the downside</a>
+          <a href="#reason-backward">Reason backward</a>
+          <a href="#feedback">Build a feedback loop</a>
+          <a href="#information">Acquire information</a>
+        </nav>
+
+        <div class="essay">
+          <p>A sensible decision can lead to a disappointing result. A poorly reasoned decision can succeed through luck. Judging the reasoning by the result alone confuses what we knew when we acted with what became visible afterward. This tendency is known as <em>outcome bias</em>. <a class="reference" href="#source-outcome" aria-label="Reference 1: Outcome bias">[1]</a></p>
+          <p>In a Monte Carlo simulation, we can evaluate a decision rule across many realizations of uncertainty. In life, we usually observe one path. We cannot replay the same research direction, career choice, or commitment under every possible set of circumstances. Even simulation evaluates a model with specified assumptions and input distributions. More runs can reduce sampling error, but they cannot repair a misleading model. <a class="reference" href="#source-monte-carlo" aria-label="Reference 2: Monte Carlo uncertainty propagation">[2]</a></p>
+          <p>We therefore need ways to evaluate the decision process as well as its results. What information did we use? Which alternatives did we consider? What would have changed our mind?</p>
+
+          <section id="control" aria-labelledby="control-heading">
+            <h2 id="control-heading">A control theory perspective</h2>
+            <p>I find it useful to think of control theory as a language for making decisions over time. We have an objective, a system that changes, observations of that system, and actions that influence what happens next. Under uncertainty, we must choose those actions using an imperfect estimate of the situation. Feedback allows later decisions to respond to what we learn. <a class="reference" href="#source-control" aria-label="Reference 3: Feedback systems">[3]</a></p>
+            <p>This perspective brings two questions together: how should we act when we are uncertain, and how should we learn when the outcome of our action is itself difficult to interpret? Four heuristics help me think about both.</p>
+          </section>
+
+          <section id="downside" aria-labelledby="downside-heading">
+            <h2 id="downside-heading">1. What is the downside, and can I afford it?</h2>
+            <p>Before focusing on what might go well, I want to understand what happens if my assumptions are wrong. What are the plausible adverse outcomes? Can I recover from them? Can I stop before the damage becomes too large?</p>
+            <p>Affordability includes money, time, energy, and the ability to choose again. A small experiment with a limited cost is a different decision from a commitment that consumes all available resources. An attractive average outcome is less reassuring if a plausible bad outcome would leave no room to recover.</p>
+            <p>For an uncertain research idea, I might first set a time budget for a pilot. The pilot can fail and still be worthwhile if it answers an important question at an acceptable cost. I would also set a limit on the total effort, because a sequence of small commitments can accumulate into a large one.</p>
+          </section>
+
+          <section id="reason-backward" aria-labelledby="reason-backward-heading">
+            <h2 id="reason-backward-heading">2. Reason backward and use Fermi estimation</h2>
+            <p>Starting from a desired outcome, I can work backward through the conditions needed to reach it. What would have to be true for this idea to work? Which resources or capabilities would it require? Which assumption is carrying most of the argument? I can also imagine a failure and ask what could have caused it.</p>
+            <p><em>Fermi estimation</em> complements this reasoning by breaking a large unknown into smaller quantities that can be estimated approximately. <a class="reference" href="#source-fermi" aria-label="Reference 4: Fermi estimation">[4]</a> To estimate the effort required for an experiment, for example, I can separate setup time, the number of cases, time per run, and analysis effort. Ranges make the uncertainty in each part visible.</p>
+            <p>The purpose is to make assumptions explicit and discover which ones matter. If the conclusion changes completely across a plausible range for one quantity, that quantity deserves investigation before I commit.</p>
+          </section>
+
+          <section id="feedback" aria-labelledby="feedback-heading">
+            <h2 id="feedback-heading">3. Use the structure of the problem to build a feedback loop</h2>
+            <p>A problem may have useful structure even when its details are uncertain. There may be a constraint we must respect, a bottleneck we can test, or a relationship whose direction is reasonably reliable. That structure can help identify a useful next step without requiring a complete model.</p>
+            <p>If an action is affordable, reversible, and informative, I can take a small step, observe what changes, update my understanding, and choose the next step. In a research pilot, I would define in advance what evidence would justify continuing, revising the approach, or stopping.</p>
+            <p>The feedback must relate to the actual objective. Reacting strongly to every noisy fluctuation can lead to repeated reversals, and delayed effects can make a useful change look ineffective too early. Feedback needs interpretation, including a suitable observation period and attention to other things that may have changed. <a class="reference" href="#source-control" aria-label="Reference 3: Feedback and measurement noise">[3]</a></p>
+            <aside class="principle" aria-label="A principle for small steps">
+              <p>Take steps small enough to correct, but large enough to teach us something. Continue when the evidence supports the direction, and remain willing to revise it.</p>
+            </aside>
+          </section>
+
+          <section id="information" aria-labelledby="information-heading">
+            <h2 id="information-heading">4. When uncertainty is high, actively acquire information</h2>
+            <p>When uncertainty is too great to support a commitment, I can first invest in learning. Which missing information could change my decision? How could I obtain it? I might consult someone with direct experience, examine comparable situations, or run a small experiment aimed at the most consequential unknown.</p>
+            <p>Information can also arrive indirectly. Other people’s actions, recurring patterns, and the consequences of earlier choices can reveal conditions that I cannot observe directly. This connects to <a href="/ideas/actions-carry-implicit-information/">Actions Carry Implicit Information</a>: an agent’s behavior may tell us something about what it has observed. The same behavior can have several explanations, so I should seek evidence that helps distinguish them.</p>
+            <p>I can then act when uncertainty has been reduced enough to make the next commitment reasonable. The amount of evidence needed should reflect the downside and how easily the decision can be reversed. Further investigation is most useful when it could change the choice, while the cost of waiting also belongs in the decision.</p>
+          </section>
+
+          <section id="learning" aria-labelledby="learning-heading">
+            <h2 id="learning-heading">Learning from noisy outcomes</h2>
+            <p>Before an important decision, I can keep a short record of what I believe, what I expect, which assumptions matter, and what evidence would change my mind. I can also choose a time to review the result. That record helps me compare the outcome with the reasoning I actually used.</p>
+            <p>At review, I can ask whether an assumption was contradicted, whether the action was carried out as intended, and whether the result falls within the variation I expected. Comparable observations over time can be more informative than a single result, although repeated evidence can still share the same bias. Outcomes remain evidence, and their meaning depends on the circumstances that produced them.</p>
+            <p>I cannot remove uncertainty from decision making. I can make my assumptions clearer, keep the downside affordable, actively seek information, and design opportunities to learn. Each decision can then improve the basis for the next one.</p>
+          </section>
+
+          <section id="references" aria-labelledby="references-heading">
+            <h2 id="references-heading">References and further reading</h2>
+            <ol class="sources">
+              <li id="source-outcome">Jonathan Baron and John C. Hershey, <a href="https://bear.warrington.ufl.edu/brenner/mar7588/Papers/baron-hershey-jpsp1988.pdf"><cite>Outcome Bias in Decision Evaluation</cite></a>, <em>Journal of Personality and Social Psychology</em>, 54(4), 569–579, 1988. An experimental study of how knowledge of outcomes affects judgments of decisions.</li>
+              <li id="source-monte-carlo">National Institute of Standards and Technology, <a href="https://uncertainty.nist.gov/">NIST Uncertainty Machine</a>. An example of uncertainty propagation using an explicit model, input distributions, and correlations.</li>
+              <li id="source-control">Karl J. Åström and Richard M. Murray, <a href="https://www.cds.caltech.edu/~murray/books/AM08/pdf/am08-intro_28Sep12.pdf"><cite>Feedback Systems: An Introduction for Scientists and Engineers</cite>, Chapter 1</a>. An introduction to feedback, disturbances, and the limitations introduced by measurement noise and system dynamics.</li>
+              <li id="source-fermi">University of Maryland Physics Education Research Group, <a href="https://www.physics.umd.edu/perg/fermi/fermi.htm">Fermi Problems</a>. Estimation problems that emphasize explicit assumptions and the reasoning behind approximate answers.</li>
+            </ol>
+          </section>
+        </div>
+      </article>
+      <footer class="site-footer">
+        <a href="/#ideas">Back to Ideas</a>
+        <a href="/ideas/actions-carry-implicit-information/">Actions Carry Implicit Information</a>
+        <a href="/site-map/">All pages</a>
+      </footer>
+    </main>
+  </body>
+</html>
