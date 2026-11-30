@@ -31,7 +31,7 @@ CATEGORIES = {
     ),
     "ideas": (
         "Ideas",
-        "Ideas and reflections by Bai Liping on information, uncertainty, and decision making.",
+        "Ideas and reflections by Bai Liping on information, uncertainty, decision making, and everyday life in Sweden.",
     ),
     "random-thoughts": (
         "Random thoughts",
