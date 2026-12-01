@@ -1,0 +1,4023 @@
+{
+ "_doc": "calib/cameras.json in the skill's format (frame-review.md, \"Publish a camera as a views-tab pose\").\n\npython publish_cameras.py [--rig calib/cameras_rig.json] [--tracks work/ba_X_tracks.npy] [--revision NAME]\n\nPer frame ID view-00 .. view-35 (Honda frames 01 .. 36):\n  solved   the calibrated camera from cameras_rig.json: position / target in model units (1:18-scale mm, one\n           unit = 18 mm, glTF axes), fy, cx, cy, width, height, roll; plus solved_m with R, C, K in metres.\n  viewer_roll  the same with a roll (radians, three.js camera.rotateZ after lookAt, the detail-frame extension):\n           use it where the page supports roll; viewer_roll_cost_px is its cost.\n  viewer   {theta, phi, radius, fov, center} in model units: the viewer's camera has the principal point at\n           the image centre and no roll (three.js lookAt with up = +Y). It is fitted to the solved camera over\n           the frame's own 3D points (SfM points on the car, rim pinstripe points, P24 outline anchors), keeping\n           the solved focal length; viewer_cost_px gives what that costs (median / p95 / max over those points).\n  anchors  what set the pose; checks: what tests it (held out from the fit).\nViewer convention: camera = center + d (sin phi cos theta, cos phi, sin phi sin theta), d = radius tan15 / tan(fov/2).",
+ "revision": "calib-v2",
+ "rig_source": "calib/cameras_rig.json",
+ "units": "model units = 1:18-scale millimetres (1 unit = 18 mm), glTF axes X forward, Y up, Z right",
+ "view-00": {
+  "frame": "01",
+  "photo": "refs/honda360/01.jpg",
+  "solved": {
+   "position": [
+    1.007,
+    72.474,
+    -1199.107
+   ],
+   "target": [
+    -0.02,
+    48.846,
+    0.251
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.2737,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.99998814,
+     -0.004776786,
+     -0.000949953
+    ],
+    [
+     0.004794569,
+     -0.99979458,
+     -0.019692883
+    ],
+    [
+     -0.000855689,
+     -0.019697204,
+     0.999805625
+    ]
+   ],
+   "C": [
+    0.018123,
+    1.304538,
+    -21.583923
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -1.56912,
+   "phi": 1.54981,
+   "radius": 533.86,
+   "fov": 13.6004,
+   "center": [
+    0.132,
+    47.436,
+    0.238
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 1.591,
+   "p95": 2.259,
+   "max": 3.082,
+   "n_points": 10893
+  },
+  "viewer_roll": {
+   "theta": -1.57001,
+   "phi": 1.54994,
+   "radius": 533.856,
+   "fov": 13.6004,
+   "center": [
+    0.071,
+    47.454,
+    0.237
+   ],
+   "roll": -0.004781
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.004,
+   "p95": 0.01,
+   "max": 0.026
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (360 pts)",
+   "rim pinstripe RL (360 pts)",
+   "SIFT tracks shared with neighbouring frames (790 obs, median 0.21 px)",
+   "P24 outline anchors (478 pts, median 0.48 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_L (held out, leave-one-frame-out: 0.57 px)",
+   "held-out SIFT tracks (58 obs, median 0.50 px, p90 1.68 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-01": {
+  "frame": "02",
+  "photo": "refs/honda360/02.jpg",
+  "solved": {
+   "position": [
+    201.556,
+    75.541,
+    -1182.382
+   ],
+   "target": [
+    0.218,
+    48.774,
+    0.324
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.2747,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.985788328,
+     -0.004793853,
+     -0.167923766
+    ],
+    [
+     0.008470322,
+     -0.999739707,
+     -0.021184255
+    ],
+    [
+     -0.167778502,
+     -0.02230556,
+     0.985572339
+    ]
+   ],
+   "C": [
+    3.628004,
+    1.359742,
+    -21.282882
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -1.40107,
+   "phi": 1.54447,
+   "radius": 533.992,
+   "fov": 13.6004,
+   "center": [
+    0.372,
+    47.356,
+    0.364
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 1.538,
+   "p95": 2.328,
+   "max": 3.117,
+   "n_points": 10536
+  },
+  "viewer_roll": {
+   "theta": -1.40225,
+   "phi": 1.54733,
+   "radius": 534.046,
+   "fov": 13.6004,
+   "center": [
+    0.31,
+    47.382,
+    0.321
+   ],
+   "roll": -0.004799
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.004,
+   "p95": 0.01,
+   "max": 0.024
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (360 pts)",
+   "rim pinstripe RL (360 pts)",
+   "SIFT tracks shared with neighbouring frames (763 obs, median 0.21 px)",
+   "P24 outline anchors (232 pts, median 0.50 px)",
+   "wheel centre caps (1)"
+  ],
+  "checks": [
+   "marker_front_L (held out, leave-one-frame-out: 2.27 px)",
+   "held-out SIFT tracks (55 obs, median 0.60 px, p90 1.56 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-02": {
+  "frame": "03",
+  "photo": "refs/honda360/03.jpg",
+  "solved": {
+   "position": [
+    405.84,
+    74.956,
+    -1128.523
+   ],
+   "target": [
+    0.07,
+    48.858,
+    0.32
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.2907,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.941000867,
+     -0.005072179,
+     -0.338366136
+    ],
+    [
+     0.012132148,
+     -0.999750533,
+     -0.018753202
+    ],
+    [
+     -0.338186605,
+     -0.021751888,
+     0.940827654
+    ]
+   ],
+   "C": [
+    7.305121,
+    1.349215,
+    -20.313415
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -1.22469,
+   "phi": 1.54344,
+   "radius": 533.877,
+   "fov": 13.6004,
+   "center": [
+    0.213,
+    47.442,
+    0.406
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 1.267,
+   "p95": 2.267,
+   "max": 3.074,
+   "n_points": 10502
+  },
+  "viewer_roll": {
+   "theta": -1.2258,
+   "phi": 1.54788,
+   "radius": 533.966,
+   "fov": 13.6004,
+   "center": [
+    0.161,
+    47.466,
+    0.334
+   ],
+   "roll": -0.005077
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.004,
+   "p95": 0.009,
+   "max": 0.022
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (360 pts)",
+   "rim pinstripe RL (360 pts)",
+   "SIFT tracks shared with neighbouring frames (866 obs, median 0.21 px)",
+   "P24 outline anchors (207 pts, median 0.48 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_L (held out, leave-one-frame-out: 1.04 px)",
+   "held-out SIFT tracks (64 obs, median 0.52 px, p90 1.41 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-03": {
+  "frame": "04",
+  "photo": "refs/honda360/04.jpg",
+  "solved": {
+   "position": [
+    598.427,
+    75.983,
+    -1038.607
+   ],
+   "target": [
+    -0.121,
+    48.834,
+    0.263
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.2739,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.866410396,
+     -0.004778444,
+     -0.499309716
+    ],
+    [
+     0.01544268,
+     -0.999732309,
+     -0.017228853
+    ],
+    [
+     -0.499093728,
+     -0.022637937,
+     0.866252258
+    ]
+   ],
+   "C": [
+    10.771679,
+    1.367695,
+    -18.694927
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -1.04733,
+   "phi": 1.54287,
+   "radius": 533.628,
+   "fov": 13.6004,
+   "center": [
+    0.003,
+    47.422,
+    0.367
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 1.001,
+   "p95": 1.852,
+   "max": 2.469,
+   "n_points": 10350
+  },
+  "viewer_roll": {
+   "theta": -1.04817,
+   "phi": 1.547,
+   "radius": 533.712,
+   "fov": 13.6004,
+   "center": [
+    -0.034,
+    47.443,
+    0.292
+   ],
+   "roll": -0.004784
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.004,
+   "p95": 0.009,
+   "max": 0.022
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (360 pts)",
+   "rim pinstripe RL (360 pts)",
+   "SIFT tracks shared with neighbouring frames (907 obs, median 0.20 px)",
+   "P24 outline anchors (144 pts, median 0.46 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_L (held out, leave-one-frame-out: 0.90 px)",
+   "front_H (held out, leave-one-frame-out: 0.41 px)",
+   "held-out SIFT tracks (61 obs, median 0.49 px, p90 1.62 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-04": {
+  "frame": "05",
+  "photo": "refs/honda360/05.jpg",
+  "solved": {
+   "position": [
+    770.696,
+    77.171,
+    -918.206
+   ],
+   "target": [
+    -0.23,
+    48.807,
+    0.199
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.2436,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.765853099,
+     -0.004250886,
+     -0.643001525
+    ],
+    [
+     0.01846109,
+     -0.999711293,
+     -0.015379161
+    ],
+    [
+     -0.642750511,
+     -0.023648687,
+     0.765710468
+    ]
+   ],
+   "C": [
+    13.872526,
+    1.389083,
+    -16.527714
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -0.87194,
+   "phi": 1.54285,
+   "radius": 533.715,
+   "fov": 13.6004,
+   "center": [
+    -0.124,
+    47.4,
+    0.308
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.813,
+   "p95": 1.422,
+   "max": 1.849,
+   "n_points": 10293
+  },
+  "viewer_roll": {
+   "theta": -0.87255,
+   "phi": 1.54599,
+   "radius": 533.777,
+   "fov": 13.6004,
+   "center": [
+    -0.148,
+    47.415,
+    0.242
+   ],
+   "roll": -0.004256
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.003,
+   "p95": 0.008,
+   "max": 0.02
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (358 pts)",
+   "rim pinstripe RL (355 pts)",
+   "SIFT tracks shared with neighbouring frames (889 obs, median 0.20 px)",
+   "P24 outline anchors (123 pts, median 0.44 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_L (held out, leave-one-frame-out: 0.25 px)",
+   "front_H (held out, leave-one-frame-out: 0.39 px)",
+   "held-out SIFT tracks (59 obs, median 0.33 px, p90 1.61 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-05": {
+  "frame": "06",
+  "photo": "refs/honda360/06.jpg",
+  "solved": {
+   "position": [
+    918.405,
+    79.292,
+    -770.632
+   ],
+   "target": [
+    -0.263,
+    48.727,
+    0.187
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.1607,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.642713708,
+     -0.002803559,
+     -0.766101318
+    ],
+    [
+     0.021321299,
+     -0.999671415,
+     -0.014228997
+    ],
+    [
+     -0.765809697,
+     -0.025479447,
+     0.642562297
+    ]
+   ],
+   "C": [
+    16.531293,
+    1.427257,
+    -13.871382
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -0.69784,
+   "phi": 1.54252,
+   "radius": 533.828,
+   "fov": 13.6004,
+   "center": [
+    -0.177,
+    47.326,
+    0.283
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.516,
+   "p95": 0.82,
+   "max": 1.044,
+   "n_points": 10289
+  },
+  "viewer_roll": {
+   "theta": -0.69818,
+   "phi": 1.54415,
+   "radius": 533.86,
+   "fov": 13.6004,
+   "center": [
+    -0.189,
+    47.335,
+    0.24
+   ],
+   "roll": -0.002808
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.003,
+   "p95": 0.008,
+   "max": 0.018
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (340 pts)",
+   "rim pinstripe RL (331 pts)",
+   "SIFT tracks shared with neighbouring frames (774 obs, median 0.18 px)",
+   "P24 outline anchors (123 pts, median 0.39 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_L (held out, leave-one-frame-out: 0.29 px)",
+   "front_H (held out, leave-one-frame-out: 0.24 px)",
+   "held-out SIFT tracks (55 obs, median 0.44 px, p90 1.62 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-06": {
+  "frame": "07",
+  "photo": "refs/honda360/07.jpg",
+  "solved": {
+   "position": [
+    1037.458,
+    79.388,
+    -598.336
+   ],
+   "target": [
+    -0.317,
+    48.746,
+    0.098
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.1465,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.499486829,
+     -0.002555841,
+     -0.86631771
+    ],
+    [
+     0.023428243,
+     -0.999669762,
+     -0.010558599
+    ],
+    [
+     -0.866004633,
+     -0.025570183,
+     0.499381758
+    ]
+   ],
+   "C": [
+    18.674252,
+    1.428978,
+    -10.77004
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -0.52287,
+   "phi": 1.54297,
+   "radius": 533.281,
+   "fov": 13.6004,
+   "center": [
+    -0.246,
+    47.349,
+    0.2
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.457,
+   "p95": 0.67,
+   "max": 0.862,
+   "n_points": 10281
+  },
+  "viewer_roll": {
+   "theta": -0.52315,
+   "phi": 1.54406,
+   "radius": 533.301,
+   "fov": 13.6004,
+   "center": [
+    -0.254,
+    47.355,
+    0.162
+   ],
+   "roll": -0.002561
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.007,
+   "max": 0.014
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (256 pts)",
+   "rim pinstripe RL (173 pts)",
+   "SIFT tracks shared with neighbouring frames (658 obs, median 0.20 px)",
+   "P24 outline anchors (108 pts, median 0.31 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_L (held out, leave-one-frame-out: 0.10 px)",
+   "front_H (held out, leave-one-frame-out: 0.31 px)",
+   "held-out SIFT tracks (50 obs, median 0.52 px, p90 2.16 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-07": {
+  "frame": "08",
+  "photo": "refs/honda360/08.jpg",
+  "solved": {
+   "position": [
+    1125.098,
+    80.094,
+    -408.597
+   ],
+   "target": [
+    -0.331,
+    48.72,
+    0.057
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.0663,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.341277831,
+     -0.001156107,
+     -0.939961758
+    ],
+    [
+     0.02501626,
+     -0.999656197,
+     -0.007853283
+    ],
+    [
+     -0.939629517,
+     -0.026194479,
+     0.34118942
+    ]
+   ],
+   "C": [
+    20.251757,
+    1.441696,
+    -7.354753
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -0.34826,
+   "phi": 1.54311,
+   "radius": 533.023,
+   "fov": 13.6004,
+   "center": [
+    -0.277,
+    47.328,
+    0.147
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.206,
+   "p95": 0.278,
+   "max": 0.365,
+   "n_points": 10282
+  },
+  "viewer_roll": {
+   "theta": -0.34838,
+   "phi": 1.54344,
+   "radius": 533.029,
+   "fov": 13.6004,
+   "center": [
+    -0.279,
+    47.33,
+    0.13
+   ],
+   "roll": -0.00116
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.006,
+   "max": 0.011
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (97 pts)",
+   "rim pinstripe RL (84 pts)",
+   "SIFT tracks shared with neighbouring frames (596 obs, median 0.21 px)",
+   "P24 outline anchors (108 pts, median 0.41 px)",
+   "wheel centre caps (1)"
+  ],
+  "checks": [
+   "marker_front_L (held out, leave-one-frame-out: 1.45 px)",
+   "front_H (held out, leave-one-frame-out: 0.20 px)",
+   "held-out SIFT tracks (44 obs, median 0.46 px, p90 1.28 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-08": {
+  "frame": "09",
+  "photo": "refs/honda360/09.jpg",
+  "solved": {
+   "position": [
+    1180.536,
+    80.219,
+    -208.142
+   ],
+   "target": [
+    -0.334,
+    48.759,
+    0.016
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.0347,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.173583253,
+     -0.000604639,
+     -0.984819013
+    ],
+    [
+     0.025934975,
+     -0.999655798,
+     -0.003957526
+    ],
+    [
+     -0.984477644,
+     -0.026228217,
+     0.173539187
+    ]
+   ],
+   "C": [
+    21.24965,
+    1.443947,
+    -3.746559
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -0.1745,
+   "phi": 1.54332,
+   "radius": 533.807,
+   "fov": 13.6004,
+   "center": [
+    -0.296,
+    47.366,
+    0.104
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.107,
+   "p95": 0.135,
+   "max": 0.181,
+   "n_points": 10114
+  },
+  "viewer_roll": {
+   "theta": -0.17455,
+   "phi": 1.5434,
+   "radius": 533.809,
+   "fov": 13.6004,
+   "center": [
+    -0.296,
+    47.367,
+    0.096
+   ],
+   "roll": -0.000608
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.006,
+   "max": 0.011
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "SIFT tracks shared with neighbouring frames (613 obs, median 0.15 px)",
+   "P24 outline anchors (108 pts, median 0.44 px)"
+  ],
+  "checks": [
+   "marker_front_L (held out, leave-one-frame-out: 0.44 px)",
+   "front_H (held out, leave-one-frame-out: 0.29 px)",
+   "held-out SIFT tracks (51 obs, median 0.53 px, p90 1.79 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-09": {
+  "frame": "10",
+  "photo": "refs/honda360/10.jpg",
+  "solved": {
+   "position": [
+    1201.296,
+    80.493,
+    -1.081
+   ],
+   "target": [
+    -0.334,
+    48.787,
+    0.043
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.0044,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.000937663,
+     7.6657e-05,
+     -0.999999557
+    ],
+    [
+     0.026376067,
+     -0.999652086,
+     -0.000101362
+    ],
+    [
+     -0.999651651,
+     -0.02637615,
+     0.000935315
+    ]
+   ],
+   "C": [
+    21.623331,
+    1.448871,
+    -0.019455
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -0.00101,
+   "phi": 1.54326,
+   "radius": 534.949,
+   "fov": 13.6004,
+   "center": [
+    -0.311,
+    47.393,
+    0.127
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.013,
+   "p95": 0.017,
+   "max": 0.024,
+   "n_points": 10233
+  },
+  "viewer_roll": {
+   "theta": -0.00101,
+   "phi": 1.54326,
+   "radius": 534.949,
+   "fov": 13.6004,
+   "center": [
+    -0.311,
+    47.393,
+    0.128
+   ],
+   "roll": 7.4e-05
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.005,
+   "max": 0.011
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "SIFT tracks shared with neighbouring frames (595 obs, median 0.18 px)",
+   "P24 outline anchors (185 pts, median 0.43 px)"
+  ],
+  "checks": [
+   "front_H (held out, leave-one-frame-out: 2.59 px)",
+   "held-out SIFT tracks (44 obs, median 0.49 px, p90 1.42 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-10": {
+  "frame": "11",
+  "photo": "refs/honda360/11.jpg",
+  "solved": {
+   "position": [
+    1181.731,
+    80.843,
+    207.066
+   ],
+   "target": [
+    -0.339,
+    48.715,
+    -0.018
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.0264,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.172547603,
+     0.0004613,
+     -0.985001072
+    ],
+    [
+     0.026440899,
+     -0.999641707,
+     0.004163629
+    ],
+    [
+     -0.984646233,
+     -0.026762738,
+     -0.172497977
+    ]
+   ],
+   "C": [
+    21.271153,
+    1.455179,
+    3.72719
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 0.17331,
+   "phi": 1.54281,
+   "radius": 534.259,
+   "fov": 13.6004,
+   "center": [
+    -0.33,
+    47.322,
+    0.062
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.08,
+   "p95": 0.1,
+   "max": 0.144,
+   "n_points": 10104
+  },
+  "viewer_roll": {
+   "theta": 0.17336,
+   "phi": 1.54287,
+   "radius": 534.26,
+   "fov": 13.6004,
+   "center": [
+    -0.33,
+    47.322,
+    0.069
+   ],
+   "roll": 0.000459
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.006,
+   "max": 0.011
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "SIFT tracks shared with neighbouring frames (578 obs, median 0.18 px)",
+   "P24 outline anchors (112 pts, median 0.48 px)"
+  ],
+  "checks": [
+   "front_H (held out, leave-one-frame-out: 0.57 px)",
+   "held-out SIFT tracks (35 obs, median 0.36 px, p90 0.96 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-11": {
+  "frame": "12",
+  "photo": "refs/honda360/12.jpg",
+  "solved": {
+   "position": [
+    1125.537,
+    80.032,
+    408.493
+   ],
+   "target": [
+    -0.289,
+    48.717,
+    -0.17
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.0787,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.34117238,
+     0.001373844,
+     -0.939999745
+    ],
+    [
+     0.02503678,
+     -0.999657443,
+     0.007626049
+    ],
+    [
+     -0.939667264,
+     -0.026136364,
+     -0.341089906
+    ]
+   ],
+   "C": [
+    20.259667,
+    1.440571,
+    7.352879
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 0.34799,
+   "phi": 1.54311,
+   "radius": 533.188,
+   "fov": 13.6004,
+   "center": [
+    -0.292,
+    47.326,
+    -0.105
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.244,
+   "p95": 0.326,
+   "max": 0.452,
+   "n_points": 10276
+  },
+  "viewer_roll": {
+   "theta": 0.34813,
+   "phi": 1.5435,
+   "radius": 533.196,
+   "fov": 13.6004,
+   "center": [
+    -0.295,
+    47.327,
+    -0.085
+   ],
+   "roll": 0.001373
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.006,
+   "max": 0.013
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (77 pts)",
+   "rim pinstripe RR (74 pts)",
+   "SIFT tracks shared with neighbouring frames (545 obs, median 0.21 px)",
+   "P24 outline anchors (95 pts, median 0.41 px)",
+   "wheel centre caps (1)"
+  ],
+  "checks": [
+   "front_H (held out, leave-one-frame-out: 0.46 px)",
+   "marker_front_R (held out, leave-one-frame-out: 2.56 px)",
+   "held-out SIFT tracks (38 obs, median 0.54 px, p90 1.27 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-12": {
+  "frame": "13",
+  "photo": "refs/honda360/13.jpg",
+  "solved": {
+   "position": [
+    1037.93,
+    79.411,
+    598.805
+   ],
+   "target": [
+    -0.242,
+    48.748,
+    -0.227
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.1449,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.499718727,
+     0.002528533,
+     -0.866184045
+    ],
+    [
+     0.023414672,
+     -0.999669746,
+     0.010590188
+    ],
+    [
+     -0.865871207,
+     -0.025573531,
+     -0.499612898
+    ]
+   ],
+   "C": [
+    18.682745,
+    1.429389,
+    10.778483
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 0.523,
+   "phi": 1.54297,
+   "radius": 533.567,
+   "fov": 13.6004,
+   "center": [
+    -0.255,
+    47.354,
+    -0.183
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.453,
+   "p95": 0.653,
+   "max": 0.903,
+   "n_points": 10275
+  },
+  "viewer_roll": {
+   "theta": 0.52327,
+   "phi": 1.54406,
+   "radius": 533.588,
+   "fov": 13.6004,
+   "center": [
+    -0.263,
+    47.357,
+    -0.146
+   ],
+   "roll": 0.002528
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.007,
+   "max": 0.015
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (187 pts)",
+   "rim pinstripe RR (146 pts)",
+   "SIFT tracks shared with neighbouring frames (618 obs, median 0.20 px)",
+   "P24 outline anchors (109 pts, median 0.39 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "front_H (held out, leave-one-frame-out: 0.38 px)",
+   "marker_front_R (held out, leave-one-frame-out: 0.80 px)",
+   "held-out SIFT tracks (37 obs, median 0.65 px, p90 1.12 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-13": {
+  "frame": "14",
+  "photo": "refs/honda360/14.jpg",
+  "solved": {
+   "position": [
+    918.67,
+    78.663,
+    770.903
+   ],
+   "target": [
+    -0.174,
+    48.762,
+    -0.284
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.1897,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.642811302,
+     0.003309176,
+     -0.766017414
+    ],
+    [
+     0.021214505,
+     -0.999684017,
+     0.013483758
+    ],
+    [
+     -0.765730746,
+     -0.024918192,
+     -0.642678387
+    ]
+   ],
+   "C": [
+    16.536061,
+    1.415927,
+    13.876249
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 0.69778,
+   "phi": 1.54278,
+   "radius": 533.979,
+   "fov": 13.6004,
+   "center": [
+    -0.194,
+    47.364,
+    -0.259
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.611,
+   "p95": 0.953,
+   "max": 1.309,
+   "n_points": 10276
+  },
+  "viewer_roll": {
+   "theta": 0.69818,
+   "phi": 1.54472,
+   "radius": 534.017,
+   "fov": 13.6004,
+   "center": [
+    -0.209,
+    47.369,
+    -0.208
+   ],
+   "roll": 0.003309
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.008,
+   "max": 0.017
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (344 pts)",
+   "rim pinstripe RR (234 pts)",
+   "SIFT tracks shared with neighbouring frames (710 obs, median 0.20 px)",
+   "P24 outline anchors (106 pts, median 0.43 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "front_H (held out, leave-one-frame-out: 0.36 px)",
+   "marker_front_R (held out, leave-one-frame-out: 0.76 px)",
+   "held-out SIFT tracks (37 obs, median 0.32 px, p90 1.45 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-14": {
+  "frame": "15",
+  "photo": "refs/honda360/15.jpg",
+  "solved": {
+   "position": [
+    770.836,
+    76.993,
+    918.743
+   ],
+   "target": [
+    -0.111,
+    48.813,
+    -0.297
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.2493,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.76606119,
+     0.004349341,
+     -0.642752935
+    ],
+    [
+     0.018426469,
+     -0.999714723,
+     0.015196667
+    ],
+    [
+     -0.642503477,
+     -0.023485244,
+     -0.765922793
+    ]
+   ],
+   "C": [
+    13.875056,
+    1.385878,
+    16.537365
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 0.87212,
+   "phi": 1.54294,
+   "radius": 533.932,
+   "fov": 13.6004,
+   "center": [
+    -0.133,
+    47.411,
+    -0.3
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.825,
+   "p95": 1.439,
+   "max": 1.943,
+   "n_points": 10293
+  },
+  "viewer_roll": {
+   "theta": 0.87274,
+   "phi": 1.54615,
+   "radius": 533.997,
+   "fov": 13.6004,
+   "center": [
+    -0.158,
+    47.42,
+    -0.231
+   ],
+   "roll": 0.00435
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.003,
+   "p95": 0.008,
+   "max": 0.018
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (360 pts)",
+   "rim pinstripe RR (340 pts)",
+   "SIFT tracks shared with neighbouring frames (806 obs, median 0.21 px)",
+   "P24 outline anchors (125 pts, median 0.46 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "front_H (held out, leave-one-frame-out: 0.14 px)",
+   "marker_front_R (held out, leave-one-frame-out: 1.37 px)",
+   "held-out SIFT tracks (45 obs, median 0.33 px, p90 1.37 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-15": {
+  "frame": "16",
+  "photo": "refs/honda360/16.jpg",
+  "solved": {
+   "position": [
+    598.392,
+    75.702,
+    1039.041
+   ],
+   "target": [
+    0.019,
+    48.845,
+    -0.34
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.2819,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.866577847,
+     0.004918117,
+     -0.499017682
+    ],
+    [
+     0.01543319,
+     -0.99973726,
+     0.016947768
+    ],
+    [
+     -0.498803219,
+     -0.022387995,
+     -0.866426065
+    ]
+   ],
+   "C": [
+    10.771057,
+    1.362633,
+    18.702735
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 1.04751,
+   "phi": 1.54301,
+   "radius": 533.78,
+   "fov": 13.6004,
+   "center": [
+    -0.001,
+    47.439,
+    -0.363
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 1.026,
+   "p95": 1.896,
+   "max": 2.503,
+   "n_points": 10357
+  },
+  "viewer_roll": {
+   "theta": 1.04837,
+   "phi": 1.54725,
+   "radius": 533.867,
+   "fov": 13.6004,
+   "center": [
+    -0.04,
+    47.452,
+    -0.285
+   ],
+   "roll": 0.004918
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.003,
+   "p95": 0.009,
+   "max": 0.019
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (360 pts)",
+   "rim pinstripe RR (360 pts)",
+   "SIFT tracks shared with neighbouring frames (865 obs, median 0.19 px)",
+   "P24 outline anchors (133 pts, median 0.41 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "front_H (held out, leave-one-frame-out: 0.52 px)",
+   "marker_front_R (held out, leave-one-frame-out: 1.54 px)",
+   "held-out SIFT tracks (53 obs, median 0.48 px, p90 1.39 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-16": {
+  "frame": "17",
+  "photo": "refs/honda360/17.jpg",
+  "solved": {
+   "position": [
+    405.219,
+    75.188,
+    1129.273
+   ],
+   "target": [
+    0.249,
+    48.85,
+    -0.386
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.2882,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.941290873,
+     0.005029065,
+     -0.337559181
+    ],
+    [
+     0.012139701,
+     -0.999746593,
+     0.018957266
+    ],
+    [
+     -0.337378304,
+     -0.021942169,
+     -0.941113394
+    ]
+   ],
+   "C": [
+    7.293937,
+    1.353379,
+    20.326909
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 1.22542,
+   "phi": 1.54332,
+   "radius": 534.1,
+   "fov": 13.6004,
+   "center": [
+    0.234,
+    47.439,
+    -0.415
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 1.233,
+   "p95": 2.248,
+   "max": 2.817,
+   "n_points": 10489
+  },
+  "viewer_roll": {
+   "theta": 1.22651,
+   "phi": 1.54769,
+   "radius": 534.19,
+   "fov": 13.6004,
+   "center": [
+    0.182,
+    47.456,
+    -0.344
+   ],
+   "roll": 0.005029
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.003,
+   "p95": 0.009,
+   "max": 0.019
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (360 pts)",
+   "rim pinstripe RR (360 pts)",
+   "SIFT tracks shared with neighbouring frames (844 obs, median 0.21 px)",
+   "P24 outline anchors (209 pts, median 0.47 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_R (held out, leave-one-frame-out: 0.63 px)",
+   "held-out SIFT tracks (54 obs, median 0.41 px, p90 1.33 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-17": {
+  "frame": "18",
+  "photo": "refs/honda360/18.jpg",
+  "solved": {
+   "position": [
+    202.466,
+    74.552,
+    1182.192
+   ],
+   "target": [
+    0.344,
+    48.802,
+    -0.335
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.2802,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.98567546,
+     0.00488967,
+     -0.168582261
+    ],
+    [
+     0.008436279,
+     -0.999757771,
+     0.020328041
+    ],
+    [
+     -0.168442028,
+     -0.021459058,
+     -0.985477951
+    ]
+   ],
+   "C": [
+    3.644393,
+    1.341942,
+    21.279462
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 1.40028,
+   "phi": 1.54529,
+   "radius": 533.963,
+   "fov": 13.6004,
+   "center": [
+    0.335,
+    47.387,
+    -0.35
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 1.559,
+   "p95": 2.37,
+   "max": 2.857,
+   "n_points": 10535
+  },
+  "viewer_roll": {
+   "theta": 1.40144,
+   "phi": 1.54818,
+   "radius": 534.017,
+   "fov": 13.6004,
+   "center": [
+    0.27,
+    47.41,
+    -0.306
+   ],
+   "roll": 0.00489
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.004,
+   "p95": 0.009,
+   "max": 0.019
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (360 pts)",
+   "rim pinstripe RR (360 pts)",
+   "SIFT tracks shared with neighbouring frames (757 obs, median 0.22 px)",
+   "P24 outline anchors (236 pts, median 0.50 px)",
+   "wheel centre caps (1)"
+  ],
+  "checks": [
+   "marker_front_R (held out, leave-one-frame-out: 1.03 px)",
+   "held-out SIFT tracks (65 obs, median 0.56 px, p90 1.42 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-18": {
+  "frame": "19",
+  "photo": "refs/honda360/19.jpg",
+  "solved": {
+   "position": [
+    2.606,
+    72.293,
+    1199.226
+   ],
+   "target": [
+    0.09,
+    48.846,
+    -0.249
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.2712,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.999986406,
+     0.004732188,
+     -0.002189563
+    ],
+    [
+     0.004774067,
+     -0.999797794,
+     0.019534056
+    ],
+    [
+     -0.002096682,
+     -0.019544243,
+     -0.999806795
+    ]
+   ],
+   "C": [
+    0.046901,
+    1.301281,
+    21.586062
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 1.56779,
+   "phi": 1.55,
+   "radius": 533.912,
+   "fov": 13.6004,
+   "center": [
+    0.073,
+    47.435,
+    -0.236
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 1.572,
+   "p95": 2.235,
+   "max": 3.056,
+   "n_points": 10947
+  },
+  "viewer_roll": {
+   "theta": 1.56863,
+   "phi": 1.55009,
+   "radius": 533.907,
+   "fov": 13.6004,
+   "center": [
+    0.012,
+    47.453,
+    -0.235
+   ],
+   "roll": 0.004732
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.004,
+   "p95": 0.01,
+   "max": 0.019
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (360 pts)",
+   "rim pinstripe RR (360 pts)",
+   "SIFT tracks shared with neighbouring frames (744 obs, median 0.22 px)",
+   "P24 outline anchors (464 pts, median 0.49 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_R (held out, leave-one-frame-out: 2.84 px)",
+   "held-out SIFT tracks (65 obs, median 0.52 px, p90 1.69 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-19": {
+  "frame": "20",
+  "photo": "refs/honda360/20.jpg",
+  "solved": {
+   "position": [
+    -200.513,
+    74.15,
+    1182.542
+   ],
+   "target": [
+    -0.041,
+    48.745,
+    -0.278
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.2433,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.985945479,
+     0.004245189,
+     0.167013443
+    ],
+    [
+     0.000648607,
+     -0.999766842,
+     0.02158334
+    ],
+    [
+     0.167066128,
+     -0.02117167,
+     -0.985718352
+    ]
+   ],
+   "C": [
+    -3.609233,
+    1.334706,
+    21.285763
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 1.73813,
+   "phi": 1.55105,
+   "radius": 534.069,
+   "fov": 13.6004,
+   "center": [
+    -0.069,
+    47.326,
+    -0.236
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 1.328,
+   "p95": 2.106,
+   "max": 2.94,
+   "n_points": 10686
+  },
+  "viewer_roll": {
+   "theta": 1.73862,
+   "phi": 1.54846,
+   "radius": 534.019,
+   "fov": 13.6004,
+   "center": [
+    -0.121,
+    47.352,
+    -0.275
+   ],
+   "roll": 0.004245
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.004,
+   "p95": 0.01,
+   "max": 0.019
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (360 pts)",
+   "rim pinstripe RR (359 pts)",
+   "SIFT tracks shared with neighbouring frames (749 obs, median 0.21 px)",
+   "P24 outline anchors (326 pts, median 0.45 px)",
+   "wheel centre caps (1)"
+  ],
+  "checks": [
+   "marker_front_R (held out, leave-one-frame-out: 1.25 px)",
+   "held-out SIFT tracks (70 obs, median 0.43 px, p90 1.33 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-20": {
+  "frame": "21",
+  "photo": "refs/honda360/21.jpg",
+  "solved": {
+   "position": [
+    -403.897,
+    73.978,
+    1129.552
+   ],
+   "target": [
+    0.042,
+    48.737,
+    -0.267
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.2345,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.941648805,
+     0.004092021,
+     0.336572108
+    ],
+    [
+     -0.003226371,
+     -0.999770435,
+     0.021181762
+    ],
+    [
+     0.336581519,
+     -0.021031687,
+     -0.941419433
+    ]
+   ],
+   "C": [
+    -7.27014,
+    1.3316,
+    20.331929
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 1.9139,
+   "phi": 1.55221,
+   "radius": 534.155,
+   "fov": 13.6004,
+   "center": [
+    0.002,
+    47.329,
+    -0.221
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 1.012,
+   "p95": 1.857,
+   "max": 2.504,
+   "n_points": 10548
+  },
+  "viewer_roll": {
+   "theta": 1.91409,
+   "phi": 1.5486,
+   "radius": 534.092,
+   "fov": 13.6004,
+   "center": [
+    -0.037,
+    47.344,
+    -0.278
+   ],
+   "roll": 0.004092
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.004,
+   "p95": 0.01,
+   "max": 0.019
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (360 pts)",
+   "rim pinstripe RR (360 pts)",
+   "SIFT tracks shared with neighbouring frames (839 obs, median 0.18 px)",
+   "P24 outline anchors (261 pts, median 0.48 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_R (held out, leave-one-frame-out: 0.56 px)",
+   "reflector_rear_R (held out, leave-one-frame-out: 3.06 px)",
+   "held-out SIFT tracks (70 obs, median 0.43 px, p90 1.52 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-21": {
+  "frame": "22",
+  "photo": "refs/honda360/22.jpg",
+  "solved": {
+   "position": [
+    -596.353,
+    72.501,
+    1040.939
+   ],
+   "target": [
+    0.17,
+    48.763,
+    -0.191
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.2168,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.867702187,
+     0.003783936,
+     0.497070012
+    ],
+    [
+     -0.006549346,
+     -0.999797201,
+     0.019043695
+    ],
+    [
+     0.497041267,
+     -0.019779739,
+     -0.867501436
+    ]
+   ],
+   "C": [
+    -10.734348,
+    1.305023,
+    18.736908
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 2.091,
+   "phi": 1.55313,
+   "radius": 534.158,
+   "fov": 13.6004,
+   "center": [
+    0.122,
+    47.362,
+    -0.159
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.799,
+   "p95": 1.471,
+   "max": 1.942,
+   "n_points": 10425
+  },
+  "viewer_roll": {
+   "theta": 2.09103,
+   "phi": 1.54985,
+   "radius": 534.103,
+   "fov": 13.6004,
+   "center": [
+    0.095,
+    47.37,
+    -0.218
+   ],
+   "roll": 0.003785
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.003,
+   "p95": 0.009,
+   "max": 0.018
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (360 pts)",
+   "rim pinstripe RR (360 pts)",
+   "SIFT tracks shared with neighbouring frames (857 obs, median 0.17 px)",
+   "P24 outline anchors (190 pts, median 0.50 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_R (held out, leave-one-frame-out: 0.62 px)",
+   "reflector_rear_R (held out, leave-one-frame-out: 2.83 px)",
+   "rear_H (held out, leave-one-frame-out: 0.38 px)",
+   "held-out SIFT tracks (72 obs, median 0.46 px, p90 1.65 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-22": {
+  "frame": "23",
+  "photo": "refs/honda360/23.jpg",
+  "solved": {
+   "position": [
+    -769.485,
+    71.227,
+    920.959
+   ],
+   "target": [
+    0.253,
+    48.784,
+    -0.097
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.1783,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.767356263,
+     0.003110589,
+     0.641213452
+    ],
+    [
+     -0.009600082,
+     -0.999820423,
+     0.016338886
+    ],
+    [
+     0.641149128,
+     -0.018693449,
+     -0.767188602
+    ]
+   ],
+   "C": [
+    -13.85073,
+    1.282081,
+    16.577262
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 2.26691,
+   "phi": 1.55325,
+   "radius": 534.324,
+   "fov": 13.6004,
+   "center": [
+    0.2,
+    47.387,
+    -0.091
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.604,
+   "p95": 1.028,
+   "max": 1.377,
+   "n_points": 10384
+  },
+  "viewer_roll": {
+   "theta": 2.26687,
+   "phi": 1.55094,
+   "radius": 534.287,
+   "fov": 13.6004,
+   "center": [
+    0.183,
+    47.391,
+    -0.139
+   ],
+   "roll": 0.003112
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.003,
+   "p95": 0.009,
+   "max": 0.017
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (359 pts)",
+   "rim pinstripe RR (360 pts)",
+   "SIFT tracks shared with neighbouring frames (807 obs, median 0.18 px)",
+   "P24 outline anchors (162 pts, median 0.46 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_R (held out, leave-one-frame-out: 1.25 px)",
+   "reflector_rear_R (held out, leave-one-frame-out: 2.08 px)",
+   "rear_H (held out, leave-one-frame-out: 0.46 px)",
+   "held-out SIFT tracks (62 obs, median 0.46 px, p90 1.76 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-23": {
+  "frame": "24",
+  "photo": "refs/honda360/24.jpg",
+  "solved": {
+   "position": [
+    -917.978,
+    70.075,
+    772.806
+   ],
+   "target": [
+    0.273,
+    48.809,
+    -0.025
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.1249,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.643953041,
+     0.002179014,
+     0.765061914
+    ],
+    [
+     -0.01215086,
+     -0.999840687,
+     0.013075086
+    ],
+    [
+     0.76496852,
+     -0.017715902,
+     -0.643823974
+    ]
+   ],
+   "C": [
+    -16.52361,
+    1.261351,
+    13.910514
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 2.44196,
+   "phi": 1.5532,
+   "radius": 534.225,
+   "fov": 13.6004,
+   "center": [
+    0.22,
+    47.414,
+    -0.048
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.408,
+   "p95": 0.622,
+   "max": 0.841,
+   "n_points": 10367
+  },
+  "viewer_roll": {
+   "theta": 2.44191,
+   "phi": 1.55192,
+   "radius": 534.205,
+   "fov": 13.6004,
+   "center": [
+    0.211,
+    47.416,
+    -0.08
+   ],
+   "roll": 0.00218
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.003,
+   "p95": 0.008,
+   "max": 0.015
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (326 pts)",
+   "rim pinstripe RR (344 pts)",
+   "SIFT tracks shared with neighbouring frames (751 obs, median 0.17 px)",
+   "P24 outline anchors (162 pts, median 0.47 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_R (held out, leave-one-frame-out: 0.69 px)",
+   "reflector_rear_R (held out, leave-one-frame-out: 1.83 px)",
+   "rear_H (held out, leave-one-frame-out: 0.15 px)",
+   "held-out SIFT tracks (51 obs, median 0.44 px, p90 1.45 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-24": {
+  "frame": "25",
+  "photo": "refs/honda360/25.jpg",
+  "solved": {
+   "position": [
+    -1037.328,
+    69.645,
+    600.313
+   ],
+   "target": [
+    0.281,
+    48.798,
+    0.046
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.0794,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.500772827,
+     0.001385425,
+     0.865577643
+    ],
+    [
+     -0.014356843,
+     -0.999847861,
+     0.009906368
+    ],
+    [
+     0.865459679,
+     -0.017387802,
+     -0.50067675
+    ]
+   ],
+   "C": [
+    -18.671911,
+    1.253602,
+    10.805634
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 2.61709,
+   "phi": 1.55284,
+   "radius": 533.562,
+   "fov": 13.6004,
+   "center": [
+    0.234,
+    47.406,
+    0.0
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.256,
+   "p95": 0.354,
+   "max": 0.476,
+   "n_points": 10359
+  },
+  "viewer_roll": {
+   "theta": 2.61706,
+   "phi": 1.55225,
+   "radius": 533.553,
+   "fov": 13.6004,
+   "center": [
+    0.23,
+    47.407,
+    -0.02
+   ],
+   "roll": 0.001386
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.008,
+   "max": 0.013
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (163 pts)",
+   "rim pinstripe RR (202 pts)",
+   "SIFT tracks shared with neighbouring frames (606 obs, median 0.18 px)",
+   "P24 outline anchors (159 pts, median 0.44 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "reflector_rear_R (held out, leave-one-frame-out: 0.36 px)",
+   "rear_H (held out, leave-one-frame-out: 0.26 px)",
+   "held-out SIFT tracks (41 obs, median 0.57 px, p90 1.63 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-25": {
+  "frame": "26",
+  "photo": "refs/honda360/26.jpg",
+  "solved": {
+   "position": [
+    -1126.141,
+    69.72,
+    411.895
+   ],
+   "target": [
+    0.223,
+    48.787,
+    -0.034
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.0527,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.343481765,
+     0.000919433,
+     0.939158896
+    ],
+    [
+     -0.016074484,
+     -0.999847279,
+     0.006857822
+    ],
+    [
+     0.939021772,
+     -0.017452031,
+     -0.343414529
+    ]
+   ],
+   "C": [
+    -20.270534,
+    1.254969,
+    7.414105
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 2.79094,
+   "phi": 1.55244,
+   "radius": 533.822,
+   "fov": 13.6004,
+   "center": [
+    0.186,
+    47.395,
+    -0.095
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.166,
+   "p95": 0.218,
+   "max": 0.31,
+   "n_points": 10321
+  },
+  "viewer_roll": {
+   "theta": 2.79092,
+   "phi": 1.55218,
+   "radius": 533.818,
+   "fov": 13.6004,
+   "center": [
+    0.184,
+    47.395,
+    -0.108
+   ],
+   "roll": 0.000919
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.007,
+   "max": 0.012
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FR (72 pts)",
+   "rim pinstripe RR (48 pts)",
+   "SIFT tracks shared with neighbouring frames (504 obs, median 0.19 px)",
+   "P24 outline anchors (113 pts, median 0.37 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "reflector_rear_R (held out, leave-one-frame-out: 0.69 px)",
+   "rear_H (held out, leave-one-frame-out: 0.44 px)",
+   "held-out SIFT tracks (38 obs, median 0.39 px, p90 0.88 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-26": {
+  "frame": "27",
+  "photo": "refs/honda360/27.jpg",
+  "solved": {
+   "position": [
+    -1183.15,
+    71.421,
+    207.993
+   ],
+   "target": [
+    0.272,
+    48.629,
+    0.178
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": -0.0592,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     0.172978103,
+     0.001033034,
+     0.984925129
+    ],
+    [
+     -0.018501742,
+     -0.99981959,
+     0.004298037
+    ],
+    [
+     0.984751878,
+     -0.018966297,
+     -0.172927783
+    ]
+   ],
+   "C": [
+    -21.296694,
+    1.285586,
+    3.743881
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": 2.96772,
+   "phi": 1.55081,
+   "radius": 534.817,
+   "fov": 13.6004,
+   "center": [
+    0.246,
+    47.233,
+    0.113
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.182,
+   "p95": 0.231,
+   "max": 0.352,
+   "n_points": 10148
+  },
+  "viewer_roll": {
+   "theta": 2.96769,
+   "phi": 1.55067,
+   "radius": 534.814,
+   "fov": 13.6004,
+   "center": [
+    0.245,
+    47.234,
+    0.099
+   ],
+   "roll": 0.001032
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.006,
+   "max": 0.011
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "SIFT tracks shared with neighbouring frames (544 obs, median 0.16 px)",
+   "P24 outline anchors (134 pts, median 0.44 px)"
+  ],
+  "checks": [
+   "reflector_rear_R (held out, leave-one-frame-out: 1.09 px)",
+   "rear_H (held out, leave-one-frame-out: 0.15 px)",
+   "reflector_rear_L (held out, leave-one-frame-out: 1.50 px)",
+   "held-out SIFT tracks (46 obs, median 0.42 px, p90 1.70 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-27": {
+  "frame": "28",
+  "photo": "refs/honda360/28.jpg",
+  "solved": {
+   "position": [
+    -1201.646,
+    71.501,
+    -1.678
+   ],
+   "target": [
+    0.238,
+    48.608,
+    0.258
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.0047,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.001612278,
+     -8.1552e-05,
+     0.999998697
+    ],
+    [
+     -0.019044157,
+     -0.999818637,
+     -0.000112242
+    ],
+    [
+     0.999817344,
+     -0.019044313,
+     0.001610433
+    ]
+   ],
+   "C": [
+    -21.629622,
+    1.28702,
+    -0.030207
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -3.14005,
+   "phi": 1.55059,
+   "radius": 534.973,
+   "fov": 13.6004,
+   "center": [
+    0.224,
+    47.213,
+    0.172
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.014,
+   "p95": 0.019,
+   "max": 0.031,
+   "n_points": 10157
+  },
+  "viewer_roll": {
+   "theta": -3.14005,
+   "phi": 1.55059,
+   "radius": 534.973,
+   "fov": 13.6004,
+   "center": [
+    0.224,
+    47.213,
+    0.173
+   ],
+   "roll": -8.4e-05
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.006,
+   "max": 0.011
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "SIFT tracks shared with neighbouring frames (521 obs, median 0.16 px)",
+   "P24 outline anchors (95 pts, median 0.46 px)"
+  ],
+  "checks": [
+   "reflector_rear_R (held out, leave-one-frame-out: 0.71 px)",
+   "rear_H (held out, leave-one-frame-out: 0.05 px)",
+   "reflector_rear_L (held out, leave-one-frame-out: 0.80 px)",
+   "held-out SIFT tracks (48 obs, median 0.41 px, p90 1.22 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-28": {
+  "frame": "29",
+  "photo": "refs/honda360/29.jpg",
+  "solved": {
+   "position": [
+    -1182.772,
+    71.54,
+    -207.58
+   ],
+   "target": [
+    0.256,
+    48.608,
+    -0.079
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.0066,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.172763226,
+     -0.000115064,
+     0.984963377
+    ],
+    [
+     -0.018782436,
+     -0.999817775,
+     -0.003411251
+    ],
+    [
+     0.984784285,
+     -0.01908935,
+     0.172729583
+    ]
+   ],
+   "C": [
+    -21.289903,
+    1.287727,
+    -3.73644
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -2.96803,
+   "phi": 1.55056,
+   "radius": 534.619,
+   "fov": 13.6004,
+   "center": [
+    0.257,
+    47.214,
+    -0.166
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.021,
+   "p95": 0.028,
+   "max": 0.044,
+   "n_points": 10154
+  },
+  "viewer_roll": {
+   "theta": -2.96803,
+   "phi": 1.55054,
+   "radius": 534.619,
+   "fov": 13.6004,
+   "center": [
+    0.257,
+    47.214,
+    -0.164
+   ],
+   "roll": -0.000118
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.006,
+   "max": 0.013
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "SIFT tracks shared with neighbouring frames (590 obs, median 0.17 px)",
+   "P24 outline anchors (123 pts, median 0.39 px)"
+  ],
+  "checks": [
+   "reflector_rear_R (held out, leave-one-frame-out: 1.22 px)",
+   "rear_H (held out, leave-one-frame-out: 0.07 px)",
+   "reflector_rear_L (held out, leave-one-frame-out: 1.45 px)",
+   "held-out SIFT tracks (53 obs, median 0.36 px, p90 1.20 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-29": {
+  "frame": "30",
+  "photo": "refs/honda360/30.jpg",
+  "solved": {
+   "position": [
+    -1125.681,
+    69.587,
+    -410.926
+   ],
+   "target": [
+    0.19,
+    48.793,
+    0.12
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.0449,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.342963028,
+     -0.00078392,
+     0.939348576
+    ],
+    [
+     -0.016025734,
+     -0.999849228,
+     -0.006685522
+    ],
+    [
+     0.93921219,
+     -0.017346637,
+     0.342898756
+    ]
+   ],
+   "C": [
+    -20.262262,
+    1.252559,
+    -7.396674
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -2.79163,
+   "phi": 1.55251,
+   "radius": 533.48,
+   "fov": 13.6004,
+   "center": [
+    0.211,
+    47.403,
+    0.025
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.143,
+   "p95": 0.189,
+   "max": 0.294,
+   "n_points": 10312
+  },
+  "viewer_roll": {
+   "theta": -2.79161,
+   "phi": 1.55229,
+   "radius": 533.477,
+   "fov": 13.6004,
+   "center": [
+    0.209,
+    47.402,
+    0.036
+   ],
+   "roll": -0.000788
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.007,
+   "max": 0.014
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (100 pts)",
+   "rim pinstripe RL (88 pts)",
+   "SIFT tracks shared with neighbouring frames (571 obs, median 0.19 px)",
+   "P24 outline anchors (111 pts, median 0.49 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "rear_H (held out, leave-one-frame-out: 0.37 px)",
+   "reflector_rear_L (held out, leave-one-frame-out: 0.22 px)",
+   "held-out SIFT tracks (55 obs, median 0.43 px, p90 1.69 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-30": {
+  "frame": "31",
+  "photo": "refs/honda360/31.jpg",
+  "solved": {
+   "position": [
+    -1036.755,
+    69.355,
+    -599.428
+   ],
+   "target": [
+    0.2,
+    48.805,
+    0.089
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.0583,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.500534575,
+     -0.00101801,
+     0.865715948
+    ],
+    [
+     -0.014340951,
+     -0.999852343,
+     -0.00946731
+    ],
+    [
+     0.865597756,
+     -0.017153906,
+     0.500446069
+    ]
+   ],
+   "C": [
+    -18.661593,
+    1.248385,
+    -10.789708
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -2.61749,
+   "phi": 1.55292,
+   "radius": 533.139,
+   "fov": 13.6004,
+   "center": [
+    0.237,
+    47.416,
+    -0.006
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.188,
+   "p95": 0.264,
+   "max": 0.403,
+   "n_points": 10368
+  },
+  "viewer_roll": {
+   "theta": -2.61747,
+   "phi": 1.55248,
+   "radius": 533.132,
+   "fov": 13.6004,
+   "center": [
+    0.234,
+    47.415,
+    0.009
+   ],
+   "roll": -0.001023
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.002,
+   "p95": 0.008,
+   "max": 0.016
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (187 pts)",
+   "rim pinstripe RL (201 pts)",
+   "SIFT tracks shared with neighbouring frames (595 obs, median 0.21 px)",
+   "P24 outline anchors (152 pts, median 0.44 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "rear_H (held out, leave-one-frame-out: 0.29 px)",
+   "reflector_rear_L (held out, leave-one-frame-out: 0.17 px)",
+   "held-out SIFT tracks (38 obs, median 0.55 px, p90 1.22 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-31": {
+  "frame": "32",
+  "photo": "refs/honda360/32.jpg",
+  "solved": {
+   "position": [
+    -917.862,
+    70.404,
+    -771.745
+   ],
+   "target": [
+    0.163,
+    48.78,
+    0.161
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.1366,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.643596657,
+     -0.002384281,
+     0.76536113
+    ],
+    [
+     -0.012261972,
+     -0.999834681,
+     -0.013425886
+    ],
+    [
+     0.765266612,
+     -0.018025692,
+     0.643461022
+    ]
+   ],
+   "C": [
+    -16.521519,
+    1.267275,
+    -13.891407
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -2.44257,
+   "phi": 1.55302,
+   "radius": 533.89,
+   "fov": 13.6004,
+   "center": [
+    0.22,
+    47.39,
+    0.05
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.44,
+   "p95": 0.685,
+   "max": 1.012,
+   "n_points": 10362
+  },
+  "viewer_roll": {
+   "theta": -2.44252,
+   "phi": 1.55161,
+   "radius": 533.867,
+   "fov": 13.6004,
+   "center": [
+    0.21,
+    47.388,
+    0.086
+   ],
+   "roll": -0.002389
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.003,
+   "p95": 0.008,
+   "max": 0.02
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (358 pts)",
+   "rim pinstripe RL (353 pts)",
+   "SIFT tracks shared with neighbouring frames (737 obs, median 0.18 px)",
+   "P24 outline anchors (161 pts, median 0.47 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "rear_H (held out, leave-one-frame-out: 0.21 px)",
+   "reflector_rear_L (held out, leave-one-frame-out: 2.06 px)",
+   "held-out SIFT tracks (49 obs, median 0.36 px, p90 1.59 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-32": {
+  "frame": "33",
+  "photo": "refs/honda360/33.jpg",
+  "solved": {
+   "position": [
+    -769.785,
+    70.519,
+    -919.817
+   ],
+   "target": [
+    0.126,
+    48.813,
+    0.194
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.1591,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.766922672,
+     -0.002776508,
+     0.641733516
+    ],
+    [
+     -0.009480487,
+     -0.999832494,
+     -0.015655787
+    ],
+    [
+     0.641669491,
+     -0.018090724,
+     0.766767886
+    ]
+   ],
+   "C": [
+    -13.856121,
+    1.269349,
+    -16.556698
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -2.26771,
+   "phi": 1.55361,
+   "radius": 534.008,
+   "fov": 13.6004,
+   "center": [
+    0.201,
+    47.422,
+    0.085
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.528,
+   "p95": 0.92,
+   "max": 1.293,
+   "n_points": 10364
+  },
+  "viewer_roll": {
+   "theta": -2.26768,
+   "phi": 1.55154,
+   "radius": 533.974,
+   "fov": 13.6004,
+   "center": [
+    0.186,
+    47.421,
+    0.129
+   ],
+   "roll": -0.002781
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.003,
+   "p95": 0.009,
+   "max": 0.023
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (353 pts)",
+   "rim pinstripe RL (343 pts)",
+   "SIFT tracks shared with neighbouring frames (793 obs, median 0.19 px)",
+   "P24 outline anchors (151 pts, median 0.49 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_L (held out, leave-one-frame-out: 0.87 px)",
+   "rear_H (held out, leave-one-frame-out: 0.39 px)",
+   "reflector_rear_L (held out, leave-one-frame-out: 1.96 px)",
+   "held-out SIFT tracks (51 obs, median 0.44 px, p90 1.17 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-33": {
+  "frame": "34",
+  "photo": "refs/honda360/34.jpg",
+  "solved": {
+   "position": [
+    -596.939,
+    72.382,
+    -1040.058
+   ],
+   "target": [
+    0.034,
+    48.776,
+    0.268
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.2186,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.867374637,
+     -0.003814191,
+     0.497641127
+    ],
+    [
+     -0.006484539,
+     -0.999799112,
+     -0.018965374
+    ],
+    [
+     0.497613495,
+     -0.019677058,
+     0.867175659
+    ]
+   ],
+   "C": [
+    -10.744899,
+    1.302872,
+    -18.721047
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -2.09179,
+   "phi": 1.55328,
+   "radius": 533.949,
+   "fov": 13.6004,
+   "center": [
+    0.132,
+    47.382,
+    0.152
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 0.803,
+   "p95": 1.485,
+   "max": 1.958,
+   "n_points": 10419
+  },
+  "viewer_roll": {
+   "theta": -2.09183,
+   "phi": 1.54996,
+   "radius": 533.892,
+   "fov": 13.6004,
+   "center": [
+    0.104,
+    47.384,
+    0.211
+   ],
+   "roll": -0.003819
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.004,
+   "p95": 0.009,
+   "max": 0.025
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (360 pts)",
+   "rim pinstripe RL (360 pts)",
+   "SIFT tracks shared with neighbouring frames (836 obs, median 0.18 px)",
+   "P24 outline anchors (180 pts, median 0.50 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_L (held out, leave-one-frame-out: 0.61 px)",
+   "rear_H (held out, leave-one-frame-out: 0.72 px)",
+   "reflector_rear_L (held out, leave-one-frame-out: 2.72 px)",
+   "held-out SIFT tracks (52 obs, median 0.37 px, p90 1.15 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-34": {
+  "frame": "35",
+  "photo": "refs/honda360/35.jpg",
+  "solved": {
+   "position": [
+    -403.716,
+    75.215,
+    -1129.629
+   ],
+   "target": [
+    -0.152,
+    48.699,
+    0.35
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.2541,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.941765484,
+     -0.004433139,
+     0.336241164
+    ],
+    [
+     -0.003254831,
+     -0.999746084,
+     -0.022297392
+    ],
+    [
+     0.336254635,
+     -0.022093322,
+     0.941511925
+    ]
+   ],
+   "C": [
+    -7.26689,
+    1.353865,
+    -20.333318
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -1.91365,
+   "phi": 1.55145,
+   "radius": 534.188,
+   "fov": 13.6004,
+   "center": [
+    -0.031,
+    47.298,
+    0.241
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 1.06,
+   "p95": 2.015,
+   "max": 2.434,
+   "n_points": 10532
+  },
+  "viewer_roll": {
+   "theta": -1.9139,
+   "phi": 1.54754,
+   "radius": 534.116,
+   "fov": 13.6004,
+   "center": [
+    -0.073,
+    47.307,
+    0.303
+   ],
+   "roll": -0.004438
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.004,
+   "p95": 0.01,
+   "max": 0.026
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (360 pts)",
+   "rim pinstripe RL (360 pts)",
+   "SIFT tracks shared with neighbouring frames (848 obs, median 0.19 px)",
+   "P24 outline anchors (268 pts, median 0.49 px)",
+   "wheel centre caps (2)"
+  ],
+  "checks": [
+   "marker_front_L (held out, leave-one-frame-out: 0.31 px)",
+   "reflector_rear_L (held out, leave-one-frame-out: 3.30 px)",
+   "held-out SIFT tracks (62 obs, median 0.51 px, p90 1.35 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "view-35": {
+  "frame": "36",
+  "photo": "refs/honda360/36.jpg",
+  "solved": {
+   "position": [
+    -200.797,
+    74.708,
+    -1182.371
+   ],
+   "target": [
+    -0.208,
+    48.733,
+    0.313
+   ],
+   "fy": 4528.441,
+   "cx": 960.319,
+   "cy": 534.744,
+   "width": 1920,
+   "height": 1080,
+   "roll_deg": 0.2478,
+   "projection": "pinhole, square pixels, no distortion; pixel (0,0) = top-left image corner"
+  },
+  "solved_m": {
+   "R": [
+    [
+     -0.985926647,
+     -0.004323183,
+     0.167122583
+    ],
+    [
+     0.000643383,
+     -0.999756299,
+     -0.022066444
+    ],
+    [
+     0.167177252,
+     -0.021648371,
+     0.985689157
+    ]
+   ],
+   "C": [
+    -3.614343,
+    1.344745,
+    -21.282685
+   ],
+   "K": [
+    [
+     4528.4409,
+     0.0,
+     960.3187
+    ],
+    [
+     0.0,
+     4528.4409,
+     534.744
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  "viewer": {
+   "theta": -1.73834,
+   "phi": 1.55061,
+   "radius": 534.025,
+   "fov": 13.6004,
+   "center": [
+    -0.07,
+    47.319,
+    0.241
+   ]
+  },
+  "viewer_cost_px": {
+   "median": 1.355,
+   "p95": 2.128,
+   "max": 2.599,
+   "n_points": 10696
+  },
+  "viewer_roll": {
+   "theta": -1.73888,
+   "phi": 1.54799,
+   "radius": 533.973,
+   "fov": 13.6004,
+   "center": [
+    -0.123,
+    47.341,
+    0.281
+   ],
+   "roll": -0.004328
+  },
+  "viewer_roll_cost_px": {
+   "median": 0.004,
+   "p95": 0.01,
+   "max": 0.026
+  },
+  "revision": "calib-v2",
+  "anchors": [
+   "rim pinstripe FL (360 pts)",
+   "rim pinstripe RL (360 pts)",
+   "SIFT tracks shared with neighbouring frames (826 obs, median 0.21 px)",
+   "P24 outline anchors (356 pts, median 0.45 px)",
+   "wheel centre caps (1)"
+  ],
+  "checks": [
+   "marker_front_L (held out, leave-one-frame-out: 1.37 px)",
+   "held-out SIFT tracks (54 obs, median 0.48 px, p90 1.57 px)"
+  ],
+  "vehicle_state": "all closed, wheels straight, Honda CGI stance (see calib/README.md)"
+ },
+ "_viewer_cost_all_px": {
+  "median": 0.475732004623296,
+  "p95": 2.012088916583918,
+  "max": 3.116983429872003
+ }
+}

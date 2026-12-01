@@ -1,52 +1,64 @@
-import { loadCivicViews } from './civic-views.js?v=72e382940c';
-
 const room = document.getElementById('photo-room');
 const photo = document.getElementById('photo');
 const error = document.getElementById('photo-error');
 const angles = document.getElementById('photo-angle');
 const more = document.getElementById('more');
 const nav = document.querySelector('.mode-switch');
-const creditText = document.getElementById('photo-credit');
+let sourcePromise;
 const matchButton = document.getElementById('match-view');
-
-let loadedViews;
-
+const compareButton = document.getElementById('compare-view');
+const comparison = document.getElementById('comparison-controls');
+const split = document.getElementById('comparison-split');
+function matchAngle() {
+  const option = angles.selectedOptions[0];
+  if (!option) return;
+  document.documentElement.dataset.matchView = option.label;
+  window.dispatchEvent(new CustomEvent('match-civic-view', {detail: option.label}));
+}
+function setComparison(enabled) {
+  compareButton.setAttribute('aria-pressed', String(enabled));
+  comparison.hidden = !enabled;
+  document.documentElement.classList.toggle('compare-photos', enabled);
+  if (enabled) matchAngle();
+  else delete document.documentElement.dataset.matchView;
+}
+compareButton.addEventListener('click', () => {
+  if (angles.selectedIndex >= 0) setComparison(comparison.hidden);
+});
+split.addEventListener('input', () => {
+  room.style.setProperty('--photo-share', split.value + '%');
+  split.setAttribute('aria-valuetext', split.value + ' percent photo');
+});
 matchButton.addEventListener('click', () => {
   const option = angles.selectedOptions[0];
-  if (!option?.dataset.photoView) return;
-  document.documentElement.dataset.matchView = option.dataset.photoView;
+  if (!option) return;
+  document.documentElement.dataset.matchView = option.label;
   location.hash = 'model';
-  window.dispatchEvent(new CustomEvent('match-civic-view', { detail: option.dataset.photoView }));
+  window.dispatchEvent(new CustomEvent('match-civic-view', {detail: option.label}));
 });
 
-function updateMatch() {
-  const option = angles.selectedOptions[0];
-  matchButton.disabled = !option?.dataset.photoView || document.documentElement.dataset.modelReady !== 'stock';
-  matchButton.textContent = 'Match in 3D';
+const preloaded = new Set();
+function preloadAngle(index) {
+  const option = angles.options[(index + angles.length) % angles.length];
+  if (!option || preloaded.has(option.value)) return;
+  preloaded.add(option.value);
+  const img = new Image();
+  img.src = option.value;
 }
-window.addEventListener('model-ready', updateMatch);
 
 function showAngle() {
   const option = angles.selectedOptions[0];
   if (!option) return;
   error.hidden = true;
   photo.hidden = false;
-  photo.alt = option.label + ' · ' + option.dataset.credit;
-  const fullPhoto = document.getElementById('full-photo');
-  const fullUrl = option.dataset.original || option.value;
-  if (fullUrl) {
-    fullPhoto.href = fullUrl;
-    fullPhoto.hidden = false;
-  } else {
-    fullPhoto.hidden = true;
-  }
-  if (creditText && option.dataset.credit) {
-    creditText.textContent = option.dataset.credit;
-  }
-  for (const id of ['photo-source', 'photo-source-fallback']) document.getElementById(id).href = option.dataset.source;
-  updateMatch();
-  document.getElementById('compare-frames').href = './frame-by-frame/' + (option.dataset.photoView ? '#' + option.dataset.photoView : '');
+  photo.alt = 'Boost Blue Pearl Honda Civic Type R, ' + option.label.toLowerCase() + ' view';
   photo.src = option.value;
+  preloaded.add(option.value);
+  if (!comparison.hidden) matchAngle();
+  if (angles.length > 1) {
+    preloadAngle(angles.selectedIndex + 1);
+    preloadAngle(angles.selectedIndex - 1);
+  }
 }
 
 function moveAngle(delta) {
@@ -64,65 +76,39 @@ angles.addEventListener('change', showAngle);
 document.getElementById('previous-view').addEventListener('click', () => moveAngle(-1));
 document.getElementById('next-view').addEventListener('click', () => moveAngle(1));
 
-function selectRequestedPhoto() {
-  const preset = document.documentElement.dataset.photoPreset;
-  if (!preset) return;
-  const option = [...angles.options].find(
-    item => item.dataset.photoView === preset || item.dataset.preset === preset || item.dataset.id === preset
-  );
-  if (option) angles.selectedIndex = option.index;
-  delete document.documentElement.dataset.photoPreset;
-}
-
 async function loadAngles() {
-  if (angles.length) {
-    selectRequestedPhoto();
-    showAngle();
-    return;
-  }
+  if (angles.length) return;
   try {
-    loadedViews ??= loadCivicViews();
-    const { views } = await loadedViews;
+    sourcePromise ??= fetch('./civic-views.json?v=15da080d2d').then(response => {
+      if (!response.ok) throw new Error('Camera list unavailable');
+      return response.json();
+    });
+    const sources = await sourcePromise;
     if (angles.length) return;
-    if (!views.length) {
-      photo.hidden = true;
-      error.hidden = false;
-      return;
-    }
-    const orderedGroups = ['Exterior', 'Interior', 'Powertrain'];
-    const extraGroups = [...new Set(views.map(v => v.group).filter(g => g && !orderedGroups.includes(g)))];
-    for (const groupName of [...orderedGroups, ...extraGroups]) {
-      const items = views.filter(item => (item.group || 'Exterior') === groupName);
-      if (!items.length) continue;
-      const group = document.createElement('optgroup');
-      group.label = groupName;
-      for (const view of items) {
-        const option = new Option(view.label, view.preview || view.image || '');
-        option.dataset.id = view.id || '';
-        option.dataset.original = view.image || '';
-        option.dataset.photoView = view.camera ? view.photoView : '';
-        option.dataset.source = view.source;
-        option.dataset.preset = view.preset || '';
-        option.dataset.credit = view.credit || '';
-        group.append(option);
-      }
-      angles.append(group);
-    }
-    selectRequestedPhoto();
+    for (const [name, src] of Object.entries(sources)) angles.add(new Option(name, src));
+    const query = new URLSearchParams(location.search);
+    const frame = query.get('frame');
+    const validFrame = frame !== null && /^\d+$/.test(frame) && Number(frame) < angles.length;
+    if (validFrame) angles.selectedIndex = Number(frame);
     showAngle();
+    if (validFrame && query.has('compare') && !query.has('model') && location.hash === '#civic-views') {
+      setComparison(true);
+    }
   } catch {
-    loadedViews = undefined;
+    sourcePromise = undefined;
     photo.hidden = true;
     error.hidden = false;
   }
 }
 
-// Each tab is a URL hash. Every hash without its own tab, such as #rear or #photo-..., shows the 3D model.
-function updateMode() {
+// Each tab is a URL hash. Every hash without its own tab, such as #rear, shows the 3D model.
+function updateMode(event) {
   const gallery = location.hash === '#civic-views';
-  const tab = gallery ? '#civic-views' : '#model';
+  if (!gallery && !comparison.hidden) setComparison(false);
+  const tab = gallery ? location.hash : '#model';
   document.documentElement.classList.toggle('show-photos', gallery);
-  document.documentElement.classList.remove('hide-hud');
+  // A tab change shows the controls again (H hides them); the first call keeps ?hud=0.
+  if (event) document.documentElement.classList.remove('hide-hud');
   room.hidden = !gallery;
   more.open = false;
   for (const link of nav.querySelectorAll('a')) {
@@ -135,14 +121,13 @@ function updateMode() {
 
 window.addEventListener('hashchange', updateMode);
 updateMode();
-
 document.addEventListener('pointerdown', event => {
   if (more.open && !more.contains(event.target)) more.open = false;
 });
 more.addEventListener('click', event => {
-  if (event.target.closest('.panel-buttons button')) {
+  if (event.target.closest('[data-panel]')) {
     more.open = false;
-    more.querySelector('summary').focus({ preventScroll: true });
+    more.querySelector('summary').focus({preventScroll: true});
   }
 });
 window.addEventListener('keydown', event => {
@@ -151,17 +136,16 @@ window.addEventListener('keydown', event => {
     more.open = false;
     more.querySelector('summary').focus();
   }
-  if (room.hidden || event.target === angles) return;
+  if (room.hidden || event.target === angles || event.target === split) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     moveAngle(event.key === 'ArrowLeft' ? -1 : 1);
   }
 });
-
 let swipe;
 room.querySelector('figure').addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.button !== 0 || event.target.closest('a, button')) return;
-  swipe = { x: event.clientX, y: event.clientY };
+  if (!event.isPrimary || event.button !== 0 || event.target.closest('a, button, #comparison-controls')) return;
+  swipe = {x: event.clientX, y: event.clientY};
   event.currentTarget.setPointerCapture(event.pointerId);
 });
 room.addEventListener('pointerup', event => {

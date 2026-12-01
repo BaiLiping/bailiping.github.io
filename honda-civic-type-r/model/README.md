@@ -1,4 +1,31 @@
-# 2020 Civic Type R (FK8): exterior rebuilt from Honda's references
+# 2020 Civic Type R (FK8): model and build notes
+
+The live model is `../honda_civic_type_r.glb`, in 1:18-scale millimetres (one unit = 18 mm) with the GT3 page's rig names: `Pivot_Body_Assembly` { doors, `Pivot_Hood`, `Pivot_Hatch` { `Pivot_Rear_Wing` }, `Pivot_Fuel_Flap` }, `Pivot_Drivetrain_Chassis` { `Pivot_Transaxle_6MT` }, `Pivot_K20C1_Engine`, `Pivot_Exhaust_System`, `Pivot_Interior_Cabin` and `Pivot_Corner_*` { `Pivot_WheelSpin_*` }.
+
+## December 2026 refinement
+
+The November model matched Honda's silhouettes, but close up its panels were lumpy and its paint/black edges ragged: it came from a visual-hull signed-distance field cut by drawing labels. In December the front, the sides and greenhouse, and the upper rear were rebuilt as modelled surfaces made from explicit curves:
+- **Sides and greenhouse:** doors with crisp shoulder, kick-up and lower creases, 3.75 mm shut lines with rolled edges, shut faces and inner panels; handles and pockets, mirrors, pillars and frames, glass, windshield with frit and wipers, roof and shark fin, rear quarters with the fuel flap, sills and skirts. The widths follow the P24 plan lines.
+- **Front:** hood with its crowned centre, crests and scoop, the hood underside and prop rod, fenders with vents and arch lips, the bumper with fog pockets, painted blades, intakes and slats, LED headlamps with lens, cells and light guide, grilles and badges, the lower grille, the splitter with its red line, and the front wheel-arch liners.
+- **Upper rear:** hatch glass, painted side frames, roof spoiler with vortex generators, crossbar and high-mount stop lamp, lower glass, hatch panel with plate recess, badges, wiper, and the wing with its uprights and pylons.
+- **Kept from the November model:** taillamps, rear bumper, vents, diffuser, exhaust outlets, the hatch interior and cargo opening, and all mechanicals and the cabin. The wheels and tyres were scaled to the 245/30ZR20 size: 655 mm, where the November tyres measured 685 mm.
+
+**Cameras.** Every Honda frame now has its own calibrated camera: `cameras.json`, as `view-00`…`view-35`, in both solved and viewer form. They were fitted without any model, from the red rim pinstripes, the wheel caps on the 2700 mm wheelbase, about 30,000 feature tracks and P24 outline anchors. The earlier turntable fit had the wrong lens: an equivalent of 50 mm at 13.4 m, where the right one is 85 mm at 21.5 m. That error caused the "body sits 49 mm low" and "longer nose" mismatches. With the right lens, Honda's renders and the P24 drawing agree within 0.4%, and held-out landmarks reproject within about 0.4 px.
+
+**Fit.** The mean silhouette overlap over the 36 frames is 0.974, with a mean boundary distance of 3.1 px. The November model scored 0.965 and 3.8 px through the same cameras.
+
+**Reference rules.** Honda's renders and the P24 drawing decide. A third-party Sketchfab model, "Honda Civic Type R 2020" by DR1KING100K, CC BY 4.0, was used only to look and compare; none of its geometry is in this model. `inventory.json` lists the references and why any were excluded. The Honda views tab rehosts American Honda's 36 frames with credit. Bring a Trailer photos are linked from Model references rather than rehosted.
+
+**Source.** `source-v3.zip` holds the build scripts, the shared boundary curves and the integration steps; its `README.md` is the shared contract. The Honda images and the reference meshes are not included.
+
+**Known gaps:**
+- The rear lamps, bumper and diffuser are still the November parts. Thin dark slivers show where the old lamps meet the new quarter panels.
+- The open hatch shows the inside of the new skins.
+- The headlamp's LED cells pick up a blue reflection.
+- Hidden details are inferred: the hood hinge axis and the depths of the front recesses.
+
+## November 2026 build (history)
+
 
 The live model is `../honda_civic_type_r.glb`. The exterior panels were rebuilt from Honda’s references in November 2026 and fitted around the previous model’s running gear, brakes, engine, gearbox and cabin.
 
@@ -21,9 +48,9 @@ The live model is `../honda_civic_type_r.glb`. The exterior panels were rebuilt 
 
 ## Moving panels
 
-The rear opening has a continuous painted flange, a rubber seal, a sill plate and a carpeted load floor. The wing, upper spoiler, glass and inner lamp segments follow the hatch through its 88° travel. Two telescoping supports aim at the body and hatch sockets throughout the motion. A 2021 U.S. FK8 in Boost Blue supplies the open-hatch reference. Its rear seatbacks are folded. [Matched open-hatch photograph and model](https://bailiping.com/honda-civic-type-r/frame-by-frame/#photo-fk8-open-hatch)
+The rear opening has a continuous painted flange, a rubber seal, a sill plate and a carpeted load floor. The wing, upper spoiler, glass and inner lamp segments follow the hatch through its 88° travel. Two telescoping supports aim at the body and hatch sockets throughout the motion. A 2021 U.S. FK8 in Boost Blue supplies the open-hatch reference. Its rear seatbacks are folded. [Open-hatch photographs · Bring a Trailer](https://bringatrailer.com/listing/2021-honda-civic-type-r-5/)
 
-The hood seam follows Honda’s P24 plan across the painted strip ahead of the bonnet and along the upper edges of both headlamps. The bumper garnish and lights stay on the body. The moving skin folds into a continuous inner pressing, with four recesses, a crosswise scoop air guide and the latch. The hood pivots on two cowl hinges, lifts clear of the passenger-side support rod and settles at approximately 52° as the rod seats in its socket. The open angle and hinge depth are estimated from photographs of a 2021 Boost Blue FK8. [Front photograph and model](https://bailiping.com/honda-civic-type-r/frame-by-frame/#photo-fk8-open-hood) · [Side photograph](https://bringatrailer.com/wp-content/uploads/2023/05/untitled-98-09851-scaled.jpg) · [Honda hood operation](https://owners.honda.com/utility/download?path=%2Fstatic%2Fpdfs%2F2020%2FCivic+Hatchback%2F2020_Civic_5D_Hood_Release.pdf)
+The hood seam follows Honda’s P24 plan across the painted strip ahead of the bonnet and along the upper edges of both headlamps. The bumper garnish and lights stay on the body. The moving skin folds into a continuous inner pressing, with four recesses, a crosswise scoop air guide and the latch. The hood pivots on two cowl hinges, lifts clear of the passenger-side support rod and settles at approximately 52° as the rod seats in its socket. The open angle and hinge depth are estimated from photographs of a 2021 Boost Blue FK8. [Open-hood photographs · Bring a Trailer](https://bringatrailer.com/listing/2021-honda-civic-type-r-5/) · [Side photograph](https://bringatrailer.com/wp-content/uploads/2023/05/untitled-98-09851-scaled.jpg) · [Honda hood operation](https://owners.honda.com/utility/download?path=%2Fstatic%2Fpdfs%2F2020%2FCivic+Hatchback%2F2020_Civic_5D_Hood_Release.pdf)
 
 Honda's accessory installation drawing locates the guide and its fasteners. A photograph of a bare FK8 hood supplies the pressing outline. [American Honda installation drawing](https://www.bernardiparts.com/Images/Install/2020_CivicTypeR_AirIntakeTrim_AII11806-113.pdf) · [Redline Auto Parts FK8 hood](https://www.redlineautoparts.com/honda/2017-2021-civic-type-r/2017-2021-fk8-honda-civic-type-r-oem-hood-panel-w-scoop-tr105/)
 
@@ -34,7 +61,7 @@ The original visual-hull build recorded these silhouette overlaps against Honda�
 - **Frame 19** (passenger side): 0.966
 - **Frame 28** (rear): 0.955
 
-The public viewer includes 30 matched views. The final compressed model was checked against all 36 original studio frames at 1920 × 1080. With the studio floor shadow removed, the mean silhouette overlap is 0.948 and the mean distance between boundaries is 4.6 pixels. The model measures 4564.6 mm long, 1876.0 mm wide across the body and 1456.4 mm high including the roof antenna. The corresponding U.S. factory dimensions are 4556.8, 1877.1 and 1435.1 mm. The model’s wheelbase matches the 2700 mm factory figure. [Honda U.S. specifications](https://hondanews.com/en-US/honda-automobiles/releases/release-9349200e0db74014eece042d0a003399-2020-civic-type-r-specifications-features) · [Honda Japan three-view drawing](https://www.honda.co.jp/factbook/auto/CIVIC_TYPE_R/202010/P24.pdf)
+The page’s Honda views tab shows all 36 of Honda’s studio frames and compares each one with the model through its own camera (Compare). The final compressed model was checked against all 36 original studio frames at 1920 × 1080. With the studio floor shadow removed, the mean silhouette overlap is 0.948 and the mean distance between boundaries is 4.6 pixels. The model measures 4564.6 mm long, 1876.0 mm wide across the body and 1456.4 mm high including the roof antenna. The corresponding U.S. factory dimensions are 4556.8, 1877.1 and 1435.1 mm. The model’s wheelbase matches the 2700 mm factory figure. [Honda U.S. specifications](https://hondanews.com/en-US/honda-automobiles/releases/release-9349200e0db74014eece042d0a003399-2020-civic-type-r-specifications-features) · [Honda Japan three-view drawing](https://www.honda.co.jp/factbook/auto/CIVIC_TYPE_R/202010/P24.pdf)
 
 ## Known differences
 - Taillamp inner cells and the rear vent detail are simpler than Honda's.
@@ -49,8 +76,8 @@ The build scripts are in `rebuild/`. Honda's drawing and renders are not include
 
 Rebuilding the panel edges requires the body field and Honda drawing masks used by `cutpanels.py`. The compressed assembly passed to the final refinement must already contain those panel cuts.
 
-The viewer uses a separate pair of ambient visibility values per vertex for the closed and open assemblies. To regenerate it from the published GLB, install NumPy, SciPy, DracoPy and Mitsuba 3 and run the following from the viewer directory. Add `--variant cuda_ad_rgb` to use an NVIDIA GPU.
+The earlier viewer darkened enclosed surfaces with a baked per-vertex visibility file (`rebuild/bake_visibility.py`). The current viewer does not use it, because the values belong to one exact GLB.
 
-```sh
-python model/rebuild/bake_visibility.py honda_civic_type_r.glb studio-visibility.bin.gz
-```
+## Viewer rig
+
+The published GLB follows the rig of the Porsche 911 GT3 page: 1:18-scale millimetres (one unit is 18 mm), X forward, Y up, Z to the car’s right, and the GT3 assembly names (`Pivot_Body_Assembly` with the four doors, `Pivot_Hood`, `Pivot_Hatch` with `Pivot_Rear_Wing`, and `Pivot_Fuel_Flap`; `Pivot_Drivetrain_Chassis` with `Pivot_Transaxle_6MT`; `Pivot_K20C1_Engine`; `Pivot_Exhaust_System`; `Pivot_Interior_Cabin`; `Pivot_Corner_*` with `Pivot_WheelSpin_*`). Hinge pivots carry their axis and opening angle as `hingeAxis` and `openAngleDegrees` extras. The conversion from the metre-scale build is scripted in the build workspace (`apply_contract.py` with `rig_contract.json`).
