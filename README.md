@@ -105,6 +105,16 @@ See [the job watch documentation](career/README.md) for sources, local commands,
 status rules, and maintenance. The homepage also links directly to Potential
 Jobs under the Career heading.
 
+**Industry Analysis** at `/career/industry-analysis/` follows analyst research
+on integrated sensing and communication, next-generation mobile networks, and
+the connection between ISAC and robotics. A separate weekly discovery task
+maintains the dated reading list and editorial assessment on Monday mornings
+in Europe/Stockholm. Entries distinguish publication dates, access limitations,
+direct ISAC coverage, and broader network economics. Vendor and technical
+publications are labeled as context. See
+[the industry analysis documentation](career/industry-analysis/README.md)
+for the data schema and publishing checks.
+
 ## Structure
 
 - `/gaussian-splatting-training/` is a 39-slide Bento lesson on the original 3DGS photometric loss, alpha-compositing gradients, continuous optimization, adaptive density control and joint pose–splat estimation. The joint section compares the original photometric objective with MonoGS tracking and mapping losses, traces gradients into pose and splat parameters, and explains differentiability limits and gauge freedoms. Two computed labs fit anisotropic 2D splats and resolve a single-camera depth ambiguity. Expanded reading notes and a per-pixel contribution inspector explain the equations. It is listed under Random thoughts and complements the existing `/3dgs/` overview. Build commands and numerical checks are in `gaussian-splatting-training/README.md`.

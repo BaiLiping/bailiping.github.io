@@ -1,0 +1,452 @@
+{
+  "schema_version": 1,
+  "last_checked": "2026-12-01",
+  "schedule_label": "Weekly · Monday mornings (Europe/Stockholm)",
+  "coverage_note": "Initial reading list, reviewed on 1 December 2026, with a dedicated ISAC-for-robotics focus. These publications appeared on different dates, not all this week. Paid-research previews are identified explicitly. Vendor forecasts and technical publications appear as context.",
+  "latest_brief": {
+    "date": "2026-12-01",
+    "title": "The commercial test for network sensing",
+    "summary": "Editorial synthesis: the most useful industry signals are customers willing to pay for sensing, integration with existing networks, and repeatable operational benefits. Robotics makes these questions concrete through localization, navigation, and coordinated fleets. The sources below keep direct ISAC analysis separate from broader network forecasts.",
+    "takeaways": [
+      {
+        "title": "A network capability needs a service model",
+        "text": "ABI’s public ISAC preview emphasizes managed deployments with operational value. For distributed sensing and tracking research, a useful question is how accuracy, latency, handover reliability, and processing costs affect a deployable service.",
+        "sources": [
+          "abi-isac-commercial-2026"
+        ]
+      },
+      {
+        "title": "6G adoption forecasts are not ISAC market forecasts",
+        "text": "Omdia projects 424 million 6G subscriptions in 2031. Ericsson’s new vendor forecast projects more than 590 million in 2032. Different horizons and assumptions prevent a direct comparison, and neither number measures demand for sensing.",
+        "sources": [
+          "omdia-6g-outlook-2026",
+          "ericsson-mobility-2026-11"
+        ]
+      },
+      {
+        "title": "Operator investment remains a constraint",
+        "text": "Dell’Oro expects an evolutionary RAN cycle. Morgan Stanley’s conference summary highlights limits on telecom investment. Research that demonstrates additional customer value or lower deployment and operating costs is therefore particularly relevant.",
+        "sources": [
+          "delloro-6g-2026",
+          "morgan-stanley-tmt-2026"
+        ]
+      },
+      {
+        "title": "Robotics makes the sensing question concrete",
+        "text": "ABI discusses robot localization using Wi-Fi sensing, and Counterpoint links ISAC to warehouse positioning. ETSI highlights continuity across sensing regions. Together, they suggest research questions around robot perception, distributed tracking, and handover, while leaving commercial demand to be demonstrated.",
+        "sources": [
+          "abi-wifi-robotics-2025",
+          "counterpoint-robotics-5ga-2026",
+          "etsi-computing-isac-2026"
+        ]
+      }
+    ]
+  },
+  "reports": [
+    {
+      "id": "abi-isac-commercial-2026",
+      "title": "ISAC Moves into Formal 6G Standardization, but the Commercial Reality Is Becoming More Focused",
+      "publisher": "ABI Research",
+      "publisher_type": "Independent analyst",
+      "scope": "Direct ISAC",
+      "published": "2026-07-01",
+      "url": "https://www.abiresearch.com/market-research/insight/7788061-isac-moves-into-formal-6g-standardization-",
+      "access": "Public preview · subscription research",
+      "summary": [
+        "ABI’s public introduction describes ISAC developing into a managed network capability, with early use concentrated where sensing can improve operations."
+      ],
+      "relevance": "Connects distributed sensing and tracking to service operation. Evaluate accuracy, latency, resource coordination, and computational cost together.",
+      "limitations": "Summary uses the public introduction. The subscription research is not presented as a freely accessible full report, and no ISAC revenue forecast is inferred.",
+      "added": "2026-12-01",
+      "checked": "2026-12-01",
+      "tags": [
+        "ISAC",
+        "commercialization",
+        "distributed sensing",
+        "tracking",
+        "6G",
+        "IN-8208"
+      ]
+    },
+    {
+      "id": "altman-solon-6g-2026",
+      "title": "The Three Pillars of the 6G Business Case: Bits, Tokens, and Sensing",
+      "publisher": "Altman Solon",
+      "publisher_type": "Consultancy",
+      "scope": "Direct ISAC",
+      "published": "2026-11",
+      "url": "https://www.altmansolon.com/perspectives/6g-business-case",
+      "access": "Public analysis",
+      "summary": [
+        "Altman Solon examines connectivity efficiency, AI services, and sensing as potential components of the 6G business case. It treats ISAC as a longer-term opportunity and discusses industrial digital twins, robotics, and autonomous vehicles."
+      ],
+      "relevance": "Useful for asking who buys a sensing service, who captures its value, and how performance becomes a measurable customer outcome.",
+      "limitations": "Strategic scenarios and consultant judgments are not measured ISAC revenue. The page supplies a publication month but no day.",
+      "added": "2026-12-01",
+      "checked": "2026-12-01",
+      "tags": [
+        "ISAC",
+        "business models",
+        "6G",
+        "robotics",
+        "industrial sensing"
+      ]
+    },
+    {
+      "id": "abi-wifi-robotics-2025",
+      "title": "ISAC Unlocks Groundbreaking Wi-Fi Applications and Forces New Telco Business Models",
+      "publisher": "ABI Research",
+      "publisher_type": "Independent analyst",
+      "scope": "Direct ISAC",
+      "published": "2025-02-10",
+      "url": "https://www.abiresearch.com/blog/wi-fi-integrated-sensing-and-communication",
+      "access": "Public analyst article",
+      "summary": [
+        "ABI identifies robot localization and navigation as industrial Wi-Fi sensing applications and assigns the smart-manufacturing use case a medium monetization assessment."
+      ],
+      "relevance": "A concrete example of sensing and communications serving robotics. Compare positioning availability, deployment cost, and integration effort with existing robot sensors.",
+      "limitations": "This is Wi-Fi ISAC and older baseline reading. It does not establish production cellular-6G robot SLAM or a measured market size.",
+      "added": "2026-12-01",
+      "checked": "2026-12-01",
+      "tags": [
+        "robotics",
+        "ISAC",
+        "Wi-Fi sensing",
+        "localization",
+        "navigation",
+        "manufacturing"
+      ]
+    },
+    {
+      "id": "counterpoint-robotics-5ga-2026",
+      "title": "5G A Underpins the Intelligent Evolution of Humanoid Robots by Providing Network-level Support",
+      "publisher": "Counterpoint Research",
+      "publisher_type": "Independent analyst",
+      "scope": "Robotics outlook",
+      "published": "2026-09-08",
+      "url": "https://counterpointresearch.com/en/insights/5g-a-underpins-the-intelligent-evolution-of-humanoid-robots-by-providing-network-level-support",
+      "access": "Public analyst insight",
+      "summary": [
+        "Counterpoint examines 5G-Advanced support for the Beijing humanoid robot games. It separately discusses integrated sensing and communication for indoor robot positioning in logistics and warehousing."
+      ],
+      "relevance": "Connects robot coordination and distributed processing with network requirements, and identifies positioning as a specific sensing opportunity.",
+      "limitations": "The demonstrated networking is not all ISAC. Positioning performance claims lack detailed test conditions here and are not treated as independently verified benchmarks.",
+      "added": "2026-12-01",
+      "checked": "2026-12-01",
+      "tags": [
+        "robotics",
+        "5G-Advanced",
+        "ISAC",
+        "positioning",
+        "multi-robot coordination",
+        "warehousing"
+      ]
+    },
+    {
+      "id": "omdia-isac-review",
+      "title": "Integrated Sensing and Communication – Review and Outlook",
+      "publisher": "Omdia",
+      "publisher_type": "Independent analyst",
+      "scope": "Direct ISAC",
+      "published": null,
+      "url": "https://omdia.tech.informa.com/om138285/integrated-sensing-and-communication--review-and-outlook",
+      "access": "Public abstract · full report requires subscription",
+      "summary": [
+        "The public abstract identifies a dedicated review of ISAC development and the combination of sensing and communications in one wireless system."
+      ],
+      "relevance": "A directly relevant report to revisit when an updated edition or additional public findings become available.",
+      "limitations": "Only the abstract was available. No findings from the paid report are asserted. The publication date was not displayed, so this is not labeled a newly released report.",
+      "added": "2026-12-01",
+      "checked": "2026-12-01",
+      "tags": [
+        "ISAC",
+        "industry outlook",
+        "OM138285"
+      ]
+    },
+    {
+      "id": "abi-6g-market-data-2026",
+      "title": "6G Networks and Infrastructure",
+      "publisher": "ABI Research",
+      "publisher_type": "Independent analyst",
+      "scope": "Direct ISAC",
+      "published": "2026-05-28",
+      "url": "https://www.abiresearch.com/market-research/product/7787622-6g-networks-and-infrastructure",
+      "access": "Public description and table inventory · paid dataset",
+      "summary": [
+        "The listed dataset separately covers the installed base, shipments, and revenue of ISAC-enabled radios for 2029–2034, alongside broader 6G infrastructure."
+      ],
+      "relevance": "Provides a source to track ISAC-specific infrastructure metrics instead of substituting total 6G subscriptions or telecom investment.",
+      "limitations": "The public listing describes the dataset but does not disclose its ISAC forecast values. No market size is reproduced or estimated from the listing.",
+      "added": "2026-12-01",
+      "checked": "2026-12-01",
+      "tags": [
+        "ISAC",
+        "market data",
+        "radio infrastructure",
+        "MD-6G-101"
+      ]
+    },
+    {
+      "id": "omdia-6g-outlook-2026",
+      "title": "The 6G era begins in 2029, but growth will be slower than 5G",
+      "publisher": "Omdia",
+      "publisher_type": "Independent analyst",
+      "scope": "6G outlook",
+      "published": "2026-11-11",
+      "url": "https://omdia.tech.informa.com/blogs/2026/nov/the-6g-era-begins-in-2029-but-growth-will-be-slower-than-5g",
+      "access": "Public analyst article",
+      "summary": [
+        "Omdia forecasts initial commercial launches in 2029 and 424 million 6G subscriptions globally by 2031. It argues that enterprise uses, including ISAC and physical AI, offer stronger investment cases than smartphone upgrades alone."
+      ],
+      "relevance": "Frames sensing as a possible source of enterprise value while highlighting adoption and deployment constraints.",
+      "limitations": "These are attributed forecasts, not observed outcomes. Subscription counts do not measure ISAC deployments, sensing revenue, or research hiring.",
+      "added": "2026-12-01",
+      "checked": "2026-12-01",
+      "tags": [
+        "6G",
+        "ISAC",
+        "adoption",
+        "enterprise",
+        "physical AI"
+      ]
+    },
+    {
+      "id": "delloro-6g-2026",
+      "title": "Current 6G Trajectory is Evolutionary, According to Dell’Oro Group",
+      "publisher": "Dell’Oro Group",
+      "publisher_type": "Independent analyst",
+      "scope": "Network economics",
+      "published": "2026-06-11",
+      "url": "https://www.delloro.com/newsroom/current-6g-trajectory-is-evolutionary/",
+      "access": "Public announcement · full research report paid",
+      "summary": [
+        "The June 2026 report’s public summary forecasts about 1% annual growth in the overall radio access network (RAN) market during 2030–2034. It expects first-six-year 6G RAN revenue to be 10–20% below the comparable 5G period."
+      ],
+      "relevance": "Highlights the importance of demonstrable benefits and efficient integration when assessing the commercial case for adding sensing to networks.",
+      "limitations": "These forecasts concern RAN economics, not the ISAC market. The public announcement, rather than the paid report, is the evidence reviewed.",
+      "added": "2026-12-01",
+      "checked": "2026-12-01",
+      "tags": [
+        "6G",
+        "RAN",
+        "capex",
+        "infrastructure",
+        "market outlook"
+      ]
+    },
+    {
+      "id": "morgan-stanley-tmt-2026",
+      "title": "AI Growth and Disruption Shape Europe’s Tech Outlook",
+      "publisher": "Morgan Stanley Research",
+      "publisher_type": "Investment bank",
+      "scope": "Network economics",
+      "published": "2026-11-23",
+      "url": "https://www.morganstanley.com/insights/articles/european-tmt-conference-2026-ai-outlook",
+      "access": "Public research conference summary",
+      "summary": [
+        "Morgan Stanley’s European technology, media, and telecom conference summary identifies industry fragmentation and high debt as constraints on network investment. Telecom executives argued for consolidation."
+      ],
+      "relevance": "Useful background on the financing environment in which operators may consider new network capabilities.",
+      "limitations": "This is adjacent telecom investment context and a synthesis of conference views. It does not estimate ISAC spending, adoption, or revenue.",
+      "added": "2026-12-01",
+      "checked": "2026-12-01",
+      "tags": [
+        "telecom",
+        "investment",
+        "Europe",
+        "capex",
+        "bank research"
+      ]
+    },
+    {
+      "id": "ing-telecoms-2026",
+      "title": "Telecoms Outlook 2026: Communicate, work and play",
+      "publisher": "ING Research",
+      "publisher_type": "Investment bank",
+      "scope": "Network economics",
+      "published": "2026-01-26",
+      "url": "https://think.ing.com/reports/telecoms-outlook-2026-communicate-work-and-play-report/",
+      "access": "Public report with PDF download",
+      "summary": [
+        "ING’s early-2026 outlook expected approximately 2% European telecom sales growth. It anticipated sustained investment needs for 5G standalone upgrades and fiber connections."
+      ],
+      "relevance": "Provides a near-term spending baseline against which to assess longer-term 6G and sensing expectations.",
+      "limitations": "This is an early-2026 outlook, not a December update or an ISAC market forecast. The publication date is retained to make its age clear.",
+      "added": "2026-12-01",
+      "checked": "2026-12-01",
+      "tags": [
+        "telecom",
+        "5G standalone",
+        "Europe",
+        "investment",
+        "bank research"
+      ]
+    },
+    {
+      "id": "ericsson-mobility-2026-11",
+      "title": "Ericsson Mobility Report November 2026",
+      "publisher": "Ericsson",
+      "publisher_type": "Vendor",
+      "scope": "6G outlook",
+      "published": "2026-11-30",
+      "url": "https://www.ericsson.com/en/press-releases/2026/11/ericsson-mobility-report-november-2026-the-green-shoots-of-genai-traffic-are-growing",
+      "access": "Public vendor report announcement",
+      "summary": [
+        "The new forecast expects initial commercial 6G launches from 2030, more than 590 million subscriptions by the end of 2032, and service coverage reaching 20% of the world’s population in that timeframe."
+      ],
+      "relevance": "A current vendor perspective on the deployment horizon and coexistence of 5G and 6G.",
+      "limitations": "Vendor research is shown as context. These are forecasts for overall mobile networks, not independent analyst estimates of ISAC revenue.",
+      "added": "2026-12-01",
+      "checked": "2026-12-01",
+      "tags": [
+        "6G",
+        "vendor forecast",
+        "subscriptions",
+        "deployment"
+      ]
+    },
+    {
+      "id": "atis-isac-phase3-2026",
+      "title": "Next G Alliance Advances Integrated Sensing and Communications for 6G",
+      "publisher": "ATIS Next G Alliance",
+      "publisher_type": "Industry alliance",
+      "scope": "Direct ISAC",
+      "published": "2026-11-10",
+      "url": "https://atis.org/press-releases/next-g-alliance-advances-integrated-sensing-and-communications-for-6g/",
+      "access": "Public announcement linking the Phase III white paper",
+      "summary": [
+        "The announcement describes Phase III work on ISAC channel measurements, modeling, and proofs of concept, broadening sensing scenarios and deployment configurations."
+      ],
+      "relevance": "Provides technical context for evaluating realistic sensing assumptions, target tracking, and deployment performance.",
+      "limitations": "This is an industry-alliance technical publication, not a market forecast. The summary is based on the announcement, without claiming review of the entire white paper.",
+      "added": "2026-12-01",
+      "checked": "2026-12-01",
+      "tags": [
+        "ISAC",
+        "standards",
+        "channel models",
+        "tracking",
+        "proof of concept"
+      ]
+    },
+    {
+      "id": "etsi-computing-isac-2026",
+      "title": "ETSI outlines how integrated computing could unlock future 6G services",
+      "publisher": "ETSI",
+      "publisher_type": "Standards organization",
+      "scope": "Direct ISAC",
+      "published": "2026-11-05",
+      "url": "https://www.etsi.org/newsroom/press-releases/etsi-outlines-how-integrated-computing-could-unlock-future-6g-services/",
+      "access": "Public announcement linking ETSI GR ISC 005",
+      "summary": [
+        "ETSI’s announcement connects computing integrated with ISAC to collaborative robots. It identifies distributed processing, latency, resource coordination, and continuity as devices move between coverage areas or sensing regions."
+      ],
+      "relevance": "A close technical connection to distributed tracking and sensing handover for moving robots, including the cost and location of sensing computation.",
+      "limitations": "Standards context rather than commercial market analysis. The announcement describes design challenges, not proven robot deployment demand or a revenue forecast.",
+      "added": "2026-12-01",
+      "checked": "2026-12-01",
+      "tags": [
+        "robotics",
+        "ISAC",
+        "handover",
+        "edge computing",
+        "distributed tracking",
+        "standards",
+        "GR ISC 005"
+      ]
+    }
+  ],
+  "updates": [
+    {
+      "date": "2026-12-01",
+      "title": "Initial review and reading list",
+      "summary": "Added ten analyst, bank, and consultancy entries plus three contextual publications, including four robotics connections. No precisely dated new independent analyst release from 25 November through 1 December was verified in this bounded search. Ericsson’s 30 November report is a fresh vendor update. Older and undated sources remain clearly labeled as baseline reading.",
+      "report_ids": [
+        "abi-isac-commercial-2026",
+        "altman-solon-6g-2026",
+        "abi-wifi-robotics-2025",
+        "counterpoint-robotics-5ga-2026",
+        "omdia-isac-review",
+        "abi-6g-market-data-2026",
+        "omdia-6g-outlook-2026",
+        "delloro-6g-2026",
+        "morgan-stanley-tmt-2026",
+        "ing-telecoms-2026",
+        "ericsson-mobility-2026-11",
+        "atis-isac-phase3-2026",
+        "etsi-computing-isac-2026"
+      ]
+    }
+  ],
+  "watchlist": [
+    {
+      "name": "ABI Research",
+      "url": "https://www.abiresearch.com/market-research/product/7787622-6g-networks-and-infrastructure",
+      "focus": "Dedicated ISAC analysis, cellular and Wi-Fi robot sensing, and sensing-specific market data."
+    },
+    {
+      "name": "Omdia",
+      "url": "https://omdia.tech.informa.com/blogs",
+      "focus": "ISAC reports, 6G adoption, operator strategy, and enterprise applications."
+    },
+    {
+      "name": "Dell’Oro Group",
+      "url": "https://www.delloro.com/newsroom/current-6g-trajectory-is-evolutionary/",
+      "focus": "RAN revenue, equipment investment, and the 6G deployment cycle."
+    },
+    {
+      "name": "GSMA Intelligence",
+      "url": "https://www.gsmaintelligence.com/research/vision-2040-the-economic-benefits-of-6g",
+      "focus": "Industry-association research on adoption, spectrum, and 6G economics."
+    },
+    {
+      "name": "Counterpoint Research",
+      "url": "https://counterpointresearch.com/en/insights/5g-a-underpins-the-intelligent-evolution-of-humanoid-robots-by-providing-network-level-support",
+      "focus": "Robot positioning, 5G-Advanced connectivity, network AI, and industrial applications."
+    },
+    {
+      "name": "IDTechEx",
+      "url": "https://www.idtechex.com/en/research-report/6g-market/1126",
+      "focus": "6G technology and commercial outlook. Distinguish public descriptions from paid forecasts."
+    },
+    {
+      "name": "Altman Solon",
+      "url": "https://www.altmansolon.com/perspectives/6g-business-case",
+      "focus": "Network economics, sensing service models, and customer value."
+    },
+    {
+      "name": "Morgan Stanley Research",
+      "url": "https://www.morganstanley.com/insights/articles/european-tmt-conference-2026-ai-outlook",
+      "focus": "Bank analysis of telecom infrastructure investment and sector constraints."
+    },
+    {
+      "name": "ING Research",
+      "url": "https://think.ing.com/reports/telecoms-outlook-2026-communicate-work-and-play-report/",
+      "focus": "Telecom revenue, capital spending, and operator economics."
+    }
+  ],
+  "methodology": [
+    "Prioritize original analyst and bank publications about integrated sensing and communication, joint communication and sensing, and next-generation mobile networks. Give particular attention to robotics, radio localization, shared perception, tracking, and sensing handover.",
+    "Search for new or materially revised publications since the preceding review. Keep useful baseline reports, stable source links, and original publication dates. A failed request does not establish that a report was withdrawn.",
+    "Distinguish independent analysts, banks, consultants, vendors, and industry alliances. Public previews establish only what is visible. Do not infer the contents or numerical forecasts of a paid report.",
+    "Attribute forecasts to their publisher and retain the metric, geography, date, and horizon. Total 6G subscriptions, RAN revenue, GDP effects, and ISAC revenue are different quantities.",
+    "Research-relevance notes and the weekly synthesis are editorial interpretations. Focus on civilian telecommunications, industrial sensing, localization, and tracking. If no qualifying new analyst report is verified, record that clearly and retain the earlier evidence.",
+    "Robotics connections are tagged for filtering. Distinguish shared sensing/communication systems from ordinary robot connectivity, and keep Wi-Fi ISAC, cellular ISAC, and networked robotics scopes explicit. General robotics forecasts alone do not measure ISAC demand."
+  ],
+  "robotics_focus": {
+    "title": "ISAC for robotics",
+    "intro": "A dedicated focus on network-assisted robot localization, navigation, shared perception, and fleet coordination. The selected sources cover cellular sensing, Wi-Fi sensing, and 5G-Advanced robotics. Each entry identifies whether the connection is direct ISAC analysis, related connectivity, or technical standards context.",
+    "questions": [
+      "Can radio sensing improve robot localization and track continuity when onboard sensors are occluded or coverage changes?",
+      "How should robots, sensing nodes, and edge computers share measurements and computation while meeting latency and reliability requirements?",
+      "Which civilian industrial or logistics deployments show repeatable customer value, and how do their costs compare with existing sensing systems?"
+    ],
+    "source_ids": [
+      "altman-solon-6g-2026",
+      "abi-wifi-robotics-2025",
+      "counterpoint-robotics-5ga-2026",
+      "etsi-computing-isac-2026"
+    ]
+  }
+}

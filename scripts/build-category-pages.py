@@ -27,7 +27,7 @@ CATEGORIES = {
     ),
     "career": (
         "Career",
-        "Career opportunities in localization, sensing, communications, and robotics, collected by Bai Liping.",
+        "Career opportunities and weekly industry analysis on integrated sensing and communication, next-generation networks, and robotics, collected by Bai Liping.",
     ),
     "ideas": (
         "Ideas",

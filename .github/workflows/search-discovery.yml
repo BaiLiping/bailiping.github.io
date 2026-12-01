@@ -9,6 +9,8 @@ on:
       - robots.txt
       - scripts/build-search-index.py
       - scripts/build-category-pages.py
+      - scripts/render-industry-analysis.py
+      - career/industry-analysis/**
       - assets/home.js
       - scripts/crawl-potential-jobs.py
       - scripts/render-potential-jobs.py
@@ -24,6 +26,8 @@ on:
       - robots.txt
       - scripts/build-search-index.py
       - scripts/build-category-pages.py
+      - scripts/render-industry-analysis.py
+      - career/industry-analysis/**
       - assets/home.js
       - scripts/crawl-potential-jobs.py
       - scripts/render-potential-jobs.py
@@ -49,6 +53,10 @@ jobs:
           node --check assets/home.js
       - name: Check sitemap and public page directory
         run: python3 scripts/build-search-index.py --check
+      - name: Check industry analysis data and generated page
+        run: |
+          python3 scripts/render-industry-analysis.py --check
+          node --check career/industry-analysis/analysis.js
       - name: Validate job watch snapshot and civilian scope
         run: |
           python3 -m unittest discover -s tests -p 'test_job_*.py'
