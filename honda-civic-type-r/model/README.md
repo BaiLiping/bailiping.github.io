@@ -8,18 +8,18 @@ The November model matched Honda's silhouettes, but close up its panels were lum
 - **Sides and greenhouse:** doors with crisp shoulder, kick-up and lower creases, 3.75 mm shut lines with rolled edges, shut faces and inner panels; handles and pockets, mirrors, pillars and frames, glass, windshield with frit and wipers, roof and shark fin, rear quarters with the fuel flap, sills and skirts. The widths follow the P24 plan lines.
 - **Front:** hood with its crowned centre, crests and scoop, the hood underside and prop rod, fenders with vents and arch lips, the bumper with fog pockets, painted blades, intakes and slats, LED headlamps with lens, cells and light guide, grilles and badges, the lower grille, the splitter with its red line, and the front wheel-arch liners.
 - **Upper rear:** hatch glass, painted side frames, roof spoiler with vortex generators, crossbar and high-mount stop lamp, lower glass, hatch panel with plate recess, badges, wiper, and the wing with its uprights and pylons.
-- **Kept from the November model:** taillamps, rear bumper, vents, diffuser, exhaust outlets, the hatch interior and cargo opening, and all mechanicals and the cabin. The wheels and tyres were scaled to the 245/30ZR20 size: 655 mm, where the November tyres measured 685 mm.
+- **Rear corners.** The outer taillights and painted bumper follow the measured edges of both quarter panels. Recessed seals back the lamp and bumper joints. The lower trim turns up behind the bumper, and each rear wheelhouse liner follows the arch from the sill to the lower bumper. The inner taillights move with the hatch.
+- **Retained parts.** The exhaust outlets, hatch interior, cargo opening, mechanicals and cabin come from the November model. The wheels and tyres were scaled from 685 mm to the 655 mm diameter of the 245/30ZR20 tyres.
 
 **Cameras.** Every Honda frame now has its own calibrated camera: `cameras.json`, as `view-00`…`view-35`, in both solved and viewer form. They were fitted without any model, from the red rim pinstripes, the wheel caps on the 2700 mm wheelbase, about 30,000 feature tracks and P24 outline anchors. The earlier turntable fit had the wrong lens: an equivalent of 50 mm at 13.4 m, where the right one is 85 mm at 21.5 m. That error caused the "body sits 49 mm low" and "longer nose" mismatches. With the right lens, Honda's renders and the P24 drawing agree within 0.4%, and held-out landmarks reproject within about 0.4 px.
 
-**Fit.** The mean silhouette overlap over the 36 frames is 0.974, with a mean boundary distance of 3.1 px. The November model scored 0.965 and 3.8 px through the same cameras.
+**Fit.** Across Honda’s 36 views the mean silhouette overlap is 0.9756 and the mean outline distance is 2.94 px at 1920 × 1080. On each side, the median distance from the measured panel joint to the outer lamp is 1.9 mm and to the painted bumper is 0.3 mm. These distances use the full-size car dimensions.
 
 **Reference rules.** Honda's renders and the P24 drawing decide. A third-party Sketchfab model, "Honda Civic Type R 2020" by DR1KING100K, CC BY 4.0, was used only to look and compare; none of its geometry is in this model. `inventory.json` lists the references and why any were excluded. The Honda views tab rehosts American Honda's 36 frames with credit. Bring a Trailer photos are linked from Model references rather than rehosted.
 
-**Source.** `source-v3.zip` holds the build scripts, the shared boundary curves and the integration steps; its `README.md` is the shared contract. The Honda images and the reference meshes are not included.
+**Source.** `source-v3.zip` contains the build scripts, the shared boundary curves and the measured rear sections. Run `python3 agents/rear/build.py --strict --only lamps,bumper,diffuser --out /tmp/fk8-rear` in the extracted archive to rebuild the rear corner parts. During assembly, `integ/fix_wheels.py` fits the rear liners to the combined sill, quarter and bumper surfaces.
 
 **Known gaps:**
-- The rear lamps, bumper and diffuser are still the November parts. Thin dark slivers show where the old lamps meet the new quarter panels.
 - The open hatch shows the inside of the new skins.
 - The headlamp's LED cells pick up a blue reflection.
 - Hidden details are inferred: the hood hinge axis and the depths of the front recesses.

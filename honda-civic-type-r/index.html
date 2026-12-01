@@ -10,7 +10,7 @@
     // ?hud=0 starts with the header and toolbar hidden, as the H key does (for captures).
     if (pageQuery.get('hud') === '0') document.documentElement.classList.add('hide-hud');
     const overrideModel = pageQuery.get('model');
-    const modelFile = overrideModel || './honda_civic_type_r.glb?v=46af890132';
+    const modelFile = overrideModel || './honda_civic_type_r.glb?v=cde019cfe9';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -502,6 +502,7 @@
         [/DoorCard|Door_Card|Door_Trim/, () => `${door()} trim panel`, 'inside the door'],
         [/Door.*(Weatherstrip|Seal)|Weatherstrip_Belt/, () => `${door()} seal`, 'rubber seal around the door'],
         [/Door_Jamb|Shell_Jamb|Door_Shut/, () => `${door()} shut face`, 'seen with the door open'],
+        [/Taillamp_Quarter_Seal/, () => sided('Taillight seal'), 'between the outer lamp and the rear quarter panel'],
         [/Weatherstrip|Seal_/, () => 'Door seal', 'rubber seal on the door opening'],
         [/Door/, () => door(), 'click to open or close'],
         [/Mirror_Cabin|Rearview|Mat_Cabin_Rearview/, () => 'Rearview mirror', 'inside the windshield'],
@@ -545,6 +546,7 @@
         [/Reflector/, () => sided('Rear reflector'), 'red, in the rear bumper'],
         [/Rear_Bumper_Vent|Rear_Vent|Bumper_Vent/, () => sided('Rear bumper vent'), 'black opening at the corner of the bumper'],
         [/Diffuser/, () => 'Rear diffuser', 'helps air leave the back of the car cleanly (Honda)'],
+        [/Rear_Bumper_Joint_Backing/, () => sided('Bumper seam backing'), 'behind the joint between the rear bumper and the quarter panel'],
         [/Rear_Bumper/, () => 'Rear bumper', 'aerodynamic Type R rear fascia (Honda)'],
         [/Exhaust_(Tip|Outlet|Bore|Inner|Sleeve)|Tailpipe/, () => 'Triple exhaust outlets', 'three centre-mounted outlets (Honda)'],
         [/Exhaust|Muffler|Silencer|Resonator/, () => 'Exhaust system', 'ends in three centre outlets (Honda)'],
