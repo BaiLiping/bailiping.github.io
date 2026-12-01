@@ -105,13 +105,13 @@ See [the job watch documentation](career/README.md) for sources, local commands,
 status rules, and maintenance. The homepage also links directly to Potential
 Jobs under the Career heading.
 
-**Industry Analysis** at `/career/industry-analysis/` follows analyst research
-on integrated sensing and communication, next-generation mobile networks, and
-the connection between ISAC and robotics. A separate weekly discovery task
-maintains the dated reading list and editorial assessment on Monday mornings
-in Europe/Stockholm. Entries distinguish publication dates, access limitations,
-direct ISAC coverage, and broader network economics. Vendor and technical
-publications are labeled as context. See
+**Industry Analysis** at `/career/industry-analysis/` leads with robot
+localization and the contribution of radio measurements to navigation, mapping,
+and sensor fusion. ISAC and next-generation mobile networks remain part of the
+coverage. A separate weekly discovery task maintains the dated reading list,
+six-method radio guide, and editorial assessment on Monday mornings in
+Europe/Stockholm. Entries distinguish analyst research, technical research,
+and vendor or standards context, with original dates and access limitations. See
 [the industry analysis documentation](career/industry-analysis/README.md)
 for the data schema and publishing checks.
 

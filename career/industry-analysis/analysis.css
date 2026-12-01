@@ -22,6 +22,22 @@
 .section-links a { padding-block: 3px; }
 .review-notice { margin: 20px 0 0; padding: 14px 18px; border-left: 3px solid #9a6b22; background: #fff8eb; color: #624717; }
 .latest-brief { padding: 28px 30px; border: 1px solid #cfded4; border-top: 3px solid var(--accent); background: #f7faf8; }
+.localization-guide { margin-bottom: 36px; }
+.localization-guide-intro { max-width: 90ch; margin: 14px 0 24px; }
+.localization-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.localization-method { min-width: 0; border: 1px solid var(--line); padding: 20px 22px; background: #fbfcfb; }
+.localization-method h3 { font-size: 1.25rem; }
+.localization-method dl { margin: 15px 0 0; }
+.localization-method dl > div + div { margin-top: 12px; }
+.localization-method dt { color: var(--accent); font-size: .875rem; font-weight: 650; }
+.localization-method dd { margin: 3px 0 0; font-size: 1rem; line-height: 1.55; }
+.localization-method .source-links { margin: 15px 0 0; font-size: .875rem; }
+.localization-evaluation { margin-top: 20px; border: 1px solid var(--line); padding: 15px 20px; }
+.localization-evaluation summary { color: var(--ink); font-weight: 600; cursor: pointer; }
+.localization-evaluation summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.localization-evaluation ul { margin: 16px 0 0; padding-left: 20px; columns: 2; column-gap: 35px; }
+.localization-evaluation li { break-inside: avoid; margin-bottom: 10px; }
+.localization-evaluation .source-links { font-size: .875rem; margin-bottom: 0; }
 .brief-label { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 11px; color: var(--accent); font-size: .875rem; }
 .brief-summary { max-width: 82ch; margin: 14px 0 22px; }
 .brief-takeaways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 30px; }
@@ -32,7 +48,8 @@
 .source-links { line-height: 1.65; overflow-wrap: anywhere; }
 .analysis-section { margin-top: 44px; }
 .section-heading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: 12px; }
-.report-total { margin: 0; color: var(--muted); font-size: .875rem; }
+.report-total { display: flex; flex-wrap: wrap; gap: 5px 16px; margin: 0; color: var(--muted); font-size: .875rem; }
+.report-total strong { color: var(--body); font-weight: 600; }
 .coverage-note { margin: 14px 0 0; max-width: 86ch; }
 .section-description { margin: 10px 0 0; color: var(--muted); max-width: 88ch; }
 .report-filters { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); align-items: end; gap: 14px; padding: 22px 0 18px; }
@@ -43,6 +60,7 @@
 .report-filters button:hover { border-color: var(--accent); background: #f7faf8; }
 .report-filters :is(input, select, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .filter-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+.topic-filters { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .report-filters .robotics-filter { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; font-size: .9375rem; }
 .report-filters .robotics-filter input { width: 18px; min-width: 18px; height: 18px; min-height: 18px; margin: 0; padding: 0; accent-color: var(--accent); }
 .report-filters .filter-actions button { width: auto; }
@@ -67,7 +85,8 @@
 .report-dates span { display: inline-block; }
 .report-access { margin: 0 0 14px; color: var(--muted); font-size: .875rem; }
 .report-access strong { font-weight: 600; color: var(--body); }
-.context-label { display: inline-block; margin: 0 0 12px; padding: 3px 8px; background: #f1f3f5; color: #4b5563; font-size: .875rem; }
+.context-label, .research-label-note { display: inline-block; margin: 0 0 12px; padding: 3px 8px; background: #f1f3f5; color: #4b5563; font-size: .875rem; }
+.research-label-note { background: #edf4f8; color: #34566a; }
 .report-findings { margin: 0; padding-left: 20px; max-width: 92ch; }
 .report-findings li + li { margin-top: 7px; }
 .report-relevance { margin: 17px 0 0; max-width: 92ch; }
@@ -97,6 +116,7 @@
   .report-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .report-search { grid-column: 1 / -1; }
   .report-filters button { justify-self: start; width: auto; }
+  .localization-method { padding-inline: 18px; }
 }
 @media (max-width: 600px) {
   .analysis-header, .industry-page .analysis-main { width: calc(100% - 32px); }
@@ -104,7 +124,8 @@
   .analysis-header nav { gap: 4px 18px; }
   .analysis-hero { padding-top: 30px; }
   .latest-brief { padding: 22px 20px; }
-  .brief-takeaways, .source-watchlist, .robotics-questions { grid-template-columns: minmax(0, 1fr); }
+  .brief-takeaways, .source-watchlist, .robotics-questions, .localization-methods { grid-template-columns: minmax(0, 1fr); }
+  .localization-evaluation ul { columns: 1; }
   .analysis-section { margin-top: 34px; }
   .history-entry { grid-template-columns: minmax(0, 1fr); gap: 7px; }
   .report-filters { grid-template-columns: minmax(0, 1fr); }

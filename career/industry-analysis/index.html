@@ -4,20 +4,20 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Industry Analysis: ISAC, Next-Generation Networks &amp; Robotics | Bai Liping</title>
-    <meta name="description" content="A weekly review of analyst research on integrated sensing and communication, next-generation networks, and robotics, with original sources and access notes.">
+    <title>Robot Localization &amp; Radio Sensing: Industry Analysis | Bai Liping</title>
+    <meta name="description" content="Weekly industry analysis and technical research on robot localization, how radio signals support navigation and mapping, and the commercial outlook for robotics and sensing.">
     <link rel="canonical" href="https://bailiping.com/career/industry-analysis/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Bai Liping">
-    <meta property="og:title" content="Industry Analysis: ISAC, Next-Generation Networks &amp; Robotics">
-    <meta property="og:description" content="Weekly analyst research on ISAC, next-generation networks, and robotics. Public evidence, dated sources, and research implications.">
+    <meta property="og:title" content="Robot Localization &amp; Radio Sensing: Industry Analysis">
+    <meta property="og:description" content="How radio helps robots localize, with technical evidence, industry research, source links, and weekly updates.">
     <meta property="og:url" content="https://bailiping.com/career/industry-analysis/">
     <meta name="twitter:card" content="summary">
     <link rel="icon" href="/favicon.ico">
     <link rel="preload" href="/assets/fonts/source-serif-4-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/home.css?v=category-routes-1">
-    <link rel="stylesheet" href="/career/industry-analysis/analysis.css?v=20261201">
-    <script src="/career/industry-analysis/analysis.js?v=20261201" defer></script>
+    <link rel="stylesheet" href="/career/industry-analysis/analysis.css?v=20261201-localization2">
+    <script src="/career/industry-analysis/analysis.js?v=20261201-localization2" defer></script>
   </head>
   <body class="industry-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -31,79 +31,156 @@
     </header>
     <main id="main" class="analysis-main">
       <div class="analysis-hero">
-        <p class="analysis-eyebrow">Career / Industry research</p>
-        <h1>Industry Analysis</h1>
-        <p class="analysis-subtitle">ISAC, next-generation networks &amp; robotics</p>
-        <p class="analysis-intro">Tracking the commercial outlook for integrated sensing and communication (ISAC), 6G, and their connections to robotic sensing, localization, and autonomy.</p>
+        <p class="analysis-eyebrow">Career / Industry analysis</p>
+        <h1>Robot Localization &amp; Radio Sensing</h1>
+        <p class="analysis-subtitle">Industry outlook, localization methods &amp; technical evidence</p>
+        <p class="analysis-intro">Following how robots estimate their position, how radio measurements support localization and mapping, and where industrial demand is developing. Coverage includes integrated sensing and communication (ISAC) and next-generation networks.</p>
         <p class="review-meta"><span><strong>Last reviewed:</strong> <time id="review-date" datetime="2026-12-01">1 December 2026</time></span><span>Weekly · Monday mornings (Europe/Stockholm)</span></p>
         <p id="review-stale-notice" class="review-notice" hidden>This review is more than nine days old. The dates below show when sources were last checked.</p>
         <nav class="section-links" aria-label="On this page">
+          <a href="#localization-guide">How radio helps localization</a>
           <a href="#latest-brief">Latest assessment</a>
-          <a href="#robotics-focus">ISAC &amp; robotics</a>
-          <a href="#reports">Reports &amp; analysis</a>
+          <a href="#robotics-focus">Research questions</a>
+          <a href="#reports">Research &amp; reports</a>
           <a href="#coverage">Coverage</a>
           <a href="#update-history">Update history</a>
         </nav>
       </div>
 
+      <section id="localization-guide" class="localization-guide" aria-labelledby="localization-heading">
+        <p class="analysis-eyebrow">Technical guide / Robot localization</p>
+        <h2 id="localization-heading">How radio helps robots localize</h2>
+        <p class="localization-guide-intro">A robot needs an estimate of where it is and how it is oriented, often while building or updating a map. Radio can add distance, bearing, motion, and environmental constraints to that estimate. These six approaches contribute different information and require different infrastructure.</p>
+        <div class="localization-methods">
+          <article id="method-uwb" class="localization-method" aria-labelledby="method-heading-uwb">
+            <h3 id="method-heading-uwb">UWB ranging and sensor fusion</h3>
+            <dl>
+              <div><dt>Measurements</dt><dd>Signal travel time between an equipped robot and anchors gives distance measurements.</dd></div>
+              <div><dt>Contribution to localization</dt><dd>Known anchor locations provide a position reference. Fusing these distances with visual and inertial measurements can constrain accumulated drift.</dd></div>
+              <div><dt>Limits &amp; assumptions</dt><dd>Anchor geometry, calibration, and non-line-of-sight bias matter. A single range does not determine a full position and orientation.</dd></div>
+            </dl>
+            <p class="source-links">Evidence: <a href="#report-uvio-2024">Remote Sensing (1 September 2024)</a> · <a href="#report-nist-wifi-uwb-ranging-2019">NIST (2019)</a></p>
+          </article>
+          <article id="method-wifi" class="localization-method" aria-labelledby="method-heading-wifi">
+            <h3 id="method-heading-wifi">Wi-Fi ranging and bearings</h3>
+            <dl>
+              <div><dt>Measurements</dt><dd>Round-trip-time estimates distance. Antenna and channel measurements can estimate signal direction. These are different from signal-strength-only positioning.</dd></div>
+              <div><dt>Contribution to localization</dt><dd>Distance or bearing constraints can complement odometry. P2SLAM estimates both robot motion and access-point locations from Wi-Fi bearings.</dd></div>
+              <div><dt>Limits &amp; assumptions</dt><dd>Hardware access and calibration differ by method. Multipath affects measurement quality, and an access-point map does not describe obstacles.</dd></div>
+            </dl>
+            <p class="source-links">Evidence: <a href="#report-p2slam-2022">IEEE Robotics and Automation Letters / UC San Diego (25 January 2022)</a> · <a href="#report-nist-wifi-uwb-ranging-2019">NIST (2019)</a></p>
+          </article>
+          <article id="method-radar" class="localization-method" aria-labelledby="method-heading-radar">
+            <h3 id="method-heading-radar">Radar odometry</h3>
+            <dl>
+              <div><dt>Measurements</dt><dd>Successive radar scans provide environmental returns that can be combined with inertial measurements.</dd></div>
+              <div><dt>Contribution to localization</dt><dd>Matching scans supplies motion constraints that are useful when evaluating localization under degraded optical conditions.</dd></div>
+              <div><dt>Limits &amp; assumptions</dt><dd>Ghost returns, sparse geometry, and motion distortion affect estimates. Odometry can still drift. Dedicated radar uses separate sensing hardware.</dd></div>
+            </dl>
+            <p class="source-links">Evidence: <a href="#report-rino-radar-2024">IEEE Transactions on Automation Science and Engineering / arXiv (12 November 2024)</a></p>
+          </article>
+          <article id="method-multipath" class="localization-method" aria-labelledby="method-heading-multipath">
+            <h3 id="method-heading-multipath">Multipath radio SLAM</h3>
+            <dl>
+              <div><dt>Measurements</dt><dd>Resolved propagation paths contain delay, direction, and other channel information related to receiver and reflector geometry.</dd></div>
+              <div><dt>Contribution to localization</dt><dd>An estimator can use reflections to infer receiver position and environmental landmarks together.</dd></div>
+              <div><dt>Limits &amp; assumptions</dt><dd>Resolving and associating paths is difficult. Clock uncertainty, clutter, and multiple reflections complicate inference. A radio map needs validation for a robot&#x27;s task.</dd></div>
+            </dl>
+            <p class="source-links">Evidence: <a href="#report-mmwave-radio-slam-2024">IEEE Journal on Selected Areas in Communications / Chalmers and Tampere (2024)</a></p>
+          </article>
+          <article id="method-multi-robot" class="localization-method" aria-labelledby="method-heading-multi-robot">
+            <h3 id="method-heading-multi-robot">Relative localization between robots</h3>
+            <dl>
+              <div><dt>Measurements</dt><dd>UWB ranges between equipped robots add constraints linking their local motion estimates.</dd></div>
+              <div><dt>Contribution to localization</dt><dd>Relative measurements help align robot coordinate frames and support cooperative localization.</dd></div>
+              <div><dt>Limits &amp; assumptions</dt><dd>Range alone is not a full relative pose. Motion and transceiver geometry matter. Shared drift and inconsistent frames need attention when scaling beyond small teams.</dd></div>
+            </dl>
+            <p class="source-links">Evidence: <a href="#report-multi-robot-radio-localization-2025">arXiv (30 September 2025)</a></p>
+          </article>
+          <article id="method-cellular" class="localization-method" aria-labelledby="method-heading-cellular">
+            <h3 id="method-heading-cellular">5G positioning for robot localization</h3>
+            <dl>
+              <div><dt>Measurements</dt><dd>Cellular reference signals provide timing observations relative to base stations.</dd></div>
+              <div><dt>Contribution to localization</dt><dd>A robot estimator can combine a network position reference with inertial and wheel measurements. NR5G-SAM also builds a signal-strength map.</dd></div>
+              <div><dt>Limits &amp; assumptions</dt><dd>The cited robot study is simulated and assumes synchronized infrastructure. Multipath, NLOS, and real network access must be evaluated before deployment claims.</dd></div>
+            </dl>
+            <p class="source-links">Evidence: <a href="#report-nr5g-sam-2023">Sensors (5 June 2023)</a></p>
+          </article>
+        </div>
+        <details class="localization-evaluation">
+          <summary>What to check in localization results</summary>
+          <ul>
+            <li>Identify the missing information: global position, relative position, heading, map geometry, drift correction, or recovery after localization failure.</li>
+            <li>Compare the same robot and trajectory with and without radio. Report position and orientation errors, tail errors, dropouts, update rate, and recovery time.</li>
+            <li>Test blocked links, repetitive corridors, moving obstacles, changed layouts, calibration errors, and sensor outages. State which effects were measured and which were only simulated.</li>
+            <li>Account for anchor installation, coordinate calibration, radio access, synchronization, computation, maintenance, and fleet integration.</li>
+            <li>Keep localization and collision avoidance distinct. Accurate position alone does not provide a complete obstacle map or navigation system.</li>
+          </ul>
+          <p class="source-links">Further reading: <a href="#report-idtechex-amr-navigation-2026">IDTechEx (17 November 2026)</a> · <a href="#report-uvio-2024">Remote Sensing (1 September 2024)</a> · <a href="#report-p2slam-2022">IEEE Robotics and Automation Letters / UC San Diego (25 January 2022)</a> · <a href="#report-nist-wifi-uwb-ranging-2019">NIST (2019)</a> · <a href="#report-mmwave-radio-slam-2024">IEEE Journal on Selected Areas in Communications / Chalmers and Tampere (2024)</a> · <a href="#report-multi-robot-radio-localization-2025">arXiv (30 September 2025)</a></p>
+        </details>
+      </section>
+
       <section id="latest-brief" class="latest-brief" aria-labelledby="brief-heading">
         <p class="brief-label"><span>Editorial assessment</span><time datetime="2026-12-01">1 December 2026</time></p>
-        <h2 id="brief-heading">The commercial test for network sensing</h2>
-        <p class="brief-summary">Editorial synthesis: the most useful industry signals are customers willing to pay for sensing, integration with existing networks, and repeatable operational benefits. Robotics makes these questions concrete through localization, navigation, and coordinated fleets. The sources below keep direct ISAC analysis separate from broader network forecasts.</p>
+        <h2 id="brief-heading">Start with the robot&#x27;s localization problem</h2>
+        <p class="brief-summary">Editorial synthesis: evaluate radio by the information it adds to a robot&#x27;s position, orientation, and map estimates. The practical questions are whether that information improves reliability, reduces drift or recovery time, and justifies installation and integration costs. ISAC and future networks remain one part of this broader localization landscape.</p>
         <div class="brief-takeaways">
           <div class="brief-takeaway">
-            <h3>A network capability needs a service model</h3>
-            <p>ABI’s public ISAC preview emphasizes managed deployments with operational value. For distributed sensing and tracking research, a useful question is how accuracy, latency, handover reliability, and processing costs affect a deployable service.</p>
-            <p class="source-links">Sources: <a href="#report-abi-isac-commercial-2026">ABI Research (1 July 2026)</a></p>
+            <h3>The navigation system is the comparison point</h3>
+            <p>IDTechEx emphasizes navigation and integration in flexible mobile robots. Frost &amp; Sullivan places localization within a multisensor perception system. A useful evaluation therefore compares the robot with and without the added radio measurements.</p>
+            <p class="source-links">Sources: <a href="#report-idtechex-amr-navigation-2026">IDTechEx (17 November 2026)</a> · <a href="#report-frost-robotic-sensor-fusion-2026">Frost &amp; Sullivan (28 August 2026)</a></p>
           </div>
           <div class="brief-takeaway">
-            <h3>6G adoption forecasts are not ISAC market forecasts</h3>
-            <p>Omdia projects 424 million 6G subscriptions in 2031. Ericsson’s new vendor forecast projects more than 590 million in 2032. Different horizons and assumptions prevent a direct comparison, and neither number measures demand for sensing.</p>
-            <p class="source-links">Sources: <a href="#report-omdia-6g-outlook-2026">Omdia (11 November 2026)</a> · <a href="#report-ericsson-mobility-2026-11">Ericsson (30 November 2026)</a></p>
+            <h3>Radio can supply complementary constraints</h3>
+            <p>UVIO fuses UWB, visual, and inertial information. P2SLAM adds Wi-Fi bearings to odometry. These examples connect radio measurements directly to robot state estimation, with their experimental assumptions kept visible.</p>
+            <p class="source-links">Sources: <a href="#report-uvio-2024">Remote Sensing (1 September 2024)</a> · <a href="#report-p2slam-2022">IEEE Robotics and Automation Letters / UC San Diego (25 January 2022)</a></p>
           </div>
           <div class="brief-takeaway">
-            <h3>Operator investment remains a constraint</h3>
-            <p>Dell’Oro expects an evolutionary RAN cycle. Morgan Stanley’s conference summary highlights limits on telecom investment. Research that demonstrates additional customer value or lower deployment and operating costs is therefore particularly relevant.</p>
-            <p class="source-links">Sources: <a href="#report-delloro-6g-2026">Dell’Oro Group (11 June 2026)</a> · <a href="#report-morgan-stanley-tmt-2026">Morgan Stanley Research (23 November 2026)</a></p>
+            <h3>Installation and interoperability affect value</h3>
+            <p>ABI&#x27;s omlox analysis highlights integration barriers, while Interact Analysis reports price pressure in mobile robots. The research question is whether improved localization pays for its hardware, infrastructure, and maintenance.</p>
+            <p class="source-links">Sources: <a href="#report-abi-omlox-localization-2025">ABI Research (4 June 2025)</a> · <a href="#report-interact-mobile-robots-2026">Interact Analysis (12 November 2026)</a></p>
           </div>
           <div class="brief-takeaway">
-            <h3>Robotics makes the sensing question concrete</h3>
-            <p>ABI discusses robot localization using Wi-Fi sensing, and Counterpoint links ISAC to warehouse positioning. ETSI highlights continuity across sensing regions. Together, they suggest research questions around robot perception, distributed tracking, and handover, while leaving commercial demand to be demonstrated.</p>
-            <p class="source-links">Sources: <a href="#report-abi-wifi-robotics-2025">ABI Research (10 February 2025)</a> · <a href="#report-counterpoint-robotics-5ga-2026">Counterpoint Research (8 September 2026)</a> · <a href="#report-etsi-computing-isac-2026">ETSI (5 November 2026)</a></p>
+            <h3>Track the maturity of each approach</h3>
+            <p>The reading list separates robot experiments, indoor radio measurements, standalone radar odometry, and simulated 5G localization. These support different conclusions about readiness for deployment.</p>
+            <p class="source-links">Sources: <a href="#report-mmwave-radio-slam-2024">IEEE Journal on Selected Areas in Communications / Chalmers and Tampere (2024)</a> · <a href="#report-rino-radar-2024">IEEE Transactions on Automation Science and Engineering / arXiv (12 November 2024)</a> · <a href="#report-nr5g-sam-2023">Sensors (5 June 2023)</a> · <a href="#report-multi-robot-radio-localization-2025">arXiv (30 September 2025)</a></p>
           </div>
         </div>
       </section>
 
       <section id="robotics-focus" class="analysis-section robotics-focus" aria-labelledby="robotics-heading">
-        <p class="analysis-eyebrow">Research focus / ISAC and robotics</p>
-        <h2 id="robotics-heading">ISAC for robotics</h2>
-        <p class="robotics-focus-intro">A dedicated focus on network-assisted robot localization, navigation, shared perception, and fleet coordination. The selected sources cover cellular sensing, Wi-Fi sensing, and 5G-Advanced robotics. Each entry identifies whether the connection is direct ISAC analysis, related connectivity, or technical standards context.</p>
+        <p class="analysis-eyebrow">Research focus / Robot localization</p>
+        <h2 id="robotics-heading">Research questions in robot localization</h2>
+        <p class="robotics-focus-intro">Follow the path from a useful radio measurement to a robust robot estimator and a deployable product. The questions below are editorial research directions informed by the linked studies and industry analysis.</p>
         <ul class="robotics-questions">
-          <li>Can radio sensing improve robot localization and track continuity when onboard sensors are occluded or coverage changes?</li>
-          <li>How should robots, sensing nodes, and edge computers share measurements and computation while meeting latency and reliability requirements?</li>
-          <li>Which civilian industrial or logistics deployments show repeatable customer value, and how do their costs compare with existing sensing systems?</li>
+          <li>When do radio constraints add information that cameras, lidar, inertial sensors, or wheel odometry cannot provide reliably, and how much do they improve failure recovery?</li>
+          <li>How should an estimator distinguish useful reflected paths from biased or misassociated measurements while maintaining calibrated uncertainty?</li>
+          <li>Which states are observable from the available ranges and angles, including heading, clock offset, map geometry, and transformations between robots?</li>
+          <li>Can localization remain consistent as robots move between anchors or coverage regions, and does the improvement justify installation and integration costs?</li>
         </ul>
-        <p class="source-links">Sources informing these research questions: <a href="#report-altman-solon-6g-2026">Altman Solon (November 2026)</a> · <a href="#report-abi-wifi-robotics-2025">ABI Research (10 February 2025)</a> · <a href="#report-counterpoint-robotics-5ga-2026">Counterpoint Research (8 September 2026)</a> · <a href="#report-etsi-computing-isac-2026">ETSI (5 November 2026)</a></p>
+        <p class="source-links">Sources informing these research questions: <a href="#report-uvio-2024">Remote Sensing (1 September 2024)</a> · <a href="#report-p2slam-2022">IEEE Robotics and Automation Letters / UC San Diego (25 January 2022)</a> · <a href="#report-mmwave-radio-slam-2024">IEEE Journal on Selected Areas in Communications / Chalmers and Tampere (2024)</a> · <a href="#report-multi-robot-radio-localization-2025">arXiv (30 September 2025)</a> · <a href="#report-abi-omlox-localization-2025">ABI Research (4 June 2025)</a></p>
       </section>
 
       <section id="reports" class="analysis-section" aria-labelledby="reports-heading">
         <div class="section-heading">
-          <h2 id="reports-heading">Reports &amp; analysis</h2>
-          <p class="report-total">10 analyst sources · 3 context sources</p>
+          <h2 id="reports-heading">Research &amp; industry reports</h2>
+          <p class="report-total"><span>Analyst sources: <strong>15</strong></span><span>Research sources: <strong>7</strong></span><span>Context sources: <strong>3</strong></span></p>
         </div>
-        <p class="coverage-note">Initial reading list, reviewed on 1 December 2026, with a dedicated ISAC-for-robotics focus. These publications appeared on different dates, not all this week. Paid-research previews are identified explicitly. Vendor forecasts and technical publications appear as context.</p>
-        <p class="section-description">Each source identifies its research scope. Robotics connections may be direct or adjacent, as explained in the source notes. Vendor, standards, and industry-alliance publications provide context.</p>
-        <form id="report-filters" class="report-filters" role="search" aria-label="Filter reports" hidden>
-          <label class="report-search" for="report-search">Search reports
+        <p class="coverage-note">Expanded on 1 December 2026 with robotics localization as the leading focus: five additional industry analyses and seven technical research sources. The collection includes current analysis and clearly dated foundational work. Research demonstrations, simulations, paid previews, and industry forecasts are identified separately.</p>
+        <p class="section-description">Analyst reports describe commercial demand. Research publications supply technical evidence. Vendor, standards, and industry-alliance sources provide context. Each record explains its connection to robot localization and the limits of the evidence.</p>
+        <form id="report-filters" class="report-filters" role="search" aria-label="Filter research and reports" hidden>
+          <label class="report-search" for="report-search">Search research &amp; reports
             <input id="report-search" type="search" placeholder="Publisher, technology, or topic" autocomplete="off">
           </label>
           <label for="report-scope">Research scope
             <select id="report-scope">
               <option value="all">All research scopes</option>
-              <option value="Direct ISAC">Direct ISAC</option>
+              <option value="Robot localization">Robot localization</option>
+<option value="Radio localization">Radio localization</option>
+<option value="Robotics outlook">Robotics outlook</option>
+<option value="Direct ISAC">Direct ISAC</option>
 <option value="6G outlook">6G outlook</option>
 <option value="Network economics">Network economics</option>
-<option value="Robotics outlook">Robotics outlook</option>
             </select>
           </label>
           <label for="report-source">Source type
@@ -112,20 +189,216 @@
               <option value="Independent analyst">Independent analyst</option>
 <option value="Investment bank">Investment bank</option>
 <option value="Consultancy">Consultancy</option>
+<option value="Research publication">Research publication</option>
 <option value="Vendor">Vendor</option>
 <option value="Standards organization">Standards organization</option>
 <option value="Industry alliance">Industry alliance</option>
             </select>
           </label>
           <div class="filter-actions">
-            <label class="robotics-filter" for="report-robotics"><input id="report-robotics" type="checkbox">Robotics connections</label>
+            <div class="topic-filters">
+              <label class="robotics-filter" for="report-localization"><input id="report-localization" type="checkbox">Robot localization</label>
+              <label class="robotics-filter" for="report-robotics"><input id="report-robotics" type="checkbox">Robotics connections</label>
+            </div>
             <button type="reset">Clear filters</button>
           </div>
         </form>
         <p id="report-result-count" class="report-result-count" role="status" aria-live="polite" hidden></p>
-        <p id="report-empty" class="report-empty" hidden>No reports match these filters. Try a broader topic or clear the filters.</p>
+        <p id="report-empty" class="report-empty" hidden>No sources match these filters. Try a broader topic or clear the filters.</p>
         <div id="report-list" class="report-list">
-                    <article id="report-abi-isac-commercial-2026" class="report-card" data-scope="Direct ISAC" data-source="Independent analyst" data-tags="ISAC commercialization distributed sensing tracking 6G IN-8208" data-robotics="false" aria-labelledby="title-abi-isac-commercial-2026">
+                    <article id="report-idtechex-amr-navigation-2026" class="report-card" data-scope="Robot localization" data-source="Independent analyst" data-category="analyst" data-tags="robotics localization AMR navigation SLAM sensor fusion warehousing" data-robotics="true" data-localization="true" aria-labelledby="title-idtechex-amr-navigation-2026">
+            <div class="report-topline">
+              <p class="report-publisher">IDTechEx <span>· Independent analyst</span></p>
+              <p class="report-scope">Robot localization</p>
+            </div>
+            <h3 id="title-idtechex-amr-navigation-2026"><a href="https://www.idtechex.com/en/research-article/amrs-and-amvs-gain-as-warehouse-automation-becomes-more-flexible/35621">AMRs and AMVs Gain as Warehouse Automation Becomes More Flexible</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2026-11-17">17 November 2026</time></span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
+
+            <p class="report-access"><strong>Access:</strong> Public analyst article</p>
+            <ul class="report-findings">
+                <li>IDTechEx connects mobile-robot flexibility to lidar, cameras, inertial sensing, SLAM, and system integration. Buyers also weigh installation effort, fleet utilization, and changing warehouse workflows.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>Evaluate radio localization by the improvement it adds to an existing robot navigation system and the cost of obtaining that improvement.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> The article discusses mobile-robot autonomy broadly. Its market outlook is not a forecast of spending on localization or radio sensing.</p>
+            <a class="report-link" href="https://www.idtechex.com/en/research-article/amrs-and-amvs-gain-as-warehouse-automation-becomes-more-flexible/35621">Read original source<span class="visually-hidden">: AMRs and AMVs Gain as Warehouse Automation Becomes More Flexible</span></a>
+          </article>
+          <article id="report-frost-robotic-sensor-fusion-2026" class="report-card" data-scope="Robot localization" data-source="Independent analyst" data-category="analyst" data-tags="robotics localization sensor fusion SLAM radar perception AMR" data-robotics="true" data-localization="true" aria-labelledby="title-frost-robotic-sensor-fusion-2026">
+            <div class="report-topline">
+              <p class="report-publisher">Frost &amp; Sullivan <span>· Independent analyst</span></p>
+              <p class="report-scope">Robot localization</p>
+            </div>
+            <h3 id="title-frost-robotic-sensor-fusion-2026"><a href="https://store.frost.com/multimodal-sensor-fusion-for-next-generation-robotic-perception-and-autonomous-systems.html">Multimodal Sensor Fusion for Next-Generation Robotic Perception and Autonomous Systems</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2026-08-28">28 August 2026</time></span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
+
+            <p class="report-access"><strong>Access:</strong> Public abstract and contents · full report paid</p>
+            <ul class="report-findings">
+                <li>The public contents cover localization and mapping, tracking, camera/lidar/radar/inertial sensing, calibration, and processing architectures, including applications in industrial robots.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>Places radio measurements within the broader challenge of combining complementary sensors for reliable robot state estimation.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> The listing establishes coverage, not the results of proprietary benchmarks. Radar coverage alone does not establish coverage of cellular ISAC or communication-based radio SLAM.</p>
+            <a class="report-link" href="https://store.frost.com/multimodal-sensor-fusion-for-next-generation-robotic-perception-and-autonomous-systems.html">Read original source<span class="visually-hidden">: Multimodal Sensor Fusion for Next-Generation Robotic Perception and Autonomous Systems</span></a>
+          </article>
+          <article id="report-abi-omlox-localization-2025" class="report-card" data-scope="Radio localization" data-source="Independent analyst" data-category="analyst" data-tags="robotics localization UWB RTLS omlox AGV interoperability" data-robotics="true" data-localization="true" aria-labelledby="title-abi-omlox-localization-2025">
+            <div class="report-topline">
+              <p class="report-publisher">ABI Research <span>· Independent analyst</span></p>
+              <p class="report-scope">Radio localization</p>
+            </div>
+            <h3 id="title-abi-omlox-localization-2025"><a href="https://www.abiresearch.com/market-research/insight/7786287-can-the-omlox-standard-unlock-the-potentia">Can the omlox Standard Unlock the Potential of UWB in RTLS Applications?</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2025-06-04">4 June 2025</time></span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
+
+            <p class="report-access"><strong>Access:</strong> Accessible preview/excerpts · premium research</p>
+            <ul class="report-findings">
+                <li>ABI links industrial location services to AGV navigation and collaborative robotics. It identifies fragmented systems, vendor lock-in, installation complexity, and integration costs as adoption barriers.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>A robot&#x27;s position estimate must work with fleet software and other location systems. Open interfaces and coordinate alignment are practical research-to-product questions.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> This is baseline reading from 2025. Interoperability between location services is distinct from statistically fusing raw sensor measurements. The full research is labeled premium.</p>
+            <a class="report-link" href="https://www.abiresearch.com/market-research/insight/7786287-can-the-omlox-standard-unlock-the-potentia">Read original source<span class="visually-hidden">: Can the omlox Standard Unlock the Potential of UWB in RTLS Applications?</span></a>
+          </article>
+          <article id="report-abi-uwb-robotics-2025" class="report-card" data-scope="Radio localization" data-source="Independent analyst" data-category="analyst" data-tags="robotics localization UWB relative positioning consumer robots navigation" data-robotics="true" data-localization="true" aria-labelledby="title-abi-uwb-robotics-2025">
+            <div class="report-topline">
+              <p class="report-publisher">ABI Research <span>· Independent analyst</span></p>
+              <p class="report-scope">Radio localization</p>
+            </div>
+            <h3 id="title-abi-uwb-robotics-2025"><a href="https://www.abiresearch.com/market-research/insight/7786586-uwbs-growing-diversity-highlights-enormous">UWB’s Growing Diversity Highlights Enormous Potential of Technology While Bringing New Challenges</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2025-07-01">1 July 2025</time></span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
+
+            <p class="report-access"><strong>Access:</strong> Accessible preview/excerpts · premium research</p>
+            <ul class="report-findings">
+                <li>ABI discusses UWB in robotic lawnmowers and possible interactions between household robots, people, and appliances. Its analysis also identifies standards and ecosystem challenges.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>Connects short-range radio positioning to concrete robot products and relative-location tasks such as following an equipped person.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> Reported deployments and proposed applications have different maturity. The article does not independently benchmark robot navigation or provide a robot-specific UWB market size.</p>
+            <a class="report-link" href="https://www.abiresearch.com/market-research/insight/7786586-uwbs-growing-diversity-highlights-enormous">Read original source<span class="visually-hidden">: UWB’s Growing Diversity Highlights Enormous Potential of Technology While Bringing New Challenges</span></a>
+          </article>
+          <article id="report-interact-mobile-robots-2026" class="report-card" data-scope="Robotics outlook" data-source="Independent analyst" data-category="analyst" data-tags="robotics AMR AGV market outlook component economics" data-robotics="true" data-localization="false" aria-labelledby="title-interact-mobile-robots-2026">
+            <div class="report-topline">
+              <p class="report-publisher">Interact Analysis <span>· Independent analyst</span></p>
+              <p class="report-scope">Robotics outlook</p>
+            </div>
+            <h3 id="title-interact-mobile-robots-2026"><a href="https://interactanalysis.com/fcc-ruling-prompts-lower-mobile-robot-market-forecasts/">FCC ruling prompts lower mobile robot market forecasts, despite strong growth outlook to 2032</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2026-11-12">12 November 2026</time></span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
+
+            <p class="report-access"><strong>Access:</strong> Public announcement · full research paid</p>
+            <ul class="report-findings">
+                <li>Interact Analysis projects approximately 15.6% annual growth in global mobile-robot shipments through 2032. Faster price erosion contributes to a 17% downward revision of its 2030 revenue forecast against May 2026.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>For localization suppliers, rising robot volumes and price pressure make measurable reliability and integration benefits commercially relevant.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> These are attributed mobile-robot forecasts, not observed growth or a localization-market estimate. The 17% figure describes a forecast revision, not a 17% market contraction.</p>
+            <a class="report-link" href="https://interactanalysis.com/fcc-ruling-prompts-lower-mobile-robot-market-forecasts/">Read original source<span class="visually-hidden">: FCC ruling prompts lower mobile robot market forecasts, despite strong growth outlook to 2032</span></a>
+          </article>
+          <article id="report-uvio-2024" class="report-card" data-scope="Robot localization" data-source="Research publication" data-category="research" data-tags="robotics localization UWB sensor fusion visual-inertial SLAM NLOS" data-robotics="true" data-localization="true" aria-labelledby="title-uvio-2024">
+            <div class="report-topline">
+              <p class="report-publisher">Remote Sensing <span>· Research publication</span></p>
+              <p class="report-scope">Robot localization</p>
+            </div>
+            <h3 id="title-uvio-2024"><a href="https://www.mdpi.com/2072-4292/16/17/3245">UVIO: Adaptive Kalman Filtering UWB-Aided Visual-Inertial SLAM System for Complex Indoor Environments</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2024-09-01">1 September 2024</time></span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
+            <p class="research-label-note">Research publication · technical evidence</p>
+            <p class="report-access"><strong>Access:</strong> Open research paper · indoor robot experiments</p>
+            <ul class="report-findings">
+                <li>Combines UWB ranging, inertial measurements, and visual SLAM. Adaptive filtering reduces the influence of obstructed radio measurements before factor-graph fusion estimates robot motion.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>Shows how distance measurements can complement visual and inertial localization.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> Tests used four anchors in an approximately 8.5 by 4.9 meter environment. Obstruction and multipath remain error sources. This is a sensor-fusion demonstration, not proof that UWB alone supplies complete robot pose or perception.</p>
+            <a class="report-link" href="https://www.mdpi.com/2072-4292/16/17/3245">Read original source<span class="visually-hidden">: UVIO: Adaptive Kalman Filtering UWB-Aided Visual-Inertial SLAM System for Complex Indoor Environments</span></a>
+          </article>
+          <article id="report-p2slam-2022" class="report-card" data-scope="Robot localization" data-source="Research publication" data-category="research" data-tags="robotics localization Wi-Fi CSI SLAM angle of arrival odometry" data-robotics="true" data-localization="true" aria-labelledby="title-p2slam-2022">
+            <div class="report-topline">
+              <p class="report-publisher">IEEE Robotics and Automation Letters / UC San Diego <span>· Research publication</span></p>
+              <p class="report-scope">Robot localization</p>
+            </div>
+            <h3 id="title-p2slam-2022"><a href="https://wcsng.ucsd.edu/p2slam/">P2SLAM: Bearing Based WiFi SLAM for Indoor Robots</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2022-01-25">25 January 2022</time></span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
+            <p class="research-label-note">Research publication · technical evidence</p>
+            <p class="report-access"><strong>Access:</strong> Open author paper and project page · robot experiments</p>
+            <ul class="report-findings">
+                <li>Extracts bearings from Wi-Fi packet exchanges and fuses them with odometry to estimate robot motion and an access-point map. Tests covered more than 1.2 kilometers of robot travel.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>Demonstrates communication-derived measurements that correct odometry drift without a pre-surveyed access-point map.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> The radio map does not provide obstacle information for collision prevention. In this implementation, speeds above 0.5 meters per second degraded bearing accuracy. Compatible radio hardware and calibration matter.</p>
+            <a class="report-link" href="https://wcsng.ucsd.edu/p2slam/">Read original source<span class="visually-hidden">: P2SLAM: Bearing Based WiFi SLAM for Indoor Robots</span></a>
+          </article>
+          <article id="report-nist-wifi-uwb-ranging-2019" class="report-card" data-scope="Radio localization" data-source="Research publication" data-category="research" data-tags="localization Wi-Fi RTT FTM UWB ranging NLOS measurement comparison" data-robotics="false" data-localization="true" aria-labelledby="title-nist-wifi-uwb-ranging-2019">
+            <div class="report-topline">
+              <p class="report-publisher">NIST <span>· Research publication</span></p>
+              <p class="report-scope">Radio localization</p>
+            </div>
+            <h3 id="title-nist-wifi-uwb-ranging-2019"><a href="https://www.nist.gov/system/files/documents/2024/03/14/Anonymized_RF_Ranging_v_508c.pdf">A Performance Comparison of Wi-Fi RTT and UWB for RF Ranging</a></h3>
+            <p class="report-dates"><span>Published: 2019</span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
+            <p class="research-label-note">Research publication · technical evidence</p>
+            <p class="report-access"><strong>Access:</strong> Open working paper · empirical radio measurements</p>
+            <ul class="report-findings">
+                <li>Compares Wi-Fi round-trip-time and UWB ranging in outdoor, office, and house experiments. The tested systems show a tradeoff between ranging error, coverage, and obstacle conditions.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>Useful evidence for choosing radio constraints and planning anchor coverage before integrating them with a robot estimator.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> NIST lists this as an unpublished 2019 paper. The 2024 upload path is not a publication date. These are ranging tests on particular systems, not end-to-end robot localization benchmarks or universal rankings.</p>
+            <a class="report-link" href="https://www.nist.gov/system/files/documents/2024/03/14/Anonymized_RF_Ranging_v_508c.pdf">Read original source<span class="visually-hidden">: A Performance Comparison of Wi-Fi RTT and UWB for RF Ranging</span></a>
+          </article>
+          <article id="report-rino-radar-2024" class="report-card" data-scope="Robot localization" data-source="Research publication" data-category="research" data-tags="robotics localization radar mmWave odometry inertial fusion" data-robotics="true" data-localization="true" aria-labelledby="title-rino-radar-2024">
+            <div class="report-topline">
+              <p class="report-publisher">IEEE Transactions on Automation Science and Engineering / arXiv <span>· Research publication</span></p>
+              <p class="report-scope">Robot localization</p>
+            </div>
+            <h3 id="title-rino-radar-2024"><a href="https://arxiv.org/abs/2411.07699">RINO: Accurate, Robust Radar-Inertial Odometry with Non-Iterative Estimation</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2024-11-12">12 November 2024</time></span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
+            <p class="research-label-note">Research publication · technical evidence</p>
+            <p class="report-access"><strong>Access:</strong> Open author manuscript · journal article in 2025</p>
+            <ul class="report-findings">
+                <li>Fuses scanning millimeter-wave radar with inertial measurements. Registration uncertainty and motion-distortion compensation support odometry, evaluated on real vehicle datasets.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>Provides a radio-based motion-estimation example using a dedicated radar sensor.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> This is odometry, not a complete globally anchored or loop-closing SLAM system. Radar artifacts remain relevant. The date shown is the first preprint, revised 14 August 2025. Dedicated radar is distinct from communication-derived sensing.</p>
+            <a class="report-link" href="https://arxiv.org/abs/2411.07699">Read original source<span class="visually-hidden">: RINO: Accurate, Robust Radar-Inertial Odometry with Non-Iterative Estimation</span></a>
+          </article>
+          <article id="report-nr5g-sam-2023" class="report-card" data-scope="Robot localization" data-source="Research publication" data-category="research" data-tags="robotics localization 5G positioning radio mapping sensor fusion simulation" data-robotics="true" data-localization="true" aria-labelledby="title-nr5g-sam-2023">
+            <div class="report-topline">
+              <p class="report-publisher">Sensors <span>· Research publication</span></p>
+              <p class="report-scope">Robot localization</p>
+            </div>
+            <h3 id="title-nr5g-sam-2023"><a href="https://www.mdpi.com/1424-8220/23/11/5354">NR5G-SAM: A SLAM Framework for Field Robot Applications Based on 5G New Radio</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2023-06-05">5 June 2023</time></span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
+            <p class="research-label-note">Research publication · technical evidence</p>
+            <p class="report-access"><strong>Access:</strong> Open research paper · simulation study</p>
+            <ul class="report-findings">
+                <li>Combines 5G downlink positioning with inertial and wheel-motion information, while building a received-signal-strength map. Evaluation uses a simulated agricultural robot environment.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>Provides an explicit architecture for cellular measurements as an additional localization reference.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> Validation is simulated. The study leaves multipath, non-line-of-sight conditions, and loop closure for later work. It does not establish accuracy on an ordinary commercial network.</p>
+            <a class="report-link" href="https://www.mdpi.com/1424-8220/23/11/5354">Read original source<span class="visually-hidden">: NR5G-SAM: A SLAM Framework for Field Robot Applications Based on 5G New Radio</span></a>
+          </article>
+          <article id="report-mmwave-radio-slam-2024" class="report-card" data-scope="Radio localization" data-source="Research publication" data-category="research" data-tags="robotics localization radio SLAM multipath mmWave ISAC" data-robotics="true" data-localization="true" aria-labelledby="title-mmwave-radio-slam-2024">
+            <div class="report-topline">
+              <p class="report-publisher">IEEE Journal on Selected Areas in Communications / Chalmers and Tampere <span>· Research publication</span></p>
+              <p class="report-scope">Radio localization</p>
+            </div>
+            <h3 id="title-mmwave-radio-slam-2024"><a href="https://research.chalmers.se/en/publication/541632">Millimeter-Wave Radio SLAM: End-to-End Processing Methods and Experimental Validation</a></h3>
+            <p class="report-dates"><span>Published: 2024</span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
+            <p class="research-label-note">Research publication · technical evidence</p>
+            <p class="report-access"><strong>Access:</strong> Open manuscript and measurement data · indoor radio experiment</p>
+            <ul class="report-findings">
+                <li>Connects channel estimation to joint receiver-and-landmark localization. Reflected paths supply geometric information, evaluated using 60 GHz indoor measurements and ray tracing.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>A technical basis for using communication-related multipath measurements in robot localization and mapping.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> The experiment validates radio localization, not a deployed robot navigation stack. Channel estimation, useful path geometry, clutter, and multi-bounce reflections affect applicability. The linked university record states the publication year.</p>
+            <a class="report-link" href="https://research.chalmers.se/en/publication/541632">Read original source<span class="visually-hidden">: Millimeter-Wave Radio SLAM: End-to-End Processing Methods and Experimental Validation</span></a>
+          </article>
+          <article id="report-multi-robot-radio-localization-2025" class="report-card" data-scope="Robot localization" data-source="Research publication" data-category="research" data-tags="robotics localization multi-robot UWB radar relative localization sensor fusion" data-robotics="true" data-localization="true" aria-labelledby="title-multi-robot-radio-localization-2025">
+            <div class="report-topline">
+              <p class="report-publisher">arXiv <span>· Research publication</span></p>
+              <p class="report-scope">Robot localization</p>
+            </div>
+            <h3 id="title-multi-robot-radio-localization-2025"><a href="https://arxiv.org/abs/2509.26558">Radio-based Multi-Robot Odometry and Relative Localization</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2025-09-30">30 September 2025</time></span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
+            <p class="research-label-note">Research publication · technical evidence</p>
+            <p class="report-access"><strong>Access:</strong> Open preprint, code, and dataset · simulation and robot experiments</p>
+            <ul class="report-findings">
+                <li>Combines inter-robot UWB ranges with dedicated radar, inertial or wheel odometry, and relative constraints in a pose graph. Includes ground-robot/aerial-robot experiments.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>Shows how radio links robots&#x27; coordinate frames without requiring only shared visual features.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> Tests cover two robots. Longer ranges weaken transceiver geometry. Detailed NLOS-bias analysis and place recognition remain unfinished. First submitted in 2025, revised 7 March 2026. This is relative localization and odometry, not completed full SLAM.</p>
+            <a class="report-link" href="https://arxiv.org/abs/2509.26558">Read original source<span class="visually-hidden">: Radio-based Multi-Robot Odometry and Relative Localization</span></a>
+          </article>
+          <article id="report-abi-isac-commercial-2026" class="report-card" data-scope="Direct ISAC" data-source="Independent analyst" data-category="analyst" data-tags="ISAC commercialization distributed sensing tracking 6G IN-8208" data-robotics="false" data-localization="false" aria-labelledby="title-abi-isac-commercial-2026">
             <div class="report-topline">
               <p class="report-publisher">ABI Research <span>· Independent analyst</span></p>
               <p class="report-scope">Direct ISAC</p>
@@ -141,7 +414,7 @@
             <p class="report-limitations"><strong>Reading limits:</strong> Summary uses the public introduction. The subscription research is not presented as a freely accessible full report, and no ISAC revenue forecast is inferred.</p>
             <a class="report-link" href="https://www.abiresearch.com/market-research/insight/7788061-isac-moves-into-formal-6g-standardization-">Read original source<span class="visually-hidden">: ISAC Moves into Formal 6G Standardization, but the Commercial Reality Is Becoming More Focused</span></a>
           </article>
-          <article id="report-altman-solon-6g-2026" class="report-card" data-scope="Direct ISAC" data-source="Consultancy" data-tags="ISAC business models 6G robotics industrial sensing" data-robotics="true" aria-labelledby="title-altman-solon-6g-2026">
+          <article id="report-altman-solon-6g-2026" class="report-card" data-scope="Direct ISAC" data-source="Consultancy" data-category="analyst" data-tags="ISAC business models 6G robotics industrial sensing" data-robotics="true" data-localization="false" aria-labelledby="title-altman-solon-6g-2026">
             <div class="report-topline">
               <p class="report-publisher">Altman Solon <span>· Consultancy</span></p>
               <p class="report-scope">Direct ISAC</p>
@@ -157,7 +430,7 @@
             <p class="report-limitations"><strong>Reading limits:</strong> Strategic scenarios and consultant judgments are not measured ISAC revenue. The page supplies a publication month but no day.</p>
             <a class="report-link" href="https://www.altmansolon.com/perspectives/6g-business-case">Read original source<span class="visually-hidden">: The Three Pillars of the 6G Business Case: Bits, Tokens, and Sensing</span></a>
           </article>
-          <article id="report-abi-wifi-robotics-2025" class="report-card" data-scope="Direct ISAC" data-source="Independent analyst" data-tags="robotics ISAC Wi-Fi sensing localization navigation manufacturing" data-robotics="true" aria-labelledby="title-abi-wifi-robotics-2025">
+          <article id="report-abi-wifi-robotics-2025" class="report-card" data-scope="Direct ISAC" data-source="Independent analyst" data-category="analyst" data-tags="robotics ISAC Wi-Fi sensing localization navigation manufacturing" data-robotics="true" data-localization="true" aria-labelledby="title-abi-wifi-robotics-2025">
             <div class="report-topline">
               <p class="report-publisher">ABI Research <span>· Independent analyst</span></p>
               <p class="report-scope">Direct ISAC</p>
@@ -173,7 +446,7 @@
             <p class="report-limitations"><strong>Reading limits:</strong> This is Wi-Fi ISAC and older baseline reading. It does not establish production cellular-6G robot SLAM or a measured market size.</p>
             <a class="report-link" href="https://www.abiresearch.com/blog/wi-fi-integrated-sensing-and-communication">Read original source<span class="visually-hidden">: ISAC Unlocks Groundbreaking Wi-Fi Applications and Forces New Telco Business Models</span></a>
           </article>
-          <article id="report-counterpoint-robotics-5ga-2026" class="report-card" data-scope="Robotics outlook" data-source="Independent analyst" data-tags="robotics 5G-Advanced ISAC positioning multi-robot coordination warehousing" data-robotics="true" aria-labelledby="title-counterpoint-robotics-5ga-2026">
+          <article id="report-counterpoint-robotics-5ga-2026" class="report-card" data-scope="Robotics outlook" data-source="Independent analyst" data-category="analyst" data-tags="robotics 5G-Advanced ISAC positioning multi-robot coordination warehousing localization" data-robotics="true" data-localization="true" aria-labelledby="title-counterpoint-robotics-5ga-2026">
             <div class="report-topline">
               <p class="report-publisher">Counterpoint Research <span>· Independent analyst</span></p>
               <p class="report-scope">Robotics outlook</p>
@@ -189,7 +462,7 @@
             <p class="report-limitations"><strong>Reading limits:</strong> The demonstrated networking is not all ISAC. Positioning performance claims lack detailed test conditions here and are not treated as independently verified benchmarks.</p>
             <a class="report-link" href="https://counterpointresearch.com/en/insights/5g-a-underpins-the-intelligent-evolution-of-humanoid-robots-by-providing-network-level-support">Read original source<span class="visually-hidden">: 5G A Underpins the Intelligent Evolution of Humanoid Robots by Providing Network-level Support</span></a>
           </article>
-          <article id="report-omdia-isac-review" class="report-card" data-scope="Direct ISAC" data-source="Independent analyst" data-tags="ISAC industry outlook OM138285" data-robotics="false" aria-labelledby="title-omdia-isac-review">
+          <article id="report-omdia-isac-review" class="report-card" data-scope="Direct ISAC" data-source="Independent analyst" data-category="analyst" data-tags="ISAC industry outlook OM138285" data-robotics="false" data-localization="false" aria-labelledby="title-omdia-isac-review">
             <div class="report-topline">
               <p class="report-publisher">Omdia <span>· Independent analyst</span></p>
               <p class="report-scope">Direct ISAC</p>
@@ -205,7 +478,7 @@
             <p class="report-limitations"><strong>Reading limits:</strong> Only the abstract was available. No findings from the paid report are asserted. The publication date was not displayed, so this is not labeled a newly released report.</p>
             <a class="report-link" href="https://omdia.tech.informa.com/om138285/integrated-sensing-and-communication--review-and-outlook">Read original source<span class="visually-hidden">: Integrated Sensing and Communication – Review and Outlook</span></a>
           </article>
-          <article id="report-abi-6g-market-data-2026" class="report-card" data-scope="Direct ISAC" data-source="Independent analyst" data-tags="ISAC market data radio infrastructure MD-6G-101" data-robotics="false" aria-labelledby="title-abi-6g-market-data-2026">
+          <article id="report-abi-6g-market-data-2026" class="report-card" data-scope="Direct ISAC" data-source="Independent analyst" data-category="analyst" data-tags="ISAC market data radio infrastructure MD-6G-101" data-robotics="false" data-localization="false" aria-labelledby="title-abi-6g-market-data-2026">
             <div class="report-topline">
               <p class="report-publisher">ABI Research <span>· Independent analyst</span></p>
               <p class="report-scope">Direct ISAC</p>
@@ -221,7 +494,7 @@
             <p class="report-limitations"><strong>Reading limits:</strong> The public listing describes the dataset but does not disclose its ISAC forecast values. No market size is reproduced or estimated from the listing.</p>
             <a class="report-link" href="https://www.abiresearch.com/market-research/product/7787622-6g-networks-and-infrastructure">Read original source<span class="visually-hidden">: 6G Networks and Infrastructure</span></a>
           </article>
-          <article id="report-omdia-6g-outlook-2026" class="report-card" data-scope="6G outlook" data-source="Independent analyst" data-tags="6G ISAC adoption enterprise physical AI" data-robotics="false" aria-labelledby="title-omdia-6g-outlook-2026">
+          <article id="report-omdia-6g-outlook-2026" class="report-card" data-scope="6G outlook" data-source="Independent analyst" data-category="analyst" data-tags="6G ISAC adoption enterprise physical AI" data-robotics="false" data-localization="false" aria-labelledby="title-omdia-6g-outlook-2026">
             <div class="report-topline">
               <p class="report-publisher">Omdia <span>· Independent analyst</span></p>
               <p class="report-scope">6G outlook</p>
@@ -237,7 +510,7 @@
             <p class="report-limitations"><strong>Reading limits:</strong> These are attributed forecasts, not observed outcomes. Subscription counts do not measure ISAC deployments, sensing revenue, or research hiring.</p>
             <a class="report-link" href="https://omdia.tech.informa.com/blogs/2026/nov/the-6g-era-begins-in-2029-but-growth-will-be-slower-than-5g">Read original source<span class="visually-hidden">: The 6G era begins in 2029, but growth will be slower than 5G</span></a>
           </article>
-          <article id="report-delloro-6g-2026" class="report-card" data-scope="Network economics" data-source="Independent analyst" data-tags="6G RAN capex infrastructure market outlook" data-robotics="false" aria-labelledby="title-delloro-6g-2026">
+          <article id="report-delloro-6g-2026" class="report-card" data-scope="Network economics" data-source="Independent analyst" data-category="analyst" data-tags="6G RAN capex infrastructure market outlook" data-robotics="false" data-localization="false" aria-labelledby="title-delloro-6g-2026">
             <div class="report-topline">
               <p class="report-publisher">Dell’Oro Group <span>· Independent analyst</span></p>
               <p class="report-scope">Network economics</p>
@@ -253,7 +526,7 @@
             <p class="report-limitations"><strong>Reading limits:</strong> These forecasts concern RAN economics, not the ISAC market. The public announcement, rather than the paid report, is the evidence reviewed.</p>
             <a class="report-link" href="https://www.delloro.com/newsroom/current-6g-trajectory-is-evolutionary/">Read original source<span class="visually-hidden">: Current 6G Trajectory is Evolutionary, According to Dell’Oro Group</span></a>
           </article>
-          <article id="report-morgan-stanley-tmt-2026" class="report-card" data-scope="Network economics" data-source="Investment bank" data-tags="telecom investment Europe capex bank research" data-robotics="false" aria-labelledby="title-morgan-stanley-tmt-2026">
+          <article id="report-morgan-stanley-tmt-2026" class="report-card" data-scope="Network economics" data-source="Investment bank" data-category="analyst" data-tags="telecom investment Europe capex bank research" data-robotics="false" data-localization="false" aria-labelledby="title-morgan-stanley-tmt-2026">
             <div class="report-topline">
               <p class="report-publisher">Morgan Stanley Research <span>· Investment bank</span></p>
               <p class="report-scope">Network economics</p>
@@ -269,7 +542,7 @@
             <p class="report-limitations"><strong>Reading limits:</strong> This is adjacent telecom investment context and a synthesis of conference views. It does not estimate ISAC spending, adoption, or revenue.</p>
             <a class="report-link" href="https://www.morganstanley.com/insights/articles/european-tmt-conference-2026-ai-outlook">Read original source<span class="visually-hidden">: AI Growth and Disruption Shape Europe’s Tech Outlook</span></a>
           </article>
-          <article id="report-ing-telecoms-2026" class="report-card" data-scope="Network economics" data-source="Investment bank" data-tags="telecom 5G standalone Europe investment bank research" data-robotics="false" aria-labelledby="title-ing-telecoms-2026">
+          <article id="report-ing-telecoms-2026" class="report-card" data-scope="Network economics" data-source="Investment bank" data-category="analyst" data-tags="telecom 5G standalone Europe investment bank research" data-robotics="false" data-localization="false" aria-labelledby="title-ing-telecoms-2026">
             <div class="report-topline">
               <p class="report-publisher">ING Research <span>· Investment bank</span></p>
               <p class="report-scope">Network economics</p>
@@ -285,14 +558,14 @@
             <p class="report-limitations"><strong>Reading limits:</strong> This is an early-2026 outlook, not a December update or an ISAC market forecast. The publication date is retained to make its age clear.</p>
             <a class="report-link" href="https://think.ing.com/reports/telecoms-outlook-2026-communicate-work-and-play-report/">Read original source<span class="visually-hidden">: Telecoms Outlook 2026: Communicate, work and play</span></a>
           </article>
-          <article id="report-ericsson-mobility-2026-11" class="report-card" data-scope="6G outlook" data-source="Vendor" data-tags="6G vendor forecast subscriptions deployment" data-robotics="false" aria-labelledby="title-ericsson-mobility-2026-11">
+          <article id="report-ericsson-mobility-2026-11" class="report-card" data-scope="6G outlook" data-source="Vendor" data-category="context" data-tags="6G vendor forecast subscriptions deployment" data-robotics="false" data-localization="false" aria-labelledby="title-ericsson-mobility-2026-11">
             <div class="report-topline">
               <p class="report-publisher">Ericsson <span>· Vendor</span></p>
               <p class="report-scope">6G outlook</p>
             </div>
             <h3 id="title-ericsson-mobility-2026-11"><a href="https://www.ericsson.com/en/press-releases/2026/11/ericsson-mobility-report-november-2026-the-green-shoots-of-genai-traffic-are-growing">Ericsson Mobility Report November 2026</a></h3>
             <p class="report-dates"><span>Published: <time datetime="2026-11-30">30 November 2026</time></span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
-            <p class="context-label">Context publication · not an independent analyst report</p>
+            <p class="context-label">Context publication</p>
             <p class="report-access"><strong>Access:</strong> Public vendor report announcement</p>
             <ul class="report-findings">
                 <li>The new forecast expects initial commercial 6G launches from 2030, more than 590 million subscriptions by the end of 2032, and service coverage reaching 20% of the world’s population in that timeframe.</li>
@@ -301,14 +574,14 @@
             <p class="report-limitations"><strong>Reading limits:</strong> Vendor research is shown as context. These are forecasts for overall mobile networks, not independent analyst estimates of ISAC revenue.</p>
             <a class="report-link" href="https://www.ericsson.com/en/press-releases/2026/11/ericsson-mobility-report-november-2026-the-green-shoots-of-genai-traffic-are-growing">Read original source<span class="visually-hidden">: Ericsson Mobility Report November 2026</span></a>
           </article>
-          <article id="report-atis-isac-phase3-2026" class="report-card" data-scope="Direct ISAC" data-source="Industry alliance" data-tags="ISAC standards channel models tracking proof of concept" data-robotics="false" aria-labelledby="title-atis-isac-phase3-2026">
+          <article id="report-atis-isac-phase3-2026" class="report-card" data-scope="Direct ISAC" data-source="Industry alliance" data-category="context" data-tags="ISAC standards channel models tracking proof of concept" data-robotics="false" data-localization="false" aria-labelledby="title-atis-isac-phase3-2026">
             <div class="report-topline">
               <p class="report-publisher">ATIS Next G Alliance <span>· Industry alliance</span></p>
               <p class="report-scope">Direct ISAC</p>
             </div>
             <h3 id="title-atis-isac-phase3-2026"><a href="https://atis.org/press-releases/next-g-alliance-advances-integrated-sensing-and-communications-for-6g/">Next G Alliance Advances Integrated Sensing and Communications for 6G</a></h3>
             <p class="report-dates"><span>Published: <time datetime="2026-11-10">10 November 2026</time></span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
-            <p class="context-label">Context publication · not an independent analyst report</p>
+            <p class="context-label">Context publication</p>
             <p class="report-access"><strong>Access:</strong> Public announcement linking the Phase III white paper</p>
             <ul class="report-findings">
                 <li>The announcement describes Phase III work on ISAC channel measurements, modeling, and proofs of concept, broadening sensing scenarios and deployment configurations.</li>
@@ -317,14 +590,14 @@
             <p class="report-limitations"><strong>Reading limits:</strong> This is an industry-alliance technical publication, not a market forecast. The summary is based on the announcement, without claiming review of the entire white paper.</p>
             <a class="report-link" href="https://atis.org/press-releases/next-g-alliance-advances-integrated-sensing-and-communications-for-6g/">Read original source<span class="visually-hidden">: Next G Alliance Advances Integrated Sensing and Communications for 6G</span></a>
           </article>
-          <article id="report-etsi-computing-isac-2026" class="report-card" data-scope="Direct ISAC" data-source="Standards organization" data-tags="robotics ISAC handover edge computing distributed tracking standards GR ISC 005" data-robotics="true" aria-labelledby="title-etsi-computing-isac-2026">
+          <article id="report-etsi-computing-isac-2026" class="report-card" data-scope="Direct ISAC" data-source="Standards organization" data-category="context" data-tags="robotics ISAC handover edge computing distributed tracking standards GR ISC 005" data-robotics="true" data-localization="false" aria-labelledby="title-etsi-computing-isac-2026">
             <div class="report-topline">
               <p class="report-publisher">ETSI <span>· Standards organization</span></p>
               <p class="report-scope">Direct ISAC</p>
             </div>
             <h3 id="title-etsi-computing-isac-2026"><a href="https://www.etsi.org/newsroom/press-releases/etsi-outlines-how-integrated-computing-could-unlock-future-6g-services/">ETSI outlines how integrated computing could unlock future 6G services</a></h3>
             <p class="report-dates"><span>Published: <time datetime="2026-11-05">5 November 2026</time></span><span>Checked: <time datetime="2026-12-01">1 December 2026</time></span><span>Added: <time datetime="2026-12-01">1 December 2026</time></span></p>
-            <p class="context-label">Context publication · not an independent analyst report</p>
+            <p class="context-label">Context publication</p>
             <p class="report-access"><strong>Access:</strong> Public announcement linking ETSI GR ISC 005</p>
             <ul class="report-findings">
                 <li>ETSI’s announcement connects computing integrated with ISAC to collaborative robots. It identifies distributed processing, latency, resource coordination, and continuity as devices move between coverage areas or sensing regions.</li>
@@ -341,8 +614,28 @@
         <p class="section-description">A watchlist of research publishers. Inclusion here does not mean a new report was published this week.</p>
         <div class="source-watchlist">
                     <div class="watch-source">
-            <h3><a href="https://www.abiresearch.com/market-research/product/7787622-6g-networks-and-infrastructure">ABI Research</a></h3>
-            <p>Dedicated ISAC analysis, cellular and Wi-Fi robot sensing, and sensing-specific market data.</p>
+            <h3><a href="https://www.idtechex.com/en/research-article/amrs-and-amvs-gain-as-warehouse-automation-becomes-more-flexible/35621">IDTechEx</a></h3>
+            <p>Mobile robots, localization and navigation technology, perception sensors, integration, and deployment economics.</p>
+          </div>
+          <div class="watch-source">
+            <h3><a href="https://www.abiresearch.com/market-research/insight/7786287-can-the-omlox-standard-unlock-the-potentia">ABI Research</a></h3>
+            <p>UWB and Wi-Fi robot localization, industrial RTLS and interoperability, alongside dedicated ISAC research.</p>
+          </div>
+          <div class="watch-source">
+            <h3><a href="https://interactanalysis.com/fcc-ruling-prompts-lower-mobile-robot-market-forecasts/">Interact Analysis</a></h3>
+            <p>Mobile robots, navigation components, deployment economics, fleet adoption, and cost pressure.</p>
+          </div>
+          <div class="watch-source">
+            <h3><a href="https://store.frost.com/multimodal-sensor-fusion-for-next-generation-robotic-perception-and-autonomous-systems.html">Frost &amp; Sullivan</a></h3>
+            <p>Robot perception, sensor fusion, localization, mapping, and the integration of radar with other sensing.</p>
+          </div>
+          <div class="watch-source">
+            <h3><a href="https://wcsng.ucsd.edu/p2slam/">Primary robotics and radio research</a></h3>
+            <p>Original papers and author project pages on robot localization, UWB fusion, Wi-Fi sensing, radar odometry, radio SLAM, and multi-robot estimation. Labeled as research evidence.</p>
+          </div>
+          <div class="watch-source">
+            <h3><a href="https://www.nist.gov/ctl/pscr/location-based-services-publications">NIST positioning measurements</a></h3>
+            <p>Empirical ranging and indoor-localization evaluations. Keep measured system performance separate from vendor claims.</p>
           </div>
           <div class="watch-source">
             <h3><a href="https://omdia.tech.informa.com/blogs">Omdia</a></h3>
@@ -361,10 +654,6 @@
             <p>Robot positioning, 5G-Advanced connectivity, network AI, and industrial applications.</p>
           </div>
           <div class="watch-source">
-            <h3><a href="https://www.idtechex.com/en/research-report/6g-market/1126">IDTechEx</a></h3>
-            <p>6G technology and commercial outlook. Distinguish public descriptions from paid forecasts.</p>
-          </div>
-          <div class="watch-source">
             <h3><a href="https://www.altmansolon.com/perspectives/6g-business-case">Altman Solon</a></h3>
             <p>Network economics, sensing service models, and customer value.</p>
           </div>
@@ -380,12 +669,16 @@
         <details class="review-methodology">
           <summary>Source selection &amp; reading notes</summary>
           <ul>
-<li>Prioritize original analyst and bank publications about integrated sensing and communication, joint communication and sensing, and next-generation mobile networks. Give particular attention to robotics, radio localization, shared perception, tracking, and sensing handover.</li>
-<li>Search for new or materially revised publications since the preceding review. Keep useful baseline reports, stable source links, and original publication dates. A failed request does not establish that a report was withdrawn.</li>
-<li>Distinguish independent analysts, banks, consultants, vendors, and industry alliances. Public previews establish only what is visible. Do not infer the contents or numerical forecasts of a paid report.</li>
-<li>Attribute forecasts to their publisher and retain the metric, geography, date, and horizon. Total 6G subscriptions, RAN revenue, GDP effects, and ISAC revenue are different quantities.</li>
-<li>Research-relevance notes and the weekly synthesis are editorial interpretations. Focus on civilian telecommunications, industrial sensing, localization, and tracking. If no qualifying new analyst report is verified, record that clearly and retain the earlier evidence.</li>
-<li>Robotics connections are tagged for filtering. Distinguish shared sensing/communication systems from ordinary robot connectivity, and keep Wi-Fi ISAC, cellular ISAC, and networked robotics scopes explicit. General robotics forecasts alone do not measure ISAC demand.</li>
+<li>Lead with robotics localization, navigation, SLAM, and sensor fusion. Search these topics independently of ISAC, and give them at least as much research attention as broader telecom and ISAC coverage.</li>
+<li>Prioritize original industry analysts for market and adoption questions. Add selected primary research papers and official demonstrations to explain how radio contributes to robot state estimation. Label analyst, research, and context publications separately.</li>
+<li>Keep UWB ranging, Wi-Fi RTT, Wi-Fi channel sensing, Bluetooth positioning, cellular positioning, standalone radar, and communications-derived radio SLAM distinct. Positioning a tagged robot, locating an untagged object, relative localization, and mapping are different tasks.</li>
+<li>Identify the actual evidence: simulation, controlled measurements, robot experiments, field deployment, or forecast. Keep numerical accuracy tied to the experiment and metric, and identify what was fused with the radio measurements.</li>
+<li>Search for new or materially revised publications since the preceding review. Preserve useful baseline reports, stable IDs, original added dates, and original publication precision. A preprint revision or file-upload date is not a new original publication date.</li>
+<li>Summarize only accessible material reviewed. A public abstract or contents list establishes only what is shown, and does not reveal a paid report&#x27;s unpublished findings.</li>
+<li>Attribute forecasts and preserve their metric, geography, date, and horizon. Total robot shipments, RTLS sales, UWB devices, 6G subscriptions, and ISAC revenue cannot be treated as the same market.</li>
+<li>Research-relevance notes, the radio guide, evaluation questions, and editorial assessment are interpretations informed by the linked sources. Focus on civilian robotics, industrial sensing, localization, and tracking.</li>
+<li>Tags support filtering. The localization tag covers sources with specific positioning, mapping, or robot-state-estimation content. A broader robotics market report can be relevant without establishing radio adoption.</li>
+<li>If no qualifying new source is verified in a coverage stream, record that clearly. Advance checked dates only after successful review. Failed requests retain previous evidence and do not establish that a source was withdrawn.</li>
 </ul>
         </details>
       </section>
@@ -394,6 +687,22 @@
         <h2 id="history-heading">Update history</h2>
         <div class="update-history">
                     <article class="history-entry">
+            <time datetime="2026-12-01">1 December 2026</time>
+            <div>
+              <h3>Expanded robotics localization and radio contributions</h3>
+              <p>Added five analyst sources on mobile robots, sensor fusion, and positioning integration, plus seven primary research sources. Introduced a six-method guide and a localization filter, and made robotics localization the leading focus of future reviews. These additions include older baseline studies and are not all newly published.</p>
+              <p class="source-links">Sources: <a href="#report-idtechex-amr-navigation-2026">IDTechEx (17 November 2026)</a> · <a href="#report-frost-robotic-sensor-fusion-2026">Frost &amp; Sullivan (28 August 2026)</a> · <a href="#report-abi-omlox-localization-2025">ABI Research (4 June 2025)</a> · <a href="#report-abi-uwb-robotics-2025">ABI Research (1 July 2025)</a> · <a href="#report-interact-mobile-robots-2026">Interact Analysis (12 November 2026)</a> · <a href="#report-uvio-2024">Remote Sensing (1 September 2024)</a> · <a href="#report-p2slam-2022">IEEE Robotics and Automation Letters / UC San Diego (25 January 2022)</a> · <a href="#report-nist-wifi-uwb-ranging-2019">NIST (2019)</a> · <a href="#report-rino-radar-2024">IEEE Transactions on Automation Science and Engineering / arXiv (12 November 2024)</a> · <a href="#report-nr5g-sam-2023">Sensors (5 June 2023)</a> · <a href="#report-mmwave-radio-slam-2024">IEEE Journal on Selected Areas in Communications / Chalmers and Tampere (2024)</a> · <a href="#report-multi-robot-radio-localization-2025">arXiv (30 September 2025)</a></p>
+            </div>
+          </article>
+          <article class="history-entry">
+            <time datetime="2026-12-01">1 December 2026</time>
+            <div>
+              <h3>Earlier assessment: the commercial test for network sensing</h3>
+              <p>The initial assessment emphasized customer value, integration with networks, operator investment constraints, and the distinction between 6G adoption forecasts and ISAC demand. Those considerations remain in the source library while the latest assessment now leads with robot localization.</p>
+              <p class="source-links">Sources: <a href="#report-abi-isac-commercial-2026">ABI Research (1 July 2026)</a> · <a href="#report-omdia-6g-outlook-2026">Omdia (11 November 2026)</a> · <a href="#report-ericsson-mobility-2026-11">Ericsson (30 November 2026)</a> · <a href="#report-delloro-6g-2026">Dell’Oro Group (11 June 2026)</a> · <a href="#report-morgan-stanley-tmt-2026">Morgan Stanley Research (23 November 2026)</a> · <a href="#report-abi-wifi-robotics-2025">ABI Research (10 February 2025)</a> · <a href="#report-counterpoint-robotics-5ga-2026">Counterpoint Research (8 September 2026)</a> · <a href="#report-etsi-computing-isac-2026">ETSI (5 November 2026)</a></p>
+            </div>
+          </article>
+          <article class="history-entry">
             <time datetime="2026-12-01">1 December 2026</time>
             <div>
               <h3>Initial review and reading list</h3>

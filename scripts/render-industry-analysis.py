@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the ISAC industry research snapshot and render its static public page."""
+"""Validate the robot-localization research snapshot and render its static public page."""
 
 import argparse
 from datetime import date
@@ -14,12 +14,13 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "career" / "industry-analysis"
-SCOPES = ("Direct ISAC", "6G outlook", "Network economics", "Robotics outlook")
+SCOPES = ("Robot localization", "Radio localization", "Robotics outlook", "Direct ISAC", "6G outlook", "Network economics")
 SOURCE_TYPES = (
     "Independent analyst", "Investment bank", "Asset manager", "Consultancy", "Industry research",
-    "Vendor", "Standards organization", "Industry alliance",
+    "Research publication", "Vendor", "Standards organization", "Industry alliance",
 )
 CONTEXT_TYPES = {"Vendor", "Standards organization", "Industry alliance"}
+RESEARCH_TYPES = {"Research publication"}
 
 
 def string(value, label):
@@ -60,6 +61,8 @@ def full_date(value, label):
 def publication_date(value, label):
     if value is None:
         return None
+    if isinstance(value, str) and re.fullmatch(r"\d{4}", value):
+        return full_date(value + "-01-01", label)
     if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}", value):
         return full_date(value + "-01", label)
     return full_date(value, label)
@@ -142,6 +145,24 @@ def validate(data):
         strings(robotics.get("questions"), "robotics_focus.questions", allow_empty=False)
         references(robotics.get("source_ids"), "robotics_focus.source_ids", allow_empty=False)
 
+    if data.get("localization_guide") is not None:
+        guide = record(data["localization_guide"], "localization_guide")
+        for field in ("title", "intro"):
+            string(guide.get(field), f"localization_guide.{field}")
+        method_ids = set()
+        for index, method in enumerate(items(guide.get("methods"), "localization_guide.methods", allow_empty=False)):
+            label = f"localization_guide.methods[{index}]"
+            record(method, label)
+            method_id = string(method.get("id"), label + ".id")
+            if not re.fullmatch(r"[a-z][a-z0-9-]*", method_id) or method_id in method_ids:
+                raise ValueError(f"{label}.id must be a unique lowercase slug")
+            method_ids.add(method_id)
+            for field in ("title", "measurement", "contribution", "limitations"):
+                string(method.get(field), f"{label}.{field}")
+            references(method.get("sources"), label + ".sources", allow_empty=False)
+        strings(guide.get("evaluation"), "localization_guide.evaluation", allow_empty=False)
+        references(guide.get("source_ids"), "localization_guide.source_ids", allow_empty=False)
+
     for index, update in enumerate(items(data.get("updates"), "updates", allow_empty=False)):
         label = f"updates[{index}]"
         record(update, label)
@@ -163,6 +184,8 @@ def validate(data):
 def date_text(value):
     if value is None:
         return "Date not stated"
+    if len(value) == 4:
+        return str(date.fromisoformat(value + "-01-01").year).zfill(4)
     if len(value) == 7:
         return date.fromisoformat(value + "-01").strftime("%B %Y")
     parsed = date.fromisoformat(value)
@@ -172,6 +195,8 @@ def date_text(value):
 def time_html(value):
     if value is None:
         return "Date not stated"
+    if len(value) == 4:
+        return escape(date_text(value))
     return f'<time datetime="{escape(value)}">{escape(date_text(value))}</time>'
 
 
@@ -182,22 +207,33 @@ def source_links(refs, by_id):
     )
 
 
+def source_category(report):
+    if report["publisher_type"] in RESEARCH_TYPES:
+        return "research"
+    if report["publisher_type"] in CONTEXT_TYPES:
+        return "context"
+    return "analyst"
+
+
 def report_card(report):
     e = escape
-    context = (
-        '<p class="context-label">Context publication · not an independent analyst report</p>'
-        if report["publisher_type"] in CONTEXT_TYPES else ""
-    )
+    category = source_category(report)
+    provenance = {
+        "context": '<p class="context-label">Context publication</p>',
+        "research": '<p class="research-label-note">Research publication · technical evidence</p>',
+        "analyst": "",
+    }[category]
     findings = "\n".join(f"                <li>{e(item)}</li>" for item in report["summary"])
     robotics = "true" if any(tag.casefold() == "robotics" for tag in report["tags"]) else "false"
-    return f'''          <article id="report-{e(report['id'])}" class="report-card" data-scope="{e(report['scope'])}" data-source="{e(report['publisher_type'])}" data-tags="{e(' '.join(report['tags']))}" data-robotics="{robotics}" aria-labelledby="title-{e(report['id'])}">
+    localization = "true" if any(tag.casefold() == "localization" for tag in report["tags"]) else "false"
+    return f'''          <article id="report-{e(report['id'])}" class="report-card" data-scope="{e(report['scope'])}" data-source="{e(report['publisher_type'])}" data-category="{category}" data-tags="{e(' '.join(report['tags']))}" data-robotics="{robotics}" data-localization="{localization}" aria-labelledby="title-{e(report['id'])}">
             <div class="report-topline">
               <p class="report-publisher">{e(report['publisher'])} <span>· {e(report['publisher_type'])}</span></p>
               <p class="report-scope">{e(report['scope'])}</p>
             </div>
             <h3 id="title-{e(report['id'])}"><a href="{e(report['url'])}">{e(report['title'])}</a></h3>
             <p class="report-dates"><span>Published: {time_html(report['published'])}</span><span>Checked: {time_html(report['checked'])}</span><span>Added: {time_html(report['added'])}</span></p>
-            {context}
+            {provenance}
             <p class="report-access"><strong>Access:</strong> {e(report['access'])}</p>
             <ul class="report-findings">
 {findings}
@@ -231,13 +267,43 @@ def render(data, template):
         robotics = data["robotics_focus"]
         questions = "\n".join(f"          <li>{escape(question)}</li>" for question in robotics["questions"])
         robotics_html = f'''<section id="robotics-focus" class="analysis-section robotics-focus" aria-labelledby="robotics-heading">
-        <p class="analysis-eyebrow">Research focus / ISAC and robotics</p>
+        <p class="analysis-eyebrow">Research focus / Robot localization</p>
         <h2 id="robotics-heading">{escape(robotics['title'])}</h2>
         <p class="robotics-focus-intro">{escape(robotics['intro'])}</p>
         <ul class="robotics-questions">
 {questions}
         </ul>
         <p class="source-links">Sources informing these research questions: {source_links(robotics['source_ids'], by_id)}</p>
+      </section>'''
+    localization_html = ""
+    if data.get("localization_guide") is not None:
+        guide = data["localization_guide"]
+        methods = []
+        for method in guide["methods"]:
+            methods.append(f'''          <article id="method-{escape(method['id'])}" class="localization-method" aria-labelledby="method-heading-{escape(method['id'])}">
+            <h3 id="method-heading-{escape(method['id'])}">{escape(method['title'])}</h3>
+            <dl>
+              <div><dt>Measurements</dt><dd>{escape(method['measurement'])}</dd></div>
+              <div><dt>Contribution to localization</dt><dd>{escape(method['contribution'])}</dd></div>
+              <div><dt>Limits &amp; assumptions</dt><dd>{escape(method['limitations'])}</dd></div>
+            </dl>
+            <p class="source-links">Evidence: {source_links(method['sources'], by_id)}</p>
+          </article>''')
+        evaluation = "\n".join(f"            <li>{escape(item)}</li>" for item in guide["evaluation"])
+        localization_html = f'''<section id="localization-guide" class="localization-guide" aria-labelledby="localization-heading">
+        <p class="analysis-eyebrow">Technical guide / Robot localization</p>
+        <h2 id="localization-heading">{escape(guide['title'])}</h2>
+        <p class="localization-guide-intro">{escape(guide['intro'])}</p>
+        <div class="localization-methods">
+{chr(10).join(methods)}
+        </div>
+        <details class="localization-evaluation">
+          <summary>What to check in localization results</summary>
+          <ul>
+{evaluation}
+          </ul>
+          <p class="source-links">Further reading: {source_links(guide['source_ids'], by_id)}</p>
+        </details>
       </section>'''
     watchlist = "\n".join(f'''          <div class="watch-source">
             <h3><a href="{escape(source['url'])}">{escape(source['name'])}</a></h3>
@@ -255,12 +321,16 @@ def render(data, template):
             </div>
           </article>''')
     context_count = sum(report["publisher_type"] in CONTEXT_TYPES for report in reports)
+    research_count = sum(report["publisher_type"] in RESEARCH_TYPES for report in reports)
+    analyst_count = len(reports) - context_count - research_count
     parts = {
         "REVIEW_META": f'<p class="review-meta"><span><strong>Last reviewed:</strong> <time id="review-date" datetime="{data["last_checked"]}">{date_text(data["last_checked"])}</time></span><span>{escape(data["schedule_label"])}</span></p>',
         "LATEST_BRIEF": brief_html,
-        "ROBOTICS_NAV": '<a href="#robotics-focus">ISAC &amp; robotics</a>' if robotics_html else "",
+        "LOCALIZATION_NAV": '<a href="#localization-guide">How radio helps localization</a>' if localization_html else "",
+        "LOCALIZATION_GUIDE": localization_html,
+        "ROBOTICS_NAV": '<a href="#robotics-focus">Research questions</a>' if robotics_html else "",
         "ROBOTICS_FOCUS": robotics_html,
-        "REPORT_TOTAL": f'<p class="report-total">{len(reports) - context_count} analyst sources · {context_count} context sources</p>',
+        "REPORT_TOTAL": f'<p class="report-total"><span>Analyst sources: <strong>{analyst_count}</strong></span><span>Research sources: <strong>{research_count}</strong></span><span>Context sources: <strong>{context_count}</strong></span></p>',
         "COVERAGE_NOTE": f'<p class="coverage-note">{escape(data["coverage_note"])}</p>',
         "SCOPE_OPTIONS": "\n".join(f'<option value="{escape(scope)}">{escape(scope)}</option>' for scope in SCOPES if any(report["scope"] == scope for report in reports)),
         "SOURCE_OPTIONS": "\n".join(f'<option value="{escape(source)}">{escape(source)}</option>' for source in SOURCE_TYPES if any(report["publisher_type"] == source for report in reports)),

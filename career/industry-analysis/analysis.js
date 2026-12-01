@@ -6,6 +6,7 @@
   const scope = document.getElementById('report-scope');
   const source = document.getElementById('report-source');
   const robotics = document.getElementById('report-robotics');
+  const localization = document.getElementById('report-localization');
   const count = document.getElementById('report-result-count');
   const empty = document.getElementById('report-empty');
   const cards = Array.from(document.querySelectorAll('.report-card')).map(card => ({
@@ -13,25 +14,29 @@
     scope: card.dataset.scope,
     source: card.dataset.source,
     robotics: card.dataset.robotics === 'true',
-    context: ['Vendor', 'Standards organization', 'Industry alliance'].includes(card.dataset.source),
+    localization: card.dataset.localization === 'true',
+    category: card.dataset.category,
     text: `${card.textContent} ${card.dataset.tags || ''}`.toLocaleLowerCase('en'),
   }));
 
-  if (form && search && scope && source && robotics && count && empty) {
+  if (form && search && scope && source && robotics && localization && count && empty) {
     const filter = () => {
       const terms = search.value.trim().toLocaleLowerCase('en').split(/\s+/).filter(Boolean);
       let shown = 0;
       let contextShown = 0;
+      let researchShown = 0;
       for (const card of cards) {
         const matches = (scope.value === 'all' || card.scope === scope.value)
           && (source.value === 'all' || card.source === source.value)
           && (!robotics.checked || card.robotics)
+          && (!localization.checked || card.localization)
           && terms.every(term => card.text.includes(term));
         card.element.hidden = !matches;
         shown += Number(matches);
-        contextShown += Number(matches && card.context);
+        contextShown += Number(matches && card.category === 'context');
+        researchShown += Number(matches && card.category === 'research');
       }
-      count.textContent = `Showing ${shown} of ${cards.length} sources · ${shown - contextShown} analyst · ${contextShown} context`;
+      count.textContent = `Showing ${shown} of ${cards.length} sources · ${shown - contextShown - researchShown} analyst · ${researchShown} research · ${contextShown} context`;
       empty.hidden = shown !== 0;
     };
     form.hidden = false;
@@ -41,11 +46,13 @@
     scope.addEventListener('change', filter);
     source.addEventListener('change', filter);
     robotics.addEventListener('change', filter);
+    localization.addEventListener('change', filter);
     form.addEventListener('reset', () => {
       search.value = '';
       scope.value = 'all';
       source.value = 'all';
       robotics.checked = false;
+      localization.checked = false;
       filter();
     });
     const revealLinkedReport = () => {
