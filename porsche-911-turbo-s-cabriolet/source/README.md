@@ -41,6 +41,7 @@ The exterior is now rebuilt by a region stage, `blender/exterior2/`. It runs aft
 - **Wheels** (`mechanicals/wheels*.py`, `wheels_data/params.json`):
   - The Turbo S wheel is measured on rectified frames: five trunks split into slim twin spokes with outer branches.
   - Also measured: the rim lip, the tyre lettering, the drilled ceramic discs and the caliper positions.
+  - Each rear upright carries a dark brake disc cover. Its outer edge follows the dark area behind the upper spokes in studio views 04 and 25. The concealed profile and caliper clearance are approximations. [Porsche 992 rear PCCB cover bulletin](https://static.nhtsa.gov/odi/tsbs/2020/MC-10177938-0001.pdf)
 
 Measured against the 52 studio masks, the silhouette overlap is now 97.45% on average, against 97.12% before. The median boundary distance is 5.4 px (was 6.4), and the 95th percentile is 23 px (was 27) at 3840 px width. Per-frame statuses, notes and measurements are in `frame-review.json`.
 

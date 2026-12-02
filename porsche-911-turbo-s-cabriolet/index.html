@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#porsche-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './porsche.glb?v=glb-1e93b15e';
+    const modelFile = overrideModel || './porsche.glb?v=glb-20b6b25d';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -406,6 +406,7 @@
         [/Tire/, 'Staggered Pirelli P Zero R (NA2) tires', '255/35 ZR20 front · 325/30 ZR21 rear'],
         [/YSpoke|Rim_Spoke|Rim_Barrel|Wheel_/, 'Forged 911 Turbo S center-lock wheel', '9.5J×20 ET44 F / 12.0J×21 ET63 R in Turbonite'],
         [/CenterLockHub|CenterCrestCap|LockNut/, 'Center-lock hub nut', 'single central fastener with monochrome Turbonite crest'],
+        [/PCCB_Cover/, 'Rear brake disc cover', 'stationary shield behind the carbon-ceramic disc'],
         [/Caliper/, 'Yellow PCCB brake caliper', '10-piston front · 4-piston rear monobloc caliper'],
         [/PCCB_Rotor|DrillDot|Rotor/, 'PCCB carbon-ceramic brake disc', '420×40 mm front · 410×32 mm rear cross-drilled floating disc'],
         [/PDK_Case_/, '8-speed hybrid PDK transaxle housing', 'aluminum casing enclosing the dual-clutch gear train and e-motor'],
