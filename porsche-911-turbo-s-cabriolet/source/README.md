@@ -43,7 +43,15 @@ The exterior is now rebuilt by a region stage, `blender/exterior2/`. It runs aft
   - Also measured: the rim lip, the tyre lettering, the drilled ceramic discs and the caliper positions.
   - Each rear upright carries a dark brake disc cover. Its outer edge follows the dark area behind the upper spokes in studio views 04 and 25. The concealed profile and caliper clearance are approximations. [Porsche 992 rear PCCB cover bulletin](https://static.nhtsa.gov/odi/tsbs/2020/MC-10177938-0001.pdf)
 
-Measured against the 52 studio masks, the silhouette overlap is now 97.45% on average, against 97.12% before. The median boundary distance is 5.4 px (was 6.4), and the 95th percentile is 23 px (was 27) at 3840 px width. Per-frame statuses, notes and measurements are in `frame-review.json`.
+## Assembly fit
+
+The lower quarter panels meet the sill and the painted arch lip on both sides. The wheelhouse liner follows the lip around the rear tire. The side intake has a continuous rolled edge, guide vane and recessed pocket. Behind each rear wheel, the bumper skin wraps around a separate lined outlet. Look down the left sill in view 00 and back toward the right bumper corner in view 19. [Before, after and Porsche reference](../comparisons/wheel-arch-fit.webp)
+
+All four sill ends follow the wheel openings. The front wheel liners sit inside the bumper. The cabin side trim, rear seat tub and soft-top well lining fit inside the rear quarters in both roof positions. The license plate follows the slope of its mounting recess. The front luggage tub fits under the closed lid and clears the running gear when opened. Its concealed depth and the internal duct profiles follow the available space in the model.
+
+In the metre-scale master, the 394 sampled rear liner vertices and 189 intake rim vertices on each side coincide with the corresponding panel vertices. The projected rear quarter still shows a slightly different highlight near the lower door seam in the front three-quarter views.
+
+The mean silhouette overlap across the 52 exterior studio masks is 97.50%. The mean per-view median boundary distance is 5.34 pixels. The mean per-view 95th percentile is 22.71 pixels. Masks and geometry were compared at 1920 × 1080 and distances are reported at 3840-pixel width. Per-frame results are in `frame-review.json`.
 
 ## Known differences
 
