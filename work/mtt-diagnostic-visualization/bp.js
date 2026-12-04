@@ -1,6 +1,7 @@
-import {animationFrame, pauseAnimation, syncAnimationFrame} from "./animation.js?v=bp1";
+import {syncAnimationFrame} from "./animation.js?v=bp1";
 import {fetchFrame, historyFor, mostVariableEdge} from "./bp-data.js";
 import {createBPGraph} from "./bp-graph.js";
+import {bindIterations, numberLabel as num, originLabel as origin, showFields, svgElement} from "./bp-controls.js";
 
 const el = id => document.getElementById(id);
 const graph = createBPGraph(el("bp-canvas"), ({m, k}) => selectPair(m, k));
@@ -12,26 +13,10 @@ const quantities = [
   ["change", "Max |Δ availability|", "#6e657d"],
 ];
 let frame = null, frameNumber = 0, pass = 0, m = null, k = null;
-let series = [], timer, request, active = false;
+let series = [], request, active = false;
 let catalogPromise;
 const trace = el("bp-trace");
-
-function num(value) {
-  if (value == null) return "—";
-  if (value === -Infinity) return "−∞";
-  if (value === Infinity) return "∞";
-  if (value === 0 || value === 1) return String(value);
-  if (value > .99999 && value < 1) return "1 − " + (1 - value).toExponential(3);
-  return String(Number(value.toPrecision(6)));
-}
-
-function origin(id) { return id == null ? "unknown" : id === -1 ? "clutter" : "T" + id; }
-
-function stop() {
-  clearInterval(timer);
-  timer = undefined;
-  el("bp-play").textContent = "Play iterations";
-}
+const {stop} = bindIterations("bp", () => pass, () => frame.passes, setPass);
 
 function enableInspector(enabled) {
   for (const id of ["bp-play", "bp-pass", "bp-scrub", "bp-target", "bp-measurement", "bp-clear"]) {
@@ -59,14 +44,6 @@ function valuesTable() {
     rows.append(row);
   });
   el("bp-rows").replaceChildren(rows);
-}
-
-const svgNS = "http://www.w3.org/2000/svg";
-function svgElement(name, attrs, content) {
-  const node = document.createElementNS(svgNS, name);
-  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-  if (content != null) node.textContent = content;
-  return node;
 }
 
 function plotTrace() {
@@ -134,15 +111,7 @@ function readout() {
   if (m != null) pairs.push(["Measurement clutter belief", v.clutter]);
   if (k != null) pairs.push(["Existence if updated now", v.existence]);
   pairs.push(["Max |Δ availability|", v.change]);
-  const fields = document.createDocumentFragment();
-  for (const [name, value] of pairs) {
-    const div = document.createElement("div"), key = document.createElement("dt"), dd = document.createElement("dd");
-    key.textContent = name;
-    dd.textContent = typeof value === "string" ? value : num(value);
-    if (typeof value === "number") dd.title = String(value);
-    div.append(key, dd); fields.append(div);
-  }
-  el("bp-readout").replaceChildren(fields);
+  showFields(el("bp-readout"), pairs);
 }
 
 function setPass(index) {
@@ -266,45 +235,13 @@ async function load(number, initialPass = 0) {
 el("bp-frame").addEventListener("change", () => load(Math.round(el("bp-frame").valueAsNumber) || 0));
 el("bp-frame-prev").addEventListener("click", () => load(frameNumber - 1));
 el("bp-frame-next").addEventListener("click", () => load(frameNumber + 1));
-el("bp-scrub").addEventListener("input", () => { stop(); setPass(Number(el("bp-scrub").value) - 1); });
-el("bp-pass").addEventListener("change", () => { stop(); setPass((Math.round(el("bp-pass").valueAsNumber) || 1) - 1); });
-el("bp-prev").addEventListener("click", () => { stop(); setPass(pass - 1); });
-el("bp-next").addEventListener("click", () => { stop(); setPass(pass + 1); });
-el("bp-play").addEventListener("click", () => {
-  if (timer !== undefined) { stop(); return; }
-  if (pass === frame.passes - 1) setPass(0);
-  el("bp-play").textContent = "Pause iterations";
-  timer = setInterval(() => {
-    setPass(pass + 1);
-    if (pass === frame.passes - 1) stop();
-  }, 400);
-});
-document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
 
-function switchView(initial = false) {
-  const showBP = location.hash === "#bp-graph";
-  el("animation").hidden = showBP;
-  el("bp-graph").hidden = !showBP;
-  (showBP ? el("open-bp") : el("open-animation")).setAttribute("aria-current", "page");
-  (showBP ? el("open-animation") : el("open-bp")).removeAttribute("aria-current");
-  if (showBP === active) return;
-  active = showBP;
-  if (!showBP) { stop(); request?.abort(); return; }
-  pauseAnimation();
-  const params = new URLSearchParams(location.search);
-  const start = initial && /^\d+$/.test(params.get("frame") ?? "") ? Number(params.get("frame")) : animationFrame();
-  const iteration = initial && /^\d+$/.test(params.get("iteration") ?? "") ? Number(params.get("iteration")) : 1;
-  if (frame && frame.frame === start) { plotTrace(); updateGraph(); }
-  else load(start, iteration - 1);
+export function openEtt(number, initialPass) {
+  active = true;
+  if (frame && frame.frame === number) { plotTrace(); updateGraph(); }
+  else load(number, initialPass);
 }
-for (const id of ["open-animation", "open-bp"]) {
-  el(id).addEventListener("click", event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    event.preventDefault();
-    if (location.hash !== el(id).hash) history.pushState(null, "", el(id).hash);
-    switchView();
-  });
+
+export function closeEtt() {
+  active = false; stop(); request?.abort();
 }
-window.addEventListener("hashchange", () => switchView());
-window.addEventListener("popstate", () => switchView());
-switchView(true);

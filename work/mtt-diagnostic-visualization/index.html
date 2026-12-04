@@ -9,7 +9,7 @@
     <link rel="icon" href="/favicon.ico">
     <link rel="stylesheet" href="/assets/home.css?v=category-routes-1">
     <link rel="stylesheet" href="animation.css">
-    <link rel="stylesheet" href="bp.css">
+    <link rel="stylesheet" href="bp.css?v=grbp1">
   </head>
   <body>
     <header class="site-header viewer-width">
@@ -22,6 +22,7 @@
       <nav class="diagnostic-nav" aria-label="Diagnostic views">
         <a id="open-animation" aria-current="page" href="#animation">Track animation</a>
         <a id="open-bp" href="#bp-graph">ETT BP graph</a>
+        <a id="open-grbp" href="#grbp-graph">GrBP BP graph</a>
       </nav>
       <section id="animation" aria-labelledby="animation-title">
         <div class="section-heading">
@@ -153,8 +154,83 @@
           <p>The scan stops when the maximum change in availability falls below 10<sup>−5</sup>, or after 100 iterations. The first iteration has no previous message for comparison. <a href="https://arxiv.org/pdf/2103.11279#page=5">Meyer and Williams, Fig. 2 and §IV (2021)</a></p>
         </details>
       </section>
+      <section id="grbp-graph" aria-labelledby="grbp-title" hidden>
+        <div class="section-heading">
+          <h2 id="grbp-title">GrBP belief propagation</h2>
+          <span class="bp-run">GrBP-D · Trial mc_0000 · BS2</span>
+        </div>
+        <p class="intro">Follow a group of radar returns as existing tracks compete to explain it, then inspect the new track proposed by that group. <a href="/eo-derivation/#grbp-factor-graph">GrBP factor graph and derivation</a></p>
+        <div class="workspace bp-workspace">
+          <div class="bp-toolbar">
+            <div class="bp-controls">
+              <label for="grbp-frame">Frame</label>
+              <button id="grbp-frame-prev" aria-label="Previous GrBP frame" disabled>‹</button>
+              <input id="grbp-frame" type="number" value="0" min="0" max="99">
+              <button id="grbp-frame-next" aria-label="Next GrBP frame">›</button>
+            </div>
+            <div class="bp-controls">
+              <label for="grbp-layout">View</label>
+              <select id="grbp-layout" disabled><option value="graph">Factor graph</option><option value="matrix">Edge matrix</option></select>
+            </div>
+            <div class="bp-controls">
+              <label for="grbp-direction">Message</label>
+              <select id="grbp-direction" disabled><option value="kappa">Group → target (κ)</option><option value="claim">Target → group</option></select>
+            </div>
+            <button type="button" id="grbp-clear" disabled>Show all links</button>
+          </div>
+          <ul class="map-legend bp-legend" aria-label="GrBP factor graph legend">
+            <li><i class="bp-dot legacy"></i>Legacy target</li>
+            <li><i class="bp-factor"></i>Consistency factor (Ψ)</li>
+            <li><i class="bp-dot measurement"></i>Measurement group</li>
+            <li><i class="bp-factor own"></i>Birth likelihood</li>
+            <li><i class="bp-dot newborn"></i>Proposed newborn</li>
+          </ul>
+          <p id="grbp-edge"></p>
+          <div id="grbp-plot">
+            <svg id="grbp-map" role="img" aria-label="GrBP grouped association graph" aria-describedby="grbp-encoding"></svg>
+            <div class="load-state" id="grbp-load" role="status">Loading GrBP messages…</div>
+          </div>
+          <div class="timeline" id="grbp-timeline" role="group" aria-label="GrBP iteration playback" hidden>
+            <button type="button" id="grbp-play" disabled>Play iterations</button>
+            <button type="button" id="grbp-prev" aria-label="Previous GrBP iteration" disabled>‹</button>
+            <label class="frame-number">Iteration <input id="grbp-pass" type="number" min="1" value="1" disabled></label>
+            <span id="grbp-total"></span>
+            <button type="button" id="grbp-next" aria-label="Next GrBP iteration" disabled>›</button>
+            <input id="grbp-scrub" type="range" min="1" max="1" value="1" aria-label="GrBP iteration" disabled>
+          </div>
+        </div>
+        <p id="grbp-summary"></p>
+        <p id="grbp-encoding"></p>
+        <section class="bp-inspector" aria-labelledby="grbp-inspector-heading">
+          <div class="bp-inspector-header">
+            <h3 id="grbp-inspector-heading">Inspect a group or link</h3>
+            <div class="bp-controls"><label for="grbp-target">Legacy target</label><select id="grbp-target" disabled></select></div>
+            <div class="bp-controls"><label for="grbp-group">Group</label><select id="grbp-group" disabled></select></div>
+          </div>
+          <p class="grbp-hint">Select a node for its neighbors or a consistency factor for both messages on that link. The table highlights the current iteration.</p>
+          <dl id="grbp-readout"></dl>
+          <div id="grbp-history" hidden>
+            <h4>Messages across iterations</h4>
+            <div class="table-scroll"><table>
+              <caption class="sr-only">Recorded messages, group-side assignment belief and largest change in κ for each iteration.</caption>
+              <thead><tr><th>Iteration</th><th>Target → group</th><th>Group → target (κ)</th><th>Group assignment belief</th><th>Max |Δκ|</th></tr></thead>
+              <tbody id="grbp-rows"></tbody>
+            </table></div>
+          </div>
+          <div id="grbp-outcome" hidden>
+            <h4>Final update</h4>
+            <dl id="grbp-final"></dl>
+          </div>
+        </section>
+        <details class="bp-notes">
+          <summary>Graph and message definitions</summary>
+          <p>Each legacy target can take one group or a missed detection. Each group can belong to one legacy target, supply its own newborn proposal, or be clutter. A consistency factor Ψ enforces agreement between the target and group assignments. The group label G1 refers to the first group in this scan. Track IDs follow the same candidates as the track animation.</p>
+          <p>On each pass, a target divides its evidence for a group by the combined evidence for a miss and its other groups. The group sends back κ, the reciprocal of its local weight ξ plus all competing targets’ messages. ξ combines a unit clutter weight and the group’s birth weight. The group-side assignment belief divides the selected target’s message by ξ plus <em>all</em> incoming target messages.</p>
+          <p>The filter starts κ at one and stops when the maximum absolute change falls below 10<sup>−5</sup>, with a limit of 100 passes. After the last pass it evaluates the target messages once more at the final κ. The birth normalizer ι equals one divided by one plus the sum of those recomputed messages. The final newborn and legacy existence probabilities come from the stored update before pruning. With no legacy targets, ι equals one and each group goes directly to its birth update.</p>
+        </details>
+      </section>
     </main>
     <script type="module" src="animation.js?v=bp1"></script>
-    <script type="module" src="bp.js"></script>
+    <script type="module" src="diagnostic-views.js"></script>
   </body>
 </html>
