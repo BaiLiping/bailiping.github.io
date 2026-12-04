@@ -1,4 +1,5 @@
 import { createScene, formatProbability } from "./scene.js";
+import { getTrackRun } from "./run-data.js";
 
 const byId = id => document.getElementById(id);
 const workspace = byId("workspace");
@@ -129,9 +130,7 @@ document.addEventListener("keydown", event => {
 async function loadAnimation() {
   const status = byId("load-state");
   try {
-    const response = await fetch("./data/animation.json");
-    if (!response.ok) throw new Error("Dataset request failed");
-    data = await response.json();
+    data = await getTrackRun();
     scene.setData(data);
     byId("run-info").textContent = "Trial " + data.trial + " · BS" + data.bs + " · " + data.frames.length + " frames";
     timeline.max = frameInput.max = data.frames.length - 1;

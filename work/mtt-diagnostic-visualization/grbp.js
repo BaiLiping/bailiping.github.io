@@ -1,4 +1,5 @@
-import {syncAnimationFrame} from "./animation.js?v=bp1";
+import {syncAnimationFrame} from "./animation.js?v=scan1";
+import {createScanPlayer} from "./scan-player.js";
 import {bindIterations, numberLabel, originLabel, showFields} from "./bp-controls.js";
 import {createGrbpGraph} from "./grbp-graph.js?v=messages1";
 import {createMessagePlayer} from "./message-player.js";
@@ -10,6 +11,7 @@ let dataset, pending, active = false;
 let frame = null, number = 0, pass = 0, g = null, t = null;
 const player = bindIterations("grbp", () => pass, () => frame.changes.length, setPass);
 const workspace = el("messages").closest(".workspace");
+const full = createScanPlayer(el("full"),"grbp",n=>load(n,0,true));
 const messages = createMessagePlayer(el("messages"),el("plot"),{
   steps:grbpSteps,describe:describeGrbp,passes:f=>f.changes.length,setPass,stopIterations:player.stop,
   segment:graph.messageSegment,
@@ -97,8 +99,11 @@ function showHistory() {
 function drawPass() {
   const direction = el("direction").value, layout = el("layout").value;
   const replay = layout === "messages";
+  el("graph").classList.toggle("scan-mode",layout==="full");
   workspace.classList.toggle("message-mode",replay);
-  el("direction").disabled = replay || !frame.changes.length;
+  el("direction").disabled = replay || layout==="full" || !frame.changes.length;
+  if (layout==="full") { messages.clear(); full.show(frame); return; }
+  full.clear();
   if (replay) {
     messages.show(frame,pass,g,t);
     el("encoding").textContent = frame.changes.length
@@ -169,6 +174,7 @@ function showFrame(initialPass) {
   el("target").disabled = !tracks;
   el("layout").disabled = false;
   el("start-messages").disabled = false;
+  el("start-full").disabled = false;
   el("layout").querySelector('[value="matrix"]').disabled = !count;
   if (!count && el("layout").value === "matrix") el("layout").value = "graph";
   el("timeline").hidden = !count;
@@ -181,10 +187,12 @@ function showFrame(initialPass) {
   pass = initialPass; select(initial.g, initial.t);
 }
 
-async function load(numberToShow, initialPass = 0, playMessages = false) {
+function requestPlayback() { (el("layout").value==="full" ? full : messages).requestPlay(); }
+
+async function load(numberToShow, initialPass = 0, autoplay = false) {
   player.stop();
-  messages.clear();
-  if (playMessages) messages.requestPlay();
+  messages.clear(); full.clear(); el("graph").classList.remove("scan-mode");
+  if (autoplay) requestPlayback();
   number = Math.max(0, Math.min(99, numberToShow));
   el("frame").value = number;
   el("frame-prev").disabled = !number; el("frame-next").disabled = number === 99;
@@ -207,7 +215,7 @@ async function load(numberToShow, initialPass = 0, playMessages = false) {
     console.error(error);
     const retry = document.createElement("button");
     retry.type = "button"; retry.textContent = "Retry";
-    retry.addEventListener("click", () => load(number, initialPass));
+    retry.addEventListener("click", () => load(number, initialPass, autoplay));
     el("load").replaceChildren("Could not load GrBP messages. ", retry);
   }
 }
@@ -223,19 +231,22 @@ el("target").addEventListener("change", () => select(g, selectedIndex("target"))
 el("group").addEventListener("change", () => select(selectedIndex("group"), t));
 el("clear").addEventListener("click", () => select(null, null));
 el("layout").addEventListener("change", () => { player.stop(); if (frame) drawPass(); });
+el("start-full").addEventListener("click", () => {
+  player.stop(); el("layout").value = "full"; full.requestPlay(); drawPass();
+});
 el("start-messages").addEventListener("click", () => {
   player.stop(); el("layout").value = "messages"; messages.requestPlay(); drawPass();
 });
 el("direction").addEventListener("change", drawPass);
 
-export function openGrbp(frameNumber, initialPass, playMessages = false) {
+export function openGrbp(frameNumber, initialPass, autoplay = false) {
   active = true;
   if (frame && frame.frame === frameNumber) {
-    if (playMessages) messages.requestPlay();
+    if (autoplay) requestPlayback();
     if (initialPass == null) drawPass(); else setPass(initialPass);
-  } else load(frameNumber, initialPass, playMessages);
+  } else load(frameNumber, initialPass, autoplay);
 }
 
 export function closeGrbp() {
-  active = false; player.stop(); messages.clear();
+  active = false; player.stop(); messages.clear(); full.clear();
 }

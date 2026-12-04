@@ -1,4 +1,6 @@
-import {syncAnimationFrame} from "./animation.js?v=bp1";
+import {syncAnimationFrame} from "./animation.js?v=scan1";
+import {createScanPlayer} from "./scan-player.js";
+import {getEttPriors} from "./run-data.js";
 import {fetchFrame, historyFor, mostVariableEdge} from "./bp-data.js";
 import {createBPGraph} from "./bp-graph.js?v=messages1";
 import {createMessagePlayer} from "./message-player.js";
@@ -20,6 +22,7 @@ let catalogPromise;
 const trace = el("bp-trace");
 const {stop} = bindIterations("bp", () => pass, () => frame.passes, setPass);
 const workspace = el("bp-messages").closest(".workspace");
+const full = createScanPlayer(el("bp-full"),"ett",number=>load(number,0,true));
 const messageStatus = el("bp-message-status");
 let inputArchive, inputRequest;
 const messages = createMessagePlayer(el("bp-messages"),el("bp-paper-plot"),{
@@ -36,9 +39,8 @@ async function loadMessageInputs() {
   messageStatus.hidden = false;
   messageStatus.textContent = "Loading the saved target priors…";
   try {
-    if (!inputRequest) inputRequest = fetch("./data/ett-bp/message-inputs.json").then(async response => {
-      if (!response.ok) throw new Error("Missing ETT message inputs");
-      const inputs = await response.json(), catalog = await catalogPromise;
+    if (!inputRequest) inputRequest = getEttPriors().then(async inputs => {
+      const catalog = await catalogPromise;
       if (inputs.job !== catalog.job || inputs.sourceRevision !== catalog.sourceRevision ||
           inputs.frames.length !== catalog.frames.length) throw new Error("ETT run mismatch");
       return inputs;
@@ -56,7 +58,7 @@ async function loadMessageInputs() {
 }
 
 function enableInspector(enabled) {
-  for (const id of ["bp-play", "bp-pass", "bp-scrub", "bp-target", "bp-measurement", "bp-clear","bp-start-messages"]) {
+  for (const id of ["bp-play", "bp-pass", "bp-scrub", "bp-target", "bp-measurement", "bp-clear","bp-start-messages","bp-start-full"]) {
     el(id).disabled = !enabled;
   }
 }
@@ -128,9 +130,12 @@ function plotTrace() {
 function updateGraph() {
   const direction = el("bp-direction").value, layout = el("bp-layout").value;
   const replay = layout === "messages";
+  el("bp-graph").classList.toggle("scan-mode",layout==="full");
   workspace.classList.toggle("message-mode",replay);
-  el("bp-direction").disabled = replay;
+  el("bp-direction").disabled = replay || layout==="full";
   messageStatus.hidden = true;
+  if (layout==="full") { messages.clear(); full.show(frame); return; }
+  full.clear();
   if (replay) {
     el("bp-encoding").textContent = "The marker follows one directed message at a time. Links within each phase share the same inputs and are shown in measurement order.";
     if (!inputArchive) {
@@ -217,6 +222,9 @@ el("bp-measurement").addEventListener("change", () => {
 });
 el("bp-clear").addEventListener("click", () => selectPair(null, null));
 el("bp-layout").addEventListener("change", () => { stop(); if (frame) updateGraph(); });
+el("bp-start-full").addEventListener("click", () => {
+  stop(); el("bp-layout").value = "full"; full.requestPlay(); updateGraph();
+});
 el("bp-start-messages").addEventListener("click", () => {
   stop(); el("bp-layout").value = "messages"; messages.requestPlay(); updateGraph();
 });
@@ -247,10 +255,13 @@ function populateFrame(result, initialPass) {
   selectPair(pair.m, pair.k);
 }
 
-async function load(number, initialPass = 0, playMessages = false) {
+function requestPlayback() { (el("bp-layout").value==="full" ? full : messages).requestPlay(); }
+
+async function load(number, initialPass = 0, autoplay = false) {
   stop();
-  messages.clear(); messageStatus.hidden = true;
-  if (playMessages) messages.requestPlay();
+  messages.clear(); full.clear(); messageStatus.hidden = true;
+  el("bp-graph").classList.remove("scan-mode");
+  if (autoplay) requestPlayback();
   request?.abort();
   const current = new AbortController();
   request = current;
@@ -290,7 +301,7 @@ async function load(number, initialPass = 0, playMessages = false) {
     console.error(error);
     const retry = document.createElement("button");
     retry.textContent = "Retry";
-    retry.addEventListener("click", () => load(frameNumber, initialPass));
+    retry.addEventListener("click", () => load(frameNumber, initialPass, autoplay));
     status.replaceChildren("Could not load frame " + frameNumber + ". ", retry);
   }
 }
@@ -299,15 +310,15 @@ el("bp-frame").addEventListener("change", () => load(Math.round(el("bp-frame").v
 el("bp-frame-prev").addEventListener("click", () => load(frameNumber - 1));
 el("bp-frame-next").addEventListener("click", () => load(frameNumber + 1));
 
-export function openEtt(number, initialPass, playMessages = false) {
+export function openEtt(number, initialPass, autoplay = false) {
   active = true;
   if (frame && frame.frame === number) {
-    if (playMessages) messages.requestPlay();
+    if (autoplay) requestPlayback();
     plotTrace();
     if (initialPass == null) updateGraph(); else setPass(initialPass);
-  } else load(number, initialPass, playMessages);
+  } else load(number, initialPass, autoplay);
 }
 
 export function closeEtt() {
-  active = false; stop(); messages.clear(); messageStatus.hidden = true; request?.abort();
+  active = false; stop(); messages.clear(); full.clear(); messageStatus.hidden = true; request?.abort();
 }
