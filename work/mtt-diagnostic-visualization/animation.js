@@ -69,6 +69,13 @@ function seek(index) {
   displayFrame(index);
 }
 
+export function animationFrame() { return frameIndex; }
+export function pauseAnimation() { stop(); }
+export function syncAnimationFrame(index) {
+  if (!data) frameIndex = index;
+  else seek(index);
+}
+
 byId("play").addEventListener("click", () => timer === undefined ? play() : stop());
 byId("previous").addEventListener("click", () => seek(frameIndex - 1));
 byId("next").addEventListener("click", () => seek(frameIndex + 1));
@@ -129,7 +136,7 @@ async function loadAnimation() {
     byId("run-info").textContent = "Trial " + data.trial + " · BS" + data.bs + " · " + data.frames.length + " frames";
     timeline.max = frameInput.max = data.frames.length - 1;
     for (const id of ["methods", "frame", "scrub", "play", "speed", "track-tags"]) byId(id).disabled = false;
-    displayFrame(0);
+    displayFrame(frameIndex);
     status.hidden = true;
   } catch (error) {
     console.error(error);

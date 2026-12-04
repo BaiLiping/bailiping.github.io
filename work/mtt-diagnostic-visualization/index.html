@@ -9,6 +9,7 @@
     <link rel="icon" href="/favicon.ico">
     <link rel="stylesheet" href="/assets/home.css?v=category-routes-1">
     <link rel="stylesheet" href="animation.css">
+    <link rel="stylesheet" href="bp.css">
   </head>
   <body>
     <header class="site-header viewer-width">
@@ -18,12 +19,16 @@
     </header>
     <main class="viewer-width">
       <h1>MTT Diagnostic Visualization</h1>
-      <p class="intro">Follow every track candidate after the measurement update, including candidates the tracker prunes or omits from its report.</p>
+      <nav class="diagnostic-nav" aria-label="Diagnostic views">
+        <a id="open-animation" aria-current="page" href="#animation">Track animation</a>
+        <a id="open-bp" href="#bp-graph">ETT BP graph</a>
+      </nav>
       <section id="animation" aria-labelledby="animation-title">
         <div class="section-heading">
           <h2 id="animation-title">Track animation</h2>
           <span id="run-info"></span>
         </div>
+        <p class="intro">Follow every track candidate after the measurement update, including candidates the tracker prunes or omits from its report.</p>
         <div class="workspace" id="workspace">
           <div class="map-toolbar">
             <fieldset id="methods" disabled>
@@ -75,7 +80,81 @@
         </details>
         <noscript><p>Enable JavaScript to play the diagnostic animation.</p></noscript>
       </section>
+      <section id="bp-graph" aria-labelledby="bp-title" hidden>
+        <div class="section-heading">
+          <h2 id="bp-title">ETT belief propagation</h2>
+          <span class="bp-run">Undamped ETT-D · Trial mc_0000 · BS2</span>
+        </div>
+        <p class="intro">Step through the messages exchanged by targets and measurements within one scan. <a href="https://arxiv.org/pdf/2103.11279#page=5">Meyer and Williams, Fig. 2</a></p>
+        <div class="workspace bp-workspace">
+          <div class="bp-toolbar">
+            <div class="bp-controls">
+              <label for="bp-frame">Frame</label>
+              <button id="bp-frame-prev" aria-label="Previous BP frame">‹</button>
+              <input id="bp-frame" type="number" value="0" min="0" max="99">
+              <button id="bp-frame-next" aria-label="Next BP frame">›</button>
+            </div>
+            <div class="bp-controls">
+              <label for="bp-layout">View</label>
+              <select id="bp-layout"><option value="graph">Factor graph</option><option value="matrix">Edge matrix</option></select>
+            </div>
+            <div class="bp-controls">
+              <label for="bp-direction">Message</label>
+              <select id="bp-direction"><option value="alpha">Measurement → target</option><option value="claim">Target → measurement</option></select>
+            </div>
+            <button type="button" id="bp-clear" disabled>Show all links</button>
+          </div>
+          <ul class="map-legend bp-legend" aria-label="Factor graph legend">
+            <li><i class="bp-dot legacy"></i>Legacy target</li>
+            <li><i class="bp-dot newborn"></i>New target</li>
+            <li><i class="bp-dot measurement"></i>Measurement</li>
+            <li><i class="bp-factor"></i>Legacy prior (q) or ordinary link (h)</li>
+            <li><i class="bp-factor own"></i>New-target prior (q) or birth link (g)</li>
+          </ul>
+          <div id="bp-paper-plot">
+            <canvas id="bp-canvas" aria-label="ETT association factor graph" aria-describedby="bp-encoding">Use the target and measurement selectors below to inspect an edge.</canvas>
+            <div class="load-state" id="bp-load" role="status">Loading frame…</div>
+          </div>
+          <div class="timeline bp-timeline">
+            <button type="button" id="bp-play" disabled>Play iterations</button>
+            <button type="button" id="bp-prev" aria-label="Previous iteration" disabled>‹</button>
+            <label class="frame-number">Iteration <input id="bp-pass" type="number" value="1" min="1" disabled></label>
+            <span id="bp-total"></span>
+            <button type="button" id="bp-next" aria-label="Next iteration" disabled>›</button>
+            <input id="bp-scrub" type="range" min="1" max="1" value="1" aria-label="BP iteration" disabled>
+          </div>
+        </div>
+        <p id="bp-summary"></p>
+        <p id="bp-encoding"></p>
+        <section class="bp-inspector" aria-labelledby="bp-inspector-heading">
+          <div class="bp-inspector-header">
+            <h3 id="bp-inspector-heading">Inspect messages</h3>
+            <div class="bp-controls"><label for="bp-target">Target</label><select id="bp-target" disabled></select></div>
+            <div class="bp-controls"><label for="bp-measurement">Measurement</label><select id="bp-measurement" disabled></select></div>
+          </div>
+          <p id="bp-selection-hint">Click a node to highlight its neighbors or select a factor to inspect one edge. The opening selection has the largest change in association belief across this frame.</p>
+          <dl id="bp-readout"></dl>
+          <h4>Change across iterations</h4>
+          <div id="bp-trace" aria-label="Iteration history"></div>
+          <ul id="bp-trace-legend" class="map-legend"></ul>
+          <details id="bp-values">
+            <summary>Values for every iteration</summary>
+            <div class="table-scroll"><table>
+              <caption class="sr-only">Iteration history for the selected target and measurement.</caption>
+              <thead><tr><th>Iteration</th><th>Log claim</th><th>Availability</th><th>Association belief</th><th>Clutter belief</th><th>Replayed existence</th><th>Max |Δ availability|</th></tr></thead>
+              <tbody id="bp-rows"></tbody>
+            </table></div>
+          </details>
+        </section>
+        <details class="bp-notes">
+          <summary>Graph and message definitions</summary>
+          <p>A legacy target connects to every return. A new target proposed by return <i>j</i> connects to its own return through factor <i>g</i> and to returns 1 through <i>j</i> − 1 through factors <i>h</i>. The run numbers measurements in reverse order relative to the paper. Each measurement node represents its source-assignment variable <i>b</i>. Clutter is one possible value of that variable.</p>
+          <p>The target sends a claim relative to clutter. The return sends back the availability left after competing claims. Normalizing all incoming claims together with the unit clutter weight gives the association and clutter beliefs. Replayed existence applies the track update to the messages of the selected iteration using the same frame prior. The filter commits its update after the final iteration.</p>
+          <p>The scan stops when the maximum change in availability falls below 10<sup>−5</sup>, or after 100 iterations. The first iteration has no previous message for comparison. <a href="https://arxiv.org/pdf/2103.11279#page=5">Meyer and Williams, Fig. 2 and §IV (2021)</a></p>
+        </details>
+      </section>
     </main>
-    <script type="module" src="animation.js"></script>
+    <script type="module" src="animation.js?v=bp1"></script>
+    <script type="module" src="bp.js"></script>
   </body>
 </html>
