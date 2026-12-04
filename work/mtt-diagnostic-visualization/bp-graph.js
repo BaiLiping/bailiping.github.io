@@ -190,7 +190,7 @@ export function createBPGraph(canvas, onSelect) {
       ctx.lineWidth = selected ? 1.7 + 3.3 * value : focused ? .8 + 2.2 * value : .5 + 1.8 * value;
       ctx.globalAlpha *= .23 + .77 * value;
       line(ctx, fX(m),fy,bX,by);
-      if (selected) {
+      if (selected && state.layout !== "messages") {
         ctx.globalAlpha = 1;
         if (state.direction === "claim") arrow(ctx, fX(m),fy,bX,by);
         else arrow(ctx, bX,by,fX(m),fy);
@@ -396,7 +396,7 @@ export function createBPGraph(canvas, onSelect) {
     if (!frame) return;
     if (state.layout === "matrix") drawMatrix(width,height);
     else drawNetwork(width,height);
-    drawReadout(width);
+    if (state.layout !== "messages") drawReadout(width);
   }
 
   function redraw() { if (!raf) raf = requestAnimationFrame(draw); }
@@ -417,5 +417,15 @@ export function createBPGraph(canvas, onSelect) {
     state = {...state,...update};
     redraw();
   }
-  return {setFrame,setState,redraw};
+  function messageSegment(step) {
+    if (!frame || !canvas.clientWidth) return null;
+    const g = graphLayout(frame,canvas.clientWidth,canvas.clientHeight), {m,k} = step;
+    const points = {target:[g.targetX,g.targetY(k)],prior:[g.qX,g.targetY(k)]};
+    if (m != null) {
+      points.factor = [g.fX(m),g.factorY(m,k)];
+      points.measurement = [g.bX,g.measurementY(m)];
+    }
+    return [points[step.from],points[step.to]];
+  }
+  return {setFrame,setState,redraw,messageSegment};
 }

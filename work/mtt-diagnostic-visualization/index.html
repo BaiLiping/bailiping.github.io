@@ -9,7 +9,7 @@
     <link rel="icon" href="/favicon.ico">
     <link rel="stylesheet" href="/assets/home.css?v=category-routes-1">
     <link rel="stylesheet" href="animation.css">
-    <link rel="stylesheet" href="bp.css?v=grbp1">
+    <link rel="stylesheet" href="bp.css?v=messages1">
   </head>
   <body>
     <header class="site-header viewer-width">
@@ -97,12 +97,13 @@
             </div>
             <div class="bp-controls">
               <label for="bp-layout">View</label>
-              <select id="bp-layout"><option value="graph">Factor graph</option><option value="matrix">Edge matrix</option></select>
+              <select id="bp-layout"><option value="graph">Factor graph</option><option value="messages">Message animation</option><option value="matrix">Edge matrix</option></select>
             </div>
-            <div class="bp-controls">
+            <div class="bp-controls direction-controls">
               <label for="bp-direction">Message</label>
               <select id="bp-direction"><option value="alpha">Measurement → target</option><option value="claim">Target → measurement</option></select>
             </div>
+            <button type="button" id="bp-start-messages" class="start-messages" disabled>Animate messages</button>
             <button type="button" id="bp-clear" disabled>Show all links</button>
           </div>
           <ul class="map-legend bp-legend" aria-label="Factor graph legend">
@@ -112,6 +113,8 @@
             <li><i class="bp-factor"></i>Legacy prior (q) or ordinary link (h)</li>
             <li><i class="bp-factor own"></i>New-target prior (q) or birth link (g)</li>
           </ul>
+          <div id="bp-messages" class="message-player" role="group" aria-label="ETT message playback" hidden></div>
+          <div id="bp-message-status" class="message-status" role="status" hidden></div>
           <div id="bp-paper-plot">
             <canvas id="bp-canvas" aria-label="ETT association factor graph" aria-describedby="bp-encoding">Use the target and measurement selectors below to inspect an edge.</canvas>
             <div class="load-state" id="bp-load" role="status">Loading frame…</div>
@@ -170,12 +173,13 @@
             </div>
             <div class="bp-controls">
               <label for="grbp-layout">View</label>
-              <select id="grbp-layout" disabled><option value="graph">Factor graph</option><option value="matrix">Edge matrix</option></select>
+              <select id="grbp-layout" disabled><option value="graph">Factor graph</option><option value="messages">Message animation</option><option value="matrix">Edge matrix</option></select>
             </div>
-            <div class="bp-controls">
+            <div class="bp-controls direction-controls">
               <label for="grbp-direction">Message</label>
               <select id="grbp-direction" disabled><option value="kappa">Group → target (κ)</option><option value="claim">Target → group</option></select>
             </div>
+            <button type="button" id="grbp-start-messages" class="start-messages" disabled>Animate messages</button>
             <button type="button" id="grbp-clear" disabled>Show all links</button>
           </div>
           <ul class="map-legend bp-legend" aria-label="GrBP factor graph legend">
@@ -185,6 +189,7 @@
             <li><i class="bp-factor own"></i>Birth likelihood</li>
             <li><i class="bp-dot newborn"></i>Proposed newborn</li>
           </ul>
+          <div id="grbp-messages" class="message-player" role="group" aria-label="GrBP message playback" hidden></div>
           <p id="grbp-edge"></p>
           <div id="grbp-plot">
             <svg id="grbp-map" role="img" aria-label="GrBP grouped association graph" aria-describedby="grbp-encoding"></svg>
@@ -230,7 +235,29 @@
         </details>
       </section>
     </main>
+    <template id="message-player-template">
+      <div class="message-controls">
+        <button data-control="play" type="button" aria-pressed="false">Play messages</button>
+        <button data-control="previous" type="button" aria-label="Previous message">‹</button>
+        <button data-control="next" type="button" aria-label="Next message">›</button>
+        <label>Links <select data-control="scope"><option value="selection">Selected neighborhood</option><option value="all">All links</option></select></label>
+        <label>Speed <select data-control="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      </div>
+      <div class="message-counter"><span data-control="iteration"></span><span>Message <span data-control="count"></span></span>
+        <input data-control="scrub" type="range" min="1" value="1" aria-label="Message within this pass"></div>
+      <div class="message-readout">
+        <svg data-control="leg" class="message-leg" viewBox="0 0 94 22" width="94" height="22" aria-hidden="true">
+          <path d="M7 11 H85 M73 7 L79 11 L73 15" fill="none" stroke="#ad4815" stroke-width="2"></path>
+          <g data-control="symbols"></g><circle data-control="small-dot" class="message-dot" cx="8" cy="11" r="3.5"></circle>
+        </svg>
+        <strong data-control="route"></strong><span data-control="value"></span>
+      </div>
+      <p data-control="note" class="message-note"></p>
+      <details data-control="details" class="message-parameters" hidden>
+        <summary>Message parameters</summary><dl data-control="fields"></dl>
+      </details>
+    </template>
     <script type="module" src="animation.js?v=bp1"></script>
-    <script type="module" src="diagnostic-views.js"></script>
+    <script type="module" src="diagnostic-views.js?v=messages1"></script>
   </body>
 </html>

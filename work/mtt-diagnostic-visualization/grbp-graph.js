@@ -26,8 +26,8 @@ function circle(x, y, color, selected) {
     "stroke-width": selected ? 2.5 : 1});
 }
 
-function network(frame, state, width) {
-  const {tracks, groups} = frame, {pass, direction, g, t} = state;
+function networkLayout(frame, width) {
+  const {tracks, groups} = frame;
   const small = width < 550;
   const start = 32, body = Math.max(168, Math.max(groups.length, tracks.length) * (small ? 21 : 24));
   const tx = small ? 54 : Math.max(84, width*.13);
@@ -35,6 +35,14 @@ function network(frame, state, width) {
   const bx = small ? width-45 : width*.89;
   const trackY = i => start + (i+.5) * body / tracks.length;
   const groupY = j => start + (j+.5) * body / groups.length;
+  const factorX = j => tx + (gx-tx) * (.28 + .24*(j+.5)/groups.length);
+  const factorY = (j,i) => trackY(i) + ((j+.5)/groups.length-.5) * body / tracks.length * .82;
+  return {small,start,body,tx,gx,bx,trackY,groupY,factorX,factorY};
+}
+
+function network(frame, state, width) {
+  const {tracks, groups} = frame, {pass, direction, g, t} = state;
+  const {small,start,body,tx,gx,bx,trackY,groupY,factorX,factorY} = networkLayout(frame,width);
   const drawing = document.createDocumentFragment();
   drawing.append(text(tx, 15, small ? "Legacy" : "Legacy targets", "middle", {class:"grbp-heading"}),
     text((tx+gx)*.48, 15, "Ψ", "middle", {class:"grbp-heading"}),
@@ -49,9 +57,7 @@ function network(frame, state, width) {
   const layers = [svg("g", {}), svg("g", {}), svg("g", {})];
   const factors = [svg("g", {}), svg("g", {}), svg("g", {})];
   groups.forEach((grp, j) => tracks.forEach((track, i) => {
-    const gy = groupY(j), ty = trackY(i), spread = (j+.5) / groups.length;
-    const fx = tx + (gx-tx) * (.28 + .24*spread);
-    const fy = ty + (spread-.5) * body / tracks.length * .82;
+    const gy = groupY(j), ty = trackY(i), fx = factorX(j), fy = factorY(j,i);
     const selected = j === g && i === t, related = j === g || i === t;
     const faded = (g != null || t != null) && !related;
     const s = strength(frame, pass, direction, j, i);
@@ -59,7 +65,7 @@ function network(frame, state, width) {
     const points = [tx+","+ty, fx+","+fy, gx+","+gy].join(" ");
     edge.append(svg("polyline", {points, stroke: selected ? ink : shade(.2+.8*s),
       "stroke-width": (selected ? 2 : .8) + s*2.7, fill:"none"}));
-    if (selected) {
+    if (selected && state.layout !== "messages") {
       const endX = direction === "kappa" ? tx : gx, endY = direction === "kappa" ? ty : gy;
       edge.append(line(fx, fy, fx+.65*(endX-fx), fy+.65*(endY-fy),
         {stroke:ink, "stroke-width":1.5, "marker-end":"url(#grbp-arrow)"}));
@@ -142,5 +148,16 @@ export function createGrbpGraph(container, map, onSelect) {
   new ResizeObserver(() => {
     if (width !== container.clientWidth) { width = container.clientWidth; draw(); }
   }).observe(container);
-  return (data, selection) => { frame = data; state = selection; draw(); };
+  function messageSegment(step) {
+    if (!frame || !container.clientWidth) return null;
+    const s = networkLayout(frame,container.clientWidth), {m,k} = step, gy = s.groupY(m);
+    const points = {measurement:[s.gx,gy],birth:[(s.gx+s.bx)/2,gy],newborn:[s.bx,gy]};
+    if (k != null) {
+      points.target = [s.tx,s.trackY(k)];
+      points.factor = [s.factorX(m),s.factorY(m,k)];
+    }
+    return [points[step.from],points[step.to]];
+  }
+  function setState(data, selection) { frame = data; state = selection; draw(); }
+  return {setState,messageSegment};
 }

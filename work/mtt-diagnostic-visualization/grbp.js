@@ -1,12 +1,23 @@
 import {syncAnimationFrame} from "./animation.js?v=bp1";
 import {bindIterations, numberLabel, originLabel, showFields} from "./bp-controls.js";
-import {createGrbpGraph} from "./grbp-graph.js";
+import {createGrbpGraph} from "./grbp-graph.js?v=messages1";
+import {createMessagePlayer} from "./message-player.js";
+import {describeGrbp,grbpSteps} from "./grbp-messages.js";
 
 const el = key => document.getElementById("grbp-" + key);
-const draw = createGrbpGraph(el("plot"), el("map"), select);
+const graph = createGrbpGraph(el("plot"), el("map"), select);
 let dataset, pending, active = false;
 let frame = null, number = 0, pass = 0, g = null, t = null;
 const player = bindIterations("grbp", () => pass, () => frame.changes.length, setPass);
+const workspace = el("messages").closest(".workspace");
+const messages = createMessagePlayer(el("messages"),el("plot"),{
+  steps:grbpSteps,describe:describeGrbp,passes:f=>f.changes.length,setPass,stopIterations:player.stop,
+  segment:graph.messageSegment,
+  highlight(step) {
+    const direction = (step?.from === "target" || step?.to === "measurement") ? "claim" : "kappa";
+    graph.setState(frame,{pass,direction,layout:"messages",g:step ? step.m : g,t:step ? step.k : t});
+  },
+});
 
 function groupBeliefs(frame, j) {
   const xi = frame.groups[j].xi;
@@ -85,7 +96,18 @@ function showHistory() {
 
 function drawPass() {
   const direction = el("direction").value, layout = el("layout").value;
-  draw(frame, {pass, direction, layout, g, t});
+  const replay = layout === "messages";
+  workspace.classList.toggle("message-mode",replay);
+  el("direction").disabled = replay || !frame.changes.length;
+  if (replay) {
+    messages.show(frame,pass,g,t);
+    el("encoding").textContent = frame.changes.length
+      ? "The marker follows one directed message at a time. The consistency factor Ψ relays each binary assignment ratio. Links within a phase are shown in group order."
+      : "This scan has no legacy associations. Playback follows each group’s direct birth update.";
+    return;
+  }
+  messages.clear();
+  graph.setState(frame, {pass, direction, layout, g, t});
   let label;
   if (g != null && t != null) {
     const track = "#" + frame.tracks[t].uid, group = "G" + (g+1);
@@ -145,8 +167,10 @@ function showFrame(initialPass) {
     ...frame.tracks.map((track,i) => new Option("#" + track.uid + " · " + originLabel(track.origin), i)));
   el("group").disabled = !groups;
   el("target").disabled = !tracks;
-  el("layout").disabled = el("direction").disabled = !count;
-  if (!count) el("layout").value = "graph";
+  el("layout").disabled = false;
+  el("start-messages").disabled = false;
+  el("layout").querySelector('[value="matrix"]').disabled = !count;
+  if (!count && el("layout").value === "matrix") el("layout").value = "graph";
   el("timeline").hidden = !count;
   el("scrub").disabled = el("pass").disabled = el("play").disabled = count <= 1;
   el("scrub").min = el("pass").min = count ? 1 : 0;
@@ -157,8 +181,10 @@ function showFrame(initialPass) {
   pass = initialPass; select(initial.g, initial.t);
 }
 
-async function load(numberToShow, initialPass = 0) {
+async function load(numberToShow, initialPass = 0, playMessages = false) {
   player.stop();
+  messages.clear();
+  if (playMessages) messages.requestPlay();
   number = Math.max(0, Math.min(99, numberToShow));
   el("frame").value = number;
   el("frame-prev").disabled = !number; el("frame-next").disabled = number === 99;
@@ -196,15 +222,20 @@ el("frame-next").addEventListener("click", () => load(number+1));
 el("target").addEventListener("change", () => select(g, selectedIndex("target")));
 el("group").addEventListener("change", () => select(selectedIndex("group"), t));
 el("clear").addEventListener("click", () => select(null, null));
-el("layout").addEventListener("change", drawPass);
+el("layout").addEventListener("change", () => { player.stop(); if (frame) drawPass(); });
+el("start-messages").addEventListener("click", () => {
+  player.stop(); el("layout").value = "messages"; messages.requestPlay(); drawPass();
+});
 el("direction").addEventListener("change", drawPass);
 
-export function openGrbp(frameNumber, initialPass) {
+export function openGrbp(frameNumber, initialPass, playMessages = false) {
   active = true;
-  if (frame && frame.frame === frameNumber) drawPass();
-  else load(frameNumber, initialPass);
+  if (frame && frame.frame === frameNumber) {
+    if (playMessages) messages.requestPlay();
+    if (initialPass == null) drawPass(); else setPass(initialPass);
+  } else load(frameNumber, initialPass, playMessages);
 }
 
 export function closeGrbp() {
-  active = false; player.stop();
+  active = false; player.stop(); messages.clear();
 }

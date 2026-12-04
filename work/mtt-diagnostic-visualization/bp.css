@@ -50,6 +50,32 @@
 #grbp-map .grbp-heading { fill: var(--muted); font-weight: 600; }
 .grbp-pick { cursor: pointer; }
 #grbp-outcome { margin-bottom: 20px; }
+.message-player, .message-status { padding: .65rem .85rem; background: #f5f9f7; border-block: 1px solid var(--line); }
+.message-player[hidden], .message-status[hidden] { display: none; }
+.message-controls, .message-counter, .message-readout { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .7rem; }
+.message-controls label { display: inline-flex; gap: .35rem; align-items: center; }
+.message-controls [data-control=play] { background: #245c43; color: white; min-width: 8.4em; }
+.message-counter { margin: .55rem 0; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.message-counter input { flex: 1; min-width: 6rem; accent-color: var(--accent); }
+.message-readout { color: #173c35; font: 500 .9rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.message-leg { flex: none; }
+.message-readout [data-control=value] { padding-inline: .5rem; border-inline-start: 2px solid #b77933; }
+.message-note { font-size: .88rem; margin: .3rem 0 0; color: var(--muted); }
+.message-parameters summary { cursor: pointer; font-size: .88rem; color: var(--accent); }
+.message-parameters dl { display: flex; flex-wrap: wrap; gap: .45rem 1.3rem; max-height: 10rem; overflow: auto; margin: .4rem 0; }
+.message-parameters dt { color: var(--muted); font-size: .82rem; }
+.message-parameters dd { margin: 0; font: .85rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.message-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.message-wire { stroke: #bd4d14; stroke-width: 3; }
+.message-head { fill: #8d3109; stroke: white; stroke-width: .8; }
+.message-dot { fill: #ffb047; stroke: #6b2605; stroke-width: 2; }
+.message-mode :is(#bp-play,#grbp-play,#grbp-edge,.start-messages,.direction-controls) { display: none; }
+@media (max-width: 640px) {
+  .message-controls { gap: .35rem; }
+  .message-controls select { max-width: 14ch; }
+  .message-readout { gap: .25rem .4rem; }
+  .message-leg { width: 56px; }
+}
 @media (max-width: 640px) {
   .diagnostic-nav { font-size: .88rem; column-gap: 6px; margin-bottom: 16px; }
   .bp-toolbar, .bp-inspector-header { gap: 7px 15px; }
