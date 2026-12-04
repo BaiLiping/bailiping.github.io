@@ -8,16 +8,74 @@
     <link rel="canonical" href="https://bailiping.com/work/mtt-diagnostic-visualization/">
     <link rel="icon" href="/favicon.ico">
     <link rel="stylesheet" href="/assets/home.css?v=category-routes-1">
+    <link rel="stylesheet" href="animation.css">
   </head>
   <body>
-    <header class="site-header">
+    <header class="site-header viewer-width">
       <nav aria-label="Breadcrumb">
         <a href="/work/">Work</a> <span aria-hidden="true">/</span> <a href="/work/#toolkit">Toolkit</a>
       </nav>
     </header>
-    <main class="group">
+    <main class="viewer-width">
       <h1>MTT Diagnostic Visualization</h1>
-      <p>The first multitarget tracking diagnostic dataset is being prepared.</p>
+      <p class="intro">Follow every track candidate after the measurement update, including candidates the tracker prunes or omits from its report.</p>
+      <section id="animation" aria-labelledby="animation-title">
+        <div class="section-heading">
+          <h2 id="animation-title">Track animation</h2>
+          <span id="run-info"></span>
+        </div>
+        <div class="workspace" id="workspace">
+          <div class="map-toolbar">
+            <fieldset id="methods" disabled>
+              <legend class="sr-only">Tracker</legend>
+              <label><input type="radio" name="tracker" value="ett" checked><span>Undamped ETT-D</span></label>
+              <label><input type="radio" name="tracker" value="grbp"><span>GrBP-D</span></label>
+            </fieldset>
+            <div class="view-controls" aria-label="Map controls">
+              <label class="tag-toggle"><input type="checkbox" id="track-tags" checked disabled> Track tags</label>
+              <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+              <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" id="fit">Fit</button>
+              <button type="button" id="expand" aria-pressed="false">Full screen</button>
+            </div>
+          </div>
+          <div class="map-area">
+            <canvas id="scene" aria-label="Map of track candidates, target returns and ground truth, in meters" aria-describedby="map-guide">The track values for this frame are also listed below the map.</canvas>
+            <div class="load-state" id="load-state" role="status">Loading diagnostic tracks…</div>
+          </div>
+          <div class="timeline" role="group" aria-label="Animation playback">
+            <button type="button" class="play" id="play" disabled>Play</button>
+            <button type="button" id="previous" aria-label="Previous frame" disabled>‹</button>
+            <label class="frame-number">Frame <input type="number" id="frame" value="0" min="0" max="99" disabled></label>
+            <button type="button" id="next" aria-label="Next frame" disabled>›</button>
+            <input id="scrub" aria-label="Frame timeline" type="range" min="0" max="99" value="0" disabled>
+            <label class="speed-label">Speed <select id="speed" disabled><option value="1">1 fps</option><option value="2">2 fps</option><option value="5" selected>5 fps</option><option value="10">10 fps</option></select></label>
+          </div>
+        </div>
+        <p id="frame-summary"></p>
+        <ul class="map-legend" aria-label="Map legend">
+          <li><i class="key track"></i>Track center</li>
+          <li><i class="key extent"></i>Extent (95%)</li>
+          <li><i class="key localization"></i>Localization (95%)</li>
+          <li><i class="key truth"></i>True target</li>
+          <li><i class="key return"></i>Target return</li>
+          <li><i class="key clutter">×</i>Clutter</li>
+          <li><i class="key station"></i>Base station</li>
+        </ul>
+        <p id="map-guide">Drag to pan and use the zoom controls to separate nearby tracks. Each tag gives the track ID, its origin at birth, and its existence probability <i>r</i>. <span class="compact-key">On small screens, T identifies a true target, C denotes clutter, and ? indicates an unknown origin.</span> ETT-D takes the origin from the proposing return. GrBP-D takes the most frequent origin in the birth group, including clutter.</p>
+        <details id="track-values">
+          <summary>Track values for this frame</summary>
+          <div class="table-scroll">
+            <table>
+              <caption class="sr-only">Post-update track candidates. Ellipse axes are 95% semiaxes in meters.</caption>
+              <thead><tr><th>Track ID</th><th>Origin at birth</th><th>Existence</th><th>x (m)</th><th>y (m)</th><th>Extent semiaxes (m)</th><th>Localization semiaxes (m)</th><th>Reported</th></tr></thead>
+              <tbody id="track-rows"></tbody>
+            </table>
+          </div>
+        </details>
+        <noscript><p>Enable JavaScript to play the diagnostic animation.</p></noscript>
+      </section>
     </main>
+    <script type="module" src="animation.js"></script>
   </body>
 </html>

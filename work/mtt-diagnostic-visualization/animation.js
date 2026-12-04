@@ -1,0 +1,140 @@
+import { createScene, formatProbability } from "./scene.js";
+
+const byId = id => document.getElementById(id);
+const workspace = byId("workspace");
+const scene = createScene(byId("scene"));
+const frameInput = byId("frame");
+const timeline = byId("scrub");
+const trackValues = byId("track-values");
+let data;
+let frameIndex = 0;
+let method = "ett";
+let timer;
+
+function ellipseAxes([xx, xy, yy]) {
+  const gap = Math.hypot(xx - yy, 2 * xy);
+  const axes = [xx + yy + gap, xx + yy - gap];
+  return axes.map(value => Math.sqrt(Math.max(0, value / 2) * 5.99146).toFixed(2)).join(" × ");
+}
+
+function updateTable() {
+  if (!data || !trackValues.open) return;
+  const fragment = document.createDocumentFragment();
+  for (const track of data.frames[frameIndex][method]) {
+    const row = document.createElement("tr");
+    const origin = track.origin == null ? "Unknown" : track.origin === -1 ? "Clutter" : "T" + track.origin;
+    for (const value of [track.uid, origin, formatProbability(track.r), track.x.toFixed(2),
+      track.y.toFixed(2), ellipseAxes(track.extent), ellipseAxes(track.cov), track.reported ? "Yes" : "No"]) {
+      row.insertCell().textContent = value;
+    }
+    fragment.append(row);
+  }
+  byId("track-rows").replaceChildren(fragment);
+}
+
+function displayFrame(index) {
+  if (!data) return;
+  frameIndex = Math.max(0, Math.min(data.frames.length - 1, index));
+  const frame = data.frames[frameIndex];
+  const tracks = frame[method];
+  frameInput.value = frame.frame;
+  timeline.value = frameIndex;
+  timeline.setAttribute("aria-valuetext", "Frame " + frame.frame);
+  byId("previous").disabled = frameIndex === 0;
+  byId("next").disabled = frameIndex === data.frames.length - 1;
+  const reported = tracks.filter(track => track.reported).length;
+  byId("frame-summary").textContent = tracks.length + " track candidates · " + reported + " reported · "
+    + frame.truth.length + " visible true targets · " + frame.returns.length + " radar returns";
+  scene.setFrame(frameIndex, method);
+  updateTable();
+}
+
+function stop() {
+  window.clearInterval(timer);
+  timer = undefined;
+  byId("play").textContent = "Play";
+}
+
+function play() {
+  if (frameIndex === data.frames.length - 1) displayFrame(0);
+  byId("play").textContent = "Pause";
+  timer = window.setInterval(() => {
+    displayFrame(frameIndex + 1);
+    if (frameIndex === data.frames.length - 1) stop();
+  }, 1000 / Number(byId("speed").value));
+}
+
+function seek(index) {
+  stop();
+  displayFrame(index);
+}
+
+byId("play").addEventListener("click", () => timer === undefined ? play() : stop());
+byId("previous").addEventListener("click", () => seek(frameIndex - 1));
+byId("next").addEventListener("click", () => seek(frameIndex + 1));
+byId("speed").addEventListener("change", () => {
+  if (timer !== undefined) { stop(); play(); }
+});
+timeline.addEventListener("input", () => seek(Number(timeline.value)));
+frameInput.addEventListener("change", () => {
+  const value = frameInput.valueAsNumber;
+  seek(Number.isFinite(value) ? Math.round(value) : frameIndex);
+});
+byId("methods").addEventListener("change", event => {
+  method = event.target.value;
+  displayFrame(frameIndex);
+});
+trackValues.addEventListener("toggle", updateTable);
+document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+
+byId("zoom-in").addEventListener("click", () => scene.zoomBy(1.5));
+byId("zoom-out").addEventListener("click", () => scene.zoomBy(1 / 1.5));
+byId("fit").addEventListener("click", () => scene.fit());
+byId("track-tags").addEventListener("change", event => scene.setTags(event.target.checked));
+
+function updateFullscreen() {
+  const expanded = workspace === document.fullscreenElement || workspace.classList.contains("expanded");
+  byId("expand").setAttribute("aria-pressed", String(expanded));
+  byId("expand").textContent = expanded ? "Exit full screen" : "Full screen";
+  document.body.classList.toggle("map-expanded", expanded);
+}
+
+document.addEventListener("fullscreenchange", updateFullscreen);
+byId("expand").addEventListener("click", async () => {
+  if (document.fullscreenElement === workspace) {
+    await document.exitFullscreen();
+  } else if (workspace.classList.contains("expanded")) {
+    workspace.classList.remove("expanded");
+  } else {
+    try { await workspace.requestFullscreen(); }
+    catch { workspace.classList.add("expanded"); }
+  }
+  updateFullscreen();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && workspace.classList.contains("expanded")) {
+    workspace.classList.remove("expanded");
+    updateFullscreen();
+    byId("expand").focus();
+  }
+});
+
+async function loadAnimation() {
+  const status = byId("load-state");
+  try {
+    const response = await fetch("./data/animation.json");
+    if (!response.ok) throw new Error("Dataset request failed");
+    data = await response.json();
+    scene.setData(data);
+    byId("run-info").textContent = "Trial " + data.trial + " · BS" + data.bs + " · " + data.frames.length + " frames";
+    timeline.max = frameInput.max = data.frames.length - 1;
+    for (const id of ["methods", "frame", "scrub", "play", "speed", "track-tags"]) byId(id).disabled = false;
+    displayFrame(0);
+    status.hidden = true;
+  } catch (error) {
+    console.error(error);
+    status.textContent = "The diagnostic tracks could not be loaded. Reload the page to try again.";
+  }
+}
+
+loadAnimation();
