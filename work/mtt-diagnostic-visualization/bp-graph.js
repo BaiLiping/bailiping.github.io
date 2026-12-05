@@ -1,3 +1,5 @@
+import {availabilityInputs} from "./bp-data.js?v=ett-damping1";
+
 // One association slice of Meyer & Williams, Fig. 2. Each stored return m connects
 // to the prefix of candidates given by offsets[m + 1] - offsets[m].
 const INK = "#253842";
@@ -141,9 +143,16 @@ export function createBPGraph(canvas, onSelect) {
     let text;
     if (connected(m,k)) {
       const index = row * frame.offsets.at(-1) + frame.offsets[m] + k;
-      text = direction === "claim" ?
-        "#" + uid + " → b" + (m+1) + "   ·   log claim " + compactNumber(frame.logClaim[index]) :
-        "b" + (m+1) + " → #" + uid + "   ·   availability " + availabilityLabel(frame.logAlpha[index]);
+      if (direction === "claim") {
+        text = "#" + uid + " → b" + (m+1) + "   ·   log claim " + compactNumber(frame.logClaim[index]);
+      } else {
+        const route = "b" + (m+1) + " → #" + uid + "   ·   ";
+        const sent = availabilityLabel(frame.logAlpha[index]);
+        if (frame.newWeight === .5 && pass > 0) {
+          const {previous, fresh} = availabilityInputs(frame,pass,m,k);
+          text = route + "½(previous " + compactNumber(previous) + " + fresh " + compactNumber(fresh) + ") ≈ " + sent;
+        } else text = route + "availability " + sent;
+      }
     } else {
       text = "#" + uid + "   ·   replayed existence " +
         compactNumber(frame.existence[row*frame.tracks.length+k]);

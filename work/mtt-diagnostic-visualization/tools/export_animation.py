@@ -110,7 +110,7 @@ def components(mixture, reported, birth_origins, number, legacy_count):
     return result
 
 
-def export(job, target):
+def export(job, target, ett_only=False):
     bundle = job.parent
     manifest = json.loads((bundle / "run_manifest.json").read_text())
     trial, bs_id = manifest["trial"], manifest["base_station"]
@@ -131,7 +131,8 @@ def export(job, target):
     sx, sy = station_positions.pop()
 
     radii = set()
-    for arm in ("ett", "grbp"):
+    arms = ("ett",) if ett_only else ("ett", "grbp")
+    for arm in arms:
         if arm == "ett":
             root = rf"diagnosis/{re.escape(trial)}/{bs}"
             reports_path = rf"reports/{re.escape(trial)}/{bs}/frames/frame_(?P<report>\d+)\.npz"
@@ -173,9 +174,11 @@ def export(job, target):
     output = {"trial": trial, "bs": bs_id, "station": {"x": sx, "y": sy, "range": radii.pop()},
               "source": {"job": job.name, "revision": manifest["source_commit"]},
               "frames": [scenes[number] for number in sorted(index)]}
+    if "new_weight" in manifest:
+        output["source"]["newWeight"] = manifest["new_weight"]
     text = json.dumps(output, allow_nan=False, separators=(",", ":"))
     target.write_text(text + "\n")
-    for arm in ("ett", "grbp"):
+    for arm in arms:
         counts = [len(f[arm]) for f in output["frames"]]
         print(f"{arm}: {sum(counts)} track-frames ({min(counts)}–{max(counts)} per frame)")
 
@@ -183,6 +186,7 @@ def export(job, target):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("job", type=Path)
+    parser.add_argument("--ett-only", action="store_true", help="Export a separately recorded ETT run")
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "data/animation.json")
     args = parser.parse_args()
-    export(args.job, args.out)
+    export(args.job, args.out, args.ett_only)

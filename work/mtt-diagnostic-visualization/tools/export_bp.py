@@ -1,4 +1,4 @@
-"""Export each ETT scan's complete undamped BP history and replay its existence update.
+"""Export an ETT scan's complete BP history and replay its existence update.
 
 Set PYTHONPATH to the recorded EO_Target_Handover checkout and its Filters directory.
 Run python tools/export_bp.py /path/to/job_6144440. Requires NumPy.
@@ -86,7 +86,24 @@ def pack(header, *arrays):
     return prefix + bytes((-len(prefix)) % 8) + b"".join(a.astype("<f8", copy=False).tobytes() for a in arrays)
 
 
-def export_frame(number, state, predicted, updated, solver, row, out):
+def check_availability(claims, sent, offsets, changes, weight):
+    """Rebuild fresh leave-one-out messages and verify what the filter actually sent."""
+    residuals = np.zeros(len(sent)-1)
+    for lo, hi in zip(offsets[:-1], offsets[1:]):
+        c = claims[:, lo:hi]
+        left = np.logaddexp.accumulate(np.column_stack((np.zeros(len(c)), c[:, :-1])), axis=1)
+        right = np.logaddexp.accumulate(c[:, 1:][:, ::-1], axis=1)[:, ::-1]
+        fresh = -np.logaddexp(left, np.column_stack((right, np.full(len(c), -np.inf))))
+        previous = sent[:-1, lo:hi]
+        delta = np.abs(np.exp(fresh[1:]) - np.exp(previous))
+        residuals = np.maximum(residuals, delta.max(axis=1, initial=0))
+        if weight == 0.5:
+            fresh[1:] = np.logaddexp(fresh[1:], previous) - math.log(2)
+        np.testing.assert_allclose(sent[:, lo:hi], fresh, rtol=2e-14, atol=1e-15)
+    np.testing.assert_allclose(residuals, changes[1:], rtol=1e-12, atol=1e-15)
+
+
+def export_frame(number, state, predicted, updated, solver, row, out, weight):
     history = state["bp_history"]
     offsets = np.asarray(history["measurement_offsets"], dtype=int)
     claims = history["input_log_ratio"]
@@ -133,13 +150,14 @@ def export_frame(number, state, predicted, updated, solver, row, out):
         e = offsets[own] + k
         odds = alphas[:-1, e] + claims[1:, e]
         np.testing.assert_allclose(existence[rows[:-1], k], [_sigmoid(v) for v in odds], rtol=5e-13, atol=1e-15)
-    linear = np.exp(alphas)
-    np.testing.assert_allclose(np.max(np.abs(np.diff(linear, axis=0)), axis=1), changes[1:], rtol=1e-12, atol=1e-15)
+    check_availability(claims, alphas, offsets, changes, weight)
     np.testing.assert_equal(state["assoc_converged"], changes[-1] < solver.convergence_tolerance)
     header = {"frame": number, "passes": passes, "converged": bool(state["assoc_converged"]),
               "tolerance": solver.convergence_tolerance, "legacyCount": legacy, "tracks": tracks,
               "measurements": measurements, "offsets": offsets.tolist(), "changes": changes,
               "passRows": rows, "uniqueRows": len(first)}
+    if weight != 1:
+        header["newWeight"] = weight
     content = pack(header, claims[first], alphas[first], existence)
     path = out / f"frame-{number:04d}.bin.gz"
     path.write_bytes(gzip.compress(content, compresslevel=6, mtime=0))
@@ -150,6 +168,9 @@ def export_frame(number, state, predicted, updated, solver, row, out):
 
 def export(job, out):
     manifest = json.loads((job.parent / "run_manifest.json").read_text())
+    weight = manifest.get("new_weight", 1)
+    if weight not in (0.5, 1):
+        raise ValueError(f"Unknown ETT update weight {weight}")
     root = rf"diagnosis/{re.escape(manifest['trial'])}/bs{manifest['base_station']}/"
     archive = job / "ett.tar.gz"
     with (job / "frame_index.csv").open(newline="") as stream:
@@ -170,12 +191,15 @@ def export(job, out):
         number = int(hit[1])
         assert number == data["frame_idx"] and number not in finished
         finished[number] = export_frame(number, data["payload"]["filter_attributes"], mixtures[number, "predict"],
-                                        mixtures[number, "update"], solver, index[number], out)
+                                        mixtures[number, "update"], solver, index[number], out, weight)
     assert finished.keys() == index.keys()
     catalog = {"version": 1, "trial": manifest["trial"], "bs": manifest["base_station"],
                "job": job.name, "sourceRevision": manifest["source_commit"],
                "tolerance": solver.convergence_tolerance, "maxPasses": solver.max_outer_iterations,
                "frames": [finished[number] for number in sorted(finished)]}
+    if weight != 1:
+        catalog.update(newWeight=weight, filterSHA256=manifest["ett_source_sha256"],
+                       referenceJob=manifest["reference_job"])
     (out / "index.json").write_text(json.dumps(catalog, separators=(",", ":"), allow_nan=False) + "\n")
     print(f"Verified and exported {len(finished)} frames, {sum(int(r['ett_passes']) for r in index.values())} passes.")
 

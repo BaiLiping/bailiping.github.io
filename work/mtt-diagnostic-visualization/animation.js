@@ -1,5 +1,5 @@
-import { createScene, formatProbability } from "./scene.js";
-import { getTrackRun } from "./run-data.js";
+import { createScene, formatProbability } from "./scene.js?v=ett-damping1";
+import { getTrackRun, saveEttRun, selectedEttRun } from "./run-data.js?v=ett-damping1";
 
 const byId = id => document.getElementById(id);
 const workspace = byId("workspace");
@@ -8,8 +8,10 @@ const frameInput = byId("frame");
 const timeline = byId("scrub");
 const trackValues = byId("track-values");
 let data;
-let frameIndex = 0;
+const initialFrame = new URLSearchParams(location.search).get("frame");
+let frameIndex = /^\d+$/.test(initialFrame ?? "") ? Math.min(99,Number(initialFrame)) : 0;
 let method = "ett";
+let loadedRun, loadId = 0;
 let timer;
 
 function ellipseAxes([xx, xy, yy]) {
@@ -76,6 +78,9 @@ export function syncAnimationFrame(index) {
   if (!data) frameIndex = index;
   else seek(index);
 }
+export function syncEttRun(run) {
+  loadAnimation(run==="damped" ? "ett-damped" : "ett");
+}
 
 byId("play").addEventListener("click", () => timer === undefined ? play() : stop());
 byId("previous").addEventListener("click", () => seek(frameIndex - 1));
@@ -89,8 +94,9 @@ frameInput.addEventListener("change", () => {
   seek(Number.isFinite(value) ? Math.round(value) : frameIndex);
 });
 byId("methods").addEventListener("change", event => {
-  method = event.target.value;
-  displayFrame(frameIndex);
+  const tracker=event.target.value;
+  if (tracker!=="grbp") saveEttRun(tracker==="ett-damped" ? "damped" : "undamped",frameIndex);
+  loadAnimation(tracker);
 });
 trackValues.addEventListener("toggle", updateTable);
 document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
@@ -127,20 +133,36 @@ document.addEventListener("keydown", event => {
   }
 });
 
-async function loadAnimation() {
+async function loadAnimation(tracker) {
   const status = byId("load-state");
+  const run = tracker==="ett-damped" ? "damped" : "undamped";
+  const token=++loadId;
+  byId("methods").querySelector('[value="'+tracker+'"]').checked=true;
+  byId("methods").disabled=false;
+  method=tracker==="grbp" ? "grbp" : "ett";
+  if (data && loadedRun===run) { displayFrame(frameIndex); return; }
+  stop(); data=null;
+  status.hidden=false; status.textContent="Loading diagnostic tracks…";
+  byId("frame-summary").replaceChildren(); byId("track-rows").replaceChildren();
+  for (const id of ["frame","scrub","play","previous","next","speed","track-tags"]) byId(id).disabled=true;
   try {
-    data = await getTrackRun();
-    scene.setData(data);
+    const result = await getTrackRun(run);
+    if (token!==loadId) return;
+    if ((result.source.newWeight ?? 1)!==(run==="damped" ? .5 : 1)) throw new Error("Track run mismatch");
+    data=result; loadedRun=run;
+    scene.setData(data,method);
     byId("run-info").textContent = "Trial " + data.trial + " · BS" + data.bs + " · " + data.frames.length + " frames";
     timeline.max = frameInput.max = data.frames.length - 1;
     for (const id of ["methods", "frame", "scrub", "play", "speed", "track-tags"]) byId(id).disabled = false;
     displayFrame(frameIndex);
     status.hidden = true;
   } catch (error) {
+    if (token!==loadId) return;
     console.error(error);
-    status.textContent = "The diagnostic tracks could not be loaded. Reload the page to try again.";
+    const retry=document.createElement("button");
+    retry.type="button"; retry.textContent="Retry"; retry.addEventListener("click",()=>loadAnimation(tracker));
+    status.replaceChildren("The diagnostic tracks could not be loaded. ",retry);
   }
 }
 
-loadAnimation();
+syncEttRun(selectedEttRun());

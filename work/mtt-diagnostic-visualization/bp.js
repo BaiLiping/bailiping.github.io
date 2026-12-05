@@ -1,10 +1,10 @@
-import {syncAnimationFrame} from "./animation.js?v=scan1";
-import {createScanPlayer} from "./scan-player.js";
-import {getEttPriors} from "./run-data.js";
-import {fetchFrame, historyFor, mostVariableEdge} from "./bp-data.js";
-import {createBPGraph} from "./bp-graph.js?v=messages1";
+import {syncAnimationFrame, syncEttRun} from "./animation.js?v=ett-damping1";
+import {createScanPlayer} from "./scan-player.js?v=ett-damping1";
+import {getEttCatalog, getEttPriors, saveEttRun, selectedEttRun} from "./run-data.js?v=ett-damping1";
+import {fetchFrame, historyFor, mostVariableEdge} from "./bp-data.js?v=ett-damping1";
+import {createBPGraph} from "./bp-graph.js?v=ett-damping1";
 import {createMessagePlayer} from "./message-player.js";
-import {describeEtt, ettSteps} from "./ett-messages.js";
+import {describeEtt, ettSteps} from "./ett-messages.js?v=ett-damping1";
 import {bindIterations, numberLabel as num, originLabel as origin, showFields, svgElement} from "./bp-controls.js";
 
 const el = id => document.getElementById(id);
@@ -14,17 +14,16 @@ const quantities = [
   ["belief", "Association belief", "#375f95"],
   ["existence", "Replayed existence", "#9d502b"],
   ["clutter", "Clutter belief", "#317766"],
-  ["change", "Max |Δ availability|", "#6e657d"],
+  ["change", "Max stopping residual", "#6e657d"],
 ];
 let frame = null, frameNumber = 0, pass = 0, m = null, k = null;
 let series = [], request, active = false;
-let catalogPromise;
+let run = selectedEttRun();
 const trace = el("bp-trace");
 const {stop} = bindIterations("bp", () => pass, () => frame.passes, setPass);
 const workspace = el("bp-messages").closest(".workspace");
 const full = createScanPlayer(el("bp-full"),"ett",number=>load(number,0,true));
 const messageStatus = el("bp-message-status");
-let inputArchive, inputRequest;
 const messages = createMessagePlayer(el("bp-messages"),el("bp-paper-plot"),{
   steps:ettSteps, describe:describeEtt, passes:f=>f.passes, setPass, stopIterations:stop,
   segment:graph.messageSegment,
@@ -38,14 +37,15 @@ async function loadMessageInputs() {
   const requested = frame;
   messageStatus.hidden = false;
   messageStatus.textContent = "Loading the saved target priors…";
+  if (requested.loadingPriors) return;
+  requested.loadingPriors = true;
   try {
-    if (!inputRequest) inputRequest = getEttPriors().then(async inputs => {
-      const catalog = await catalogPromise;
-      if (inputs.job !== catalog.job || inputs.sourceRevision !== catalog.sourceRevision ||
-          inputs.frames.length !== catalog.frames.length) throw new Error("ETT run mismatch");
-      return inputs;
-    }).finally(() => { inputRequest = null; });
-    inputArchive = await inputRequest;
+    const [inputs,catalog] = await Promise.all([getEttPriors(requested.run),getEttCatalog(requested.run)]);
+    const tracks = inputs.frames[requested.frame];
+    if (inputs.job !== catalog.job || inputs.sourceRevision !== catalog.sourceRevision ||
+        inputs.frames.length !== catalog.frames.length || tracks.length !== requested.tracks.length ||
+        tracks.some((track,i)=>track.uid!==requested.tracks[i].uid)) throw new Error("ETT message priors do not match the selected run");
+    requested.messageInputs = {tracks,logArea:inputs.logArea};
     if (active && frame === requested && el("bp-layout").value === "messages") updateGraph();
   } catch (error) {
     if (!active || frame !== requested || el("bp-layout").value !== "messages") return;
@@ -54,6 +54,8 @@ async function loadMessageInputs() {
     retry.addEventListener("click",loadMessageInputs);
     messageStatus.replaceChildren("The priors for message playback could not be loaded. ",retry);
     console.error(error);
+  } finally {
+    requested.loadingPriors = false;
   }
 }
 
@@ -74,7 +76,8 @@ function valuesTable() {
     button.setAttribute("aria-label", "Show iteration " + (i + 1));
     button.addEventListener("click", () => { stop(); setPass(i); });
     row.insertCell().append(button);
-    for (const field of ["claim", "alpha", "belief", "clutter", "existence", "change"]) {
+    const availability = frame.newWeight===.5 ? ["previous","fresh","alpha"] : ["alpha"];
+    for (const field of ["claim", ...availability, "belief", "clutter", "existence", "change"]) {
       const cell = row.insertCell();
       cell.textContent = num(v[field]);
       if (v[field] != null) cell.title = String(v[field]);
@@ -138,16 +141,9 @@ function updateGraph() {
   full.clear();
   if (replay) {
     el("bp-encoding").textContent = "The marker follows one directed message at a time. Links within each phase share the same inputs and are shown in measurement order.";
-    if (!inputArchive) {
+    if (!frame.messageInputs) {
       graph.setState({pass,direction,m,k,layout});
       loadMessageInputs(); return;
-    }
-    if (!frame.messageInputs) {
-      const tracks = inputArchive.frames[frame.frame];
-      if (tracks.length !== frame.tracks.length || tracks.some((track,i)=>track.uid !== frame.tracks[i].uid)) {
-        messageStatus.hidden = false; messageStatus.textContent = "The saved priors do not match this frame’s target IDs."; return;
-      }
-      frame.messageInputs = {tracks,logArea:inputArchive.logArea};
     }
     messages.show(frame,pass,m,k);
     return;
@@ -167,13 +163,14 @@ function readout() {
   const pairs = [];
   if (m != null && k != null) {
     const own = frame.tracks[k].birthMeasurement === m + 1;
-    pairs.push(["Selected factor", own ? "g · proposing return" : "h · ordinary link"],
-      ["Log claim", v.claim], ["Availability", v.alpha], ["Log availability", v.logAlpha],
+    pairs.push(["Selected factor", own ? "g · proposing return" : "h · ordinary link"], ["Log claim", v.claim]);
+    if (frame.newWeight===.5) pairs.push(["Previous sent α",v.previous],["Fresh α",v.fresh]);
+    pairs.push([frame.newWeight===.5 ? "Sent α" : "Availability", v.alpha], ["Log availability", v.logAlpha],
       ["Association belief", v.belief]);
   }
   if (m != null) pairs.push(["Measurement clutter belief", v.clutter]);
   if (k != null) pairs.push(["Existence if updated now", v.existence]);
-  pairs.push(["Max |Δ availability|", v.change]);
+  pairs.push(["Max stopping residual", v.change]);
   showFields(el("bp-readout"), pairs);
 }
 
@@ -232,7 +229,7 @@ el("bp-direction").addEventListener("change", () => { if (frame) updateGraph(); 
 el("bp-values").addEventListener("toggle", valuesTable);
 new ResizeObserver(plotTrace).observe(trace);
 
-function populateFrame(result, initialPass) {
+function populateFrame(result, initialPass, selection) {
   frame = result;
   graph.setFrame(frame);
   const trackOptions = [new Option("All targets", "")];
@@ -251,13 +248,19 @@ function populateFrame(result, initialPass) {
   el("bp-load").hidden = true;
   enableInspector(true);
   pass = Math.min(frame.passes - 1, Math.max(0, initialPass));
-  const pair = mostVariableEdge(frame);
-  selectPair(pair.m, pair.k);
+  if (selection) {
+    const index = frame.tracks.findIndex(t=>t.uid===selection.uid);
+    const target = index<0 ? null : index;
+    selectPair(selection.m,adjacent(selection.m,target) ? target : null);
+  } else {
+    const pair = mostVariableEdge(frame);
+    selectPair(pair.m,pair.k);
+  }
 }
 
 function requestPlayback() { (el("bp-layout").value==="full" ? full : messages).requestPlay(); }
 
-async function load(number, initialPass = 0, autoplay = false) {
+async function load(number, initialPass = 0, autoplay = false, selection = null) {
   stop();
   messages.clear(); full.clear(); messageStatus.hidden = true;
   el("bp-graph").classList.remove("scan-mode");
@@ -266,6 +269,9 @@ async function load(number, initialPass = 0, autoplay = false) {
   const current = new AbortController();
   request = current;
   frameNumber = Math.min(99, Math.max(0, number));
+  el("bp-run").value=run;
+  el("bp-run-info").textContent=(run==="damped" ? "Damped" : "Undamped")+" ETT-D · Trial mc_0000 · BS2";
+  el("bp-graph").classList.toggle("damped-run",run==="damped");
   el("bp-frame").value = frameNumber;
   el("bp-frame-prev").disabled = frameNumber === 0;
   el("bp-frame-next").disabled = frameNumber === 99;
@@ -281,27 +287,23 @@ async function load(number, initialPass = 0, autoplay = false) {
   status.hidden = false;
   status.textContent = "Loading frame " + frameNumber + "…";
   try {
-    if (!catalogPromise) {
-      catalogPromise = fetch("./data/ett-bp/index.json").then(response => {
-        if (!response.ok) throw new Error("Could not load BP frame index");
-        return response.json();
-      }).catch(error => { catalogPromise = null; throw error; });
-    }
-    const [catalog, result] = await Promise.all([catalogPromise,
-      cache.get(frameNumber) ?? fetchFrame(frameNumber, current.signal)]);
+    const key=run+"/"+frameNumber;
+    const [catalog, result] = await Promise.all([getEttCatalog(run),
+      cache.get(key) ?? fetchFrame(frameNumber, current.signal, run)]);
     if (current.signal.aborted || !active) return;
     const entry = catalog.frames[result.frame];
-    if (catalog.version !== 1 || entry.frame !== result.frame || entry.passes !== result.passes ||
+    if (catalog.version !== 1 || (catalog.newWeight ?? 1)!==(result.newWeight ?? 1) ||
+        entry.frame !== result.frame || entry.passes !== result.passes ||
         entry.edges !== result.offsets.at(-1)) throw new Error("Frame does not match the BP index");
-    cache.set(result.frame, result);
+    cache.set(key, result);
     if (cache.size > 3) cache.delete(cache.keys().next().value);
-    populateFrame(result, initialPass);
+    populateFrame(result, initialPass, selection);
   } catch (error) {
     if (current.signal.aborted || !active) return;
     console.error(error);
     const retry = document.createElement("button");
     retry.textContent = "Retry";
-    retry.addEventListener("click", () => load(frameNumber, initialPass, autoplay));
+    retry.addEventListener("click", () => load(frameNumber, initialPass, autoplay, selection));
     status.replaceChildren("Could not load frame " + frameNumber + ". ", retry);
   }
 }
@@ -309,10 +311,18 @@ async function load(number, initialPass = 0, autoplay = false) {
 el("bp-frame").addEventListener("change", () => load(Math.round(el("bp-frame").valueAsNumber) || 0));
 el("bp-frame-prev").addEventListener("click", () => load(frameNumber - 1));
 el("bp-frame-next").addEventListener("click", () => load(frameNumber + 1));
+el("bp-run").addEventListener("change", () => {
+  const selection=frame ? {m,uid:frame.tracks[k]?.uid} : null;
+  run=el("bp-run").value;
+  saveEttRun(run,frameNumber);
+  syncEttRun(run);
+  load(frameNumber,pass,false,selection);
+});
 
 export function openEtt(number, initialPass, autoplay = false) {
   active = true;
-  if (frame && frame.frame === number) {
+  run=selectedEttRun();
+  if (frame && frame.frame === number && frame.run===run) {
     if (autoplay) requestPlayback();
     plotTrace();
     if (initialPass == null) updateGraph(); else setPass(initialPass);

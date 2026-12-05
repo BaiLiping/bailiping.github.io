@@ -1,4 +1,4 @@
-import {scanModel, stages, evidence} from "./scan-model.js";
+import {scanModel, stages, evidence} from "./scan-model.js?v=ett-damping1";
 import {createScanDiagram, waveColors} from "./scan-diagram.js";
 import {showFields} from "./bp-controls.js";
 

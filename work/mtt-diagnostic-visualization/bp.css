@@ -2,6 +2,8 @@
 .diagnostic-nav a { padding: .5rem 0; color: var(--muted); font-weight: 600; }
 .diagnostic-nav [aria-current] { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
 .bp-run { color: var(--muted); }
+#bp-graph:not(.damped-run) .damped-only { display:none; }
+.bp-rule { margin:-6px 0 14px; color:var(--muted); font-size:.92rem; }
 #bp-graph .intro, #grbp-graph .intro, #animation .intro { margin: -2px 0 16px; }
 .bp-toolbar, .bp-inspector-header { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px; }
 .bp-toolbar { padding: 10px 12px; background: #f7faf8; border-bottom: 1px solid var(--line); }

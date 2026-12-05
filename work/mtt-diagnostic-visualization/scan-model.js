@@ -1,15 +1,17 @@
-import {getTrackRun, getScanContext, getEttPriors} from "./run-data.js";
-import {describeEtt} from "./ett-messages.js";
+import {getTrackRun, getScanContext, getEttPriors} from "./run-data.js?v=ett-damping1";
+import {describeEtt} from "./ett-messages.js?v=ett-damping1";
+import {availabilityInputs} from "./bp-data.js?v=ett-damping1";
 import {numberLabel} from "./bp-controls.js";
 
 export const stages = ["Prediction", "Measurements", "Local factors", "Association", "Posterior", "Track output"];
 
 export async function scanModel(arm, frame) {
   const ett = arm === "ett", n = frame.frame;
-  const [run, context, priors] = await Promise.all([getTrackRun(), getScanContext(), ett ? getEttPriors() : null]);
+  const variant = ett ? frame.run : undefined;
+  const [run, context, priors] = await Promise.all([getTrackRun(variant), getScanContext(variant), ett ? getEttPriors(variant) : null]);
   if (run.source.job !== context.source.job || run.source.revision !== context.source.revision ||
       run.frames[n].frame !== n || context.frames[n].frame !== n ||
-      (ett && (priors.job !== run.source.job || priors.sourceRevision !== run.source.revision))) {
+      (ett && ((run.source.newWeight ?? 1)!==(frame.newWeight ?? 1) || priors.job !== run.source.job || priors.sourceRevision !== run.source.revision))) {
     throw new Error("Full scan inputs refer to different runs");
   }
   const record = context.frames[n], state = record[arm], post = run.frames[n][arm];
@@ -128,7 +130,9 @@ export async function scanModel(arm, frame) {
       ? "Each likelihood factor sends the recorded log claim that its target generated the return."
       : "Each consistency factor relays the claim to its group assignment.",p);
     wave(3,"back",ett ? "Return assignments → h and g" : "Group assignments → Ψ",ett
-      ? "Every assignment returns its recorded availability on each eligible edge after accounting for the other claims and clutter."
+    ? (frame.newWeight===.5 ? (p ? "Each return sends the mean of its fresh availability and its previously sent value on every eligible edge."
+      : "On pass 1 each return sends its fresh availability directly on every eligible edge.")
+      : "Every assignment returns its recorded availability on each eligible edge after accounting for the other claims and clutter.")
       : "Every group sends its recorded availability κ to each neighboring consistency factor.",p);
     wave(3,"in",ett ? "h and g → target states" : "Ψ → legacy assignments",ett
       ? "Each likelihood factor returns a state-dependent message built from the incoming availability and its detection kernel."
@@ -203,6 +207,10 @@ export function evidence(model, wave, edge) {
         const kind = {out:"cavity",forward:"claim",back:"availability",in:"likelihood"}[wave.kind];
         const message = describeEtt(frame,wave.pass,{kind,k,m});
         facts = [[message.label,message.exact],["Source",message.note.split(" · ")[0]]];
+        if (kind==="availability" && frame.newWeight===.5) {
+          const a=availabilityInputs(frame,wave.pass,m,k);
+          facts.push(["Previous sent α",a.previous],["Fresh α",a.fresh],["Sent α",a.sent]);
+        }
       } else if (wave.pass === null) facts = [["Final target claim",frame.finalClaim[m][k]]];
       else if (wave.kind==="out" || wave.kind==="forward") facts = [["Target claim",frame.claim[wave.pass][m][k]]];
       else facts = [["Availability κ",frame.kappa[wave.pass][m][k]]];

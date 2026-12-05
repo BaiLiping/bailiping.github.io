@@ -74,16 +74,23 @@ def verify_merges(job, manifest, root, frames):
         frames[number]["grbp"]["merges"] = list(observer.absorbed.items())
 
 
-def export(job, directory):
+def export(job, directory, ett_only=False):
     manifest = load_json(job.parent / "run_manifest.json")
     scene = load_json(directory / "animation.json")
-    grbp = load_json(directory / "grbp-bp.json")
     source = {"job": job.name, "revision": manifest["source_commit"]}
-    if source != scene["source"] or source != grbp["source"]:
+    if "new_weight" in manifest:
+        source["newWeight"] = manifest["new_weight"]
+    bp_directory = directory if ett_only else directory / "ett-bp"
+    catalog = load_json(bp_directory / "index.json")
+    if source != scene["source"] or (catalog["job"], catalog["sourceRevision"]) != (job.name, manifest["source_commit"]):
         raise ValueError("The track animation and BP histories must come from the same run")
     frames = [{"frame": f["frame"]} for f in scene["frames"]]
-    roots = {"ett": rf"diagnosis/{scene['trial']}/bs{scene['bs']}",
-             "grbp": rf"raw_filter_output/distributed/{scene['trial']}/bs_{scene['bs']:02}"}
+    roots = {"ett": rf"diagnosis/{scene['trial']}/bs{scene['bs']}"}
+    if not ett_only:
+        roots["grbp"] = rf"raw_filter_output/distributed/{scene['trial']}/bs_{scene['bs']:02}"
+        grbp = load_json(directory / "grbp-bp.json")
+        if source != grbp["source"]:
+            raise ValueError("GrBP histories come from a different run")
     for arm, root in roots.items():
         stages = "post_predict_mixture|frame_variables"
         if arm == "grbp":
@@ -135,7 +142,7 @@ def export(job, directory):
                 raise ValueError(f"{arm} prediction does not match the previous retained mixture at {number}")
             post = scene["frames"][number][arm]
             if arm == "ett":
-                with gzip.open(directory / "ett-bp" / f"frame-{number:04d}.bin.gz", "rb") as stream:
+                with gzip.open(bp_directory / f"frame-{number:04d}.bin.gz", "rb") as stream:
                     header = json.loads(stream.read(struct.unpack("<I", stream.read(4))[0]))
                 legacy = header["tracks"][:header["legacyCount"]]
                 frame["returns"] = [[z["x"], z["y"]] for z in header["measurements"]]
@@ -152,17 +159,20 @@ def export(job, directory):
                                            rtol=2e-12, atol=1e-15)
             if predicted != [t["uid"] for t in legacy] or [t["uid"] for t in post] != [t["uid"] for t in candidates]:
                 raise ValueError(f"{arm} state and BP candidate IDs disagree at frame {number}")
-    verify_merges(job, manifest, roots["grbp"], frames)
+    if not ett_only:
+        verify_merges(job, manifest, roots["grbp"], frames)
     path = directory / "scan-context.json"
     path.write_text(json.dumps({"source": source, "frames": frames}, allow_nan=False, separators=(",", ":")) + "\n")
-    print(f"{len(frames)} paired scans, {sum(len(f['returns']) for f in frames)} grouped returns, "
-          f"{sum(len(f['grbp']['members']) for f in frames)} verified groups, "
-          f"{sum(len(f['grbp']['merges']) for f in frames)} replayed GrBP merges")
+    print(f"{len(frames)} scans, {sum(len(f['returns']) for f in frames)} verified returns")
+    if not ett_only:
+        print(f"{sum(len(f['grbp']['members']) for f in frames)} verified groups, "
+              f"{sum(len(f['grbp']['merges']) for f in frames)} replayed GrBP merges")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("job", type=Path)
+    parser.add_argument("--ett-only", action="store_true", help="Read the ETT index and ETT-only animation from --out")
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "data")
     args = parser.parse_args()
-    export(args.job, args.out)
+    export(args.job, args.out, args.ett_only)

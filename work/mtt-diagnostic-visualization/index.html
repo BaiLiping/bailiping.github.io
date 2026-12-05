@@ -9,7 +9,7 @@
     <link rel="icon" href="/favicon.ico">
     <link rel="stylesheet" href="/assets/home.css?v=category-routes-1">
     <link rel="stylesheet" href="animation.css">
-    <link rel="stylesheet" href="bp.css?v=messages1">
+    <link rel="stylesheet" href="bp.css?v=ett-damping1">
     <link rel="stylesheet" href="scan.css">
   </head>
   <body>
@@ -36,6 +36,7 @@
             <fieldset id="methods" disabled>
               <legend class="sr-only">Tracker</legend>
               <label><input type="radio" name="tracker" value="ett" checked><span>Undamped ETT-D</span></label>
+              <label><input type="radio" name="tracker" value="ett-damped"><span>Damped ETT-D</span></label>
               <label><input type="radio" name="tracker" value="grbp"><span>GrBP-D</span></label>
             </fieldset>
             <div class="view-controls" aria-label="Map controls">
@@ -85,11 +86,16 @@
       <section id="bp-graph" aria-labelledby="bp-title" hidden>
         <div class="section-heading">
           <h2 id="bp-title">ETT belief propagation</h2>
-          <span class="bp-run">Undamped ETT-D · Trial mc_0000 · BS2</span>
+          <span id="bp-run-info" class="bp-run">Undamped ETT-D · Trial mc_0000 · BS2</span>
         </div>
         <p class="intro">Follow a complete scan from prediction to reported tracks, or inspect a single target–return message. <a href="https://arxiv.org/pdf/2103.11279#page=5">Meyer and Williams, Fig. 2</a></p>
+        <p class="bp-rule damped-only">Pass 1 sends the fresh availability. From pass 2, each return sends the arithmetic mean of its fresh availability and the value it sent on the previous pass.</p>
         <div class="workspace bp-workspace">
           <div class="bp-toolbar">
+            <div class="bp-controls">
+              <label for="bp-run">ETT run</label>
+              <select id="bp-run"><option value="undamped">Undamped</option><option value="damped">Damped (½ average)</option></select>
+            </div>
             <div class="bp-controls">
               <label for="bp-frame">Frame</label>
               <button id="bp-frame-prev" aria-label="Previous BP frame">‹</button>
@@ -148,7 +154,7 @@
             <summary>Values for every iteration</summary>
             <div class="table-scroll"><table>
               <caption class="sr-only">Iteration history for the selected target and measurement.</caption>
-              <thead><tr><th>Iteration</th><th>Log claim</th><th>Availability</th><th>Association belief</th><th>Clutter belief</th><th>Replayed existence</th><th>Max |Δ availability|</th></tr></thead>
+              <thead><tr><th>Iteration</th><th>Log claim</th><th class="damped-only">Previous α</th><th class="damped-only">Fresh α</th><th>Sent availability α</th><th>Association belief</th><th>Clutter belief</th><th>Replayed existence</th><th>Max residual</th></tr></thead>
               <tbody id="bp-rows"></tbody>
             </table></div>
           </details>
@@ -157,7 +163,8 @@
           <summary>Graph and message definitions</summary>
           <p>A legacy target connects to every return. A new target proposed by return <i>j</i> connects to its own return through factor <i>g</i> and to returns 1 through <i>j</i> − 1 through factors <i>h</i>. The run numbers measurements in reverse order relative to the paper. Each measurement node represents its source-assignment variable <i>b</i>. Clutter is one possible value of that variable.</p>
           <p>The target sends a claim relative to clutter. The return sends back the availability left after competing claims. Normalizing all incoming claims together with the unit clutter weight gives the association and clutter beliefs. Replayed existence applies the track update to the messages of the selected iteration using the same frame prior. The filter commits its update after the final iteration.</p>
-          <p>The scan stops when the maximum change in availability falls below 10<sup>−5</sup>, or after 100 iterations. The first iteration has no previous message for comparison. <a href="https://arxiv.org/pdf/2103.11279#page=5">Meyer and Williams, Fig. 2 and §IV (2021)</a></p>
+          <p>Both runs use the same 100 BS2 input frames, seed, and filter configuration. In the undamped run the return sends the freshly computed availability. In the damped run it sends that value on pass 1 and averages it with the previously sent availability on subsequent passes. The average is taken in linear probability space.</p>
+          <p>The stopping residual is the largest absolute difference between a fresh availability and the previously sent value on any edge, measured before averaging. A scan stops when the residual falls below 10<sup>−5</sup> or the filter completes 100 iterations. <a href="https://arxiv.org/pdf/2103.11279#page=5">Meyer and Williams, Fig. 2 and §IV (2021)</a></p>
         </details>
       </section>
       <section id="grbp-graph" aria-labelledby="grbp-title" hidden>
@@ -263,7 +270,7 @@
         <summary>Message parameters</summary><dl data-control="fields"></dl>
       </details>
     </template>
-    <script type="module" src="animation.js?v=scan1"></script>
-    <script type="module" src="diagnostic-views.js?v=scan1"></script>
+    <script type="module" src="animation.js?v=ett-damping1"></script>
+    <script type="module" src="diagnostic-views.js?v=ett-damping1"></script>
   </body>
 </html>

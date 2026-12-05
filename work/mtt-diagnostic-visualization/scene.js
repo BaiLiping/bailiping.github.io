@@ -52,7 +52,7 @@ function tickStep(rawStep) {
 function histories(frames, field, key) {
   const entries = new Map();
   frames.forEach((frame, index) => {
-    for (const point of frame[field]) {
+    for (const point of frame[field] ?? []) {
       const id = point[key];
       if (!entries.has(id)) entries.set(id, []);
       entries.get(id).push({index, x: point.x, y: point.y});
@@ -65,7 +65,7 @@ function sceneBounds(data) {
   const {x, y, range} = data.station;
   const bounds = {xmin: x-range, xmax: x+range, ymin: y-range, ymax: y+range};
   for (const frame of data.frames) {
-    for (const points of [frame.ett, frame.grbp, frame.truth, frame.returns]) {
+    for (const points of [frame.ett, frame.grbp ?? [], frame.truth, frame.returns]) {
       for (const point of points) {
         bounds.xmin = Math.min(bounds.xmin, point.x);
         bounds.xmax = Math.max(bounds.xmax, point.x);
@@ -345,19 +345,19 @@ export function createScene(canvas, onViewChange) {
   function setFrame(index, tracker) {
     frameIndex = index; method = tracker;
     if (data) canvas.setAttribute('aria-label',
-      (method === 'ett' ? 'Undamped ETT-D' : 'GrBP-D') + ' at frame ' + index +
+      (method === 'grbp' ? 'GrBP-D' : data.source.newWeight===.5 ? 'Damped ETT-D' : 'Undamped ETT-D') + ' at frame ' + index +
       ', ' + data.frames[index][method].length + ' diagnostic tracks in the spatial plot');
     redraw();
   }
 
-  function setData(dataset) {
+  function setData(dataset,tracker) {
     data = dataset;
     bounds = sceneBounds(data);
     trails = {
       ett: histories(data.frames, 'ett', 'uid'), grbp: histories(data.frames, 'grbp', 'uid'),
       truth: histories(data.frames, 'truth', 'id'),
     };
-    setFrame(0, method);
+    setFrame(0, tracker);
     fit();
   }
 

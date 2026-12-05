@@ -1,5 +1,5 @@
-import {syncAnimationFrame} from "./animation.js?v=scan1";
-import {createScanPlayer} from "./scan-player.js";
+import {syncAnimationFrame} from "./animation.js?v=ett-damping1";
+import {createScanPlayer} from "./scan-player.js?v=ett-damping1";
 import {bindIterations, numberLabel, originLabel, showFields} from "./bp-controls.js";
 import {createGrbpGraph} from "./grbp-graph.js?v=messages1";
 import {createMessagePlayer} from "./message-player.js";

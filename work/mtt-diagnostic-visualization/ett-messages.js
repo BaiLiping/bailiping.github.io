@@ -1,4 +1,5 @@
 import {numberLabel} from "./bp-controls.js";
+import {availabilityInputs} from "./bp-data.js?v=ett-damping1";
 import {appendPhase} from "./message-player.js";
 
 const softplus = x => Math.max(x,0) + Math.log1p(Math.exp(-Math.abs(x)));
@@ -109,12 +110,22 @@ export function describeEtt(frame,pass,step) {
       note = "Recorded · the factor-to-assignment message β scores this target as the source of the return.";
       fields = () => [["log β(b = #"+track.uid+")",exact],["log β(other assignment)",0]];
     } else if (kind === "availability") {
-      label = "Log availability"; exact = frame.logAlpha[e];
-      note = "Recorded · availability = "+numberLabel(Math.exp(exact))+". The return combines the other targets’ claims and clutter.";
+      const damped = frame.newWeight===.5;
+      const inputs = damped ? availabilityInputs(frame,pass,m,k) : null;
+      label = damped ? "Log availability sent" : "Log availability"; exact = frame.logAlpha[e];
+      note = damped ? (pass ? "Recorded · ("+numberLabel(inputs.previous)+" previous + "+numberLabel(inputs.fresh)
+        +" fresh) / 2 ≈ "+numberLabel(inputs.sent)+" sent."
+        : "Recorded · the first pass sends its fresh availability of "+numberLabel(inputs.sent)+".")
+        : "Recorded · availability = "+numberLabel(Math.exp(exact))+". The return combines the other targets’ claims and clutter.";
       fields = () => {
-        const values = [["log ν(clutter)",0]];
+        const values = [];
+        if (damped) {
+          values.push(["Previous sent α",inputs.previous],["Fresh α from current claims",inputs.fresh],["Sent α",inputs.sent]);
+        }
+        values.push([damped ? "Current log weight · clutter" : "log ν(clutter)",0]);
         for (let j=0; j<frame.offsets[m+1]-frame.offsets[m]; j++) {
-          values.push(["log ν(#"+frame.tracks[j].uid+")",j===k ? 0 : frame.logClaim[edgeIndex(frame,pass,m,j)]]);
+          if (!damped || j!==k) values.push([damped ? "Current competitor log weight · #"+frame.tracks[j].uid : "log ν(#"+frame.tracks[j].uid+")",
+            j===k ? 0 : frame.logClaim[edgeIndex(frame,pass,m,j)]]);
         }
         return values;
       };
