@@ -103,7 +103,7 @@ def check_availability(claims, sent, offsets, changes, weight):
     np.testing.assert_allclose(residuals, changes[1:], rtol=1e-12, atol=1e-15)
 
 
-def export_frame(number, state, predicted, updated, solver, row, out, weight):
+def export_frame(number, state, predicted, updated, solver, row, out, weight=1):
     history = state["bp_history"]
     offsets = np.asarray(history["measurement_offsets"], dtype=int)
     claims = history["input_log_ratio"]

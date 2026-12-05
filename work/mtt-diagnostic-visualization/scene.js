@@ -350,7 +350,7 @@ export function createScene(canvas, onViewChange) {
     redraw();
   }
 
-  function setData(dataset,tracker) {
+  function setData(dataset,tracker = method) {
     data = dataset;
     bounds = sceneBounds(data);
     trails = {
