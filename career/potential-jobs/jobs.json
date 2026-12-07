@@ -1,55 +1,55 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T08:29:03Z",
+  "generated_at": "2026-12-07T07:18:21Z",
   "sources": [
     {
       "id": "abb-robotics-research",
       "name": "ABB industrial robotics research — Germany",
-      "status": "partial",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "status": "error",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 0,
-      "error": "Query localization was only partially checked; Detail-check limit reached; additional matches remain unchecked; Employer HTTP 403; availability not established",
+      "error": "Employer HTTP 429; availability not established; Query robotics was only partially checked; Query perception was only partially checked; Query sensor fusion was only partially checked; Query localization was only partially checked",
       "careers_url": "https://abb.wd3.myworkdayjobs.com/External_Career_Page?locationCountry=dcc5b7608d8644b3a93716604e78e995"
     },
     {
       "id": "abb-sweden",
       "name": "ABB, including ABB Robotics — Sweden",
-      "status": "partial",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "status": "error",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 0,
-      "error": "Detail-check limit reached; additional matches remain unchecked",
+      "error": "Employer HTTP 429; availability not established; Query robotics was only partially checked; Query sensor fusion was only partially checked; Query navigation was only partially checked; Query perception was only partially checked",
       "careers_url": "https://abb.wd3.myworkdayjobs.com/External_Career_Page"
     },
     {
       "id": "agility-robotics",
       "name": "Agility Robotics official careers",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
-      "count": 4,
+      "checked_at": "2026-12-07T07:18:21Z",
+      "count": 5,
       "careers_url": "https://www.agilityrobotics.com/careers"
     },
     {
       "id": "amazon-robotics",
       "name": "Amazon Robotics and related robotics teams",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
-      "count": 28,
+      "checked_at": "2026-12-07T07:18:21Z",
+      "count": 24,
       "careers_url": "https://www.amazon.jobs/content/en/teams/ftr/amazon-robotics"
     },
     {
       "id": "axis-sweden",
       "name": "Axis Communications — Sweden",
       "status": "partial",
-      "checked_at": "2026-11-30T08:29:03Z",
-      "count": 1,
-      "error": "Employer HTTP 403; availability not established",
+      "checked_at": "2026-12-07T07:18:21Z",
+      "count": 0,
+      "error": "Employer HTTP 429; availability not established; Query radar was only partially checked; Query perception was only partially checked",
       "careers_url": "https://axis.wd3.myworkdayjobs.com/External_Career_Site"
     },
     {
       "id": "bedrock-robotics",
       "name": "Bedrock Robotics official careers",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 8,
       "careers_url": "https://jobs.ashbyhq.com/bedrock-robotics"
     },
@@ -57,33 +57,33 @@
       "id": "boston-dynamics",
       "name": "Boston Dynamics official careers",
       "status": "partial",
-      "checked_at": "2026-11-30T08:29:03Z",
-      "count": 2,
-      "error": "Workday results changed during pagination; Query state estimation was only partially checked; Query intern was only partially checked; Detail-check limit reached; additional matches remain unchecked",
+      "checked_at": "2026-12-07T07:18:21Z",
+      "count": 0,
+      "error": "Employer HTTP 429; availability not established; Query SLAM was only partially checked; Query localization was only partially checked; Query perception was only partially checked; Query state estimation was only partially checked; Query sensor fusion was only partially checked; Query intern was only partially checked",
       "careers_url": "https://bostondynamics.com/careers/"
     },
     {
       "id": "bot-auto",
       "name": "Bot Auto official Greenhouse board",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 3,
       "careers_url": "https://job-boards.greenhouse.io/botauto"
     },
     {
       "id": "caterpillar",
       "name": "Caterpillar official careers",
-      "status": "partial",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "status": "error",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 0,
-      "error": "Query Autonomy Positioning was only partially checked; Query state estimation was only partially checked; Detail-check limit reached; additional matches remain unchecked; Employer HTTP 403; availability not established",
+      "error": "Employer HTTP 429; availability not established; Query Autonomy Positioning was only partially checked; Query state estimation was only partially checked",
       "careers_url": "https://cat.wd5.myworkdayjobs.com/en-US/CaterpillarCareers"
     },
     {
       "id": "efference",
       "name": "Efference official careers",
       "status": "partial",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 4,
       "error": "Detail-check limit reached; additional listings remain unchecked",
       "careers_url": "https://efference.ai/careers/"
@@ -92,7 +92,7 @@
       "id": "einride-sweden",
       "name": "Einride — Sweden",
       "status": "partial",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 0,
       "error": "Detail-check limit reached; additional listings remain unchecked",
       "careers_url": "https://careers.einride.tech/"
@@ -100,16 +100,17 @@
     {
       "id": "ericsson-canada",
       "name": "Ericsson — Canada / ISAC",
-      "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
-      "count": 1,
+      "status": "partial",
+      "checked_at": "2026-12-07T07:18:21Z",
+      "count": 2,
+      "error": "Employer HTTP 404; availability not established",
       "careers_url": "https://jobs.ericsson.com/careers?location=Canada"
     },
     {
       "id": "ericsson-sweden",
       "name": "Ericsson — Sweden",
       "status": "partial",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 4,
       "error": "Employer HTTP 404; availability not established",
       "careers_url": "https://jobs.ericsson.com/careers?location=Sweden"
@@ -118,24 +119,24 @@
       "id": "fieldai",
       "name": "FieldAI official Lever board",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 0,
       "careers_url": "https://jobs.lever.co/field-ai"
     },
     {
       "id": "general-motors",
       "name": "General Motors official careers",
-      "status": "partial",
-      "checked_at": "2026-11-30T08:29:03Z",
-      "count": 1,
-      "error": "Workday results changed during pagination; Query state estimation was only partially checked; Query localization was only partially checked; Query sensor calibration was only partially checked; Detail-check limit reached; additional matches remain unchecked",
+      "status": "error",
+      "checked_at": "2026-12-07T07:18:21Z",
+      "count": 0,
+      "error": "Employer HTTP 429; availability not established; Query state estimation was only partially checked; Query localization was only partially checked; Query sensor calibration was only partially checked; Query sensor fusion was only partially checked; Query SLAM was only partially checked",
       "careers_url": "https://search-careers.gm.com/en/jobs/"
     },
     {
       "id": "glydways",
       "name": "Glydways official Greenhouse board",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 1,
       "careers_url": "https://job-boards.greenhouse.io/glydways"
     },
@@ -143,30 +144,30 @@
       "id": "intrinsic",
       "name": "Intrinsic official careers",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
-      "count": 2,
+      "checked_at": "2026-12-07T07:18:21Z",
+      "count": 0,
       "careers_url": "https://www.intrinsic.ai/careers"
     },
     {
       "id": "manual",
       "name": "Manually saved references",
       "status": "manual",
-      "checked_at": "2026-11-30T08:29:03Z",
-      "count": 20
+      "checked_at": "2026-12-07T07:18:21Z",
+      "count": 21
     },
     {
       "id": "maymobility",
       "name": "May Mobility official Greenhouse board",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
-      "count": 6,
+      "checked_at": "2026-12-07T07:18:21Z",
+      "count": 5,
       "careers_url": "https://job-boards.greenhouse.io/maymobility"
     },
     {
       "id": "merl",
       "name": "MERL official internship openings",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 3,
       "careers_url": "https://www.merl.com/employment/internship-openings"
     },
@@ -174,8 +175,8 @@
       "id": "nvidia",
       "name": "NVIDIA official careers",
       "status": "partial",
-      "checked_at": "2026-11-30T08:29:03Z",
-      "count": 5,
+      "checked_at": "2026-12-07T07:18:21Z",
+      "count": 3,
       "error": "No exact current posting found for JR2003384; availability not established; No exact current posting found for JR2021078; availability not established; Query UWB was only partially checked; Query ISAC was only partially checked; Query radar was only partially checked; Query localization was only partially checked; Query positioning was only partially checked; Query sensor calibration was only part",
       "careers_url": "https://jobs.nvidia.com/careers"
     },
@@ -183,7 +184,7 @@
       "id": "nvidia-sweden",
       "name": "NVIDIA — Stockholm / Sweden watch",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 1,
       "careers_url": "https://jobs.nvidia.com/careers?location=Sweden"
     },
@@ -191,16 +192,16 @@
       "id": "nxp",
       "name": "NXP official careers",
       "status": "error",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 0,
-      "error": "Employer HTTP 422; availability not established; Query UWB was only partially checked; Query ISAC was only partially checked; Query radio was only partially checked; Query radar was only partially checked; Query SLAM was only partially checked; Query localization was only partially checked; Query positioning was only partially checked; Query state estimation was only partially checked; Query senso",
+      "error": "Employer HTTP 429; availability not established; Query UWB was only partially checked; Query ISAC was only partially checked; Employer HTTP 422; availability not established; Query radio was only partially checked; Query radar was only partially checked; Query SLAM was only partially checked; Query localization was only partially checked; Query positioning was only partially checked; Query state e",
       "careers_url": "https://nxp.wd3.myworkdayjobs.com/careers"
     },
     {
       "id": "orchard",
       "name": "Orchard Robotics official careers",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 3,
       "careers_url": "https://jobs.ashbyhq.com/orchard"
     },
@@ -208,7 +209,7 @@
       "id": "samsung-research",
       "name": "Samsung Research America official Greenhouse board",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 2,
       "careers_url": "https://job-boards.greenhouse.io/samsungresearchamerica"
     },
@@ -216,15 +217,15 @@
       "id": "sunday",
       "name": "Sunday Robotics official careers",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
-      "count": 2,
+      "checked_at": "2026-12-07T07:18:21Z",
+      "count": 3,
       "careers_url": "https://jobs.ashbyhq.com/sunday"
     },
     {
       "id": "tesla",
       "name": "Tesla official careers",
       "status": "error",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 0,
       "error": "Employer HTTP 403; availability not established",
       "careers_url": "https://www.tesla.com/careers/search"
@@ -233,7 +234,7 @@
       "id": "torc-robotics",
       "name": "Torc Robotics official Greenhouse board",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 6,
       "careers_url": "https://job-boards.greenhouse.io/torcrobotics"
     },
@@ -241,7 +242,7 @@
       "id": "waabi-canada",
       "name": "Waabi — Canada",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 8,
       "careers_url": "https://jobs.lever.co/waabi"
     },
@@ -249,23 +250,23 @@
       "id": "waymo",
       "name": "Waymo official Greenhouse board",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
-      "count": 9,
+      "checked_at": "2026-12-07T07:18:21Z",
+      "count": 8,
       "careers_url": "https://careers.withwaymo.com/jobs/search"
     },
     {
       "id": "wayve",
       "name": "Wayve official careers",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
-      "count": 4,
+      "checked_at": "2026-12-07T07:18:21Z",
+      "count": 3,
       "careers_url": "https://jobs.ashbyhq.com/wayve"
     },
     {
       "id": "zadar",
       "name": "Zadar Labs official careers",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 1,
       "careers_url": "https://www.zadarlabs.com/careers"
     },
@@ -273,7 +274,7 @@
       "id": "zenseact-sweden",
       "name": "Zenseact — Sweden",
       "status": "ok",
-      "checked_at": "2026-11-30T08:29:03Z",
+      "checked_at": "2026-12-07T07:18:21Z",
       "count": 1,
       "careers_url": "https://career.zenseact.com/jobs"
     }
@@ -713,9 +714,9 @@
       "posted_at": "2026-10-20",
       "first_seen": "2026-10-27T21:40:18Z",
       "last_seen": "2026-10-28T05:59:00Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-10-28T05:59:00Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
       "check_status": "partial",
       "last_check_error": "Original posting unavailable; current vacancy not confirmed",
       "fit_note": "Highest direct ISAC topic match; strengthen ML, CUDA and real RF data work.",
@@ -1025,6 +1026,47 @@
       "missing_count": 0
     },
     {
+      "id": "manual:moss-robotics-spring-2027-perception-intern",
+      "source_id": "manual",
+      "company": "moss robotics",
+      "title": "Spring '27 Intern - ML / Perception / Robotics",
+      "url": "https://jobs.ashbyhq.com/mossrobotics/d16d9e47-fc07-4e49-95dc-6a997421114c/",
+      "location": "San Francisco, California, United States",
+      "region": "US",
+      "employment_type": "Internship",
+      "category": "robotics-localization",
+      "status": "saved",
+      "pinned": true,
+      "score": 95,
+      "match_reasons": [
+        "User-saved reference; automatic verification is unavailable"
+      ],
+      "requirements": [],
+      "summary": "Manually saved reference. Availability is not checked automatically.",
+      "first_seen": "2026-12-07T07:18:21Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "check_status": "manual",
+      "fit_note": "On-site Spring 2027 internship, co-op or part-time work on civilian outdoor mapping and perception for agricultural, construction and energy customers. Potential work includes LiDAR/camera/GPS/IMU fusion, 3D mapping, localization and real-time deployment. The specific project is not guaranteed. Programming and hands-on technical projects are requested; degree-level eligibility, duration, deadline, compensation and sponsorship are not specified in the reviewed description.",
+      "eligibility_posting": {
+        "sponsorship": "unknown",
+        "access": "unknown",
+        "work_authorization": "unknown",
+        "evidence": [],
+        "checked_at": null,
+        "method": "posting_text"
+      },
+      "eligibility": {
+        "sponsorship": "unknown",
+        "access": "unknown",
+        "work_authorization": "unknown",
+        "evidence": [],
+        "checked_at": null,
+        "method": "posting_text"
+      },
+      "missing_count": 0
+    },
+    {
       "id": "manual:16867",
       "source_id": "manual",
       "company": "Oak Ridge National Laboratory",
@@ -1128,7 +1170,7 @@
       "region": "Canada",
       "employment_type": "Unknown",
       "category": "wireless-isac",
-      "status": "open",
+      "status": "unknown",
       "pinned": true,
       "score": 90,
       "regions": [
@@ -1148,6 +1190,13 @@
       "summary": "Role text connects wireless systems with integrated sensing and communications.",
       "requisition_id": "788716",
       "posted_at": "2026-11-02",
+      "first_seen": "2026-11-05T19:36:31Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
+      "check_status": "partial",
+      "fit_note": "Explicit 6G integrated sensing and communications team. Work focuses on AI tools, automation and system verification rather than sensing algorithm research. Bachelor’s/Master’s background and Python/AI projects requested. No French requirement stated in the reviewed official English description. The official live detail API verified an application link on 2026-11-05.",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -1156,22 +1205,6 @@
         "checked_at": "2026-11-30T08:29:03Z",
         "method": "posting_text"
       },
-      "eligibility": {
-        "sponsorship": "not_offered",
-        "access": "no_restriction_stated",
-        "work_authorization": "not_stated",
-        "evidence": [
-          {
-            "topic": "sponsorship",
-            "text": "does not provide immigration assistance/sponsorship now or in the future for this position"
-          }
-        ],
-        "checked_at": "2026-11-05T19:35:12Z",
-        "method": "manual_review"
-      },
-      "missing_count": 0,
-      "first_seen": "2026-11-05T19:36:31Z",
-      "fit_note": "Explicit 6G integrated sensing and communications team. Work focuses on AI tools, automation and system verification rather than sensing algorithm research. Bachelor’s/Master’s background and Python/AI projects requested. No French requirement stated in the reviewed official English description. The official live detail API verified an application link on 2026-11-05.",
       "eligibility_review": {
         "eligibility": {
           "sponsorship": "not_offered",
@@ -1188,11 +1221,23 @@
         },
         "fit_note": "Explicit 6G integrated sensing and communications team. Work focuses on AI tools, automation and system verification rather than sensing algorithm research. Bachelor’s/Master’s background and Python/AI projects requested. No French requirement stated in the reviewed official English description. The official live detail API verified an application link on 2026-11-05."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "eligibility": {
+        "sponsorship": "not_offered",
+        "access": "no_restriction_stated",
+        "work_authorization": "not_stated",
+        "evidence": [
+          {
+            "topic": "sponsorship",
+            "text": "does not provide immigration assistance/sponsorship now or in the future for this position"
+          }
+        ],
+        "checked_at": "2026-11-05T19:35:12Z",
+        "method": "manual_review"
+      },
+      "missing_count": 0,
+      "posting_unavailable": true,
+      "careers_url": "https://jobs.ericsson.com/careers?location=Canada",
+      "last_check_error": "Original posting unavailable; current vacancy not confirmed"
     },
     {
       "id": "manual:5206-2026",
@@ -1338,7 +1383,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -1346,14 +1391,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T09:55:35Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -1379,6 +1424,14 @@
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "requisition_id": "JR-202620439",
       "posted_at": "2026-09-21",
+      "first_seen": "2026-11-05T08:24:50Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
+      "check_status": "error",
+      "fit_note": "Strong match in physical state estimation, localization and sensor calibration. L6 asks 2+ years developing and deploying real-time or cloud software plus 1+ year estimation/calibration; senior consideration asks 3+ years deployment. Confirm whether research deployment experience qualifies. Hybrid, at least three office days per week.",
+      "compensation_note": "California Bay Area annual base: L6 $138,200–$211,700; L7 $170,600–$261,300. Incentive pay is separate.",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -1387,18 +1440,6 @@
         "checked_at": "2026-11-30T08:29:03Z",
         "method": "posting_text"
       },
-      "eligibility": {
-        "sponsorship": "not_stated",
-        "access": "no_restriction_stated",
-        "work_authorization": "not_stated",
-        "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
-        "method": "posting_text"
-      },
-      "missing_count": 0,
-      "first_seen": "2026-11-05T08:24:50Z",
-      "fit_note": "Strong match in physical state estimation, localization and sensor calibration. L6 asks 2+ years developing and deploying real-time or cloud software plus 1+ year estimation/calibration; senior consideration asks 3+ years deployment. Confirm whether research deployment experience qualifies. Hybrid, at least three office days per week.",
-      "compensation_note": "California Bay Area annual base: L6 $138,200–$211,700; L7 $170,600–$261,300. Incentive pay is separate.",
       "eligibility_review": {
         "eligibility": {
           "sponsorship": "not_stated",
@@ -1411,11 +1452,16 @@
         "fit_note": "Strong match in physical state estimation, localization and sensor calibration. L6 asks 2+ years developing and deploying real-time or cloud software plus 1+ year estimation/calibration; senior consideration asks 3+ years deployment. Confirm whether research deployment experience qualifies. Hybrid, at least three office days per week.",
         "compensation_note": "California Bay Area annual base: L6 $138,200–$211,700; L7 $170,600–$261,300. Incentive pay is separate."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "eligibility": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "not_stated",
+        "evidence": [],
+        "checked_at": "2026-11-30T08:29:03Z",
+        "method": "posting_text"
+      },
+      "missing_count": 0,
+      "last_check_error": "Employer HTTP 429; availability not established; Query state estimation was only partially checked; Query localization was only partially checked; Query sensor calibration was only partially checked; Query sensor fusion"
     },
     {
       "id": "manual:200692583-0836",
@@ -1590,7 +1636,7 @@
       "requisition_id": "286391",
       "first_seen": "2026-11-07T11:01:53Z",
       "last_seen": "2026-11-07T11:01:53Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-07T11:01:53Z",
       "last_detail_attempt": "2026-11-07T11:01:53Z",
       "check_status": "error",
@@ -1643,7 +1689,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -1651,14 +1697,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T15:48:56Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -1690,7 +1736,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -1735,9 +1781,9 @@
         "fit_note": "RF/UWB sensing with multimodal learning; strong ML/CV publications, transformers and scalable Python training are requested. Three months with flexible start. Employer internship policy offers immigration support as needed; confirm the visa category for a foreign-enrolled student.",
         "compensation_note": "Employer lists $6,000-$8,000 per month."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -1768,7 +1814,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -1776,14 +1822,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-07T11:03:15Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -1811,11 +1857,11 @@
       "posted_at": "2026-10-27",
       "first_seen": "2026-10-27T21:40:18Z",
       "last_seen": "2026-11-06T08:57:14Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-10-28T05:59:00Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
       "check_status": "error",
-      "last_check_error": "Employer HTTP 422; availability not established; Query UWB was only partially checked; Query ISAC was only partially checked; Query radio was only partially checked; Query radar was only partially checked; Query SLAM was",
+      "last_check_error": "Employer HTTP 429; availability not established; Query UWB was only partially checked; Query ISAC was only partially checked; Employer HTTP 422; availability not established; Query radio was only partially checked; Query",
       "eligibility_posting": {
         "sponsorship": "unknown",
         "access": "unknown",
@@ -1859,11 +1905,11 @@
       "posted_at": "2026-10-15",
       "first_seen": "2026-10-27T21:40:18Z",
       "last_seen": "2026-11-07T12:57:32Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-07T12:57:32Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
       "check_status": "error",
-      "last_check_error": "Employer HTTP 422; availability not established; Query UWB was only partially checked; Query ISAC was only partially checked; Query radio was only partially checked; Query radar was only partially checked; Query SLAM was",
+      "last_check_error": "Employer HTTP 429; availability not established; Query UWB was only partially checked; Query ISAC was only partially checked; Employer HTTP 422; availability not established; Query radio was only partially checked; Query",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -1910,11 +1956,11 @@
       "posted_at": "2026-10-26",
       "first_seen": "2026-10-27T21:40:18Z",
       "last_seen": "2026-11-07T12:57:32Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-07T12:57:32Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
       "check_status": "error",
-      "last_check_error": "Employer HTTP 422; availability not established; Query UWB was only partially checked; Query ISAC was only partially checked; Query radio was only partially checked; Query radar was only partially checked; Query SLAM was",
+      "last_check_error": "Employer HTTP 429; availability not established; Query UWB was only partially checked; Query ISAC was only partially checked; Employer HTTP 422; availability not established; Query radio was only partially checked; Query",
       "fit_note": "Very strong RF/radar signal-processing internship match; graduation in 2028 fits student-return timing, but foreign enrollment and visa eligibility are not established.",
       "eligibility_posting": {
         "sponsorship": "not_stated",
@@ -1974,7 +2020,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -1982,14 +2028,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T21:40:18Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -2020,7 +2066,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -2028,14 +2074,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T21:40:18Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -2063,6 +2109,11 @@
       "summary": "Role text links radio or RF measurements with positioning, ranging, or localization.",
       "requisition_id": "10609136",
       "posted_at": "2026-11-19",
+      "first_seen": "2026-11-21T09:02:07Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -2080,11 +2131,7 @@
         "method": "posting_text"
       },
       "missing_count": 0,
-      "first_seen": "2026-11-21T09:02:07Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok"
+      "last_check_error": "Not individually reconfirmed in this bounded check"
     },
     {
       "id": "bedrock-robotics:45f969a1-20ec-47bd-9bda-2b4b5fa5eded",
@@ -2115,7 +2162,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -2123,7 +2170,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -2142,9 +2189,9 @@
         "fit_note": "Very strong match: GNSS/IMU/lidar fusion, delayed/out-of-order measurements, uncertainty and fault monitoring, factor graphs, calibration. Requires 4+ years of professional engineering OR applied research, so PhD research can plausibly be relevant; not an automatic experience waiver. Rust production stack; experienced C++ engineers supported.",
         "compensation_note": "No salary range in observed official description."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -2175,7 +2222,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -2183,7 +2230,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -2202,11 +2249,11 @@
         "fit_note": "Exceptional direct radio-SLAM fit: two-way ranging/TDoA, anchor synchronization, uncertainty, multipath/NLOS, IMU/VO fusion, beamforming and handoff decisions. Requires hands-on radio/firmware bring-up; no fixed years minimum stated.",
         "compensation_note": "No salary range posted in observed description."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
     },
     {
       "id": "glydways:5238232007",
@@ -2238,7 +2285,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -2246,7 +2293,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -2265,9 +2312,9 @@
         "fit_note": "Systems/validation role with localization background: requirements, simulation/track/HIL test coverage, safety qualification, Kalman/pose graphs, lidar/vision/radar and code-reading C++. Not simply an algorithm-research role. The posting says only Remote; confirm the hiring country.",
         "compensation_note": "No salary range stated in observed posting."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -2299,7 +2346,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -2307,14 +2354,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T08:29:13Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -2349,7 +2396,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -2357,7 +2404,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -2376,9 +2423,9 @@
         "fit_note": "Excellent pre-graduation research fit: learned SLAM, semantic 3D maps, sensor fusion and robust localization in changing construction sites. Pursuing BS/MS/PhD; Python/PyTorch, 3D geometry and SLAM fundamentals. Posting explicitly warns full-time conversion opportunities are highly limited.",
         "compensation_note": "No salary range in observed official description."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -2410,7 +2457,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -2418,14 +2465,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-02T08:32:46Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -2455,7 +2502,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -2463,14 +2510,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-21T09:02:07Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -2501,10 +2548,10 @@
       "requisition_id": "JR2023496",
       "posted_at": "2026-10-30",
       "first_seen": "2026-10-27T21:40:18Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-05T15:48:56Z",
-      "last_detail_attempt": "2026-11-30T07:26:39Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
       "check_status": "partial",
       "last_check_error": "No exact current posting found for JR2003384; availability not established; No exact current posting found for JR2021078; availability not established; Query UWB was only partially checked; Query ISAC was only partially",
       "eligibility_posting": {
@@ -2526,6 +2573,54 @@
       "missing_count": 0
     },
     {
+      "id": "sunday:438e399c-2976-4897-b796-1f1daba2be50",
+      "source_id": "sunday",
+      "company": "Sunday Robotics",
+      "title": "Robotics Systems Engineering Intern - Spring 2027",
+      "url": "https://jobs.ashbyhq.com/sunday/438e399c-2976-4897-b796-1f1daba2be50",
+      "location": "Redwood City, CA, California, United States",
+      "region": "US",
+      "employment_type": "Internship",
+      "category": "robotics-localization",
+      "status": "open",
+      "pinned": false,
+      "score": 95,
+      "regions": [
+        "US"
+      ],
+      "match_reasons": [
+        "Role describes multi-sensor calibration or alignment for robotics"
+      ],
+      "requirements": [
+        "Python mentioned",
+        "C++ mentioned",
+        "PhD/graduate study mentioned"
+      ],
+      "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
+      "eligibility_posting": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "not_stated",
+        "evidence": [],
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "eligibility": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "not_stated",
+        "evidence": [],
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "missing_count": 0,
+      "first_seen": "2026-12-07T07:18:21Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
+      "check_status": "ok"
+    },
+    {
       "id": "waabi-canada:62700386-b9db-4c78-aec3-5ef59cbe841e",
       "source_id": "waabi-canada",
       "company": "Waabi",
@@ -2544,7 +2639,7 @@
       ],
       "language_review": {
         "status": "no_french_stated",
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "match_reasons": [
@@ -2562,7 +2657,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -2570,7 +2665,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -2589,9 +2684,9 @@
         "fit_note": "PhD internship covering perception, mapping, localization and controls. Requires current PhD enrollment, a top ML/CV/robotics conference publication and Python/C++. Toronto is an onsite option. Transcripts requested. No French requirement stated; asking about sponsorship in the application does not establish support.",
         "compensation_note": "Employer lists CAD 60–65 per hour for the Canadian internship."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -2613,7 +2708,7 @@
       ],
       "language_review": {
         "status": "no_french_stated",
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "match_reasons": [
@@ -2631,7 +2726,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -2639,14 +2734,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T19:42:17Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -2671,6 +2766,11 @@
       ],
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "posted_at": "2026-10-07T15:11:14-04:00",
+      "first_seen": "2026-11-02T07:52:21Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -2687,12 +2787,54 @@
         "checked_at": "2026-11-30T08:29:03Z",
         "method": "posting_text"
       },
+      "missing_count": 1,
+      "last_check_error": "Absent from one complete employer listing; closure not yet confirmed"
+    },
+    {
+      "id": "ericsson-sweden:795049",
+      "source_id": "ericsson-sweden",
+      "company": "Ericsson",
+      "title": "Entry Level: Software Developer - Integrated Sensing and Communication (ISAC)",
+      "url": "https://jobs.ericsson.com/careers/job/563121777655061",
+      "location": "Lund,Skåne,Sweden",
+      "region": "Europe",
+      "employment_type": "Unknown",
+      "category": "wireless-isac",
+      "status": "open",
+      "pinned": false,
+      "score": 90,
+      "match_reasons": [
+        "Integrated sensing and communications (ISAC) is explicitly mentioned"
+      ],
+      "requirements": [
+        "C++ mentioned"
+      ],
+      "summary": "Role text connects wireless systems with integrated sensing and communications.",
+      "requisition_id": "795049",
+      "posted_at": "2026-12-03",
+      "eligibility_posting": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "not_stated",
+        "evidence": [],
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "eligibility": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "not_stated",
+        "evidence": [],
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
       "missing_count": 0,
-      "first_seen": "2026-11-02T07:52:21Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok"
+      "first_seen": "2026-12-07T07:18:21Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
+      "check_status": "ok",
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
     },
     {
       "id": "ericsson-sweden:794726",
@@ -2722,7 +2864,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -2730,16 +2872,16 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-30T07:21:20Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
     },
     {
       "id": "ericsson-sweden:791394",
@@ -2769,9 +2911,9 @@
       "posted_at": "2026-10-20",
       "first_seen": "2026-10-28T05:34:16Z",
       "last_seen": "2026-11-02T08:32:46Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-02T08:32:46Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
       "check_status": "partial",
       "last_check_error": "Original posting unavailable; current vacancy not confirmed",
       "fit_note": "Excellent ISAC fit; international rotation does not promise US placement or visa sponsorship.",
@@ -2808,7 +2950,7 @@
       "id": "ericsson-sweden:789943",
       "source_id": "ericsson-sweden",
       "company": "Ericsson",
-      "title": "Radar and ISAC System Engineer",
+      "title": "Radar and ISAC Engineering Expert",
       "url": "https://jobs.ericsson.com/careers/job/563121777136996",
       "location": "Stockholm,Stockholm,Sweden",
       "region": "Europe",
@@ -2831,7 +2973,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -2839,7 +2981,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -2856,11 +2998,11 @@
         },
         "fit_note": "Direct radar/ISAC subject fit; Sweden role with no established US-transfer commitment."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
     },
     {
       "id": "ericsson-sweden:792764",
@@ -2872,7 +3014,7 @@
       "region": "Europe",
       "employment_type": "Unknown",
       "category": "wireless-isac",
-      "status": "open",
+      "status": "unknown",
       "pinned": false,
       "score": 90,
       "match_reasons": [
@@ -2885,6 +3027,12 @@
       "summary": "Role text connects wireless systems with integrated sensing and communications.",
       "requisition_id": "792764",
       "posted_at": "2026-11-06",
+      "first_seen": "2026-11-07T11:03:15Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -2902,12 +3050,117 @@
         "method": "posting_text"
       },
       "missing_count": 0,
-      "first_seen": "2026-11-07T11:03:15Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "posting_unavailable": true,
+      "careers_url": "https://jobs.ericsson.com/careers?location=Sweden",
+      "last_check_error": "Original posting unavailable; current vacancy not confirmed"
+    },
+    {
+      "id": "ericsson-canada:788025",
+      "source_id": "ericsson-canada",
+      "company": "Ericsson",
+      "title": "System Verification Engineer",
+      "url": "https://jobs.ericsson.com/careers/job/563121776846684",
+      "location": "Ottawa,Ontario,Canada",
+      "region": "Canada",
+      "employment_type": "Unknown",
+      "category": "wireless-isac",
+      "status": "open",
+      "pinned": false,
+      "score": 90,
+      "regions": [
+        "Canada"
+      ],
+      "language_review": {
+        "status": "no_french_stated",
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "match_reasons": [
+        "Integrated sensing and communications (ISAC) is explicitly mentioned"
+      ],
+      "requirements": [
+        "Python mentioned"
+      ],
+      "summary": "Role text connects wireless systems with integrated sensing and communications.",
+      "requisition_id": "788025",
+      "posted_at": "2026-11-30",
+      "eligibility_posting": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "not_stated",
+        "evidence": [],
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "eligibility": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "not_stated",
+        "evidence": [],
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "missing_count": 0,
+      "first_seen": "2026-12-07T07:18:21Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
+    },
+    {
+      "id": "ericsson-canada:788026",
+      "source_id": "ericsson-canada",
+      "company": "Ericsson",
+      "title": "Verification Engineer",
+      "url": "https://jobs.ericsson.com/careers/job/563121776846683",
+      "location": "Ottawa,Ontario,Canada",
+      "region": "Canada",
+      "employment_type": "Unknown",
+      "category": "wireless-isac",
+      "status": "open",
+      "pinned": false,
+      "score": 90,
+      "regions": [
+        "Canada"
+      ],
+      "language_review": {
+        "status": "no_french_stated",
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "match_reasons": [
+        "Integrated sensing and communications (ISAC) is explicitly mentioned"
+      ],
+      "requirements": [
+        "Python mentioned"
+      ],
+      "summary": "Role text connects wireless systems with integrated sensing and communications.",
+      "requisition_id": "788026",
+      "posted_at": "2026-11-30",
+      "eligibility_posting": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "not_stated",
+        "evidence": [],
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "eligibility": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "not_stated",
+        "evidence": [],
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "missing_count": 0,
+      "first_seen": "2026-12-07T07:18:21Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
+      "check_status": "ok",
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
     },
     {
       "id": "axis-sweden:r-124358",
@@ -2932,6 +3185,12 @@
       "summary": "Role text includes radar sensing, signal processing, or radar-based perception.",
       "requisition_id": "R-124358",
       "posted_at": "2026-11-17",
+      "first_seen": "2026-11-23T07:14:30Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -2949,12 +3208,7 @@
         "method": "posting_text"
       },
       "missing_count": 0,
-      "first_seen": "2026-11-23T07:14:30Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_check_error": "Employer HTTP 429; availability not established; Query radar was only partially checked; Query perception was only partially checked"
     },
     {
       "id": "axis-sweden:r-124255",
@@ -2980,11 +3234,11 @@
       "posted_at": "2026-11-03",
       "first_seen": "2026-11-05T08:29:13Z",
       "last_seen": "2026-11-23T08:29:00Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-23T08:29:00Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
       "check_status": "partial",
-      "last_check_error": "Employer HTTP 403; availability not established",
+      "last_check_error": "Employer HTTP 429; availability not established; Query radar was only partially checked; Query perception was only partially checked",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -3029,11 +3283,11 @@
       "posted_at": "2026-10-29",
       "first_seen": "2026-11-02T07:52:21Z",
       "last_seen": "2026-11-16T08:40:52Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-16T08:40:52Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
       "check_status": "partial",
-      "last_check_error": "Employer HTTP 403; availability not established",
+      "last_check_error": "Employer HTTP 429; availability not established; Query radar was only partially checked; Query perception was only partially checked",
       "fit_note": "Sweden product-engineering alternative. Master's/equivalent and several years of relevant work; embedded Linux, Python, C++ or MATLAB. Ordinary background screening is mentioned; no citizenship/security-clearance condition was identified. No U.S.-transfer commitment.",
       "compensation_note": "No salary stated.",
       "eligibility_posting": {
@@ -3095,7 +3349,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -3103,14 +3357,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T15:48:56Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -3132,7 +3386,7 @@
       ],
       "language_review": {
         "status": "no_french_stated",
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "match_reasons": [
@@ -3149,7 +3403,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -3157,7 +3411,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -3174,9 +3428,9 @@
         },
         "fit_note": "Strong signal-processing and estimation fit: radar/lidar/camera acquisition, filtering and fusion, numerical optimization, real-time systems and production software. Toronto and remote Canada are listed. No numeric degree or years minimum stated. No French requirement or sponsorship promise stated. Posted US salary is not a Canadian salary estimate."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -3205,7 +3459,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -3213,14 +3467,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T21:40:18Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -3253,7 +3507,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -3261,14 +3515,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T21:40:18Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -3302,7 +3556,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -3310,14 +3564,70 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T22:08:44Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
+      "check_status": "ok"
+    },
+    {
+      "id": "agility-robotics:6236372004",
+      "source_id": "agility-robotics",
+      "company": "Agility Robotics",
+      "title": "Software Engineer, AI Perception",
+      "url": "https://www.agilityrobotics.com/about/job-post?gh_jid=6236372004",
+      "location": "Hybrid- Any Office (Fremont, CA, Salem, OR, or Pittsburgh, PA)",
+      "region": "US",
+      "employment_type": "Unknown",
+      "category": "robotics-localization",
+      "status": "open",
+      "pinned": false,
+      "score": 75,
+      "match_reasons": [
+        "Technical description mentions robotic estimation, tracking, or SLAM"
+      ],
+      "requirements": [
+        "GPU/CUDA experience mentioned",
+        "PhD/graduate study mentioned",
+        "Current US work authorization required"
+      ],
+      "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
+      "posted_at": "2026-12-01T12:50:33-05:00",
+      "eligibility_posting": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "required_now",
+        "evidence": [
+          {
+            "topic": "work_authorization",
+            "text": "must have current authorization to work"
+          }
+        ],
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "eligibility": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "required_now",
+        "evidence": [
+          {
+            "topic": "work_authorization",
+            "text": "must have current authorization to work"
+          }
+        ],
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "missing_count": 0,
+      "first_seen": "2026-12-07T07:18:21Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -3354,7 +3664,7 @@
             "text": "must have current authorization to work"
           }
         ],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -3367,14 +3677,14 @@
             "text": "must have current authorization to work"
           }
         ],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-14T19:39:10Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -3406,7 +3716,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -3414,14 +3724,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T08:29:13Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -3454,7 +3764,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -3462,14 +3772,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T19:46:52Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -3501,7 +3811,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -3509,14 +3819,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T08:29:13Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -3547,7 +3857,7 @@
       "posted_at": "2026-09-01",
       "first_seen": "2026-10-27T22:08:44Z",
       "last_seen": "2026-11-05T16:05:45Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-05T16:05:45Z",
       "check_status": "partial",
       "last_check_error": "Not individually reconfirmed in this bounded check",
@@ -3600,7 +3910,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -3608,14 +3918,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T22:08:44Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -3644,7 +3954,7 @@
       "posted_at": "2026-11-13",
       "first_seen": "2026-11-14T19:39:10Z",
       "last_seen": "2026-11-16T08:40:52Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-16T08:40:52Z",
       "check_status": "partial",
       "last_check_error": "Not individually reconfirmed in this bounded check",
@@ -3691,6 +4001,11 @@
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "requisition_id": "10534573",
       "posted_at": "2026-09-09",
+      "first_seen": "2026-11-05T08:29:13Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -3708,11 +4023,7 @@
         "method": "posting_text"
       },
       "missing_count": 0,
-      "first_seen": "2026-11-05T08:29:13Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok"
+      "last_check_error": "Not individually reconfirmed in this bounded check"
     },
     {
       "id": "amazon-robotics:10413647",
@@ -3740,6 +4051,11 @@
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "requisition_id": "10413647",
       "posted_at": "2026-05-07",
+      "first_seen": "2026-10-27T22:08:44Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -3757,11 +4073,7 @@
         "method": "posting_text"
       },
       "missing_count": 0,
-      "first_seen": "2026-10-27T22:08:44Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok"
+      "last_check_error": "Not individually reconfirmed in this bounded check"
     },
     {
       "id": "amazon-robotics:10569114",
@@ -3787,8 +4099,8 @@
       "requisition_id": "10569114",
       "posted_at": "2026-10-05",
       "first_seen": "2026-11-05T08:29:13Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-05T19:46:52Z",
       "check_status": "partial",
       "last_check_error": "Not individually reconfirmed in this bounded check",
@@ -3838,7 +4150,7 @@
       "posted_at": "2026-06-11",
       "first_seen": "2026-10-27T22:08:44Z",
       "last_seen": "2026-11-09T08:28:01Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-09T08:28:01Z",
       "check_status": "partial",
       "last_check_error": "Not individually reconfirmed in this bounded check",
@@ -3884,6 +4196,11 @@
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "requisition_id": "10455363",
       "posted_at": "2026-06-24",
+      "first_seen": "2026-11-06T08:19:43Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -3901,11 +4218,7 @@
         "method": "posting_text"
       },
       "missing_count": 0,
-      "first_seen": "2026-11-06T08:19:43Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok"
+      "last_check_error": "Not individually reconfirmed in this bounded check"
     },
     {
       "id": "amazon-robotics:10604692",
@@ -3933,7 +4246,7 @@
       "posted_at": "2026-11-13",
       "first_seen": "2026-11-14T19:39:10Z",
       "last_seen": "2026-11-16T08:40:52Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-16T08:40:52Z",
       "check_status": "partial",
       "last_check_error": "Not individually reconfirmed in this bounded check",
@@ -3983,7 +4296,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -3991,14 +4304,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T19:46:52Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -4030,7 +4343,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4038,14 +4351,108 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-30T07:21:20Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
+      "check_status": "ok"
+    },
+    {
+      "id": "amazon-robotics:10620583",
+      "source_id": "amazon-robotics",
+      "company": "Amazon",
+      "title": "Robotics Software Engineer, Velocity",
+      "url": "https://www.amazon.jobs/en/jobs/10620583/robotics-software-engineer-velocity",
+      "location": "Westborough, Massachusetts, United States",
+      "region": "US",
+      "employment_type": "Full-time",
+      "category": "robotics-localization",
+      "status": "listed",
+      "pinned": false,
+      "score": 75,
+      "match_reasons": [
+        "Technical description mentions robotic estimation, tracking, or SLAM"
+      ],
+      "requirements": [
+        "Python mentioned",
+        "C++ mentioned",
+        "ROS experience mentioned"
+      ],
+      "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
+      "requisition_id": "10620583",
+      "posted_at": "2026-12-03",
+      "eligibility_posting": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "not_stated",
+        "evidence": [],
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "eligibility": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "not_stated",
+        "evidence": [],
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "missing_count": 0,
+      "first_seen": "2026-12-07T07:18:21Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
+      "check_status": "ok"
+    },
+    {
+      "id": "amazon-robotics:10620584",
+      "source_id": "amazon-robotics",
+      "company": "Amazon",
+      "title": "Robotics Software Engineer, Velocity",
+      "url": "https://www.amazon.jobs/en/jobs/10620584/robotics-software-engineer-velocity",
+      "location": "Westborough, Massachusetts, United States",
+      "region": "US",
+      "employment_type": "Full-time",
+      "category": "robotics-localization",
+      "status": "listed",
+      "pinned": false,
+      "score": 75,
+      "match_reasons": [
+        "Technical description mentions robotic estimation, tracking, or SLAM"
+      ],
+      "requirements": [
+        "Python mentioned",
+        "C++ mentioned",
+        "ROS experience mentioned"
+      ],
+      "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
+      "requisition_id": "10620584",
+      "posted_at": "2026-12-03",
+      "eligibility_posting": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "not_stated",
+        "evidence": [],
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "eligibility": {
+        "sponsorship": "not_stated",
+        "access": "no_restriction_stated",
+        "work_authorization": "not_stated",
+        "evidence": [],
+        "checked_at": "2026-12-07T07:18:21Z",
+        "method": "posting_text"
+      },
+      "missing_count": 0,
+      "first_seen": "2026-12-07T07:18:21Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -4077,7 +4484,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4085,14 +4492,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-21T09:02:07Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -4121,7 +4528,7 @@
       "posted_at": "2026-07-06",
       "first_seen": "2026-10-27T22:08:44Z",
       "last_seen": "2026-11-02T08:32:46Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-02T08:32:46Z",
       "check_status": "partial",
       "last_check_error": "Not individually reconfirmed in this bounded check",
@@ -4173,7 +4580,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4181,14 +4588,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T22:08:44Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -4222,7 +4629,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4230,14 +4637,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-14T19:39:10Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -4271,7 +4678,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4279,14 +4686,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T22:08:44Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -4319,7 +4726,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4327,14 +4734,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T15:48:56Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -4367,7 +4774,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4375,14 +4782,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T15:48:56Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -4415,7 +4822,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4423,14 +4830,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T15:48:56Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -4461,7 +4868,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4469,14 +4876,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-14T19:39:10Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -4507,7 +4914,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4515,14 +4922,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-14T19:39:10Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -4551,6 +4958,12 @@
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "requisition_id": "R2871",
       "posted_at": "2026-09-01",
+      "first_seen": "2026-10-27T22:08:44Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -4568,12 +4981,7 @@
         "method": "posting_text"
       },
       "missing_count": 0,
-      "first_seen": "2026-10-27T22:08:44Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_check_error": "Employer HTTP 429; availability not established; Query SLAM was only partially checked; Query localization was only partially checked; Query perception was only partially checked; Query state estimation was only partiall"
     },
     {
       "id": "bot-auto:5371947008",
@@ -4605,7 +5013,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4613,14 +5021,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-02T08:32:46Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -4650,11 +5058,11 @@
       "posted_at": "2026-10-30",
       "first_seen": "2026-11-05T15:37:14Z",
       "last_seen": "2026-11-14T19:39:10Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-14T19:39:10Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
-      "check_status": "partial",
-      "last_check_error": "Query Autonomy Positioning was only partially checked; Query state estimation was only partially checked; Detail-check limit reached; additional matches remain unchecked; Employer HTTP 403; availability not established",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
+      "check_status": "error",
+      "last_check_error": "Employer HTTP 429; availability not established; Query Autonomy Positioning was only partially checked; Query state estimation was only partially checked",
       "fit_note": "High fit: production C++ localization, SLAM, graph optimization, error-state/Kalman/EKF, inertial navigation. No fixed years or degree minimum in the observed description. Good first-industry-job target if production C++ and physical sensor work are demonstrated.",
       "compensation_note": "Posted annual salary range $97,530–$158,480; salary is only one component of total compensation.",
       "eligibility_posting": {
@@ -4729,7 +5137,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4737,7 +5145,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -4756,11 +5164,11 @@
         "fit_note": "Direct estimation match: VIO, camera/IMU calibration, geometry, nonlinear optimization, timing/noise/observability, C++/Python and real sensor data. No fixed years minimum stated.",
         "compensation_note": "No salary range posted in observed description."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
     },
     {
       "id": "efference:senior-rse-controls",
@@ -4790,7 +5198,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4798,16 +5206,16 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T08:29:13Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
     },
     {
       "id": "efference:rse-infrastructure",
@@ -4837,7 +5245,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4845,16 +5253,16 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T08:29:13Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
     },
     {
       "id": "ericsson-sweden:790128",
@@ -4887,7 +5295,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4895,16 +5303,16 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-21T09:02:07Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
     },
     {
       "id": "maymobility:8806449002",
@@ -4925,6 +5333,11 @@
       "requirements": [],
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "posted_at": "2026-09-15T08:54:20-04:00",
+      "first_seen": "2026-11-05T15:48:56Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -4941,12 +5354,8 @@
         "checked_at": "2026-11-30T08:29:03Z",
         "method": "posting_text"
       },
-      "missing_count": 0,
-      "first_seen": "2026-11-05T15:48:56Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok"
+      "missing_count": 1,
+      "last_check_error": "Absent from one complete employer listing; closure not yet confirmed"
     },
     {
       "id": "orchard:b8f24465-3d29-446c-bac6-5ee49949a3b5",
@@ -4977,7 +5386,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -4985,14 +5394,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T15:48:56Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -5024,7 +5433,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -5032,7 +5441,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -5051,9 +5460,9 @@
         "fit_note": "Strong practical fusion fit: stereo depth/GNSS positioning on tractor-mounted camera systems, Python/C++, Jetson and IMU integration. Explicitly asks 2+ years real-world INDUSTRY experience; a PhD alone does not clearly meet that wording. Farms visits and occasional late/weekend work stated.",
         "compensation_note": "Estimated base salary $130,000–$190,000; offers equity separately."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -5086,7 +5495,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -5094,7 +5503,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -5113,9 +5522,9 @@
         "fit_note": "Robotics research role spanning Senior, Staff and Senior Staff. MS/PhD and 2–14+ years of robotics R&D, depending on level; academic and/or industry experience is described. Match the specific group and level: sensing, pose tracking, fusion, ROS, C++ and real robots.",
         "compensation_note": "Annual base $163,600-$324,500 spans Senior, Staff and Senior Staff. It is not a new-graduate salary forecast."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -5148,7 +5557,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -5156,14 +5565,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T15:48:56Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -5195,7 +5604,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -5203,14 +5612,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T15:48:56Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -5242,7 +5651,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -5250,7 +5659,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -5269,9 +5678,9 @@
         "fit_note": "Direct fit for multi-sensor SLAM: lidar/camera/IMU/odometry, calibration, synchronization, 3D geometry and GTSAM. No numeric years or degree minimum stated, but production-quality Python/C++ and SLAM experience required. Early-stage home robotics company.",
         "compensation_note": "Advertised compensation range $200,000–$400,000 plus equity; the observed official text does not explicitly label this range as base salary."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -5303,7 +5712,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -5311,14 +5720,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-02T08:32:46Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -5340,7 +5749,7 @@
       ],
       "language_review": {
         "status": "no_french_stated",
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "match_reasons": [
@@ -5360,7 +5769,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -5368,14 +5777,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T19:42:17Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -5407,9 +5816,9 @@
       "posted_at": "2026-10-30",
       "first_seen": "2026-10-27T21:40:18Z",
       "last_seen": "2026-11-07T18:50:06Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-07T18:50:06Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
       "check_status": "partial",
       "last_check_error": "Original posting unavailable; current vacancy not confirmed",
       "eligibility_posting": {
@@ -5459,7 +5868,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -5467,14 +5876,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-30T07:21:20Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -5504,7 +5913,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -5512,14 +5921,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T15:48:56Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -5554,9 +5963,9 @@
       "posted_at": "2026-10-30",
       "first_seen": "2026-11-05T08:29:13Z",
       "last_seen": "2026-11-09T08:28:01Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-09T08:28:01Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
       "check_status": "partial",
       "last_check_error": "Original posting unavailable; current vacancy not confirmed",
       "eligibility_posting": {
@@ -5605,18 +6014,12 @@
       "summary": "Role text includes radar sensing, signal processing, or radar-based perception.",
       "requisition_id": "JR2021077",
       "posted_at": "2026-11-25",
-      "first_seen": "2026-10-27T21:40:18Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T07:26:39Z",
-      "last_detail_attempt": "2026-11-30T07:26:39Z",
-      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T07:26:39Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -5624,11 +6027,16 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T07:26:39Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
-      "last_check_error": "No exact current posting found for JR2003384; availability not established; No exact current posting found for JR2021078; availability not established; Query UWB was only partially checked; Query ISAC was only partially"
+      "first_seen": "2026-10-27T21:40:18Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
+      "check_status": "ok",
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
     },
     {
       "id": "nxp:r-10066095",
@@ -5656,11 +6064,11 @@
       "posted_at": "2026-09-15",
       "first_seen": "2026-10-27T21:40:18Z",
       "last_seen": "2026-11-07T12:57:32Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-07T12:57:32Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
       "check_status": "error",
-      "last_check_error": "Employer HTTP 422; availability not established; Query UWB was only partially checked; Query ISAC was only partially checked; Query radio was only partially checked; Query radar was only partially checked; Query SLAM was",
+      "last_check_error": "Employer HTTP 429; availability not established; Query UWB was only partially checked; Query ISAC was only partially checked; Employer HTTP 422; availability not established; Query radio was only partially checked; Query",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -5705,11 +6113,11 @@
       "posted_at": "2026-09-15",
       "first_seen": "2026-10-27T21:40:18Z",
       "last_seen": "2026-10-28T05:59:00Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-10-28T05:59:00Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
       "check_status": "error",
-      "last_check_error": "Employer HTTP 422; availability not established; Query UWB was only partially checked; Query ISAC was only partially checked; Query radio was only partially checked; Query radar was only partially checked; Query SLAM was",
+      "last_check_error": "Employer HTTP 429; availability not established; Query UWB was only partially checked; Query ISAC was only partially checked; Employer HTTP 422; availability not established; Query radio was only partially checked; Query",
       "eligibility_posting": {
         "sponsorship": "unknown",
         "access": "unknown",
@@ -5760,7 +6168,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -5768,14 +6176,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-02T08:32:46Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -5808,7 +6216,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -5816,14 +6224,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-02T08:32:46Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -5845,7 +6253,7 @@
       ],
       "language_review": {
         "status": "no_french_stated",
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "match_reasons": [
@@ -5863,7 +6271,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -5871,14 +6279,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T19:42:17Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -5909,7 +6317,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -5917,14 +6325,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T21:40:18Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -5953,11 +6361,11 @@
       "posted_at": "2026-10-21",
       "first_seen": "2026-11-06T07:53:29Z",
       "last_seen": "2026-11-16T08:40:52Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-16T08:40:52Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
-      "check_status": "partial",
-      "last_check_error": "Query localization was only partially checked; Detail-check limit reached; additional matches remain unchecked; Employer HTTP 403; availability not established",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
+      "check_status": "error",
+      "last_check_error": "Employer HTTP 429; availability not established; Query robotics was only partially checked; Query perception was only partially checked; Query sensor fusion was only partially checked; Query localization was only partial",
       "fit_note": "Strong mobile-robotics fit: autonomous navigation, LiDAR/depth-camera perception, sensor fusion, simulation and manipulation/control. PhD plus 3+ years programming and deploying mobile robots; confirm whether applied research experience qualifies. ROS 2 preferred. ABB Corporate Research, Mannheim; hybrid. English required; German beneficial. Employer closing date: 18 Nov 2026.",
       "eligibility_posting": {
         "sponsorship": "not_stated",
@@ -6014,11 +6422,11 @@
       "posted_at": "2026-10-27",
       "first_seen": "2026-11-06T07:53:29Z",
       "last_seen": "2026-11-23T08:29:00Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-23T08:29:00Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
-      "check_status": "partial",
-      "last_check_error": "Query localization was only partially checked; Detail-check limit reached; additional matches remain unchecked; Employer HTTP 403; availability not established",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
+      "check_status": "error",
+      "last_check_error": "Employer HTTP 429; availability not established; Query robotics was only partially checked; Query perception was only partially checked; Query sensor fusion was only partially checked; Query localization was only partial",
       "fit_note": "Strong perception and sensor-fusion research fit: 2D/3D vision, scene understanding, visual reasoning and multimodal models. Relevant degree plus PhD academic experience or strong professional experience; PyTorch, YOLO and SAM experience requested. Robot perception/manipulation is a plus. ABB Corporate Research, Mannheim; hybrid. English required; German beneficial. Employer closing date: 24 Nov 2026.",
       "eligibility_posting": {
         "sponsorship": "not_stated",
@@ -6083,7 +6491,7 @@
             "text": "must have current authorization to work"
           }
         ],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -6096,7 +6504,7 @@
             "text": "must have current authorization to work"
           }
         ],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -6120,9 +6528,9 @@
         "fit_note": "Senior perception / learned robotics role; 5+ years machine learning/perception for robotics. No PhD-specific waiver stated.",
         "compensation_note": "Posted pay range $197,000–$307,000; employer describes other rewards in addition to base pay."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -6158,7 +6566,7 @@
             "text": "must have current authorization to work"
           }
         ],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -6171,7 +6579,7 @@
             "text": "must have current authorization to work"
           }
         ],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -6195,9 +6603,9 @@
         "fit_note": "Senior Staff stretch: 8+ years ML/perception for robotics plus architecture track record.",
         "compensation_note": "Posted pay range $238,000–$372,000; employer describes other rewards in addition to base pay."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -6234,7 +6642,7 @@
             "text": "must have current authorization to work"
           }
         ],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -6247,7 +6655,7 @@
             "text": "must have current authorization to work"
           }
         ],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -6271,9 +6679,9 @@
         "fit_note": "Staff stretch: 5+ years deploying ML object-detection algorithms on mobile robots.",
         "compensation_note": "Posted pay range $207,000–$323,000; employer describes other rewards in addition to base pay."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -6301,7 +6709,7 @@
       "posted_at": "2026-11-04",
       "first_seen": "2026-11-05T08:29:13Z",
       "last_seen": "2026-11-06T08:57:14Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-06T08:57:14Z",
       "check_status": "partial",
       "last_check_error": "Not individually reconfirmed in this bounded check",
@@ -6351,7 +6759,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -6359,14 +6767,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T22:08:44Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -6397,6 +6805,11 @@
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "requisition_id": "10425385",
       "posted_at": "2026-05-20",
+      "first_seen": "2026-11-05T08:29:13Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -6414,11 +6827,7 @@
         "method": "posting_text"
       },
       "missing_count": 0,
-      "first_seen": "2026-11-05T08:29:13Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok"
+      "last_check_error": "Not individually reconfirmed in this bounded check"
     },
     {
       "id": "amazon-robotics:10454082",
@@ -6447,6 +6856,11 @@
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "requisition_id": "10454082",
       "posted_at": "2026-06-19",
+      "first_seen": "2026-10-27T22:08:44Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -6464,11 +6878,7 @@
         "method": "posting_text"
       },
       "missing_count": 0,
-      "first_seen": "2026-10-27T22:08:44Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok"
+      "last_check_error": "Not individually reconfirmed in this bounded check"
     },
     {
       "id": "amazon-robotics:10592196",
@@ -6501,7 +6911,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -6509,14 +6919,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-02T07:52:21Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -6549,7 +6959,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -6557,14 +6967,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T22:08:44Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -6598,7 +7008,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -6606,14 +7016,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T22:08:44Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -6647,7 +7057,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -6655,14 +7065,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T22:08:44Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -6695,7 +7105,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -6703,14 +7113,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-09T07:31:29Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -6743,7 +7153,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -6751,14 +7161,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T08:29:13Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -6792,7 +7202,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -6800,14 +7210,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T22:08:44Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -6837,7 +7247,7 @@
       "posted_at": "2026-07-20",
       "first_seen": "2026-10-27T22:08:44Z",
       "last_seen": "2026-11-05T09:57:30Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-05T09:57:30Z",
       "check_status": "partial",
       "last_check_error": "Not individually reconfirmed in this bounded check",
@@ -6889,7 +7299,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -6897,14 +7307,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T19:46:52Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -6932,6 +7342,12 @@
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "requisition_id": "R3260",
       "posted_at": "2026-10-14",
+      "first_seen": "2026-11-23T07:14:30Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_offered",
         "access": "no_restriction_stated",
@@ -6959,12 +7375,7 @@
         "method": "posting_text"
       },
       "missing_count": 0,
-      "first_seen": "2026-11-23T07:14:30Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_check_error": "Employer HTTP 429; availability not established; Query SLAM was only partially checked; Query localization was only partially checked; Query perception was only partially checked; Query state estimation was only partiall"
     },
     {
       "id": "bot-auto:5372100008",
@@ -6994,7 +7405,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -7002,14 +7413,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-02T08:32:46Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -7041,11 +7452,11 @@
       "posted_at": "2026-10-30",
       "first_seen": "2026-11-05T15:37:14Z",
       "last_seen": "2026-11-14T19:39:10Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-14T19:39:10Z",
-      "last_detail_attempt": "2026-11-30T08:29:03Z",
-      "check_status": "partial",
-      "last_check_error": "Query Autonomy Positioning was only partially checked; Query state estimation was only partially checked; Detail-check limit reached; additional matches remain unchecked; Employer HTTP 403; availability not established",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
+      "check_status": "error",
+      "last_check_error": "Employer HTTP 429; availability not established; Query Autonomy Positioning was only partially checked; Query state estimation was only partially checked",
       "fit_note": "Strong estimation fit; 4+ years of robotics/autonomous-solution experience listed under considerations for top candidates. Degree may be BS/MS/PhD. C++ deployment, error-state/Kalman/EKF, inertial navigation, ROS and statistical error modeling. Confirm whether PhD applied research counts toward experience.",
       "compensation_note": "Posted annual salary range $112,710–$183,140; salary is only one component of total compensation.",
       "eligibility_posting": {
@@ -7118,6 +7529,11 @@
       ],
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "posted_at": "2026-11-24T03:45:37-05:00",
+      "first_seen": "2026-11-30T07:21:20Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -7134,12 +7550,8 @@
         "checked_at": "2026-11-30T08:29:03Z",
         "method": "posting_text"
       },
-      "missing_count": 0,
-      "first_seen": "2026-11-30T07:21:20Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok"
+      "missing_count": 1,
+      "last_check_error": "Absent from one complete employer listing; closure not yet confirmed"
     },
     {
       "id": "intrinsic:6219671004",
@@ -7166,6 +7578,11 @@
       ],
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "posted_at": "2026-11-24T03:47:39-05:00",
+      "first_seen": "2026-11-30T07:21:20Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -7182,12 +7599,8 @@
         "checked_at": "2026-11-30T08:29:03Z",
         "method": "posting_text"
       },
-      "missing_count": 0,
-      "first_seen": "2026-11-30T07:21:20Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok"
+      "missing_count": 1,
+      "last_check_error": "Absent from one complete employer listing; closure not yet confirmed"
     },
     {
       "id": "maymobility:8502300002",
@@ -7220,7 +7633,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -7228,7 +7641,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -7252,9 +7665,9 @@
         "fit_note": "Future/stretch target unless substantial prior relevant industry experience. Learned localization, sensor fusion, PyTorch/TensorFlow and scaled production ML; 7+ industry years explicitly requested.",
         "compensation_note": "Advertised salary range $235,000–$285,000. Official wording calls it salary, not total compensation."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -7287,7 +7700,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -7295,14 +7708,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T15:48:56Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -7334,7 +7747,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -7342,14 +7755,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T15:48:56Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -7380,11 +7793,11 @@
       "posted_at": "2026-11-19",
       "first_seen": "2026-10-27T21:40:18Z",
       "last_seen": "2026-11-23T08:29:00Z",
-      "last_checked": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
       "last_verified": "2026-11-23T08:29:00Z",
-      "last_detail_attempt": "2026-11-30T07:26:39Z",
+      "last_detail_attempt": "2026-12-07T07:18:21Z",
       "check_status": "partial",
-      "last_check_error": "No exact current posting found for JR2003384; availability not established; No exact current posting found for JR2021078; availability not established; Query UWB was only partially checked; Query ISAC was only partially",
+      "last_check_error": "Original posting unavailable; current vacancy not confirmed",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -7433,7 +7846,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -7441,16 +7854,16 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T21:40:18Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
     },
     {
       "id": "nvidia:jr2027235",
@@ -7478,6 +7891,12 @@
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "requisition_id": "JR2027235",
       "posted_at": "2026-11-25",
+      "first_seen": "2026-11-05T08:29:13Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-11-30T08:29:03Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -7495,12 +7914,7 @@
         "method": "posting_text"
       },
       "missing_count": 0,
-      "first_seen": "2026-11-05T08:29:13Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_check_error": "No exact current posting found for JR2003384; availability not established; No exact current posting found for JR2021078; availability not established; Query UWB was only partially checked; Query ISAC was only partially"
     },
     {
       "id": "nvidia:jr2017450",
@@ -7533,7 +7947,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -7541,16 +7955,16 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T08:29:13Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
     },
     {
       "id": "nvidia:jr2025121",
@@ -7578,6 +7992,12 @@
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "requisition_id": "JR2025121",
       "posted_at": "2026-11-25",
+      "first_seen": "2026-11-05T08:29:13Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-11-30T08:29:03Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -7595,12 +8015,7 @@
         "method": "posting_text"
       },
       "missing_count": 0,
-      "first_seen": "2026-11-05T08:29:13Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_check_error": "No exact current posting found for JR2003384; availability not established; No exact current posting found for JR2021078; availability not established; Query UWB was only partially checked; Query ISAC was only partially"
     },
     {
       "id": "nvidia:jr2020173",
@@ -7628,6 +8043,12 @@
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
       "requisition_id": "JR2020173",
       "posted_at": "2026-11-25",
+      "first_seen": "2026-11-21T09:02:07Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "last_detail_attempt": "2026-11-30T08:29:03Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -7645,12 +8066,7 @@
         "method": "posting_text"
       },
       "missing_count": 0,
-      "first_seen": "2026-11-21T09:02:07Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_check_error": "No exact current posting found for JR2003384; availability not established; No exact current posting found for JR2021078; availability not established; Query UWB was only partially checked; Query ISAC was only partially"
     },
     {
       "id": "nvidia-sweden:jr2026434",
@@ -7682,7 +8098,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -7690,16 +8106,16 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-15T12:22:14Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
     },
     {
       "id": "orchard:d9a6c7d4-0494-4eef-bec9-0353ef3c1661",
@@ -7731,7 +8147,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -7739,14 +8155,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T15:48:56Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -7781,7 +8197,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -7818,9 +8234,9 @@
         "fit_note": "Strong state-estimation + learned-localization fit. Explicit education/industry requirements: BS +6, MS +3, or PhD +1 year of relevant industry experience. PhD alone does not expressly meet this.",
         "compensation_note": "US pay range $177,300–$212,800; corporate bonus and stock-option plan separately described."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -7855,7 +8271,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -7863,14 +8279,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-02T08:32:46Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -7901,7 +8317,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -7909,14 +8325,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T08:29:13Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -7938,7 +8354,7 @@
       ],
       "language_review": {
         "status": "no_french_stated",
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "match_reasons": [
@@ -7959,7 +8375,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -7967,14 +8383,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T19:42:17Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -7996,7 +8412,7 @@
       ],
       "language_review": {
         "status": "no_french_stated",
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "match_reasons": [
@@ -8017,7 +8433,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -8025,7 +8441,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
@@ -8042,9 +8458,9 @@
         },
         "fit_note": "Direct localization/state-estimation fit: factor graphs, Kalman filters, SLAM, GNSS/IMU/radar/lidar and calibration. Requires 5+ years industry experience and production deployment, plus C++/Rust and Python. Toronto/remote Canada listed. No French requirement or sponsorship promise stated."
       },
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -8066,7 +8482,7 @@
       ],
       "language_review": {
         "status": "no_french_stated",
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "match_reasons": [
@@ -8083,7 +8499,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -8091,14 +8507,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T19:42:17Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -8130,7 +8546,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -8138,14 +8554,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-21T09:02:07Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -8175,7 +8591,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -8183,14 +8599,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T21:40:18Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -8223,7 +8639,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -8231,14 +8647,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T08:29:13Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -8271,7 +8687,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -8279,14 +8695,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-27T21:40:18Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -8317,7 +8733,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -8325,14 +8741,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-21T09:02:07Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -8361,6 +8777,11 @@
         "Senior/experienced role"
       ],
       "summary": "Role text includes robotic localization, mapping, tracking, or sensor fusion.",
+      "first_seen": "2026-11-05T19:46:52Z",
+      "last_seen": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-11-30T08:29:03Z",
+      "check_status": "partial",
       "eligibility_posting": {
         "sponsorship": "not_stated",
         "access": "no_restriction_stated",
@@ -8377,12 +8798,8 @@
         "checked_at": "2026-11-30T08:29:03Z",
         "method": "posting_text"
       },
-      "missing_count": 0,
-      "first_seen": "2026-11-05T19:46:52Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
-      "check_status": "ok"
+      "missing_count": 1,
+      "last_check_error": "Absent from one complete employer listing; closure not yet confirmed"
     },
     {
       "id": "wayve:08bd82d2-6896-4239-8efe-80249cc9fb90",
@@ -8416,7 +8833,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -8424,14 +8841,14 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-11-05T19:46:52Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok"
     },
     {
@@ -8463,7 +8880,7 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "eligibility": {
@@ -8471,16 +8888,16 @@
         "access": "no_restriction_stated",
         "work_authorization": "not_stated",
         "evidence": [],
-        "checked_at": "2026-11-30T08:29:03Z",
+        "checked_at": "2026-12-07T07:18:21Z",
         "method": "posting_text"
       },
       "missing_count": 0,
       "first_seen": "2026-10-28T05:31:30Z",
-      "last_seen": "2026-11-30T08:29:03Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_seen": "2026-12-07T07:18:21Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
-      "last_detail_attempt": "2026-11-30T08:29:03Z"
+      "last_detail_attempt": "2026-12-07T07:18:21Z"
     },
     {
       "id": "waymo:8248411",
@@ -8508,8 +8925,8 @@
       "posted_at": "2026-10-12T18:03:20-04:00",
       "first_seen": "2026-10-27T21:40:18Z",
       "last_seen": "2026-11-16T08:40:52Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
       "eligibility_posting": {
         "sponsorship": "not_stated",
@@ -8527,7 +8944,7 @@
         "checked_at": "2026-11-16T08:40:52Z",
         "method": "posting_text"
       },
-      "missing_count": 6
+      "missing_count": 7
     },
     {
       "id": "waymo:8224746",
@@ -8554,8 +8971,8 @@
       "posted_at": "2026-09-23T15:28:48-04:00",
       "first_seen": "2026-10-27T21:40:18Z",
       "last_seen": "2026-11-16T08:40:52Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
       "eligibility_posting": {
         "sponsorship": "not_stated",
@@ -8573,7 +8990,7 @@
         "checked_at": "2026-11-16T08:40:52Z",
         "method": "posting_text"
       },
-      "missing_count": 6
+      "missing_count": 7
     },
     {
       "id": "bedrock-robotics:add60bb6-9980-44de-abc1-059ca9b73109",
@@ -8602,8 +9019,8 @@
       "summary": "Role text includes radar sensing, signal processing, or radar-based perception.",
       "first_seen": "2026-11-05T19:46:52Z",
       "last_seen": "2026-11-07T18:50:06Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
       "eligibility_posting": {
         "sponsorship": "not_stated",
@@ -8621,7 +9038,7 @@
         "checked_at": "2026-11-07T18:50:06Z",
         "method": "posting_text"
       },
-      "missing_count": 13
+      "missing_count": 14
     },
     {
       "id": "torc-robotics:8677422002",
@@ -8647,8 +9064,8 @@
       "posted_at": "2026-08-05T18:58:36-04:00",
       "first_seen": "2026-11-05T08:29:13Z",
       "last_seen": "2026-11-16T08:40:52Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
       "eligibility_posting": {
         "sponsorship": "not_stated",
@@ -8676,7 +9093,7 @@
         "checked_at": "2026-11-16T08:40:52Z",
         "method": "posting_text"
       },
-      "missing_count": 6
+      "missing_count": 7
     },
     {
       "id": "waymo:7429873",
@@ -8701,8 +9118,8 @@
       "posted_at": "2025-12-05T19:19:24-05:00",
       "first_seen": "2026-11-05T19:46:52Z",
       "last_seen": "2026-11-09T08:28:01Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
       "eligibility_posting": {
         "sponsorship": "not_stated",
@@ -8720,7 +9137,7 @@
         "checked_at": "2026-11-09T08:28:01Z",
         "method": "posting_text"
       },
-      "missing_count": 10
+      "missing_count": 11
     },
     {
       "id": "torc-robotics:8624907002",
@@ -8750,8 +9167,8 @@
       "posted_at": "2026-07-21T09:18:20-04:00",
       "first_seen": "2026-11-02T08:32:46Z",
       "last_seen": "2026-11-23T08:29:00Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
       "eligibility_posting": {
         "sponsorship": "not_stated",
@@ -8769,7 +9186,7 @@
         "checked_at": "2026-11-23T08:29:00Z",
         "method": "posting_text"
       },
-      "missing_count": 3
+      "missing_count": 4
     },
     {
       "id": "waymo:7822756",
@@ -8795,8 +9212,8 @@
       "posted_at": "2026-04-16T22:39:03-04:00",
       "first_seen": "2026-11-05T19:46:52Z",
       "last_seen": "2026-11-16T08:40:52Z",
-      "last_checked": "2026-11-30T08:29:03Z",
-      "last_verified": "2026-11-30T08:29:03Z",
+      "last_checked": "2026-12-07T07:18:21Z",
+      "last_verified": "2026-12-07T07:18:21Z",
       "check_status": "ok",
       "eligibility_posting": {
         "sponsorship": "not_stated",
@@ -8814,7 +9231,7 @@
         "checked_at": "2026-11-16T08:40:52Z",
         "method": "posting_text"
       },
-      "missing_count": 6
+      "missing_count": 7
     }
   ]
 }
