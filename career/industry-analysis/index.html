@@ -35,7 +35,7 @@
         <h1>Robot Localization &amp; Radio Sensing</h1>
         <p class="analysis-subtitle">Industry outlook, localization methods &amp; technical evidence</p>
         <p class="analysis-intro">Following how robots estimate their position, how radio measurements support localization and mapping, and where industrial demand is developing. Coverage includes integrated sensing and communication (ISAC) and next-generation networks.</p>
-        <p class="review-meta"><span><strong>Last reviewed:</strong> <time id="review-date" datetime="2026-12-01">1 December 2026</time></span><span>Weekly · Monday mornings (Europe/Stockholm)</span></p>
+        <p class="review-meta"><span><strong>Last reviewed:</strong> <time id="review-date" datetime="2026-12-07">7 December 2026</time></span><span>Weekly · Monday mornings (Europe/Stockholm)</span></p>
         <p id="review-stale-notice" class="review-notice" hidden>This review is more than nine days old. The dates below show when sources were last checked.</p>
         <nav class="section-links" aria-label="On this page">
           <a href="#localization-guide">How radio helps localization</a>
@@ -121,29 +121,24 @@
       </section>
 
       <section id="latest-brief" class="latest-brief" aria-labelledby="brief-heading">
-        <p class="brief-label"><span>Editorial assessment</span><time datetime="2026-12-01">1 December 2026</time></p>
-        <h2 id="brief-heading">Start with the robot&#x27;s localization problem</h2>
-        <p class="brief-summary">Editorial synthesis: evaluate radio by the information it adds to a robot&#x27;s position, orientation, and map estimates. The practical questions are whether that information improves reliability, reduces drift or recovery time, and justifies installation and integration costs. ISAC and future networks remain one part of this broader localization landscape.</p>
+        <p class="brief-label"><span>Editorial assessment</span><time datetime="2026-12-07">7 December 2026</time></p>
+        <h2 id="brief-heading">Radio measurements can close loops and improve uncertain state estimates</h2>
+        <p class="brief-summary">This week&#x27;s strongest evidence is technical rather than commercial: two new UWB preprints show distinct ways to improve robot localization. One extracts environmental geometry without fixed anchors, while the other corrects corrupted ranging inputs using estimator feedback. The commercial test remains reliability and integration cost compared with the existing navigation stack.</p>
         <div class="brief-takeaways">
           <div class="brief-takeaway">
-            <h3>The navigation system is the comparison point</h3>
-            <p>IDTechEx emphasizes navigation and integration in flexible mobile robots. Frost &amp; Sullivan places localization within a multisensor perception system. A useful evaluation therefore compares the robot with and without the added radio measurements.</p>
-            <p class="source-links">Sources: <a href="#report-idtechex-amr-navigation-2026">IDTechEx (17 November 2026)</a> · <a href="#report-frost-robotic-sensor-fusion-2026">Frost &amp; Sullivan (28 August 2026)</a></p>
+            <h3>Anchorless radio SLAM: metric loop closure</h3>
+            <p>A UWB radar study reports substantially lower aligned trajectory error after pose-graph loop closure in a recorded indoor robot experiment with injected drift. The useful distinction is environmental reflection range and bearing, rather than distance to known fixed anchors.</p>
+            <p class="source-links">Sources: <a href="#report-uwb-radar-loop-closure-2026">arXiv / Vreys et al. (1 December 2026)</a> · <a href="#report-mmwave-radio-slam-2024">IEEE Journal on Selected Areas in Communications / Chalmers and Tampere (2024)</a></p>
           </div>
           <div class="brief-takeaway">
-            <h3>Radio can supply complementary constraints</h3>
-            <p>UVIO fuses UWB, visual, and inertial information. P2SLAM adds Wi-Fi bearings to odometry. These examples connect radio measurements directly to robot state estimation, with their experimental assumptions kept visible.</p>
-            <p class="source-links">Sources: <a href="#report-uvio-2024">Remote Sensing (1 September 2024)</a> · <a href="#report-p2slam-2022">IEEE Robotics and Automation Letters / UC San Diego (25 January 2022)</a></p>
+            <h3>UWB fusion: recover information from biased ranges</h3>
+            <p>DUAL-Fusion feeds a smoothed state estimate back into a learned range-correction model that also estimates uncertainty. Compare correction with rejection and robust downweighting, using independent test environments and consistency metrics.</p>
+            <p class="source-links">Sources: <a href="#report-dual-fusion-uwb-imu-2026">arXiv / Jeong et al. (1 December 2026)</a> · <a href="#report-uvio-2024">Remote Sensing (1 September 2024)</a></p>
           </div>
           <div class="brief-takeaway">
-            <h3>Installation and interoperability affect value</h3>
-            <p>ABI&#x27;s omlox analysis highlights integration barriers, while Interact Analysis reports price pressure in mobile robots. The research question is whether improved localization pays for its hardware, infrastructure, and maintenance.</p>
-            <p class="source-links">Sources: <a href="#report-abi-omlox-localization-2025">ABI Research (4 June 2025)</a> · <a href="#report-interact-mobile-robots-2026">Interact Analysis (12 November 2026)</a></p>
-          </div>
-          <div class="brief-takeaway">
-            <h3>Track the maturity of each approach</h3>
-            <p>The reading list separates robot experiments, indoor radio measurements, standalone radar odometry, and simulated 5G localization. These support different conclusions about readiness for deployment.</p>
-            <p class="source-links">Sources: <a href="#report-mmwave-radio-slam-2024">IEEE Journal on Selected Areas in Communications / Chalmers and Tampere (2024)</a> · <a href="#report-rino-radar-2024">IEEE Transactions on Automation Science and Engineering / arXiv (12 November 2024)</a> · <a href="#report-nr5g-sam-2023">Sensors (5 June 2023)</a> · <a href="#report-multi-robot-radio-localization-2025">arXiv (30 September 2025)</a></p>
+            <h3>Commercial value: navigation performance versus integration cost</h3>
+            <p>IDTechEx&#x27;s report overview and recent webinar agenda reinforce the importance of navigation flexibility and return on investment. RCRTech&#x27;s civilian ISAC discussion similarly stresses network resource costs and service quality. Neither establishes the size of the robot radio-localization market.</p>
+            <p class="source-links">Sources: <a href="#report-idtechex-mobile-robot-market-2026">IDTechEx (Date not stated)</a> · <a href="#report-rcrtech-isac-economics-2026">RCRTech / Sean Kinney (1 December 2026)</a> · <a href="#report-interact-mobile-robots-2026">Interact Analysis (12 November 2026)</a></p>
           </div>
         </div>
       </section>
@@ -164,9 +159,9 @@
       <section id="reports" class="analysis-section" aria-labelledby="reports-heading">
         <div class="section-heading">
           <h2 id="reports-heading">Research &amp; industry reports</h2>
-          <p class="report-total"><span>Analyst sources: <strong>15</strong></span><span>Research sources: <strong>7</strong></span><span>Context sources: <strong>3</strong></span></p>
+          <p class="report-total"><span>Analyst sources: <strong>17</strong></span><span>Research sources: <strong>9</strong></span><span>Context sources: <strong>3</strong></span></p>
         </div>
-        <p class="coverage-note">Expanded on 1 December 2026 with robotics localization as the leading focus: five additional industry analyses and seven technical research sources. The collection includes current analysis and clearly dated foundational work. Research demonstrations, simulations, paid previews, and industry forecasts are identified separately.</p>
+        <p class="coverage-note">Reviewed 7 December 2026 with robot localization as the leading focus. Added two new radio-localization preprints, a civilian ISAC economics note, and one older analyst report overview. Research experiments, simulations, paid previews, and industry forecasts are identified separately.</p>
         <p class="section-description">Analyst reports describe commercial demand. Research publications supply technical evidence. Vendor, standards, and industry-alliance sources provide context. Each record explains its connection to robot localization and the limits of the evidence.</p>
         <form id="report-filters" class="report-filters" role="search" aria-label="Filter research and reports" hidden>
           <label class="report-search" for="report-search">Search research &amp; reports
@@ -206,7 +201,73 @@
         <p id="report-result-count" class="report-result-count" role="status" aria-live="polite" hidden></p>
         <p id="report-empty" class="report-empty" hidden>No sources match these filters. Try a broader topic or clear the filters.</p>
         <div id="report-list" class="report-list">
-                    <article id="report-idtechex-amr-navigation-2026" class="report-card" data-scope="Robot localization" data-source="Independent analyst" data-category="analyst" data-tags="robotics localization AMR navigation SLAM sensor fusion warehousing" data-robotics="true" data-localization="true" aria-labelledby="title-idtechex-amr-navigation-2026">
+                    <article id="report-uwb-radar-loop-closure-2026" class="report-card" data-scope="Robot localization" data-source="Research publication" data-category="research" data-tags="robotics localization UWB radar SLAM loop closure AoA" data-robotics="true" data-localization="true" aria-labelledby="title-uwb-radar-loop-closure-2026">
+            <div class="report-topline">
+              <p class="report-publisher">arXiv / Vreys et al. <span>· Research publication</span></p>
+              <p class="report-scope">Robot localization</p>
+            </div>
+            <h3 id="title-uwb-radar-loop-closure-2026"><a href="https://arxiv.org/abs/2612.01307">Anchorless Robot SLAM with UWB Radar: Per-Reflection AoA and Metric Loop Closure</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2026-12-01">1 December 2026</time></span><span>Checked: <time datetime="2026-12-07">7 December 2026</time></span><span>Added: <time datetime="2026-12-07">7 December 2026</time></span></p>
+            <p class="research-label-note">Research publication · technical evidence</p>
+            <p class="report-access"><strong>Access:</strong> Open preprint; methods and experimental sections reviewed</p>
+            <ul class="report-findings">
+                <li>Five commercial UWB transceivers on a mobile robot provide reflection ranges and bearings. The method accumulates occupancy evidence, matches revisited local maps, and adds relative-pose constraints to a pose graph.</li>
+                <li>For the 454-second indoor recording with motion-capture reference and injected odometry noise at the highest tested level, the reported median aligned absolute trajectory error falls from 1.562 m to 0.138 m after loop closure.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>Radio reflections can provide metric revisit constraints without surveyed anchors. The range-plus-bearing comparison is especially useful for evaluating whether angle estimates improve map matching over range alone.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> Preprint and two indoor robot recordings; drift is artificially injected. Alignment removes the global-frame ambiguity. The experiment is not a field trial under smoke or dust, does not establish collision avoidance, and uses calibrated hardware and a bounded loop-search region.</p>
+            <a class="report-link" href="https://arxiv.org/abs/2612.01307">Read original source<span class="visually-hidden">: Anchorless Robot SLAM with UWB Radar: Per-Reflection AoA and Metric Loop Closure</span></a>
+          </article>
+          <article id="report-dual-fusion-uwb-imu-2026" class="report-card" data-scope="Robot localization" data-source="Research publication" data-category="research" data-tags="robotics localization UWB IMU NLOS sensor fusion uncertainty" data-robotics="true" data-localization="true" aria-labelledby="title-dual-fusion-uwb-imu-2026">
+            <div class="report-topline">
+              <p class="report-publisher">arXiv / Jeong et al. <span>· Research publication</span></p>
+              <p class="report-scope">Robot localization</p>
+            </div>
+            <h3 id="title-dual-fusion-uwb-imu-2026"><a href="https://arxiv.org/abs/2612.01080">DUAL-Fusion: A Deep UWB-IMU Adaptive Learning Framework for Robust Indoor Positioning</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2026-12-01">1 December 2026</time></span><span>Checked: <time datetime="2026-12-07">7 December 2026</time></span><span>Added: <time datetime="2026-12-07">7 December 2026</time></span></p>
+            <p class="research-label-note">Research publication · technical evidence</p>
+            <p class="report-access"><strong>Access:</strong> Open preprint; public abstract reviewed</p>
+            <ul class="report-findings">
+                <li>A learned UWB measurement-correction and uncertainty model is coupled to an invariant Kalman filter and fixed-lag smoother. The smoothed state informs subsequent correction rather than treating the radio preprocessor as independent.</li>
+                <li>The authors evaluate two public quadrotor datasets and report lower trajectory errors under severe measurement corruption than their strongest uncorrected comparator.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>NLOS-affected ranges may contain recoverable information. Jointly assessing measurement bias, uncertainty calibration, and feedback from the state estimate is a useful alternative to blanket rejection of suspect measurements.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> Preprint dataset evaluation, not a new AMR deployment. The abstract does not establish transfer across radio hardware, building layouts, or unseen corruption conditions. Learned correction is not a substitute for checking estimator consistency.</p>
+            <a class="report-link" href="https://arxiv.org/abs/2612.01080">Read original source<span class="visually-hidden">: DUAL-Fusion: A Deep UWB-IMU Adaptive Learning Framework for Robust Indoor Positioning</span></a>
+          </article>
+          <article id="report-idtechex-mobile-robot-market-2026" class="report-card" data-scope="Robot localization" data-source="Independent analyst" data-category="analyst" data-tags="robotics localization AMR AGV navigation SLAM ROI" data-robotics="true" data-localization="true" aria-labelledby="title-idtechex-mobile-robot-market-2026">
+            <div class="report-topline">
+              <p class="report-publisher">IDTechEx <span>· Independent analyst</span></p>
+              <p class="report-scope">Robot localization</p>
+            </div>
+            <h3 id="title-idtechex-mobile-robot-market-2026"><a href="https://www.idtechex.com/en/research-report/mobile-robots-autonomous-vehicles-and-drones/1180">Mobile Robots, Autonomous Vehicles, and Drones 2026-2046: Logistics, Warehousing, Delivery, Players, Markets &amp; Forecasts</a></h3>
+            <p class="report-dates"><span>Published: Date not stated</span><span>Checked: <time datetime="2026-12-07">7 December 2026</time></span><span>Added: <time datetime="2026-12-07">7 December 2026</time></span></p>
+
+            <p class="report-access"><strong>Access:</strong> Public report overview and contents; full report is paid</p>
+            <ul class="report-findings">
+                <li>The report compares navigation and localization approaches across logistics robots, including infrastructure guidance, lidar, cameras, inertial sensing and SLAM. IDTechEx announced a related webinar on 30 November for 3 December 2026, focusing on market readiness and return on investment.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>Compare added radio infrastructure and recovery benefits against the flexibility and installation costs of established AMR navigation stacks.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> The report was already available before the webinar; its precise first-publication date is not stated on the reviewed overview. No paid benchmarking results or radio-specific market estimate were verified. This is newly catalogued baseline reading, not a new December report.</p>
+            <a class="report-link" href="https://www.idtechex.com/en/research-report/mobile-robots-autonomous-vehicles-and-drones/1180">Read original source<span class="visually-hidden">: Mobile Robots, Autonomous Vehicles, and Drones 2026-2046: Logistics, Warehousing, Delivery, Players, Markets &amp; Forecasts</span></a>
+          </article>
+          <article id="report-rcrtech-isac-economics-2026" class="report-card" data-scope="Direct ISAC" data-source="Industry research" data-category="analyst" data-tags="robotics ISAC 6G network economics sensing service fleet operations" data-robotics="true" data-localization="false" aria-labelledby="title-rcrtech-isac-economics-2026">
+            <div class="report-topline">
+              <p class="report-publisher">RCRTech / Sean Kinney <span>· Industry research</span></p>
+              <p class="report-scope">Direct ISAC</p>
+            </div>
+            <h3 id="title-rcrtech-isac-economics-2026"><a href="https://rcrtech.com/analyst-angle/isac-development-economics/">Research note: ISAC development is accelerating, but operators still need to establish the economics</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2026-12-01">1 December 2026</time></span><span>Checked: <time datetime="2026-12-07">7 December 2026</time></span><span>Added: <time datetime="2026-12-07">7 December 2026</time></span></p>
+
+            <p class="report-access"><strong>Access:</strong> Public analyst research note</p>
+            <ul class="report-findings">
+                <li>The civilian commercial analysis considers network resource tradeoffs, service APIs, coverage continuity and the quality and timeliness of sensing information. It discusses network-derived environmental information as a possible input to autonomous fleet operations.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>An operator-provided sensing service needs to improve a measurable robot outcome, such as recovery time or human intervention frequency, relative to onboard-only sensing. Resource consumption and service continuity belong in that evaluation.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> The original note also discusses military funding, which is outside the scope of this collection. Only the civilian business and architecture analysis is summarized here. Fleet benefits discussed are prospective or simulation-based, not verified paid deployments or robot localization accuracy.</p>
+            <a class="report-link" href="https://rcrtech.com/analyst-angle/isac-development-economics/">Read original source<span class="visually-hidden">: Research note: ISAC development is accelerating, but operators still need to establish the economics</span></a>
+          </article>
+          <article id="report-idtechex-amr-navigation-2026" class="report-card" data-scope="Robot localization" data-source="Independent analyst" data-category="analyst" data-tags="robotics localization AMR navigation SLAM sensor fusion warehousing" data-robotics="true" data-localization="true" aria-labelledby="title-idtechex-amr-navigation-2026">
             <div class="report-topline">
               <p class="report-publisher">IDTechEx <span>· Independent analyst</span></p>
               <p class="report-scope">Robot localization</p>
@@ -687,6 +748,22 @@
         <h2 id="history-heading">Update history</h2>
         <div class="update-history">
                     <article class="history-entry">
+            <time datetime="2026-12-07">7 December 2026</time>
+            <div>
+              <h3>Radio loop closure and uncertainty-aware UWB fusion</h3>
+              <p>Reviewed releases from 29 November through 7 December 2026. Added two 1 December technical preprints, one 1 December ISAC industry note (civilian economics only), and the previously available IDTechEx report associated with the 3 December webinar. No newly published independent analyst report specifically quantifying robot radio localization was verified. No paid results or deployment claims were inferred. Existing source check dates remain unchanged unless rechecked.</p>
+              <p class="source-links">Sources: <a href="#report-uwb-radar-loop-closure-2026">arXiv / Vreys et al. (1 December 2026)</a> · <a href="#report-dual-fusion-uwb-imu-2026">arXiv / Jeong et al. (1 December 2026)</a> · <a href="#report-idtechex-mobile-robot-market-2026">IDTechEx (Date not stated)</a> · <a href="#report-rcrtech-isac-economics-2026">RCRTech / Sean Kinney (1 December 2026)</a></p>
+            </div>
+          </article>
+          <article class="history-entry">
+            <time datetime="2026-12-01">1 December 2026</time>
+            <div>
+              <h3>Earlier assessment: Start with the robot&#x27;s localization problem</h3>
+              <p>Editorial synthesis: evaluate radio by the information it adds to a robot&#x27;s position, orientation, and map estimates. The practical questions are whether that information improves reliability, reduces drift or recovery time, and justifies installation and integration costs. ISAC and future networks remain one part of this broader localization landscape. IDTechEx emphasizes navigation and integration in flexible mobile robots. Frost &amp; Sullivan places localization within a multisensor perception system. A useful evaluation therefore compares the robot with and without the added radio measurements. UVIO fuses UWB, visual, and inertial information. P2SLAM adds Wi-Fi bearings to odometry. These examples connect radio measurements directly to robot state estimation, with their experimental assumptions kept visible. ABI&#x27;s omlox analysis highlights integration barriers, while Interact Analysis reports price pressure in mobile robots. The research question is whether improved localization pays for its hardware, infrastructure, and maintenance. The reading list separates robot experiments, indoor radio measurements, standalone radar odometry, and simulated 5G localization. These support different conclusions about readiness for deployment.</p>
+              <p class="source-links">Sources: <a href="#report-idtechex-amr-navigation-2026">IDTechEx (17 November 2026)</a> · <a href="#report-frost-robotic-sensor-fusion-2026">Frost &amp; Sullivan (28 August 2026)</a> · <a href="#report-uvio-2024">Remote Sensing (1 September 2024)</a> · <a href="#report-p2slam-2022">IEEE Robotics and Automation Letters / UC San Diego (25 January 2022)</a> · <a href="#report-abi-omlox-localization-2025">ABI Research (4 June 2025)</a> · <a href="#report-interact-mobile-robots-2026">Interact Analysis (12 November 2026)</a> · <a href="#report-mmwave-radio-slam-2024">IEEE Journal on Selected Areas in Communications / Chalmers and Tampere (2024)</a> · <a href="#report-rino-radar-2024">IEEE Transactions on Automation Science and Engineering / arXiv (12 November 2024)</a> · <a href="#report-nr5g-sam-2023">Sensors (5 June 2023)</a> · <a href="#report-multi-robot-radio-localization-2025">arXiv (30 September 2025)</a></p>
+            </div>
+          </article>
+          <article class="history-entry">
             <time datetime="2026-12-01">1 December 2026</time>
             <div>
               <h3>Expanded robotics localization and radio contributions</h3>
