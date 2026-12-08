@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticket Price Monitor | Bai Liping</title>
+  <meta name="description" content="Daily United Basic Economy fare history for Gothenburg to Reno, February 19 to March 5, 2027, with the exact itinerary and a record of each price check.">
+  <link rel="canonical" href="https://bailiping.com/tools/ticket-price-monitor/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bai Liping">
+  <meta property="og:title" content="Ticket Price Monitor | Bai Liping">
+  <meta property="og:description" content="Follow the daily price of one United round trip from Gothenburg to Reno.">
+  <meta property="og:url" content="https://bailiping.com/tools/ticket-price-monitor/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#193c2e">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preload" href="/assets/fonts/source-serif-4-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/home.css">
+  <link rel="stylesheet" href="./monitor.css">
+  <script type="module" src="./monitor.mjs"></script>
+</head>
+<body>
+  <header class="monitor-header">
+    <nav aria-label="Site"><a class="brand" href="/">Bai Liping</a><a href="/tools/">← All tools</a></nav>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">A daily fare journal</p>
+      <h1 id="page-title">Ticket Price Monitor</h1>
+      <p class="intro-copy">One trip. The same flights. A clearer view of how the price changes.</p>
+      <div class="trip-summary">
+        <div class="trip-route"><span>Gothenburg <b>GOT</b></span><span class="roundtrip" aria-label="round trip">↔</span><span>Reno <b>RNO</b></span></div>
+        <div class="trip-dates"><span>Depart <strong>19 Feb 2027</strong></span><span>Return <strong>5 Mar 2027</strong><small>Arrive Gothenburg 6 Mar</small></span></div>
+      </div>
+      <p class="trip-conditions">United · Basic Economy · 1 adult · Round-trip total in USD</p>
+    </section>
+
+    <section class="monitor-overview" aria-label="Fare summary">
+      <div class="monitor-state"><span class="state-tag" id="monitor-state">Daily monitoring</span><span id="schedule-label">Through 19 February 2027 · Around 04:00 Stockholm time</span></div>
+      <div class="stats">
+        <article class="stat stat-featured"><h2>Latest verified fare</h2><p class="stat-value" id="latest-price">—</p><p class="stat-detail" id="latest-date">Waiting for a verified quote</p></article>
+        <article class="stat"><h2>Lowest recorded</h2><p class="stat-value" id="lowest-price">—</p><p class="stat-detail" id="lowest-date">No quote recorded</p></article>
+        <article class="stat"><h2>Highest recorded</h2><p class="stat-value" id="highest-price">—</p><p class="stat-detail" id="highest-date">No quote recorded</p></article>
+        <article class="stat"><h2>Change from previous</h2><p class="stat-value" id="price-change">—</p><p class="stat-detail" id="change-detail">Needs two verified quotes</p></article>
+      </div>
+      <div class="check-status" id="check-status" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><p id="check-message">Loading the latest check…</p></div>
+    </section>
+
+    <section class="chart-section" aria-labelledby="chart-heading">
+      <div class="section-heading"><div><p class="eyebrow">From today to takeoff</p><h2 id="chart-heading">Price history</h2></div><div class="chart-actions"><label class="range-label" for="chart-range">View</label><select id="chart-range"><option value="full">Until departure</option><option value="recorded">Recorded days</option></select><button id="download-csv" type="button" disabled>Download CSV</button></div></div>
+      <p class="section-note" id="chart-summary">Verified round-trip totals, including taxes and mandatory fees. Optional seats and baggage are excluded.</p>
+      <div class="chart-wrap" id="chart-wrap"><svg id="price-chart" viewBox="0 0 1000 340" role="img" aria-labelledby="chart-title chart-description"><title id="chart-title">United round-trip price history</title><desc id="chart-description">The chart is loading. The check history table below provides the same data.</desc></svg><div class="chart-empty" id="chart-empty"><strong>Waiting for the first verified fare</strong><span>Each successful check will add a point here.</span></div></div>
+      <div class="chart-footer"><span><i class="legend-point" aria-hidden="true"></i>Verified fare</span><span><i class="legend-gap" aria-hidden="true"></i>No quote / check unavailable</span><span id="quote-count">0 verified quotes</span></div>
+      <p class="chart-footnote">A gap means that no comparable fare was verified. Unavailable checks are never plotted as $0 or filled with an earlier price.</p>
+    </section>
+
+    <section class="itinerary-section" aria-labelledby="itinerary-heading">
+      <div class="section-heading"><div><p class="eyebrow">The flights being tracked</p><h2 id="itinerary-heading">Exact itinerary</h2></div><a class="text-link" href="https://www.united.com/en/us" rel="noopener">Check on United ↗</a></div>
+      <p class="section-note">All flight times are local to the airport. This is the itinerary supplied for tracking. Any schedule changes are noted in the check history.</p>
+      <div class="itinerary-grid">
+        <article class="journey"><div class="journey-heading"><h3>To Reno</h3><span>Friday, 19 February 2027</span></div>
+          <ol class="flight-list">
+            <li><div class="flight-label"><strong>UA 9446</strong><span>Operated by Lufthansa</span></div><div class="flight-route"><div><time datetime="2027-02-19T06:00:00+01:00">06:00</time><b>GOT</b><span>Gothenburg</span></div><span class="route-arrow" aria-hidden="true">→</span><div><time datetime="2027-02-19T07:50:00+01:00">07:50</time><b>MUC</b><span>Munich</span></div></div><p class="flight-meta">1h 50m · Airbus A320neo · Economy (K)</p></li>
+            <li class="connection">4h 00m in Munich</li>
+            <li><div class="flight-label"><strong>UA 195</strong><span>United</span></div><div class="flight-route"><div><time datetime="2027-02-19T11:50:00+01:00">11:50</time><b>MUC</b><span>Munich</span></div><span class="route-arrow" aria-hidden="true">→</span><div><time datetime="2027-02-19T14:50:00-08:00">14:50</time><b>SFO</b><span>San Francisco</span></div></div><p class="flight-meta">12h 00m · Boeing 777-200 · Economy (K)</p></li>
+            <li class="connection">1h 35m in San Francisco</li>
+            <li><div class="flight-label"><strong>UA 1639</strong><span>United</span></div><div class="flight-route"><div><time datetime="2027-02-19T16:25:00-08:00">16:25</time><b>SFO</b><span>San Francisco</span></div><span class="route-arrow" aria-hidden="true">→</span><div><time datetime="2027-02-19T17:33:00-08:00">17:33</time><b>RNO</b><span>Reno</span></div></div><p class="flight-meta">1h 08m · Airbus A320 · Economy (K)</p></li>
+          </ol>
+        </article>
+        <article class="journey"><div class="journey-heading"><h3>To Gothenburg</h3><span>Friday, 5 March 2027</span></div>
+          <ol class="flight-list">
+            <li><div class="flight-label"><strong>UA 2279</strong><span>United</span></div><div class="flight-route"><div><time datetime="2027-03-05T14:11:00-08:00">14:11</time><b>RNO</b><span>Reno</span></div><span class="route-arrow" aria-hidden="true">→</span><div><time datetime="2027-03-05T15:35:00-08:00">15:35</time><b>SFO</b><span>San Francisco</span></div></div><p class="flight-meta">1h 24m · Airbus A319 · Economy (L)</p></li>
+            <li class="connection">3h 10m in San Francisco</li>
+            <li><div class="flight-label"><strong>UA 926</strong><span>United · Overnight</span></div><div class="flight-route"><div><time datetime="2027-03-05T18:45:00-08:00">18:45</time><b>SFO</b><span>San Francisco</span></div><span class="route-arrow" aria-hidden="true">→</span><div><time datetime="2027-03-06T14:55:00+01:00">14:55 <small>+1 day</small></time><b>FRA</b><span>Frankfurt</span></div></div><p class="flight-meta">11h 10m · Boeing 777-200 · Economy (L)</p></li>
+            <li class="connection">1h 20m in Frankfurt · Saturday, 6 March</li>
+            <li><div class="flight-label"><strong>UA 9530</strong><span>Operated by Lufthansa</span></div><div class="flight-route"><div><time datetime="2027-03-06T16:15:00+01:00">16:15</time><b>FRA</b><span>Frankfurt</span></div><span class="route-arrow" aria-hidden="true">→</span><div><time datetime="2027-03-06T17:55:00+01:00">17:55</time><b>GOT</b><span>Gothenburg</span></div></div><p class="flight-meta">1h 40m · Airbus A320neo · Economy (L)</p></li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="history-section" aria-labelledby="history-heading">
+      <div class="section-heading"><div><p class="eyebrow">Every check, including the gaps</p><h2 id="history-heading">Check history</h2></div><a class="text-link" href="./data.json">View source data ↗</a></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Fare check history table"><table><caption class="sr-only">Fare checks, most recent first. Check times use Europe/Stockholm.</caption><thead><tr><th scope="col">Checked in Stockholm</th><th scope="col">Round-trip fare</th><th scope="col">Result</th><th scope="col">Details</th></tr></thead><tbody id="history-body"><tr><td colspan="4">Loading check history…</td></tr></tbody></table></div>
+    </section>
+
+    <section class="method-section" aria-labelledby="method-heading"><h2 id="method-heading">What counts as a comparable fare?</h2><p>The public cash price on United’s U.S. website for <strong>one adult, round trip, Basic Economy</strong>, using all six flights above. Totals include taxes and mandatory fees and are recorded in USD. Optional baggage, seat selection, upgrades, miles, and member-only offers are excluded.</p><p>Fare classes K and L are the booking classes in the supplied itinerary. They may change as availability changes, while the route, flights, dates, and Basic Economy product remain the comparison. A different flight or fare product does not enter the price line.</p><p>Checks continue through the outbound departure day, <strong>19 February 2027</strong>, before the scheduled 06:00 departure from Gothenburg. The chart remains available afterward. Each quote reflects the moment it was checked and can change before booking.</p></section>
+    <noscript><p class="noscript">Enable JavaScript to display the price history, or <a href="./data.json">open the saved check data</a>. The itinerary is available above without JavaScript.</p></noscript>
+    <footer class="monitor-footer"><a href="/tools/">← Tools</a><span>United fare history · GOT ↔ RNO · 2027</span></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "title": "Ticket Price Monitor",
+  "criteria": {
+    "currency": "USD",
+    "fare_brand": "Basic Economy",
+    "passengers": 1,
+    "point_of_sale": "US",
+    "trip_type": "round_trip",
+    "payment_type": "cash",
+    "taxes_and_mandatory_fees_included": true,
+    "optional_extras_included": false,
+    "source": "United Airlines",
+    "source_url": "https://www.united.com/en/us/fsr/choose-flights?f=GOT&t=RNO&d=2027-02-19&r=2027-03-05&sc=7%2C7&px=1&pst=yms%3D-L-B&taxng=1&newHP=True&clm=7&hmr=0&st=bestmatches&tqp=R"
+  },
+  "monitoring": {
+    "start_date": "2026-12-08",
+    "end_date": "2027-02-19",
+    "timezone": "Europe/Stockholm",
+    "frequency": "daily",
+    "scheduled_time_local": "04:00",
+    "schedule_type": "flexible",
+    "end_reason": "Outbound departure at 06:00 Stockholm time on February 19, 2027"
+  },
+  "itinerary": {
+    "origin": "GOT",
+    "destination": "RNO",
+    "departure_at": "2027-02-19T06:00:00+01:00",
+    "return_departure_at": "2027-03-05T14:11:00-08:00",
+    "return_arrival_at": "2027-03-06T17:55:00+01:00",
+    "reference_source": "Itinerary supplied by the traveler on December 8, 2026",
+    "outbound": [
+      {"flight": "UA 9446", "operator": "Lufthansa", "from": "GOT", "to": "MUC", "departure": "2027-02-19T06:00:00+01:00", "arrival": "2027-02-19T07:50:00+01:00", "aircraft": "Airbus A320neo", "reference_booking_class": "K"},
+      {"flight": "UA 195", "operator": "United Airlines", "from": "MUC", "to": "SFO", "departure": "2027-02-19T11:50:00+01:00", "arrival": "2027-02-19T14:50:00-08:00", "aircraft": "Boeing 777-200", "reference_booking_class": "K"},
+      {"flight": "UA 1639", "operator": "United Airlines", "from": "SFO", "to": "RNO", "departure": "2027-02-19T16:25:00-08:00", "arrival": "2027-02-19T17:33:00-08:00", "aircraft": "Airbus A320", "reference_booking_class": "K"}
+    ],
+    "return": [
+      {"flight": "UA 2279", "operator": "United Airlines", "from": "RNO", "to": "SFO", "departure": "2027-03-05T14:11:00-08:00", "arrival": "2027-03-05T15:35:00-08:00", "aircraft": "Airbus A319", "reference_booking_class": "L"},
+      {"flight": "UA 926", "operator": "United Airlines", "from": "SFO", "to": "FRA", "departure": "2027-03-05T18:45:00-08:00", "arrival": "2027-03-06T14:55:00+01:00", "aircraft": "Boeing 777-200", "reference_booking_class": "L"},
+      {"flight": "UA 9530", "operator": "Lufthansa", "from": "FRA", "to": "GOT", "departure": "2027-03-06T16:15:00+01:00", "arrival": "2027-03-06T17:55:00+01:00", "aircraft": "Airbus A320neo", "reference_booking_class": "L"}
+    ]
+  },
+  "observations": [
+    {
+      "date": "2026-12-08",
+      "checked_at": "2026-12-08T06:48:48.547Z",
+      "status": "available",
+      "price": 787.89,
+      "base_fare": 615.10,
+      "taxes_and_fees": 172.79,
+      "currency": "USD",
+      "fare_brand": "Basic Economy",
+      "passengers": 1,
+      "exact_itinerary": true,
+      "booking_classes": ["K", "K", "K", "K", "K", "K"],
+      "source_url": "https://www.united.com/en/us/fsr/choose-flights?f=GOT&t=RNO&d=2027-02-19&r=2027-03-05&sc=7%2C7&px=1&pst=yms%3D-L-B&taxng=1&newHP=True&clm=7&hmr=0&st=bestmatches&tqp=R",
+      "note": "Verified after selecting both directions in Basic Economy. Total includes $172.79 taxes and fees. Optional extras excluded. All six flight numbers and departure and arrival times match. Current return booking classes are K rather than the L classes in the supplied itinerary."
+    }
+  ]
+}
