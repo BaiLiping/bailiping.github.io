@@ -51,6 +51,59 @@ Read the latest remote file before updating, preserve all observations, and
 publish with an optimistic-concurrency check against the latest branch or blob.
 Re-read and merge observations if another update occurs concurrently.
 
+## Daily recording script
+
+The scheduled task first checks the live United booking page and saves one
+verified observation or an explicit failed-check record to a temporary JSON
+file. It then runs `record-price.mjs` to append that record to the persistent
+journal. The script validates and records data. It does not collect fares or
+create a second schedule. The static public webpage reads the saved journal
+and redraws its plot when opened.
+
+From the repository root, after obtaining the genuine live observation:
+
+```sh
+node tools/ticket-price-monitor/record-price.mjs --input /tmp/united-observation.json --dry-run
+node tools/ticket-price-monitor/record-price.mjs --input /tmp/united-observation.json
+node tools/ticket-price-monitor/check-data.mjs
+```
+
+Standard input is also supported:
+
+```sh
+node tools/ticket-price-monitor/record-price.mjs --input - < /tmp/united-observation.json
+```
+
+The input is one observation object using only the fields listed below. Supply
+the actual `checked_at` timestamp from the live check. The recorder never changes
+an old input's timestamp to make it look current, and rejects timestamps more
+than five minutes ahead of its clock. No historical prices are inferred or
+backfilled. A `--data /path/to/data.json` option selects an existing alternate
+journal for testing. Tests use temporary copies and never modify the live data.
+
+The recorder returns a JSON result whose `action` is `recorded`, `unchanged`, or
+`dry_run`. An identical retry is a no-op, even when the same timestamp uses an
+equivalent timezone offset. A conflicting record for the same instant is
+rejected. Existing metadata and observations remain unchanged. The command
+rejects whole-journal replacement payloads and undocumented input fields, so a
+raw browser response cannot accidentally be saved as an observation.
+
+Concurrent recorder processes share a local lock, re-read the latest journal
+under that lock, and replace the completed file atomically. The script waits up
+to five seconds for another writer, then fails without overwriting it. It also
+refuses an observed file change by another editor. `--expect-sha256 HASH` can
+require that the local file match the fetched snapshot. A lock left by an
+interrupted process is never reclaimed automatically. Confirm that no writer is
+running and re-read the current journal before removing a stale `.lock` file.
+
+After the script succeeds, the scheduled task publishes the updated `data.json`
+using the latest GitHub blob or branch SHA, then checks the public data. A local
+file lock does not replace this remote concurrency check. On a remote conflict,
+fetch the newest journal and run the same observation through the recorder
+again. The timestamp makes that retry idempotent and preserves newer history.
+
+## Observation format
+
 The top-level fields `criteria`, `monitoring`, and `itinerary` define this
 monitor and should be preserved. Append a single check to `observations`:
 
@@ -97,15 +150,19 @@ Run the focused checks from the repository root before publishing:
 
 ```sh
 node --check tools/ticket-price-monitor/monitor.mjs
+node --check tools/ticket-price-monitor/record-price.mjs
 node tools/ticket-price-monitor/check-data.mjs
-node --test tools/ticket-price-monitor/monitor.test.mjs
+node --test tools/ticket-price-monitor/monitor.test.mjs tools/ticket-price-monitor/record-price.test.mjs
 ```
 
 The validator rejects wrong comparison settings, invalid dates, dates that are
 not the Stockholm date of the timestamp, duplicate timestamps, post-departure
 checks, nonquote prices, inconsistent fare breakdowns, and unsafe source URLs.
 The focused tests verify gaps, failed retries, comparison filtering, calendar
-axes, the initial quote, and CSV escaping. They run without network access.
+axes, the initial quote, CSV escaping, concurrent appends, idempotency,
+conflicting retries, lock ownership, unchanged prior history, dry runs, strict
+timestamps, and CLI input. They run without network access and keep synthetic
+fixtures in temporary test journals.
 
 The Tools link is sourced from the Tools section in root `index.html` and
 generated into `tools/index.html`. For navigation or metadata changes, use the

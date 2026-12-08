@@ -6,6 +6,15 @@ import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {dayNumber, isComparable} from './monitor.mjs';
 
+export function checkedAtMillis(value) {
+  if (typeof value !== 'string') return NaN;
+  const match = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/.exec(value);
+  return match && Number.isFinite(dayNumber(match[1])) ? Date.parse(value) : NaN;
+}
+
+const validMoney = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 &&
+  Number.isSafeInteger(Math.round(value * 100)) && Math.abs(value * 100 - Math.round(value * 100)) < 1e-7;
+
 export function validateData(data) {
   assert.equal(data.schema_version, 1, 'Unsupported schema version');
   assert.equal(data.criteria.currency, 'USD');
@@ -37,12 +46,13 @@ export function validateData(data) {
     const label = `Observation ${index + 1}`;
     assert.ok(['available', 'blocked', 'unavailable', 'error'].includes(row.status), `${label}: invalid status`);
     assert.ok(Number.isFinite(dayNumber(row.date)), `${label}: invalid date`);
-    assert.ok(Number.isFinite(Date.parse(row.checked_at)) && /(?:Z|[+-]\d{2}:\d{2})$/.test(row.checked_at), `${label}: checked_at needs a valid timestamp with timezone`);
+    const checkedAt = checkedAtMillis(row.checked_at);
+    assert.ok(Number.isFinite(checkedAt), `${label}: checked_at needs a valid ISO timestamp with seconds and timezone`);
     assert.equal(stockholmDate.format(new Date(row.checked_at)), row.date, `${label}: date must use Stockholm time`);
     assert.ok(row.date >= data.monitoring.start_date && row.date <= data.monitoring.end_date, `${label}: check outside monitoring dates`);
     assert.ok(Date.parse(row.checked_at) < Date.parse(data.itinerary.departure_at), `${label}: check after outbound departure`);
-    assert.ok(!stamps.has(row.checked_at), `${label}: duplicate check timestamp`);
-    stamps.add(row.checked_at);
+    assert.ok(!stamps.has(checkedAt), `${label}: duplicate check timestamp`);
+    stamps.add(checkedAt);
     assert.equal(row.currency, data.criteria.currency, `${label}: wrong currency`);
     assert.equal(row.fare_brand, data.criteria.fare_brand, `${label}: wrong fare product`);
     assert.equal(row.passengers, data.criteria.passengers, `${label}: wrong passenger count`);
@@ -54,9 +64,9 @@ export function validateData(data) {
     assert.ok(!source.username && !source.password && !/cart|session|token|mileageplus|travelerinfo|confirmation/i.test(source.href), `${label}: source URL must not contain booking or account details`);
     if (row.status === 'available') {
       assert.ok(isComparable(row, data), `${label}: available quote must match all comparison criteria`);
-      assert.ok(Math.abs(row.price * 100 - Math.round(row.price * 100)) < 1e-7, `${label}: quote must have at most two decimal places`);
+      assert.ok(validMoney(row.price), `${label}: quote must be finite money with at most two decimal places`);
       if (row.base_fare != null || row.taxes_and_fees != null) {
-        assert.ok(Number.isFinite(row.base_fare) && row.base_fare >= 0 && Number.isFinite(row.taxes_and_fees) && row.taxes_and_fees >= 0, `${label}: invalid fare breakdown`);
+        assert.ok(validMoney(row.base_fare) && validMoney(row.taxes_and_fees), `${label}: invalid fare breakdown`);
         assert.equal(Math.round((row.base_fare + row.taxes_and_fees) * 100), Math.round(row.price * 100), `${label}: fare breakdown does not add to total`);
       }
     } else {
