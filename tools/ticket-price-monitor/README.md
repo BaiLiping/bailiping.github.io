@@ -10,9 +10,11 @@ December 8, 2026 ($615.10 base fare plus $172.79 taxes and fees).
 
 ## Schedule and scope
 
-A ChatGPT scheduled task checks the itinerary at **04:00 Europe/Stockholm**
-each day starting December 9, 2026. It retries at **10:00** and **16:00**
-if the day's result is missing, blocked or incomplete. At each wake-up, run
+A macOS login agent checks the itinerary at **04:00 Europe/Stockholm**.
+It retries at **10:00** and **16:00** if the day's result is missing, blocked
+or incomplete. The Mac must be signed in, online and able to open Safari.
+When the Mac wakes or the user logs in after a scheduled time, the agent can
+catch up in the current Stockholm time slot. It runs
 `node tools/ticket-price-monitor/check-data.mjs --due` against current `main`.
 A verified fare or a completed United search confirming the fare is unavailable
 finishes the day's check. December 8 is the initial manual check.
@@ -31,9 +33,8 @@ The monitor's fixed flights are:
 | 2027-03-05 | UA 926 | SFO → FRA | 18:45 → 14:55 on March 6 |
 | 2027-03-06 | UA 9530, operated by Lufthansa | FRA → GOT | 16:15 → 17:55 |
 
-Open United in a JavaScript-capable browser. When the connected browser is
-unavailable, the task can open a fresh Safari tab on an attached Mac through
-native Computer Use, or use a supported browser in its hosted environment.
+The local collector uses native Computer Use to open United in its own Safari
+tab. It checks the public U.S. booking flow without entering traveler details.
 Select both directions on United before reading the final round-trip total.
 Check all flight numbers, segment airport pairs, local flight dates, passenger
 count, and the Basic Economy brand. A flight's timetable may change while its
@@ -104,7 +105,9 @@ interrupted process is never reclaimed automatically. Confirm that no writer is
 running and re-read the current journal before removing a stale `.lock` file.
 
 After the script succeeds, the scheduled task publishes the updated `data.json`
-using the latest GitHub blob or branch SHA, then checks the public data. A local
+using the latest GitHub blob SHA and verifies that the check appears on the
+public site. If deployment is still pending, a later wake-up checks again.
+An observation pending publication stays on disk with its original timestamp. A local
 file lock does not replace this remote concurrency check. On a remote conflict,
 fetch the newest journal and run the same observation through the recorder
 again. The timestamp makes that retry idempotent and preserves newer history.
