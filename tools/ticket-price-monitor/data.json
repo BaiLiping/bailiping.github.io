@@ -19,7 +19,11 @@
     "timezone": "Europe/Stockholm",
     "frequency": "daily",
     "scheduled_time_local": "04:00",
-    "schedule_type": "flexible",
+    "schedule_type": "exact",
+    "retry_times_local": [
+      "10:00",
+      "16:00"
+    ],
     "end_reason": "Outbound departure at 06:00 Stockholm time on February 19, 2027"
   },
   "itinerary": {

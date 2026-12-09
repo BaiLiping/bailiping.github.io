@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {dayNumber, isComparable, quoteSummary, quoteSegments, csvText} from './monitor.mjs';
-import {validateData} from './check-data.mjs';
+import {dailyCheckStatus, validateData} from './check-data.mjs';
 
 const current = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
 const initialQuote = current.observations.find(row => row.checked_at === '2026-12-08T06:48:48.547Z');
@@ -54,6 +54,29 @@ test('validator catches a UTC date incorrectly used for a Stockholm midnight che
   assert.throws(() => validateData(data), /Stockholm time/);
   data.observations[0].date = '2026-12-09';
   assert.equal(validateData(data).verified, 1);
+});
+
+test('daily retries stop after a verified fare or a completed unavailable search, and resume the next Stockholm date', () => {
+  const now = Date.parse('2026-12-09T15:00:00Z');
+  const data = {...baseline, observations: [...baseline.observations]};
+  assert.deepEqual(dailyCheckStatus(data, now), {date: '2026-12-09', due: true, reason: 'needs_check'});
+  const failed = quote('2026-12-09', {checked_at: '2026-12-09T09:05:00Z', status: 'error', exact_itinerary: false, price: null, base_fare: null, taxes_and_fees: null});
+  for (const status of ['error', 'blocked']) {
+    data.observations = [...baseline.observations, {...failed, status}];
+    assert.equal(dailyCheckStatus(data, now).due, true);
+  }
+  data.observations = [...baseline.observations, {...failed, status: 'unavailable'}];
+  assert.equal(dailyCheckStatus(data, now).due, false);
+  data.observations = [quote('2026-12-09'), failed];
+  assert.deepEqual(dailyCheckStatus(data, now), {date: '2026-12-09', due: false, reason: 'available'});
+  assert.deepEqual(dailyCheckStatus(data, Date.parse('2026-12-09T23:01:00Z')), {date: '2026-12-10', due: true, reason: 'needs_check'});
+});
+
+test('checks stop at the outbound departure, including later recovery slots on the same day', () => {
+  assert.equal(dailyCheckStatus(baseline, Date.parse('2027-02-19T03:00:00Z')).due, true);
+  for (const when of ['2026-12-07T10:00:00Z', '2027-02-19T05:00:00Z', '2027-02-19T09:00:00Z']) {
+    assert.equal(dailyCheckStatus(baseline, Date.parse(when)).reason, 'outside_monitoring_window');
+  }
 });
 
 test('nonquotes cannot silently reuse a price or a fare breakdown', () => {

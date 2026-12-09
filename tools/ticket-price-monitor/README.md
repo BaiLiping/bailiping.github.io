@@ -10,9 +10,13 @@ December 8, 2026 ($615.10 base fare plus $172.79 taxes and fees).
 
 ## Schedule and scope
 
-A ChatGPT scheduled task checks the itinerary daily at approximately **04:00
-Europe/Stockholm**, starting December 9, 2026. December 8 is the initial manual
-check. The last scheduled date is **February 19, 2027**, before the outbound
+A ChatGPT scheduled task checks the itinerary at **04:00 Europe/Stockholm**
+each day starting December 9, 2026. It retries at **10:00** and **16:00**
+if the day's result is missing, blocked or incomplete. At each wake-up, run
+`node tools/ticket-price-monitor/check-data.mjs --due` against current `main`.
+A verified fare or a completed United search confirming the fare is unavailable
+finishes the day's check. December 8 is the initial manual check.
+The last scheduled date is **February 19, 2027**, before the outbound
 06:00 departure from Gothenburg. Do not fetch a new price at or after
 `2027-02-19T05:00:00Z`. Keep the page and history available afterward.
 
@@ -27,6 +31,9 @@ The monitor's fixed flights are:
 | 2027-03-05 | UA 926 | SFO → FRA | 18:45 → 14:55 on March 6 |
 | 2027-03-06 | UA 9530, operated by Lufthansa | FRA → GOT | 16:15 → 17:55 |
 
+Open United in a JavaScript-capable browser. When the connected browser is
+unavailable, the task can open a fresh Safari tab on an attached Mac through
+native Computer Use, or use a supported browser in its hosted environment.
 Select both directions on United before reading the final round-trip total.
 Check all flight numbers, segment airport pairs, local flight dates, passenger
 count, and the Basic Economy brand. A flight's timetable may change while its

@@ -14,6 +14,17 @@ export function checkedAtMillis(value) {
 
 const validMoney = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 &&
   Number.isSafeInteger(Math.round(value * 100)) && Math.abs(value * 100 - Math.round(value * 100)) < 1e-7;
+const stockholmDate = new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit'});
+
+export function dailyCheckStatus(data, now = Date.now()) {
+  const date = stockholmDate.format(now);
+  if (date < data.monitoring.start_date || date > data.monitoring.end_date || now >= Date.parse(data.itinerary.departure_at)) {
+    return {date, due: false, reason: 'outside_monitoring_window'};
+  }
+  const complete = data.observations.find(row =>
+    row.date === date && (isComparable(row, data) || row.status === 'unavailable'));
+  return {date, due: !complete, reason: complete ? complete.status : 'needs_check'};
+}
 
 export function validateData(data) {
   assert.equal(data.schema_version, 1, 'Unsupported schema version');
@@ -41,7 +52,6 @@ export function validateData(data) {
   ], 'The monitored flights or local departure dates changed');
   assert.ok(Array.isArray(data.observations), 'observations must be an array');
   const stamps = new Set();
-  const stockholmDate = new Intl.DateTimeFormat('en-CA', {timeZone: data.monitoring.timezone, year: 'numeric', month: '2-digit', day: '2-digit'});
   for (const [index, row] of data.observations.entries()) {
     const label = `Observation ${index + 1}`;
     assert.ok(['available', 'blocked', 'unavailable', 'error'].includes(row.status), `${label}: invalid status`);
@@ -81,7 +91,10 @@ export function validateData(data) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const path = process.argv[2] ? resolve(process.argv[2]) : new URL('./data.json', import.meta.url);
-  const result = validateData(JSON.parse(readFileSync(path, 'utf8')));
-  console.log(`Ticket monitor data verified: ${result.checks} checks, ${result.verified} comparable quotes.`);
+  const checkDue = process.argv[2] === '--due';
+  const file = process.argv[checkDue ? 3 : 2];
+  const data = JSON.parse(readFileSync(file ? resolve(file) : new URL('./data.json', import.meta.url), 'utf8'));
+  const result = validateData(data);
+  if (checkDue) console.log(JSON.stringify(dailyCheckStatus(data)));
+  else console.log(`Ticket monitor data verified: ${result.checks} checks, ${result.verified} comparable quotes.`);
 }

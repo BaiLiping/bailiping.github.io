@@ -95,7 +95,11 @@ function renderStats(data, summary) {
   }
   const ended = Date.now() >= Date.parse(data.itinerary.departure_at);
   setText('monitor-state', ended ? 'Monitoring complete' : 'Daily monitoring');
-  setText('schedule-label', ended ? 'History preserved · Monitoring ended 19 February 2027' : `Through 19 February 2027 · Around ${data.monitoring.scheduled_time_local} Stockholm time`);
+  const retries = data.monitoring.retry_times_local;
+  const times = retries?.length
+    ? `${data.monitoring.scheduled_time_local} daily · Retries at ${retries.join(' and ')} if needed`
+    : `Around ${data.monitoring.scheduled_time_local}`;
+  setText('schedule-label', ended ? 'History preserved · Monitoring ended 19 February 2027' : `Through 19 February 2027 · ${times} · Stockholm time`);
   if (lastCheck) {
     const verified = isComparable(lastCheck, data);
     document.getElementById('check-status').classList.toggle('verified', verified);
