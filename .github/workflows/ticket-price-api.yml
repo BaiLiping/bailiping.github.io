@@ -1,0 +1,121 @@
+name: Daily ticket price API
+
+on:
+  schedule:
+    - cron: '7 4,10 * * *'
+      timezone: Europe/Stockholm
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: ticket-price-api
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'BaiLiping/bailiping.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    outputs:
+      ended: ${{ steps.window.outputs.ended }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: tools/ticket-price-monitor
+      - name: Check the departure cutoff
+        id: window
+        run: |
+          node -e "const d = require('./tools/ticket-price-monitor/data.json'); console.log('ended=' + (Date.now() >= Date.parse(d.itinerary.departure_at)))" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test fare matching and the daily limits
+        run: node --test tools/ticket-price-monitor/check-api-price.test.mjs
+      - name: Check provider configuration
+        id: access
+        if: steps.window.outputs.ended == 'false'
+        env:
+          CONFIGURED: ${{ secrets.SERPAPI_KEY != '' }}
+        run: |
+          echo "configured=$CONFIGURED" >> "$GITHUB_OUTPUT"
+          if [[ "$CONFIGURED" != true ]]; then
+            echo "Waiting for the SERPAPI_KEY repository secret. No fare search was performed." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Look up a United Basic Economy listing
+        id: lookup
+        if: steps.access.outputs.configured == 'true'
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: |
+          node tools/ticket-price-monitor/check-api-price.mjs
+          file=tools/ticket-price-monitor/api-prices.json
+          if ! git diff --quiet -- "$file"; then
+            echo "status=$(jq -r '.checks[-1].status' "$file")" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish the API observation
+        if: steps.access.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          file=tools/ticket-price-monitor/api-prices.json
+          if git diff --quiet -- "$file"; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$file"
+          git commit -m 'Record the daily Google Flights fare lookup'
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          exit 1
+      - name: Verify the API result on GitHub Pages
+        if: steps.access.outputs.configured == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=tools/ticket-price-monitor/api-prices.json
+          expected=$(jq -c '.checks[-1] // empty' "$file")
+          if [[ -z "$expected" ]]; then exit 0; fi
+          stamp=$(jq -r '.checked_at' <<<"$expected")
+          echo "Latest API check: $stamp · $(jq -r '.status' <<<"$expected")" >> "$GITHUB_STEP_SUMMARY"
+          is_live() {
+            curl --fail --silent --max-time 10 "https://bailiping.com/$file?v=$(date +%s)" |
+              jq -e --argjson row "$expected" 'any(.checks[]; . == $row)' >/dev/null
+          }
+          if is_live; then exit 0; fi
+          # Pushes with GITHUB_TOKEN need an explicit build with this site's branch publishing setup.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || true
+          for attempt in {1..20}; do
+            sleep 15
+            if is_live; then exit 0; fi
+            if [[ "$attempt" == 10 ]]; then
+              gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || true
+            fi
+          done
+          echo 'The live site has not published the API check yet.' >&2
+          exit 1
+      - name: Report a failed provider lookup
+        if: steps.lookup.outputs.status == 'error'
+        run: |
+          echo '::error::SerpApi did not complete this fare lookup. See the lookup step for the provider status.'
+          exit 1
+
+  retire:
+    needs: check
+    if: needs.check.outputs.ended == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: End this schedule after the outbound flight departs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow disable ticket-price-api.yml --repo "$GITHUB_REPOSITORY"

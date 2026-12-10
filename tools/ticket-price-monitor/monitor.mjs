@@ -256,4 +256,39 @@ async function initialize() {
   }
 }
 
-if (typeof document !== 'undefined') initialize();
+async function showApiListing() {
+  const panel = document.getElementById('api-listing');
+  if (!panel) return;
+  let feed;
+  try {
+    const response = await fetch(new URL('./api-prices.json', import.meta.url), {cache: 'no-store'});
+    if (!response.ok) return;
+    feed = await response.json();
+  } catch {
+    return;
+  }
+  if (feed?.schema_version !== 1 || feed.source !== 'Google Flights via SerpApi' || feed.currency !== 'USD' || !Array.isArray(feed.checks)) return;
+  const checks = feed.checks.filter(row => Number.isFinite(Date.parse(row?.checked_at)) &&
+    (row.status === 'listed' ? Number.isFinite(row.price) && row.price > 0 : ['error', 'no_match'].includes(row.status)));
+  const latest = checks.at(-1);
+  if (!latest) return;
+  const listed = checks.filter(row => row.status === 'listed').at(-1);
+  if (listed) {
+    const amount = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2}).format(listed.price);
+    setText('api-offer', amount + ' round trip · ' + checkTime(listed.checked_at, 'Europe/Stockholm') + ' Stockholm');
+  } else {
+    document.getElementById('api-offer').hidden = true;
+  }
+  if (latest.status === 'listed') {
+    setText('api-check', 'United’s Basic Economy listing for one adult on all six flights, via SerpApi.');
+  } else {
+    const detail = latest.status === 'no_match' ? 'No matching United Basic Economy listing was returned.' : 'The API lookup could not be completed.';
+    setText('api-check', checkTime(latest.checked_at, 'Europe/Stockholm') + ' Stockholm. ' + detail);
+  }
+  panel.hidden = false;
+}
+
+if (typeof document !== 'undefined') {
+  initialize();
+  showApiListing();
+}

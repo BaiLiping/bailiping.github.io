@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import {apiDue, listedPrice, searchFare, validateApiHistory} from './check-api-price.mjs';
+
+const data = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
+const trip = data.itinerary;
+const history = () => ({schema_version: 1, source: 'Google Flights via SerpApi', currency: 'USD', checks: []});
+const codes = [...trip.outbound, ...trip.return].map(s => s.flight);
+const flights = leg => leg.map(s => ({
+  departure_airport: {id: s.from, time: s.departure.slice(0, 16).replace('T', ' ')},
+  arrival_airport: {id: s.to, time: s.arrival.slice(0, 16).replace('T', ' ')},
+  flight_number: s.flight, travel_class: 'Economy',
+}));
+
+function booking() {
+  return {selected_flights: [{flights: flights(trip.outbound)}, {flights: flights(trip.return)}],
+    booking_options: [{together: {book_with: 'United Airlines', airline: true, option_title: 'Basic Economy',
+      marketed_as: [...codes], price: 905}}]};
+}
+
+test('the first search pins all six flights and their local dates, and accepts only the United listing', async () => {
+  const calls = [];
+  const price = await searchFare(trip, async params => { calls.push(params); return booking(); });
+  assert.equal(price, 905);
+  assert.equal(calls.length, 1);
+  const p = calls[0];
+  assert.deepEqual([p.gl, p.currency, p.adults, p.type, p.travel_class], ['us', 'USD', '1', '1', '1']);
+  const pinned = JSON.parse(p.selected_flights_json);
+  assert.deepEqual([...pinned.outbound, ...pinned.return].map(s => s.flight_number), codes.map(c => c.replace(' ', '')));
+  assert.deepEqual(pinned.return[2], {flight_number: 'UA9530', departure_id: 'FRA', arrival_id: 'GOT', date: '2027-03-06'});
+});
+
+test('rejects split tickets, other sellers, wrong cabins, mixed fare brands, and invalid prices', () => {
+  for (const change of [
+    p => {p.booking_options[0].separate_tickets = true;},
+    p => {p.booking_options[0].together.book_with = 'Example Travel';},
+    p => {p.booking_options[0].together.airline = false;},
+    p => {p.booking_options[0].together.option_title = 'Economy';},
+    p => {p.booking_options[0].together.option_title = 'Basic Economy / Economy Plus';},
+    p => {p.selected_flights[1].flights[0].travel_class = 'Business';},
+    p => {p.booking_options[0].together.price = '905';},
+    p => {p.booking_options[0].together.price = -1;},
+    p => {p.booking_options[0] = {departing: p.booking_options[0].together, returning: p.booking_options[0].together};},
+  ]) {
+    const p = booking();
+    change(p);
+    assert.equal(listedPrice(p, trip), null);
+  }
+});
+
+test('checks both directions, local departure dates, airport pairs and all marketed numbers', () => {
+  for (const change of [
+    p => {p.selected_flights.pop();},
+    p => {p.selected_flights[0].flights[1].arrival_airport.id = 'LAX';},
+    p => {p.selected_flights[1].flights[0].flight_number = 'UA 2280';},
+    p => {p.selected_flights[1].flights[2].departure_airport.time = '2027-03-05 16:15';},
+    p => {p.booking_options[0].together.marketed_as[5] = 'UA 9531';},
+    p => {p.booking_options[0].together.marketed_as.pop();},
+  ]) {
+    const p = booking();
+    change(p);
+    assert.equal(listedPrice(p, trip), null);
+  }
+  const p = booking();
+  p.selected_flights[0].flights[0].flight_number = 'LH 123';
+  assert.equal(listedPrice(p, trip), 905);
+  delete p.booking_options[0].together.marketed_as;
+  assert.equal(listedPrice(p, trip), null);
+  p.selected_flights[0].flights[0].flight_number = 'UA 9446';
+  p.selected_flights[0].flights[0].departure_airport.time = '2027-02-19 06:20';
+  assert.equal(listedPrice(p, trip), 905);
+});
+
+test('codeshare fallback spends at most three more searches and never follows a booking link', async () => {
+  const callParams = [];
+  const offer = booking();
+  const out = {flights: flights(trip.outbound), departure_token: 'out'};
+  const back = {flights: flights(trip.return), booking_token: 'return'};
+  out.flights[0].flight_number = 'LH 123';
+  const responses = [{selected_flights: [], booking_options: []}, {other_flights: [out]}, {best_flights: [back]}, offer];
+  const result = await searchFare(trip, async p => {callParams.push(p); return responses.shift();});
+  assert.equal(result, 905);
+  assert.equal(callParams.length, 4);
+  assert.equal(callParams[2].departure_token, 'out');
+  assert.equal(callParams[3].booking_token, 'return');
+  assert.ok(!('departure_token' in callParams[3]) && !('selected_flights_json' in callParams[2]));
+});
+
+test('a route-level headline fare cannot become an exact listing', async () => {
+  let calls = 0;
+  const price = await searchFare(trip, async () => {calls++; return {best_flights: [], price_insights: {lowest_price: 50}};});
+  assert.equal(calls, 2);
+  assert.equal(price, null);
+});
+
+test('daily API checks work independently of Safari, retry once, and stop before takeoff', () => {
+  const feed = history();
+  const at = Date.parse('2026-12-10T03:07:00Z');
+  assert.equal(apiDue(feed, data, at), true);
+  feed.checks.push({date: '2026-12-10', checked_at: new Date(at).toISOString(), status: 'no_match', price: null});
+  assert.equal(apiDue(feed, data, at + 60_000), false);
+  assert.equal(apiDue(feed, data, at + 6 * 3600_000), true);
+  feed.checks.push({date: '2026-12-10', checked_at: new Date(at + 6 * 3600_000).toISOString(), status: 'error', price: null});
+  assert.equal(apiDue(feed, data, at + 8 * 3600_000), false);
+  validateApiHistory(feed, data);
+  feed.checks.pop();
+  feed.checks[0].status = 'listed';
+  feed.checks[0].price = 905;
+  assert.equal(apiDue(feed, data, at + 6 * 3600_000), false);
+  assert.equal(apiDue(feed, data, Date.parse(trip.departure_at)), false);
+  assert.equal(apiDue(feed, data, at + 86400_000), true);
+});
+
+test('the public API history excludes raw provider tokens and prices on failed checks', () => {
+  const feed = history();
+  feed.checks.push({date: '2026-12-10', checked_at: '2026-12-10T03:07:00.000Z', status: 'no_match', price: 905});
+  assert.throws(() => validateApiHistory(feed, data));
+  feed.checks[0].price = null;
+  validateApiHistory(feed, data);
+  feed.checks[0].booking_token = 'fixture';
+  assert.throws(() => validateApiHistory(feed, data));
+});

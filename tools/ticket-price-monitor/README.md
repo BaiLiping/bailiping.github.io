@@ -24,6 +24,32 @@ The last scheduled date is **February 19, 2027**, before the outbound
 06:00 departure from Gothenburg. Do not fetch a new price at or after
 `2027-02-19T05:00:00Z`. Keep the page and history available afterward.
 
+### Google Flights API check
+
+The **Daily ticket price API** workflow runs on GitHub Actions at **04:07
+Europe/Stockholm**. It tries again at **10:07** if the first check failed or
+did not return an exact listing. A successful morning listing finishes the
+API check for the day. The workflow ends at the outbound departure cutoff.
+
+Store the SerpApi account key in the repository's Actions secrets under
+`SERPAPI_KEY`. The credential is used only by the lookup step. A manual
+workflow dispatch can run the first check after setup. An unconfigured run
+reports the missing secret in its summary.
+
+The search requests one adult, round trip, in the U.S. market and USD. It
+pins the six United marketing flight numbers, their airports, and their local
+departure dates. If Google lists a partner-operated segment under a different
+number, a route search can locate the booking option. The collector requires
+one combined United booking option labeled Basic Economy and verifies all
+six marketing numbers. Each attempt uses one to four searches. A day uses
+at most eight searches across both attempts.
+
+The API panel displays Google's listed amount and its observation time. The
+United.com checkout total has its own history and chart. API checks are in
+[`api-prices.json`](./api-prices.json). A missing match carries no price.
+See the [flight search parameters](https://serpapi.com/google-flights-api)
+and [booking option fields](https://serpapi.com/google-flights-booking-options).
+
 The monitor's fixed flights are:
 
 | Local departure date | Flight | Route | Reference departure → arrival |
