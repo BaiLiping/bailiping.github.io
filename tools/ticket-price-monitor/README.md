@@ -12,9 +12,11 @@ December 8, 2026 ($615.10 base fare plus $172.79 taxes and fees).
 
 A macOS login agent checks the itinerary at **04:00 Europe/Stockholm**.
 It retries at **10:00** and **16:00** if the day's result is missing, blocked
-or incomplete. The Mac must be signed in, online and able to open Safari.
-When the Mac wakes or the user logs in after a scheduled time, the agent can
-catch up in the current Stockholm time slot. It runs
+or incomplete. Safari needs an online Mac with the user's desktop unlocked.
+When the Mac is asleep or locked at a scheduled time, the check stays due.
+The agent checks desktop availability every 15 minutes and starts the search
+on the first available wake-up. A desktop lock during the search also leaves
+the check due. It runs
 `node tools/ticket-price-monitor/check-data.mjs --due` against current `main`.
 A verified fare or a completed United search confirming the fare is unavailable
 finishes the day's check. December 8 is the initial manual check.
