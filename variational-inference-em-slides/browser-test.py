@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 
 out = Path('viem-validation')
 out.mkdir(exist_ok=True)
-url = os.environ.get('VIEM_TEST_BASE', 'http://127.0.0.1:8765') + '/variational-inference-em/'
+url = os.environ.get('VIEM_TEST_BASE', 'http://127.0.0.1:8765') + '/variational-inference-em-slides/'
 report = {'status': 'running', 'slides': [], 'labs': [], 'errors': []}
 
 def close(a, b, tol=1e-7):

@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {deck,inlineLiveMap} from './deck.mjs';
 const require=createRequire(import.meta.url),BP=require('./model.js'),G=require('./graph.js');
 const here=fileURLToPath(new URL('.',import.meta.url));
-let html=readFileSync(new URL('../variational-inference-em/index.html',import.meta.url),'utf8');
+let html=readFileSync(new URL('../variational-inference-em-slides/index.html',import.meta.url),'utf8');
 const safe=o=>JSON.stringify(o,null,1).replaceAll('<','\\u003c');
 const documentPattern=/(<script type="application\/bento\+json" id="bento-doc">\s*)[\s\S]*?(\s*<\/script>)/;
 if(!documentPattern.test(html))throw new Error('Missing Bento payload');
@@ -35,7 +35,7 @@ const printPages=deck.slides.map((s,i)=>`<div class="bp-page"><div class="bp-sta
 html=html.replace('</head>','<style>#bento-print{display:none}@media print{#bento-print{display:block!important}#bento-print .bp-page{position:relative;width:1600px;height:900px;break-after:page;overflow:hidden}#bento-print .bp-static-slide{display:block}#bento-print .bento-text-inner{margin:0}@page{size:1600px 900px;margin:0}}</style></head>');
 html=html.replace('</body>',`<div id="bento-print">${printPages}</div>\n</body>`);
 // Keep every compressed Bento runtime byte from the existing deck.
-const template=readFileSync(new URL('../variational-inference-em/index.html',import.meta.url),'utf8');
+const template=readFileSync(new URL('../variational-inference-em-slides/index.html',import.meta.url),'utf8');
 for(const id of ['bento-rt','bento-rt-css']){const re=new RegExp(`<script[^>]*id="${id}"[^>]*>([\\s\\S]*?)<\\/script>`);if(html.match(re)?.[1]!==template.match(re)?.[1])throw new Error('Runtime changed: '+id);}
 writeFileSync(here+'index.html',withAuthoring(html, import.meta.url));
 // A normal-flow reading/print page retains complete static content if a lab fails.
