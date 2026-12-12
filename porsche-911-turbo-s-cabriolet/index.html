@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#porsche-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './porsche.glb?v=glb-903f45268990';
+    const modelFile = overrideModel || './porsche.glb?v=glb-a7ceb936dab8';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -22,7 +22,7 @@
   <link rel="canonical" href="https://bailiping.com/porsche-911-turbo-s-cabriolet/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2027 Porsche 911 Turbo S Cabriolet (992.2 T-Hybrid) — Gentian Blue Metallic</title>
-  <link rel="stylesheet" href="./studio.css?v=922413117a">
+  <link rel="stylesheet" href="./studio.css?v=1916c9af8a">
   <script type="module" src="./studio.js?v=aa67dcc9"></script>
 </head>
 <body>
@@ -101,8 +101,8 @@
           </details>
           <details class="notes"><summary>Model references</summary><div class="sources">
             <p>The 992.2 Turbo S Cabriolet (992652) is reconstructed from Porsche’s 4K configurator views and powertrain illustrations. The dimensions follow the October 2025 EU technical sheet. Trim and model years vary by market. The internal PDK gears use earlier 992.1 diagrams as a guide. The engine castings, wiring, concealed brake parts and seat contours are approximate.</p>
-            <a href="./source/turbo-s-cabriolet.blend?v=903f45268990" download>Editable Blender model</a> · <a href="./porsche.glb?v=glb-903f45268990" download>GLB</a> · <a href="./source/rebuild.zip?v=903f45268990" download>Rebuild source</a> · <a href="./review.html">Frame-by-frame review</a> · <a href="./source/frame-review.json?v=903f45268990">Measurements</a><br>
-            <a href="#rear">Rear three-quarter view</a> · <a href="./source/rear-rebuild.webp?v=903f45268990">Rear detail comparison</a> · <a href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Compare on Porsche’s configurator</a><br>
+            <a href="./source/turbo-s-cabriolet.blend?v=a7ceb936dab8" download>Editable Blender model</a> · <a href="./porsche.glb?v=glb-a7ceb936dab8" download>GLB</a> · <a href="./source/rebuild.zip?v=a7ceb936dab8" download>Rebuild source</a> · <a href="./review.html">Frame-by-frame review</a> · <a href="./source/frame-review.json?v=a7ceb936dab8">Measurements</a><br>
+            <a href="#rear">Rear three-quarter view</a> · <a href="./source/rear-rebuild.webp?v=a7ceb936dab8">Rear detail comparison</a> · <a href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Compare on Porsche’s configurator</a><br>
             <a href="https://newsroom.porsche.com/en/press-kits/pfv-porsche-911-turbo-s.html">911 Turbo S Press Kit &amp; Powertrain Illustrations · Porsche Newsroom</a><br>
             <a href="https://newsroom.porsche.com/dam/jcr%3Aba520cc9-70d6-4b3b-91f0-514c4b1aa3c7/pag-911-turbo-s-cabriolet-en.pdf">911 Turbo S Cabriolet Technical Data · Porsche AG (PDF)</a><br>
             <a href="https://files.porsche.com/f/332100/2f9f99467e/porsche-rescue-data-sheet-t-hybrid.pdf">911 T-Hybrid Convertible Rescue Data Sheet · Porsche AG (PDF)</a>
@@ -2115,7 +2115,7 @@
       const availableHeight = assemblyView.availableHeight || 1;
       const rearScale = Math.max(1, 1.66 / camera.aspect, 0.76 / availableHeight);
       const portraitMargin = THREE.MathUtils.clamp(1.5 - camera.aspect, 0, 1);
-      const minimumAspect = 1.60 + 0.05 * portraitMargin;
+      const minimumAspect = 1.60 + 0.21 * portraitMargin;
       const exteriorScale = THREE.MathUtils.lerp(Math.max(1, minimumAspect / camera.aspect, 0.76 / availableHeight), rearScale, state.rearLens);
       scene.fog.density = studioFogDensity / THREE.MathUtils.lerp(1, dolly, Math.min(1, state.frontLens + state.rearLens));
 
