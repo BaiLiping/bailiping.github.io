@@ -58,6 +58,19 @@ function showAngle() {
   photo.hidden = false;
   photo.alt = option.dataset.alt || option.label + ' on the reference 1988 Toyota MR2 Supercharged';
   document.getElementById('photo-credit').textContent = option.dataset.credit || 'JWeston listing via Bring a Trailer';
+  const listing = document.querySelector('#photo-listing a');
+  const license = document.getElementById('photo-license');
+  const source = option.dataset.source || 'https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/';
+  listing.href = source;
+  listing.textContent = option.dataset.license ? 'Wikimedia Commons' : 'View listing';
+  const unavailable = error.querySelector('a');
+  unavailable.href = source;
+  unavailable.textContent = option.dataset.license ? 'Open the source photograph' : 'View the Bring a Trailer listing';
+  license.hidden = !option.dataset.license;
+  if (!license.hidden) {
+    license.querySelector('a').href = option.dataset.license;
+    license.querySelector('a').textContent = option.dataset.licenseText;
+  }
   const fullPhoto = document.getElementById('full-photo');
   fullPhoto.href = option.dataset.original || option.value;
   fullPhoto.hidden = false;
@@ -115,18 +128,23 @@ async function loadAngles() {
     return;
   }
   try {
-    sourcePromise ??= fetch('./mr2-views.json?v=e2f0f19573').then(response => {
+    sourcePromise ??= fetch('./mr2-views.json?v=4dc3d661b30f').then(response => {
       if (!response.ok) throw new Error('Camera list unavailable');
       return response.json();
     });
     const sources = await sourcePromise;
     if (angles.length || room.hidden) return;
-    for (const groupName of ['Interior', 'Powertrain', 'Exterior']) {
+    for (const groupName of ['Interior', 'Powertrain', 'Exterior', 'Engine details']) {
       const group = document.createElement('optgroup');
       group.label = groupName;
       for (const view of sources.filter(item => item.group === groupName)) {
         const option = new Option(view.label, view.preview || view.image);
         option.dataset.original = view.original || view.image;
+        if (view.source) option.dataset.source = view.source;
+        if (view.license) {
+          option.dataset.license = view.license;
+          option.dataset.licenseText = view.licenseText;
+        }
         if (view.credit) option.dataset.credit = view.credit;
         if (view.alt) option.dataset.alt = view.alt;
         option.dataset.photoView = view.photoView;

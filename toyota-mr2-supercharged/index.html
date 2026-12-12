@@ -14,7 +14,7 @@
     window.addEventListener('hashchange', resolveOverheadBookmark);
     if (location.hash === '#mr2-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './toyota_mr2_aw11_sc.glb?v=4b932012aa36';
+    const modelFile = overrideModel || './toyota_mr2_aw11_sc.glb?v=938adc0c7f4e';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -37,10 +37,10 @@
   <link rel="canonical" href="https://bailiping.com/toyota-mr2-supercharged/" />
   <link rel="icon" href="/favicon.ico" />
   <title>1988 Toyota MR2 Supercharged (AW11) — Super Red</title>
-  <link rel="stylesheet" href="./studio.css?v=24f829ea3e">
+  <link rel="stylesheet" href="./studio.css?v=a63b4997d1d5">
   <link rel="stylesheet" href="/assets/car-studio/photo-split.css?v=1">
   <link rel="stylesheet" href="/assets/car-studio/viewer-nav.css?v=2">
-  <script type="module" src="./studio.js?v=2e5d4230a6c7"></script>
+  <script type="module" src="./studio.js?v=0b00caca8d10"></script>
 </head>
 <body>
   <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">The interactive 1988 Toyota MR2 Supercharged viewer requires JavaScript. <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/">View the reference listing</a>.</p></noscript>
@@ -69,7 +69,7 @@
         <button id="compare-view" type="button" aria-pressed="false" aria-controls="comparison-controls" disabled>Compare</button>
         <button id="match-view" type="button" disabled>Match in 3D</button>
       </div>
-      <p><span id="photo-credit">JWeston listing via Bring a Trailer</span><span id="photo-listing"> · <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/">View listing</a></span> · <a id="full-photo" href="#" target="_blank" rel="noopener" hidden>Full-size photo</a></p>
+      <p><span id="photo-credit">JWeston listing via Bring a Trailer</span><span id="photo-listing"> · <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/">View listing</a></span><span id="photo-license" hidden> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Resized WebP</span> · <a id="full-photo" href="#" hidden>Full-size photo</a></p>
     </div>
   </section>
   <div id="photo-tools-3d">
@@ -107,18 +107,31 @@
             <button type="button" data-panel="fuel" aria-pressed="false" aria-keyshortcuts="G" disabled>Fuel filler</button>
           </div>
           <p id="info">1988 Toyota MR2 Supercharged · Super Red (3E5)</p>
-          <p><a href="#seats">Seats and belts</a> · <a href="#engine">4A-GZE engine</a> · <a href="#loom">Wiring harness</a> · <a href="#gearset">E51 gears</a><br>
-            <a href="#linkage">Trace the gearshift cables and clutch line</a></p>
+          <nav class="inspection-links" aria-label="Inspect parts in 3D">
+            <a href="#engine">Engine bay</a>
+            <a href="#longblock">4A-GZE engine</a>
+            <a href="#wiring">Ignition leads</a>
+            <a href="#loom">Wiring harness</a>
+            <a href="#blower">SC12 supercharger</a>
+            <a href="#intake">Intake and intercooler</a>
+            <a href="#transmission">E51 transaxle</a>
+            <a href="#gearset">E51 gears</a>
+            <a href="#linkage">Shifter and clutch</a>
+            <a href="#seats">Seats and belts</a>
+          </nav>
           <details class="notes"><summary>Gestures and shortcuts</summary>
             <p>Tap a door, pop-up headlight, lid or flap to open it. Drag an assembly to detach it. Alt-drag moves a single part. On touchscreens, hold the part before dragging.</p>
             <p><a href="#assembly">Replay the assembly sequence</a></p>
             <p>D opens both doors. 1 and 2 operate them separately. P raises the pop-up headlights, F opens the front luggage lid, L opens the engine lid, K opens the rear trunk, and G opens the fuel filler.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · Space rev · M sound · H hide controls</p>
           </details>
-          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./toyota_mr2_aw11_sc.glb?v=4b932012aa36" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
+          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./toyota_mr2_aw11_sc.glb?v=938adc0c7f4e" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
             <p>Photo-based 1988 AW11 Supercharged reconstruction in Toyota Super Red (3E5) over black leather. The engine lid follows the overhead, rear-quarter and open-lid photographs of the Super Red five-speed. The model has a fixed roof. The photographed car has removable T-bar panels and a TRD exhaust header. The gearbox layout follows Toyota’s E51 repair drawings. Concealed dimensions, cable runs and gear tooth profiles are approximate.</p>
             <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/">38k-mile 1988 MR2 Supercharged (Super Red) · Bring a Trailer</a> · <a href="https://xr793.com/wp-content/uploads/2024/12/1988-Toyota-MR2.pdf#page=6">1988 Toyota brochure, equipment specifications</a><br>
             <a href="#photo-supercharged-engine-lid">Supercharged engine lid</a> · <a href="#photo-overhead-supercharged">Overhead view</a> · <a href="#rear">Rear three-quarter view</a> · <a href="#mr2-views">Compare with reference photos</a><br>
+            <p>The plug leads, intercooler and throttle linkage follow the installed 4A-GZE. <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-60/">Another 1988 five-speed</a> shows the loom from above. <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-58/">High-resolution engine photos</a> show the screen and mounting hardware.</p>
+            <p><a href="#photo-4a-gze-accessory-drive">Pulley end</a> · <a href="#photo-4a-gze-cam-covers">Cam covers</a><br>
+            The comparison photos show Marshall Farthing’s US 4A-GZE rebuild with the drive belts off. The model keeps the installed car’s oil cap, clips and tensioner positions. Photos by KnightsSoccer82 on Wikimedia Commons, resized to WebP under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
             <a href="https://commons.wikimedia.org/wiki/Category:Toyota_MR2_(W10)">Toyota MR2 (AW11) photography · Wikimedia Commons</a><br>
             <a href="https://svkworks.com/resources/1988%20Toyota%20MR2%20AW11.pdf#page=454">Toyota repair manual · E51 transmission drawings</a><br>
             <a href="https://svkworks.com/resources/1988%20Toyota%20MR2%20AW11.pdf#page=516">Toyota repair manual · Shift lever and control cables</a><br>
@@ -132,15 +145,16 @@
     </div>
   </div>
   <script type="module">
+    import {finishEngine, inspectionShadow} from './engine-finish.js?v=5cadaed98cf2';
     import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
     import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
     import * as THREE from './vendor/three-r170.js?v=31c84364';
     import { applyStudioVisibility } from './studio-visibility.js?v=616fb3a0';
     import { createPlanarMirror } from './mirror-reflection.js?v=cd0eff4a';
     import { interiorPhotoViews } from './interior-photo-views.js?v=1a4c74763193';
-    import { powertrainPhotoViews } from './powertrain-photo-views.js?v=b9530df784';
+    import { powertrainPhotoViews } from './powertrain-photo-views.js?v=8d465d104c7f';
     const [photoSources, exteriorCameras, frontCameras] = await Promise.all(
-      ['./mr2-views.json?v=e2f0f19573', './exterior-photo-cameras.json?v=2d9980838a', './front-photo-cameras.json?v=3e384a9813']
+      ['./mr2-views.json?v=4dc3d661b30f', './exterior-photo-cameras.json?v=2d9980838a', './front-photo-cameras.json?v=3e384a9813']
         .map(url => fetch(url).then(response => response.json()))
     );
     const fittedCameras = { ...exteriorCameras, ...frontCameras, ...interiorPhotoViews, ...powertrainPhotoViews };
@@ -328,6 +342,7 @@
     // 3. Studio floor and geometry-aware contact shadows
     // -----------------------------------------------------------------------
     studioLights(keyLight, rimLight);
+    const lightInspection = inspectionShadow(THREE, scene, keyLight);
     const groundShadows = createStudioFloor(THREE, scene, renderer, 1000 / 18);
     const showroomFloor = groundShadows.floor;
 
@@ -408,6 +423,11 @@
     // -----------------------------------------------------------------------
     function describePart(meshName) {
       const n = meshName || 'Component';
+      const ignition = n.match(/Eng_Ignition_(Lead|Boot)([1-4])/);
+      if (ignition) {
+        const part = ignition[1] === 'Lead' ? 'Ignition lead' : 'Plug boot';
+        return { title: part + ' · cylinder ' + ignition[2], spec: 'From the distributor to the spark plug between the two cam covers' };
+      }
       const gear = n.match(/Transaxle_Internal_Gear([1-5])/);
       if (gear) {
         const interval = ['First', 'Second', 'Third', 'Fourth', 'Fifth'][Number(gear[1]) - 1];
@@ -425,9 +445,16 @@
         [/Frunk_StrutBrace/, 'Front strut tower brace', 'factory AW11 chassis cross-brace'],
         [/Frunk_Coolant/, 'Brake master cylinder reservoir', 'front luggage bay fluid service'],
         [/Frunk/, 'Front luggage compartment', 'molded tub, walls and perimeter seal'],
+        [/EngineLid_PropSocket/, 'Engine lid support', 'Retainer for the tip of the stay'],
         [/EngineLid/, 'Supercharged engine lid', 'twin raised louvers · left intercooler duct · click or press L'],
         [/EngineBay_Weatherseal/, 'Engine bay weatherseal', 'perimeter rubber gasket around 4A-GZE bay'],
-        [/Trunk_HarnessRelay/, 'Rear compartment connector assembly', 'blue relay housing, plugs and wiring loom'],
+        [/EngineBay_PropRod|EngineBay_PropPivot/, 'Engine lid support', 'Pivoting rod and retaining clip'],
+        [/EngineBay_Strut|EngineBay_TowerApron/, 'Rear strut tower', 'Rubber cap, studs and formed apron'],
+        [/EngineBay_Latch/, 'Engine lid latch', 'Spring, lever and cable'],
+        [/EngineBay_Hinge/, 'Engine lid hinge', 'Pivot and mounting seat at the front of the opening'],
+        [/EngineBay_SideBracket|EngineBay_Separators/, 'Engine bay support', 'Brackets inside the rear aperture'],
+        [/EngineBay_Firewall/, 'Rear bulkhead', 'Formed acoustic lining behind the seats'],
+        [/Trunk_HarnessRelay/, 'Power antenna relay', 'Denso controller, keyed plug and individual conductors'],
         [/Trunk_Hinge|Trunk_LidHingeArm/, 'Rear trunk hinge', 'plated bracket and articulated hinge arm'],
         [/Trunk_Service/, 'Rear luggage compartment trim', 'carpet panel over the harness connectors'],
         [/Trunk_Lid/, 'Rear trunk lid', 'rear luggage access · click or press K'],
@@ -476,20 +503,72 @@
         [/Teardrop_Rim/, '14" 8-Teardrop alloy wheel', 'diamond-cut machined aluminum · 1988 SC exclusive'],
         [/Brake_Rotor/, 'Ventilated cast-iron brake rotor', '258 mm front / 263 mm rear 4-wheel disc'],
         [/Brake_Caliper/, 'Floating disc brake caliper', 'hydraulic cast-iron brake caliper'],
-        [/Eng_Intercooler/, 'Air-to-air top-mount intercooler', 'cools SC12 charge air beneath left engine lid vent'],
-        [/Eng_Supercharger/, 'Toyota SC12 Roots supercharger', 'belt-driven positive-displacement blower · 8 psi boost'],
-        [/Eng_ValveCover/, '4A-GZE DOHC 16-valve cam covers', 'TWIN CAM 16 · SUPER CHARGER · TOYOTA cast aluminum'],
-        [/Eng_Ignition/, '4A-GZE ignition leads', 'Four high-tension leads and plug boots'],
-        [/Eng_Intake/, 'Supercharged intake plenum & charge pipe', 'routes intercooled charge into 16-valve head'],
-        [/Eng_Battery/, 'Engine bay 12V battery', 'left-front mid-bay mounting'],
-        [/Eng_Coolant/, 'Coolant overflow & pressure cap', 'mid-engine cooling service point'],
-        [/Eng_Harness_RelayBox/, 'Engine bay relay box', 'Printed relay map, terminals and branch connectors'],
-        [/Eng_ThrottleCable/, 'Throttle cable', 'Mechanical throttle linkage'],
-        [/Eng_Vacuum/, 'Vacuum lines', 'Small-bore hoses at the intake'],
-        [/Eng_Harness/, 'Engine wiring harness', 'Firewall loom, injector branches and sensor connections'],
-        [/Eng_Clutch/, 'Clutch and flywheel', 'Pressure plate and diaphragm spring at the engine–gearbox joint'],
-        [/Eng_Alternator/, 'Alternator and auxiliary drive', 'Pulley, drive belt and alternator casing'],
-        [/Eng_TimingCover/, 'Timing belt cover', 'At the right-hand end of the engine'],
+        [/Eng_Intercooler_DiamondGuard/, 'Intercooler screen', 'Expanded metal protects the cooling fins below'],
+        [/Eng_Intercooler_Mounts/, 'Intercooler mounts', 'Four brackets carry the cooler on rubber cushions'],
+        [/Eng_Intercooler/, 'Air-to-air intercooler', 'The left lid vent admits cooling air across the core'],
+        [/Eng_Supercharger_Discharge|Eng_Supercharger_SC12_Outlet/, 'Supercharger outlet', 'Carries compressed air to the rear intercooler tank'],
+        [/Eng_Supercharger_Clutch/, 'Supercharger clutch', 'Couples the belt pulley to the SC12 drive'],
+        [/Eng_Supercharger/, 'SC12 supercharger', 'Belt-driven Roots blower beneath the intake manifold'],
+        [/Eng_ValveCover_OilCap/, 'Oil filler cap', 'Eight raised grips and a molded oil-can emblem'],
+        [/Eng_ValveCover_PlugValley/, 'Spark plug cover', 'Recessed plate between the cam covers'],
+        [/Eng_ValveCover_Fasteners/, 'Cam cover fastener', 'Cap nut, washer and rubber seal'],
+        [/Eng_ValveCover_Intake/, 'Intake cam cover', 'TOYOTA lettering, oil filler and breather connection'],
+        [/Eng_ValveCover_Exhaust/, 'Exhaust cam cover', 'TWIN CAM 16 and SUPER CHARGER lettering'],
+        [/Eng_ValveCover/, '4A-GZE cam cover', 'Cast aluminum with recessed lettering'],
+        [/Eng_Ignition_Distributor/, 'Ignition distributor', 'One coil lead and four cylinder leads under the hood'],
+        [/Eng_Ignition_CoilLead/, 'Coil lead', 'The fifth red lead runs to the distributor'],
+        [/Eng_Ignition_Coil/, 'Ignition coil', 'High-tension connection beside the timing cover'],
+        [/Eng_Ignition/, 'Ignition wiring', 'Plug leads, separator and distributor'],
+        [/Eng_Intake_ChargeElbowClamp/, 'Charge hose clamp', 'Stainless band with worm screw'],
+        [/Eng_Intake_ChargeElbow/, 'Intercooler return', 'The black elbow delivers cooled air to the intake manifold'],
+        [/Eng_Intake_AirMeter/, 'Air flow meter', 'Measures incoming air upstream of the throttle'],
+        [/Eng_Intake_ThrottleElbow/, 'Throttle inlet', 'The cast elbow takes fresh air from the air flow meter'],
+        [/Eng_Intake_ThrottleBody/, 'Throttle body', 'Mechanical throttle on the supercharger inlet'],
+        [/Eng_IntakePlenum_FuelRail/, 'Fuel rail', 'Four injectors and a vacuum-referenced pressure regulator'],
+        [/Eng_IntakePlenum/, 'Intake manifold', 'Plenum and four runners above the SC12'],
+        [/Eng_Battery_Terminals/, 'Battery terminals', 'Insulated positive terminal and chassis ground'],
+        [/Eng_Battery/, '12 V battery', 'Hold-down strap and warning labels beside the intercooler'],
+        [/Eng_Coolant_PressureCap/, 'Coolant pressure cap', 'Stamped metal with a yellow warning label'],
+        [/Eng_Coolant_OverflowTank/, 'Coolant reservoir', 'Molded bottle connected to the recovery hose'],
+        [/Eng_Coolant_Recovery/, 'Coolant recovery hose', 'Links the filler neck to the vented reservoir'],
+        [/Eng_Coolant_WaterLines/, 'Coolant pipes', 'Supply and return between the engine and front radiator'],
+        [/Eng_Coolant_CrossHose/, 'Braided line', 'Clipped across the timing end of the engine'],
+        [/Eng_Coolant/, 'Coolant filler neck', 'Pressure cap, hose junctions and return pipe'],
+        [/Eng_Harness_RelayBox/, 'Fuse and relay box', 'Distribution box beside the intercooler'],
+        [/Eng_Harness_Starter/, 'Starter motor', 'Solenoid and electrical terminal at the bellhousing'],
+        [/Eng_Harness_PowerFeed/, 'Battery cable', 'Heavy leads to the fuse box and starter solenoid'],
+        [/Eng_Harness_FuelInjection/, 'Injector wiring', 'Four branches along the fuel rail'],
+        [/Eng_Harness_Coil/, 'Ignition coil wiring', 'Low-voltage connector on the coil'],
+        [/Eng_Harness_TimingEnd/, 'Alternator harness', 'Taped branch around the timing cover'],
+        [/Eng_Harness_AirMeter/, 'Air flow meter wiring', 'Keyed plug below the intercooler'],
+        [/Eng_Harness_Throttle/, 'Throttle wiring', 'Connector branches at the throttle body'],
+        [/Eng_Harness_Blower/, 'Supercharger wiring', 'Clutch circuit at the SC12'],
+        [/Eng_Harness_WaterOutlet/, 'Coolant sensor lead', 'Two wires at the cylinder head outlet'],
+        [/Eng_Harness/, 'Engine wiring harness', 'Corrugated loom and fasteners along the cabin bulkhead'],
+        [/Eng_ThrottleCable_Actuator/, 'Cruise control actuator', 'Diaphragm and cable on the forward bulkhead'],
+        [/Eng_ThrottleCable/, 'Throttle linkage', 'Paired cables, bellcrank and return springs'],
+        [/Eng_Vacuum_CamBreather/, 'Breather hose', 'Runs from the intake cam cover to the inlet elbow'],
+        [/Eng_Vacuum_Regulator/, 'Regulator hose', 'Manifold pressure connection at the fuel rail'],
+        [/Eng_Vacuum/, 'Vacuum lines', 'Small hoses beside the throttle body'],
+        [/Eng_Clutch/, 'Clutch and flywheel', 'Diaphragm spring and pressure plate beside the E51'],
+        [/Eng_Alternator/, 'Alternator', 'Vented housing, copper windings and drive pulley'],
+        [/Eng_Accessory_Crank/, 'Crankshaft pulley', 'Drives the auxiliary belts at the timing end'],
+        [/Eng_Accessory_WaterPump/, 'Water pump', 'Cast housing and drive pulley'],
+        [/Eng_Accessory_Compressor/, 'Air conditioning compressor', 'Pulley and clutch beneath the alternator'],
+        [/Eng_Accessory_Idlers/, 'Accessory belt idlers', 'Guide the two belt runs'],
+        [/Eng_Accessory_EngineMount/, 'Engine mount', 'Bracket at the timing end of the block'],
+        [/Eng_Accessory_Belt/, 'Accessory drive belt', 'Grooved rubber belt on the crank pulley'],
+        [/Eng_Accessory/, 'Accessory connections', 'Wiring and line fittings at the belt drive'],
+        [/Eng_TimingCover/, 'Timing belt cover', 'Ribbed housing with the 4A-GZE badge'],
+        [/Eng_4AGZE_CylinderHead/, 'Cylinder head', 'Cast aluminum head beneath the twin cam covers'],
+        [/Eng_4AGZE_OilFilter/, 'Oil filter', 'Spin-on filter and mounting bracket'],
+        [/Eng_4AGZE_OilCooler/, 'Oil cooler', 'Oil feed and return hoses'],
+        [/Eng_4AGZE_OilPan/, 'Oil pan', 'Stepped steel sump with pressed ribs and drain plug'],
+        [/Transaxle_E51_OilCooler/, 'E51 oil cooler', 'External return pipe with bolted unions'],
+        [/Transaxle_E51_Bell/, 'E51 bellhousing', 'Clutch housing at the engine mounting face'],
+        [/Transaxle_E51_Selector/, 'E51 selector fittings', 'Shift cable brackets on the case'],
+        [/Exh_Pipe_Catalyst/, 'Catalytic converter', 'Converter fitted to the photographed car'],
+        [/Exh_Pipe_HeatShield/, 'Exhaust heat shield', 'Formed sheet metal below the luggage compartment'],
         [/ShiftControl_ShiftCable/, 'Shift cable', 'Fore-and-aft stick movement engages the gear'],
         [/ShiftControl_SelectCable/, 'Select cable', 'Side-to-side stick movement selects the shift gate'],
         [/ShiftControl_Bulkhead/, 'Rear bulkhead grommet', 'Both gearshift cables pass from the cabin into the engine bay here'],
@@ -827,9 +906,10 @@
             const isCaster = !isGlass && (SHADOW_CASTER_RE.test(obj.name) ||
               /Transaxle_E51|Teardrop_Rim|Subframe|Suspension_Arm|Chassis_FuelTank|MR2_Seat_/.test(obj.name));
 
-            obj.castShadow = isCaster;
+            const underLid = /^MR2_(Eng_|EngineBay_|Trunk_HarnessRelay_)/.test(obj.name);
+            obj.castShadow = isCaster || (underLid && !/Notice|Script|_Print/.test(obj.name));
             if (isCaster) groundShadows.addCaster(obj);
-            obj.receiveShadow = isCaster || /Floor|Carpet|Dash|Seat|EngineLid|Trunk|Frunk/.test(obj.name);
+            obj.receiveShadow = isCaster || underLid || /Floor|Carpet|Dash|Seat|EngineLid|Trunk|Frunk/.test(obj.name);
             if (isHeadlightLens) obj.renderOrder = 2;
             allPickableMeshes.push(obj);
             if (isExterior) exteriorBodySet.add(obj);
@@ -978,6 +1058,7 @@
         });
 
         if (!overrideModel) finishSurfaces(rootCar, 220, 0.64, 0.65);
+        if (!overrideModel) finishEngine(THREE, rootCar, engineEnclosure, renderer);
         dracoLoader.dispose();
         const cap = pivots.Pivot_Fuel_Cap;
         if (cap?.userData.liftOffset && cap.userData.parkOffset) {
@@ -1590,7 +1671,7 @@
       overlayToggle.hidden = !currentPhoto?.photo || !!overrideModel;
       if (overlayToggle.hidden || overlayToggle.dataset.view !== detail) closeOverlay();
       overlayToggle.dataset.view = detail;
-      detailPhoto.dataset.preset = detail;
+      detailPhoto.dataset.preset = currentPhoto?.reference || detail;
       detailPhoto.hidden = !detail || !!overrideModel;
       const drawingPage = referenceViews.get(detail)?.drawingPage;
       detailPhoto.textContent = drawingPage ? 'Factory drawing' : 'Reference photo';
@@ -1715,6 +1796,7 @@
     const cabinParts = /^(?:MR2_)(?:Seat|DoorCard|Pedal|SteeringWheel|InstrumentCluster|SwitchPod|Dash|ClimateControl|CassetteStereo|Shifter|Handbrake|CenterConsole|Int_)/;
     // Camera targets use the exported model’s Y-up, 1:18 coordinates.
     // Radius is expressed at the 30° orbit lens; the render loop dollies smoothly for each preset FOV.
+    const detachedEngine = /^MR2_(?:Exh_Header_FourToTwo_|Eng_(?!4AGZE_OilCooler|Battery|Coolant|Harness_(?!Starter)|Intercooler|Clutch|Intake_AirMeter|Accessory_(?:ACGrommets|Leads)|Ignition_Coil|ThrottleCable_(?:Actuator|Sheaths)|Supercharger_Discharge))/;
     const referenceViews = new Map([
       ['cabin',        { label: 'Driver’s view', cabin: true }],
       ['seats',        { label: 'Leather seats and belts', theta: -0.87, phi: 1.03, radius: 176, fov: 32, center: new THREE.Vector3(-11, 34, -2), isolate: /MR2_(Seat|CenterConsole|Handbrake|Shifter|Int_Cabin_Floor)/ }],
@@ -1723,9 +1805,12 @@
       ['door',         { label: 'Door trim', theta: 1.42, phi: 1.37, radius: 112, fov: 32, center: new THREE.Vector3(5, 30, -40), isolate: /MR2_DoorCard_L/ }],
       ['pedals',       { label: 'Pedal box', theta: -2.916, phi: 1.30, radius: 46, fov: 41, center: new THREE.Vector3(30.5, 20.9, -23.6), isolate: /MR2_Pedal/ }],
       ['cluster',      { label: 'Instruments', theta: -Math.PI, phi: 1.42, radius: 48, fov: 32, center: new THREE.Vector3(22, 44, -20), isolate: /MR2_(InstrumentCluster|SwitchPod|Dashboard)/ }],
-      ['engine',       { label: 'Engine bay', theta: Math.PI, phi: 0.56, radius: 111, fov: 31, center: new THREE.Vector3(-55, 42, 0), panels: { engineLid: 1 } }],
-      ['wiring',       { label: 'Ignition and wiring', theta: 2.48, phi: 0.56, radius: 66, fov: 34, center: new THREE.Vector3(-55, 39, 9), isolate: /MR2_Eng_/ }],
-      ['loom',         { label: 'Engine harness', theta: 2.86, phi: .61, radius: 115, fov: 31, center: new THREE.Vector3(-53, 37, 2), isolate: /MR2_Eng_(Harness|Ignition|Battery)/, drawingPage: 1063 }],
+      ['engine', { label: 'Engine bay', theta: 3.08, phi: .43, radius: 82, fov: 32, center: new THREE.Vector3(-60.9, 40.1, 0), panels: { engineLid: 1 }, reference: 'photo-4a-gze-supercharged-engine' }],
+      ['wiring', { label: 'Ignition leads and plug boots', theta: 2.69, phi: .78, radius: 39, fov: 31, center: new THREE.Vector3(-56.50, 40.8, 10.1), panels: { engineLid: 1 }, reference: 'photo-ignition-leads-and-plug-boots' }],
+      ['intake', { label: 'Intake and intercooler', theta: 2.52, phi: 1.09, radius: 100, fitAspect: 1.11, fov: 31, center: new THREE.Vector3(-63.9, 33.3, -1.5), isolate: /^MR2_Eng_(?:Supercharger|Intercooler|Intake_|IntakePlenum_CastRunners|ThrottleCable_Linkage|Vacuum_(?:Bypass|IdleUp))/, reference: 'photo-intercooler-and-clamped-charge-hoses' }],
+      ['longblock', { label: '4A-GZE', theta: 2.18, phi: 1.05, radius: 100, fitAspect: .94, fov: 34, center: new THREE.Vector3(-57.4, 29.5, 9.5), isolate: detachedEngine, reference: 'photo-4a-gze-accessory-drive' }],
+      ['blower', { label: 'SC12 supercharger', theta: 2.56, phi: 1.2, radius: 35, fitAspect: 1.34, fov: 34, center: new THREE.Vector3(-67.33, 28.7, 15.4), isolate: /^MR2_Eng_Supercharger_(?:SC12|Clutch)/, hide: /^MR2_Eng_Supercharger_SC12_Outlet/, reference: 'photo-4a-gze-accessory-drive' }],
+      ['loom', { label: 'Engine harness', theta: 2.95, phi: .65, radius: 109, fitAspect: 1.14, fov: 30, center: new THREE.Vector3(-57.1, 36, 1.6), isolate: /^MR2_Eng_(?:Harness|Ignition|Battery|Accessory_Leads)/, drawingPage: 1063 }],
       ['gearset',      { label: 'E51 internal gears', theta: -2.32, phi: .68, radius: 42, fov: 29, center: new THREE.Vector3(-60.0, 21.7, -11.7), isolate: /MR2_Transaxle_Internal/, drawingPage: 455 }],
       ['linkage',      { label: 'Gearshift cables and clutch hydraulics', theta: -1.43, phi: .83, radius: 158, fov: 31, center: new THREE.Vector3(-12, 22, -12), isolate: manualControls, drawingPage: 516 }],
       ['transmission', { label: 'E51 transaxle', theta: -2.23, phi: 1.13, radius: 91, fov: 31, center: new THREE.Vector3(-60, 20, -9), isolate: gearboxParts }],
@@ -1807,9 +1892,11 @@
         if (/SteeringWheel/.test(name)) offset.set(6, 8, -10);
         else if (/Dashboard|InstrumentCluster|SwitchPod|DashClock|ClimateControl|CassetteStereo/.test(name)) offset.set(12, 6, 0);
       } else if (parent === 'Pivot_Engine_4AGZE') {
-        if (/Eng_Intercooler/.test(name)) offset.set(0, 18, -12);
-        else if (/Eng_ValveCover|Eng_Ignition/.test(name)) offset.y = 10;
-        else if (/Eng_Intake/.test(name)) offset.set(6, 12, 0);
+        // Keep lettering, terminal boots, clamps and conduit on their parts.
+        if (/Eng_(?:Intercooler|Intake_ChargeElbow|Supercharger_Discharge)/.test(name)) offset.set(0, 20, -8);
+        else if (/Eng_(?:ValveCover|Ignition_(?!Coil)|ThrottleCable)/.test(name)) offset.y = 10;
+        else if (/Eng_(?:Intake|Vacuum|Harness_(?:Throttle|FuelInjection)|Supercharger)/.test(name)) offset.set(-11, 0, 0);
+        else if (/Eng_(?:Battery|Harness_(?:PowerFeed|RelayBox))/.test(name)) offset.set(11, 5, -11);
       } else if (parent === 'Pivot_Exhaust_System') {
         if (/Exh_Muffler|Exhaust_Tip/.test(name)) offset.x = -14;
       } else if (parent === 'Pivot_Body_Assembly') {
@@ -1923,8 +2010,8 @@
     };
     const footwellLighting = { ...cabinLighting, lower: 3.0, exposure: 1.08 };
     const engineLighting = {
-      sky: .48, key: 2.1, rim: 1.1, lower: .12,
-      environment: 1.15, exposure: .98, ground: new THREE.Color(0x39414c),
+      sky: .52, key: 2.08, rim: .83, lower: .11,
+      environment: 1.27, exposure: .96, ground: new THREE.Color(0x39414c),
     };
     const undersideLighting = {
       ...engineLighting, key: 1.5, lower: 2.5, environment: 1.75, exposure: 1.05,
@@ -1932,17 +2019,20 @@
     const liftFillPosition = detailFill.position.clone();
     const driverDoorFillPosition = new THREE.Vector3(-150, 52, -75);
     const cabinDetails = new Set(['seats', 'console', 'shifter', 'door', 'pedals', 'cluster']);
-    const powertrainDetails = new Set(['engine', 'wiring', 'loom', 'linkage', 'transmission', 'gearset', '4A-GZE Supercharged engine']);
+    const powertrainDetails = new Set(['engine', 'wiring', 'intake', 'longblock', 'blower', 'loom', 'linkage', 'transmission', 'gearset', '4A-GZE Supercharged engine']);
 
     function updateInspectionLighting(pose) {
       let lighting = exteriorLighting;
       if (pose?.group === 'Interior' || cabinDetails.has(selectedView)) {
         // The pedal faces catch light through the open driver's door.
         lighting = selectedView === 'pedals' || selectedView === 'photo-pedal-box-and-driver-s-footrest' ? footwellLighting : cabinLighting;
-      } else if (pose?.group === 'Powertrain' || powertrainDetails.has(selectedView)) {
+      } else if (pose?.group === 'Powertrain' || pose?.group === 'Engine details' || powertrainDetails.has(selectedView)) {
         lighting = pose?.hideFloor ? undersideLighting : engineLighting;
       }
 
+      if (lightInspection(lighting === engineLighting && state.explode < .03)) {
+        renderer.shadowMap.needsUpdate = true;
+      }
       // The light banks stay in the studio as the driver turns or the car orbits.
       // The driver-eye transition follows the same interpolation as the camera.
       const t = state.cabinBlend;
@@ -2071,7 +2161,10 @@
       const rearScale = Math.max(1, 1.56 / camera.aspect, .76 / availableHeight);
       const portraitMargin = THREE.MathUtils.clamp(1.5 - camera.aspect, 0, 1);
       const closeUp = isDetailView(selectedView) || selectedView === '14" Teardrop wheel' || selectedView === '4A-GZE Supercharged engine' || selectedView === 'fuel';
-      const minimumAspect = ['transmission', 'gearset', 'seats', 'loom', 'door', 'linkage'].includes(selectedView) ? 1.47 : closeUp ? 1.02 : 1.52 + .06 * portraitMargin;
+      // The detached engine is tall. The installed bay and suspended loom
+      // need more horizontal room, especially on a portrait phone.
+      const wideDetail = ['engine', 'wiring', 'transmission', 'gearset', 'seats', 'door', 'linkage'].includes(selectedView);
+      const minimumAspect = photoPose?.fitAspect ?? (wideDetail ? 1.47 : closeUp ? 1.02 : 1.52 + .06 * portraitMargin);
       const exteriorScale = THREE.MathUtils.lerp(Math.max(1, minimumAspect / camera.aspect, .76 / availableHeight), rearScale, state.rearLens);
       scene.fog.density = studioFogDensity / THREE.MathUtils.lerp(1, dolly * exteriorScale, Math.min(1, state.frontLens + state.rearLens));
       const assembledRadius = THREE.MathUtils.lerp(state.radius * exteriorScale * dolly, cabinRadius, state.cabinBlend);
@@ -2190,6 +2283,10 @@
             const panel = panels[panelKey];
             const opening = panelKey === 'fuel' ? THREE.MathUtils.smoothstep(state.fuel, 0, .48) : state[panelKey];
             piv.rotation[panel.axis] = rr[panel.axis] + opening * panel.angle;
+          } else if (pname === 'Pivot_Engine_Prop') {
+            // The stay swings up after the lid has cleared its folded tip.
+            const supported = THREE.MathUtils.smoothstep(state.engineLid, .52, 1);
+            piv.rotation.z = rr.z + piv.userData.liftRadians * supported * (1 - ex);
           } else if (pname === 'Pivot_Fuel_Cap') {
             const lifted = THREE.MathUtils.smoothstep(state.fuel, .54, .72);
             const parked = THREE.MathUtils.smoothstep(state.fuel, .72, 1);

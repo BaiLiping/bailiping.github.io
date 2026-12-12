@@ -1,8 +1,10 @@
-// Camera poses in the photo’s native frame. Coordinates use the exported glTF axes.
+// Camera fits use the physical model in millimetres, exported in glTF coordinates.
+// The last two references are a US 4A-GZE on a stand with its belts removed.
+const benchParts = /^MR2_Eng_(?!4AGZE_OilCooler|Battery|Coolant|Harness_(?!Starter)|Intercooler|Clutch|Intake_AirMeter|Accessory_(?:ACGrommets|Leads|Belt)|Ignition_Coil|ThrottleCable_(?:Actuator|Sheaths)|Supercharger_Discharge|Supercharger_SC12_Outlet)/;
 export const powertrainPhotoViews = {
   "4A-GZE Supercharged engine": {
-    theta: -3.08923, phi: 0.62207, roll: -0.00333,
-    distance: 111.3951, fov: 21.0, center: [-54.7632, 56.1281, 0.1389],
+    theta: -3.1028614, phi: 0.6029109, roll: -0.0023082,
+    distance: 110.2198938, fov: 21.8080637, center: [-56.1275816, 56.1281, 0.5664462],
     panels: { engineLid: 0.95433 },
   },
   "Engine bay and raised vented lid": {
@@ -11,38 +13,48 @@ export const powertrainPhotoViews = {
     panels: { engineLid: 1 },
   },
   "Intercooler and clamped charge hoses": {
-    theta: -2.35619, phi: 0.80285, roll: -0.18694,
-    distance: 51.2013, fov: 25.0, center: [-53.1528, 42.4769, -3.2095],
+    theta: -2.819686, phi: 0.65, roll: -0.5138194,
+    distance: 64.979863, fov: 20.2, center: [-53.8412365, 42.4769, -3.4857098],
     panels: { engineLid: 1 },
   },
   "4A-GZE intake plumbing and hoses": {
-    theta: -3.07097, phi: 0.59, roll: 0.21636,
-    distance: 49.1825, fov: 35.1467, center: [-57.0016, 38.1548, 11.2549],
+    theta: -3.251309, phi: 0.628, roll: 0.1736564,
+    distance: 91.5452526, fov: 20.2217143, center: [-57.0413017, 38.1548, 10.4286654],
     panels: { engineLid: 1 },
   },
   "Ignition leads and plug boots": {
-    theta: 2.63992, phi: 1.09956, roll: -0.06502,
-    distance: 27.1338, fov: 31.0, center: [-56.3851, 41.8525, 11.3121],
+    theta: 2.7528034, phi: 0.99, roll: 0.0882812,
+    distance: 70.8357725, fov: 11.2, center: [-55.6068279, 41.8525, 10.5578761],
     panels: { engineLid: 1 },
   },
   "Rear compartment harness connectors": {
-    theta: -3.10669, phi: 0.71558, roll: 0.0976,
-    distance: 17.1869, fov: 54.0, center: [-79.4323, 41.2642, 25.5707],
+    theta: 3.1399793, phi: 0.6437697, roll: -0.0094277,
+    distance: 15.8433415, fov: 48.6940279, center: [-78.6747015, 40.6389649, 25.8765339],
     panels: { trunk: 1 }, hide: /^MR2_Trunk_ServiceCarpet(?:_|$)/,
   },
   "E51 transaxle case and cooler pipe": {
-    theta: 0.4475, phi: 2.76826, roll: -0.49304,
-    distance: 48.1138, fov: 24.8931, center: [-59.6588, 18.6747, -7.5488],
-    hideFloor: true, hide: /^MR2_(?:Body_Shell_Unibody|SwayBar)_/,
+    theta: 0.6834073, phi: 2.9641002, roll: -0.6884857,
+    distance: 36.288269, fov: 36.993464, center: [-59.667867, 18.055556, -8.29983],
+    hideFloor: true,
   },
   "Transaxle output and rear CV axle": {
-    theta: 0.89, phi: 2.12, roll: -0.06,
-    distance: 33.0, fov: 48.0, center: [-68.9, 17.5, -20.1],
-    hideFloor: true, hide: /^MR2_(?:Body_Shell_Unibody|SwayBar)_/,
+    theta: 1.05289, phi: 2.1, roll: -0.15,
+    distance: 37.667545, fov: 39.996405, center: [-70.613687, 18.6, -26.434531],
+    hideFloor: true,
   },
   "Rear drivetrain viewed from below": {
-    theta: 3.13889, phi: 2.48198, roll: 0.00732,
-    distance: 129.0271, fov: 27.3764, center: [-77.3422, 17.106, 2.9297],
-    hideFloor: true, hide: /^MR2_Body_Shell_Unibody_/,
+    theta: 3.15, phi: 2.4228476, roll: -0.008,
+    distance: 92.072407, fov: 36.004165, center: [-77.161086, 18.055556, 3.035753],
+    hideFloor: true,
+  },
+  "4A-GZE pulleys and supercharger": {
+    theta: 2.1004003, phi: 1.1495811, roll: 0.0036819,
+    distance: 51.8812665, fov: 40.8848111, center: [-59.14528, 35.9890539, 18.471108],
+    isolate: benchParts, background: 0xeae8e6,
+  },
+  "Cam covers and distributor": {
+    theta: 2.6653372, phi: 0.7597417, roll: 0.0338212,
+    distance: 29.7722081, fov: 52.5581175, center: [-56.7580927, 41.8525, 12.9266486],
+    isolate: benchParts, background: 0xeae8e6,
   },
 };
