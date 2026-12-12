@@ -22,7 +22,7 @@ In Blender, the origin is on the ground halfway between the axles. +X points for
 
 | Measurement on the assembled mesh | Millimeters |
 | --- | ---: |
-| Length | 4536.7 |
+| Length | 4530.9 |
 | Width including mirrors | 2013.7 |
 | Height | 1299.0 |
 | Axle spacing | 2450 |
@@ -42,6 +42,19 @@ The main script builds the body, running gear and cabin, then fits the front, si
 | `refine_cabin.py` | Interior door panels, dashboard, display positions, rear seats and trim around the roof well |
 | `refine_engine.py` | Intake housings, exposed compressor faces and upper wiring routes |
 | `refine_drive.py` | Sectioned motor housing, rotor, stator, windings, phase leads, front axle joints and battery fittings |
+
+## Body curves
+
+The front fenders, fuel flap and marker seats share the same fitted surface. The section centers follow the hood. A curvature penalty smooths the sweep from the windshield to the lamps. The bumper and rear deck use separate profiles so the panel gaps, intake lips and moving parts remain distinct.
+
+| Source in `blender/exterior2/` | Role |
+| --- | --- |
+| `front_fit/fair_crowns.py` | Fits crown heights from views 04, 05, 24, 25, 44 and 47 and constrains shoulder width from views 34–37 |
+| `front_body.py`, `front_geom.py` | Forms the painted recess around each lens and shares the cut line with the fender |
+| `fair_bumper.py` | Rounds the front corners, refines the mesh at the intake creases and reseats the trim |
+| `fair_rear.py` | Fits the deck arc and spoiler height and smooths the reflections across the rear door seam and air intake |
+
+The fitted coefficients ship with the project. To refit after editing the guide points, install NumPy and SciPy and run `python blender/exterior2/front_fit/fair_crowns.py` before rebuilding. The final two scripts in the table run automatically after the seven detail passes. The packer uses 16-bit positions and 13-bit normals on the blue paint, glazing and soft top.
 
 ## Reference cameras and poses
 
