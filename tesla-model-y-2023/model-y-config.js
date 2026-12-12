@@ -3,7 +3,7 @@
 // Update this file (and the <head> preload token in index.html) when locking final
 // paint, GLB revision, calibrated cameras, rig pivot names, or explode tuning.
 
-export const ASSET_VERSION = 'my23-be44d516-1';
+export const ASSET_VERSION = 'my23-ec0db9fee1-2';
 export const VIEWS_URL = `./tesla-views.json?v=${ASSET_VERSION}`;
 
 export const VEHICLE = {
@@ -111,10 +111,12 @@ export function computePartOffset(meshName, parentName) {
     return null;
   }
   if (parentName === 'Pivot_Front_Drive') {
+    if (/Reduction_Gear|Diff_Gear/.test(meshName)) return [-3, 17, 26];
     if (/Case|Housing_?Top|Inverter_?Cover/.test(meshName)) return [12, 20, 0];
     return null;
   }
   if (parentName === 'Pivot_Rear_Drive') {
+    if (/Reduction_Gear|Diff_Gear/.test(meshName)) return [3, 17, -26];
     if (/Case|Housing_?Top|Inverter_?Cover/.test(meshName)) return [-14, 22, 0];
     return null;
   }

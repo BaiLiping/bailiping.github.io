@@ -8,7 +8,7 @@
   <script>
     if (location.hash === '#crv-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './honda-crv-2003.glb?v=728ac57971';
+    const modelFile = overrideModel || './honda-crv-2003.glb?v=0785015e3f24';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -19,21 +19,22 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2003 Honda CR-V EX 4WD (RD7)">
   <meta property="og:url" content="https://bailiping.com/honda-crv-2003/">
-  <meta property="og:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=9b0bce9882">
+  <meta property="og:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=b8f3cdbe33">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2003 Honda CR-V EX 4WD (RD7)">
-  <meta name="twitter:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=9b0bce9882">
+  <meta name="twitter:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=b8f3cdbe33">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model">
   <link rel="canonical" href="https://bailiping.com/honda-crv-2003/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2003 Honda CR-V EX 4WD (RD7) — Eternal Blue Pearl</title>
   <link rel="stylesheet" href="./studio.css?v=6b8b38f7e2">
+  <link rel="stylesheet" href="/assets/car-studio/photo-split.css?v=1">
   <link rel="stylesheet" href="/assets/car-studio/viewer-nav.css?v=2">
-  <script type="module" src="./studio.js?v=6de970e85b"></script>
+  <script type="module" src="./studio.js?v=afea5bf615a6"></script>
 </head>
 <body>
   <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">The interactive 2003 Honda CR-V EX 4WD (Eternal Blue Pearl) 3D studio viewer requires JavaScript.</p></noscript>
@@ -47,14 +48,19 @@
   </header>
   <section id="photo-room" aria-label="2003 Honda CR-V EX 4WD reference photographs" hidden>
     <figure>
-      <img id="photo" referrerpolicy="no-referrer" width="1600" height="1067" alt="">
+      <div class="photo-frame"><img id="photo" referrerpolicy="no-referrer" width="1600" height="1067" alt=""></div>
       <p id="photo-error" role="status" hidden>This reference view is unavailable.</p>
     </figure>
     <div id="photo-footer">
+      <label id="comparison-controls" hidden>Photo
+        <input id="comparison-split" aria-label="Photo and model split" type="range" min="0" max="100" value="50">
+        3D model
+      </label>
       <div class="photo-tools">
         <button id="previous-view" type="button" aria-label="Previous view">‹</button>
         <select id="photo-angle" aria-label="Camera angle"></select>
         <button id="next-view" type="button" aria-label="Next view">›</button>
+        <button id="compare-view" type="button" aria-pressed="false" aria-controls="comparison-controls" disabled>Compare</button>
         <button id="match-view" type="button" disabled>Match in 3D</button>
       </div>
       <p><span id="photo-subject">2003 Honda CR-V</span> · <span id="photo-credit">American Honda Press Archive &amp; Wikimedia Commons</span> · <a id="photo-source-link" href="https://hondanews.com/" hidden>View source</a> · <a id="full-photo" href="#" hidden>Full-size photo</a></p>
@@ -70,17 +76,20 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 2003 Honda CR-V"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=9b0bce9882" width="1200" height="630" alt="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model" decoding="async">
+    <img src="./preview.jpg?v=b8f3cdbe33" width="1200" height="630" alt="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
     <p id="drag-hint"><span class="mouse">Drag to orbit · Scroll to zoom · Click to interact</span><span class="touch">Drag to orbit · Pinch to zoom · Tap to interact</span><span class="cabin-hint mouse">Drag to look around · Scroll to zoom</span><span class="cabin-hint touch">Drag to look around · Pinch to zoom</span></p>
     <div id="tools" role="group" aria-label="Model controls">
       <button type="button" id="exploded-view" aria-pressed="false">Exploded view</button>
-      <button type="button" id="inspect-engine" aria-pressed="false" disabled>Engine bay</button>
       <button type="button" data-command="i" aria-pressed="false">Cabin view</button>
       <details id="more"><summary>Controls</summary>
         <section class="controls-panel" aria-label="Additional model controls">
+          <h2>Inspect the engine</h2>
+          <div class="panel-buttons">
+            <button type="button" id="inspect-engine" aria-pressed="false" disabled>Engine bay</button>
+          </div>
           <h2>Body panels &amp; cargo</h2>
           <div class="panel-buttons">
             <button type="button" data-panel="doorFL" aria-pressed="false" aria-keyshortcuts="1" disabled>Front-left door</button>
@@ -101,7 +110,7 @@
             <p>D opens all four doors. 1–4 operate each door individually. F opens the hood, K swings the right-hinged rear tailgate &amp; spare tire, L flips up the rear hatch glass, T deploys the folding cargo picnic table, U slides the moonroof, G opens the fuel filler, and V sweeps the wipers.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · Space rev K24A1 · M sound · H hide controls</p>
           </details>
-          <details class="notes"><summary>Model references</summary><div class="sources" id="reference-sources">
+          <details class="notes"><summary>Model references</summary><div class="sources" id="reference-sources"><p><a href="./honda-crv-2003.glb?v=0785015e3f24" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
             <p>Photo-matched 2003 USDM Honda CR-V EX 4WD (RD7 pre-facelift) reconstruction in Eternal Blue Pearl (B-96P) with unpainted dark-charcoal lower cladding and a black cloth interior. Equipped with the K24A1 2.4L DOHC i-VTEC inline-four (160 hp, 162 lb-ft), dash-mounted 4-speed automatic with Grade Logic Control, Real Time™ 4WD, 15&quot; 5-split-spoke EX alloys on P205/70R15 tires, power moonroof, right-hinged spare-carrying tailgate, independent flip-up rear glass, and built-in folding cargo picnic table (2,620 mm wheelbase, 4,537 mm overall length, 3,347 lbs curb weight).</p>
             <a href="#rear">Rear three-quarter view</a> · <a href="#crv-views">Compare with reference photos</a> · <a href="./frame-by-frame/">Frame-by-frame outline audit</a><br>
             <a href="https://hondanews.com/en-US/honda-automobiles/releases/release-9f9a8b5d2cfa6463d9dc60004c34c6cf-2003-honda-cr-v-specifications">American Honda Newsroom · 2003 Honda CR-V Official Press Archive &amp; Specifications</a><br>
@@ -116,8 +125,9 @@
     </div>
   </div>
   <script type="module">
+    import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
+    import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
     import * as THREE from './vendor/three-r170.js?v=31c84364';
-    import { createStudioFloor } from './studio-floor.js';
     import { applyStudioVisibility } from './studio-visibility.js';
     import { createPlanarMirror } from './mirror-reflection.js';
     import { interiorPhotoViews } from './interior-photo-views.js?v=a69947cd1a';
@@ -182,7 +192,7 @@
     renderer.toneMappingExposure = 0.94;
 
     const scene = new THREE.Scene();
-    const BG_HEX = 0xf1f2f3;
+    const BG_HEX = backdrop;
     const studioFogDensity = 0.00012;
     scene.background = new THREE.Color(BG_HEX);
     scene.fog = new THREE.FogExp2(BG_HEX, studioFogDensity);
@@ -247,7 +257,8 @@
     // -----------------------------------------------------------------------
     // 3. Studio Floor & Geometry-Aware Contact Shadows
     // -----------------------------------------------------------------------
-    const groundShadows = createStudioFloor(scene, renderer, BG_HEX);
+    studioLights(keyLight, rimLight);
+    const groundShadows = createStudioFloor(THREE, scene, renderer, 1000 / 18);
     const showroomFloor = groundShadows.floor;
     showroomFloor.name = 'StudioFloor';
 
@@ -533,6 +544,8 @@
 
     const engineButton = document.getElementById('inspect-engine');
     engineButton.addEventListener('click', () => {
+      document.getElementById('more').open = false;
+      document.querySelector('#more > summary').focus({ preventScroll: true });
       if (selectedView === 'engine') runCommand('r');
       else matchCrvView('engine');
     });
@@ -871,6 +884,7 @@
           }
         });
 
+        if (!overrideModel) finishSurfaces(rootCar, 253, 0.92, 1.04);
         dracoLoader.dispose();
         const cap = pivots.Pivot_FuelCap;
         if (cap?.userData.liftOffset && cap.userData.parkOffset) {
@@ -1230,7 +1244,7 @@
       delete document.documentElement.dataset.matchView;
       runCommand('r');
       selectedView = name;
-      if (isDetailView(name)) history.replaceState(null, '', '#' + name);
+      if (!carHidden() && isDetailView(name)) history.replaceState(null, '', '#' + name);
       state.explode = state.explodeTarget = state.xray = state.xrayTarget = 0;
       for (const key of Object.keys(panels)) state[key] = state[key + 'Target'] = 0;
       for (const offset of pullOffsets.values()) offset.cur.copy(offset.tgt);
@@ -1831,7 +1845,7 @@
 
     function animate(now) {
       framePending = false;
-      if (carHidden()) return;
+      if (carHidden() && !document.documentElement.classList.contains('compare-photos')) return;
       const frameTime = clock.getDelta();
       const dt = Math.min(frameTime, 0.08);
       const t = clock.elapsedTime;

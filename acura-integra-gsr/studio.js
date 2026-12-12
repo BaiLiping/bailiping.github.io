@@ -1,6 +1,6 @@
+import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
+import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
 import * as THREE from '../honda-civic-type-r/vendor/three-r170.js?v=31c84364';
-import {createStudioFloor} from '../honda-civic-type-r/studio-floor.js';
-import {receiveDaylight} from './ground-shadow.js?v=45a0842652';
 import {bindPartInteraction} from './part-interaction.js?v=83a794f017';
 
 const $ = selector => document.querySelector(selector);
@@ -556,7 +556,7 @@ function initGL() {
   renderer.setPixelRatio(capture?1:Math.min(devicePixelRatio,2));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;
-  scene=new THREE.Scene();scene.background=new THREE.Color(0xe7e8ea);
+  scene=new THREE.Scene();scene.background=new THREE.Color(backdrop);
   const lightMap = loadStudioLight();
   scene.add(new THREE.HemisphereLight(0xe8eff6, 0x60554c, .46));
   // Diffuse daylight enters the cockpit from the passenger window during inspection.
@@ -572,12 +572,12 @@ function initGL() {
   key.shadow.bias=-.00024;key.shadow.normalBias=.008;
   const edge=new THREE.DirectionalLight(0xe3edff,.30);edge.position.set(3,3,-4);scene.add(edge);
   camera=new THREE.PerspectiveCamera(32,1,.015,140);
-  floor=createStudioFloor(scene,renderer,0xe7e8ea);
-  receiveDaylight(floor.floor, key);
+  studioLights(key, edge, -1);
+  floor=createStudioFloor(THREE,scene,renderer);
   layout();
   const decoder = new THREE.DRACOLoader().setDecoderPath('../honda-civic-type-r/vendor/');
   const loader = new THREE.GLTFLoader().setDRACOLoader(decoder);
-  return Promise.all([loader.loadAsync('./integra.glb?v=a194823432'), lightMap])
+  return Promise.all([loader.loadAsync('./integra.glb?v=5bb06a598c0c'), lightMap])
     .then(([asset]) => asset).finally(() => decoder.dispose());
 }
 $('#previous-view').onclick=()=>setURL((active+frames.length-1)%frames.length,'integra-views');
@@ -764,6 +764,7 @@ try {
       node.material=node.material.clone();node.material.envMapIntensity=.30;
     }
   });
+  finishSurfaces(model, 4.38, 0.8, 1.3);
   const filler = model.getObjectByName('FuelDoor');
   if (filler) {
     panelSpec.fuel = ['FuelDoor', 'y', -1.34];

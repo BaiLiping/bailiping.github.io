@@ -1,4 +1,4 @@
-import * as THREE from './vendor/three-r170.js?v=99a624f7';
+import * as THREE from '/honda-civic-type-r/vendor/three-r170.js?v=655c60e5';
 
 // The reflection camera is behind the glass. Its off-axis frustum passes
 // through the glass boundaries, so each surface point samples its reflected

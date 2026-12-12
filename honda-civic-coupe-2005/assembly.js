@@ -18,6 +18,7 @@ export function detailDirection(name) {
   if (name.startsWith('Headlamp') || name==='FrontBumper') return [-1,.34,.47*side];
   if (name==='CylinderHead') return [-.46,-1.55,.48];
   if (name==='OilPan') return [-1.08,-.75,.49];
+  if (name==='TransaxleGearset') return [.9,.65,-1.05];
   if (name==='Engine') return [-.55,1.55,-.72];
   if (name==='ValveCover') return [-.69,1.6,.54];
   if (name==='AccessoryDrive') return [-.2,.27,1.4];

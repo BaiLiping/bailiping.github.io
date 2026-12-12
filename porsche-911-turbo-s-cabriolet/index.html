@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="modulepreload" href="./vendor/three-r170.js?v=99a624f7">
+  <link rel="modulepreload" href="/honda-civic-type-r/vendor/three-r170.js?v=655c60e5">
   <script>
     if (location.hash === '#porsche-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './porsche.glb?v=glb-c593febe67e0';
+    const modelFile = overrideModel || './porsche.glb?v=e25efec422b0';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -19,14 +19,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2027 Porsche 911 Turbo S Cabriolet (992.2)">
   <meta property="og:url" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/">
-  <meta property="og:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/preview.jpg?v=5d0e4b0d2f">
+  <meta property="og:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/preview.jpg?v=f0f56bd8bf">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2027 Porsche 911 Turbo S Cabriolet (992.2) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2027 Porsche 911 Turbo S Cabriolet (992.2)">
-  <meta name="twitter:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/preview.jpg?v=5d0e4b0d2f">
+  <meta name="twitter:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/preview.jpg?v=f0f56bd8bf">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2027 Porsche 911 Turbo S Cabriolet (992.2) 3D model">
   <link rel="canonical" href="https://bailiping.com/porsche-911-turbo-s-cabriolet/" />
   <link rel="icon" href="/favicon.ico" />
@@ -83,7 +83,7 @@
   <canvas id="stage" tabindex="0" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 2027 Porsche 911 Turbo S Cabriolet"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=5d0e4b0d2f" width="1200" height="630" alt="Front three-quarter view of the 2027 Porsche 911 Turbo S Cabriolet (992.2) 3D model" decoding="async">
+    <img src="./preview.jpg?v=f0f56bd8bf" width="1200" height="630" alt="Front three-quarter view of the 2027 Porsche 911 Turbo S Cabriolet (992.2) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -119,7 +119,7 @@
           </details>
           <details class="notes"><summary>Model references</summary><div class="sources">
             <p>This 992.2 Turbo S Cabriolet pairs Gentian Blue Metallic (1A) with the blue fabric roof (7V). Porsche’s <a href="?frame=62#porsche-views">high rear view</a> and <a href="?frame=63#porsche-views">side profile</a> show this combination. The other exterior photos show the black roof. The studio finish approximates the paint in these photos and varies with the viewing angle. The dimensions follow the October 2025 EU technical sheet. Trim and model years vary by market. The internal PDK gears use earlier 992.1 diagrams as a guide. The engine castings, wiring, concealed brake parts and seat contours are approximate.</p>
-            <a href="./source/turbo-s-cabriolet.blend?v=c593febe67e0" download>Editable Blender model</a> · <a href="./porsche.glb?v=glb-c593febe67e0" download>GLB</a> · <a href="./source/rebuild.zip?v=c593febe67e0" download>Rebuild source</a> · <a href="./source/curve-review.json?v=c593febe67e0">Silhouette measurements</a> · <a href="./review.html">Earlier black-roof review</a><br>
+            <a href="./source/turbo-s-cabriolet.blend?v=d27523d296bd" download>Editable Blender model</a> · <a href="./porsche.glb?v=e25efec422b0" download>GLB</a> · <a href="./source/rebuild.zip?v=1a4fc40593a9" download>Rebuild source</a> · <a href="./source/curve-review.json?v=78314782d92e">Silhouette measurements</a> · <a href="./review.html">Earlier black-roof review</a><br>
             <a href="#rear">Rear three-quarter view</a> · <a href="?frame=63&amp;compare=1#porsche-views">Compare side profile</a> · <a href="?frame=62&amp;compare=1#porsche-views">Compare rear three-quarter</a> · <a href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A.7V&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Compare on Porsche’s configurator</a><br>
             <a href="https://newsroom.porsche.com/en/press-kits/pfv-porsche-911-turbo-s.html">911 Turbo S Press Kit &amp; Powertrain Illustrations · Porsche Newsroom</a><br>
             <a href="https://newsroom.porsche.com/dam/jcr%3Aba520cc9-70d6-4b3b-91f0-514c4b1aa3c7/pag-911-turbo-s-cabriolet-en.pdf">911 Turbo S Cabriolet Technical Data · Porsche AG (PDF)</a><br>
@@ -131,8 +131,10 @@
     </div>
   </div>
   <script type="module">
-    import * as THREE from './vendor/three-r170.js?v=99a624f7';
-    import { createPlanarMirror } from './mirror-reflection.js?v=mr-3c1';
+    import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
+    import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
+    import * as THREE from '/honda-civic-type-r/vendor/three-r170.js?v=655c60e5';
+    import { createPlanarMirror } from './mirror-reflection.js?v=studio-1';
     const { GLTFLoader, DRACOLoader } = THREE;
 
     // -----------------------------------------------------------------------
@@ -174,7 +176,7 @@
     renderer.toneMappingExposure = 0.98;
 
     const scene = new THREE.Scene();
-    const BG_HEX = 0xfefefe;
+    const BG_HEX = backdrop;
     const studioFogDensity = 0.000076;
     scene.background = new THREE.Color(BG_HEX);
     scene.fog = new THREE.FogExp2(BG_HEX, studioFogDensity);
@@ -300,78 +302,9 @@
     // -----------------------------------------------------------------------
     // 3. Studio Floor (Contact Shadows aligned to 992.2 Turbo S wheelbase & wide track)
     // -----------------------------------------------------------------------
-    let studioFloor = null;
-    function buildSpecimenFloor() {
-      const c = document.createElement('canvas');
-      c.width = c.height = 2048;
-      const ctx = c.getContext('2d');
-
-      ctx.fillStyle = '#fbfcff';
-      ctx.fillRect(0, 0, 2048, 2048);
-
-      function contactShadow(cx, cy, rx, ry, opacity) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(rx, ry);
-        const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-        gradient.addColorStop(0, `rgba(24,29,35,${opacity})`);
-        gradient.addColorStop(0.58, `rgba(24,29,35,${opacity * 0.72})`);
-        gradient.addColorStop(1, 'rgba(24,29,35,0)');
-        ctx.fillStyle = gradient;
-        ctx.fillRect(-1, -1, 2, 2);
-        ctx.restore();
-      }
-      // Anchor the shadow between the contact patches. The real-time
-      // shadow map below supplies the changing outline of the body.
-      contactShadow(1014, 1026, 148, 77, 0.24);
-      contactShadow(1020, 1024, 128, 62, 0.54);
-      contactShadow(1024, 1024, 116, 50, 0.86);
-      for (const axle of [-57, 57]) {
-        contactShadow(1024 + axle, 1024, 56, 49, 0.81);
-        contactShadow(1024 + axle, 1024, 47, 45, 0.78);
-      }
-      // 992.2 Turbo S wheelbase 2450 mm (+/-68.1 units -> +/-58 px), wide Turbo track (~1583 F / 1600 R -> +/-38 px)
-      for (const axle of [-58, 58]) {
-        for (const side of [-38, 38]) {
-          contactShadow(1024 + axle, 1024 + side, 21, 12.5, 0.88);
-          contactShadow(1024 + axle, 1024 + side, 12, 8, 0.98);
-        }
-      }
-
-      const tex = new THREE.CanvasTexture(c);
-      tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-      tex.colorSpace = THREE.SRGBColorSpace;
-      const geo = new THREE.PlaneGeometry(24000, 24000);
-      tex.repeat.set(10, 10);
-      tex.offset.set(-4.5, -4.5);
-      const mat = new THREE.MeshStandardMaterial({
-        map: tex,
-        roughness: 0.90,
-        metalness: 0.02,
-      });
-      mat.onBeforeCompile = shader => {
-        shader.vertexShader = 'varying vec2 vGround;\n' + shader.vertexShader.replace(
-          '#include <begin_vertex>', '#include <begin_vertex>\nvGround = position.xy;'
-        );
-        shader.fragmentShader = 'varying vec2 vGround;\n' + shader.fragmentShader
-          .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>')
-          .replace(
-          '#include <fog_fragment>',
-          `float distanceFade = smoothstep(165.0,610.0,length(vGround));
-           vec2 grainCell = floor(vGround*3.4);
-           float grain = fract(52.9829 * fract(dot(grainCell,vec2(.06711056,.00583715))))-.5;
-           float grainStrength = .064/(1.0+length(fwidth(vGround))*1.5);
-           gl_FragColor.rgb = min(vec3(1.), gl_FragColor.rgb * vec3(1.027,1.034,1.048) * mix(.67,1.,getShadowMask()));
-           gl_FragColor.rgb = mix(gl_FragColor.rgb+grain*grainStrength,fogColor,distanceFade);`
-        );
-      };
-      studioFloor = new THREE.Mesh(geo, mat);
-      studioFloor.rotation.x = -Math.PI / 2;
-      studioFloor.position.y = -0.1;
-      studioFloor.receiveShadow = true;
-      scene.add(studioFloor);
-    }
-    buildSpecimenFloor();
+    studioLights(keyLight, rimLight);
+    const groundShadows = createStudioFloor(THREE, scene, renderer, 1000 / 18);
+    const studioFloor = groundShadows.floor;
 
     // -----------------------------------------------------------------------
     // 4. Part Metadata Catalog (992.2 Porsche 911 Turbo S Cabriolet)
@@ -695,6 +628,7 @@
             const isCaster = SHADOW_CASTER_RE.test(obj.name) || /Fuel_Flap|Fuel_Cap/.test(obj.name);
 
             obj.castShadow = isCaster;
+            if (isCaster) groundShadows.addCaster(obj);
             obj.receiveShadow = isCaster || /Floor|Carpet|Dash|Seat|EngineLid|Rear_Lid|Front_Grille|Front_Intake|Front_Radiator|Rotor|Caliper|Spoke/.test(obj.name);
             if (isHeadlightLens) obj.renderOrder = 2;
             allPickableMeshes.push(obj);
@@ -1068,6 +1002,7 @@
           }
         });
 
+        if (!overrideModel) finishSurfaces(rootCar, 253, 0.55, 0.72);
         dracoLoader.dispose();
         const cap = pivots.Pivot_Fuel_Cap;
         if (cap?.userData.liftOffset && cap.userData.parkOffset) {
@@ -2174,7 +2109,10 @@
       if (!active) {
         wasMoving = false;
         if (!shadowDirty && !resolutionChanged) return;
-        if (shadowDirty) renderer.shadowMap.needsUpdate = true;
+        if (shadowDirty) {
+          groundShadows.update();
+          renderer.shadowMap.needsUpdate = true;
+        }
         orientPaintEnvironment();
         renderer.render(scene, camera);
         shadowDirty = false;
@@ -2355,6 +2293,7 @@
         }
         shadowDirty = true;
         if (now - lastShadowTime > 100) {
+          groundShadows.update();
           renderer.shadowMap.needsUpdate = true;
           lastShadowTime = now;
           shadowDirty = false;

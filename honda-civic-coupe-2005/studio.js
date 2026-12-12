@@ -1,6 +1,7 @@
-import {createAssemblyPicker,detailDirection} from './assembly.js?v=c52edca6';
+import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
+import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
+import {createAssemblyPicker,detailDirection} from './assembly.js?v=c1b85ab52709';
 import * as T from '/honda-civic-type-r/vendor/three-r170.js';
-import {createStudioFloor} from '/honda-civic-type-r/studio-floor.js';
 const $ = id => document.getElementById(id);
 const vec = a => new T.Vector3(...a);
 const canvas = $('stage');
@@ -403,12 +404,12 @@ function openExplodedLink() {
   focusAssembly(cfg.parts.some(part => part.node === requested) ? requested : '');
 }
 async function init(){
-  cfg=await (await fetch('studio.json?v=c52edca6')).json();
+  cfg=await (await fetch('studio.json?v=889ebe326285')).json();
   $('spec').textContent=cfg.subtitle;
   renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:params.has('capture')});
   renderer.setPixelRatio(params.has('capture')?1:Math.min(devicePixelRatio,2));
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;
-  scene=new T.Scene();scene.background=new T.Color(0xe8ebed);
+  scene=new T.Scene();scene.background=new T.Color(backdrop);
   // Studio Small 09 by Sergej Majboroda (Poly Haven, CC0). The texture
   // encodes linear radiance divided by 32 before conversion to sRGB.
   const studio = await new T.TextureLoader().loadAsync('studio-light.webp');
@@ -428,12 +429,14 @@ async function init(){
   const fill = new T.DirectionalLight(0xebf1ff, .52);
   fill.position.set(-5,2,-4);
   scene.add(fill);
-  const ground=createStudioFloor(scene,renderer,0xe8ebed);
+  studioLights(key, fill, -1);
+  const ground=createStudioFloor(T,scene,renderer);
   floor=ground.floor;
   camera=new T.PerspectiveCamera(32,1,.012,1200);
   const draco=new T.DRACOLoader().setDecoderPath('/honda-civic-type-r/vendor/');
   const gltf=await new T.GLTFLoader().setDRACOLoader(draco).loadAsync(cfg.model).finally(()=>draco.dispose());
   model=gltf.scene;scene.add(model);model.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;if(o.castShadow)ground.addCaster(o);}});
+  finishSurfaces(model, 4.46, 1.17, 1.44);
   for(const p of cfg.parts){const object=model.getObjectByName(p.node);if(!object)throw Error('Missing assembly '+p.node);const wide=vec(p.offset),tall=vec(p.portraitOffset||p.offset);parts.push({object,original:object.position.clone(),wide,tall,offset:wide});}
   for(const a of cfg.actions||[]){
     const button=document.createElement('button');button.textContent=a.label;button.setAttribute('aria-pressed','false');$('actions').append(button);

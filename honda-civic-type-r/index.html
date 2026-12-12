@@ -10,7 +10,7 @@
     // ?hud=0 starts with the header and toolbar hidden, as the H key does (for captures).
     if (pageQuery.get('hud') === '0') document.documentElement.classList.add('hide-hud');
     const overrideModel = pageQuery.get('model');
-    const modelFile = overrideModel || './honda_civic_type_r.glb?v=dce13de8c3';
+    const modelFile = overrideModel || './honda_civic_type_r.glb?v=91a362263933';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -21,14 +21,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2020 Honda Civic Type R (FK8)">
   <meta property="og:url" content="https://bailiping.com/honda-civic-type-r/">
-  <meta property="og:image" content="https://bailiping.com/honda-civic-type-r/preview.jpg?v=8ef4b4630e">
+  <meta property="og:image" content="https://bailiping.com/honda-civic-type-r/preview.jpg?v=ec28b47c77">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2020 Honda Civic Type R (FK8)">
-  <meta name="twitter:image" content="https://bailiping.com/honda-civic-type-r/preview.jpg?v=8ef4b4630e">
+  <meta name="twitter:image" content="https://bailiping.com/honda-civic-type-r/preview.jpg?v=ec28b47c77">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model">
   <link rel="canonical" href="https://bailiping.com/honda-civic-type-r/" />
   <link rel="icon" href="/favicon.ico" />
@@ -74,7 +74,7 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a Boost Blue Pearl Honda Civic Type R"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=8ef4b4630e" width="1200" height="630" alt="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model" decoding="async">
+    <img src="./preview.jpg?v=ec28b47c77" width="1200" height="630" alt="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -118,7 +118,7 @@
             <p>The gear selector sets the gear the transaxle turns in. Its shafts and gears show in the exploded view and in x-ray.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · H hide controls</p>
           </details>
-          <details class="notes"><summary>Model references</summary><div class="sources">
+          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./honda_civic_type_r.glb?v=91a362263933" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
         <p>Photo-matched 2020 U.S. Civic Type R (FK8) in Boost Blue Pearl, left-hand drive. Exterior references: American Honda’s 360° colour-selector renders and Honda’s factory three-view drawing. Concealed geometry, materials and mechanisms remain approximate.</p>
         <a href="https://web.archive.org/web/20200924143435/https://automobiles.honda.com/2020/civic-type-r">2020 Civic Type R 360° colour selector · American Honda (Internet Archive)</a><br>
         <a href="https://hondanews.com/en-US/honda-automobiles/releases/release-9349200e0db74014eece042d0a003399-2020-civic-type-r-specifications-features">2020 Civic Type R specifications · Honda</a><br>
@@ -141,6 +141,8 @@
     </div>
   </div>
   <script type="module">
+    import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
+    import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
     import * as THREE from './vendor/three-r170.js?v=655c60e5';
     import { createPlanarMirror } from './mirror-reflection.js?v=a806e09fc7';
     import { createPaintEnvironment } from './paint-studio.js?v=82dae1c2f2';
@@ -193,7 +195,7 @@
     renderer.toneMappingExposure = LOOK.exposure;
 
     const scene = new THREE.Scene();
-    const BG_HEX = 0xf1f2f3;
+    const BG_HEX = backdrop;
     const studioFogDensity = 0.00014;
     scene.background = new THREE.Color(BG_HEX);
     scene.fog = new THREE.FogExp2(BG_HEX, studioFogDensity);
@@ -261,88 +263,16 @@
     // -----------------------------------------------------------------------
     // 3. Studio floor
     // -----------------------------------------------------------------------
-    // Honda's views are rendered on white. A matched photo pose swaps in a white,
-    // unlit floor with the same contact shadows so the two meet across the split.
-    const floorMaterials = {};
-    let floorMesh;
-    function buildSpecimenFloor() {
-      const c = document.createElement('canvas');
-      c.width = c.height = 1024;
-      const ctx = c.getContext('2d');
-      ctx.scale(0.5, 0.5);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 2048, 2048);
-
-      // Soft contact beneath the chassis and tyre patches, in the floor's UV space.
-      // One canvas unit is 2400 / 2048 model units; canvas x runs forward, canvas y to the right.
-      function contactShadow(cx, cy, rx, ry, opacity) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(rx, ry);
-        const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-        gradient.addColorStop(0, `rgba(24,29,35,${opacity})`);
-        gradient.addColorStop(0.58, `rgba(24,29,35,${opacity * 0.72})`);
-        gradient.addColorStop(1, 'rgba(24,29,35,0)');
-        ctx.fillStyle = gradient;
-        ctx.fillRect(-1, -1, 2, 2);
-        ctx.restore();
-      }
-      contactShadow(1024, 1024, 144, 79, .29);
-      contactShadow(1024, 1024, 128, 57, .70);
-      contactShadow(1024, 1024, 103, 46, .78);
-      for (const end of [-58, 58]) contactShadow(1024 + end, 1024, 55, 42, .61);
-      // Axles at ±75 units (2700 mm wheelbase); tracks 1600 / 1593 mm.
-      for (const axle of [-64, 64]) {
-        for (const side of [-38, 38]) {
-          contactShadow(1024 + axle, 1024 + side, 21, 12, .66);
-          contactShadow(1024 + axle, 1024 + side, 10, 7, .98);
-        }
-      }
-
-      const tex = new THREE.CanvasTexture(c);
-      tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-      tex.colorSpace = THREE.SRGBColorSpace;
-      // Extend the neutral edge of the texture into the distance to meet the backdrop.
-      const geo = new THREE.PlaneGeometry(24000, 24000);
-      tex.repeat.set(10, 10);
-      tex.offset.set(-4.5, -4.5);
-      const mat = new THREE.MeshStandardMaterial({
-        map: tex,
-        color: 0xdadee1,
-        roughness: 0.90,
-        metalness: 0.02,
-      });
-      // Fade the distant floor into the cyclorama. Ground-relative distance keeps
-      // the tyre shadows solid at every zoom, including the telephoto phone view.
-      mat.onBeforeCompile = shader => {
-        shader.vertexShader = 'varying vec2 vGround;\n' + shader.vertexShader.replace(
-          '#include <begin_vertex>', '#include <begin_vertex>\nvGround = position.xy;'
-        );
-        shader.fragmentShader = 'varying vec2 vGround;\n' + shader.fragmentShader.replace(
-          '#include <fog_fragment>',
-          'gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(155.0, 1500.0, length(vGround)));'
-        );
-      };
-      floorMaterials.studio = mat;
-      // Honda's white set: the contact shadow on white, unlit and untouched by tone mapping.
-      floorMaterials.white = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false });
-      const floor = new THREE.Mesh(geo, mat);
-      floor.rotation.x = -Math.PI / 2;
-      floor.position.y = -0.1;
-      floor.receiveShadow = true;
-      scene.add(floor);
-      floorMesh = floor;
-    }
-    buildSpecimenFloor();
+    studioLights(keyLight, rimLight);
+    const groundShadows = createStudioFloor(THREE, scene, renderer, 1000 / 18);
+    const floorMesh = groundShadows.floor;
     let backdropHex = BG_HEX;
     function setBackdrop(hex) {
-      const white = hex === 0xffffff;
       if (backdropHex === (hex ?? BG_HEX)) return;
       backdropHex = hex ?? BG_HEX;
       scene.background.setHex(backdropHex);
       scene.fog.color.setHex(backdropHex);
-      floorMesh.material = white ? floorMaterials.white : floorMaterials.studio;
-      floorMesh.receiveShadow = !white;
+      groundShadows.setBackdrop(backdropHex);
     }
 
     // -----------------------------------------------------------------------
@@ -872,6 +802,7 @@
             const isCaster = !isGlass && (SHADOW_CASTER_RE.test(name) || big);
 
             obj.castShadow = isCaster;
+            if (isCaster) groundShadows.addCaster(obj);
             obj.receiveShadow = isCaster || /Floor|Carpet|Dash|Seat|Console|Eng_|Trans_|Rotor|Caliper|Rim/.test(name);
             if (isLens) obj.renderOrder = 2;
             obj.userData.part = name;
@@ -1023,6 +954,7 @@
             }
           }
         });
+        if (!overrideModel) finishSurfaces(rootCar, 253, 0.56, 0.82);
         dracoLoader.dispose();
 
         // Hinge axes and angles from the rig contract's extras.
@@ -2071,7 +2003,10 @@
       if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
       if (!active) {
         wasMoving = false;
-        if (shadowDirty) renderer.shadowMap.needsUpdate = true;
+        if (shadowDirty) {
+          groundShadows.update();
+          renderer.shadowMap.needsUpdate = true;
+        }
         renderer.render(scene, camera); // final full-resolution frame, then sleep
         shadowDirty = false;
         return;
@@ -2255,6 +2190,7 @@
         }
         shadowDirty = true;
         if (now - lastShadowTime > 100) {
+          groundShadows.update();
           renderer.shadowMap.needsUpdate = true;
           lastShadowTime = now;
           shadowDirty = false;

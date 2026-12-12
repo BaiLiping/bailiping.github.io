@@ -6,6 +6,33 @@ const more = document.getElementById('more');
 const nav = document.querySelector('.mode-switch');
 let sourcePromise;
 const matchButton = document.getElementById('match-view');
+const compareButton = document.getElementById('compare-view');
+const comparison = document.getElementById('comparison-controls');
+const split = document.getElementById('comparison-split');
+function matchPhoto() {
+  const view = angles.selectedOptions[0]?.dataset.photoView;
+  if (view) window.dispatchEvent(new CustomEvent('match-mr2-view', { detail: view }));
+}
+function shareFrame() {
+  const url = new URL(location.href);
+  if (!room.hidden && angles.selectedIndex >= 0) url.searchParams.set('frame', angles.selectedIndex);
+  else url.searchParams.delete('frame');
+  if (comparison.hidden) url.searchParams.delete('compare');
+  else url.searchParams.set('compare', '1');
+  if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+}
+function compare(enabled) {
+  comparison.hidden = !enabled;
+  compareButton.setAttribute('aria-pressed', String(enabled));
+  document.documentElement.classList.toggle('compare-photos', enabled);
+  if (enabled) matchPhoto();
+  shareFrame();
+}
+compareButton.addEventListener('click', () => compare(comparison.hidden));
+split.addEventListener('input', () => {
+  room.style.setProperty('--photo-share', split.value + '%');
+  split.setAttribute('aria-valuetext', split.value + ' percent photo');
+});
 matchButton.addEventListener('click', () => {
   const option = angles.selectedOptions[0];
   if (!option?.dataset.photoView) return;
@@ -16,10 +43,13 @@ matchButton.addEventListener('click', () => {
 
 function updateMatch() {
   const option = angles.selectedOptions[0];
-  matchButton.disabled = !option?.dataset.photoView || document.documentElement.dataset.modelReady !== 'stock';
+  compareButton.disabled = matchButton.disabled = !option?.dataset.photoView || document.documentElement.dataset.modelReady !== 'stock';
   matchButton.textContent = 'Match in 3D';
 }
-window.addEventListener('model-ready', updateMatch);
+window.addEventListener('model-ready', () => {
+  updateMatch();
+  if (!comparison.hidden) matchPhoto();
+});
 
 function showAngle() {
   const option = angles.selectedOptions[0];
@@ -31,7 +61,10 @@ function showAngle() {
   const fullPhoto = document.getElementById('full-photo');
   fullPhoto.href = option.dataset.original || option.value;
   fullPhoto.hidden = false;
+  room.style.setProperty('--frame-aspect', option.dataset.aspect);
   updateMatch();
+  if (!comparison.hidden) matchPhoto();
+  shareFrame();
   document.getElementById('compare-frames').href = './frame-by-frame/#' + option.dataset.photoView;
   photo.dataset.fallback = './frame-by-frame/frames/' + option.dataset.photoView.slice(6) + '-photo.webp';
   photo.src = option.value;
@@ -50,6 +83,7 @@ photo.addEventListener('error', () => {
     delete photo.dataset.fallback;
     return;
   }
+  compare(false);
   photo.hidden = true;
   error.hidden = false;
 });
@@ -60,7 +94,15 @@ document.getElementById('next-view').addEventListener('click', () => moveAngle(1
 
 function selectRequestedPhoto() {
   const preset = document.documentElement.dataset.photoPreset;
-  if (!preset) return;
+  if (!preset) {
+    const params = new URLSearchParams(location.search);
+    const frame = params.get('frame');
+    if (/^\d+$/.test(frame) && Number(frame) < angles.length) {
+      angles.selectedIndex = Number(frame);
+      if (params.get('compare') === '1' && !params.has('model')) compare(true);
+    }
+    return;
+  }
   const option = [...angles.options].find(item => item.dataset.photoView === preset || item.dataset.preset === preset);
   if (option) angles.selectedIndex = option.index;
   delete document.documentElement.dataset.photoPreset;
@@ -78,7 +120,7 @@ async function loadAngles() {
       return response.json();
     });
     const sources = await sourcePromise;
-    if (angles.length) return;
+    if (angles.length || room.hidden) return;
     for (const groupName of ['Interior', 'Powertrain', 'Exterior']) {
       const group = document.createElement('optgroup');
       group.label = groupName;
@@ -88,6 +130,7 @@ async function loadAngles() {
         if (view.credit) option.dataset.credit = view.credit;
         if (view.alt) option.dataset.alt = view.alt;
         option.dataset.photoView = view.photoView;
+        option.dataset.aspect = view.aspect;
         option.dataset.preset = view.preset || '';
         group.append(option);
       }
@@ -109,6 +152,7 @@ function updateMode() {
   document.documentElement.classList.toggle('show-photos', gallery);
   document.documentElement.classList.remove('hide-hud');
   room.hidden = !gallery;
+  if (!gallery && !comparison.hidden) compare(false);
   more.open = false;
   for (const link of nav.querySelectorAll('a')) {
     if (link.hash === tab) link.setAttribute('aria-current', 'true');
@@ -135,7 +179,7 @@ window.addEventListener('keydown', event => {
     more.open = false;
     more.querySelector('summary').focus();
   }
-  if (room.hidden || event.target === angles) return;
+  if (room.hidden || event.target === angles || event.target === split) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     moveAngle(event.key === 'ArrowLeft' ? -1 : 1);

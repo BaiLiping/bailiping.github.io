@@ -1,4 +1,4 @@
-import { VEHICLE, loadViews } from './model-y-config.js?v=my23-be44d516-1';
+import { VEHICLE, loadViews } from './model-y-config.js?v=my23-ec0db9fee1-2';
 
 const room = document.getElementById('photo-room');
 const photoFrame = room.querySelector('.photo-frame');

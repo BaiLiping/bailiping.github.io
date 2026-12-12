@@ -1,0 +1,186 @@
+// Supplement the original diffuse and specular maps with reflections of nearby
+// light panels. Distances are in car lengths so parallax survives orbit and zoom.
+const paint = /^(NH-592P · Flamenco Black Pearl|R513 Rallye Red clear coat|Torch Red (mirror lacquer|roof edge|accent)|Mat_(Rapid_Red_Paint|Torch_Red_GKZ|Boost_Blue_B637P|Body_Paint|Gentian_Blue_Metallic|Active_Wing_Gentian|Wing_Base_Gentian|Lugano_Blue_Q5G|Deep_Blue_Metallic_PPSB|Super_Red_3E5))(\.\d+)?$/;
+const glazing = /^(Smoke blue-green glass|Moonroof smoked safety glass|Mat_(Automotive_Glass|Fixed_Quarter_Glass|Rear_Window_Smoke|Privacy_Glass|Roof_Glass|Windshield_Glass|Door_Glass|Rear_Privacy_Glass|Quarter_Glass|Sunroof_Glass|Glass_(Door|Hatch|Windshield)))(\.\d+)?$/;
+
+// Relax small changes in the normal field across shared triangles. The model's
+// split vertices at shut lines and hard edges stay separate. Positions, UVs,
+// crease boundaries and all panel clearances remain intact.
+function fairNormals(geometry) {
+  const {normal} = geometry.attributes;
+  const index = geometry.index?.array;
+  if (!index || !normal || normal.isInterleavedBufferAttribute || normal.normalized) return;
+  const n = normal.array;
+  const sum = new Float32Array(n.length);
+  const weights = new Float32Array(normal.count);
+  function edge(a, b) {
+    const i = a * 3, j = b * 3;
+    const dot = n[i]*n[j] + n[i+1]*n[j+1] + n[i+2]*n[j+2];
+    if (dot < .973) return;
+    const w = (dot - .973) / .027;
+    weights[a] += w;
+    weights[b] += w;
+    for (let k=0; k<3; k++) {
+      const delta = w * (n[j+k] - n[i+k]);
+      sum[i+k] += delta;
+      sum[j+k] -= delta;
+    }
+  }
+  for (let i=0; i<index.length; i+=3) {
+    edge(index[i],index[i+1]);
+    edge(index[i+1],index[i+2]);
+    edge(index[i+2],index[i]);
+  }
+  for (let v=0; v<weights.length; v++) {
+    const blend = .43 / Math.max(6, weights[v]);
+    const i = v * 3;
+    const x = n[i] + sum[i]*blend, y = n[i+1] + sum[i+1]*blend, z = n[i+2] + sum[i+2]*blend;
+    const s = 1 / (Math.sqrt(x*x+y*y+z*z) || 1);
+    n[i]=x*s; n[i+1]=y*s; n[i+2]=z*s;
+  }
+  normal.needsUpdate = true;
+}
+
+const panels = `
+  // Intersect a world-space reflection ray with the ceiling and side banks.
+  // Feather the source edges with distance and the surface's specular spread.
+  vec3 ray = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+  vec3 origin = (cameraPosition - (vec4(vViewPosition,0.0) * viewMatrix).xyz) * studioScale;
+  float tCeiling = (0.98-origin.y)/max(ray.y,0.001);
+  vec2 top = origin.xz + ray.xz*tCeiling;
+  vec2 distances = (vec2(0.93)-origin.xz*sign(ray.xz))/max(abs(ray.xz),vec2(0.001));
+  float tWall = min(distances.x,distances.y);
+  vec3 wall = origin + ray*tWall;
+  float edge = 0.038 + studioBlur * clamp(tWall,0.0,2.0);
+  float span = 1.0-smoothstep(0.55,0.95,min(abs(wall.x),abs(wall.z)));
+  float band = abs(wall.y - 0.51 + 0.075 * wall.x);
+  float sideLight = (1.0-smoothstep(0.046,0.046+edge,band)) * span;
+  float sideGlow = (1.0-smoothstep(0.0,0.43,band)) * span;
+  float flag = (1.0-smoothstep(0.068,0.14,abs(wall.y-0.18))) * span;
+  float ceilingEdge = 0.127 + studioBlur * clamp(tCeiling,0.0,2.0);
+  float overhead = (1.0-smoothstep(0.081,0.081+ceilingEdge,abs(abs(top.y)-0.38))) *
+                   (1.0-smoothstep(0.53,0.89,abs(top.x))) * step(0.01,ray.y);
+  float fresnelGain = 0.04 + 0.96 * pow(1.0-saturate(dot(geometryViewDir,geometryNormal)),5.0);
+  float radiance = (0.90*sideLight + 0.43*sideGlow + 0.87*overhead) *
+                   studioGain * min(fresnelGain,0.51) * step(0.0,tWall);
+  reflectedLight.indirectSpecular *= 1.0 - 0.23 * flag * min(1.0,studioGain);
+  reflectedLight.indirectSpecular += vec3(0.94,0.977,1.0) * radiance;
+`;
+
+function reflectPanels(m, scale, gain, glass) {
+  const compile = m.onBeforeCompile;
+  const key = m.customProgramCacheKey();
+  m.customProgramCacheKey = () => key + '|studio-panels';
+  m.onBeforeCompile = function(shader, renderer) {
+    compile.call(this, shader, renderer);
+    shader.uniforms.studioScale = {value:scale};
+    shader.uniforms.studioGain = {value:gain};
+    shader.uniforms.studioBlur = {value:glass ? .032 : Math.max(.035,m.clearcoatRoughness || .08)};
+    shader.fragmentShader = 'uniform float studioScale, studioGain, studioBlur;\n' +
+      shader.fragmentShader.replace('#include <lights_fragment_end>',
+        '#include <lights_fragment_end>\n{\n' + panels + '\n}');
+  };
+}
+
+export function finishSurfaces(model, length, paintGain, windowGain) {
+  const geometries = new Set(), materials = new Set(), contact = new Set(), finishes = new Set();
+  model.traverse(o => {
+    if (!o.isMesh || !o.material?.isMeshStandardMaterial) return;
+    const m = o.material;
+    if (o.geometry.hasAttribute("_contact") && !contact.has(m)) {
+      contact.add(m);
+      contactLight(m);
+    }
+    if (!finishes.has(m)) {
+      finishes.add(m);
+      finishGrain(m, length < 10 ? 1000 : 18);
+    }
+    const glass = glazing.test(m.name);
+    if (!glass && !paint.test(m.name)) return;
+    if (!geometries.has(o.geometry)) {
+      geometries.add(o.geometry);
+      fairNormals(o.geometry);
+    }
+    if (materials.has(m)) return;
+    materials.add(m);
+    reflectPanels(m, 1 / length, glass ? windowGain : paintGain, glass);
+  });
+}
+
+// Short-range visibility is stored independently of the paint and vertex colors.
+// Preserve every car's existing glazing, x-ray and enclosure shader callbacks.
+function contactLight(material) {
+  const compile = material.onBeforeCompile;
+  const key = material.customProgramCacheKey();
+  material.customProgramCacheKey = () => key + '|assembly-contact';
+  material.onBeforeCompile = function(shader, renderer) {
+    compile.call(this, shader, renderer);
+    shader.vertexShader = 'attribute float _contact; varying float localContact;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nlocalContact = _contact;');
+    shader.fragmentShader = 'varying float localContact;\n' +
+      shader.fragmentShader.replace('#include <aomap_fragment>', `
+        #include <aomap_fragment>
+        reflectedLight.indirectDiffuse *= 1.0 - 0.63 * localContact;
+        reflectedLight.indirectSpecular *= 1.0 - 0.75 * localContact;
+        #ifdef USE_CLEARCOAT
+          clearcoatSpecularIndirect *= 1.0 - 0.72 * localContact;
+        #endif
+      `);
+  };
+}
+
+// Subtle grain on bare castings, rubber and upholstery. Use object coordinates
+// so the pattern follows a part when detached. Fade before the grain becomes
+// smaller than the pixel footprint. Keep existing color and normal maps intact.
+function finishGrain(m, millimetres) {
+  if (m.map || m.normalMap || m.roughnessMap || m.transparent) return;
+  let pitch, strength;
+  if (/cast[ _]?(alum|iron|steel|case|housing)|casting|powertrain cast|aluminum_cast|engine_turbo_cast/i.test(m.name)) {
+    pitch = 1.25; strength = .135;
+  } else if (/leather|vinyl|cabin_seat_insert/i.test(m.name) && !/seam|thread|welt/i.test(m.name)) {
+    pitch = 1.65; strength = .105;
+  } else if (/carpet/i.test(m.name)) {
+    pitch = 2.4; strength = .24;
+  } else if (/rubber[ _]hose/i.test(m.name)) {
+    pitch = 1.15; strength = .075;
+  } else return;
+  const compile = m.onBeforeCompile;
+  const key = m.customProgramCacheKey();
+  m.customProgramCacheKey = () => key + '|studio-grain';
+  m.onBeforeCompile = function(shader, renderer) {
+    compile.call(this, shader, renderer);
+    shader.uniforms.grainRate = {value:millimetres / pitch};
+    shader.uniforms.grainStrength = {value:strength};
+    shader.vertexShader = 'uniform float grainRate; varying vec3 grainPoint;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ngrainPoint = position * grainRate;');
+    shader.fragmentShader = `
+      uniform float grainStrength;
+      varying vec3 grainPoint;
+      float grainHash(vec3 cell) {
+        vec3 p = fract(cell * vec3(.1031,.11369,.13787));
+        p += dot(p,p.yzx+19.19);
+        return fract((p.x+p.y)*p.z);
+      }
+      float grainValue(vec3 p) {
+        vec3 c = floor(p);
+        vec3 w = smoothstep(vec3(0.), vec3(1.),fract(p));
+        vec3 a = vec3(1.,0.,0.);
+        return mix(
+          mix(mix(grainHash(c),grainHash(c+a),w.x),
+              mix(grainHash(c+a.zxy),grainHash(c+a+a.zxy),w.x),w.y),
+          mix(mix(grainHash(c+a.yzx),grainHash(c+a+a.yzx),w.x),
+              mix(grainHash(c+a.zxy+a.yzx),grainHash(c+1.),w.x),w.y),w.z) - .5;
+      }
+    ` + shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
+      #include <roughnessmap_fragment>
+      {
+        float weight = 1.-smoothstep(.38,1.42,length(fwidth(grainPoint)));
+        if (weight > 0.) {
+          float grain = weight * grainStrength * grainValue(grainPoint);
+          roughnessFactor = clamp(roughnessFactor + grain, .05, 1.);
+          diffuseColor.rgb *= 1. + grain;
+        }
+      }`);
+  };
+}

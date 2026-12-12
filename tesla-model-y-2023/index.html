@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="modulepreload" href="./vendor/three-r170.js?v=1d65f356">
-  <link rel="modulepreload" href="./model-y-config.js?v=my23-be44d516-1">
+  <link rel="modulepreload" href="/honda-civic-type-r/vendor/three-r170.js?v=655c60e5">
+  <link rel="modulepreload" href="./model-y-config.js?v=my23-ec0db9fee1-2">
   <script>
     function openTechnicalBookmark() {
       const inspection = ['#electric-drive', '#battery', '#battery-modules', '#front-motor', '#rear-motor', '#exploded'];
@@ -17,7 +17,7 @@
     window.addEventListener('hashchange', openTechnicalBookmark);
     if (location.hash === '#tesla-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './model-y.glb?v=my23-be44d516-1';
+    const modelFile = overrideModel || './model-y.glb?v=my23-ec0db9fee1-2';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -28,22 +28,22 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2023 Tesla Model Y">
   <meta property="og:url" content="https://bailiping.com/tesla-model-y-2023/">
-  <meta property="og:image" content="https://bailiping.com/tesla-model-y-2023/preview.jpg?v=5b10e7c4c0">
+  <meta property="og:image" content="https://bailiping.com/tesla-model-y-2023/preview.jpg?v=6d82e5bb90">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2023 Tesla Model Y 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2023 Tesla Model Y">
-  <meta name="twitter:image" content="https://bailiping.com/tesla-model-y-2023/preview.jpg?v=5b10e7c4c0">
+  <meta name="twitter:image" content="https://bailiping.com/tesla-model-y-2023/preview.jpg?v=6d82e5bb90">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2023 Tesla Model Y 3D model">
   <link rel="canonical" href="https://bailiping.com/tesla-model-y-2023/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2023 Tesla Model Y — Long Range AWD</title>
   <meta name="description" content="Explore the photo-matched 2023 Tesla Model Y Long Range AWD in 3D. Watch the dual-motor EV assemble, inspect its battery pack, drive units and cabin, and compare every angle against studio views." />
-  <link rel="stylesheet" href="./studio.css?v=my23-be44d516-1">
+  <link rel="stylesheet" href="./studio.css?v=my23-ec0db9fee1-2">
   <link rel="stylesheet" href="/assets/car-studio/viewer-nav.css?v=2">
-  <script type="module" src="./studio.js?v=my23-be44d516-1"></script>
+  <script type="module" src="./studio.js?v=my23-ec0db9fee1-2"></script>
 </head>
 <body>
   <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">The interactive 2023 Tesla Model Y viewer requires JavaScript.</p></noscript>
@@ -87,7 +87,7 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 2023 Tesla Model Y"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=5b10e7c4c0" width="1200" height="630" alt="Front three-quarter view of the 2023 Tesla Model Y 3D model" decoding="async">
+    <img src="./preview.jpg?v=6d82e5bb90" width="1200" height="630" alt="Front three-quarter view of the 2023 Tesla Model Y 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
 
@@ -126,9 +126,10 @@
             <a href="./benchmark.html">Photo benchmark and factory measurements</a><br>
             <a href="https://www.carla.se/bil/tesla-model-y-2023-daanvk29io6g00dg9r90">2023 blue studio car · Carla / Spinio</a><br>
             <a href="https://static.nhtsa.gov/odi/tsbs/2023/MC-10247399-9999.pdf#page=264">2023 Model Y Owner’s Manual · Dimensions (PDF)</a><br>
-            <a href="model-y.glb?v=my23-be44d516-1" download>Refined 3D model (GLB)</a><br>
+            <a href="model-y.glb?v=my23-ec0db9fee1-2" download>Refined 3D model (GLB)</a><br>
             <a href="editable-model.zip" download>Base Blender model and exporter</a><br>
             <a href="exterior-refinement.zip" download>Exterior refinement scripts</a><br>
+            <a href="./mechanical-source.zip" download>Drive unit and wiring scripts</a><br>
             <a href="https://sketchfab.com/3d-models/tesla-model-y-2021-c0a86cac582d4b33aba0fb1b1912d970">Body geometry adapted from Tesla Model Y 2021 by 763468712</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>
             <a href="technical.html#exploded">51-assembly drawing</a> · <a href="technical.html#electric-drive">Electric drivetrain</a><br>
             <a href="review.html">Earlier photo comparisons and technical sources</a><br>
@@ -141,8 +142,10 @@
   </div>
 
   <script type="module">
-    import * as THREE from './vendor/three-r170.js?v=1d65f356';
-    import { createPlanarMirror } from './mirror-reflection.js?v=my23-be44d516-1';
+    import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
+    import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
+    import * as THREE from '/honda-civic-type-r/vendor/three-r170.js?v=655c60e5';
+    import { createPlanarMirror } from './mirror-reflection.js?v=studio-1';
     import {
       ASSET_VERSION,
       VEHICLE,
@@ -154,7 +157,7 @@
       NAME_PATTERNS,
       loadViews,
       PART_CATALOG,
-    } from './model-y-config.js?v=my23-be44d516-1';
+    } from './model-y-config.js?v=my23-ec0db9fee1-2';
     const { GLTFLoader, DRACOLoader } = THREE;
 
     // Sync swatch & paint label with config
@@ -199,7 +202,7 @@
     renderer.toneMappingExposure = 0.93;
 
     const scene = new THREE.Scene();
-    const BG_HEX = SCENE_TUNING.bgHex;
+    const BG_HEX = backdrop;
     const studioFogDensity = SCENE_TUNING.studioFogDensity;
     scene.background = new THREE.Color(BG_HEX);
     scene.fog = new THREE.FogExp2(BG_HEX, studioFogDensity);
@@ -278,30 +281,9 @@
     // -----------------------------------------------------------------------
     // 3. Studio floor
     // -----------------------------------------------------------------------
-    // The mat records soft shadow coverage from the assembled mesh. Keep its
-    // colors independent of exposure, with all four contacts on the axle lines.
-    const matImage = new Image();
-    const groundMap = new THREE.CanvasTexture(matImage);
-    groundMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    groundMap.colorSpace = THREE.SRGBColorSpace;
-    const floorMaterial = new THREE.MeshStandardMaterial({
-      map: groundMap, toneMapped: false, transparent: true, depthWrite: false,
-    });
-    floorMaterial.onBeforeCompile = shader => {
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <opaque_fragment>', 'gl_FragColor = diffuseColor;')
-        .replace('#include <fog_fragment>', '');
-    };
-    const showroomFloor = new THREE.Mesh(new THREE.PlaneGeometry(420, 236.25), floorMaterial);
-    showroomFloor.rotation.x = -Math.PI / 2;
-    showroomFloor.position.y = -0.035;
-    showroomFloor.renderOrder = -10;
-    matImage.onload = () => {
-      groundMap.needsUpdate = true;
-      scene.add(showroomFloor);
-      if (state.loaded) wake();
-    };
-    matImage.src = `./contact.webp?v=${ASSET_VERSION}`;
+    studioLights(keyLight, rimLight);
+    const groundShadows = createStudioFloor(THREE, scene, renderer, 1000 / 18);
+    const showroomFloor = groundShadows.floor;
 
     // -----------------------------------------------------------------------
     // 4. Part Metadata Catalog
@@ -521,6 +503,7 @@
             const isCaster = SHADOW_CASTER_RE.test(obj.name);
 
             obj.castShadow = isCaster;
+            if (isCaster) groundShadows.addCaster(obj);
             obj.receiveShadow = isCaster || NAME_PATTERNS.shadowReceiverRe.test(obj.name);
             if (isHeadlightLens) obj.renderOrder = 2;
             allPickableMeshes.push(obj);
@@ -647,6 +630,7 @@
           }
         });
 
+        if (!overrideModel) finishSurfaces(rootCar, 264, 0.93, 1.07);
         dracoLoader.dispose();
         for (const button of panelButtons) {
           const panel = panels[button.dataset.panel];
@@ -998,6 +982,7 @@
       lastVisibilityPose = pose;
       const bg = pose?.background ?? BG_HEX;
       scene.background.setHex(bg);
+      groundShadows.setBackdrop(bg);
       scene.fog.color.setHex(bg);
       const isolate = pose?.isolate || null;
       const hide = pose?.hide || null;
@@ -1488,7 +1473,10 @@
       if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
       if (!active) {
         wasMoving = false;
-        if (shadowDirty) renderer.shadowMap.needsUpdate = true;
+        if (shadowDirty) {
+          groundShadows.update();
+          renderer.shadowMap.needsUpdate = true;
+        }
         renderer.render(scene, camera);
         shadowDirty = false;
         return;
@@ -1613,7 +1601,6 @@
       if (state.steerMode) state.steerPhase += 1.4 * dt;
       const steerRad = state.steerMode ? Math.sin(state.steerPhase) * 0.44 : 0.0;
 
-      floorMaterial.opacity = (1 - 0.94 * state.explode) * (1 - 0.72 * state.xray);
       if (geoMoving || needsShadow) {
         const ex = state.explode;
         for (const [pname, piv] of Object.entries(pivots)) {
@@ -1651,6 +1638,7 @@
         }
         shadowDirty = true;
         if (now - lastShadowTime > 100) {
+          groundShadows.update();
           renderer.shadowMap.needsUpdate = true;
           lastShadowTime = now;
           shadowDirty = false;

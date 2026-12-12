@@ -1,8 +1,8 @@
 {
   "title": "2005 Honda Civic EX Coupe",
   "subtitle": "Rallye Red · US-market EM2 · 5-speed manual",
-  "model": "civic.glb?v=c52edca6",
-  "poster": "poster.webp?v=c52edca6",
+  "model": "civic.glb?v=36cecc5356f2",
+  "poster": "preview.jpg?v=3f48dfe12b",
   "home": [
     -4.7,
     1.8,
@@ -2422,27 +2422,29 @@
     },
     {
       "position": [
-        2.2,
-        1.5301,
-        0.02816
+        2.44,
+        1.26,
+        0.08
       ],
       "target": [
-        1.84841,
-        0.32611,
-        -0.10458
+        1.87,
+        0.36,
+        -0.063
       ],
       "up": [
-        -0.95902,
-        0.28248,
-        -0.02199
+        -0.821,
+        0.568,
+        -0.015
       ],
-      "fov": 47.925,
+      "fov": 39.5,
       "principalPoint": [
         3000.0,
         2000.0
       ],
       "hide": [
-        "LuggageLiner"
+        "LuggageLiner_·_Cabin_and_carpet",
+        "LuggageLiner_·_Charcoal_needle-pile_carpet",
+        "LuggageLiner_·_Brake_casting"
       ],
       "rotate": {
         "Trunk": [
@@ -2788,21 +2790,24 @@
     },
     {
       "position": [
-        -1.1043325803669966,
-        -0.4193863832108192,
-        0.005791199122809759
+        -1.11,
+        -0.545,
+        0.007
       ],
       "target": [
-        -1.4471396563521575,
-        0.391096398217176,
-        0.006775913926485912
+        -1.387,
+        0.352,
+        0.007
       ],
       "up": [
-        0.9194597082542655,
-        0.3888297674879926,
-        0.058354578331222554
+        0.954,
+        0.295,
+        0.019
       ],
-      "fov": 56.81569473258228,
+      "fov": 56,
+      "hide": [
+        "Lower_bay_shields_and_tower_closures_1"
+      ],
       "noFloor": true,
       "id": "mech-44",
       "label": "Front cradle and oil pan",
@@ -3150,6 +3155,15 @@
         0.56,
         -0.34,
         0.07
+      ]
+    },
+    {
+      "node": "TransaxleGearset",
+      "label": "Five-speed shafts, gears and differential",
+      "offset": [
+        -0.59,
+        0.21,
+        1.22
       ]
     },
     {

@@ -14,7 +14,7 @@
     window.addEventListener('hashchange', resolveOverheadBookmark);
     if (location.hash === '#mr2-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './toyota_mr2_aw11_sc.glb?v=8b30b3dc24';
+    const modelFile = overrideModel || './toyota_mr2_aw11_sc.glb?v=c3e96537cb73';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -25,21 +25,22 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="1988 Toyota MR2 Supercharged (AW11)">
   <meta property="og:url" content="https://bailiping.com/toyota-mr2-supercharged/">
-  <meta property="og:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=3096ec3250">
+  <meta property="og:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=f5712cc21a">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="1988 Toyota MR2 Supercharged (AW11)">
-  <meta name="twitter:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=3096ec3250">
+  <meta name="twitter:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=f5712cc21a">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model">
   <link rel="canonical" href="https://bailiping.com/toyota-mr2-supercharged/" />
   <link rel="icon" href="/favicon.ico" />
   <title>1988 Toyota MR2 Supercharged (AW11) — Super Red</title>
   <link rel="stylesheet" href="./studio.css?v=24f829ea3e">
+  <link rel="stylesheet" href="/assets/car-studio/photo-split.css?v=1">
   <link rel="stylesheet" href="/assets/car-studio/viewer-nav.css?v=2">
-  <script type="module" src="./studio.js?v=ef7ccd18b8"></script>
+  <script type="module" src="./studio.js?v=2e5d4230a6c7"></script>
 </head>
 <body>
   <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">The interactive 1988 Toyota MR2 Supercharged viewer requires JavaScript. <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/">View the reference listing</a>.</p></noscript>
@@ -53,14 +54,19 @@
   </header>
   <section id="photo-room" aria-label="1988 Toyota MR2 Supercharged reference photographs" hidden>
     <figure>
-      <img id="photo" width="2048" height="1365" alt="">
+      <div class="photo-frame"><img id="photo" width="2048" height="1365" alt=""></div>
       <p id="photo-error" role="status" hidden>This view is unavailable. <a class="config-link" href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/">View the Bring a Trailer listing</a></p>
     </figure>
     <div id="photo-footer">
+      <label id="comparison-controls" hidden>Photo
+        <input id="comparison-split" aria-label="Photo and model split" type="range" min="0" max="100" value="50">
+        3D model
+      </label>
       <div class="photo-tools">
         <button id="previous-view" type="button" aria-label="Previous view">‹</button>
         <select id="photo-angle" aria-label="Camera angle"></select>
         <button id="next-view" type="button" aria-label="Next view">›</button>
+        <button id="compare-view" type="button" aria-pressed="false" aria-controls="comparison-controls" disabled>Compare</button>
         <button id="match-view" type="button" disabled>Match in 3D</button>
       </div>
       <p><span id="photo-credit">JWeston listing via Bring a Trailer</span><span id="photo-listing"> · <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/">View listing</a></span> · <a id="full-photo" href="#" target="_blank" rel="noopener" hidden>Full-size photo</a></p>
@@ -80,7 +86,7 @@
   </div>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=3096ec3250" width="1200" height="630" alt="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model" decoding="async">
+    <img src="./preview.jpg?v=f5712cc21a" width="1200" height="630" alt="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -101,14 +107,15 @@
             <button type="button" data-panel="fuel" aria-pressed="false" aria-keyshortcuts="G" disabled>Fuel filler</button>
           </div>
           <p id="info">1988 Toyota MR2 Supercharged · Super Red (3E5)</p>
-          <p><a href="#linkage">Trace the gearshift cables and clutch line</a></p>
+          <p><a href="#engine">4A-GZE engine</a> · <a href="#loom">Wiring harness</a> · <a href="#gearset">E51 gears</a><br>
+            <a href="#linkage">Trace the gearshift cables and clutch line</a></p>
           <details class="notes"><summary>Gestures and shortcuts</summary>
             <p>Tap a door, pop-up headlight, lid or flap to open it. Drag an assembly to detach it. Alt-drag moves a single part. On touchscreens, hold the part before dragging.</p>
             <p><a href="#assembly">Replay the assembly sequence</a></p>
             <p>D opens both doors. 1 and 2 operate them separately. P raises the pop-up headlights, F opens the front luggage lid, L opens the engine lid, K opens the rear trunk, and G opens the fuel filler.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · Space rev · M sound · H hide controls</p>
           </details>
-          <details class="notes"><summary>Model references</summary><div class="sources">
+          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./toyota_mr2_aw11_sc.glb?v=c3e96537cb73" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
             <p>Photo-based 1988 AW11 Supercharged reconstruction in Toyota Super Red (3E5) over black leather. The engine lid follows the overhead, rear-quarter and open-lid photographs of the Super Red five-speed. The model has a fixed roof. The photographed car has removable T-bar panels and a TRD exhaust header. The gearbox layout follows Toyota’s E51 repair drawings. Concealed dimensions, cable runs and gear tooth profiles are approximate.</p>
             <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/">38k-mile 1988 MR2 Supercharged (Super Red) · Bring a Trailer</a> · <a href="https://xr793.com/wp-content/uploads/2024/12/1988-Toyota-MR2.pdf#page=6">1988 Toyota brochure, equipment specifications</a><br>
             <a href="#photo-supercharged-engine-lid">Supercharged engine lid</a> · <a href="#photo-overhead-supercharged">Overhead view</a> · <a href="#rear">Rear three-quarter view</a> · <a href="#mr2-views">Compare with reference photos</a><br>
@@ -125,8 +132,9 @@
     </div>
   </div>
   <script type="module">
+    import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
+    import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
     import * as THREE from './vendor/three-r170.js?v=31c84364';
-    import { createStudioFloor } from './studio-floor.js?v=8c63ef6b7e';
     import { applyStudioVisibility } from './studio-visibility.js?v=616fb3a0';
     import { createPlanarMirror } from './mirror-reflection.js?v=cd0eff4a';
     import { interiorPhotoViews } from './interior-photo-views.js?v=fb8c2032a3';
@@ -185,7 +193,7 @@
     renderer.toneMappingExposure = .93;
 
     const scene = new THREE.Scene();
-    const BG_HEX = 0xf1f2f3;
+    const BG_HEX = backdrop;
     const studioFogDensity = 0.00014;
     scene.background = new THREE.Color(BG_HEX);
     scene.fog = new THREE.FogExp2(BG_HEX, studioFogDensity);
@@ -219,43 +227,6 @@
     scene.environment = pmrem.fromEquirectangular(studio).texture;
     studio.dispose();
     pmrem.dispose();
-
-    // A broad studio source illuminates the basecoat. Resolve the much
-    // sharper reflection of the surroundings in the polished top layer
-    // separately so narrow branches stay visible when the camera moves.
-    const scenery = await new THREE.TextureLoader().loadAsync('./treeline-environment.webp')
-      .catch(() => null);
-    if (scenery) {
-      scenery.colorSpace = THREE.SRGBColorSpace;
-      scenery.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-    }
-    function reflectSky(material, glass) {
-      if (!scenery) return;
-      const previous = material.onBeforeCompile;
-      const key = material.customProgramCacheKey();
-      material.customProgramCacheKey = () => key + (glass ? '|sky-glass' : '|sky-paint');
-      material.onBeforeCompile = function (shader, renderer) {
-        previous.call(this, shader, renderer);
-        shader.uniforms.scenery = { value: scenery };
-        shader.fragmentShader = 'uniform sampler2D scenery;\n' +
-          shader.fragmentShader.replace('#include <aomap_fragment>', `
-            #include <aomap_fragment>
-            #ifdef USE_CLEARCOAT
-              vec3 viewRay = reflect(-geometryViewDir, geometryClearcoatNormal);
-              vec3 reflected = inverseTransformDirection(viewRay, viewMatrix);
-              vec2 uvSky = equirectUv(reflected);
-              vec3 sky = texture2D(scenery, uvSky, ${glass ? '0.55' : '1.5'}).rgb;
-              float horizon = smoothstep(-0.09, 0.13, reflected.y);
-              float cosI = saturate(dot(geometryViewDir, geometryClearcoatNormal));
-              float fresnel = 0.04 + 0.96 * pow(1.0 - cosI, 5.0);
-              // Leave grazing rays below the horizon to the studio floor.
-              vec3 reflectedSky = sky * vec3(0.70, 0.88, 1.0) * fresnel * ${glass ? '2.62' : '1.63'};
-              clearcoatSpecularIndirect = mix(clearcoatSpecularIndirect,
-                reflectedSky, horizon * ${glass ? '0.86' : '0.72'});
-            #endif
-          `);
-      };
-    }
 
     // The rear deck sees the underside of the wing and the adjacent engine lid.
     // All unobstructed rays continue to sample the same world-space studio.
@@ -356,7 +327,8 @@
     // -----------------------------------------------------------------------
     // 3. Studio floor and geometry-aware contact shadows
     // -----------------------------------------------------------------------
-    const groundShadows = createStudioFloor(scene, renderer, BG_HEX);
+    studioLights(keyLight, rimLight);
+    const groundShadows = createStudioFloor(THREE, scene, renderer, 1000 / 18);
     const showroomFloor = groundShadows.floor;
 
     // -----------------------------------------------------------------------
@@ -984,9 +956,6 @@
                   shared.roughness = .38;
                 }
                 if (reflectsLid) applyDeckReflections(shared);
-                if (/^Mat_(Super_Red_3E5|Automotive_Glass|Rear_Visor_Smoke|Tail_Molded_Optics|Tail_Smoked_Garnish|Gloss_Black_Trim)$/.test(shared.name)) {
-                  reflectSky(shared, isGlass);
-                }
                 if (enclosure && shared.isMeshStandardMaterial) {
                   const weight = enclosure === 'exterior' ? trimEnclosure : enclosure === 'cabin' ? cabinEnclosure : engineEnclosure;
                   applyStudioVisibility(shared, weight);
@@ -1008,6 +977,7 @@
           }
         });
 
+        if (!overrideModel) finishSurfaces(rootCar, 220, 0.64, 0.65);
         dracoLoader.dispose();
         const cap = pivots.Pivot_Fuel_Cap;
         if (cap?.userData.liftOffset && cap.userData.parkOffset) {
@@ -1362,7 +1332,7 @@
       delete document.documentElement.dataset.matchView;
       runCommand('r');
       selectedView = name;
-      if (isDetailView(name)) history.replaceState(null, '', '#' + name);
+      if (!carHidden() && isDetailView(name)) history.replaceState(null, '', '#' + name);
       state.explode = state.explodeTarget = state.xray = state.xrayTarget = 0;
       for (const key of Object.keys(panels)) state[key] = state[key + 'Target'] = 0;
       for (const offset of pullOffsets.values()) offset.cur.copy(offset.tgt);
@@ -1979,7 +1949,7 @@
 
     function animate(now) {
       framePending = false;
-      if (carHidden()) return;
+      if (carHidden() && !document.documentElement.classList.contains('compare-photos')) return;
       const frameTime = clock.getDelta();
       const dt = Math.min(frameTime, 0.08);
       const t = clock.elapsedTime;

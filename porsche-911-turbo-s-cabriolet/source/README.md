@@ -10,15 +10,17 @@ The Blender material `Mat_SoftTop_Blue` uses Porsche’s 7V swatch (`#242B40` in
 
 ## Rebuild the model
 
-Extract the rebuild archive and open a terminal in its root directory, where `blender/`, `tools/` and `cameras.json` sit together. The build uses Blender with its glTF exporter, Node.js and npm. Run the three commands in order.
+Extract the rebuild archive and open a terminal in its root directory, where `blender/`, `tools/` and `cameras.json` sit together. The geometry build was tested with Blender 4.3.2 and its glTF exporter, Node.js and npm. The two final steps smooth the painted panels and glass and add local contact shading for the web viewer. They need Python with NumPy, SciPy, DracoPy and embreex, and a checkout of the website containing `assets/car-detail/`. Set `WEB` to the absolute path of the `porsche-911-turbo-s-cabriolet` directory in that checkout.
 
 ```sh
 blender -b --python-exit-code 1 -P blender/build_master.py -- --out-prefix final --no-draco
 npm install --no-save draco3d@1.5.9
-node tools/pack-draco.cjs blender/out/final.glb porsche.glb
+node tools/pack-draco.cjs blender/out/final.glb detail.glb
+python3 "$WEB"/../assets/car-detail/fair-panels.py detail.glb pre-contact.glb
+python3 "$WEB"/../assets/car-detail/bake-contact.py pre-contact.glb porsche.glb
 ```
 
-Blender writes the editable, meter-scale master to `blender/out/final.blend` and the uncompressed viewer model to `blender/out/final.glb`. The Node script compresses the mesh geometry with Draco and writes `porsche.glb` in the archive root. The viewer supplies its own lighting, material adjustments, camera controls and assembly animation.
+Blender writes the editable, meter-scale master to `blender/out/final.blend` and the uncompressed viewer model to `blender/out/final.glb`. The Node script compresses the mesh geometry with Draco and writes `detail.glb` in the archive root. The panel smoothing step writes `pre-contact.glb`. The final script stores a per-vertex shading attribute in `porsche.glb`. The contact pass preserves the geometry of `pre-contact.glb`. The viewer supplies its own lighting, material adjustments, camera controls and assembly animation.
 
 ## Geometry and scale
 
@@ -35,7 +37,7 @@ In Blender, the origin is on the ground halfway between the axles. +X points for
 
 ## Editing the assemblies
 
-The main script builds the body, running gear and cabin, then fits the front, side, rear and roof surfaces using the region data in `blender/exterior2/`. After smoothing the paint normals it runs these seven scripts in the same directory, in order.
+The main script builds the body, running gear and cabin, then fits the front, side, rear and roof surfaces using the region data in `blender/exterior2/`. After smoothing the paint normals it runs these eight scripts in the same directory, in order.
 
 | Script | Features |
 | --- | --- |
@@ -46,6 +48,9 @@ The main script builds the body, running gear and cabin, then fits the front, si
 | `refine_cabin.py` | Interior door panels, dashboard, display positions, rear seats and trim around the roof well |
 | `refine_engine.py` | Intake housings, exposed compressor faces and upper wiring routes |
 | `refine_drive.py` | Sectioned motor housing, rotor, stator, windings, phase leads, front axle joints and battery fittings |
+| `refine_transaxle.py` | Intake and ignition wiring, sensor clips, timing cover, PDK casing ribs and drive flanges, helical gears, shift sleeves, cabin controls and carpet returns |
+
+The last pass uses `blender/mechanicals/service_parts.py` for the hose paths, fasteners, turned parts and switches. It replaces stretched image projections on the case, intake and cylinder heads with three-dimensional details. The eight illustrative gear pairs use matching pitch radii and opposite helix angles at the modeled shaft spacing. The number of teeth, engagement mechanism and cable routes are visual reconstructions. They cannot establish production ratios or tolerances.
 
 ## Body curves
 
@@ -64,7 +69,7 @@ The front fenders, fuel flap and marker seats share the same fitted surface. The
 | `rear_tail.py` | Trims the rear bumper, corner air outlets and lower valance from shared profiles |
 | `greenhouse_glass.py`, `greenhouse_top.py` and `greenhouse_trim.py` | Fit the windshield, seals, side and rear glass and fabric roof |
 
-The fitted coefficients ship with the project. To refit after editing the guide points, install NumPy and SciPy and run `python blender/exterior2/front_fit/fair_crowns.py` before rebuilding. The final fairing passes in `fair_bumper.py` and `fair_rear.py` run automatically after the seven detail passes. The packer uses 16-bit positions and 13-bit normals on the blue paint, glazing and soft top.
+The fitted coefficients ship with the project. To refit after editing the guide points, install NumPy and SciPy and run `python blender/exterior2/front_fit/fair_crowns.py` before rebuilding. The final fairing passes in `fair_bumper.py` and `fair_rear.py` run automatically after the eight detail passes. The packer uses 16-bit positions and 13-bit normals on the blue paint, glazing and soft top.
 
 The front half of each rear wheel opening follows the median radial position of the paint edge in Porsche views 02–05, 24–27, 44 and 47. A 4 mm radius turns the lip into the wheelhouse. The cubic surface below the intake uses the door edge, tangent directions and cross sections as guides. The fit penalizes changes in curvature. To regenerate its control points after editing those guides, run `python blender/exterior2/refit_quarter.py` before rebuilding. The longitudinal sections and intake depth are estimated from the images.
 
@@ -80,7 +85,7 @@ Open **Badges and lettering** in the viewer controls to inspect the emblems. The
 
 The high rear view with the blue roof uses about 19° of front wheel steering. The field `viewer.steer` records this angle in radians. Other exterior views keep the wheels straight.
 
-The [silhouette measurements](https://bailiping.com/porsche-911-turbo-s-cabriolet/source/curve-review.json) compare 52 original exterior frames. To reproduce them, follow `tools/README.md`. These scores cover the outside edge of the car. Panel contours, highlights, logos and the blue fabric require separate visual checks. The archived frame-by-frame review shows an earlier black-roof model.
+The [silhouette measurements](https://bailiping.com/porsche-911-turbo-s-cabriolet/source/curve-review.json) compare 52 original exterior frames. The `current` results use the finished viewer GLB. The `blender_master` results use the master before web compression and panel smoothing. To reproduce them, follow `tools/README.md`. These scores cover the outside edge of the car. Panel contours, highlights, logos and the blue fabric require separate visual checks. The archived frame-by-frame review shows an earlier black-roof model.
 
 The [front wheel camera](https://bailiping.com/porsche-911-turbo-s-cabriolet/?frame=53&compare=1#porsche-views) uses the rim, center lock and spoke edges with the axle fixed. The dashboard and two seating cameras use visible landmarks including the steering wheel, display, headrests, armrest and shoulder belt. The four camera records retain the previous poses and fitting notes. The cabin fields of view are approximate.
 
