@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#chevrolet-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './corvette_zr1x_2027.glb?v=6c9d70e246c1';
+    const modelFile = overrideModel || './corvette_zr1x_2027.glb?v=3239eb436b90';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -18,14 +18,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2027 Chevrolet Corvette ZR1X">
   <meta property="og:url" content="https://bailiping.com/chevrolet-corvette-zr1x/">
-  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=ac5626d054">
+  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=8110d7ca75">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2027 Chevrolet Corvette ZR1X 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2027 Chevrolet Corvette ZR1X">
-  <meta name="twitter:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=ac5626d054">
+  <meta name="twitter:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=8110d7ca75">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2027 Chevrolet Corvette ZR1X 3D model">
   <link rel="canonical" href="https://bailiping.com/chevrolet-corvette-zr1x/" />
   <link rel="icon" href="/favicon.ico" />
@@ -71,7 +71,7 @@
   <canvas id="stage" aria-describedby="drag-hint" tabindex="0" aria-label="Interactive 3D Corvette ZR1X. Use arrow keys to orbit, and plus or minus to zoom."></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader">
-    <img id="model-preview" src="./preview.jpg?v=ac5626d054" alt="Front three-quarter view of the Torch Red ZR1X model" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+    <img id="model-preview" src="./preview.jpg?v=8110d7ca75" alt="Front three-quarter view of the Torch Red ZR1X model" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -112,8 +112,8 @@
             <a href="./sources.json">Reference inventory and model dimensions</a><br>
             <a href="./cameras.json">Saved photo cameras</a><br>
             <a href="./editable-zr1x.zip" download>Original Blender model and build scripts</a><br>
-            <a href="./exterior-source.zip?v=50e55d062954" download>Exterior refinement scripts and fit checks</a><br>
-            <a href="./mechanical-source.zip?v=eff627b90664" download>Mechanical detail scripts</a> · <a href="./corvette_zr1x_2027.glb?v=6c9d70e246c1" download>Download GLB</a>
+            <a href="./exterior-source.zip?v=fa316669c0e0" download>Exterior refinement scripts and fit checks</a><br>
+            <a href="./mechanical-source.zip?v=eff627b90664" download>Mechanical detail scripts</a> · <a href="./corvette_zr1x_2027.glb?v=3239eb436b90" download>Download GLB</a>
           </div></details>
         </section>
       </details>
@@ -600,9 +600,11 @@
             if (obj.material) {
               const doorPane = /Glass_Door/.test(part.name) || obj.material.name === 'Mat_Glass_Door';
               const intakeGuide = /Side_Wishbone/.test(part.name) && obj.material.name === 'ZR1X clear-coated 2x2 carbon';
+              const roofTwill = /ZR1X_(?:Body(?:_Shell)?$|Roof_CarbonPanel)/.test(part.name)
+                && obj.material.name === 'ZR1X clear-coated 2x2 carbon';
               const wheelLug = /Wheel_LugNuts/.test(part.name);
               // The painted intakes and rockers carry baked shading in COLOR_0.
-              const matKey = `${intakeGuide ? 'guide|' : ''}${obj.material.vertexColors ? 'ao|' : ''}${wheelLug ? 'lug|' : ''}${obj.material.name || obj.material.uuid}|${isExterior ? (isGlass ? 'EG' : 'E') : 'I'}|${doorPane ? 'D' : ''}`;
+              const matKey = `${intakeGuide ? 'guide|' : roofTwill ? 'roof|' : ''}${obj.material.vertexColors ? 'ao|' : ''}${wheelLug ? 'lug|' : ''}${obj.material.name || obj.material.uuid}|${isExterior ? (isGlass ? 'EG' : 'E') : 'I'}|${doorPane ? 'D' : ''}`;
               let shared = sharedMaterials.get(matKey);
               if (!shared) {
                 shared = obj.material.clone();
@@ -615,7 +617,7 @@
                 if (shared.metalness > 0.3) shared.envMapIntensity = 1.25;
                 if (shared.name === 'Mat_CCB_Rotor_J59' || /^Mat_Front_(Grille|Honeycomb)/.test(shared.name)) {
                   shared.envMap = scene.environment;
-                  shared.envMapIntensity = shared.name === 'Mat_CCB_Rotor_J59' ? 1.18 : .28;
+                  shared.envMapIntensity = .28;
                 }
                 if (shared.name === 'Mat_CCB_Rotor_J59') {
                   // The exposed friction ring in Chevrolet's 2500px wheel close-up is medium graphite.
@@ -650,9 +652,10 @@
                 }
                 if (shared.name === 'ZR1X clear-coated 2x2 carbon') {
                   shared.envMap = scene.environment;
-                  shared.envMapIntensity = 1.65;
+                  shared.envMapIntensity = roofTwill ? .56 : 1.65;
+                  if (roofTwill) shared.color.multiplyScalar(.52);
                   shared.clearcoatRoughness = intakeGuide ? .18 : .28;
-                  shared.clearcoat = intakeGuide ? .61 : .29;
+                  shared.clearcoat = intakeGuide ? .57 : roofTwill ? .21 : .29;
                   const filtering = Math.min(8, renderer.capabilities.getMaxAnisotropy());
                   for (const texture of [shared.map, shared.normalMap, shared.roughnessMap]) {
                     if (texture) texture.anisotropy = filtering;
@@ -682,7 +685,7 @@
                   shared.transparent = true;
                   shared.depthWrite = false;
                   shared.color.setRGB(.013, .020, .024);
-                  shared.opacity = bulkhead ? .22 : hatchGlass ? .946 : quarter ? .96 : doorPane ? .865 : .724;
+                  shared.opacity = bulkhead ? .22 : hatchGlass ? .815 : quarter ? .875 : doorPane ? .815 : .686;
                   shared.roughness = hatchGlass ? .156 : .116;
                   shared.clearcoat = .34;
                   shared.clearcoatRoughness = hatchGlass ? .145 : .085;
@@ -706,7 +709,8 @@
                       reflection += vec3(.036, .036, .038) * side * (.24 + .76 * glazingBand)
                         * (.44 + .56 * smoothstep(.02, .72, abs(glassRay.y)));
                       reflection += vec3(.022) * smoothstep(.25, .75, abs(glassNormal.x));
-                      reflection *= 1. - .19 * side;
+                      float topBank = smoothstep(.20,.64,glassNormal.y) * side;
+                      reflection = reflection * (1. - .33 * side) + vec3(.022, .021, .021) * topBank;
                       vec3 transmittedTint = totalDiffuse * .82 * diffuseColor.a;
                       gl_FragColor = vec4((transmittedTint + reflection * smoothstep(0.05,0.30,diffuseColor.a)) /
                         max(paneAlpha, 0.05), paneAlpha);
@@ -788,7 +792,7 @@
                         vec3 guideRay = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
                         float studio = smoothstep(-.24, .38, guideRay.y) * (1.-smoothstep(.65, 1., guideRay.y));
                         float edging = smoothstep(.35, .9, guideNormal.y);
-                        reflectedLight.indirectSpecular += vec3(.035, .036, .041) * (.06 + .78*studio + .15*edging);
+                        reflectedLight.indirectSpecular += vec3(.035, .036, .041) * (.05 + 1.09*studio + .15*edging);
                         float glint = (1.-smoothstep(.10,.29,abs(guideRay.y - .40))) * smoothstep(.52,.79,-guideRay.x)
                           * (1.-smoothstep(.41,.70,abs(guideRay.z)))
                           * smoothstep(.05,.24,abs(guideRay.z)) * smoothstep(-.16,.05,guideNormal.x)
@@ -831,6 +835,18 @@
                           float toplight = smoothstep(.28,.73,enamelNormal.y) * (1.-smoothstep(.095,.38,abs(enamelNormal.x)));
                           bank += .046*toplight*smoothstep(.00,.67,abs(enamelRay.x));
                           bank += .021*toplight;
+                          // Reflected rectangular strip lights on the studio ceiling.
+                          // Use world-space intersections so the glints follow the
+                          // surface through a turn, an open door or a lifted hatch.
+                          vec3 surfacePoint = cameraPosition - vViewPosition * mat3(viewMatrix);
+                          vec3 hit = surfacePoint + enamelRay * ((140. - surfacePoint.y) / max(.05, enamelRay.y));
+                          float span = abs(hit.z);
+                          float axis = hit.x - .35 * span;
+                          float mainBox = 1. - smoothstep(9., 16., abs(axis + 68.));
+                          float bounceBox = 1. - smoothstep(4., 13., abs(axis + 34.));
+                          float bounds = smoothstep(75., 110., span) * (1.-smoothstep(275., 352., span));
+                          bank += (.202 * mainBox + .115 * bounceBox) * bounds * smoothstep(.1, .32, enamelRay.y)
+                            * smoothstep(.65, .85, enamelNormal.y) * smoothstep(.04, .23, enamelRay.x);
                           reflectedLight.indirectSpecular += vec3(1., .967, .98) * bank;
                           // Soften the reflection of the overhead cloth and keep
                           // the dark return below the door crease.
@@ -850,7 +866,7 @@
                           #ifdef TONE_MAPPING
                             vec3 enamel = gl_FragColor.rgb;
                             vec3 red = mix(toneMapping(enamel), NeutralToneMapping(enamel * 1.17), .91);
-                            red.r *= 1. + .158 * smoothstep(.62, .89, red.r);
+                            red.r *= 1. + .126 * smoothstep(.62, .89, red.r);
                             red.gb += vec2(.011, .010) * lateral * smoothstep(.4,.64,red.r)
                               * (1.-smoothstep(.02,.16,enamelNormal.y));
                             gl_FragColor.rgb = red;
