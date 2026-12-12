@@ -1,0 +1,22 @@
+name: Check Cabriolet studio projections
+on:
+  push:
+    branches: ['verify/turbo-s-cabriolet-62-views-3425371']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: porsche-911-turbo-s-cabriolet
+          persist-credentials: false
+      - run: python -m pip install pillow playwright
+      - run: python porsche-911-turbo-s-cabriolet/source/capture.py --web porsche-911-turbo-s-cabriolet --frames 0,35,4,12,43,53,59,60,61 --scale 3 --tag check --out results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-frames
+          path: results
+          retention-days: 2
