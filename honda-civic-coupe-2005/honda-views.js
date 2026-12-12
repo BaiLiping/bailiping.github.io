@@ -70,13 +70,18 @@ async function showFrame() {
   el('photo-frame').style.setProperty('--aspect',frame.size[0] / frame.size[1]);
   el('credit-link').href = frame.source;
   el('credit-link').textContent = frame.credit;
-  el('original-link').href = frame.photo;
-  el('original-link').textContent = 'Original ' + frame.size.join(' × ');
+  el('photo-rights').hidden = !frame.license;
+  if (frame.license) {
+    el('photo-license').href = frame.licenseURL;
+    el('photo-license').textContent = frame.license;
+  }
+  el('original-link').href = frame.original || frame.photo;
+  el('original-link').textContent = 'Original ' + (frame.originalSize || frame.size).join(' × ');
   el('photo-observation').textContent = frame.note || frame.label;
   el('photo-config').textContent = frame.configuration;
-  el('photo-error').hidden = true;
   picture.alt = frame.label;
   if (picture.getAttribute('src')!==frame.photo) {
+    el('photo-error').hidden = true;
     center={x:.5,y:.5};
     picture.src=frame.photo;
   }
@@ -95,9 +100,14 @@ async function showFrame() {
     }
   } catch {
     if (version !== generation) return;
+    comparing = false;
+    el('photo-model').hidden = true;
+    el('match-photo').hidden = true;
     el('compare-photo').disabled = true;
+    el('compare-photo').setAttribute('aria-pressed','false');
     el('photo-frame').classList.remove('comparing');
     el('split-control').hidden = el('split-line').hidden = true;
+    updateLink();
   }
 }
 
@@ -120,7 +130,7 @@ async function enter() {
     else link.removeAttribute('aria-current');
   }
   try {
-    catalog ??= fetch('honda-views.json?v=d85c6708').then(r => {
+    catalog ??= fetch('honda-views.json?v=c52edca6').then(r => {
       if (!r.ok) throw Error('catalog');
       return r.json();
     });
@@ -151,8 +161,20 @@ async function enter() {
 }
 
 picture.onerror = () => {
-  el('photo-error').textContent = 'The source could not load this photograph. Open the original below or select another view.';
-  el('photo-error').hidden = false;
+  const error = el('photo-error');
+  error.textContent = 'This photo could not load. Open the original below or ';
+  const fallback = frames.find(f => f.photo.startsWith('comparisons/') && f.id !== selector.value);
+  if (fallback) {
+    const button = document.createElement('button');
+    button.textContent = 'Show a local photo';
+    button.onclick = () => {
+      selector.value = fallback.id;
+      showFrame();
+      selector.focus();
+    };
+    error.append(button);
+  } else error.append('choose another view.');
+  error.hidden = false;
 };
 picture.onload = () => { el('photo-error').hidden = true; };
 selector.onchange = showFrame;
@@ -184,7 +206,7 @@ let references;
 library.ontoggle = async () => {
   if (!library.open) return;
   try {
-    references ??= fetch('reference-library.json?v=d85c6708').then(r => {
+    references ??= fetch('reference-library.json?v=c52edca6').then(r => {
       if (!r.ok) throw Error('Reference library unavailable');
       return r.json();
     });
