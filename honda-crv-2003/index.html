@@ -733,6 +733,8 @@
       MODEL_URL,
       (gltf) => {
         rootCar = gltf.scene;
+        // The outer shoulders extend 10.6 mm past the nominal tire radius.
+        rootCar.position.y += 10.7 / 18;
         // Blender full-size mm (+X fwd, +Y left, +Z up) -> 1:18 glTF Y-up (+X fwd, +Y up, -Z left, +Z right).
         scene.add(rootCar);
 
@@ -1665,8 +1667,10 @@
     // Exploded-view offsets in 1:18 millimetres. Child pivots inherit their parent offset.
     function getExplodeOffset(name, piv, ex, vibration, time, out) {
       out.set(0, 0, 0);
+      // Keep the 16-unit gap from exhaust to chassis. The lowest pipe
+      // starts 10 units above ground. Separate the wheels horizontally.
       switch (name) {
-        case 'Pivot_Body_Assembly':      out.y = 88; break;
+        case 'Pivot_Body_Assembly':      out.y = 114; break;
         case 'Pivot_Door_FL':            out.set(6, 2, -70); break;
         case 'Pivot_Door_FR':            out.set(6, 2,  70); break;
         case 'Pivot_Door_RL':            out.set(-16, 2, -70); break;
@@ -1677,21 +1681,21 @@
         case 'Pivot_Sunroof':            out.set(0, 28, 0); break;
         case 'Pivot_FuelDoor':           out.set(0, 4, -20); break;
         case 'Pivot_FuelCap':            out.set(0, 4, -20).multiplyScalar(THREE.MathUtils.smoothstep(state.fuel, 0.72, 1)); break;
-        case 'Pivot_Interior_Cabin':     out.set(4, 24, -14); break;
+        case 'Pivot_Interior_Cabin':     out.set(4, 50, -14); break;
         case 'Pivot_PicnicTable':        out.set(-38, 12, 0); break;
-        case 'Pivot_Engine_K24A1':       out.set(38, 22, 0); break;
-        case 'Pivot_Drivetrain_Chassis': out.set(0, -18, 0); break;
-        case 'Pivot_Exhaust_System':     out.set(-20, -34, 12); break;
-        case 'Pivot_Steer_FL':           out.set(18, -4, -38); break;
-        case 'Pivot_Steer_FR':           out.set(18, -4,  38); break;
+        case 'Pivot_Engine_K24A1':       out.set(38, 48, 0); break;
+        case 'Pivot_Drivetrain_Chassis': out.set(0, 8, 0); break;
+        case 'Pivot_Exhaust_System':     out.set(-20, -8, 12); break;
+        case 'Pivot_Steer_FL':           out.set(18, 2, -38); break;
+        case 'Pivot_Steer_FR':           out.set(18, 2,  38); break;
         case 'Pivot_Wheel_FL':
-          if (!piv?.parent || piv.parent.name !== 'Pivot_Steer_FL') out.set(18, -4, -38);
+          if (!piv?.parent || piv.parent.name !== 'Pivot_Steer_FL') out.set(18, 2, -38);
           break;
         case 'Pivot_Wheel_FR':
-          if (!piv?.parent || piv.parent.name !== 'Pivot_Steer_FR') out.set(18, -4, 38);
+          if (!piv?.parent || piv.parent.name !== 'Pivot_Steer_FR') out.set(18, 2, 38);
           break;
-        case 'Pivot_Wheel_RL':           out.set(-18, -4, -38); break;
-        case 'Pivot_Wheel_RR':           out.set(-18, -4,  38); break;
+        case 'Pivot_Wheel_RL':           out.set(-18, 2, -38); break;
+        case 'Pivot_Wheel_RR':           out.set(-18, 2,  38); break;
       }
       out.multiplyScalar(ex);
       if (name === 'Pivot_Engine_K24A1' && vibration) {
