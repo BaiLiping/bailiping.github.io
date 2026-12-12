@@ -107,16 +107,23 @@ def lookup(itinerary: dict, search=None) -> dict:
             one_way = deepcopy(broad)
             one_way.trip_type = TripType.ONE_WAY
             one_way.flight_segments = one_way.flight_segments[:1]
-            probe = search._fetch_flights(one_way, capture_session=False, **locale)
-            print(f"One-way probe listed {len(probe or [])} itineraries.", file=sys.stderr)
-            control = deepcopy(one_way)  # and a short, busy route a week from now?
-            control.flight_segments[0].arrival_airport = [[Airport.MUC, 0]]
-            control.flight_segments[0].travel_date = (datetime.now() + timedelta(days=7)).strftime("%Y-%m-%d")
-            try:
-                probe = search._fetch_flights(control, capture_session=False, **locale)
-                print(f"Control probe (GOT-MUC next week) listed {len(probe or [])} itineraries.", file=sys.stderr)
-            except Exception as error:
-                print(f"Control probe failed: {type(error).__name__}", file=sys.stderr)
+            probes = [("same route, one way", None, None, None)]
+            week = (datetime.now() + timedelta(days=7)).strftime("%Y-%m-%d")
+            probes += [("same route, any stops", None, None, MaxStops.ANY), ("same route next week", None, week, None),
+                       ("GOT-SFO same day", Airport.SFO, None, None), ("GOT-MUC next week", Airport.MUC, week, None)]
+            for label, to, when, stops in probes:
+                probe_filters = deepcopy(one_way)
+                if to is not None:
+                    probe_filters.flight_segments[0].arrival_airport = [[to, 0]]
+                if when is not None:
+                    probe_filters.flight_segments[0].travel_date = when
+                if stops is not None:
+                    probe_filters.stops = stops
+                try:
+                    probe = search._fetch_flights(probe_filters, capture_session=False, **locale)
+                    print(f"Probe ({label}) listed {len(probe or [])} itineraries.", file=sys.stderr)
+                except Exception as error:
+                    print(f"Probe ({label}) failed: {type(error).__name__}", file=sys.stderr)
     outbound = find(rows, out)
     if outbound is None:
         describe(rows)
