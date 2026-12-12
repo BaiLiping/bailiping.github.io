@@ -266,5 +266,11 @@ class JobDateFilterTests(unittest.TestCase):
         self.assertEqual(result[2]["values"]["job-sort"], "recommended")
 
 
+    def test_page_opens_newest_first(self):
+        template = (ROOT / "career/potential-jobs/template.html").read_text(encoding="utf-8")
+        self.assertIn('<option value="newest" selected>', template)
+        script = (ROOT / "career/potential-jobs/jobs.js").read_text(encoding="utf-8")
+        self.assertIn("sort?.value || 'newest'", script)
+
 if __name__ == "__main__":
     unittest.main()

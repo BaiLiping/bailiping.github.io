@@ -48,7 +48,7 @@
       card.hidden = !matches;
       visible += Number(matches);
     });
-    const order = sort?.value || 'recommended';
+    const order = sort?.value || 'newest';
     if (list && order !== previousSort) {
       const ordered = cards.map((card, index) => ({card, index, added: Date.parse(card.dataset.addedAt)}));
       if (order === 'newest' || order === 'oldest') {
@@ -67,7 +67,7 @@
     const more = typeof form.querySelector === 'function' ? form.querySelector('.more-filters') : null;
     if (more) {
       const active = [status?.value !== 'current', sponsorship && sponsorship.value !== 'all',
-        access && access.value !== 'all', Boolean(from), Boolean(through), order !== 'recommended'].filter(Boolean).length;
+        access && access.value !== 'all', Boolean(from), Boolean(through), order !== 'newest'].filter(Boolean).length;
       const label = more.querySelector('summary');
       if (label) label.textContent = active ? `More filters (${active} active)` : 'More filters';
       if (invalidRange) more.open = true;

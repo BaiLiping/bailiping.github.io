@@ -293,9 +293,10 @@ refreshes retain earlier evidence with its original date.
 The **Added from / Added through** filters use the original `first_seen` date
 in Europe/Stockholm, with both endpoints included. Either endpoint can be left
 blank. Refreshing or rechecking a listing does not change its date added.
-Each card shows that date separately from its availability check. Explicit
-**Newest added first** and **Oldest added first** sorts use the full original
-timestamp; **Saved & recommended first** restores the usual ordering. Records
+Each card shows that date separately from its availability check. The page
+opens sorted **Newest added first** (since 12 December 2026); it and **Oldest
+added first** use the full original timestamp, and **Ericsson first** restores
+the saved and recommended ordering. Records
 without a valid date remain visible with no date range, sort last in date order,
 and are excluded when a date bound is selected.
 
