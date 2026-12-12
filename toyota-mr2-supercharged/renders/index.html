@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Twincharged 4A-GZE · Toyota MR2 AW11 · 4K renders</title>
+  <meta name="description" content="Explore 18 studio renders of a twincharged 1988 MR2, from its turbo and SC12 supercharger to the ignition wiring, clutch and accessory drive.">
+  <meta property="og:title" content="Twincharged 4A-GZE · MR2 AW11 studio renders">
+  <meta property="og:image" content="https://bailiping.com/toyota-mr2-supercharged/renders/system.jpg">
+  <meta property="og:image:alt" content="The twincharged 4A-GZE reconstructed in 3D">
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    :root { color-scheme: dark; font: 15px/1.45 system-ui, sans-serif; background: #101417; color: #f4f6f7;
+      --edge: clamp(16px, 3vw, 52px); --border: 1px solid #ffffff24; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body, h1, h2, p, figure { margin: 0; }
+    a { color: inherit; text-decoration-color: #9da2a6; text-underline-offset: 4px; }
+    :focus-visible { outline: 2px solid #ff6d61; outline-offset: 3px; }
+    header, #caption, #actions, #tools { display: flex; align-items: center; gap: 18px; }
+    header, #caption { justify-content: space-between; padding-inline: var(--edge); }
+    header { display: grid; grid-template-columns: 1fr auto 1fr; height: 66px; border-bottom: var(--border); }
+    #tools { justify-self: end; }
+    h1 { font-size: 19px; font-weight: 650; letter-spacing: -.5px; }
+    h1 small { font-size: .73em; color: #afb7bd; letter-spacing: 0; margin-left: 12px; font-weight: 450; }
+    #back { text-decoration: none; font-size: 14px; padding-block: 10px; white-space: nowrap; }
+    #back:hover, #tools a:hover { color: #fff; text-decoration: underline; }
+    #tools a, #size, #count { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #tools a { text-decoration: none; border: 1px solid #ffffff55; padding: 8px 13px; border-radius: 6px; }
+    #tools a:hover, button:hover { background: #ffffff19; }
+    #size, #count { color: #bcc4c9; }
+    #viewer { display: grid; grid-template-rows: minmax(0,1fr) auto; min-height: 0; }
+    #zoom { background: #070a0c; display: block; position: relative; min-height: 0; cursor: zoom-in; }
+    #hero { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    #caption { padding-block: clamp(12px, 1.65vh, 22px); }
+    h2 { font-size: clamp(18px, 1.54vw, 24px); letter-spacing: -.55px; line-height: 1.2; margin-bottom: 5px; }
+    p { max-width: 760px; font-size: 14px; color: #b7c1c8; }
+    #actions { gap: 8px; }
+    #count { margin-inline-end: 10px; letter-spacing: .05em; }
+    button { font: inherit; font-size: 23px; color: inherit; border: 1px solid #ffffff44; background: transparent;
+      width: 43px; height: 43px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; }
+    button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    #frames { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 8px; margin: 12px; }
+    #frames img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .ready { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+    .ready #frames { border-top: var(--border); display: flex; overflow: auto; margin: 0; scrollbar-width: thin;
+      padding: 12px var(--edge) max(13px, env(safe-area-inset-bottom)); scroll-padding-inline: var(--edge); scroll-padding-block: 9px; }
+    .ready #frames a { border-radius: 4px; flex: 0 0 clamp(80px,6.3vw,112px); aspect-ratio: 1.52;
+      position: relative; overflow: hidden; opacity: .65; }
+    .ready #frames img { position: absolute; inset: 0; }
+    .ready #frames a[aria-current], .ready #frames a:focus-visible, .ready #frames a:hover { opacity: 1; }
+    .ready #frames a[aria-current]::after { content: ''; position: absolute; inset: 0; border: 2px solid #fff; border-radius: inherit; }
+    noscript p { margin: 20px; }
+    @media (max-width: 790px) {
+      header, #tools { gap: 10px; }
+      header { height: 58px; }
+      #size, h1 small { display: none; }
+      h1 { font-size: 16px; }
+      #caption { gap: 12px; }
+      #caption p { font-size: 13px; }
+    }
+    @media (max-width: 570px) {
+      header { gap: 8px; }
+      header h1 { font-size: 15px; }
+      header h1 span { display: none; }
+      #back { font-size: 13px; }
+      #tools a { padding: 7px 10px; }
+      #caption { display: grid; grid-template-columns: 1fr auto; min-height: 140px; gap: 7px 9px; }
+      #title { align-self: center; font-size: 18px; margin: 0; }
+      #description { grid-column: 1/-1; }
+      #copy { display: contents; }
+      #actions { grid-column: 2; grid-row: 1; gap: 6px; }
+      #count { margin: 0 3px 0 0; font-size: 11px; }
+      button { width: 38px; height: 38px; }
+      .ready #frames { padding-block-start: 10px; }
+    }
+    @media (max-width: 570px) and (min-aspect-ratio: 1/3) and (orientation: portrait) {
+      .ready { grid-template-rows: auto minmax(0,1fr) min(36dvh, 81vw, max(84px, 100dvh - 422px)); }
+      .ready #frames { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); grid-auto-rows: max-content; gap: 6px; align-content: start; }
+      .ready #frames a { width: 100%; align-self: start; }
+      #caption { align-content: center; }
+    }
+    @media (max-width: 370px) {
+      #count { display: none; }
+      #title { font-size: 16px; }
+    }
+    @media (max-height: 535px) and (orientation: landscape) {
+      .ready { grid-template-columns: minmax(0,1fr) 85px; grid-template-rows: 44px minmax(0,1fr); }
+      header { height: 44px; grid-column: 1/-1; }
+      header h1 { font-size: 15px; }
+      #tools a { padding: 5px 10px; }
+      #caption { padding-block: 7px; display: flex; min-height: auto; }
+      #title { font-size: 16px; margin: 0; }
+      #description { display: none; }
+      .ready #frames { flex-direction: column; border: 0; padding: 8px; }
+      .ready #frames a { flex-basis: 46px; }
+      button { width: 34px; height: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a id="back" href="../#powertrain">‹ 3D model</a>
+    <h1><span>MR2 · </span>4A-GZE <small>Twincharged</small></h1>
+    <div id="tools" hidden><span id="size"></span><a id="full" href="./system.jpg">Open 4K</a></div>
+  </header>
+  <noscript><p>Choose an image to open its 4K render. This reconstruction of a twincharged MR2 uses an HKS-style layout. The turbo size and hidden pipe routes are estimates.</p></noscript>
+  <figure id="viewer" hidden>
+    <a id="zoom" href="./system.jpg" aria-label="View full resolution"><img id="hero" alt=""></a>
+    <figcaption id="caption">
+      <div id="copy" aria-live="polite" aria-atomic="true"><h2 id="title"></h2><p id="description"></p></div>
+      <div id="actions">
+        <span id="count"></span>
+        <button id="prev" type="button" aria-label="Previous render"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3L6 10l7 7"/></svg></button>
+        <button id="next" type="button" aria-label="Next render"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3l7 7-7 7"/></svg></button>
+      </div>
+    </figcaption>
+  </figure>
+  <nav id="frames" aria-label="Studio renders">
+    <a data-view="powertrain" href="./system.jpg?v=4d27090b9eab" title="Twincharged 4A-GZE"
+       data-caption="A low-mounted turbo feeds the SC12 through the top-mounted intercooler. The model uses an HKS-style layout. The turbo size and hidden pipe routes are estimates.">
+      <img src="./thumbs/system.webp?v=bebbb1a09815" alt="Complete engine with a green filter, aluminum charge pipes, turbo, four exhaust runners and exposed clutch.">
+    </a>
+    <a data-view="engine" href="./bay.jpg?v=5ec02fc7245c" title="Engine bay"
+       data-caption="The transverse 1.6-litre four sits between the cabin and rear trunk. The raised lid exposes the intercooler on the left and the cam covers on the right.">
+      <img src="./thumbs/bay.webp?v=6522aa0673e4" alt="Open red MR2 engine bay viewed from behind the car, with the intercooler, top pipe and red plug wires.">
+    </a>
+    <a data-view="overhead" data-model="engine" href="./overhead.jpg?v=7b830fa6fd2f" title="Under the lid"
+       data-caption="The aluminum pipe crosses the top of the engine between the intercooler and the cam covers. The separate lower pipe ends at the throttle.">
+      <img src="./thumbs/overhead.webp?v=2b9e5ddfb6a1" alt="Overhead view of the intercooler fins, blue and red couplers and throttle linkage in the installed engine.">
+    </a>
+    <a data-view="wiring" href="./ignition.jpg?v=6e20960f3828" title="Ignition leads"
+       data-caption="Four red leads run from the distributor into the plug wells between the cam covers. The fifth lead connects the ignition coil.">
+      <img src="./thumbs/ignition.webp?v=4fc49ee8935c" alt="Red spark plug boots and numbered leads between silver Toyota and Twin Cam 16 covers.">
+    </a>
+    <a data-view="loom" href="./harness.jpg?v=5a2d3230c469" title="Engine harness"
+       data-caption="With the block hidden, you can follow the wrapped branches to the injector plugs, ignition coil and battery terminals.">
+      <img src="./thumbs/harness.webp?v=d8abc57cd845" alt="Engine loom with its separate branches, plugs, distributor, coil and battery suspended against a gray background.">
+    </a>
+    <a data-view="connector" href="./connector.jpg?v=0e80f16edb1f" title="Air meter connector"
+       data-caption="Seven wires emerge from a ribbed sleeve and enter the keyed plug on the air meter. The wire colors are illustrative.">
+      <img src="./thumbs/connector.webp?v=f8b1913a3a58" alt="Close view of seven colored wires, the latch on the black connector and the vane meter housing.">
+    </a>
+    <a data-view="twincharger" href="./airpath.jpg?v=53063af98cb8" title="Two stages of boost"
+       data-caption="Follow the filter to the turbo, then up through the intercooler. The cooled charge enters the throttle and SC12 before returning to the intake plenum.">
+      <img src="./thumbs/airpath.webp?v=53da1aaf5f90" alt="Isolated twincharger plumbing with the intake ports on the left and the turbo and green filter on the right.">
+    </a>
+    <a data-view="filter" href="./meter.jpg?v=9489e2dacab1" title="Filter and vane meter"
+       data-caption="The air meter sits between the domed foam filter and the corrugated inlet to the compressor.">
+      <img src="./thumbs/meter.webp?v=b0495cd4a832" alt="Screen-covered green filter, aluminum meter and rubber bellows ahead of the turbo.">
+    </a>
+    <a data-view="turbo" href="./compressor.jpg?v=ace37b9af81a" title="Turbocharger"
+       data-caption="The aluminum compressor housing curves around the wheel. The gold actuator below it operates the wastegate on the exhaust side.">
+      <img src="./thumbs/compressor.webp?v=9bd06b798812" alt="Turbocharger showing the compressor inlet, scroll, actuator hose and gold diaphragm can.">
+    </a>
+    <a data-view="impeller" href="./compressorWheel.jpg?v=ecf867755c8e" title="Compressor wheel"
+       data-caption="With the housing removed, the swept blades and central shaft are visible. The turbine drives this wheel.">
+      <img src="./thumbs/compressorWheel.webp?v=b3aa366de0cd" alt="Machined compressor wheel with curved blades and a retaining nut.">
+    </a>
+    <a data-view="hot" data-model="turbo" href="./hot.jpg?v=a8aa5f841046" title="Turbine housing"
+       data-caption="The exhaust manifold meets the rectangular inlet. A linkage connects the actuator to the wastegate lever.">
+      <img src="./thumbs/hot.webp?v=c8fa96f61e4b" alt="Rear view of the brown turbine casting, its rectangular flange and the wastegate linkage.">
+    </a>
+    <a data-view="exhaust" href="./exhaust.jpg?v=bc29d290f5c9" title="Turbo and manifold"
+       data-caption="Four runners merge above the turbine. A small heat shield covers the upper bend of the manifold.">
+      <img src="./thumbs/exhaust.webp?v=a14799256627" alt="Four brown cast exhaust runners descending from the cylinder head flange to the turbo.">
+    </a>
+    <a data-view="blower" href="./blower-case.jpg?v=b11eb0a9db4f" title="SC12 supercharger"
+       data-caption="The original belt-driven Roots blower supplies the second stage of compression. Its clutch pulley is on the right.">
+      <img src="./thumbs/blower-case.webp?v=f1c1c61acee6" alt="Ribbed silver SC12 casing, pressure diaphragm and black clutch pulley.">
+    </a>
+    <a data-view="elbow" href="./bypass.jpg?v=63daaf291e7d" title="Bypass valve"
+       data-caption="The red signal hose runs to the valve below the HKS-style elbow. The bypass gives the charge a route around the SC12.">
+      <img src="./thumbs/bypass.webp?v=198b9b12706e" alt="Cast plenum elbow, red signal hose, diaphragm, throttle linkage and clamps beside the intercooler.">
+    </a>
+    <a data-view="plenum" data-model="longblock" href="./wiring.jpg?v=f00c6bb8918b" title="Throttle side"
+       data-caption="Removing the crossover exposes the throttle, its return spring and the fuel rail below the cam covers.">
+      <img src="./thumbs/wiring.webp?v=133c4932a0ea" alt="An angled view past the wiring to the intake plenum and throttle body above the supercharger.">
+    </a>
+    <a data-view="longblock" href="./drive.jpg?v=93032c020e46" title="Accessory drive"
+       data-caption="Viewed from the timing end, the belts run between the crank pulley, supercharger clutch and accessories.">
+      <img src="./thumbs/drive.webp?v=5b0640b378e0" alt="Engine viewed from the belt side, showing the black 4A-GZE cover, tensioners and pulleys.">
+    </a>
+    <a data-view="clutch" href="./clutch.jpg?v=27ff970fb988" title="Flywheel and clutch"
+       data-caption="With the E51 transaxle removed, the flywheel teeth surround the clutch cover. The diaphragm fingers point toward its center.">
+      <img src="./thumbs/clutch.webp?v=0873063c27c4" alt="Gearbox end of the engine showing the flywheel ring gear and clutch diaphragm next to the compressor inlet.">
+    </a>
+    <a data-view="rear" data-model="engine" href="./rear.jpg?v=61bde8e104fd" title="1988 MR2 Supercharged"
+       data-caption="The fixed-roof AW11 with its louvered lid raised. The twincharged installation is a reconstruction of the owner’s description.">
+      <img src="./thumbs/rear.webp?v=f8855dd959d2" alt="Super Red Toyota MR2 seen from the rear with the engine lid open.">
+    </a>
+  </nav>
+  <script>
+    const byId = id => document.getElementById(id);
+    const strip = byId('frames');
+    const links = [...strip.querySelectorAll('a')];
+    const hero = byId('hero');
+    const current = () => Math.max(0, links.findIndex(link => '#' + link.dataset.view === location.hash));
+    const format = value => String(value).padStart(2, '0');
+
+    function show(i) {
+      const link = links[i];
+      const thumb = link.firstElementChild;
+      for (const other of links) other.removeAttribute('aria-current');
+      link.setAttribute('aria-current', 'true');
+      byId('title').textContent = link.title;
+      byId('description').textContent = link.dataset.caption;
+      byId('count').textContent = format(i + 1) + ' / ' + format(links.length);
+      byId('back').href = '../#' + (link.dataset.model || link.dataset.view);
+      byId('full').href = byId('zoom').href = link.href;
+      byId('size').textContent = '';
+      hero.alt = thumb.alt;
+      hero.src = link.href;
+      document.title = link.title + ' · Toyota MR2 AW11 · 4K';
+      link.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    function choose(i) {
+      i = (i + links.length) % links.length;
+      // Keep Back available for returning to the model after browsing the set.
+      history.replaceState(null, '', '#' + links[i].dataset.view);
+      show(i);
+      if (strip.contains(document.activeElement)) links[i].focus({preventScroll:true});
+    }
+    hero.addEventListener('load', () => {
+      byId('size').textContent = hero.naturalWidth + ' × ' + hero.naturalHeight;
+    });
+    links.forEach((link, index) => link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      choose(index);
+    }));
+    byId('prev').addEventListener('click', () => choose(current() - 1));
+    byId('next').addEventListener('click', () => choose(current() + 1));
+    window.addEventListener('keydown', event => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const i = current();
+      const jumps = { ArrowLeft:i-1, ArrowRight:i+1, Home:0, End:links.length-1 };
+      if (Object.hasOwn(jumps, event.key)) {
+        event.preventDefault();
+        choose(jumps[event.key]);
+      }
+    });
+    // Touch gestures leave two-finger pinch zoom to the browser.
+    let start;
+    hero.addEventListener('touchstart', event => {
+      start = event.touches.length === 1 && (window.visualViewport?.scale ?? 1) === 1 ? event.touches[0] : null;
+    }, {passive:true});
+    hero.addEventListener('touchcancel', () => { start = null; });
+    hero.addEventListener('touchend', event => {
+      if (!start) return;
+      const end = event.changedTouches[0];
+      const dx = end.clientX - start.clientX, dy = end.clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) > Math.max(42, Math.abs(dy) * 1.6)) {
+        if (event.cancelable) event.preventDefault();
+        choose(current() + (dx < 0 ? 1 : -1));
+      }
+    });
+    window.addEventListener('hashchange', () => show(current()));
+    window.addEventListener('resize', () => links[current()].scrollIntoView({block:'nearest', inline:'nearest'}));
+    byId('viewer').hidden = byId('tools').hidden = false;
+    document.body.classList.add('ready');
+    show(current());
+  </script>
+</body>
+</html>

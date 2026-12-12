@@ -14,7 +14,7 @@
     window.addEventListener('hashchange', resolveOverheadBookmark);
     if (location.hash === '#mr2-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './toyota_mr2_aw11_sc.glb?v=938adc0c7f4e';
+    const modelFile = overrideModel || './toyota_mr2_aw11_sc.glb?v=41e8c57c5b38';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -22,6 +22,7 @@
     preload.href = modelFile;
     document.head.append(preload);
   </script>
+  <meta name="description" content="Explore a Super Red 1988 Toyota MR2 AW11 in 3D. Inspect the twincharged 4A-GZE, follow the air through both chargers and compare the SC12-only configuration.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="1988 Toyota MR2 Supercharged (AW11)">
   <meta property="og:url" content="https://bailiping.com/toyota-mr2-supercharged/">
@@ -36,14 +37,20 @@
   <meta name="twitter:image:alt" content="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model">
   <link rel="canonical" href="https://bailiping.com/toyota-mr2-supercharged/" />
   <link rel="icon" href="/favicon.ico" />
-  <title>1988 Toyota MR2 Supercharged (AW11) — Super Red</title>
-  <link rel="stylesheet" href="./studio.css?v=a63b4997d1d5">
+  <title>1988 Toyota MR2 Supercharged (AW11) — Twincharged 4A-GZE</title>
+  <link rel="stylesheet" href="./studio.css?v=9bcb48b0b51e">
   <link rel="stylesheet" href="/assets/car-studio/photo-split.css?v=1">
   <link rel="stylesheet" href="/assets/car-studio/viewer-nav.css?v=2">
-  <script type="module" src="./studio.js?v=0b00caca8d10"></script>
+  <noscript>
+    <style>
+      #load-status, .mode-switch, #bar { display: none; }
+      #loader noscript { padding: 8px var(--edge); text-align: center; }
+      #loader noscript a { display: block; padding-block: 8px; font-weight: 600; }
+    </style>
+  </noscript>
+  <script type="module" src="./studio.js?v=f9798035a66a"></script>
 </head>
 <body>
-  <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">The interactive 1988 Toyota MR2 Supercharged viewer requires JavaScript. <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/">View the reference listing</a>.</p></noscript>
   <header id="studio-header">
     <div class="identity"><a class="cars-back" href="/cars/" aria-label="Back to Cars">‹ Cars</a><h1>MR2 Supercharged</h1><span class="finish"><i aria-hidden="true"></i><span>Super Red</span></span></div>
     <nav class="mode-switch" aria-label="Views">
@@ -73,6 +80,14 @@
     </div>
   </section>
   <div id="photo-tools-3d">
+    <a id="open-engine" href="#engine" hidden><span>Twincharged 4A-GZE</span> <span aria-hidden="true">→</span></a>
+    <div id="engine-tools" hidden>
+      <select id="engine-camera" aria-label="Inspect the engine"></select>
+      <button id="spin-turbo" type="button" aria-pressed="false" title="Rotate both wheels slowly for inspection" hidden>Spin shaft</button>
+      <a id="air-link" href="#airflow">Trace airflow</a>
+      <a id="flow-swap" href="#bypass" hidden>Open bypass</a>
+      <a id="still-link" title="Open the 4K render" hidden>4K</a>
+    </div>
     <a href="#mr2-views" id="detail-photo" hidden>Reference photo</a>
     <button id="overlay-toggle" type="button" aria-pressed="false" hidden>Overlay photo</button>
     <input id="overlay-opacity" type="range" min="0" max="100" value="50" aria-label="Reference photo opacity" hidden>
@@ -80,6 +95,10 @@
   </div>
   <img id="reference-overlay" alt="" hidden>
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 1988 Toyota MR2 Supercharged"></canvas>
+  <div id="air-guide" hidden>
+    <svg id="air-graphic" role="img"></svg>
+    <p id="air-note" role="status"></p>
+  </div>
   <div id="linkage-labels" hidden>
     <span data-part="ShiftControl_ShiftCable">Gearshift cables</span>
     <span data-part="ClutchControl_Line">Clutch hydraulic line</span>
@@ -88,6 +107,7 @@
   <div id="loader" class="model-poster">
     <img src="./preview.jpg?v=cc8aca8caa" width="1200" height="630" alt="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
+    <noscript><a href="./renders/">View the twincharged 4A-GZE in 4K</a>Enable JavaScript for the interactive model.</noscript>
   </div>
   <div id="bar" inert>
     <p id="drag-hint"><span class="mouse">Drag to orbit · Scroll to zoom · Click to interact</span><span class="touch">Drag to orbit · Pinch to zoom · Tap to interact</span><span class="cabin-hint mouse">Drag to look around · Scroll to zoom</span><span class="cabin-hint touch">Drag to look around · Pinch to zoom</span></p>
@@ -96,6 +116,14 @@
       <button type="button" data-command="i" aria-pressed="false">Cabin view</button>
       <details id="more"><summary>Controls</summary>
         <section class="controls-panel" aria-label="Additional model controls">
+          <div id="engine-choice" hidden>
+            <h2>4A-GZE</h2>
+            <div class="panel-buttons" role="group" aria-label="Engine configuration">
+              <button type="button" data-engine="twin" aria-pressed="true">Twincharged</button>
+              <button type="button" data-engine="sc" aria-pressed="false">SC12 only</button>
+            </div>
+            <p id="engine-note">The HKS-style conversion adds a turbo ahead of the SC12. The pipe routing and turbo size are estimates.</p>
+          </div>
           <h2>Body panels</h2>
           <div class="panel-buttons">
             <button type="button" data-panel="doorL" aria-pressed="false" aria-keyshortcuts="1" disabled>Left door</button>
@@ -109,27 +137,44 @@
           <p id="info">1988 Toyota MR2 Supercharged · Super Red (3E5)</p>
           <nav class="inspection-links" aria-label="Inspect parts in 3D">
             <a href="#engine">Engine bay</a>
-            <a href="#longblock">4A-GZE engine</a>
+            <a href="#powertrain">Twincharged engine</a>
+            <a href="#twincharger">Twincharger system</a>
+            <a href="#bypass">SC12 bypass</a>
+            <a href="#airflow">Trace airflow</a>
+            <a href="#turbo">Turbocharger</a>
+            <a href="#rotor">Turbo internals</a>
+            <a href="#exhaust">Turbo and manifold</a>
+            <a href="#filter">Filter and air meter</a>
+            <a href="#impeller">Compressor wheel</a>
+            <a href="#connector">Meter connector</a>
+            <a href="#elbow">Bypass valve</a>
             <a href="#wiring">Ignition leads</a>
             <a href="#loom">Wiring harness</a>
             <a href="#blower">SC12 supercharger</a>
             <a href="#intake">Intake and intercooler</a>
+            <a href="#longblock">Accessory drive</a>
+            <a href="#clutch">Flywheel and clutch</a>
             <a href="#transmission">E51 transaxle</a>
             <a href="#gearset">E51 gears</a>
             <a href="#linkage">Shifter and clutch</a>
             <a href="#seats">Seats and belts</a>
           </nav>
+          <a id="studio-stills" href="./renders/">4K engine renders <span aria-hidden="true">→</span></a>
           <details class="notes"><summary>Gestures and shortcuts</summary>
             <p>Tap a door, pop-up headlight, lid or flap to open it. Drag an assembly to detach it. Alt-drag moves a single part. On touchscreens, hold the part before dragging.</p>
             <p><a href="#assembly">Replay the assembly sequence</a></p>
             <p>D opens both doors. 1 and 2 operate them separately. P raises the pop-up headlights, F opens the front luggage lid, L opens the engine lid, K opens the rear trunk, and G opens the fuel filler.</p>
+            <p>Select Turbo internals and press Spin shaft to turn the compressor and turbine together at inspection speed.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · Space rev · M sound · H hide controls</p>
           </details>
-          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./toyota_mr2_aw11_sc.glb?v=938adc0c7f4e" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
-            <p>Photo-based 1988 AW11 Supercharged reconstruction in Toyota Super Red (3E5) over black leather. The engine lid follows the overhead, rear-quarter and open-lid photographs of the Super Red five-speed. The model has a fixed roof. The photographed car has removable T-bar panels and a TRD exhaust header. The gearbox layout follows Toyota’s E51 repair drawings. Concealed dimensions, cable runs and gear tooth profiles are approximate.</p>
+          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./toyota_mr2_aw11_sc.glb?v=41e8c57c5b38" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail/aw11">Model refinement scripts</a></p>
+            <p>The owner described a twincharged 4A-GZE. This model adds a turbo in front of the belt-driven SC12. The layout draws on <a href="https://toysport.com/projects.html">Toysport’s HKS twincharged MR2</a>, an <a href="https://cartune.co.jp/notes/pS75rewKcO">AW11 with an HKS plenum elbow</a> and <a href="https://usedcarnews.jp/archives/200358">a low-mounted turbo installation</a>. The turbo, cooler, bypass hardware and hidden pipe routes are interpretations.</p>
+            <p><a href="#airflow">Trace air through both chargers</a> or <a href="#bypass">follow the bypass</a>. The two paths illustrate the <a href="https://dsportmag.com/the-cars/twincharged-power-on-a-carbon-fiber-widebody-exige/">principle of the HKS system</a>. The model does not specify boost pressure, changeover speed or power.</p>
+            <p>The photo views show the SC12-only reference. This 1988 AW11 in Toyota Super Red (3E5) has a painted fixed roof. The photographed five-speed has removable T-bar panels and a TRD exhaust header. Its open and closed lid photos guided the louvers, duct and support rod. The transmission follows Toyota’s E51 drawings. Concealed dimensions, cables and gear profiles are approximate.</p>
             <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/">38k-mile 1988 MR2 Supercharged (Super Red) · Bring a Trailer</a> · <a href="https://xr793.com/wp-content/uploads/2024/12/1988-Toyota-MR2.pdf#page=6">1988 Toyota brochure, equipment specifications</a><br>
             <a href="#photo-supercharged-engine-lid">Supercharged engine lid</a> · <a href="#photo-overhead-supercharged">Overhead view</a> · <a href="#rear">Rear three-quarter view</a> · <a href="#mr2-views">Compare with reference photos</a><br>
-            <p>The plug leads, intercooler and throttle linkage follow the installed 4A-GZE. <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-60/">Another 1988 five-speed</a> shows the loom from above. <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-58/">High-resolution engine photos</a> show the screen and mounting hardware.</p>
+            <p><a href="https://global.toyota/en/detail/7786631">Toyota’s 4A-GZE engine</a> · <a href="https://www.jenvey.co.uk/media/documents/drawings/MTY02-WEB_ISS2.pdf">Intake flange dimensions</a> · <a href="https://primemr2.com/products/starter-motor-mki">E51 starter</a></p>
+            <p>The plug leads, SC12-only intercooler and throttle linkage follow the installed 4A-GZE. <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-60/">Another 1988 five-speed</a> shows the loom from above. <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-58/">High-resolution engine photos</a> show the screen and mounting hardware.</p>
             <p><a href="#photo-4a-gze-accessory-drive">Pulley end</a> · <a href="#photo-4a-gze-cam-covers">Cam covers</a><br>
             The comparison photos show Marshall Farthing’s US 4A-GZE rebuild with the drive belts off. The model keeps the installed car’s oil cap, clips and tensioner positions. Photos by KnightsSoccer82 on Wikimedia Commons, resized to WebP under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
             <a href="https://commons.wikimedia.org/wiki/Category:Toyota_MR2_(W10)">Toyota MR2 (AW11) photography · Wikimedia Commons</a><br>
@@ -145,7 +190,8 @@
     </div>
   </div>
   <script type="module">
-    import {finishEngine, inspectionShadow} from './engine-finish.js?v=5cadaed98cf2';
+    import {engineViews, describeEngine, mountVariants, airGuide, turboRotor} from './powertrain.js?v=275212fbad7c';
+    import {finishEngine, inspectionShadow} from './engine-finish.js?v=5a0d641460b7';
     import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
     import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
     import * as THREE from './vendor/three-r170.js?v=31c84364';
@@ -178,16 +224,22 @@
     const loaderEl = document.getElementById('loader');
     const loadStatus = document.getElementById('load-status');
 
+    function showAlternatives(message) {
+      const still = document.createElement('a');
+      still.href = './renders/' + location.hash;
+      still.textContent = 'View 4K engine renders';
+      const photos = document.createElement('a');
+      photos.href = '#mr2-views';
+      photos.textContent = 'Browse MR2 reference views';
+      loadStatus.replaceChildren(message, ' ', still, ' · ', photos);
+    }
+
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     } catch (error) {
       document.getElementById('match-view').disabled = true;
-      loadStatus.textContent = 'This viewer requires WebGL 2. Enable graphics acceleration or try another browser.';
-      const viewsLink = document.createElement('a');
-      viewsLink.href = '#mr2-views';
-      viewsLink.textContent = 'Browse MR2 reference views';
-      loadStatus.append(' ', viewsLink);
+      showAlternatives('The interactive car needs WebGL 2.');
       throw error;
     }
     // Small trim, wires and gear teeth benefit from supersampling on 1× displays.
@@ -423,6 +475,8 @@
     // -----------------------------------------------------------------------
     function describePart(meshName) {
       const n = meshName || 'Component';
+      const mechanical = describeEngine(n, visibleEngine);
+      if (mechanical) return mechanical;
       const ignition = n.match(/Eng_Ignition_(Lead|Boot)([1-4])/);
       if (ignition) {
         const part = ignition[1] === 'Lead' ? 'Ignition lead' : 'Plug boot';
@@ -687,6 +741,77 @@
     const isDetailView = name => Boolean(referenceViews.get(name)?.label);
     let lastIsolation;
     let lastVisibilityPose = null;
+    let visibleEngine, chosenEngine = new URLSearchParams(location.search).get('engine') === 'sc' ? 'sc' : 'twin';
+    const guide = airGuide(THREE);
+    const rotor = turboRotor(THREE, wake);
+    const quickEngine = document.getElementById('open-engine');
+    const engineTools = document.getElementById('engine-tools');
+    const engineCamera = document.getElementById('engine-camera');
+    const engineChoice = document.getElementById('engine-choice');
+    const airLink = document.getElementById('air-link');
+    const flowSwap = document.getElementById('flow-swap');
+    const stillLink = document.getElementById('still-link');
+    const engineButtons = [...engineChoice.querySelectorAll('button')];
+    const stills = new Set(['engine','powertrain','twincharger','turbo','impeller','exhaust',
+      'filter','connector','elbow','wiring','loom','longblock','clutch','blower']);
+    let lastToolView;
+    function chooseEngine(mode) {
+      chosenEngine = mode;
+      const url = new URL(location.href);
+      if (mode === 'sc') url.searchParams.set('engine',mode);
+      else url.searchParams.delete('engine');
+      if (location.href !== url.href) history.replaceState(history.state,'',url);
+    }
+    function refreshEngineTools(detail,pose) {
+      if (overrideModel) return;
+      const toolsKey = visibleEngine + '/' + detail + '/' + state.interiorView;
+      if (toolsKey === lastToolView) return;
+      lastToolView = toolsKey;
+      const twin = visibleEngine === 'twin';
+      const installed = pose?.group === 'Engine details' && !pose.photo;
+      const flow = pose?.flow;
+      engineChoice.hidden = false;
+      for (const b of engineButtons) b.setAttribute('aria-pressed',String(b.dataset.engine === visibleEngine));
+      document.getElementById('engine-note').textContent = twin
+        ? 'The HKS-style conversion adds a turbo ahead of the SC12. The pipe routing and turbo size are estimates.'
+        : 'The SC12-only model follows the reference photos. Choose Twincharged to inspect the conversion.';
+      quickEngine.hidden = !!detail || state.interiorView;
+      quickEngine.querySelector('span').textContent = twin ? 'Twincharged 4A-GZE' : '4A-GZE · SC12 only';
+      engineTools.hidden = !installed;
+      guide.select(flow);
+      rotor.select(detail);
+      if (!installed) return;
+      engineCamera.querySelector('option[value="engine"]').textContent = twin ? 'Twincharged bay' : 'SC12 engine bay';
+      engineCamera.value = detail;
+      airLink.textContent = flow ? 'Hide path' : 'Trace airflow';
+      airLink.href = flow ? '#twincharger' : '#airflow';
+      airLink.hidden = !twin || ['rotor','turbo','impeller'].includes(detail);
+      flowSwap.hidden = !flow;
+      flowSwap.textContent = flow === 'bypass' ? 'Use SC12' : 'Open bypass';
+      flowSwap.href = flow === 'bypass' ? '#airflow' : '#bypass';
+      stillLink.hidden = !twin || !stills.has(detail);
+      if (!stillLink.hidden) {
+        stillLink.href = './renders/#' + detail;
+        stillLink.setAttribute('aria-label','Open 4K render of ' + pose.label);
+      }
+    }
+    for (const b of engineButtons) b.addEventListener('click', () => {
+      const current = referenceViews.get(selectedView);
+      chooseEngine(b.dataset.engine);
+      document.getElementById('more').open = false;
+      if (!current || current.photo || current.group !== 'Engine details' ||
+          (current.twin && chosenEngine === 'sc')) matchMr2View('engine');
+      else { updateHudText(); wake(true); }
+      engineCamera.focus({preventScroll:true});
+    });
+    engineCamera.addEventListener('change', () => { location.hash = engineCamera.value; });
+    document.querySelector('.inspection-links').addEventListener('click', event => {
+      const link = event.target.closest('a');
+      if (link && link.hash === location.hash) {
+        document.getElementById('more').open = false;
+        matchMr2View(link.hash.slice(1));
+      }
+    });
     const overlay = document.getElementById('reference-overlay');
     const overlayToggle = document.getElementById('overlay-toggle');
     const overlayOpacity = document.getElementById('overlay-opacity');
@@ -878,12 +1003,17 @@
     let rootCar = null;
 
     const EXTERIOR_RE = /Body_Shell|Door_Shell|Door_Handle|Door_Weatherstrip|Door_Badge|CPillar_|APillar_|BPillar_|Windshield_Header|RearWindow_Trim|Front_Lid|Front_ChinSpoiler|Front_Grille|Front_LicensePlate|Front_TurnSignal|Headlight_|PopupBay_|Roof_WindowSeal|EngineLid|Trunk_Lid|Rear_Spoiler|Spoiler_ThirdBrake|Fuel_Flap|Fuel_Filler|SideIntake|Side_Skirt|SideMarker|Pinstripe|Rear_Mudflap|Rear_Valance|Rear_LicensePlate|Rear_Badge|Rear_WindowVisor|Rear_Antenna|Nose_Emblem|Mirror_[LR]|Wiper|Glass_|Taillight|Wheelhouse_Liner/;
-    const SHADOW_CASTER_RE = /Body_Shell|Door_Shell|Front_Lid|EngineLid|Trunk_Lid|Rear_Spoiler|CPillar_|Headlight_PopupLid|Headlight_Housing|Front_ChinSpoiler|Side_Skirt|Rear_Mudflap|Mirror_[LR]|Tire|Eng_4AGZE|Eng_Intercooler|Eng_Supercharger|Exh_|Undertray|Fuel_Flap|Fuel_Cap/;
+    const SHADOW_CASTER_RE = /Body_Shell|Door_Shell|Front_Lid|EngineLid|Trunk_Lid|Rear_Spoiler|CPillar_|Headlight_PopupLid|Headlight_Housing|Front_ChinSpoiler|Side_Skirt|Rear_Mudflap|Mirror_[LR]|Tire|Eng_4AGZE|Eng_Intercooler|Eng_Supercharger|Eng_Twin_Intercooler|Eng_Turbo_(?:Compressor|Turbine)_|Exh_|Undertray|Fuel_Flap|Fuel_Cap/;
 
     const loadModel = () => loader.load(
       MODEL_URL,
       (gltf) => {
         rootCar = gltf.scene;
+        if (!overrideModel) {
+          mountVariants(gltf);
+          guide.attach(rootCar);
+          rotor.attach(rootCar);
+        }
         // Blender Z-up -> glTF exports Y-up cleanly (+X forward, +Y up, -Z driver left, +Z passenger right).
         scene.add(rootCar);
 
@@ -1107,11 +1237,7 @@
       },
       (err) => {
         console.error(err);
-        loadStatus.textContent = 'The 3D model could not be loaded. ';
-        const viewsLink = document.createElement('a');
-        viewsLink.href = '#mr2-views';
-        viewsLink.textContent = 'Browse MR2 reference views';
-        loadStatus.append(viewsLink);
+        showAlternatives('The 3D model could not be loaded.');
       }
     );
     loadModel();
@@ -1418,6 +1544,14 @@
         return;
       }
       delete document.documentElement.dataset.matchView;
+      if (pose.twin) chooseEngine('twin');
+      // Keep the user's angle and zoom while switching the air path.
+      if (pose.flow && referenceViews.get(selectedView)?.flow) {
+        selectedView = name;
+        updateHudText();
+        wake(true);
+        return;
+      }
       runCommand('r');
       selectedView = name;
       if (!carHidden() && isDetailView(name)) history.replaceState(null, '', '#' + name);
@@ -1501,6 +1635,7 @@
     });
     window.addEventListener('hashchange', () => {
       if (state.loaded && isDetailView(location.hash.slice(1))) matchMr2View(location.hash.slice(1));
+      if (state.loaded && location.hash === '#model' && isDetailView(selectedView)) runCommand('r');
       if (state.loaded && location.hash === '#assembly') startAssembly();
       if (state.loaded && location.hash === '#fuel') {
         state.fuelTarget = 0;
@@ -1621,7 +1756,7 @@
     }
 
     window.addEventListener('keydown', e => {
-      if (carHidden() || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      if (carHidden() || e.altKey || e.ctrlKey || e.metaKey || e.repeat || e.target.closest('select, input')) return;
       if (e.code === 'Space') {
         if (e.target.closest('a, button, summary, select, input')) return;
         e.preventDefault();
@@ -1672,16 +1807,18 @@
       if (overlayToggle.hidden || overlayToggle.dataset.view !== detail) closeOverlay();
       overlayToggle.dataset.view = detail;
       detailPhoto.dataset.preset = currentPhoto?.reference || detail;
-      detailPhoto.hidden = !detail || !!overrideModel;
+      detailPhoto.hidden = !detail || !!overrideModel || (!currentPhoto?.photo &&
+        currentPhoto?.group === 'Engine details' && (chosenEngine === 'twin' || !currentPhoto?.reference));
       const drawingPage = referenceViews.get(detail)?.drawingPage;
       detailPhoto.textContent = drawingPage ? 'Factory drawing' : 'Reference photo';
       detailPhoto.href = drawingPage
         ? 'https://svkworks.com/resources/1988%20Toyota%20MR2%20AW11.pdf#page=' + drawingPage
         : '#mr2-views';
-      detailPhoto.target = drawingPage ? '_blank' : '_self';
+      detailPhoto.target = '_self';
       detailPhoto.rel = 'noopener';
       linkageLabels.hidden = selectedView !== 'linkage' || !!overrideModel;
       applyInspectionVisibility(referenceViews.get(selectedView));
+      refreshEngineTools(detail, currentPhoto);
       barEl.classList.toggle('in-cabin', state.interiorView);
       document.querySelector('[data-command="i"]').setAttribute('aria-pressed', String(state.interiorView));
       const showingExplosion = intro ? intro.elapsed <= introHoldMs : state.explodeTarget > 0.05;
@@ -1719,7 +1856,7 @@
       if (detached) tags.push(`${detached} detached`);
       if (tags.length === 0) tags.push('assembled');
       if (soundMuted) tags.push('muted');
-      infoEl.textContent = `1988 MR2 Supercharged · Super Red · ${tags.join(' · ')}`;
+      infoEl.textContent = `1988 MR2 · ${visibleEngine === 'sc' ? 'SC12 only' : 'Twincharged 4A-GZE'} · ${tags.join(' · ')}`;
     }
 
     // -----------------------------------------------------------------------
@@ -1743,7 +1880,10 @@
     // Hide surrounding sheet metal when an inspection angle looks through it.
     // Individual meshes keep their original parents for drag and explosion.
     function applyInspectionVisibility(pose) {
-      if (lastVisibilityPose === pose) return;
+      const mode = !overrideModel && pose?.photo ? 'sc' : chosenEngine;
+      if (lastVisibilityPose === pose && visibleEngine === mode) return;
+      visibleEngine = mode;
+      if (!overrideModel) document.documentElement.dataset.engine = mode;
       lastVisibilityPose = pose;
       scene.background.setHex(pose?.background ?? BG_HEX);
       const isolate = pose?.isolate;
@@ -1751,7 +1891,8 @@
       lastIsolation = isolate;
       showroomFloor.visible = !isolate && !pose?.hideFloor && !(pose?.phi > Math.PI * .56);
       for (const mesh of allPickableMeshes) {
-        mesh.visible = (isolate ? isolate.test(mesh.name) : !mesh.name.startsWith('MR2_Transaxle_Internal')) && !hidden?.test(mesh.name);
+        const variant = !overrideModel && mesh.userData.powertrain;
+        mesh.visible = (!variant || variant === mode) && (isolate ? isolate.test(mesh.name) : !mesh.name.startsWith('MR2_Transaxle_Internal')) && !hidden?.test(mesh.name);
       }
       setHoverMesh(null, 0, 0);
       needsShadow = true;
@@ -1796,7 +1937,8 @@
     const cabinParts = /^(?:MR2_)(?:Seat|DoorCard|Pedal|SteeringWheel|InstrumentCluster|SwitchPod|Dash|ClimateControl|CassetteStereo|Shifter|Handbrake|CenterConsole|Int_)/;
     // Camera targets use the exported model’s Y-up, 1:18 coordinates.
     // Radius is expressed at the 30° orbit lens; the render loop dollies smoothly for each preset FOV.
-    const detachedEngine = /^MR2_(?:Exh_Header_FourToTwo_|Eng_(?!4AGZE_OilCooler|Battery|Coolant|Harness_(?!Starter)|Intercooler|Clutch|Intake_AirMeter|Accessory_(?:ACGrommets|Leads)|Ignition_Coil|ThrottleCable_(?:Actuator|Sheaths)|Supercharger_Discharge))/;
+    const inspections = engineViews(THREE);
+    for (const [name,view] of inspections) engineCamera.add(new Option(view.label,name));
     const referenceViews = new Map([
       ['cabin',        { label: 'Driver’s view', cabin: true }],
       ['seats',        { label: 'Leather seats and belts', theta: -0.87, phi: 1.03, radius: 176, fov: 32, center: new THREE.Vector3(-11, 34, -2), isolate: /MR2_(Seat|CenterConsole|Handbrake|Shifter|Int_Cabin_Floor)/ }],
@@ -1805,12 +1947,7 @@
       ['door',         { label: 'Door trim', theta: 1.42, phi: 1.37, radius: 112, fov: 32, center: new THREE.Vector3(5, 30, -40), isolate: /MR2_DoorCard_L/ }],
       ['pedals',       { label: 'Pedal box', theta: -2.916, phi: 1.30, radius: 46, fov: 41, center: new THREE.Vector3(30.5, 20.9, -23.6), isolate: /MR2_Pedal/ }],
       ['cluster',      { label: 'Instruments', theta: -Math.PI, phi: 1.42, radius: 48, fov: 32, center: new THREE.Vector3(22, 44, -20), isolate: /MR2_(InstrumentCluster|SwitchPod|Dashboard)/ }],
-      ['engine', { label: 'Engine bay', theta: 3.08, phi: .43, radius: 82, fov: 32, center: new THREE.Vector3(-60.9, 40.1, 0), panels: { engineLid: 1 }, reference: 'photo-4a-gze-supercharged-engine' }],
-      ['wiring', { label: 'Ignition leads and plug boots', theta: 2.69, phi: .78, radius: 39, fov: 31, center: new THREE.Vector3(-56.50, 40.8, 10.1), panels: { engineLid: 1 }, reference: 'photo-ignition-leads-and-plug-boots' }],
-      ['intake', { label: 'Intake and intercooler', theta: 2.52, phi: 1.09, radius: 100, fitAspect: 1.11, fov: 31, center: new THREE.Vector3(-63.9, 33.3, -1.5), isolate: /^MR2_Eng_(?:Supercharger|Intercooler|Intake_|IntakePlenum_CastRunners|ThrottleCable_Linkage|Vacuum_(?:Bypass|IdleUp))/, reference: 'photo-intercooler-and-clamped-charge-hoses' }],
-      ['longblock', { label: '4A-GZE', theta: 2.18, phi: 1.05, radius: 100, fitAspect: .94, fov: 34, center: new THREE.Vector3(-57.4, 29.5, 9.5), isolate: detachedEngine, reference: 'photo-4a-gze-accessory-drive' }],
-      ['blower', { label: 'SC12 supercharger', theta: 2.56, phi: 1.2, radius: 35, fitAspect: 1.34, fov: 34, center: new THREE.Vector3(-67.33, 28.7, 15.4), isolate: /^MR2_Eng_Supercharger_(?:SC12|Clutch)/, hide: /^MR2_Eng_Supercharger_SC12_Outlet/, reference: 'photo-4a-gze-accessory-drive' }],
-      ['loom', { label: 'Engine harness', theta: 2.95, phi: .65, radius: 109, fitAspect: 1.14, fov: 30, center: new THREE.Vector3(-57.1, 36, 1.6), isolate: /^MR2_Eng_(?:Harness|Ignition|Battery|Accessory_Leads)/, drawingPage: 1063 }],
+      ...inspections,
       ['gearset',      { label: 'E51 internal gears', theta: -2.32, phi: .68, radius: 42, fov: 29, center: new THREE.Vector3(-60.0, 21.7, -11.7), isolate: /MR2_Transaxle_Internal/, drawingPage: 455 }],
       ['linkage',      { label: 'Gearshift cables and clutch hydraulics', theta: -1.43, phi: .83, radius: 158, fov: 31, center: new THREE.Vector3(-12, 22, -12), isolate: manualControls, drawingPage: 516 }],
       ['transmission', { label: 'E51 transaxle', theta: -2.23, phi: 1.13, radius: 91, fov: 31, center: new THREE.Vector3(-60, 20, -9), isolate: gearboxParts }],
@@ -1849,10 +1986,16 @@
     const _ev = new THREE.Vector3();
 
     // Offsets are in 1:18 millimetres. Child panels inherit the body lift before clearing their openings.
+    // Join the charge pipes, turbo and gearbox while the engine is still
+    // behind the car, then move them under the raised body as a group.
+    function separateHardware(ex) {
+      return THREE.MathUtils.smoothstep(ex, .53, 1);
+    }
+
     function getExplodeOffset(name, ex, vibration, time, out) {
       out.set(0, 0, 0);
       switch (name) {
-        case 'Pivot_Body_Assembly':      out.y = 78; break;
+        case 'Pivot_Body_Assembly':      return out.set(0, 78 * ex * (2 - ex), 0);
         case 'Pivot_Door_L':             out.set(-6, -4, -68); break;
         case 'Pivot_Door_R':             out.set(16, 16, 68); break;
         case 'Pivot_Headlight_L':        out.set(22, 16, -12); break;
@@ -1862,9 +2005,20 @@
         case 'Pivot_Trunk_Lid':          out.set(-34, 24, 0); break;
         case 'Pivot_Fuel_Flap':          out.set(0, 4, -18); break;
         case 'Pivot_Fuel_Cap':           out.set(0, 4, -18).multiplyScalar(THREE.MathUtils.smoothstep(state.fuel, .72, 1)); break;
-        case 'Pivot_Transaxle_E51':     out.set(-14, 4, -45); break;
-        case 'Pivot_Engine_4AGZE':       out.set(-22, 22, 0); break;
-        case 'Pivot_Exhaust_System':     out.set(-56, -6, 0); break;
+        case 'Pivot_Transaxle_E51':
+        case 'Pivot_Engine_4AGZE': {
+          const slide = THREE.MathUtils.smoothstep(ex, .42, 1);
+          const box = name === 'Pivot_Transaxle_E51';
+          const separate = box ? THREE.MathUtils.smoothstep(ex, 0.76, 1) : 0;
+          const shaft = box ? THREE.MathUtils.smoothstep(ex, 0.54, 0.75) : 0;
+          out.set(-176 * slide + 90 * separate, 35 * ex * ex - 16 * separate, -19 * slide * slide - 45 * shaft);
+          if (!box && vibration) {
+            out.x += Math.sin(time * 75) * vibration;
+            out.y += Math.cos(time * 92) * vibration;
+          }
+          return out;
+        }
+        case 'Pivot_Exhaust_System':     out.set(-105, -6, -2); break;
         case 'Pivot_Drivetrain_Chassis': out.set(0, -7, 0); break;
         case 'Pivot_Interior_Cabin':     out.set(42, 20, -18); break;
         case 'Pivot_Corner_FL':          out.set(16, 0, -34); break;
@@ -1872,12 +2026,7 @@
         case 'Pivot_Corner_FR':          out.set(16, 0, 34); break;
         case 'Pivot_Corner_RR':          out.set(-16, 0, 34); break;
       }
-      out.multiplyScalar(ex);
-      if (name === 'Pivot_Engine_4AGZE' && vibration) {
-        out.x += Math.sin(time * 75) * vibration;
-        out.y += Math.cos(time * 92) * vibration;
-      }
-      return out;
+      return out.multiplyScalar(ex);
     }
 
     function partOffset(mesh) {
@@ -1893,12 +2042,17 @@
         else if (/Dashboard|InstrumentCluster|SwitchPod|DashClock|ClimateControl|CassetteStereo/.test(name)) offset.set(12, 6, 0);
       } else if (parent === 'Pivot_Engine_4AGZE') {
         // Keep lettering, terminal boots, clamps and conduit on their parts.
-        if (/Eng_(?:Intercooler|Intake_ChargeElbow|Supercharger_Discharge)/.test(name)) offset.set(0, 20, -8);
+        if (/Eng_Twin_(?:Intercooler|ColdPipe|HotPipe|Crossover|PlenumBend|Bypass)/.test(name)) offset.set(0, 23, -8);
+        else if (/Eng_Twin_(?:Inlet|MeterWire)/.test(name)) offset.set(17, 0, -12);
+        else if (/Eng_(?:Turbo_|Twin_Oil)/.test(name)) offset.set(17, 0, 0);
+        else if (/Eng_Clutch_/.test(name)) offset.set(0,0,-12);
+        else if (/Eng_(?:Intercooler|Intake_ChargeElbow|Supercharger_Discharge)/.test(name)) offset.set(0, 20, -8);
         else if (/Eng_(?:ValveCover|Ignition_(?!Coil)|ThrottleCable)/.test(name)) offset.y = 10;
         else if (/Eng_(?:Intake|Vacuum|Harness_(?:Throttle|FuelInjection)|Supercharger)/.test(name)) offset.set(-11, 0, 0);
         else if (/Eng_(?:Battery|Harness_(?:PowerFeed|RelayBox))/.test(name)) offset.set(11, 5, -11);
       } else if (parent === 'Pivot_Exhaust_System') {
         if (/Exh_Muffler|Exhaust_Tip/.test(name)) offset.x = -14;
+        if (/Exh_(?:Turbo_|Header_)/.test(name)) offset.set(17, 0, 0);
       } else if (parent === 'Pivot_Body_Assembly') {
         if (/Front_ChinSpoiler|Front_Grille|Front_LicensePlate|Front_TurnSignal/.test(name)) offset.x = 18;
         else if (/Taillight|Rear_Valance|Rear_LicensePlate|Rear_Mudflap/.test(name)) offset.x = -18;
@@ -1909,6 +2063,19 @@
       return offset;
     }
 
+    // The turbo manifold and downpipe belong to the exhaust pivot when
+    // picked. During assembly they travel with the turbo, clear of the block.
+    const exhaustShift = new THREE.Vector3();
+    function positionSeparatedParts(ex) {
+      const hardware = separateHardware(ex);
+      getExplodeOffset('Pivot_Engine_4AGZE', ex, 0, 0, exhaustShift);
+      exhaustShift.sub(getExplodeOffset('Pivot_Exhaust_System', ex, 0, 0, _ev));
+      for (const [mesh, part] of explodedParts) {
+        mesh.position.copy(part.home).addScaledVector(part.offset, part.engine ? hardware : ex);
+        if (part.header) mesh.position.add(exhaustShift);
+      }
+    }
+
     function measureExplodedView() {
       // Fit the actual exploded meshes, caching their box corners so resizing needs no geometry traversal.
       for (const [name, pivot] of Object.entries(pivots)) {
@@ -1917,10 +2084,12 @@
       for (const mesh of allPickableMeshes) {
         const offset = partOffset(mesh);
         if (offset.lengthSq()) {
-          explodedParts.set(mesh, { home: mesh.position.clone(), offset });
-          mesh.position.add(offset);
+          const header = /^MR2_Exh_(?:Turbo_|Header_)/.test(mesh.name);
+          const engine = header || mesh.parent.name === 'Pivot_Engine_4AGZE';
+          explodedParts.set(mesh, { home: mesh.position.clone(), offset, header, engine });
         }
       }
+      positionSeparatedParts(1);
       rootCar.updateMatrixWorld(true);
       for (const mesh of allPickableMeshes) {
         if (!mesh.visible) continue;
@@ -2112,7 +2281,7 @@
         }
       }
 
-      const continuousAnim = state.spinMode || state.steerMode || state.revving || rpmDelta > 5;
+      const continuousAnim = rotor.spinning || state.spinMode || state.steerMode || state.revving || rpmDelta > 5;
       const geoMoving = presenting || mechDelta > 5e-4 || pullActive || continuousAnim;
       const active = needsRender || camDelta > 2e-4 || focusDelta > 1e-3 || xrayDelta > 5e-4 || geoMoving;
 
@@ -2257,6 +2426,8 @@
         }
       }
 
+      rotor.tick(dt);
+
       // Wheel spin & steering phase
       if (state.spinMode) state.wheelSpinAngle += 2.6 * dt;
       if (state.steerMode) state.steerPhase += 1.4 * dt;
@@ -2284,9 +2455,18 @@
             const opening = panelKey === 'fuel' ? THREE.MathUtils.smoothstep(state.fuel, 0, .48) : state[panelKey];
             piv.rotation[panel.axis] = rr[panel.axis] + opening * panel.angle;
           } else if (pname === 'Pivot_Engine_Prop') {
-            // The stay swings up after the lid has cleared its folded tip.
-            const supported = THREE.MathUtils.smoothstep(state.engineLid, .52, 1);
-            piv.rotation.z = rr.z + piv.userData.liftRadians * supported * (1 - ex);
+            // The rigid stay sweeps inboard of the hinge, rises and seats
+            // in the slot. Its GLB rest pose already includes the park angle.
+            const { stayAngles, parkYaw } = piv.userData;
+            if (stayAngles) {
+              const u = THREE.MathUtils.clamp(Math.min(state.engineLid, 1 - ex), 0, 1) * (stayAngles.length - 1);
+              const i = Math.min(Math.floor(u), stayAngles.length - 2);
+              const a = stayAngles[i], b = stayAngles[i + 1];
+              piv.rotation.set(0, THREE.MathUtils.lerp(a[1], b[1], u - i), THREE.MathUtils.lerp(a[0], b[0], u - i), 'XYZ');
+              piv.rotateY(-parkYaw);
+            } else {
+              piv.rotation.z = rr.z + piv.userData.liftRadians * THREE.MathUtils.smoothstep(state.engineLid, .52, 1) * (1 - ex);
+            }
           } else if (pname === 'Pivot_Fuel_Cap') {
             const lifted = THREE.MathUtils.smoothstep(state.fuel, .54, .72);
             const parked = THREE.MathUtils.smoothstep(state.fuel, .72, 1);
@@ -2304,9 +2484,7 @@
           }
         }
 
-        for (const [mesh, part] of explodedParts) {
-          mesh.position.copy(part.home).addScaledVector(part.offset, ex);
-        }
+        positionSeparatedParts(ex);
         for (const [obj, ps] of pullOffsets.entries()) {
           if (obj.isMesh) {
             ps.cur.lerp(ps.tgt, damp);
@@ -2365,6 +2543,7 @@
       updateCabinMirror(geoMoving);
       renderer.render(scene, camera);
       positionLinkageLabels();
+      if (photoPose?.flow) guide.project(camera, [...pullOffsets.values()].some(ps=>ps.cur.lengthSq() > .001));
       if (!loaderEl.classList.contains('done')) {
         if (intro) intro.previous = performance.now();
         loaderEl.classList.add('done');

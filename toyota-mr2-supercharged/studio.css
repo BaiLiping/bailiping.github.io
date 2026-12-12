@@ -201,3 +201,64 @@ a { color: inherit; text-underline-offset: .2em; }
 
 /* Keep the gallery image rectangle measurable when fitting the 3D camera. */
 #photo-room[hidden] { display: grid !important; visibility: hidden; pointer-events: none; }
+
+/* AW11 powertrain inspection. Keep the vehicle toolbar unchanged. */
+#engine-note { font-size: 13px; color: #505965; line-height: 1.45; margin: 8px 0 15px; }
+#studio-stills { display: flex; padding: 11px 1px; align-items: center; justify-content: space-between;
+  border-top: 1px solid var(--line); font-size: 14px; font-weight: 550; text-decoration: none; }
+#studio-stills:hover { color: #aa211f; }
+#engine-tools { display: flex; align-items: center; gap: 6px; }
+#engine-camera, #photo-tools-3d #spin-turbo, #photo-tools-3d #engine-tools a, #photo-tools-3d #open-engine {
+  min-height: 36px; display: inline-flex; align-items: center; gap: 9px;
+  padding: 6px 11px; border: 1px solid #c8cdd0; border-radius: 6px;
+  background: #fffffff5; text-decoration: none; white-space: nowrap;
+  font-size: 13px; font-weight: 550; color: var(--ink);
+}
+#engine-camera { width: 184px; }
+#photo-tools-3d #open-engine span + span { font-size: 19px; line-height: .8; }
+#photo-tools-3d #engine-tools #spin-turbo, #photo-tools-3d #engine-tools #air-link { background: #22282d; color: white; border-color: #22282d; }
+#photo-tools-3d #engine-tools #spin-turbo:hover, #photo-tools-3d #engine-tools #air-link:hover { background: #424a50; }
+#photo-tools-3d #open-engine:hover, #photo-tools-3d #engine-tools a:hover { background: #eef0f1; }
+#engine-choice h2 { margin-bottom: 8px; }
+#air-guide, #air-graphic { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#air-guide { z-index: 4; }
+.hide-hud #air-guide, .show-photos #air-guide { display: none; }
+#air-note {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: max(116px, calc(env(safe-area-inset-bottom) + 99px));
+  width: max-content; max-width: min(91%, 610px); text-align: center; font-size: 14px; line-height: 1.36;
+  font-weight: 500; color: #243641; background: #fffffff2; padding: 7px 12px; border-radius: 6px;
+}
+#air-graphic path { stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.air-rim { stroke: #ffffffda; stroke-width: 7px; }
+.air-track { stroke-width: 4.4px; }
+.air-dash { stroke: #fff; stroke-width: 2.3px; stroke-dasharray: 4 22; animation: airflow 1.2s linear infinite; }
+@keyframes airflow { to { stroke-dashoffset: -52; } }
+.air-leader { stroke: #223b47; stroke-width: 1.25px; }
+#air-graphic rect { fill: #fff; stroke: #a8b6bf; }
+.air-name { fill: #182b36; font-size: 12px; font-weight: 600; }
+.air-index { fill: white; font-size: 11px; text-anchor: middle; font-weight: 650; }
+@media (prefers-reduced-motion: reduce) {
+  .air-dash { animation: none; }
+}
+@media (max-width: 520px), (max-height: 540px) {
+  #engine-tools { max-width: calc(100vw - 20px); gap: 4px; }
+  #engine-camera, #photo-tools-3d #spin-turbo, #photo-tools-3d #engine-tools a, #photo-tools-3d #open-engine { font-size: 12px; min-height: 34px; padding: 6px 8px; }
+  #engine-camera { min-width: 0; width: 159px; }
+  #photo-tools-3d:has(#engine-tools:not([hidden])) { max-width: calc(100vw - 20px); }
+  #air-note { bottom: max(99px, calc(env(safe-area-inset-bottom) + 87px)); font-size: 12px; }
+  .air-rim { stroke-width: 5.2px; }
+  .air-track { stroke-width: 3.5px; }
+  .air-dash { stroke-width: 1.9px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #air-note { bottom: 69px; padding: 3px 6px; }
+  #photo-tools-3d { top: calc(var(--header-height) + 6px); left: 12px; }
+  #engine-camera, #photo-tools-3d #spin-turbo, #photo-tools-3d #engine-tools a { min-height: 29px; padding-block: 4px; }
+}
+
+html[data-engine] body:has(#engine-tools:not([hidden])) #drag-hint {
+  padding: 2px 9px; color: #26333e; background: #fffffff0; border-radius: 4px; text-shadow: none;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  body:has(#air-guide:not([hidden])) #drag-hint { display: none; }
+}

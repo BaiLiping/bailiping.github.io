@@ -36,9 +36,9 @@ split.addEventListener('input', () => {
 matchButton.addEventListener('click', () => {
   const option = angles.selectedOptions[0];
   if (!option?.dataset.photoView) return;
-  document.documentElement.dataset.matchView = option.dataset.photoView;
-  location.hash = 'model';
-  window.dispatchEvent(new CustomEvent('match-mr2-view', { detail: option.dataset.photoView }));
+  // Use the fitted camera's bookmark so sharing or reloading this view keeps
+  // the correct engine assembly, lid position, lens and framing.
+  location.hash = option.dataset.photoView;
 });
 
 function updateMatch() {
@@ -170,7 +170,10 @@ function updateMode() {
   document.documentElement.classList.toggle('show-photos', gallery);
   document.documentElement.classList.remove('hide-hud');
   room.hidden = !gallery;
-  if (!gallery && !comparison.hidden) compare(false);
+  if (!gallery) {
+    if (!comparison.hidden) compare(false);
+    else shareFrame();
+  }
   more.open = false;
   for (const link of nav.querySelectorAll('a')) {
     if (link.hash === tab) link.setAttribute('aria-current', 'true');

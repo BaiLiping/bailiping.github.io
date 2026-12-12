@@ -20,6 +20,20 @@ const finishSource = `
       mix(mix(awHash(c+vec3(0,0,1)),awHash(c+vec3(1,0,1)),s.x),
           mix(awHash(c+vec3(0,1,1)),awHash(c+vec3(1,1,1)),s.x),s.y),s.z) - .5;
   }
+  vec3 awPore(vec3 v) {
+    v = fract(v * vec3(0.1031, 0.1030, 0.0973));
+    v += dot(v, v.yxz + 33.33);
+    return fract((v.xxy + v.yzz) * v.zyx);
+  }
+  vec3 awPores(vec3 p) {
+    vec3 c = floor(p), s = fract(p);
+    s *= s*(3.0-2.0*s);
+    return mix(
+      mix(mix(awPore(c),awPore(c+vec3(1,0,0)),s.x),
+          mix(awPore(c+vec3(0,1,0)),awPore(c+vec3(1,1,0)),s.x),s.y),
+      mix(mix(awPore(c+vec3(0,0,1)),awPore(c+vec3(1,0,1)),s.x),
+          mix(awPore(c+vec3(0,1,1)),awPore(c+vec3(1,1,1)),s.x),s.y),s.z) - .5;
+  }
 `;
 
 // A broad ceiling diffuser and two strip lights surround the work stand.
@@ -52,7 +66,15 @@ const surface = `
   if (finishWeight > .001 && bayFinish.x > .0) {
     vec3 cell = floor(bayMM / bayFinish.z);
     vec3 speckle = vec3(awHash(cell), awHash(cell+7.13), awHash(cell-4.77))-.5;
-    float tiny = finishWeight * (1.-smoothstep(.48,1.9,pixelSpan/bayFinish.z));
+    // At inspection distance, resolve casting pores between the old
+    // sample positions. Keep the distant finish and its cheaper path.
+    float spacing = pixelSpan / bayFinish.z;
+    if (spacing < .62) {
+      vec3 p = mat3(.36,.48,-.8, -.8,.6,0., .48,.64,.6) * (bayMM * (2.12/bayFinish.z));
+      vec3 fine = awPores(p);
+      speckle = mix(fine*1.21, speckle, smoothstep(.22,.62,spacing));
+    }
+    float tiny = finishWeight * (1.-smoothstep(.48,1.9,spacing));
     float bloom = awCloud(bayMM*.125) + .66 * awCloud(bayMM*.34);
     float fleck = (speckle.r + speckle.g + speckle.b)*tiny;
     float grain = bayFinish.x * (fleck*.38+finishWeight*bloom*.24);
@@ -81,12 +103,12 @@ const surface = `
 function profile(name) {
   // Relative colour variation, normal variation and underlying grain size, mm.
   if (/Print|enamel|Letter|Oil_mark/.test(name)) return [0,0,1];
-  if (/Casting/.test(name)) return [.23,.084,.51];
+  if (/Casting|turboCast/.test(name)) return [.23,.084,.51];
   if (/cast|E51Gray|stipple|oxide/i.test(name)) return [.39,.138,.66];
-  if (/header|collector|silencer|catalyst/i.test(name)) return [.31,.079,.55];
+  if (/header|collector|silencer|catalyst|hotPipe|turbineHeat/i.test(name)) return [.31,.079,.55];
   if (/coupler|hose/i.test(name)) return [.32,.098,.49];
   if (/covers/.test(name)) return [.18,.075,.36];
-  if (/steel|zinc|iron|alloy|gold|copper|shield/i.test(name)) return [.25,.075,.44];
+  if (/steel|zinc|iron|alloy|gold|copper|shield|blade|hxPlate|hxTube|chargeAl|ferrule|abv/i.test(name)) return [.25,.075,.44];
   if (/rubber|hose|loom|Boot|band|jacket/i.test(name)) return [.26,.085,.45];
   if (/chrome/i.test(name)) return [.12,.025,.28];
   return [.145,.048,.36];
@@ -105,10 +127,10 @@ export function finishEngine(THREE, car, enclosure, renderer) {
     m.onBeforeCompile = function(shader, context) {
       before.call(this, shader, context);
       shader.uniforms.bayFinish = {value: new THREE.Vector3(...profile(m.name))};
-      const heat = /header|collector|catalyst|downpipe|weld/i.test(m.name) ? .98
+      const heat = /header|collector|catalyst|downpipe|weld|hotCasting|hotPipe|turboOxide|turbineHeat/i.test(m.name) ? .98
         : /silencer|heatRib|heatShield|flange/i.test(m.name) ? .58
         : /cast|steel|zinc|cadmium|copper/i.test(m.name) ? .17 : 0;
-      const rubber = /coupler|radiatorHose|underHose/.test(m.name) ? 1.
+      const rubber = /coupler|radiatorHose|underHose|blueBoot|orangeBoot/.test(m.name) ? 1.
         : /hose|loom|rubber/i.test(m.name) ? .61 : 0;
       shader.uniforms.bayPatina = {value: new THREE.Vector2(heat, rubber)};
       shader.uniforms.bayOpening = enclosure;

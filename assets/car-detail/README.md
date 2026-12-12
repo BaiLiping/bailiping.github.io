@@ -2,11 +2,15 @@
 
 The ten [car viewers](https://bailiping.com/cars/) share a neutral studio, a light bank above the car, side reflections and a floor shadow that follows the moving parts. Each viewer keeps its paint colors, trim, reflection environment and exposure calibration. The nearby light panels add parallax as the camera moves. The materials for cast metal, upholstery and rubber receive fine grain at close range where the model has no corresponding texture map.
 
-## Rebuild a model
+## Twincharged Toyota MR2
+
+The [AW11 build guide](aw11/README.md) covers the current [twincharged 4A-GZE](https://bailiping.com/toyota-mr2-supercharged/#powertrain), its SC12-only reference configuration and the [4K studio renders](https://bailiping.com/toyota-mr2-supercharged/renders/). The AW11 scripts start from the later rigged exterior and retain its panel, cabin and suspension changes.
+
+## Earlier multi-car workflow
 
 Start with the unmodified model at revision `d7c3cb9a1f23d2a6575cad346c59892f359b42e7`. Keep the original and the intermediate GLBs in a scratch directory. The scripts use Python 3, NumPy, SciPy, Pillow, trimesh, DracoPy 2.2 and embreex. The Honda, Acura and Toyota scripts also use DejaVu Sans and Serif. The CR-V tray uses mapbox-earcut 2.1. The Civic and Integra aperture tools use Shapely. Run from the repository root in an environment with these dependencies installed.
 
-The following example builds the MR2. The mechanical pass retains the original pivots. It rebuilds the plug wire runs, retains the molded elbows, adds the throttle linkage and wiring, and restores texture coordinates to the vinyl and carpet. The E51 has separate shift forks, guides and synchronizer details.
+The following example builds the earlier SC12-only MR2. The mechanical pass retains the original pivots. It rebuilds the plug wire runs, retains the molded elbows, adds the throttle linkage and wiring, and restores texture coordinates to the vinyl and carpet. The E51 has separate shift forks, guides and synchronizer details.
 
 ```sh
 work=$(mktemp -d)
