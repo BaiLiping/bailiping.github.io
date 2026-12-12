@@ -4,6 +4,8 @@ The [interactive viewer](https://bailiping.com/porsche-911-turbo-s-cabriolet/) l
 
 The model pairs [Gentian Blue Metallic (1A) with Cabriolet Roof in Blue (7V)](https://configurator.porsche.com/en-US/mode/model/992652?options=1A.7V&viz-mode=3d&prs-environment=Whiteroom+Porsche). Porsche’s [high rear view](https://bailiping.com/porsche-911-turbo-s-cabriolet/?frame=62#porsche-views) shows the crown and rear window. The [side profile](https://bailiping.com/porsche-911-turbo-s-cabriolet/?frame=63#porsche-views) shows how the blue fabric meets the quarter panel. The original black-roof reference views remain available for checking the body geometry.
 
+The painted body, spoiler pedestal and wing share one Gentian Blue Metallic base color. The working sRGB value `#2B4075` is an estimate fitted to the studio references. A metallic layer and clear coat pick up different highlights as the view rotates. This is a visual approximation of 1A under studio light. A factory paint sample could look different.
+
 The Blender material `Mat_SoftTop_Blue` uses Porsche’s 7V swatch (`#242B40` in sRGB). The viewer adjusts the cloth response to its studio lighting. The folded cover and fabric on the quarter caps share this material. The headliner, storage well, seals and other trim keep their original dark finishes.
 
 ## Rebuild the model
@@ -37,10 +39,10 @@ The main script builds the body, running gear and cabin, then fits the front, si
 
 | Script | Features |
 | --- | --- |
-| `refine_front.py` | Bumper openings, lower lip, cooling fins and flaps, lamp modules and flush inserts |
+| `refine_front.py` | Headlight lenses, bumper openings, lower lip, cooling fins and flaps, lamp modules and flush inserts |
 | `refine_side.py` | Recessed Turbo intakes, rolled bezels, guide vanes, filler cap grip and tether, door trim, rocker blades and stowed-roof covers |
-| `refine_rear.py` | Light band, active wing and support, deck grille, valance, diffuser and exhaust surrounds |
-| `refine_wheels.py` | Caliper castings, lettering and fasteners, tire shoulders and valve stems |
+| `refine_rear.py` | Light band, rear lettering, active wing and support, deck grille, valance, diffuser and exhaust surrounds |
+| `refine_wheels.py` | Center-lock crests, caliper castings, lettering and fasteners, tire shoulders and valve stems |
 | `refine_cabin.py` | Interior door panels, dashboard, display positions, rear seats and trim around the roof well |
 | `refine_engine.py` | Intake housings, exposed compressor faces and upper wiring routes |
 | `refine_drive.py` | Sectioned motor housing, rotor, stator, windings, phase leads, front axle joints and battery fittings |
@@ -53,19 +55,32 @@ The front fenders, fuel flap and marker seats share the same fitted surface. The
 | --- | --- |
 | `front_fit/fair_crowns.py` | Fits crown heights from views 04, 05, 24, 25, 44 and 47 and constrains shoulder width from views 34–37 |
 | `front_body.py`, `front_geom.py` | Forms the painted recess around each lens and shares the cut line with the fender |
-| `fair_bumper.py` | Rounds the front corners, refines the mesh at the intake creases and reseats the trim |
+| `front_arch.py` and `fair_bumper.py` | Form the pressed band around the wheel, round the front corners and reseat the side marker and trim |
 | `quarter.py` and `rear_data/quarter.csv` | Fit the leading rear wheel opening and the flare from the door to the arch |
 | `rear.py` and `side.py` | Share the same boundary and surface normals between the quarter and rocker, including the rounded wheel lip |
 | `side_geom.py` and `refine_side.py` | Form the intake, bezel, ramp and vane from a common periodic cubic curve |
-| `fair_rear.py` | Fits the deck arc and spoiler height and smooths the reflections across the rear door seam and air intake |
+| `fair_rear.py` | Fits the deck arc and smooths the reflections across the door seam and air intake |
+| `rear_wing.py` | Builds the swept spoiler, recessed brake light and support around the original moving pivot |
+| `rear_tail.py` | Trims the rear bumper, corner air outlets and lower valance from shared profiles |
+| `greenhouse_glass.py`, `greenhouse_top.py` and `greenhouse_trim.py` | Fit the windshield, seals, side and rear glass and fabric roof |
 
-The fitted coefficients ship with the project. To refit after editing the guide points, install NumPy and SciPy and run `python blender/exterior2/front_fit/fair_crowns.py` before rebuilding. The final two scripts in the table run automatically after the seven detail passes. The packer uses 16-bit positions and 13-bit normals on the blue paint, glazing and soft top.
+The fitted coefficients ship with the project. To refit after editing the guide points, install NumPy and SciPy and run `python blender/exterior2/front_fit/fair_crowns.py` before rebuilding. The final fairing passes in `fair_bumper.py` and `fair_rear.py` run automatically after the seven detail passes. The packer uses 16-bit positions and 13-bit normals on the blue paint, glazing and soft top.
 
 The front half of each rear wheel opening follows the median radial position of the paint edge in Porsche views 02–05, 24–27, 44 and 47. A 4 mm radius turns the lip into the wheelhouse. The cubic surface below the intake uses the door edge, tangent directions and cross sections as guides. The fit penalizes changes in curvature. To regenerate its control points after editing those guides, run `python blender/exterior2/refit_quarter.py` before rebuilding. The longitudinal sections and intake depth are estimated from the images.
+
+## Badges and lettering
+
+Open **Badges and lettering** in the viewer controls to inspect the emblems. The hood, steering wheel and four wheel centers use the same Turbonite shield and enamel image. The curved faces, recessed borders and metal rims come from `blender/exterior2/front_crest.py`. The fitted widths are about 55, 36 and 30 mm respectively.
+
+`rear_emblems.py` forms the PORSCHE letters and turbo S script on the rear surfaces. The same script outline supplies the cabin graphics. `side_script.py` builds both t-hybrid door badges. Letterforms, finish and relief depths are estimates from the reference images.
 
 ## Reference cameras and poses
 
 `cameras.json` stores 64 camera poses in Blender and viewer coordinates. The editable master includes them in **Porsche reference cameras**. Each camera records the reference image size, roof state and viewer pose. When comparing in Blender, select the camera, set the render dimensions from its properties and apply the corresponding part visibility and roof state. The web viewer applies those settings automatically in [Porsche views](https://bailiping.com/porsche-911-turbo-s-cabriolet/#porsche-views).
+
+The high rear view with the blue roof uses about 19° of front wheel steering. The field `viewer.steer` records this angle in radians. Other exterior views keep the wheels straight.
+
+The [silhouette measurements](https://bailiping.com/porsche-911-turbo-s-cabriolet/source/curve-review.json) compare 52 original exterior frames. To reproduce them, follow `tools/README.md`. These scores cover the outside edge of the car. Panel contours, highlights, logos and the blue fabric require separate visual checks. The archived frame-by-frame review shows an earlier black-roof model.
 
 The [front wheel camera](https://bailiping.com/porsche-911-turbo-s-cabriolet/?frame=53&compare=1#porsche-views) uses the rim, center lock and spoke edges with the axle fixed. The dashboard and two seating cameras use visible landmarks including the steering wheel, display, headrests, armrest and shoulder belt. The four camera records retain the previous poses and fitting notes. The cabin fields of view are approximate.
 

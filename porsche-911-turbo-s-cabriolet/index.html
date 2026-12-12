@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#porsche-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './porsche.glb?v=glb-f5103171c21d';
+    const modelFile = overrideModel || './porsche.glb?v=glb-c593febe67e0';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -24,6 +24,7 @@
   <link rel="icon" href="/favicon.ico" />
   <title>2027 Porsche 911 Turbo S Cabriolet (992.2 T-Hybrid) — Gentian Blue Metallic</title>
   <link rel="stylesheet" href="./studio.css?v=1916c9af8a">
+  <style>#bar.badge-closeup #drag-hint { background: #fffffff2; padding: 1px 9px; border-radius: 4px; }</style>
   <script type="module" src="./studio.js?v=78b6be6a22"></script>
 </head>
 <body>
@@ -94,6 +95,12 @@
           </div>
           <a class="top-view" href="#top">View from directly above</a>
           <p id="info">2027 Porsche 911 Turbo S Cabriolet · 992.2 T-Hybrid · Gentian Blue Metallic</p>
+          <details class="notes"><summary>Badges and lettering</summary>
+            <div class="sources" id="badge-links">
+              <a href="?frame=badge-hood#model">Hood crest</a> · <a href="?frame=badge-centerlock#model">Wheel center</a> · <a href="?frame=badge-door-left#model">t-hybrid</a><br>
+              <a href="?frame=badge-rear#model">Rear lettering</a> · <a href="?frame=badge-steering#model">Steering wheel</a> · <a href="?frame=badge-headrest#model">Headrest</a>
+            </div>
+          </details>
           <details class="notes"><summary>Gestures and shortcuts</summary>
             <p>Click or tap a door, lid, fuel flap, rear wing or soft top to operate it. Click the folded roof to raise it. Drag the background to orbit or drag an assembly to detach it. Alt-drag moves a single part. On touchscreens, hold the part before dragging. Double-click a part for x-ray.</p>
             <p><a href="#assembly">Play the assembly sequence</a></p>
@@ -101,9 +108,9 @@
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · H hide controls · + − 0 zoom</p>
           </details>
           <details class="notes"><summary>Model references</summary><div class="sources">
-            <p>This 992.2 Turbo S Cabriolet pairs Gentian Blue Metallic (1A) with the blue fabric roof (7V). Porsche’s <a href="?frame=62#porsche-views">high rear view</a> and <a href="?frame=63#porsche-views">side profile</a> show this combination. The original black-roof views remain available for body comparisons. The dimensions follow the October 2025 EU technical sheet. Trim and model years vary by market. The internal PDK gears use earlier 992.1 diagrams as a guide. The engine castings, wiring, concealed brake parts and seat contours are approximate.</p>
-            <a href="./source/turbo-s-cabriolet.blend?v=f5103171c21d" download>Editable Blender model</a> · <a href="./porsche.glb?v=glb-f5103171c21d" download>GLB</a> · <a href="./source/rebuild.zip?v=f5103171c21d" download>Rebuild source</a> · <a href="./review.html">Frame-by-frame review</a> · <a href="./source/frame-review.json?v=c6b5f531bf7f">Measurements</a><br>
-            <a href="#rear">Rear three-quarter view</a> · <a href="./source/rear-rebuild.webp?v=c6b5f531bf7f">Rear detail comparison</a> · <a href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A.7V&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Compare on Porsche’s configurator</a><br>
+            <p>This 992.2 Turbo S Cabriolet pairs Gentian Blue Metallic (1A) with the blue fabric roof (7V). Porsche’s <a href="?frame=62#porsche-views">high rear view</a> and <a href="?frame=63#porsche-views">side profile</a> show this combination. The other exterior photos show the black roof. The studio finish approximates the paint in these photos and varies with the viewing angle. The dimensions follow the October 2025 EU technical sheet. Trim and model years vary by market. The internal PDK gears use earlier 992.1 diagrams as a guide. The engine castings, wiring, concealed brake parts and seat contours are approximate.</p>
+            <a href="./source/turbo-s-cabriolet.blend?v=c593febe67e0" download>Editable Blender model</a> · <a href="./porsche.glb?v=glb-c593febe67e0" download>GLB</a> · <a href="./source/rebuild.zip?v=c593febe67e0" download>Rebuild source</a> · <a href="./source/curve-review.json?v=c593febe67e0">Silhouette measurements</a> · <a href="./review.html">Earlier black-roof review</a><br>
+            <a href="#rear">Rear three-quarter view</a> · <a href="?frame=63&amp;compare=1#porsche-views">Compare side profile</a> · <a href="?frame=62&amp;compare=1#porsche-views">Compare rear three-quarter</a> · <a href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A.7V&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Compare on Porsche’s configurator</a><br>
             <a href="https://newsroom.porsche.com/en/press-kits/pfv-porsche-911-turbo-s.html">911 Turbo S Press Kit &amp; Powertrain Illustrations · Porsche Newsroom</a><br>
             <a href="https://newsroom.porsche.com/dam/jcr%3Aba520cc9-70d6-4b3b-91f0-514c4b1aa3c7/pag-911-turbo-s-cabriolet-en.pdf">911 Turbo S Cabriolet Technical Data · Porsche AG (PDF)</a><br>
             <a href="https://files.porsche.com/f/332100/2f9f99467e/porsche-rescue-data-sheet-t-hybrid.pdf">911 T-Hybrid Convertible Rescue Data Sheet · Porsche AG (PDF)</a>
@@ -158,7 +165,7 @@
 
     const scene = new THREE.Scene();
     const BG_HEX = 0xfefefe;
-    const studioFogDensity = 0.00014;
+    const studioFogDensity = 0.000076;
     scene.background = new THREE.Color(BG_HEX);
     scene.fog = new THREE.FogExp2(BG_HEX, studioFogDensity);
 
@@ -194,16 +201,14 @@
     studio.dispose();
     pmrem.dispose();
 
-    // Gentian Blue gets its own studio environment: a white cyclorama with a soft
-    // overhead panel, a bright horizon wall and side softboxes. Parameters were
-    // tuned against the registered Porsche studio frames. The base
-    // level and colour were then deepened by eye toward the studio frames' contrast.
+    // Linear color under the white studio lights. Both the flake layer and
+    // the clear varnish see the same long side banks and dark upper flags.
     const PAINT_LOOK = {
-      color: [0.0235, 0.049, 0.153], metalness: 0.6, roughness: 0.339, clearcoat: 1.0,
-      clearcoatRoughness: 0.078, specular: 0.5, gain: 2.703, base: 0.235, floor: 0.310, floorLo: 0.1,
-      floorHi: 0.6, wall: .82, wallLo: -0.10, wallMid: 0.1, wallHi: 0.24, ceiling: 0.43, ceilLo: 0.7,
-      ceilHi: 1.3, box: 2.42, boxLo: 0.05, boxHi: 0.85, boxSides: 0.775, boxPhase: 0.18, key: 0.5,
-      keyAz: 0.5, envFollow: 0, envYaw: 0.065, ccF90: 0.35, baseF90: 0.59
+      color: new THREE.Color(0x2b4075).toArray(), metalness: 0.60, roughness: 0.315, clearcoat: 1.0,
+      clearcoatRoughness: 0.065, specular: 0.48, gain: 2.95, base: 0.194, floor: 0.285, floorLo: 0.23,
+      floorHi: 0.72, wall: .46, wallLo: -0.31, wallMid: 0.11, wallHi: 0.49, ceiling: 0.26, ceilLo: 0.75,
+      ceilHi: 1.37, box: .82, boxLo: -0.23, boxHi: 0.77, boxSides: 0.62, boxPhase: 0.0, key: 0.15,
+      keyAz: 0.0, envFollow: 0, envYaw: 0, ccF90: 0.30, baseF90: 0.55
     };
     try {
       const override = new URLSearchParams(location.search).get('paintenv');
@@ -263,7 +268,7 @@
     scene.add(hemi);
 
     const keyLight = new THREE.DirectionalLight(0xfffefa, exteriorKeyGain);
-    keyLight.position.set(170, 310, -75);
+    keyLight.position.set(105, 330, 147);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
     keyLight.shadow.camera.near = 20;
@@ -288,9 +293,9 @@
     let studioFloor = null;
     function buildSpecimenFloor() {
       const c = document.createElement('canvas');
-      c.width = c.height = 1024;
+      c.width = c.height = 2048;
       const ctx = c.getContext('2d');
-      ctx.scale(0.5, 0.5);
+
       ctx.fillStyle = '#fbfcff';
       ctx.fillRect(0, 0, 2048, 2048);
 
@@ -306,17 +311,20 @@
         ctx.fillRect(-1, -1, 2, 2);
         ctx.restore();
       }
-      contactShadow(1010, 1002, 152, 74, 0.27);
-      contactShadow(1020, 1029, 143, 67, 0.45);
-      contactShadow(1108, 1024, 53, 49, 0.80);
-      contactShadow(940, 1024, 55, 53, 0.84);
-      contactShadow(1024, 1024, 127, 52, 0.88);
-      contactShadow(1024, 1024, 94, 43, 0.72);
+      // Anchor the shadow between the contact patches. The real-time
+      // shadow map below supplies the changing outline of the body.
+      contactShadow(1014, 1026, 148, 77, 0.24);
+      contactShadow(1020, 1024, 128, 62, 0.54);
+      contactShadow(1024, 1024, 116, 50, 0.86);
+      for (const axle of [-57, 57]) {
+        contactShadow(1024 + axle, 1024, 56, 49, 0.81);
+        contactShadow(1024 + axle, 1024, 47, 45, 0.78);
+      }
       // 992.2 Turbo S wheelbase 2450 mm (+/-68.1 units -> +/-58 px), wide Turbo track (~1583 F / 1600 R -> +/-38 px)
       for (const axle of [-58, 58]) {
         for (const side of [-38, 38]) {
-          contactShadow(1024 + axle, 1024 + side, 19, 10.5, 0.78);
-          contactShadow(1024 + axle, 1024 + side, 8, 6, 0.96);
+          contactShadow(1024 + axle, 1024 + side, 21, 12.5, 0.88);
+          contactShadow(1024 + axle, 1024 + side, 12, 8, 0.98);
         }
       }
 
@@ -335,13 +343,15 @@
         shader.vertexShader = 'varying vec2 vGround;\n' + shader.vertexShader.replace(
           '#include <begin_vertex>', '#include <begin_vertex>\nvGround = position.xy;'
         );
-        shader.fragmentShader = 'varying vec2 vGround;\n' + shader.fragmentShader.replace(
+        shader.fragmentShader = 'varying vec2 vGround;\n' + shader.fragmentShader
+          .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>')
+          .replace(
           '#include <fog_fragment>',
-          `float distanceFade = smoothstep(155.0,1500.0,length(vGround));
+          `float distanceFade = smoothstep(165.0,610.0,length(vGround));
            vec2 grainCell = floor(vGround*3.4);
            float grain = fract(52.9829 * fract(dot(grainCell,vec2(.06711056,.00583715))))-.5;
-           float grainStrength = .048/(1.0+length(fwidth(vGround))*1.5);
-           gl_FragColor.rgb = min(vec3(1.), gl_FragColor.rgb * vec3(1.047,1.046,1.049));
+           float grainStrength = .064/(1.0+length(fwidth(vGround))*1.5);
+           gl_FragColor.rgb = min(vec3(1.), gl_FragColor.rgb * vec3(1.027,1.034,1.048) * mix(.67,1.,getShadowMask()));
            gl_FragColor.rgb = mix(gl_FragColor.rgb+grain*grainStrength,fogColor,distanceFade);`
         );
       };
@@ -689,8 +699,7 @@
 
             if (obj.material) {
               const doorPane = /Glass_Door/.test(obj.name);
-              const trimRole = /^TSC_Front_(Bumper|Tow|Sensor)/.test(obj.name) ? 'FB'
-                : /^TSC_Mirror_Stalk/.test(obj.name) ? 'MS'
+              const trimRole = /^TSC_Mirror_Stalk/.test(obj.name) ? 'MS'
                 : /^TSC_(Rim_|CenterLockHub_|Wheel)/.test(obj.name) ? 'WH'
                 : /^TSC_Active_Flap_/.test(obj.name) ? 'AF'
                 : /^TSC_Exhaust_Bezel_/.test(obj.name) ? 'EB'
@@ -700,7 +709,7 @@
               let shared = sharedMaterials.get(matKey);
               if (!shared) {
                 shared = obj.material.clone();
-                if (/Mat_(Cabin|Interior)/.test(shared.name)) {
+                if (/Mat_(Cabin|Interior)|crest|enamel|badge|wordmark|script/i.test(shared.name)) {
                   const filtering = Math.min(8, renderer.capabilities.getMaxAnisotropy());
                   for (const texture of [shared.map, shared.normalMap, shared.emissiveMap]) {
                     if (texture) texture.anisotropy = filtering;
@@ -728,15 +737,14 @@
                   // Gentian Blue Metallic: dark blue flake base under a clear lacquer.
                   shared.color.setRGB(...PAINT_LOOK.color);
                   shared.metalness = PAINT_LOOK.metalness;
-                  shared.roughness = trimRole === 'FB' ? .42 : PAINT_LOOK.roughness;
-                  shared.clearcoat = trimRole === 'FB' ? .68 : PAINT_LOOK.clearcoat;
-                  shared.clearcoatRoughness = trimRole === 'FB' ? .24 : PAINT_LOOK.clearcoatRoughness;
+                  shared.roughness = PAINT_LOOK.roughness;
+                  shared.clearcoat = PAINT_LOOK.clearcoat;
+                  shared.clearcoatRoughness = PAINT_LOOK.clearcoatRoughness;
                   shared.specularIntensity = PAINT_LOOK.specular;
                   shared.envMap = paintEnvironment;
                   shared.envMapIntensity = PAINT_LOOK.gain;
-                  // The studio frames never brighten the paint toward the silhouette (wing, haunch
-                  // edges): cap the grazing reflectance of the lacquer and of the flake layer.
-                  shared.customProgramCacheKey = () => `gentian-pbr-2-${PAINT_LOOK.ccF90}-${PAINT_LOOK.baseF90}`;
+                  // Limit grazing reflectance in this finite studio.
+                  shared.customProgramCacheKey = () => `gentian-pbr-3-${PAINT_LOOK.ccF90}-${PAINT_LOOK.baseF90}`;
                   shared.onBeforeCompile = shader => {
                     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_physical_fragment>',
                       `#include <lights_physical_fragment>
@@ -753,14 +761,43 @@
                         vec3 worldN = inverseTransformDirection(normal, viewMatrix);
                         vec3 R = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix);
                         float nv = saturate(dot(normal,geometryViewDir));
-                        float hood = smoothstep(.55,.98,worldN.y);
-                        float bank = smoothstep(-.075,.23,R.y) * (1.-smoothstep(.26,.64,R.y));
-                        float strip = smoothstep(.01,.13,R.y) * (1.-smoothstep(.16,.33,R.y));
-                        float edge = pow(1.-nv,3.);
-                        float topBox = (1.-smoothstep(.015,.39,abs(R.y-.125))) * hood;
-                        clearcoatSpecularIndirect += vec3(.79,.875,1.) * (
-                          smoothstep(.27,.75,worldN.y)*((.006+.042*edge)*bank + .015*strip*(1.-hood))
-                          + (.03+.63*edge)*topBox );
+                        // Resolve the lower edge of the strip softbox without
+                        // blurring it into the broad metallic reflection below.
+                        float width = .005 + min(.018,.40*fwidth(R.y));
+                        float strip = smoothstep(.087-width,.087+width,R.y) * (1.-smoothstep(.12,.66,R.y));
+                        float side = 1.-smoothstep(.45,.88,abs(worldN.y));
+                        float grazing = pow(1.-nv,3.);
+                        float oblique = 1.-smoothstep(.22,.74,nv);
+                        vec3 viewRay = inverseTransformDirection(geometryViewDir,viewMatrix);
+                        float low = 1.-smoothstep(.19,.62,viewRay.y);
+                        float shoulder = smoothstep(.45,.90,abs(worldN.z));
+                        float upper = smoothstep(-.23,.12,worldN.y);
+                        float fill = 1.-smoothstep(.20,.64,abs(R.y));
+                        clearcoatSpecularIndirect += vec3(.56,.71,1.) * side * (
+                          (.029+.34*grazing)*strip*low + .025*oblique*fill);
+                        // Broad blue flake reflection below the sharper edge of the clear coat.
+                        float bank = 1.-smoothstep(.00,.54,abs(R.y-.15));
+                        float flank = smoothstep(.56,.93,abs(worldN.z));
+                        float skyBand = (1.-smoothstep(.12,.58,abs(R.y-.32)))*(1.-low);
+                        clearcoatSpecularIndirect += vec3(.105,.32,1.) * shoulder *
+                          (.144*bank + .15*skyBand) * upper * (.44+.56*flank);
+                        clearcoatSpecularIndirect += vec3(.35,.55,1.) * side * shoulder *
+                          (.011*bank + .042*strip) * upper;
+                        // Overhead diffuser reflected across the hood and both
+                        // curved shoulders, with a dark flag above the lamps.
+                        float crown = smoothstep(.54,.97,worldN.y);
+                        float canopy = 1.-smoothstep(.16,.76,abs(R.y-.10));
+                        float across = smoothstep(.24,.48,abs(R.z));
+                        clearcoatSpecularIndirect += vec3(.79,.88,1.) * crown *
+                          (.017 + (1.12+.55*across)*grazing)*canopy*(.018+.982*low);
+                        // The long white overhead bank trails off above the front luggage lid.
+                        float highFront = smoothstep(.16,.62,viewRay.y)*smoothstep(.02,.38,-R.x);
+                        reflectedLight.indirectSpecular *= 1.-.44*crown*highFront;
+                        clearcoatSpecularIndirect *= 1.-.47*highFront*crown;
+                        // The windshield and roof screen the overhead
+                        // reflection on the hood from the rear seats back.
+                        float backView = smoothstep(.12,.60,-viewRay.x)*(1.-low);
+                        clearcoatSpecularIndirect *= 1.-.86*backView*crown*smoothstep(-.1,.35,worldN.x);
                       #endif`);
                   };
                   paintMaterials.push(shared);
@@ -773,12 +810,16 @@
                   shared.envMapIntensity = .5;
                 }
                 if (/^Mat_Wheel_Turbonite_/.test(shared.name)) {
-                  shared.color.multiplyScalar(.84);
+                  shared.color.multiplyScalar(.90);
+                  shared.roughness *= .67;
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = 1.68;
                 }
                 if (shared.name === 'Mat_PCCB_Caliper_Yellow_TS') {
-                  shared.color.setRGB(.86,.43,.002);
-                  shared.clearcoat = .35;
-                  shared.roughness = .26;
+                  shared.color.setRGB(1.16,.565,.0002);
+                  shared.clearcoat = .25;
+                  shared.roughness = .23;
+                  shared.metalness = .15;
                 }
                 if (/^Mat_Cabin_(Leather_Black|Leather_Dark|Seatback_Shell|Trim_Dark|Seat_Insert|Headrest_TurboS)$/.test(shared.name)) {
                   shared.color.multiply(new THREE.Color(1.61,1.55,1.43));
@@ -808,27 +849,45 @@
                     shared.color.setRGB(0.118, 0.110, 0.100);
                     shared.metalness = 0.85;
                     shared.roughness = 0.27;
-                    shared.envMapIntensity = 1.15;
+                    shared.envMapIntensity = 1.30;
                   }
                 }
                 if (/^Mat_Deck_Grille_(Satin|Edge)$/.test(shared.name)) {
                   // Bring out the slat edges through the stowed wing in the rear views.
-                  shared.color.setRGB(.060, .062, .068);
+                  shared.color.setScalar(shared.name === 'Mat_Deck_Grille_Edge' ? .145 : .024);
                   shared.metalness = .30;
                   shared.roughness = .38;
                   shared.envMap = scene.environment;
                   shared.envMapIntensity = .90;
+                }
+                if (shared.name === 'Mat_Rear_Grille_Underrail') {
+                  shared.color.setRGB(.006, .007, .009);
+                  shared.roughness = .70;
+                  shared.metalness = .08;
+                }
+                if (shared.name === 'Mat_PCCB_Disc_Ceramic') {
+                  shared.color.multiplyScalar(1.13);
                 }
                 if (shared.name === 'PCCB carbon ceramic friction surface') {
                   // The ceramic discs read light grey behind the spokes in every wheel frame.
                   shared.color.setRGB(3.6, 3.6, 3.7);
                   shared.roughness = 0.62;
                 }
-                if (shared.name === 'Mat_Rear_Porsche_Silver') {
-                  shared.color.setRGB(0.74, 0.76, 0.80);
-                  shared.metalness = 0.74;
-                  shared.roughness = 0.20;
-                  shared.envMapIntensity = 1.05;
+                // The raised letters face the dark flag below the light bank.
+                // Keep the brushed silver distinct from the darker titanium script.
+                if (shared.name === 'Mat_Rear_Lettering_Satin' || shared.name === 'Mat_Rear_Porsche_Silver') {
+                  shared.color.setRGB(.86, .86, .87);
+                  shared.metalness = .49;
+                  shared.roughness = .30;
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = 2.15;
+                }
+                if (shared.name === 'Mat_Rear_Script_Turbonite') {
+                  shared.color.setRGB(.48, .46, .42);
+                  shared.metalness = .63;
+                  shared.roughness = .31;
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = 1.65;
                 }
                 if (shared.name === 'Mat_SoftTop_Blue' || shared.name === 'Mat_SoftTop_Fabric') {
                   // 7V exterior canvas in Porsche views 62–63. The headliner and well retain black cloth.
@@ -848,6 +907,10 @@
                       vec3 fabricNormal = inverseTransformDirection(normal,viewMatrix);
                       float overhead = 0.25 + 0.75*smoothstep(0.34,0.96,abs(fabricNormal.y));
                       outgoingLight += ${sheen} * nap * overhead;
+                      ${blue ? `
+                        outgoingLight += vec3(.027,.022,.023)*smoothstep(.88,.996,fabricNormal.y)*
+                            smoothstep(.12,.48,inverseTransformDirection(normalize(vViewPosition),viewMatrix).y);
+                      ` : ''}
                       #include <opaque_fragment>
                     `);
                   };
@@ -857,8 +920,12 @@
                   shared.roughness = 0.58;
                   shared.envMapIntensity = 0.62;
                 }
+                if (shared.name === 'Mat_Rear_Reflector_Red') {
+                  shared.color.setRGB(.22,.013,.008);
+                  shared.roughness = .28;
+                }
                 if (shared.name === 'Mat_Taillight_Red_LED') {
-                  shared.color.setRGB(.13,.008,.01);
+                  shared.color.setRGB(.105,.0015,.002);
                   shared.clearcoat = .28;
                   shared.emissive.setRGB(.055,.001,.003);
                   shared.emissiveIntensity=.16;
@@ -883,8 +950,8 @@
                   const quarter = /Quarter/.test(shared.name);
                   shared.transparent = true;
                   shared.depthWrite = false;
-                  shared.color.setRGB(0.016, 0.034, 0.040);
-                  shared.opacity = backlight ? 0.34 : quarter ? 0.38 : doorPane ? 0.30 : 0.47;
+                  shared.color.setRGB(0.011, 0.024, 0.035);
+                  shared.opacity = backlight ? 0.43 : quarter ? 0.29 : doorPane ? 0.23 : 0.53;
                   shared.roughness = backlight ? 0.077 : 0.09;
                   shared.clearcoat = 0.58;
                   shared.clearcoatRoughness = 0.045;
@@ -907,7 +974,8 @@
                         float overhead = smoothstep(-0.08, 0.70, reflected.y);
                         float panel = exp(-3.2 * (reflected.x + 0.45)*(reflected.x + 0.45) - 0.55 * reflected.z * reflected.z);
                         float sidePanel = overhead * smoothstep(0.60,0.86,abs(reflected.z));
-                        reflection += vec3(0.09, 0.14, 0.19) * overhead * (0.30 + panel + 2.2*sidePanel);
+                        reflection *= .44;
+                        reflection += vec3(0.027, 0.047, 0.071) * overhead * (0.30 + panel + 2.2*sidePanel);
                         paneAlpha += (1.0-paneAlpha)*0.46*sidePanel*smoothstep(0.06,0.17,diffuseColor.a);
                       ` : `
                         // The windscreen reflects the long white canopy above the studio.
@@ -916,8 +984,10 @@
                         float canopy = smoothstep(.20,.91,panelRay.y);
                         float windscreen = smoothstep(.15,.55,abs(glazingN.x));
                         float screen = exp(-8.*(panelRay.z+.18)*(panelRay.z+.18));
-                        float scatter = .003 + .013*canopy + windscreen*canopy*(.006+.028*screen);
-                        reflection *= 1.-.32*windscreen;
+                        float scatter = .004 + .014*canopy + windscreen*canopy*(.007+.031*screen);
+                        reflection *= 1.-.42*windscreen;
+                        float sideLight = smoothstep(.46,1.,abs(panelRay.z));
+                        reflection += vec3(.12,.16,.22) * canopy * sideLight * windscreen;
                         reflection += vec3(.75,.87,1.) * scatter * smoothstep(.21,.39,diffuseColor.a);
                       `}
                       vec3 transmittedTint = totalDiffuse * diffuseColor.a;
@@ -928,10 +998,14 @@
                   shared.forceSinglePass = true;
                 }
                 if (/^Mat_Headlight_(DarkChrome|Smoked_Bowl)$/.test(shared.name)) {
-                  shared.color.multiplyScalar(.45);
+                  shared.color.multiplyScalar(.51);
                   shared.roughness = .43;
                   shared.envMap = scene.environment;
                   shared.envMapIntensity = .60;
+                }
+                if (shared.name === 'Mat_Headlight_DRL_LED') {
+                  shared.emissive.setRGB(.32, .40, .52);
+                  shared.emissiveIntensity = .44;
                 }
                 if (shared.name === 'HD Matrix reflector') {
                   shared.color.setScalar(0.65);
@@ -955,7 +1029,7 @@
                   shared.specularIntensity = 0.92;
                   shared.envMap = scene.environment;
                   shared.envMapRotation.copy(scene.environmentRotation);
-                  shared.envMapIntensity = 1.15;
+                  shared.envMapIntensity = 1.30;
                   shared.customProgramCacheKey = () => 'tsc-headlight-clear-cover-v1';
                   shared.onBeforeCompile = (shader) => {
                     shader.fragmentShader = shader.fragmentShader.replace(
@@ -966,7 +1040,7 @@
                       float specLuma = max( max( lensSpec.r, lensSpec.g ), lensSpec.b );
                       float xrayScale = smoothstep( 0.0, 0.235, diffuseColor.a );
                       float coverAlpha = clamp( diffuseColor.a + ( 0.28 * lensFresnel + 0.56 * specLuma ) * xrayScale, diffuseColor.a, 0.82 );
-                      vec3 coverColor = ( totalDiffuse * diffuseColor.a + ( lensSpec * 0.47 + vec3( 0.67, 0.80, 1.0 ) * ( 0.027 + 0.12 * lensFresnel ) ) * xrayScale ) / max( coverAlpha, 0.06 );
+                      vec3 coverColor = ( totalDiffuse * diffuseColor.a + ( lensSpec * 0.60 + vec3( 0.63, 0.81, 1.0 ) * ( 0.060 + 0.24 * lensFresnel ) ) * xrayScale ) / max( coverAlpha, 0.06 );
                       gl_FragColor = vec4( coverColor, coverAlpha );`
                     );
                   };
@@ -1356,7 +1430,18 @@
     let activePoseRoll = 0;
 
     function measurePhotoFrame() {
-      if (inspectionViews.has(selectedView) || badgeViews.has(selectedView)) {
+      if (badgeViews.has(selectedView)) {
+        // Fit the detail between the actual header and gesture prompt on
+        // both sides of the two-row navigation breakpoint.
+        const top = document.getElementById('studio-header').getBoundingClientRect().bottom;
+        const bottom = document.getElementById('bar').getBoundingClientRect().top;
+        const height = Math.max(1, bottom - top - 12);
+        const wide = /door|rear|headrest/.test(selectedView);
+        photoFraming.height = Math.min(.85, height / innerHeight, innerWidth / innerHeight / (wide ? 1.65 : .94));
+        photoFraming.offset = (innerHeight - bottom - top) / 2;
+        return;
+      }
+      if (inspectionViews.has(selectedView)) {
         photoFraming.height = Math.min(.82, innerWidth / innerHeight / 1.78);
         photoFraming.offset = (document.getElementById('powertrain-room').offsetHeight -
           document.getElementById('studio-header').offsetHeight) / 2;
@@ -1454,7 +1539,7 @@
       if (activePose(selectedView)) { measurePhotoFrame(); wake(); }
     }).observe(document.querySelector('.photo-frame'));
     window.addEventListener('resize', () => {
-      if (inspectionViews.has(selectedView)) { measurePhotoFrame(); wake(); }
+      if (inspectionViews.has(selectedView) || badgeViews.has(selectedView)) { measurePhotoFrame(); wake(); }
     });
 
     function showRearView(immediate = false) {
@@ -1500,6 +1585,15 @@
     document.querySelector('a[href="#top"]').addEventListener('click', () => {
       document.getElementById('more').open = false;
       if (state.loaded && location.hash === '#top') showTopView();
+    });
+    document.getElementById('badge-links').addEventListener('click', event => {
+      const link = event.target.closest('a');
+      if (!link || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || overrideModel) return;
+      const view = new URL(link.href).searchParams.get('frame');
+      if (!badgeViews.has(view)) return;
+      event.preventDefault();
+      document.getElementById('more').open = false;
+      matchPorscheView(view);
     });
     function startAssembly(opening = false) {
       if (!pivots.Pivot_Body_Assembly) return;
@@ -1640,6 +1734,7 @@
         if (key === 'wing') button.textContent = pressed ? 'Stow active wing' : 'Deploy active wing';
       }
       barEl.classList.toggle('in-cabin', state.interiorView);
+      barEl.classList.toggle('badge-closeup', badgeViews.has(selectedView));
       document.querySelector('[data-command="i"]').setAttribute('aria-pressed', String(state.interiorView));
       const showingExplosion = intro ? intro.elapsed <= introHoldMs : state.explodeTarget > 0.05;
       explosionButton.setAttribute('aria-pressed', String(showingExplosion));
@@ -1758,7 +1853,7 @@
       ["Powertrain · 8-speed hybrid PDK (CDU.50) & 60 kW PMSM electric motor", { theta: -2.153840, phi: 1.184387, radius: 70.9020, fov: 27.0000, center: new THREE.Vector3(-61.3426, 15.5738, 3.7781), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "", isolate: "PDK_(Case|EMotor)", background: "#eeeeed", motorOffset: -12.38888888888889 }],
       ["Powertrain · Rolling chassis, AWD & 400V HV routing (front-left 3/4)", { theta: -0.775997, phi: 0.973513, radius: 277.9793, fov: 30.0069, center: new THREE.Vector3(6.9497, 13.3504, -6.2624), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "Chassis_Floor|Chassis_FrunkTub|FuelTank|Radiator|Undertray|FanShroud", isolate: "Pivot_Drivetrain_Chassis|Pivot_Flat6_Engine|Pivot_Exhaust_System|Pivot_Corner_|Pivot_WheelSpin_", background: "#eeeeed" }],
       ["Powertrain · Rolling chassis, AWD & 400V HV routing (rear-left 3/4)", { theta: -2.344059, phi: 0.917707, radius: 292.0691, fov: 27.5540, center: new THREE.Vector3(-22.2465, 2.0447, 12.6847), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "Chassis_Floor|Chassis_FrunkTub|FuelTank|Radiator|Undertray|FanShroud", isolate: "Pivot_Drivetrain_Chassis|Pivot_Flat6_Engine|Pivot_Exhaust_System|Pivot_Corner_|Pivot_WheelSpin_", background: "#eeeeed" }],
-      ["Blue soft top · High rear three-quarter", { theta: -2.17395723, phi: 0.99907165, radius: 330.274703, fov: 17.7132670, center: new THREE.Vector3(-13.624953, 20.56779, -2.758689), roof: "up", wing: "stowed_cradle" }],
+      ["Blue soft top · High rear three-quarter", { theta: -2.17395723, phi: 0.99907165, radius: 330.274703, fov: 17.7132670, center: new THREE.Vector3(-13.624953, 20.56779, -2.758689), steer: 0.33161256, roof: "up", wing: "stowed_cradle" }],
       ["Blue soft top · Left profile", { theta: -1.57330896, phi: 1.53627234, radius: 323.814724, fov: 11.2426964, center: new THREE.Vector3(-1.921496, 34.489339, -0.0), roof: "up", wing: "stowed_cradle" }],
     ]);
     // END_REFERENCE_VIEWS
@@ -1773,13 +1868,13 @@
         isolate: 'PDK_EMotor_(Stator|Rotor|Windings)', background: '#eeeeed'}],
     ]);
     const badgeViews = new Map([
-      ['badge-hood', {theta: 0.000000, phi: 0.724249, radius: 10.3289, fov: 35, center: new THREE.Vector3(...[107.2094, 36.0179, -0.0000])}],
-      ['badge-steering', {theta: 3.141593, phi: 1.441521, radius: 8.4985, fov: 35, center: new THREE.Vector3(...[10.1373, 44.9048, -21.1422]), hide: 'Seat_Front|Seatbelt', roof: 'down'}],
-      ['badge-door-left', {theta: -1.471128, phi: 1.412915, radius: 29.4178, fov: 35, center: new THREE.Vector3(...[27.5000, 13.8334, -45.8875])}],
-      ['badge-door-right', {theta: 1.670465, phi: 1.412915, radius: 29.4178, fov: 35, center: new THREE.Vector3(...[27.5000, 13.8334, 45.9077])}],
-      ['badge-rear', {theta: 3.141593, phi: 1.520838, radius: 71.9101, fov: 35, center: new THREE.Vector3(...[-127.4365, 34.5846, 0.2843])}],
-      ['badge-headrest', {theta: 0.079830, phi: 1.550863, radius: 16.3432, fov: 35, center: new THREE.Vector3(...[-23.1971, 57.0094, -21.1653])}],
-      ['badge-centerlock', {theta: -1.550799, phi: 1.520848, radius: 13.7283, fov: 35, center: new THREE.Vector3(...[68.0556, 19.1406, -48.9454])}],
+      ['badge-hood', {theta: 0.000000, phi: 0.538, radius: 10.10, fov: 35, center: new THREE.Vector3(115.14, 31.59, 0)}],
+      ['badge-steering', {theta: 3.141593, phi: 1.235, radius: 8.20, fov: 35, center: new THREE.Vector3(9.27, 45.20, -21.15), hide: 'Seat_Front|Seatbelt', roof: 'down'}],
+      ['badge-door-left', {theta: -1.471128, phi: 1.412915, radius: 21.4, fov: 35, center: new THREE.Vector3(28.56, 15.86, -46.33)}],
+      ['badge-door-right', {theta: 1.670465, phi: 1.412915, radius: 21.4, fov: 35, center: new THREE.Vector3(28.56, 15.86, 46.33)}],
+      ['badge-rear', {theta: 3.141593, phi: 1.520838, radius: 43.5, fov: 35, center: new THREE.Vector3(-125.8, 38.3, 0)}],
+      ['badge-headrest', {theta: 0.079830, phi: 1.550863, radius: 13.45, fov: 35, center: new THREE.Vector3(-23.06, 55.62, -21.1)}],
+      ['badge-centerlock', {theta: -1.550799, phi: 1.545, radius: 12.6, fov: 35, center: new THREE.Vector3(68.0556, 19.1406, -49.75)}],
       ['badge-caliper', {theta: -1.540805, phi: 1.560801, radius: 11.1134, fov: 35, center: new THREE.Vector3(...[59.0384, 19.0970, -45.7239])}]
     ]);
     function activePose(name) { return referenceViews.get(name) ?? inspectionViews.get(name) ?? badgeViews.get(name); }
@@ -2119,7 +2214,7 @@
 
       const presetFov = photoPose?.fov ?? (selectedView === 'rear' ? 20.5 : exteriorView.fov);
       const targetLens = THREE.MathUtils.lerp(30, presetFov, Math.min(1, state.frontLens + state.rearLens));
-      const opticalStep = lensFov === null ? 1 : cameraDamp;
+      const opticalStep = lensFov === null || reducedMotion.matches ? 1 : cameraDamp;
       lensFov = THREE.MathUtils.lerp(lensFov ?? targetLens, targetLens, opticalStep);
       const lensTangent = Math.tan(THREE.MathUtils.degToRad(lensFov / 2));
       const dolly = Math.tan(Math.PI / 12) / lensTangent;
@@ -2181,7 +2276,10 @@
 
       if (state.spinMode) state.wheelSpinAngle += 2.6 * dt;
       if (state.steerMode) state.steerPhase += 1.4 * dt;
-      const steerRad = state.steerMode ? Math.sin(state.steerPhase) * 0.44 : 0.0;
+      // The blue-roof rear view shows the front wheels turned left. Keep the
+      // interactive steering override and straighten the wheels for assembly.
+      const steerRad = state.steerMode ? Math.sin(state.steerPhase) * 0.44
+        : (photoPose?.steer ?? 0) * (1 - state.explode);
 
       if (geoMoving || needsShadow) {
         const ex = state.explode;
