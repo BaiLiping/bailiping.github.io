@@ -1,0 +1,25 @@
+name: Assemble the Cabriolet master for the blue roof
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/assemble-cabriolet-roof.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    if: github.event.head_commit.message == 'Stage the verified Cabriolet blue roof master in four parts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: porsche-911-turbo-s-cabriolet/source
+      - name: Reassemble and verify the editable Blender file
+        working-directory: porsche-911-turbo-s-cabriolet/source
+        run: |
+          set -eu
+          cat model-aa model-ab model-ac model-ad > turbo-s-cabriolet.blend
+          echo "97aa62703ce1073a30f28f50c517d71bff7a07df5b8190f2d7ffd818c3f72828  turbo-s-cabriolet.blend" | sha256sum -c
+          git add -- turbo-s-cabriolet.blend
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update the editable Cabriolet master with the blue top and two Porsche reference cameras" -- turbo-s-cabriolet.blend
+          git push origin HEAD:main
