@@ -407,7 +407,7 @@ function sizePhoto(frame) {
 }
 async function loadPhotos() {
   try {
-    const response = await fetch('./views.json?v=81bd11602e');
+    const response = await fetch('./views.json?v=cd1c8f09e9');
     if (!response.ok) throw new Error('Photo catalogue unavailable');
     const photos = await response.json();
     if (!Array.isArray(photos) || !photos.length) throw new Error('Empty photo catalogue');
@@ -577,7 +577,7 @@ function initGL() {
   layout();
   const decoder = new THREE.DRACOLoader().setDecoderPath('../honda-civic-type-r/vendor/');
   const loader = new THREE.GLTFLoader().setDRACOLoader(decoder);
-  return Promise.all([loader.loadAsync('./integra.glb?v=b22041a007'), lightMap])
+  return Promise.all([loader.loadAsync('./integra.glb?v=a194823432'), lightMap])
     .then(([asset]) => asset).finally(() => decoder.dispose());
 }
 $('#previous-view').onclick=()=>setURL((active+frames.length-1)%frames.length,'integra-views');
