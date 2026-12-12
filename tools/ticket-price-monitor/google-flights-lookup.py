@@ -103,26 +103,6 @@ def lookup(itinerary: dict, search=None) -> dict:
             segment.time_restrictions = None
         rows = search._fetch_flights(broad, capture_session=True, **locale)
         filters = broad
-        if not rows:  # diagnose: does a one-way search on the same route list anything?
-            one_way = deepcopy(broad)
-            one_way.trip_type = TripType.ONE_WAY
-            one_way.flight_segments = one_way.flight_segments[:1]
-            probes = [("same route, one way", None, None, None)]
-            probes += [("SFO-RNO same day", "SFO", None, None), ("MUC-RNO same day", "MUC", None, None),
-                       ("GOT-SFO same day", None, Airport.SFO, None), ("GOT-LAS same day", None, Airport.LAS, None)]
-            for label, origin, to, stops in probes:
-                probe_filters = deepcopy(one_way)
-                if origin is not None:
-                    probe_filters.flight_segments[0].departure_airport = [[Airport[origin], 0]]
-                if to is not None:
-                    probe_filters.flight_segments[0].arrival_airport = [[to, 0]]
-                if stops is not None:
-                    probe_filters.stops = stops
-                try:
-                    probe = search._fetch_flights(probe_filters, capture_session=False, **locale)
-                    print(f"Probe ({label}) listed {len(probe or [])} itineraries.", file=sys.stderr)
-                except Exception as error:
-                    print(f"Probe ({label}) failed: {type(error).__name__}", file=sys.stderr)
     outbound = find(rows, out)
     if outbound is None:
         describe(rows)

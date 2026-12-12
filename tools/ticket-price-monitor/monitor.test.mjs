@@ -111,6 +111,7 @@ test('the chart puts checkout and automatic prices on one timeline, broken by lo
 
 test('a failed or overdue automatic check is flagged on the page', () => {
   assert.match(priceStatus(baseline, feed([auto('2026-12-13T06:17:00Z', 'error')]), Date.parse('2026-12-13T07:00:00Z')).warning, /failed/);
+  assert.match(priceStatus(baseline, feed([auto('2026-12-13T06:17:00Z', 'no_match')]), Date.parse('2026-12-13T07:00:00Z')).warning, /no price/);
   assert.match(priceStatus(baseline, feed([auto('2026-12-12T06:17:00Z')]), Date.parse('2026-12-13T07:00:00Z')).warning, /overdue/);
   assert.equal(priceStatus(baseline, feed([auto('2026-12-13T06:17:00Z')]), Date.parse('2026-12-13T07:00:00Z')).warning, null);
 });

@@ -132,6 +132,7 @@ export function priceStatus(data, feed, now = Date.now()) {
   let warning = null;
   if (!ended) {
     if (last?.status === 'error') warning = 'The last automatic check failed. It retries an hour after each scheduled check.';
+    else if (last?.status === 'no_match') warning = 'The last automatic check found no price for these flights.';
     else if (last && now - Date.parse(last.checked_at) > 14 * 3600000) warning = 'The automatic check is overdue.';
   }
   return {ended, auto, warning};
