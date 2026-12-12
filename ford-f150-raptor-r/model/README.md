@@ -1,6 +1,12 @@
 # Rebuilding the 2024 F-150 Raptor R model
 
-Open **Credits & references** in the [viewer](https://bailiping.com/ford-f150-raptor-r/) and choose **Editable Blender model** to download one verified Blender file. It includes the articulated truck in metres, packed textures and 50 cameras named for the Ford orbit frames and detail photographs. Each camera stores its source, reference pixel dimensions and the viewer pose. Set the scene resolution to the camera’s reference dimensions when rendering a detail crop.
+## Current assembly
+
+The [assembly scripts](assembly/) reproduce the fitted body panels and build an editable Blender scene from the current GLB. The scene includes the 50 comparison cameras. The [viewer](https://bailiping.com/ford-f150-raptor-r/) opens with the front wheels straight. Steering remains available from Controls.
+
+## Original Blender model
+
+Open **Credits & references** in the [viewer](https://bailiping.com/ford-f150-raptor-r/) and choose **Base Blender model** to download one verified Blender file. It includes the articulated truck in metres, packed textures and 50 cameras named for the Ford orbit frames and detail photographs. Each camera stores its source, reference pixel dimensions and the viewer pose. Set the scene resolution to the camera’s reference dimensions when rendering a detail crop.
 
 The repository stores the 22.2 MB master in two parts. For a local checkout, combine them from the repository root with the following command.
 
@@ -9,16 +15,16 @@ cat ford-f150-raptor-r/model/ford_f150_raptor_r.blend.00{1,2} > ford_f150_raptor
 printf '%s  %s\n' 'eec2e2bbf44a3bdc2bf695261984f4586349de8428c211477ae27c16528fbb9a' ford_f150_raptor_r.blend | shasum -a 256 -c -
 ```
 
-The served model is built in two stages.
+The base model was built in two stages.
 
 1. **Rig, running gear, engine bay and cabin.** These come from the assembly-corrected model of commit `a391343`. `build_model.py` built it from the earlier `007d1fc` asset (see [Stage 1](#stage-1-assembly-corrected-baseline)).
 2. **Exterior body.** `exterior/build_raptor.py` removes the baseline's 444 exterior meshes and builds a new body fitted to Ford's official F-150 Raptor 360° renders, Ford's Raptor R specifications and close reference photographs. The doors, hood, tailgate, tonneau and fuel door are reparented to relocated hinge pivots. The cabin trim and the top of the engine are trimmed to clear the new glass and hood.
 
-## Build
+## Build the base model
 
 The build uses Node.js, npm, Blender 4.3.2 and this repository's Git history. Blender supplies NumPy. The decoder uses the checked-in `vendor/draco_decoder.js`; compression dependencies are pinned in `package.json`.
 
-Run from the repository root. The final command replaces the served GLB.
+Run from the repository root. Write to a separate file to keep the current fitted GLB.
 
 ```bash
 raptor_build_dir="$(mktemp -d -t raptor-r-build.XXXXXX)"

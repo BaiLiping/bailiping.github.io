@@ -15,7 +15,7 @@
       document.documentElement.classList.add('show-photos');
     }
     const overrideModel = initParams.get('model');
-    const modelFile = overrideModel || './ford_f150_raptor_r.glb?v=c75eefa6735b';
+    const modelFile = overrideModel || './ford_f150_raptor_r.glb?v=3521ddaa1d87';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -26,14 +26,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2024 Ford F-150 Raptor R">
   <meta property="og:url" content="https://bailiping.com/ford-f150-raptor-r/">
-  <meta property="og:image" content="https://bailiping.com/ford-f150-raptor-r/preview.jpg?v=00d2dda718">
+  <meta property="og:image" content="https://bailiping.com/ford-f150-raptor-r/preview.jpg?v=2aa25bb568">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2024 Ford F-150 Raptor R 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2024 Ford F-150 Raptor R">
-  <meta name="twitter:image" content="https://bailiping.com/ford-f150-raptor-r/preview.jpg?v=00d2dda718">
+  <meta name="twitter:image" content="https://bailiping.com/ford-f150-raptor-r/preview.jpg?v=2aa25bb568">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2024 Ford F-150 Raptor R 3D model">
   <link rel="canonical" href="https://bailiping.com/ford-f150-raptor-r/" />
   <link rel="icon" href="/favicon.ico" />
@@ -81,7 +81,7 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 2024 Ford F-150 Raptor R"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=00d2dda718" width="1200" height="630" alt="Front three-quarter view of the 2024 Ford F-150 Raptor R 3D model" decoding="async">
+    <img src="./preview.jpg?v=2aa25bb568" width="1200" height="630" alt="Front three-quarter view of the 2024 Ford F-150 Raptor R 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -126,8 +126,8 @@
               <p>Ford’s 36 studio renders show a Ruby Red truck from the 2027 configurator with an uncovered bed. The cabin and engine photographs show a Shelter Green 2024 Raptor R with a panoramic roof. The internal gears, hoses and wiring are illustrative.</p>
               <p><a href="https://www.ford.com/trucks/f150/#360viewer">Ford studio views</a> · <a href="https://bringatrailer.com/listing/2024-ford-f-150-raptor-r-18/">2024 Raptor R photographs by 710HP</a> · <a href="https://www.performanceparts.ford.com/part/M-6007-M52SCA">Ford Racing engine photographs</a></p>
               <p><a href="https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2024/specs/2024-Ford-Raptor-and-Raptor-R-Tech-Specs.pdf">Ford specifications</a> · <a href="./frame-by-frame/#schematics">Cab and pickup-box drawings</a> · <a href="./frame-by-frame/#geometry-audit">Measured model dimensions</a></p>
-              <p><a href="./frame-by-frame/#outline">36-view outline comparison</a> · <a href="./frame-by-frame/#frame-review">Earlier 50-frame review</a> · <a href="./inventory.json">Reference inventory</a> · <a href="./exterior-photo-cameras.json">Camera poses</a></p>
-              <p><button id="download-master" type="button" style="border:0;padding:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:.2em">Base Blender model</button><span id="download-status" role="status"></span> · <a href="./ford_f150_raptor_r.glb?v=c75eefa6735b" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/ford-f150-raptor-r/model">Model build scripts</a> · <a href="./mechanical-source.zip?v=5c7065c44ac3" download>Mechanical detail scripts</a></p>
+              <p><a href="./frame-by-frame/#outline">36-view outline comparison</a> · <a href="./frame-by-frame/#frame-review">Earlier 50-frame review</a> · <a href="./inventory.json">Reference inventory</a> · <a href="./exterior-photo-cameras.json?v=a91876cce4bf">Camera poses</a></p>
+              <p><button id="download-master" type="button" style="border:0;padding:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:.2em">Base Blender model</button><span id="download-status" role="status"></span> · <a href="./ford_f150_raptor_r.glb?v=3521ddaa1d87" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/ford-f150-raptor-r/model">Model build scripts</a> · <a href="./mechanical-source.zip?v=5c7065c44ac3" download>Mechanical detail scripts</a></p>
             </div></details>
           </div>
         </section>
@@ -193,7 +193,7 @@
     }
 
     const [photoSources, exteriorCameras] = await Promise.all(
-      ['./raptor-views.json?v=photo-r10', './exterior-photo-cameras.json?v=photo-r10']
+      ['./raptor-views.json?v=photo-r10', './exterior-photo-cameras.json?v=a91876cce4bf']
         .map(url => fetch(url).then(response => response.json()))
     );
     const orbitRadius = pose => pose.distance * Math.tan(pose.fov * Math.PI / 360) / Math.tan(Math.PI / 12);
@@ -948,6 +948,7 @@
     const explosionButton = document.getElementById('exploded-view');
     const assemblyView = { theta: -0.98, phi: 1.24, fov: 25.0, compactInset: 0, center: new THREE.Vector3(0, 1.15, 0), points: [] };
     const introHoldMs = 1200;
+    const explodedThreshold = 0.05;
     const introAssemblyMs = 2100;
     let intro = null;
 
@@ -955,7 +956,9 @@
       if (!intro) return;
       intro = null;
       if (selectedView === 'assembly') selectedView = null;
-      state.explodeTarget = state.explode;
+      // Finish the last part of assembly when a zoom or drag interrupts
+      // the intro after the truck has reached the toolbar's assembled range.
+      state.explodeTarget = state.explode > explodedThreshold ? state.explode : 0;
       updateHudText();
     }
 
@@ -1048,6 +1051,7 @@
     const restRot = new Map();
     const explodedParts = new Map();
     const pullOffsets = new Map();
+    const pullToleranceSq = 1e-6;
     const exteriorBodySet = new Set();
     const exteriorXrayMaterials = [];
     const headerMaterials = [];
@@ -1997,7 +2001,7 @@
       applyInspectionVisibility(customCapturePose || referenceViews.get(selectedView));
       barEl.classList.toggle('in-cabin', state.interiorView);
       document.querySelector('[data-command="i"]').setAttribute('aria-pressed', String(state.interiorView));
-      const showingExplosion = intro ? intro.elapsed <= introHoldMs : state.explodeTarget > 0.05;
+      const showingExplosion = intro ? intro.elapsed <= introHoldMs : state.explodeTarget > explodedThreshold;
       explosionButton.setAttribute('aria-pressed', String(showingExplosion));
 
       const tags = [];
@@ -2019,7 +2023,7 @@
       if (openDoors === 4) tags.push('all doors open');
       else if (openDoors > 0) tags.push(`${openDoors} door${openDoors > 1 ? 's' : ''} open`);
       if (intro) tags.push(intro.elapsed <= introHoldMs ? 'exploded view' : 'assembling');
-      else if (state.explodeTarget > 0.05) tags.push(`exploded ${Math.round(state.explodeTarget * 100)}%`);
+      else if (state.explodeTarget > explodedThreshold) tags.push(`exploded ${Math.round(state.explodeTarget * 100)}%`);
       if (state.hoodTarget > 0.5) tags.push('Power Dome hood open');
       if (state.tonneauTarget > 0.5) tags.push('bed cover folded');
       if (state.tailgateTarget > 0.5) tags.push('tailgate down');
@@ -2374,6 +2378,13 @@
 
     function applyAllPivots(damp, t, vib, steerRad) {
       const ex = state.explode;
+      // Seat both whole assemblies and individual meshes exactly before
+      // their remaining pull falls below the animation threshold.
+      for (const ps of pullOffsets.values()) {
+        if (damp >= 1) ps.cur.copy(ps.tgt);
+        else ps.cur.lerp(ps.tgt, damp);
+        if (ps.tgt.lengthSq() === 0 && ps.cur.lengthSq() <= pullToleranceSq) ps.cur.set(0, 0, 0);
+      }
       const shaftSpin = state.wheelSpinAngle * 4.10 + state.revDriveAngle;
       for (const [pname, piv] of Object.entries(pivots)) {
         const rp = restPos.get(piv);
@@ -2381,10 +2392,6 @@
         if (!rp || !rr) continue;
 
         const ps = pullOffsets.get(piv);
-        if (ps) {
-          if (damp >= 1) ps.cur.copy(ps.tgt);
-          else ps.cur.lerp(ps.tgt, damp);
-        }
         const ev = getExplodeOffset(pname, ex, vib, t, _ev);
         piv.position.copy(rp).add(ev);
         if (ps) piv.position.add(ps.cur);
@@ -2418,8 +2425,6 @@
       updateHardware(state);
       for (const [obj, ps] of pullOffsets.entries()) {
         if (obj.isMesh) {
-          if (damp >= 1) ps.cur.copy(ps.tgt);
-          else ps.cur.lerp(ps.tgt, damp);
           if (!explodedParts.has(obj)) obj.position.copy(ps.basePos);
           obj.position.add(ps.cur);
         }
@@ -2630,14 +2635,15 @@
 
       let pullActive = false;
       for (const ps of pullOffsets.values()) {
-        if (ps.cur.distanceToSquared(ps.tgt) > 1e-6) {
+        if (ps.cur.distanceToSquared(ps.tgt) > pullToleranceSq) {
           pullActive = true;
           break;
         }
       }
 
       const continuousAnim = state.spinMode || state.steerMode || state.revving || rpmDelta > 5;
-      const geoMoving = presenting || mechDelta > 5e-4 || pullActive || continuousAnim;
+      const settling = state.explodeTarget === 0 && state.explode > 0;
+      const geoMoving = presenting || settling || mechDelta > 5e-4 || pullActive || continuousAnim;
       const active = needsRender || camDelta > 2e-4 || focusDelta > 1e-6 || xrayDelta > 5e-4 || geoMoving;
 
       if (!active) {
@@ -2659,6 +2665,7 @@
       state.targetCenter.lerp(focusTarget, damp);
 
       state.explode += (state.explodeTarget - state.explode) * damp;
+      if (settling && state.explode < 5e-4) state.explode = 0;
       state.doorFL += (state.doorFLTarget - state.doorFL) * damp;
       state.doorFR += (state.doorFRTarget - state.doorFR) * damp;
       state.doorRL += (state.doorRLTarget - state.doorRL) * damp;
