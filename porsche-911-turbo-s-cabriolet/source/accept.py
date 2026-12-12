@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     check('!document.querySelector("#bar").inert')
     first=diag()
     print(first,errs,s.evaluate('window.__phases'))
-    assert sum(p.startswith('Pivot_') for p in first['pivots'])==22 and first['referenceViewCount']==62
+    assert sum(p.startswith('Pivot_') for p in first['pivots'])==22 and first['referenceViewCount']==64
     snap('opening')
     if w==390:
         assert first['explode']==1 and not first['introActive']

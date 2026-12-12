@@ -2,7 +2,9 @@
 
 The [interactive viewer](https://bailiping.com/porsche-911-turbo-s-cabriolet/) labels this car **2027**. The dimension reference is Porsche’s [October 2025 EU technical sheet](https://newsroom.porsche.com/dam/jcr%3Aba520cc9-70d6-4b3b-91f0-514c4b1aa3c7/pag-911-turbo-s-cabriolet-en.pdf) for the 992.2 launch model. Model years and equipment vary by market.
 
-The [Porsche configurator](https://configurator.porsche.com/en-US/mode/model/992652?options=1A&viz-mode=3d&prs-environment=Whiteroom+Porsche) reference set shows model 992652 in Gentian Blue Metallic, with a black fabric roof, 20-inch front and 21-inch rear center-lock wheels, yellow ceramic brake calipers and a left-hand-drive four-seat cabin.
+The model pairs [Gentian Blue Metallic (1A) with Cabriolet Roof in Blue (7V)](https://configurator.porsche.com/en-US/mode/model/992652?options=1A.7V&viz-mode=3d&prs-environment=Whiteroom+Porsche). Porsche’s [high rear view](https://bailiping.com/porsche-911-turbo-s-cabriolet/?frame=62#porsche-views) shows the crown and rear window. The [side profile](https://bailiping.com/porsche-911-turbo-s-cabriolet/?frame=63#porsche-views) shows how the blue fabric meets the quarter panel. The original black-roof reference views remain available for checking the body geometry.
+
+The Blender material `Mat_SoftTop_Blue` uses Porsche’s 7V swatch (`#242B40` in sRGB). The viewer adjusts the cloth response to its studio lighting. The folded cover and fabric on the quarter caps share this material. The headliner, storage well, seals and other trim keep their original dark finishes.
 
 ## Rebuild the model
 
@@ -63,7 +65,7 @@ The front half of each rear wheel opening follows the median radial position of 
 
 ## Reference cameras and poses
 
-`cameras.json` stores 62 camera poses in Blender and viewer coordinates. The editable master includes them in **Porsche reference cameras**. Each camera records the reference image size, roof state and viewer pose. When comparing in Blender, select the camera, set the render dimensions from its properties and apply the corresponding part visibility and roof state. The web viewer applies those settings automatically in [Porsche views](https://bailiping.com/porsche-911-turbo-s-cabriolet/#porsche-views).
+`cameras.json` stores 64 camera poses in Blender and viewer coordinates. The editable master includes them in **Porsche reference cameras**. Each camera records the reference image size, roof state and viewer pose. When comparing in Blender, select the camera, set the render dimensions from its properties and apply the corresponding part visibility and roof state. The web viewer applies those settings automatically in [Porsche views](https://bailiping.com/porsche-911-turbo-s-cabriolet/#porsche-views).
 
 The [front wheel camera](https://bailiping.com/porsche-911-turbo-s-cabriolet/?frame=53&compare=1#porsche-views) uses the rim, center lock and spoke edges with the axle fixed. The dashboard and two seating cameras use visible landmarks including the steering wheel, display, headrests, armrest and shoulder belt. The four camera records retain the previous poses and fitting notes. The cabin fields of view are approximate.
 

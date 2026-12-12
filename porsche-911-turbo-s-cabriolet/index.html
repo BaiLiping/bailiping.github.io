@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-views-version="0cde555b">
+<html lang="en" data-views-version="f9dcb95f5a">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#porsche-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './porsche.glb?v=glb-48770c33a278';
+    const modelFile = overrideModel || './porsche.glb?v=glb-f5103171c21d';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -15,15 +15,16 @@
     preload.href = modelFile;
     document.head.append(preload);
   </script>
-  <meta name="description" content="Explore the Gentian Blue Metallic 2027 Porsche 911 Turbo S Cabriolet in 3D. Assemble the car and compare its exterior, cabin, engine and PDK with 62 Porsche reference views.">
+  <meta name="description" content="Explore the Gentian Blue Metallic 2027 Porsche 911 Turbo S Cabriolet with a blue fabric roof in 3D. Assemble the car and compare its exterior, cabin, engine and PDK with 64 Porsche reference views.">
   <meta property="og:title" content="2027 Porsche 911 Turbo S Cabriolet · Gentian Blue Metallic">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/poster.webp">
+  <meta property="og:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/porsche-views/view-62.webp">
+  <meta property="og:image:alt" content="Porsche configurator view of the Gentian Blue Metallic 911 Turbo S Cabriolet with blue fabric roof">
   <link rel="canonical" href="https://bailiping.com/porsche-911-turbo-s-cabriolet/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2027 Porsche 911 Turbo S Cabriolet (992.2 T-Hybrid) — Gentian Blue Metallic</title>
   <link rel="stylesheet" href="./studio.css?v=1916c9af8a">
-  <script type="module" src="./studio.js?v=aa67dcc9"></script>
+  <script type="module" src="./studio.js?v=78b6be6a22"></script>
 </head>
 <body>
   <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">The interactive 3D car viewer requires JavaScript.</p></noscript>
@@ -46,7 +47,7 @@
                aria-label="Photo coverage" aria-valuetext="50 percent photo">
         <span>3D model</span>
       </div>
-      <p id="photo-error" role="status" hidden>This view is unavailable. <a class="config-link" href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Open the Porsche configurator</a></p>
+      <p id="photo-error" role="status" hidden>This view is unavailable. <a class="config-link" href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A.7V&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Open the Porsche configurator</a></p>
     </figure>
     <div id="photo-footer">
       <div class="photo-tools">
@@ -56,7 +57,7 @@
         <button type="button" id="compare-view" aria-pressed="false" aria-controls="comparison-controls" disabled>Compare</button>
         <button id="match-view" type="button" disabled>Match in 3D</button>
       </div>
-      <p id="photo-credit">992.2 T-Hybrid Turbo S Cabriolet · Gentian Blue Metallic · 62 views · Images © Porsche AG · <a href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Open configurator</a></p>
+      <p id="photo-credit">992.2 T-Hybrid Turbo S Cabriolet · Gentian Blue Metallic · 64 views · Images © Porsche AG · <a href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A.7V&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Open configurator</a></p>
     </div>
   </section>
   <section id="powertrain-room" aria-label="Powertrain inspection" hidden>
@@ -69,13 +70,13 @@
       <option value="#running-gear">Axles, battery and driveline</option>
     </select>
   </section>
-  <canvas id="stage" tabindex="0" aria-label="Interactive 3D model of a 2027 Porsche 911 Turbo S Cabriolet"></canvas>
+  <canvas id="stage" tabindex="0" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 2027 Porsche 911 Turbo S Cabriolet"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
-    <p id="drag-hint"><span class="mouse">Drag the background to orbit · Scroll to zoom</span><span class="touch">Drag to orbit · Pinch to zoom</span><span class="cabin-hint mouse">Drag to look around · Scroll to zoom</span><span class="cabin-hint touch">Drag to look around · Pinch to zoom</span></p>
+    <p id="drag-hint"><span class="mouse">Drag to orbit · Scroll to zoom · Click to interact</span><span class="touch">Drag to orbit · Pinch to zoom · Tap to interact</span><span class="cabin-hint mouse">Drag to look around · Scroll to zoom</span><span class="cabin-hint touch">Drag to look around · Pinch to zoom</span></p>
     <div id="tools" role="group" aria-label="Model controls">
       <button type="button" id="exploded-view" aria-pressed="false">Exploded view</button>
       <button type="button" data-command="i" aria-pressed="false">Cabin view</button>
@@ -94,15 +95,15 @@
           <a class="top-view" href="#top">View from directly above</a>
           <p id="info">2027 Porsche 911 Turbo S Cabriolet · 992.2 T-Hybrid · Gentian Blue Metallic</p>
           <details class="notes"><summary>Gestures and shortcuts</summary>
-            <p>Tap a door, lid or flap to open it. Drag an assembly to detach it. Alt-drag moves a single part. On touchscreens, hold the part before dragging. Double-click a part for x-ray.</p>
+            <p>Click or tap a door, lid, fuel flap, rear wing or soft top to operate it. Click the folded roof to raise it. Drag the background to orbit or drag an assembly to detach it. Alt-drag moves a single part. On touchscreens, hold the part before dragging. Double-click a part for x-ray.</p>
             <p><a href="#assembly">Play the assembly sequence</a></p>
             <p>D opens both doors. 1 and 2 operate them separately. F opens the front lid, G the fuel filler, L the rear lid, A toggles the active wing, and O lowers or raises the soft top.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · H hide controls · + − 0 zoom</p>
           </details>
           <details class="notes"><summary>Model references</summary><div class="sources">
-            <p>The 992.2 Turbo S Cabriolet (992652) is reconstructed from Porsche’s 4K configurator views and powertrain illustrations. The dimensions follow the October 2025 EU technical sheet. Trim and model years vary by market. The internal PDK gears use earlier 992.1 diagrams as a guide. The engine castings, wiring, concealed brake parts and seat contours are approximate.</p>
-            <a href="./source/turbo-s-cabriolet.blend?v=48770c33a278" download>Editable Blender model</a> · <a href="./porsche.glb?v=glb-48770c33a278" download>GLB</a> · <a href="./source/rebuild.zip?v=48770c33a278" download>Rebuild source</a> · <a href="./review.html">Frame-by-frame review</a> · <a href="./source/frame-review.json?v=c6b5f531bf7f">Measurements</a><br>
-            <a href="#rear">Rear three-quarter view</a> · <a href="./source/rear-rebuild.webp?v=c6b5f531bf7f">Rear detail comparison</a> · <a href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Compare on Porsche’s configurator</a><br>
+            <p>This 992.2 Turbo S Cabriolet pairs Gentian Blue Metallic (1A) with the blue fabric roof (7V). Porsche’s <a href="?frame=62#porsche-views">high rear view</a> and <a href="?frame=63#porsche-views">side profile</a> show this combination. The original black-roof views remain available for body comparisons. The dimensions follow the October 2025 EU technical sheet. Trim and model years vary by market. The internal PDK gears use earlier 992.1 diagrams as a guide. The engine castings, wiring, concealed brake parts and seat contours are approximate.</p>
+            <a href="./source/turbo-s-cabriolet.blend?v=f5103171c21d" download>Editable Blender model</a> · <a href="./porsche.glb?v=glb-f5103171c21d" download>GLB</a> · <a href="./source/rebuild.zip?v=f5103171c21d" download>Rebuild source</a> · <a href="./review.html">Frame-by-frame review</a> · <a href="./source/frame-review.json?v=c6b5f531bf7f">Measurements</a><br>
+            <a href="#rear">Rear three-quarter view</a> · <a href="./source/rear-rebuild.webp?v=c6b5f531bf7f">Rear detail comparison</a> · <a href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A.7V&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Compare on Porsche’s configurator</a><br>
             <a href="https://newsroom.porsche.com/en/press-kits/pfv-porsche-911-turbo-s.html">911 Turbo S Press Kit &amp; Powertrain Illustrations · Porsche Newsroom</a><br>
             <a href="https://newsroom.porsche.com/dam/jcr%3Aba520cc9-70d6-4b3b-91f0-514c4b1aa3c7/pag-911-turbo-s-cabriolet-en.pdf">911 Turbo S Cabriolet Technical Data · Porsche AG (PDF)</a><br>
             <a href="https://files.porsche.com/f/332100/2f9f99467e/porsche-rescue-data-sheet-t-hybrid.pdf">911 T-Hybrid Convertible Rescue Data Sheet · Porsche AG (PDF)</a>
@@ -361,8 +362,8 @@
         [/Fuel_Flap/, 'Fuel filler door', 'right front fender · click to open or close'],
         [/Fuel_Cap/, 'Fuel filler cap', 'parks inside the open flap'],
         [/Fuel_Filler_/, 'Fuel filler recess', 'inside the right front fender'],
-        [/Soft_Top_Stowed|SoftTop_Stowed|Tonneau_Folded/, 'Stowed soft-top stack', 'folded Z-fold convertible roof in rear compartment'],
-        [/Soft_Top|SoftTop|Roof_Fabric|Roof_Bow|Convertible_Top/, 'Fabric convertible soft top', 'black magnesium-bow Z-fold roof · click to lower or raise'],
+        [/Soft_Top_Stowed|SoftTop_Stowed|Tonneau_Folded/, 'Folded blue soft top', 'Cabriolet Roof in Blue (7V) · click to raise'],
+        [/Soft_Top|SoftTop|Roof_Fabric|Roof_Bow|Convertible_Top/, 'Fabric convertible soft top', 'Blue fabric (7V) on magnesium bows · click to lower'],
         [/WindDeflector|Wind_Deflector/, 'Integrated wind deflector', 'electrically deployable mesh screen behind front seats'],
         [/RollBar|Roll_Over|RollHoop/, 'Automatic roll-over protection', 'concealed rear roll hoops behind the rear seats'],
         [/Rear_AirCurtain|Rear_Bumper_Outlet/, 'Rear bumper corner air outlet', 'Recessed outlet alongside the reflector and lower valance'],
@@ -522,6 +523,7 @@
       roof:  { node: 'Pivot_Soft_Top', kind: 'roof' },
     };
     const panelByNode = Object.fromEntries(Object.entries(panels).map(([key, panel]) => [panel.node, key]));
+    panelByNode.Pivot_Soft_Top_Stowed = 'roof';
     const panelButtons = [...document.querySelectorAll('[data-panel]')];
 
     function togglePanel(key) {
@@ -828,20 +830,24 @@
                   shared.roughness = 0.20;
                   shared.envMapIntensity = 1.05;
                 }
-                if (shared.name === 'Mat_SoftTop_Fabric') {
-                  shared.color.setRGB(0.020, 0.021, 0.025);
+                if (shared.name === 'Mat_SoftTop_Blue' || shared.name === 'Mat_SoftTop_Fabric') {
+                  // 7V exterior canvas in Porsche views 62–63. The headliner and well retain black cloth.
+                  const blue = shared.name === 'Mat_SoftTop_Blue';
+                  if (blue) shared.color.setRGB(0.023, 0.040, 0.067);
+                  else shared.color.setRGB(0.020, 0.021, 0.025);
                   shared.envMapIntensity = 0.55;
-                  shared.roughness = 0.88;
+                  shared.roughness = blue ? 0.92 : 0.88;
                   shared.metalness = 0.0;
                   shared.clearcoat = 0.0;
                   // Brushed canvas picks up a soft sheen at grazing angles.
-                  shared.customProgramCacheKey = () => 'tsc-top-canvas';
+                  const sheen = blue ? 'vec3(0.064, 0.104, 0.158)' : 'vec3(0.074, 0.080, 0.090)';
+                  shared.customProgramCacheKey = () => blue ? 'tsc-7v-canvas' : 'tsc-top-canvas';
                   shared.onBeforeCompile = shader => {
                     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
                       float nap = pow(1.0 - saturate(abs(dot(normal, normalize(vViewPosition)))), 3.0);
                       vec3 fabricNormal = inverseTransformDirection(normal,viewMatrix);
                       float overhead = 0.25 + 0.75*smoothstep(0.34,0.96,abs(fabricNormal.y));
-                      outgoingLight += vec3(0.074, 0.080, 0.090) * nap * overhead;
+                      outgoingLight += ${sheen} * nap * overhead;
                       #include <opaque_fragment>
                     `);
                   };
@@ -1136,6 +1142,10 @@
         hoveredMesh = mesh;
         if (mesh && mesh.userData.baseMat) {
           hoverCloneMat = mesh.userData.baseMat.clone();
+          if (hoverCloneMat.name === 'Mat_SoftTop_Blue') {
+            hoverCloneMat.onBeforeCompile = mesh.userData.baseMat.onBeforeCompile;
+            hoverCloneMat.customProgramCacheKey = mesh.userData.baseMat.customProgramCacheKey;
+          }
           if (hoverCloneMat.emissive) {
             hoverCloneMat.emissive.setHex(0x1f5ad6);
             hoverCloneMat.emissiveIntensity = 0.28;
@@ -1748,6 +1758,8 @@
       ["Powertrain · 8-speed hybrid PDK (CDU.50) & 60 kW PMSM electric motor", { theta: -2.153840, phi: 1.184387, radius: 70.9020, fov: 27.0000, center: new THREE.Vector3(-61.3426, 15.5738, 3.7781), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "", isolate: "PDK_(Case|EMotor)", background: "#eeeeed", motorOffset: -12.38888888888889 }],
       ["Powertrain · Rolling chassis, AWD & 400V HV routing (front-left 3/4)", { theta: -0.775997, phi: 0.973513, radius: 277.9793, fov: 30.0069, center: new THREE.Vector3(6.9497, 13.3504, -6.2624), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "Chassis_Floor|Chassis_FrunkTub|FuelTank|Radiator|Undertray|FanShroud", isolate: "Pivot_Drivetrain_Chassis|Pivot_Flat6_Engine|Pivot_Exhaust_System|Pivot_Corner_|Pivot_WheelSpin_", background: "#eeeeed" }],
       ["Powertrain · Rolling chassis, AWD & 400V HV routing (rear-left 3/4)", { theta: -2.344059, phi: 0.917707, radius: 292.0691, fov: 27.5540, center: new THREE.Vector3(-22.2465, 2.0447, 12.6847), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "Chassis_Floor|Chassis_FrunkTub|FuelTank|Radiator|Undertray|FanShroud", isolate: "Pivot_Drivetrain_Chassis|Pivot_Flat6_Engine|Pivot_Exhaust_System|Pivot_Corner_|Pivot_WheelSpin_", background: "#eeeeed" }],
+      ["Blue soft top · High rear three-quarter", { theta: -2.17395723, phi: 0.99907165, radius: 330.274703, fov: 17.7132670, center: new THREE.Vector3(-13.624953, 20.56779, -2.758689), roof: "up", wing: "stowed_cradle" }],
+      ["Blue soft top · Left profile", { theta: -1.57330896, phi: 1.53627234, radius: 323.814724, fov: 11.2426964, center: new THREE.Vector3(-1.921496, 34.489339, -0.0), roof: "up", wing: "stowed_cradle" }],
     ]);
     // END_REFERENCE_VIEWS
     const mechanical = fragment => Array.from(referenceViews.entries()).find(([label]) => label.includes(fragment))[1];

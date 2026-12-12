@@ -5,7 +5,7 @@
   "configurator_url": "https://configurator.porsche.com/en-US/mode/model/992652?options=1A&viz-mode=3d&prs-environment=Whiteroom+Porsche",
   "car_photos_commit": "e9c211d5cfdeb8350622092f9de5cbbf69bf5343",
   "summary": {
-    "total_inventory_frames": 69,
+    "total_inventory_frames": 71,
     "studio_exterior_roof_up_orbit": 39,
     "studio_exterior_roof_up_high_overhead": 4,
     "studio_exterior_roof_down": 9,
@@ -13,7 +13,8 @@
     "studio_excluded_near_duplicates": 1,
     "total_studio_jpegs_accounted_for": 58,
     "official_mechanical_and_ortho_frames": 11,
-    "supplemental_references_indexed": 59
+    "supplemental_references_indexed": 59,
+    "studio_blue_roof": 2
   },
   "frames": [
     {
@@ -1571,6 +1572,44 @@
       "usable_for_views_tab": false,
       "establishes": "zero-perspective-distortion factory side elevation benchmark for wheelbase, overhangs, windshield height (1293 mm), beltline, side intake, wheel arch openings, and stowed roof height",
       "sha256": "ea6a408f201547722891323d0438832408fe25d4f7a76364c2668a41159c3931"
+    },
+    {
+      "id": "view-62",
+      "credit": "Porsche AG (configurator render)",
+      "group": "Blue soft top",
+      "width": 1920,
+      "height": 1080,
+      "source": "https://configurator.porsche.com/en-US/mode/model/992652?options=1A.7V&viz-mode=3d&prs-environment=Whiteroom+Porsche",
+      "roof": "up",
+      "original": "https://prs.porsche.com/iod/image/US/992652/1/N4Igxg9gdgZglgcxALlAQynAtmgLnaAZxQG0BdAGnDSwFMAnNFUOAExRFoA9cBaAC0T9e9Wmnq8ANrRi4QVCAAd8RZiABu4uBjnIQrWoQDWuJSAC+5qrSjq49aHSi6W7PQHVBuBhAhYABAAKEPSEYPy08iBKKlDEqJZUkkL4UEioIGwcACIAggCaUTEEccyJIIoOrACuYC6ZbiAAnE0ATABsAKytRcol8aCQsIikIACMuVFjAOIAHFEAzAAyACxRKwBi7evTgesAqgBCUZ2zAFonABqXUe0bY7cAkgtRAOy5S28AalFNga+-M4AUSiQIAsj0qNMZlFHl9ISBHu4XlQltMACrZABKnyoAEUxgApKJ4rFNEn7eZUL4AYQRXwuVDOYwAyiBKOAINVnPQAJ4cfZsqhYCAGST5MT0FCtAAMrVelisIEItFwqQQAxAMBCOF0IAAVopaEgqLhGHFFOIbLoYGhJCrLEA?clientId=icc",
+      "view": "Blue soft top · High rear three-quarter",
+      "configuration": "2027 911 Turbo S Cabriolet (992.2), Gentian Blue Metallic (1A), Cabriolet Roof in Blue (7V)",
+      "wing": "stowed_cradle",
+      "state": "all closed, roof up",
+      "system": "exterior",
+      "source_type": "render",
+      "usable_for_views_tab": true,
+      "establishes": "Blue fabric shade, crown highlight and canopy outline",
+      "sha256": "44caa651147d075108d885f381ae22953adac558458787c9e5de2491792d8e4d"
+    },
+    {
+      "id": "view-63",
+      "credit": "Porsche AG (configurator render)",
+      "group": "Blue soft top",
+      "width": 1920,
+      "height": 1080,
+      "source": "https://configurator.porsche.com/en-US/mode/model/992652?options=1A.7V&viz-mode=3d&prs-environment=Whiteroom+Porsche",
+      "roof": "up",
+      "original": "https://prs.porsche.com/iod/image/US/992652/1/N4Igxg9gdgZglgcxALlAQynAtmgLnaAZxQG0BdAGnDSwFMAnNFUOAExRFoA9cBaAGwgB3XoTa0BtGLhBUIAB3xFmIAG5p6cDDOQhWtQgGtcCkAF8zVWlFVx60OlB0t2ugOoALOLgYQIWAAIABQh6QjAPWlkQBSUoYlQLKn5ED3woJFQQNg4AEQBBAE1o2IJ45iSQeXtWAFcwZ2zXEABOFoAmADYAVnaSxTKE0EhYRFIQAEZ86ImAcQAOaIBmABkAFmi1gDFOzdmgzYBVACFo7vmALTOADWvozq2J+4BJJeiAdnyVj4A1aJagu9-hcAKLREEAWT6VFmc2izx+0JAzzcbyoK1mABVcgAlb5UACKEwAUtECTiWmTDosqD8AMJIn5XKgXCYAZRAlHAEFqTnoAE8OIcOVQsBB9PxCrQNCh2gAGdrvCyWECEWi4dIIIYgGChHA6EAAK3ktCQVFwjHi8g01h0MDQ-DVFiAA?clientId=icc",
+      "view": "Blue soft top · Left profile",
+      "configuration": "2027 911 Turbo S Cabriolet (992.2), Gentian Blue Metallic (1A), Cabriolet Roof in Blue (7V)",
+      "wing": "stowed_cradle",
+      "state": "all closed, roof up",
+      "system": "exterior",
+      "source_type": "render",
+      "usable_for_views_tab": true,
+      "establishes": "Blue fabric shade, crown highlight and canopy outline",
+      "sha256": "0df19af20e46606bf69209f7dbff00b4343b18e5b1a7cf6f40d00d3edc257a9f"
     }
   ],
   "supplemental_references": [
@@ -2412,5 +2451,6 @@
       "width": 1935,
       "height": 1088
     }
-  ]
+  ],
+  "blue_roof_configurator_url": "https://configurator.porsche.com/en-US/mode/model/992652?options=1A.7V&viz-mode=3d&prs-environment=Whiteroom+Porsche"
 }

@@ -189,7 +189,12 @@ async function loadAngles() {
     const frameIndex = previousFrames[frame] ?? (/^\d+$/.test(frame ?? '') ? Number(frame) :
       sources.findIndex(item => item.id === frame));
     const validFrame = Number.isInteger(frameIndex) && frameIndex >= 0 && frameIndex < angles.length;
+    // Keep numeric links to the original 62 poses stable. Open the 7V finish first.
     if (validFrame) angles.selectedIndex = frameIndex;
+    else if (!frame && Array.isArray(sources)) {
+      const firstBlue = sources.find(item => item.group === 'Blue soft top');
+      if (firstBlue) angles.value = firstBlue.image;
+    }
     showAngle();
     if (validFrame && location.hash === '#model') matchAngle();
     if (validFrame && query.has('compare') && !query.has('model') && location.hash === '#porsche-views') {
