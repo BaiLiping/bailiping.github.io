@@ -108,15 +108,14 @@ def lookup(itinerary: dict, search=None) -> dict:
             one_way.trip_type = TripType.ONE_WAY
             one_way.flight_segments = one_way.flight_segments[:1]
             probes = [("same route, one way", None, None, None)]
-            week = (datetime.now() + timedelta(days=7)).strftime("%Y-%m-%d")
-            probes += [("same route, any stops", None, None, MaxStops.ANY), ("same route next week", None, week, None),
-                       ("GOT-SFO same day", Airport.SFO, None, None), ("GOT-MUC next week", Airport.MUC, week, None)]
-            for label, to, when, stops in probes:
+            probes += [("SFO-RNO same day", "SFO", None, None), ("MUC-RNO same day", "MUC", None, None),
+                       ("GOT-SFO same day", None, Airport.SFO, None), ("GOT-LAS same day", None, Airport.LAS, None)]
+            for label, origin, to, stops in probes:
                 probe_filters = deepcopy(one_way)
+                if origin is not None:
+                    probe_filters.flight_segments[0].departure_airport = [[Airport[origin], 0]]
                 if to is not None:
                     probe_filters.flight_segments[0].arrival_airport = [[to, 0]]
-                if when is not None:
-                    probe_filters.flight_segments[0].travel_date = when
                 if stops is not None:
                     probe_filters.stops = stops
                 try:
