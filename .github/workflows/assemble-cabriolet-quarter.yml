@@ -1,0 +1,25 @@
+name: Assemble the Cabriolet master for the rear quarter revision
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/assemble-cabriolet-quarter.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    if: github.event.head_commit.message == 'Stage the verified Cabriolet rear quarter master in four parts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: porsche-911-turbo-s-cabriolet/source
+      - name: Reassemble and verify the editable Blender file
+        working-directory: porsche-911-turbo-s-cabriolet/source
+        run: |
+          set -eu
+          cat model-aa model-ab model-ac model-ad > turbo-s-cabriolet.blend
+          echo "61487bcf9a87c4c82d58341b7bfeb5ac9b09472b18c4a4b22a75b69319cf5b1f  turbo-s-cabriolet.blend" | sha256sum -c
+          git add -- turbo-s-cabriolet.blend
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update the editable Cabriolet master with the fitted arches, intakes and rockers" -- turbo-s-cabriolet.blend
+          git push origin HEAD:main
