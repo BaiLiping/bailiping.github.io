@@ -11,6 +11,10 @@
     "retry_after_minutes": 60
   },
   "monthly_search_budget": 240,
-  "last_run": null,
+  "last_run": {
+    "checked_at": "2026-12-12T12:37:00.781Z",
+    "state": "not_configured",
+    "message": "Automatic checks are paused until the SerpApi key is added to the repository secrets."
+  },
   "checks": []
 }
