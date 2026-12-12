@@ -89,7 +89,11 @@ def lookup(itinerary: dict, search=None) -> dict:
     )
     search = search or SearchFlights()
     locale = dict(currency="USD", language="en", country="US")
-    rows = search._fetch_flights(filters, capture_session=True, **locale)
+    try:
+        rows = search._fetch_flights(filters, capture_session=True, **locale)
+    except Exception as error:
+        print(f"Narrowed search failed: {type(error).__name__}", file=sys.stderr)
+        rows = None
     if not rows:  # the narrowed search can come back empty; try the plain route search
         print("The narrowed search listed nothing; trying the plain route search.", file=sys.stderr)
         broad = deepcopy(filters)
@@ -105,6 +109,14 @@ def lookup(itinerary: dict, search=None) -> dict:
             one_way.flight_segments = one_way.flight_segments[:1]
             probe = search._fetch_flights(one_way, capture_session=False, **locale)
             print(f"One-way probe listed {len(probe or [])} itineraries.", file=sys.stderr)
+            control = deepcopy(one_way)  # and a short, busy route a week from now?
+            control.flight_segments[0].arrival_airport = [[Airport.MUC, 0]]
+            control.flight_segments[0].travel_date = (datetime.now() + timedelta(days=7)).strftime("%Y-%m-%d")
+            try:
+                probe = search._fetch_flights(control, capture_session=False, **locale)
+                print(f"Control probe (GOT-MUC next week) listed {len(probe or [])} itineraries.", file=sys.stderr)
+            except Exception as error:
+                print(f"Control probe failed: {type(error).__name__}", file=sys.stderr)
     outbound = find(rows, out)
     if outbound is None:
         describe(rows)
