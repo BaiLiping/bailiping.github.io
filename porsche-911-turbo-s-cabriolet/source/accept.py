@@ -18,11 +18,12 @@ with sync_playwright() as pw:
         s.screenshot(path=str(out/f'{w}-{k}.png'))
     def check(e):
         s.wait_for_function('window.__studioDiag?.loaded && ('+e+')',timeout=170000)
+    s.add_init_script('''let phases=[]; window.__phases=phases; function sample(){let d=window.__studioDiag; if(d?.loaded)phases.push([d.explode,d.introActive]); if(!d?.loaded || d.introActive||!phases.length)requestAnimationFrame(sample)} requestAnimationFrame(sample);''')
     s.goto('http://127.0.0.1:8800/porsche-911-turbo-s-cabriolet/#model')
     check('!document.querySelector("#bar").inert')
     first=diag()
-    print(first,errs)
-    assert len(first['pivots'])==22 and first['referenceViewCount']==62
+    print(first,errs,s.evaluate('window.__phases'))
+    assert sum(p.startswith('Pivot_') for p in first['pivots'])==22 and first['referenceViewCount']==62
     snap('opening')
     if w==390:
         assert first['explode']==1 and not first['introActive']
