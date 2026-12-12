@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {apiDue, listedPrice, searchFare, validateApiHistory} from './check-api-price.mjs';
+import {apiDue, emptyHistory, listedPrice, migrate, searchFare, searchesThisMonth, slotOf, validateApiHistory} from './check-api-price.mjs';
 
 const data = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
 const trip = data.itinerary;
-const history = () => ({schema_version: 1, source: 'Google Flights via SerpApi', currency: 'USD', checks: []});
+const history = emptyHistory;
 const codes = [...trip.outbound, ...trip.return].map(s => s.flight);
 const flights = leg => leg.map(s => ({
   departure_airport: {id: s.from, time: s.departure.slice(0, 16).replace('T', ' ')},
@@ -94,30 +94,58 @@ test('a route-level headline fare cannot become an exact listing', async () => {
   assert.equal(price, null);
 });
 
-test('daily API checks work independently of Safari, retry once, and stop before takeoff', () => {
+test('checks run twice a day, 12 hours apart, with one retry per half-day slot', () => {
   const feed = history();
-  const at = Date.parse('2026-12-10T03:07:00Z');
-  assert.equal(apiDue(feed, data, at), true);
-  feed.checks.push({date: '2026-12-10', checked_at: new Date(at).toISOString(), status: 'no_match', price: null});
-  assert.equal(apiDue(feed, data, at + 60_000), false);
-  assert.equal(apiDue(feed, data, at + 6 * 3600_000), true);
-  feed.checks.push({date: '2026-12-10', checked_at: new Date(at + 6 * 3600_000).toISOString(), status: 'error', price: null});
-  assert.equal(apiDue(feed, data, at + 8 * 3600_000), false);
+  const morning = Date.parse('2026-12-10T06:17:00Z'); // 07:17 Stockholm
+  const evening = morning + 12 * 3600_000; // 19:17 Stockholm
+  assert.equal(slotOf(morning), 'morning');
+  assert.equal(slotOf(evening), 'evening');
+  assert.equal(apiDue(feed, data, morning), true);
+  const row = (at, status, price = null) => ({date: '2026-12-10', slot: slotOf(at), checked_at: new Date(at).toISOString(), status, price, searches: 1});
+  feed.checks.push(row(morning, 'error'));
+  assert.equal(apiDue(feed, data, morning + 3600_000), true, 'the 08:17 retry runs after a failure');
+  feed.checks.push(row(morning + 3600_000, 'error'));
+  assert.equal(apiDue(feed, data, morning + 2 * 3600_000), false, 'no third attempt in one slot');
+  assert.equal(apiDue(feed, data, evening), true, 'the evening check is independent');
+  feed.checks.push(row(evening, 'listed', 905));
+  assert.equal(apiDue(feed, data, evening + 3600_000), false, 'a listed fare completes the slot');
   validateApiHistory(feed, data);
-  feed.checks.pop();
-  feed.checks[0].status = 'listed';
-  feed.checks[0].price = 905;
-  assert.equal(apiDue(feed, data, at + 6 * 3600_000), false);
+  assert.equal(searchesThisMonth(feed, evening), 3);
+  assert.equal(apiDue(feed, data, evening + 12 * 3600_000), true, 'the next morning is due');
   assert.equal(apiDue(feed, data, Date.parse(trip.departure_at)), false);
-  assert.equal(apiDue(feed, data, at + 86400_000), true);
+  assert.equal(apiDue(history(), data, Date.parse('2026-12-07T06:17:00Z')), false);
 });
 
-test('the public API history excludes raw provider tokens and prices on failed checks', () => {
+test('a slot recorded under the wrong half of the day is rejected', () => {
   const feed = history();
-  feed.checks.push({date: '2026-12-10', checked_at: '2026-12-10T03:07:00.000Z', status: 'no_match', price: 905});
+  feed.checks.push({date: '2026-12-10', slot: 'evening', checked_at: '2026-12-10T06:17:00.000Z', status: 'no_match', price: null, searches: 2});
+  assert.throws(() => validateApiHistory(feed, data));
+  feed.checks[0].slot = 'morning';
+  validateApiHistory(feed, data);
+});
+
+test('near the monthly allowance only the single pinned search is spent', async () => {
+  let calls = 0;
+  const price = await searchFare(trip, async () => {calls++; return {selected_flights: [], booking_options: []};}, {pinnedOnly: true});
+  assert.equal(price, null);
+  assert.equal(calls, 1);
+});
+
+test('an empty version 1 history migrates to the twice-daily format', () => {
+  const migrated = migrate({schema_version: 1, source: 'Google Flights via SerpApi', currency: 'USD', checks: []});
+  validateApiHistory(migrated, data);
+  assert.deepEqual(migrated.schedule.times_local, ['07:17', '19:17']);
+});
+
+test('the public API history excludes raw provider tokens, secrets and prices on failed checks', () => {
+  const feed = history();
+  feed.checks.push({date: '2026-12-10', slot: 'morning', checked_at: '2026-12-10T03:07:00.000Z', status: 'no_match', price: 905, searches: 1});
   assert.throws(() => validateApiHistory(feed, data));
   feed.checks[0].price = null;
   validateApiHistory(feed, data);
   feed.checks[0].booking_token = 'fixture';
+  assert.throws(() => validateApiHistory(feed, data));
+  delete feed.checks[0].booking_token;
+  feed.last_run = {checked_at: '2026-12-10T03:07:00.000Z', state: 'error', message: 'api_key=abc'};
   assert.throws(() => validateApiHistory(feed, data));
 });

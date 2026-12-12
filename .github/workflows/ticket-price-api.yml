@@ -1,8 +1,10 @@
-name: Daily ticket price API
+name: Ticket price check (every 12 hours)
 
 on:
   schedule:
-    - cron: '7 4,10 * * *'
+    # 07:17 and 19:17 Stockholm time, 12 hours apart. The 08:17 and 20:17 runs retry
+    # only when the main run failed or GitHub skipped it; otherwise they exit at once.
+    - cron: '17 7,8,19,20 * * *'
       timezone: Europe/Stockholm
   workflow_dispatch:
 
@@ -38,74 +40,63 @@ jobs:
           node-version: '22'
       - name: Test fare matching and the daily limits
         run: node --test tools/ticket-price-monitor/check-api-price.test.mjs
-      - name: Check provider configuration
-        id: access
+      - name: Look up the fare
+        id: lookup
         if: steps.window.outputs.ended == 'false'
         env:
-          CONFIGURED: ${{ secrets.SERPAPI_KEY != '' }}
-        run: |
-          echo "configured=$CONFIGURED" >> "$GITHUB_OUTPUT"
-          if [[ "$CONFIGURED" != true ]]; then
-            echo "Waiting for the SERPAPI_KEY repository secret. No fare search was performed." >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - name: Look up a United Basic Economy listing
-        id: lookup
-        if: steps.access.outputs.configured == 'true'
-        env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
-        run: |
-          node tools/ticket-price-monitor/check-api-price.mjs
-          file=tools/ticket-price-monitor/api-prices.json
-          if ! git diff --quiet -- "$file"; then
-            echo "status=$(jq -r '.checks[-1].status' "$file")" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Publish the API observation
-        if: steps.access.outputs.configured == 'true'
+        run: node tools/ticket-price-monitor/check-api-price.mjs
+      - name: Publish the result
+        id: publish
+        if: steps.window.outputs.ended == 'false'
         run: |
           set -euo pipefail
           file=tools/ticket-price-monitor/api-prices.json
-          if git diff --quiet -- "$file"; then exit 0; fi
+          if git diff --quiet -- "$file"; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- "$file"
-          git commit -m 'Record the daily Google Flights fare lookup'
-          for attempt in 1 2 3; do
+          git commit -m "Record the ${{ steps.lookup.outputs.outcome }} ticket price check"
+          for attempt in 1 2 3 4; do
             if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 5))
             git fetch origin main
             git rebase origin/main
           done
+          echo '::error::The check result could not be pushed to main.'
           exit 1
-      - name: Verify the API result on GitHub Pages
-        if: steps.access.outputs.configured == 'true'
+      - name: Verify the result on the live site
+        if: steps.publish.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           file=tools/ticket-price-monitor/api-prices.json
-          expected=$(jq -c '.checks[-1] // empty' "$file")
-          if [[ -z "$expected" ]]; then exit 0; fi
-          stamp=$(jq -r '.checked_at' <<<"$expected")
-          echo "Latest API check: $stamp · $(jq -r '.status' <<<"$expected")" >> "$GITHUB_STEP_SUMMARY"
+          stamp=$(jq -r '.last_run.checked_at' "$file")
+          echo "Ticket price check: $(jq -r '.last_run.state' "$file") at $stamp" >> "$GITHUB_STEP_SUMMARY"
           is_live() {
             curl --fail --silent --max-time 10 "https://bailiping.com/$file?v=$(date +%s)" |
-              jq -e --argjson row "$expected" 'any(.checks[]; . == $row)' >/dev/null
+              jq -e --arg stamp "$stamp" '.last_run.checked_at == $stamp' >/dev/null
           }
-          if is_live; then exit 0; fi
-          # Pushes with GITHUB_TOKEN need an explicit build with this site's branch publishing setup.
+          # Pushes made with GITHUB_TOKEN do not start a Pages build on their own.
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || true
-          for attempt in {1..20}; do
+          for attempt in {1..30}; do
             sleep 15
-            if is_live; then exit 0; fi
-            if [[ "$attempt" == 10 ]]; then
+            if is_live; then echo 'Live on bailiping.com.' >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            if (( attempt % 10 == 0 )); then
               gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || true
             fi
           done
-          echo 'The live site has not published the API check yet.' >&2
-          exit 1
-      - name: Report a failed provider lookup
-        if: steps.lookup.outputs.status == 'error'
+          echo '::warning::The live site has not shown the new check yet. The next Pages build will publish it.'
+      - name: Report a check that did not complete
+        if: steps.lookup.outputs.outcome == 'error' || steps.lookup.outputs.outcome == 'not_configured' || steps.lookup.outputs.outcome == 'budget'
         run: |
-          echo '::error::SerpApi did not complete this fare lookup. See the lookup step for the provider status.'
+          case "${{ steps.lookup.outputs.outcome }}" in
+            not_configured) echo '::error::No price was checked: add the SERPAPI_KEY repository secret (Settings > Secrets and variables > Actions).' ;;
+            budget) echo '::error::No price was checked: this month'"'"'s SerpApi search allowance is used up.' ;;
+            *) echo '::error::The fare lookup failed. The retry run an hour later will try again.' ;;
+          esac
           exit 1
 
   retire:

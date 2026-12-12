@@ -9,6 +9,8 @@ const directory = new URL('./', import.meta.url);
 const historyFile = new URL('api-prices.json', directory);
 const day = new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit'});
 const hour = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Stockholm', hour: '2-digit', hourCycle: 'h23'});
+export const MONTHLY_SEARCH_BUDGET = 240;
+export const SCHEDULE = {timezone: 'Europe/Stockholm', times_local: ['07:17', '19:17'], retry_after_minutes: 60};
 const money = value => Number.isFinite(value) && value > 0 && Number.isSafeInteger(Math.round(value * 100)) &&
   Math.abs(value * 100 - Math.round(value * 100)) < 1e-7;
 
@@ -71,7 +73,7 @@ export function listedPrice(page, itinerary) {
   return prices.length ? Math.min(...prices) : null;
 }
 
-export async function searchFare(itinerary, lookup) {
+export async function searchFare(itinerary, lookup, {pinnedOnly = false} = {}) {
   const params = {
     engine: 'google_flights', gl: 'us', hl: 'en', currency: 'USD', type: '1', adults: '1', travel_class: '1',
     departure_id: itinerary.origin, arrival_id: itinerary.destination, outbound_date: itinerary.outbound[0].departure.slice(0, 10),
@@ -82,7 +84,7 @@ export async function searchFare(itinerary, lookup) {
   const selected = {outbound: pin(itinerary.outbound), return: pin(itinerary.return)};
   const pinned = await lookup({...params, selected_flights_json: JSON.stringify(selected)});
   const price = listedPrice(pinned, itinerary);
-  if (price !== null) return price;
+  if (price !== null || pinnedOnly) return price;
 
   // A partner-operated flight may be listed under its operating number. Follow one
   // matching round trip and check United's marketed numbers in its booking option.
@@ -119,48 +121,116 @@ async function requestSearch(params, key) {
   return page;
 }
 
+
+export const emptyHistory = () => ({schema_version: 2, source: 'Google Flights via SerpApi', currency: 'USD',
+  schedule: {...SCHEDULE}, monthly_search_budget: MONTHLY_SEARCH_BUDGET, last_run: null, checks: []});
+
+export const slotOf = when => Number(hour.format(when)) < 12 ? 'morning' : 'evening';
+
+const RUN_STATES = ['ok', 'no_match', 'error', 'not_configured', 'budget'];
+
 export function validateApiHistory(history, data) {
-  assert.equal(history.schema_version, 1);
+  assert.equal(history.schema_version, 2);
   assert.equal(history.source, 'Google Flights via SerpApi');
   assert.equal(history.currency, 'USD');
+  assert.deepEqual(history.schedule, SCHEDULE);
+  assert.equal(history.monthly_search_budget, MONTHLY_SEARCH_BUDGET);
+  if (history.last_run !== null) {
+    const run = history.last_run;
+    assert.deepEqual(Object.keys(run).sort(), ['checked_at', 'message', 'state']);
+    assert.ok(Number.isFinite(checkedAtMillis(run.checked_at)), 'Invalid last run timestamp');
+    assert.ok(RUN_STATES.includes(run.state));
+    assert.ok(typeof run.message === 'string' && run.message.length <= 200 && !/https?:|=|[A-Za-z0-9_-]{24,}/.test(run.message));
+  }
   assert.ok(Array.isArray(history.checks));
   let previous = -Infinity;
   for (const row of history.checks) {
-    assert.deepEqual(Object.keys(row).sort(), ['checked_at', 'date', 'price', 'status']);
+    assert.deepEqual(Object.keys(row).sort(), ['checked_at', 'date', 'price', 'searches', 'slot', 'status']);
     const when = checkedAtMillis(row.checked_at);
     assert.ok(when > previous && when < Date.parse(data.itinerary.departure_at), 'Invalid API check timestamp');
     assert.equal(day.format(when), row.date);
+    assert.equal(slotOf(when), row.slot);
     assert.ok(row.date >= data.monitoring.start_date && row.date <= data.monitoring.end_date);
     assert.ok(['listed', 'no_match', 'error'].includes(row.status));
     assert.ok(row.status === 'listed' ? money(row.price) : row.price === null);
+    assert.ok(Number.isInteger(row.searches) && row.searches >= 0 && row.searches <= 4);
     previous = when;
   }
 }
 
+// Two checks a day, 12 hours apart. Each half-day slot gets at most two attempts:
+// the scheduled run and one retry an hour later if the first failed or never ran.
 export function apiDue(history, data, now) {
   const today = day.format(now);
   if (today < data.monitoring.start_date || today > data.monitoring.end_date || now >= Date.parse(data.itinerary.departure_at)) return false;
-  const checks = history.checks.filter(row => row.date === today);
-  if (!checks.length) return true;
-  return checks.length === 1 && checks[0].status !== 'listed' && Number(hour.format(now)) >= 10 &&
-    Number(hour.format(new Date(checks[0].checked_at))) < 10;
+  const slot = slotOf(now);
+  const attempts = history.checks.filter(row => row.date === today && row.slot === slot);
+  if (attempts.some(row => row.status !== 'error')) return false;
+  return attempts.length < 2;
+}
+
+export function searchesThisMonth(history, now) {
+  const month = day.format(now).slice(0, 7);
+  return history.checks.filter(row => row.date.startsWith(month)).reduce((sum, row) => sum + row.searches, 0);
+}
+
+function setOutput(name, value) {
+  console.log(name + ': ' + value);
+  if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, name + '=' + value + '\n', {flag: 'a'});
+}
+
+function save(history, data) {
+  validateApiHistory(history, data);
+  const temporary = new URL('api-prices.json.tmp', directory);
+  writeFileSync(temporary, JSON.stringify(history, null, 2) + '\n');
+  renameSync(temporary, historyFile);
+}
+
+// A state that is not a price check (missing key, monthly budget used up) is saved only
+// when it changes, so an unconfigured schedule does not add a commit every run.
+function noteState(history, data, state, message, now) {
+  if (history.last_run?.state !== state || history.last_run?.message !== message) {
+    history.last_run = {checked_at: new Date(now).toISOString(), state, message};
+    save(history, data);
+  }
+  setOutput('outcome', state);
+}
+
+export function migrate(history) {
+  if (history.schema_version === 2) return history;
+  assert.equal(history.schema_version, 1);
+  assert.equal(history.checks.length, 0, 'Version 1 history with checks needs a manual migration');
+  return emptyHistory();
 }
 
 async function main() {
   const data = JSON.parse(readFileSync(new URL('data.json', directory), 'utf8'));
-  const history = JSON.parse(readFileSync(historyFile, 'utf8'));
+  const history = migrate(JSON.parse(readFileSync(historyFile, 'utf8')));
   validateData(data);
   validateApiHistory(history, data);
-  if (!apiDue(history, data, Date.now())) {
-    console.log('The API check is complete for this time or outside the monitoring window.');
+  const now = Date.now();
+  if (!apiDue(history, data, now)) {
+    console.log('This half-day check is already complete, or monitoring has ended.');
+    setOutput('outcome', 'skipped');
     return;
   }
   const key = process.env.SERPAPI_KEY;
-  if (!key?.trim()) throw new Error('The SERPAPI_KEY repository secret is required for a live lookup.');
+  if (!key?.trim()) {
+    noteState(history, data, 'not_configured', 'Automatic checks are paused until the SerpApi key is added to the repository secrets.', now);
+    return;
+  }
+  const used = searchesThisMonth(history, now);
+  const remaining = MONTHLY_SEARCH_BUDGET - used;
+  if (remaining < 1) {
+    noteState(history, data, 'budget', 'This month’s search allowance is used up. Checks resume on the 1st.', now);
+    return;
+  }
   let price = null;
   let status;
+  let searches = 0;
+  const counted = params => { searches++; return requestSearch(params, key); };
   try {
-    price = await searchFare(data.itinerary, params => requestSearch(params, key));
+    price = await searchFare(data.itinerary, counted, {pinnedOnly: remaining < 4});
     status = price === null ? 'no_match' : 'listed';
   } catch (error) {
     // All transport messages are generated locally. Never log response bodies, keys, or tokens.
@@ -168,13 +238,16 @@ async function main() {
     status = 'error';
   }
   const checked = new Date();
-  if (!apiDue(history, data, checked.getTime())) return;
-  history.checks.push({date: day.format(checked), checked_at: checked.toISOString(), status, price});
-  validateApiHistory(history, data);
-  const temporary = new URL('api-prices.json.tmp', directory);
-  writeFileSync(temporary, JSON.stringify(history, null, 2) + '\n');
-  renameSync(temporary, historyFile);
-  console.log('Google Flights check: ' + status + (price === null ? '' : ', USD ' + price));
+  history.checks.push({date: day.format(checked), slot: slotOf(checked), checked_at: checked.toISOString(), status, price, searches});
+  const message = {
+    listed: 'United Basic Economy listing found for all six flights.',
+    no_match: 'Google Flights did not list United Basic Economy for all six flights.',
+    error: 'The fare lookup could not be completed. The next scheduled run will try again.',
+  }[status];
+  history.last_run = {checked_at: checked.toISOString(), state: status === 'listed' ? 'ok' : status, message};
+  save(history, data);
+  console.log('Google Flights check: ' + status + (price === null ? '' : ', USD ' + price) + ' (' + searches + ' searches)');
+  setOutput('outcome', status);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

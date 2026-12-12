@@ -10,7 +10,9 @@ December 8, 2026 ($615.10 base fare plus $172.79 taxes and fees).
 
 ## Schedule and scope
 
-A macOS login agent checks the itinerary at **04:00 Europe/Stockholm**.
+The automatic twice-daily check is described in the next section. In addition,
+a macOS login agent on the user's computer checks United's own checkout at
+**04:00 Europe/Stockholm** (configured on that computer, not in this repo).
 It retries at **10:00** and **16:00** if the day's result is missing, blocked
 or incomplete. Safari needs an online Mac with the user's desktop unlocked.
 When the Mac is asleep or locked at a scheduled time, the check stays due.
@@ -24,30 +26,38 @@ The last scheduled date is **February 19, 2027**, before the outbound
 06:00 departure from Gothenburg. Do not fetch a new price at or after
 `2027-02-19T05:00:00Z`. Keep the page and history available afterward.
 
-### Google Flights API check
+### Automatic check every 12 hours (GitHub Actions)
 
-The **Daily ticket price API** workflow runs on GitHub Actions at **04:07
-Europe/Stockholm**. It tries again at **10:07** if the first check failed or
-did not return an exact listing. A successful morning listing finishes the
-API check for the day. The workflow ends at the outbound departure cutoff.
+The **Ticket price check (every 12 hours)** workflow
+(`.github/workflows/ticket-price-api.yml`) is the scheduled check. It runs at
+**07:17 and 19:17 Europe/Stockholm**, 12 hours apart, with retry runs at
+08:17 and 20:17. A retry only searches when the main run of that half-day
+failed or GitHub skipped it; otherwise it exits at once. Each half-day slot
+gets at most two attempts. The workflow ends at the outbound departure cutoff.
 
-Store the SerpApi account key in the repository's Actions secrets under
-`SERPAPI_KEY`. The credential is used only by the lookup step. A manual
-workflow dispatch can run the first check after setup. An unconfigured run
-reports the missing secret in its summary.
+It needs a SerpApi key in the repository's Actions secrets under
+`SERPAPI_KEY`. Without it, the run records `last_run.state = not_configured`
+once, the page shows the automatic check as paused, and the workflow fails
+with a clear error instead of reporting success. (Before December 12, 2026 a
+missing key was reported as a successful run, so no automatic check ever ran.)
+
+Every search counts against a monthly allowance of 240 (SerpApi's free plan
+has 250). A normal check uses one pinned search. The codeshare fallback can use
+up to three more, and is skipped when fewer than four searches remain. When the
+allowance is used up, the page says so and checks resume next month.
 
 The search requests one adult, round trip, in the U.S. market and USD. It
 pins the six United marketing flight numbers, their airports, and their local
-departure dates. If Google lists a partner-operated segment under a different
-number, a route search can locate the booking option. The collector requires
-one combined United booking option labeled Basic Economy and verifies all
-six marketing numbers. Each attempt uses one to four searches. A day uses
-at most eight searches across both attempts.
+departure dates. The collector requires one combined United booking option
+labeled Basic Economy and verifies all six marketing numbers.
 
-The API panel displays Google's listed amount and its observation time. The
-United.com checkout total has its own history and chart. API checks are in
-[`api-prices.json`](./api-prices.json). A missing match carries no price.
-See the [flight search parameters](https://serpapi.com/google-flights-api)
+`api-prices.json` (schema version 2) holds `schedule`, `last_run` (state and
+time of the latest run, including paused states) and `checks`, one row per
+attempt: `date`, `slot` (`morning` or `evening`, Stockholm time), `checked_at`,
+`status` (`listed`, `no_match`, `error`), `price` (only when listed) and
+`searches`. The page plots these as a separate series beside the United
+checkout totals, shows the last and next check, and flags failed, overdue or
+paused checks. See the [flight search parameters](https://serpapi.com/google-flights-api)
 and [booking option fields](https://serpapi.com/google-flights-booking-options).
 
 The monitor's fixed flights are:

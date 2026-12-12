@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {dayNumber, isComparable, quoteSummary, quoteSegments, csvText} from './monitor.mjs';
+import {autoSegments, autoSummary, dayNumber, isComparable, nextScheduledCheck, quoteSummary, quoteSegments, csvText} from './monitor.mjs';
 import {dailyCheckStatus, validateData} from './check-data.mjs';
 
 const current = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
@@ -93,4 +93,32 @@ test('CSV preserves commas and quotes in the evidence note', () => {
   const csv = csvText(data);
   assert.ok(csv.includes('"United says ""Basic Economy"", total verified"'));
   assert.ok(csv.includes('"787.89"'));
+});
+
+const feed = (checks = []) => ({schema_version: 2, source: 'Google Flights via SerpApi', currency: 'USD',
+  schedule: {timezone: 'Europe/Stockholm', times_local: ['07:17', '19:17'], retry_after_minutes: 60}, monthly_search_budget: 240, last_run: null, checks});
+const auto = (checked_at, status = 'listed', price = 800) => ({date: checked_at.slice(0, 10), slot: 'morning', checked_at, status, price: status === 'listed' ? price : null, searches: 1});
+
+test('the next automatic check is the next 07:17 or 19:17 in Stockholm, across daylight saving time', () => {
+  assert.equal(new Date(nextScheduledCheck(feed(), Date.parse('2026-12-12T12:30:00Z'))).toISOString(), '2026-12-12T18:17:00.000Z');
+  assert.equal(new Date(nextScheduledCheck(feed(), Date.parse('2026-12-12T18:30:00Z'))).toISOString(), '2026-12-13T06:17:00.000Z');
+  assert.equal(new Date(nextScheduledCheck(feed(), Date.parse('2027-03-29T00:00:00Z'))).toISOString(), '2027-03-29T05:17:00.000Z');
+  assert.equal(nextScheduledCheck(feed(), Date.parse('2027-02-18T18:30:00Z'), Date.parse('2027-02-19T05:00:00Z')), null);
+});
+
+test('automatic prices keep their own line, broken by failures and missed checks', () => {
+  const checks = [auto('2026-12-12T06:17:00Z'), auto('2026-12-12T18:17:00Z', 'listed', 810), auto('2026-12-13T06:17:00Z', 'error'),
+    auto('2026-12-13T18:17:00Z', 'listed', 790), auto('2026-12-15T06:17:00Z', 'listed', 795)];
+  assert.deepEqual(autoSegments(checks).map(seg => seg.map(r => r.price)), [[800, 810], [790], [795]]);
+  const summary = autoSummary(feed(checks), Date.parse('2026-12-15T07:00:00Z'));
+  assert.equal(summary.latest.price, 795);
+  assert.equal(summary.previous.price, 790);
+  assert.equal(summary.lowest.price, 790);
+  assert.equal(summary.lastCheck.checked_at, '2026-12-15T06:17:00Z');
+  assert.equal(autoSummary({...feed(checks), schema_version: 1}).checks.length, 0);
+});
+
+test('the CSV download includes both the checkout checks and the automatic checks', () => {
+  const csv = csvText(baseline, feed([auto('2026-12-12T06:17:00Z', 'listed', 801.5)]));
+  assert.ok(csv.includes('"Google Flights (automatic)"') && csv.includes('"801.5"') && csv.includes('"United checkout"'));
 });
