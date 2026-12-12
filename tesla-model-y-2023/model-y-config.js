@@ -3,7 +3,7 @@
 // Update this file (and the <head> preload token in index.html) when locking final
 // paint, GLB revision, calibrated cameras, rig pivot names, or explode tuning.
 
-export const ASSET_VERSION = 'my23-1e15ec301b-2';
+export const ASSET_VERSION = 'my23-d4a4610765-2';
 export const VIEWS_URL = `./tesla-views.json?v=${ASSET_VERSION}`;
 
 export const VEHICLE = {

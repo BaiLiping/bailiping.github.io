@@ -10,18 +10,19 @@ The Blender material `Mat_SoftTop_Blue` uses Porsche’s 7V swatch (`#242B40` in
 
 ## Rebuild the model
 
-Extract the rebuild archive and open a terminal in its root directory, where `blender/`, `tools/` and `cameras.json` sit together. The geometry build was tested with Blender 4.3.2 and its glTF exporter, Node.js and npm. The final steps smooth the painted panels and glass, refine the cabin, and add local contact shading for the web viewer. They need Python with NumPy, SciPy, Pillow, DracoPy and embreex, and a checkout of the website containing `assets/car-detail/`. Set `WEB` to the absolute path of the `porsche-911-turbo-s-cabriolet` directory in that checkout.
+Extract the rebuild archive and open a terminal in its root directory, where `blender/`, `tools/` and `cameras.json` sit together. The geometry build was tested with Blender 4.3.2 and its glTF exporter, Node.js and npm. The final steps smooth the painted panels and glass, refine the cabin, refit moving panels and add local contact shading for the web viewer. They need Python with NumPy, SciPy, Pillow, DracoPy and embreex, and a checkout of the website containing `assets/car-detail/`. Set `WEB` to the absolute path of the `porsche-911-turbo-s-cabriolet` directory in that checkout.
 
 ```sh
 blender -b --python-exit-code 1 -P blender/build_master.py -- --out-prefix final --no-draco
 npm install --no-save draco3d@1.5.9
 node tools/pack-draco.cjs blender/out/final.glb detail.glb
 python3 "$WEB"/../assets/car-detail/fair-panels.py detail.glb panels.glb
-python3 "$WEB"/../assets/car-detail/porsche-cabin/restraints.py panels.glb pre-contact.glb
+python3 "$WEB"/../assets/car-detail/porsche-cabin/restraints.py panels.glb cabin.glb
+python3 "$WEB"/../assets/car-detail/porsche-openings/openings.py cabin.glb pre-contact.glb
 python3 "$WEB"/../assets/car-detail/bake-contact.py pre-contact.glb porsche.glb
 ```
 
-Blender writes the editable, meter-scale master to `blender/out/final.blend` and the uncompressed viewer model to `blender/out/final.glb`. The Node script compresses the mesh geometry with Draco and writes `detail.glb` in the archive root. The panel smoothing step writes `panels.glb`. The cabin step adds four parked belts and adjusts the seats, inserts and trim. It accepts either the smoothed model or the exact GLB from d3f2288 and writes `pre-contact.glb`. The final script stores a per-vertex shading attribute in `porsche.glb`. The contact pass preserves the geometry of `pre-contact.glb`. The viewer supplies its own lighting, material adjustments, camera controls and assembly animation.
+Blender writes the editable, meter-scale master to `blender/out/final.blend` and the uncompressed viewer model to `blender/out/final.glb`. The Node script compresses the mesh geometry with Draco and writes `detail.glb` in the archive root. The panel smoothing step writes `panels.glb`. The cabin step adds four parked belts and adjusts the seats, inserts and trim. It accepts either the smoothed model or the exact GLB from d3f2288 and writes `cabin.glb`. The opening panel step adds the jambs, lid liners, filler hardware and hinge data to `pre-contact.glb`. The final script stores a per-vertex shading attribute in `porsche.glb`. The contact pass preserves the geometry of `pre-contact.glb`. The viewer supplies its own lighting, material adjustments, camera controls and assembly animation.
 
 ## Geometry and scale
 
@@ -102,4 +103,10 @@ The [Car_Photos catalog](https://github.com/BaiLiping/Car_Photos) also contains 
 
 ## Cabin details
 
-See the [cabin build and references](https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail/porsche-cabin). The editable base scene precedes the cabin pass. Import the final GLB for the latest upholstery, belt geometry and hardware. Dimensions behind the visible trim are approximate.
+See the [cabin build and references](https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail/porsche-cabin). The editable base scene precedes both the cabin and opening panel passes. Import the final GLB for the latest upholstery, belt geometry and hardware. Dimensions behind the visible trim are approximate.
+
+## Opening panels
+
+The [opening panel source and references](https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail/porsche-openings) include the door returns, jambs, luggage lid, engine grille, filler neck, removable cap and moving stays. The Python step uses the matching pre-shading cabin export as its input. Import `pre-contact.glb` to inspect the assembled hardware in Blender. The viewer drives the stays and flexible tether with `articulation.js`.
+
+The factory fuel-flap pose shows the cap seated on the neck. The interactive control continues the movement until the cap is parked on the flap. The model includes two roof configurations. The transition switches between these meshes. Hinge locations and covered hardware are estimates based on the visible panel shapes.

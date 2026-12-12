@@ -14,7 +14,7 @@
     window.addEventListener('hashchange', resolveOverheadBookmark);
     if (location.hash === '#mr2-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './toyota_mr2_aw11_sc.glb?v=7df0c59188b5';
+    const modelFile = overrideModel || './toyota_mr2_aw11_sc.glb?v=4b932012aa36';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -25,14 +25,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="1988 Toyota MR2 Supercharged (AW11)">
   <meta property="og:url" content="https://bailiping.com/toyota-mr2-supercharged/">
-  <meta property="og:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=dfc6cc0763">
+  <meta property="og:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=cc8aca8caa">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="1988 Toyota MR2 Supercharged (AW11)">
-  <meta name="twitter:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=dfc6cc0763">
+  <meta name="twitter:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=cc8aca8caa">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model">
   <link rel="canonical" href="https://bailiping.com/toyota-mr2-supercharged/" />
   <link rel="icon" href="/favicon.ico" />
@@ -86,7 +86,7 @@
   </div>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=dfc6cc0763" width="1200" height="630" alt="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model" decoding="async">
+    <img src="./preview.jpg?v=cc8aca8caa" width="1200" height="630" alt="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -115,7 +115,7 @@
             <p>D opens both doors. 1 and 2 operate them separately. P raises the pop-up headlights, F opens the front luggage lid, L opens the engine lid, K opens the rear trunk, and G opens the fuel filler.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · Space rev · M sound · H hide controls</p>
           </details>
-          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./toyota_mr2_aw11_sc.glb?v=7df0c59188b5" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
+          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./toyota_mr2_aw11_sc.glb?v=4b932012aa36" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
             <p>Photo-based 1988 AW11 Supercharged reconstruction in Toyota Super Red (3E5) over black leather. The engine lid follows the overhead, rear-quarter and open-lid photographs of the Super Red five-speed. The model has a fixed roof. The photographed car has removable T-bar panels and a TRD exhaust header. The gearbox layout follows Toyota’s E51 repair drawings. Concealed dimensions, cable runs and gear tooth profiles are approximate.</p>
             <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/">38k-mile 1988 MR2 Supercharged (Super Red) · Bring a Trailer</a> · <a href="https://xr793.com/wp-content/uploads/2024/12/1988-Toyota-MR2.pdf#page=6">1988 Toyota brochure, equipment specifications</a><br>
             <a href="#photo-supercharged-engine-lid">Supercharged engine lid</a> · <a href="#photo-overhead-supercharged">Overhead view</a> · <a href="#rear">Rear three-quarter view</a> · <a href="#mr2-views">Compare with reference photos</a><br>
@@ -688,13 +688,13 @@
 
     function facePanel(key) {
       const views = {
-        doorL:     [-1.08, 1.38, 345],
-        doorR:     [ 1.08, 1.38, 345],
+        doorL:     [-2.09, 1.31, 267],
+        doorR:     [ 2.09, 1.31, 267],
         popups:    [-0.52, 1.36, 275],
         hood:      [-0.55, 1.02, 295],
         engineLid: [ 2.88, 0.78, 150],
         trunk:     [ 2.58, 1.06, 265],
-        fuel:      [-1.78, 1.24,  86],
+        fuel:      [-2.12, 1.33,  51],
       };
       const [theta, phi, radius] = views[key];
       const turn = theta - state.theta;
@@ -995,6 +995,13 @@
           const detail = location.hash.slice(1);
           if (isDetailView(detail) && !overrideModel) {
             document.documentElement.dataset.matchView = detail;
+          } else if (detail === 'fuel' && !overrideModel) {
+            state.fuel = state.fuelTarget = 1;
+            facePanel('fuel');
+            state.theta = state.targetTheta;
+            state.phi = state.targetPhi;
+            state.radius = state.targetRadius;
+            state.targetCenter.copy(PANEL_CENTERS.fuel);
           } else if (location.hash === '#rear') {
             showRearView(true);
           } else if (!document.documentElement.dataset.matchView) {
@@ -1414,6 +1421,10 @@
     window.addEventListener('hashchange', () => {
       if (state.loaded && isDetailView(location.hash.slice(1))) matchMr2View(location.hash.slice(1));
       if (state.loaded && location.hash === '#assembly') startAssembly();
+      if (state.loaded && location.hash === '#fuel') {
+        state.fuelTarget = 0;
+        togglePanel('fuel', true);
+      }
       if (state.loaded && location.hash === '#rear') showRearView();
     });
 
@@ -1644,7 +1655,7 @@
       hood:      new THREE.Vector3(48, 30, 0),
       engineLid: new THREE.Vector3(-55, 38, 0),
       trunk:     new THREE.Vector3(-76, 36, 0),
-      fuel:      new THREE.Vector3(-40, 41, -43),
+      fuel:      new THREE.Vector3(-43, 41, -47),
       rear:      new THREE.Vector3(...rearView.center),
     };
 
@@ -2180,12 +2191,15 @@
             const opening = panelKey === 'fuel' ? THREE.MathUtils.smoothstep(state.fuel, 0, .48) : state[panelKey];
             piv.rotation[panel.axis] = rr[panel.axis] + opening * panel.angle;
           } else if (pname === 'Pivot_Fuel_Cap') {
-            const lifted = THREE.MathUtils.smoothstep(state.fuel, .48, .72);
+            const lifted = THREE.MathUtils.smoothstep(state.fuel, .54, .72);
             const parked = THREE.MathUtils.smoothstep(state.fuel, .72, 1);
             piv.position.addScaledVector(capLift, lifted * (1 - parked)).addScaledVector(capPark, parked);
             const flapPull = pullOffsets.get(pivots.Pivot_Fuel_Flap);
             if (flapPull) piv.position.addScaledVector(flapPull.cur, parked);
-            piv.rotation.y = rr.y - parked * Math.PI / 2;
+            // Release the thread first. Turn the cap only once it has cleared the lip.
+            const twist = THREE.MathUtils.smoothstep(state.fuel, .46, .59);
+            const turn = THREE.MathUtils.smoothstep(state.fuel, .685, .896);
+            piv.rotation.set(rr.x, rr.y + turn * Math.PI * .48, rr.z - Math.PI * 2 * twist);
           } else if (pname === 'Pivot_Corner_FL' || pname === 'Pivot_Corner_FR') {
             piv.rotation.set(rr.x, rr.y + steerRad, rr.z);
           } else if (pname.startsWith('Pivot_WheelSpin_')) {

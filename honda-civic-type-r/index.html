@@ -10,7 +10,7 @@
     // ?hud=0 starts with the header and toolbar hidden, as the H key does (for captures).
     if (pageQuery.get('hud') === '0') document.documentElement.classList.add('hide-hud');
     const overrideModel = pageQuery.get('model');
-    const modelFile = overrideModel || './honda_civic_type_r.glb?v=e77acc7aa3e6';
+    const modelFile = overrideModel || './honda_civic_type_r.glb?v=0021d8008e18';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -21,14 +21,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2020 Honda Civic Type R (FK8)">
   <meta property="og:url" content="https://bailiping.com/honda-civic-type-r/">
-  <meta property="og:image" content="https://bailiping.com/honda-civic-type-r/preview.jpg?v=4548698e33">
+  <meta property="og:image" content="https://bailiping.com/honda-civic-type-r/preview.jpg?v=237c258dd9">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2020 Honda Civic Type R (FK8)">
-  <meta name="twitter:image" content="https://bailiping.com/honda-civic-type-r/preview.jpg?v=4548698e33">
+  <meta name="twitter:image" content="https://bailiping.com/honda-civic-type-r/preview.jpg?v=237c258dd9">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model">
   <link rel="canonical" href="https://bailiping.com/honda-civic-type-r/" />
   <link rel="icon" href="/favicon.ico" />
@@ -74,7 +74,7 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a Boost Blue Pearl Honda Civic Type R"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=4548698e33" width="1200" height="630" alt="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model" decoding="async">
+    <img src="./preview.jpg?v=237c258dd9" width="1200" height="630" alt="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -118,7 +118,7 @@
             <p>The gear selector sets the gear the transaxle turns in. Its shafts and gears show in the exploded view and in x-ray.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · H hide controls</p>
           </details>
-          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./honda_civic_type_r.glb?v=e77acc7aa3e6" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
+          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./honda_civic_type_r.glb?v=0021d8008e18" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
         <p>Photo-matched 2020 U.S. Civic Type R (FK8) in Boost Blue Pearl, left-hand drive. Exterior references: American Honda’s 360° colour-selector renders and Honda’s factory three-view drawing. Concealed geometry, materials and mechanisms remain approximate.</p>
         <a href="https://web.archive.org/web/20200924143435/https://automobiles.honda.com/2020/civic-type-r">2020 Civic Type R 360° colour selector · American Honda (Internet Archive)</a><br>
         <a href="https://hondanews.com/en-US/honda-automobiles/releases/release-9349200e0db74014eece042d0a003399-2020-civic-type-r-specifications-features">2020 Civic Type R specifications · Honda</a><br>
@@ -596,6 +596,7 @@
 
     // Hinges sit on their pivots' physical axes. The GLB's hingeAxis and openAngleDegrees
     // extras (written by the rig contract) override these defaults.
+    const fuelHinge = new THREE.Vector3(0, 1, .45).normalize();
     const panels = {
       doorL: { node: 'Pivot_Door_L', axis: 'y', angle: -62 * DEG },
       doorR: { node: 'Pivot_Door_R', axis: 'y', angle: 62 * DEG },
@@ -609,21 +610,41 @@
     const AXES = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
     const panelByNode = Object.fromEntries(Object.entries(panels).map(([key, panel]) => [panel.node, key]));
     const panelButtons = [...document.querySelectorAll('[data-panel]')];
-    function togglePanel(key) {
+    function togglePanel(key, fromControls = false) {
       if (!pivots[panels[key].node]) return;
       stopIntro();
       const target = key + 'Target';
       state[target] = 1 - state[target];
+      if (fromControls) frameFuel(key === 'fuel' && state.fuelTarget);
       updateHudText();
       wake(true);
     }
+    const fuelCenter = new THREE.Vector3(-78.4, 53.1, -50.2);
+    let fuelReturn;
+    function frameFuel(open) {
+      if (open && selectedView !== 'fuel') {
+        const {targetTheta, targetPhi, targetRadius, interiorView} = state;
+        fuelReturn = {targetTheta, targetPhi, targetRadius, interiorView, view:selectedView};
+        state.interiorView = false;
+        state.explodeTarget = 0;
+        selectedView = 'fuel';
+        state.targetTheta = -2.29;
+        state.targetPhi = 1.21;
+        state.targetRadius = 43;
+      } else if (!open && selectedView === 'fuel') {
+        const {view,...pose} = fuelReturn;
+        selectedView = view;
+        Object.assign(state, pose);
+      }
+    }
     for (const button of panelButtons) {
-      button.addEventListener('click', () => togglePanel(button.dataset.panel));
+      button.addEventListener('click', () => togglePanel(button.dataset.panel, true));
     }
     for (const button of document.querySelectorAll('[data-command]')) {
       button.addEventListener('click', () => runCommand(button.dataset.command));
     }
     function setExplosion(amount) {
+      frameFuel(false);
       if (amount > 0 && state.explodeTarget === 0) {
         assemblyView.theta = state.theta;
         assemblyView.phi = state.phi;
@@ -782,6 +803,11 @@
         rootCar.traverse((obj) => {
           if (obj.name.startsWith('Pivot_') || obj.name === 'Civic_Type_R_Rig') {
             pivots[obj.name] = obj;
+            // Seat the front and rear tread blocks on the same datum.
+            // These clearances include the static rake of the rig.
+            if (obj.name.startsWith('Pivot_Corner_')) {
+              obj.position.y += (obj.name.startsWith('Pivot_Corner_R') ? 18.4 : 7.1) / 18;
+            }
             restPos.set(obj, obj.position.clone());
             restQuat.set(obj, obj.quaternion.clone());
           }
@@ -1367,7 +1393,7 @@
     function zoomTo(radius) {
       state.targetRadius = state.interiorView
         ? THREE.MathUtils.clamp(radius, cabinRadius * 0.45, cabinRadius)
-        : THREE.MathUtils.clamp(radius, 125, 820);
+        : THREE.MathUtils.clamp(radius, selectedView === 'fuel' ? 16 : 125, 820);
     }
 
     canvas.addEventListener('wheel', (e) => {
@@ -1483,8 +1509,9 @@
         for (const key of available) state[key + 'Target'] = open;
         wake(true);
       } else if ('1234flkg'.includes(k)) {
-        togglePanel({ '1': 'doorL', '2': 'doorR', '3': 'doorRL', '4': 'doorRR', f: 'hood', l: 'hatch', k: 'hatch', g: 'fuel' }[k]);
+        togglePanel({ '1': 'doorL', '2': 'doorR', '3': 'doorRL', '4': 'doorRR', f: 'hood', l: 'hatch', k: 'hatch', g: 'fuel' }[k], true);
       } else if (k === 'i') {
+        frameFuel(false);
         selectedView = null;
         // Enter at eye level and keep the doors where they are.
         state.interiorView = !state.interiorView;
@@ -1542,7 +1569,7 @@
         zoomTo(state.targetRadius * 1.16);
         wake(false);
       } else if (k === '0') {
-        state.targetRadius = state.interiorView ? cabinRadius : exteriorView.radius;
+        state.targetRadius = selectedView === 'fuel' ? 43 : state.interiorView ? cabinRadius : exteriorView.radius;
         wake(false);
       }
       updateHudText();
@@ -1970,7 +1997,7 @@
         Math.abs(frontLensTarget() - state.frontLens);
       const photoPose = referenceViews.get(selectedView);
       setBackdrop(photoPose?.background);
-      const focusTarget = state.interiorView ? FOCUS_INTERIOR : (photoPose?.center ?? (selectedView === 'top' ? TOP_CENTER : selectedView === 'rear' ? REAR_CENTER : FOCUS_EXTERIOR));
+      const focusTarget = selectedView === 'fuel' ? fuelCenter : state.interiorView ? FOCUS_INTERIOR : (photoPose?.center ?? (selectedView === 'top' ? TOP_CENTER : selectedView === 'rear' ? REAR_CENTER : FOCUS_EXTERIOR));
       const focusDelta = state.targetCenter.distanceToSquared(focusTarget);
 
       let mechDelta = 0;
@@ -2149,7 +2176,7 @@
               opening = (angle + Math.sign(angle) * hoodStayClearance) * THREE.MathUtils.smoothstep(state.hood, 0, .73)
                 - Math.sign(angle) * hoodStayClearance * THREE.MathUtils.smoothstep(state.hood, .90, 1);
             }
-            piv.quaternion.copy(rq).multiply(_q.setFromAxisAngle(AXES[axis], opening));
+            piv.quaternion.copy(rq).multiply(_q.setFromAxisAngle(panelKey === 'fuel' ? fuelHinge : AXES[axis], opening));
           } else if (pname === 'Pivot_Corner_FL' || pname === 'Pivot_Corner_FR') {
             piv.quaternion.copy(rq).multiply(_q.setFromAxisAngle(AXES.y, steerRad));
           } else if (pname.startsWith('Pivot_WheelSpin_')) {

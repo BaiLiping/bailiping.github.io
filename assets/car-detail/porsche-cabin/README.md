@@ -14,13 +14,20 @@ git show d3f2288:porsche-911-turbo-s-cabriolet/porsche.glb > "$work/base/porsche
 OPENBLAS_NUM_THREADS=1 python3 assets/car-detail/porsche-cabin/restraints.py "$work/base" "$work/cabin"
 for input in "$work"/cabin/*.glb
 do
-    python3 assets/car-detail/bake-contact.py "$input" "$work/final/$(basename "$input")"
+    python3 assets/car-detail/porsche-openings/openings.py "$input" "$work/$(basename "$input")"
+    model="$work/$(basename "$input")"
+    if [ "$(basename "$input")" = porsche_911_gt3_992_2.glb ]
+    then
+        python3 assets/car-detail/porsche-openings/gt3_front.py "$model" "$work/upper.glb"
+        python3 assets/car-detail/porsche-openings/nose.py "$work/upper.glb" "$model"
+    fi
+    python3 assets/car-detail/bake-contact.py "$model" "$work/final/$(basename "$input")"
 done
 ```
 
-The second pass also needs embreex. To work on one car, use `python3 assets/car-detail/porsche-cabin/restraints.py INPUT.glb OUTPUT.glb`. Both file and directory modes accept the original pre-contact outputs from the panel pass.
+The opening passes also need SciPy and the adjacent [mesh helper](../american-cabin/mesh.py). Baking needs embreex. To work on one car, use `python3 assets/car-detail/porsche-cabin/restraints.py INPUT.glb OUTPUT.glb`. Both file and directory modes accept the original pre-contact outputs from the panel pass.
 
-| Output before contact shading | SHA-256 |
+| Cabin output before opening details | SHA-256 |
 | --- | --- |
 | `porsche_911_gt3_992_2.glb` | `8ba967bf4bae1eaa43677fdd5df6600aba81c29599161eeb4a5789840e7a7685` |
 | `porsche.glb` | `ce6c284ec053fdc52685147d938f0cb294354154faa076abc6f0a0b9e71b9f94` |

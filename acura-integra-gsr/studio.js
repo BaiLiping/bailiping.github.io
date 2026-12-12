@@ -160,6 +160,27 @@ function showExplosion(animate) {
   if (animate && !reducedMotion.matches) intro = {elapsed: 0, previous: null};
   invalidate();
 }
+
+const supports=[];
+const supportAim=new THREE.Vector3();
+let bonnetStay, bonnet, stayTarget;
+// The rod remains stowed until the bonnet clears it. It then swings as a
+// rigid link to the socket, retracting before the bonnet closes.
+function syncOpenings() {
+  for (const [member,other,axis] of supports) {
+    if (explosion > 0 || detachedCount) {
+      member.quaternion.identity();
+      continue;
+    }
+    other.getWorldPosition(supportAim);
+    member.parent.worldToLocal(supportAim);
+    member.quaternion.setFromUnitVectors(axis,supportAim.sub(member.position).normalize());
+  }
+  if (!bonnetStay) return;
+  const raised = THREE.MathUtils.smoothstep(-bonnet.rotation.z / bonnetStay.userData.raisedAngle, .69, 1);
+  bonnetStay.quaternion.identity().slerp(stayTarget, raised * (1 - explosion));
+}
+
 function draw(now) {
   pending = false;
   if (document.hidden || (gallery() && !comparing)) return;
@@ -198,6 +219,7 @@ function draw(now) {
     for (const mesh of rollingMeshes) mesh.rotation.z = spinAngle;
     invalidate();
   }
+  syncOpenings();
   if (floorDirty && floor) { floor.update(); floorDirty = false; }
   if (renderer && camera) renderer.render(scene,camera);
 }
@@ -281,12 +303,14 @@ function layout() {
   camera.updateProjectionMatrix();
   invalidate();
 }
+const fuelHinge = new THREE.Vector3(0, 1, -.1).normalize();
 function applyHinge(key, angle) {
   panelAngles[key] = angle;
   const [name, axis] = panelSpec[key];
   const node = pivots[name];
   node.quaternion.copy(original[name]);
   if (axis === 'z') node.rotateZ(angle);
+  else if (key === 'fuel') node.rotateOnAxis(fuelHinge,angle);
   else node.rotateY(angle);
 }
 function setPanels(changes, angles = {}, animate = false) {
@@ -577,7 +601,7 @@ function initGL() {
   layout();
   const decoder = new THREE.DRACOLoader().setDecoderPath('../honda-civic-type-r/vendor/');
   const loader = new THREE.GLTFLoader().setDRACOLoader(decoder);
-  return Promise.all([loader.loadAsync('./integra.glb?v=79ae6a89904c'), lightMap])
+  return Promise.all([loader.loadAsync('./integra.glb?v=6ad54ef519c0'), lightMap])
     .then(([asset]) => asset).finally(() => decoder.dispose());
 }
 $('#previous-view').onclick=()=>setURL((active+frames.length-1)%frames.length,'integra-views');
@@ -632,9 +656,32 @@ $('#separation').oninput = event => {
 $('#replay-assembly').onclick = event => {
   event.preventDefault(); baseURL('assembly'); route();
 };
+const fuelScale = aspect => Math.max(1, .95 / aspect);
+let fuelReturn;
+function frameFuel(open) {
+  if (open && currentView !== 'fuel') {
+    if (currentView === 'cabin' || framing) { baseURL(); setView('front'); }
+    fuelReturn = {eye:camera.position.clone(), center:target.clone(), fov:camera.fov, currentView, exteriorOrbit};
+    currentView = 'fuel';
+    exteriorOrbit = false;
+    target.set(1.412,.808,.9);
+    camera.position.set(.428,.194,.477).multiplyScalar(fuelScale(camera.aspect)).add(target);
+    camera.fov = 36;
+  } else if (!open && currentView === 'fuel') {
+    camera.position.copy(fuelReturn.eye);
+    target.copy(fuelReturn.center);
+    ({currentView, exteriorOrbit} = fuelReturn);
+    camera.fov = fuelReturn.fov;
+  } else return;
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
+  rememberOrbit();
+  invalidate();
+}
 document.querySelectorAll('[data-panel]').forEach(button => button.onclick = () => {
   leaveCalibration(true);
   togglePanel(button.dataset.panel);
+  frameFuel(button.dataset.panel === 'fuel' && panels.fuel);
   if ($('#more').open) {
     $('#more').open = false;
     $('#more > summary').focus({preventScroll:true});
@@ -738,6 +785,13 @@ const observer=new ResizeObserver(()=>{
     target.addScaledVector(oldFocus.sub(assemblyFocus), -explosion);
     redrawOrbit();
   }
+  if (ready && lastAspect && currentView === 'fuel') {
+    radius *= fuelScale(aspect) / fuelScale(lastAspect);
+    if (fuelReturn.exteriorOrbit) {
+      fuelReturn.eye.sub(fuelReturn.center).multiplyScalar(exteriorRadius(aspect) / exteriorRadius(lastAspect)).add(fuelReturn.center);
+    }
+    redrawOrbit();
+  }
   if (ready && lastAspect && currentView === 'gearbox') {
     radius *= gearboxRadius(aspect) / gearboxRadius(lastAspect);
     redrawOrbit();
@@ -754,7 +808,7 @@ new ResizeObserver(() => {
 route();$('#match-view').disabled=true;
 loadPhotos();
 try {
-  const gltf=await initGL(); model=gltf.scene;scene.add(model);
+  const gltf=await initGL(); model=gltf.scene;model.position.y+=.0027;scene.add(model);
   model.traverse(node=>{
     if (!node.isMesh) return;
     floor.addCaster(node);
@@ -764,10 +818,23 @@ try {
       node.material=node.material.clone();node.material.envMapIntensity=.30;
     }
   });
-  finishSurfaces(model, 4.38, 0.8, 1.3);
+  finishSurfaces(model, 4.38, 1.48, 1.64);
+  for (const side of ['L','R']) {
+    const tube=model.getObjectByName('LiftTube'+side);
+    const rod=model.getObjectByName('LiftRod'+side);
+    if (tube && rod) {
+      supports.push([tube,rod,new THREE.Vector3(...tube.userData.restDirection)],
+                    [rod,tube,new THREE.Vector3(...rod.userData.restDirection)]);
+    }
+  }
+  bonnet = model.getObjectByName('Hood');
+  bonnetStay = model.getObjectByName('BonnetStay');
+  if (bonnetStay) stayTarget = new THREE.Quaternion().setFromUnitVectors(
+    new THREE.Vector3(0, 0, -1), new THREE.Vector3(...bonnetStay.userData.raisedDirection));
+
   const filler = model.getObjectByName('FuelDoor');
   if (filler) {
-    panelSpec.fuel = ['FuelDoor', 'y', -1.34];
+    panelSpec.fuel = ['FuelDoor', 'y', -1.79];
     panels.fuel = false;
     panelAngles.fuel = panelTargets.fuel = 0;
     $('[data-panel="fuel"]').hidden = false;

@@ -1,8 +1,8 @@
 {
   "title": "2005 Honda Civic EX Coupe",
   "subtitle": "Rallye Red · US-market EM2 · 5-speed manual",
-  "model": "civic.glb?v=569acb01532e",
-  "poster": "preview.jpg?v=f4cddd1bfe",
+  "model": "civic.glb?v=8c093391c591",
+  "poster": "preview.jpg?v=73892b743e",
   "home": [
     -4.7,
     1.8,
@@ -55,7 +55,17 @@
         {
           "node": "Trunk",
           "axis": "z",
-          "degrees": 55
+          "degrees": 70
+        }
+      ]
+    },
+    {
+      "label": "Fuel door",
+      "nodes": [
+        {
+          "node": "FuelDoor",
+          "axis": "y",
+          "degrees": -102
         }
       ]
     },
@@ -3641,6 +3651,15 @@
         0.86,
         2.56,
         0
+      ]
+    },
+    {
+      "node": "FuelDoor",
+      "label": "Fuel filler door",
+      "offset": [
+        0.08,
+        0.15,
+        0.57
       ]
     },
     {

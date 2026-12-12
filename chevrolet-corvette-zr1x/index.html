@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#chevrolet-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './corvette_zr1x_2027.glb?v=8147efdcd264';
+    const modelFile = overrideModel || './corvette_zr1x_2027.glb?v=9f4a6ed220d2';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -18,14 +18,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2027 Chevrolet Corvette ZR1X">
   <meta property="og:url" content="https://bailiping.com/chevrolet-corvette-zr1x/">
-  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=9e9c9fe5ec">
+  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=f274786c5e">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2027 Chevrolet Corvette ZR1X 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2027 Chevrolet Corvette ZR1X">
-  <meta name="twitter:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=9e9c9fe5ec">
+  <meta name="twitter:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=f274786c5e">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2027 Chevrolet Corvette ZR1X 3D model">
   <link rel="canonical" href="https://bailiping.com/chevrolet-corvette-zr1x/" />
   <link rel="icon" href="/favicon.ico" />
@@ -71,7 +71,7 @@
   <canvas id="stage" aria-describedby="drag-hint" tabindex="0" aria-label="Interactive 3D Corvette ZR1X. Use arrow keys to orbit, and plus or minus to zoom."></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader">
-    <img id="model-preview" src="./preview.jpg?v=9e9c9fe5ec" alt="Front three-quarter view of the Torch Red ZR1X model" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+    <img id="model-preview" src="./preview.jpg?v=f274786c5e" alt="Front three-quarter view of the Torch Red ZR1X model" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -113,7 +113,7 @@
             <a href="./cameras.json">Saved photo cameras</a><br>
             <a href="./editable-zr1x.zip" download>Original Blender model and build scripts</a><br>
             <a href="./exterior-source.zip" download>Exterior refinement scripts and fit checks</a><br>
-            <a href="./mechanical-source.zip?v=1a456e8994f8" download>Mechanical detail scripts</a> · <a href="./corvette_zr1x_2027.glb?v=8147efdcd264" download>Download GLB</a>
+            <a href="./mechanical-source.zip?v=eff627b90664" download>Mechanical detail scripts</a> · <a href="./corvette_zr1x_2027.glb?v=9f4a6ed220d2" download>Download GLB</a>
           </div></details>
         </section>
       </details>
@@ -123,6 +123,8 @@
   <script type="module">
     import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
     import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
+    import {bindHardware} from '/assets/car-detail/american-openings/hardware.js?v=931d0ca22e0e';
+    let updateHardware = () => {};
     import * as THREE from '/honda-civic-type-r/vendor/three-r170.js?v=655c60e5';
     import { frames } from './studio.js?v=6f5cb1bbcb45';
     import { createPlanarMirror } from './mirror-reflection.js?v=studio-1';
@@ -404,27 +406,54 @@
       hood:  { node: 'Pivot_Front_Hood', axis: 'z', angle: 0.96 },
       hatch: { node: 'Pivot_Rear_Hatch', axis: 'z', angle: -0.92 },
       roof:  { node: 'Pivot_Roof_Panel', lift: new THREE.Vector3(0, 26, 0) },
-      fuel:  { node: 'Pivot_Fuel_Flap', axis: 'y', angle: -1.48 },
+      fuel:  { node: 'Pivot_Fuel_Flap', axis: new THREE.Vector3(0, 1, .50).normalize(), angle: -1.84 },
     };
     const panelByNode = Object.fromEntries(Object.entries(panels).map(([key, panel]) => [panel.node, key]));
     const panelButtons = [...document.querySelectorAll('[data-panel]')];
 
-    function togglePanel(key) {
+    // Only the Controls button requests a close-up. The flap remains
+    // directly operable at any orbit angle without taking over the camera.
+    const portView = { center: new THREE.Vector3(-666, 838, -960).multiplyScalar(1 / 18) };
+    function togglePanel(key, fromControls = false) {
       if (!panels[key] || !pivots[panels[key].node]) return;
+      const assembling = !!intro;
       stopIntro();
       const target = key + 'Target';
       state[target] = 1 - state[target];
+      if (fromControls && selectedView === portView && (key !== 'fuel' || !state[target])) {
+        selectedView = portView.previous;
+        activeRoll = portView.roll;
+        Object.assign(state, portView.camera);
+        applyInspectionVisibility(referenceViews.get(selectedView));
+      } else if (fromControls && key === 'fuel' && state[target] && selectedView !== portView) {
+        const { targetTheta, targetPhi, targetRadius, interiorView, explodeTarget, xrayTarget } = state;
+        portView.camera = { targetTheta, targetPhi, targetRadius, interiorView, explodeTarget: assembling ? 0 : explodeTarget, xrayTarget };
+        portView.previous = selectedView;
+        portView.roll = activeRoll;
+        selectedView = portView;
+        activeRoll = 0;
+        applyInspectionVisibility(null);
+        state.interiorView = false;
+        state.explodeTarget = state.xrayTarget = 0;
+        state.targetTheta = -2.013;
+        state.targetPhi = 1.398;
+        state.targetRadius = 32;
+      }
       updateHudText();
       wake(true);
     }
     for (const button of panelButtons) {
-      button.addEventListener('click', () => togglePanel(button.dataset.panel));
+      button.addEventListener('click', () => togglePanel(button.dataset.panel, true));
     }
     for (const button of document.querySelectorAll('[data-command]')) {
       button.addEventListener('click', () => runCommand(button.dataset.command));
     }
 
     function setExplosion(amount) {
+      if (selectedView === portView) {
+        selectedView = null;
+        state.targetRadius = exteriorView.radius;
+      }
       if (amount > 0 && state.explodeTarget === 0) {
         assemblyView.theta = state.theta;
         assemblyView.phi = state.phi;
@@ -523,6 +552,7 @@
       MODEL_URL,
       (gltf) => {
         rootCar = gltf.scene;
+        updateHardware = bindHardware(THREE, rootCar);
         // Blender ISO Z-up (+X fwd, +Y left, +Z up) -> glTF Y-up (+X fwd, +Y up, +Z right) in 1:18 mm.
         scene.add(rootCar);
 
@@ -1046,7 +1076,7 @@
     function zoomTo(radius) {
       state.targetRadius = state.interiorView
         ? THREE.MathUtils.clamp(radius, 20, cabinRadius)
-        : THREE.MathUtils.clamp(radius, 130, 860);
+        : THREE.MathUtils.clamp(radius, selectedView === portView ? 14 : 130, 860);
     }
 
     canvas.addEventListener('wheel', (e) => {
@@ -1581,6 +1611,7 @@
       const photoPose = referenceViews.get(selectedView);
       const focusTarget = state.interiorView
         ? FOCUS_INTERIOR
+        : selectedView === portView ? portView.center
         : (photoPose?.center ?? (selectedView === 'top' ? TOP_CENTER : selectedView === 'rear' ? REAR_CENTER : FOCUS_EXTERIOR));
       const focusDelta = state.targetCenter.distanceToSquared(focusTarget);
 
@@ -1691,7 +1722,8 @@
       const cabinLens = Math.max(Math.tan(THREE.MathUtils.degToRad(60 / 2)), Math.tan(0.60) / camera.aspect);
       const cabinFov = THREE.MathUtils.radToDeg(2 * Math.atan(cabinLens * Math.min(1, state.radius / cabinRadius)));
 
-      const targetHeight = THREE.MathUtils.lerp(photoPose ? photoFraming.height : 1 / exteriorScale, 1, state.explode);
+      const targetHeight = selectedView === portView ? Math.min(1, camera.aspect / .92)
+        : THREE.MathUtils.lerp(photoPose ? photoFraming.height : 1 / exteriorScale, 1, state.explode);
       const targetOffset = photoPose ? photoFraming.offset * (1 - state.explode) : 0;
       frameHeight = THREE.MathUtils.lerp(frameHeight, targetHeight, opticalStep);
       frameOffset = THREE.MathUtils.lerp(frameOffset, targetOffset, opticalStep);
@@ -1755,7 +1787,9 @@
           const panelKey = panelByNode[pname];
           if (panelKey) {
             const panel = panels[panelKey];
-            if (panel.axis) piv.rotation[panel.axis] = rr[panel.axis] + state[panelKey] * panel.angle;
+            // The filler hinge follows the slope of the left rear quarter.
+            if (panelKey === 'fuel') piv.quaternion.setFromAxisAngle(panel.axis, state.fuel * panel.angle);
+            else if (panel.axis) piv.rotation[panel.axis] = rr[panel.axis] + state[panelKey] * panel.angle;
             if (panel.lift) piv.position.addScaledVector(panel.lift, state[panelKey]);
           } else if (pname === 'Pivot_Corner_FL' || pname === 'Pivot_Corner_FR') {
             piv.rotation.set(rr.x, rr.y + steerRad, rr.z);
@@ -1767,6 +1801,7 @@
         for (const [mesh, part] of explodedParts) {
           mesh.position.copy(part.home).addScaledVector(part.offset, ex);
         }
+        updateHardware(state);
         for (const [obj, ps] of pullOffsets.entries()) {
           if (partNodes.has(obj)) {
             ps.cur.lerp(ps.tgt, damp);

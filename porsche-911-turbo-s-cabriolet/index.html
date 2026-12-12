@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#porsche-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './porsche.glb?v=84b039479c08';
+    const modelFile = overrideModel || './porsche.glb?v=c78096171158';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -19,14 +19,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2027 Porsche 911 Turbo S Cabriolet (992.2)">
   <meta property="og:url" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/">
-  <meta property="og:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/preview.jpg?v=2e14b92a4e">
+  <meta property="og:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/preview.jpg?v=9ec86366b2">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2027 Porsche 911 Turbo S Cabriolet (992.2) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2027 Porsche 911 Turbo S Cabriolet (992.2)">
-  <meta name="twitter:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/preview.jpg?v=2e14b92a4e">
+  <meta name="twitter:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/preview.jpg?v=9ec86366b2">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2027 Porsche 911 Turbo S Cabriolet (992.2) 3D model">
   <link rel="canonical" href="https://bailiping.com/porsche-911-turbo-s-cabriolet/" />
   <link rel="icon" href="/favicon.ico" />
@@ -83,7 +83,7 @@
   <canvas id="stage" tabindex="0" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 2027 Porsche 911 Turbo S Cabriolet"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=2e14b92a4e" width="1200" height="630" alt="Front three-quarter view of the 2027 Porsche 911 Turbo S Cabriolet (992.2) 3D model" decoding="async">
+    <img src="./preview.jpg?v=9ec86366b2" width="1200" height="630" alt="Front three-quarter view of the 2027 Porsche 911 Turbo S Cabriolet (992.2) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -119,7 +119,7 @@
           </details>
           <details class="notes"><summary>Model references</summary><div class="sources">
             <p>This 992.2 Turbo S Cabriolet pairs Gentian Blue Metallic (1A) with the blue fabric roof (7V). Porsche’s <a href="?frame=62#porsche-views">high rear view</a> and <a href="?frame=63#porsche-views">side profile</a> show this combination. The other exterior photos show the black roof. The studio finish approximates the paint in these photos and varies with the viewing angle. The dimensions follow the October 2025 EU technical sheet. Trim and model years vary by market. The internal PDK gears use earlier 992.1 diagrams as a guide. The engine castings, wiring, concealed brake parts and seat contours are approximate.</p>
-            <a href="./source/turbo-s-cabriolet.blend?v=d27523d296bd" download>Editable Blender model</a> · <a href="./porsche.glb?v=84b039479c08" download>GLB</a> · <a href="./source/rebuild.zip?v=d17876e38d55" download>Rebuild source</a> · <a href="./source/curve-review.json?v=af344eb60e47">Silhouette measurements</a> · <a href="./review.html">Earlier black-roof review</a><br>
+            <a href="./source/turbo-s-cabriolet.blend?v=d27523d296bd" download>Editable Blender model</a> · <a href="./porsche.glb?v=c78096171158" download>GLB</a> · <a href="./source/rebuild.zip?v=2e121cac04f5" download>Rebuild source</a> · <a href="./source/curve-review.json?v=e7ac9a153932">Silhouette measurements</a> · <a href="./review.html">Earlier black-roof review</a><br>
             <a href="#rear">Rear three-quarter view</a> · <a href="?frame=63&amp;compare=1#porsche-views">Compare side profile</a> · <a href="?frame=62&amp;compare=1#porsche-views">Compare rear three-quarter</a> · <a href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A.7V&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Compare on Porsche’s configurator</a><br>
             <a href="https://newsroom.porsche.com/en/press-kits/pfv-porsche-911-turbo-s.html">911 Turbo S Press Kit &amp; Powertrain Illustrations · Porsche Newsroom</a><br>
             <a href="https://newsroom.porsche.com/dam/jcr%3Aba520cc9-70d6-4b3b-91f0-514c4b1aa3c7/pag-911-turbo-s-cabriolet-en.pdf">911 Turbo S Cabriolet Technical Data · Porsche AG (PDF)</a><br>
@@ -133,6 +133,7 @@
   <script type="module">
     import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
     import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
+    import { bindOpenings } from '../assets/car-detail/porsche-openings/articulation.js?v=505bf9b02eee';
     import * as THREE from '/honda-civic-type-r/vendor/three-r170.js?v=655c60e5';
     import { createPlanarMirror } from './mirror-reflection.js?v=studio-1';
     const { GLTFLoader, DRACOLoader } = THREE;
@@ -451,6 +452,7 @@
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const carHidden = () => document.documentElement.classList.contains('show-photos');
     const explosionButton = document.getElementById('exploded-view');
+    let articulatePanels;
     const capLift = new THREE.Vector3();
     const capPark = new THREE.Vector3();
     const hingeTurn = new THREE.Quaternion();
@@ -479,23 +481,41 @@
     panelByNode.Pivot_Soft_Top_Stowed = 'roof';
     const panelButtons = [...document.querySelectorAll('[data-panel]')];
 
-    function togglePanel(key) {
+    let fuelReturnView = null;
+    function togglePanel(key, focus = false) {
       const p = panels[key];
       if (!p || !pivots[p.node]) return;
       stopIntro();
       const target = key + 'Target';
+      if (key === 'fuel' && focus && !selectedView && !state.interiorView &&
+          !state.explodeTarget && !state.xrayTarget && !state.fuelTarget) {
+        const { targetTheta, targetPhi, targetRadius } = state;
+        showFuelView();
+        fuelReturnView = { targetTheta, targetPhi, targetRadius };
+        updateHudText();
+        return;
+      }
+      if (selectedView === 'fuel' && fuelReturnView && (key !== 'fuel' || state.fuelTarget)) {
+        selectedView = null;
+        Object.assign(state, fuelReturnView);
+        fuelReturnView = null;
+      }
       state[target] = state[target] > 0.5 ? 0 : 1;
       updateHudText();
       wake(true);
     }
     for (const button of panelButtons) {
-      button.addEventListener('click', () => togglePanel(button.dataset.panel));
+      button.addEventListener('click', () => togglePanel(button.dataset.panel, true));
     }
     for (const button of document.querySelectorAll('[data-command]')) {
       button.addEventListener('click', () => runCommand(button.dataset.command));
     }
 
     function setExplosion(amount) {
+      if (amount > 0 && selectedView === 'fuel') {
+        selectedView = null;
+        state.targetRadius = exteriorView.radius;
+      }
       if (amount > 0 && state.explodeTarget === 0) {
         assemblyView.theta = state.theta;
         assemblyView.phi = state.phi;
@@ -1004,6 +1024,7 @@
 
         if (!overrideModel) finishSurfaces(rootCar, 253, 0.55, 0.72);
         dracoLoader.dispose();
+        articulatePanels = bindOpenings(THREE, pivots, restPos);
         const cap = pivots.Pivot_Fuel_Cap;
         if (cap?.userData.liftOffset && cap.userData.parkOffset) {
           capLift.fromArray(cap.userData.liftOffset);
@@ -1029,7 +1050,9 @@
         rootCar.updateMatrixWorld(true);
         if (pivots.Pivot_Body_Assembly) {
           measureExplodedView();
-          if (location.hash === '#rear') {
+          if (location.hash === '#fuel' && !overrideModel) {
+            showFuelView(true);
+          } else if (location.hash === '#rear') {
             showRearView(true);
           } else if (location.hash === '#top') {
             showTopView(true);
@@ -1354,7 +1377,7 @@
     function zoomTo(radius) {
       state.targetRadius = state.interiorView
         ? THREE.MathUtils.clamp(radius, 21, 47)
-        : THREE.MathUtils.clamp(radius, Math.min(125, (activePose(selectedView)?.radius ?? 420) * .32), 820);
+        : THREE.MathUtils.clamp(radius, selectedView === 'fuel' ? 32 : Math.min(125, (activePose(selectedView)?.radius ?? 420) * .32), 820);
     }
 
     canvas.addEventListener('wheel', (e) => {
@@ -1426,7 +1449,7 @@
         state.wingTarget = state.wing = 0;
       }
       if (pose.fuelFlap === 'open') {
-        state.fuelTarget = state.fuel = 1;
+        state.fuelTarget = state.fuel = articulatePanels ? .48 : 1;
       } else if (pose.fuelFlap === 'closed') {
         state.fuelTarget = state.fuel = 0;
       }
@@ -1486,6 +1509,29 @@
     window.addEventListener('resize', () => {
       if (inspectionViews.has(selectedView) || badgeViews.has(selectedView)) { measurePhotoFrame(); wake(); }
     });
+
+    function showFuelView(immediate = false) {
+      stopIntro();
+      restorePoseOverrides();
+      activePoseRoll = 0;
+      fuelReturnView = null;
+      selectedView = 'fuel';
+      state.interiorView = false;
+      state.explodeTarget = state.xrayTarget = 0;
+      state.targetTheta = 2.13;
+      state.targetPhi = 1.02;
+      state.targetRadius = 51;
+      state.fuelTarget = 1;
+      if (immediate) {
+        state.theta = state.targetTheta;
+        state.phi = state.targetPhi;
+        state.radius = state.targetRadius;
+        state.fuel = 1;
+        state.frontLens = 0;
+        state.targetCenter.copy(FUEL_CENTER);
+      }
+      wake(true);
+    }
 
     function showRearView(immediate = false) {
       stopIntro();
@@ -1560,6 +1606,7 @@
       if (!state.loaded) return;
       if (inspectionViews.has(location.hash)) { matchPorscheView(location.hash); return; }
       if (inspectionViews.has(selectedView)) runCommand('r');
+      if (location.hash === '#fuel' && !overrideModel) showFuelView();
       if (location.hash === '#top') showTopView();
       if (state.loaded && location.hash === '#assembly') startAssembly();
       if (state.loaded && location.hash === '#rear') showRearView();
@@ -1577,7 +1624,7 @@
         state.doorRTarget = open;
         wake(true);
       } else if ('12lfgao'.includes(k)) {
-        togglePanel({ '1': 'doorL', '2': 'doorR', l: 'lid', f: 'hood', g: 'fuel', a: 'wing', o: 'roof' }[k]);
+        togglePanel({ '1': 'doorL', '2': 'doorR', l: 'lid', f: 'hood', g: 'fuel', a: 'wing', o: 'roof' }[k], true);
       } else if (k === 'i') {
         selectedView = null;
         restorePoseOverrides();
@@ -1704,7 +1751,7 @@
       if (intro) tags.push(intro.elapsed <= introHoldMs ? 'exploded view' : 'assembling');
       else if (state.explodeTarget > 0.05) tags.push(`exploded ${Math.round(state.explodeTarget * 100)}%`);
       if (state.hoodTarget > 0.5) tags.push('front luggage lid open');
-      if (state.fuelTarget > 0.5) tags.push('fuel filler open');
+      if (state.fuelTarget > 0.01) tags.push('fuel filler open');
       if (state.lidTarget > 0.5) tags.push('rear engine decklid open');
       if (state.wingTarget > 0.5) tags.push('active wing deployed');
       if (state.roofTarget > 0.5) tags.push('soft top lowered');
@@ -1728,8 +1775,9 @@
       wake();
     });
     function frontLensTarget() {
-      return Number((!selectedView || selectedView === 'top' || activePose(selectedView)) && !state.interiorView);
+      return Number((!selectedView || selectedView === 'top' || !!activePose(selectedView)) && !state.interiorView);
     }
+    const FUEL_CENTER = new THREE.Vector3(51, 43, 48);
     const FOCUS_EXTERIOR = new THREE.Vector3(-0.960, 36.899, 2.933);
     const TOP_CENTER = new THREE.Vector3(0, 35, 0);
     const REAR_CENTER = new THREE.Vector3(-28.0, 34.0, 0);
@@ -1788,7 +1836,7 @@
       ["Roof open · High front-right three-quarter (29° el)", { theta: 1.317221, phi: 0.999910, radius: 310.8191, fov: 20.5260, center: new THREE.Vector3(3.4202, 37.4598, 0.7077), roof: "down", wing: "stowed_cradle" }],
       ["Roof open · High rear-left three-quarter (36° el)", { theta: -2.113561, phi: 0.954268, radius: 374.9044, fov: 20.5260, center: new THREE.Vector3(-8.2657, 39.2912, -1.6712), roof: "down", wing: "stowed_cradle" }],
       ["Roof open · Overhead reference (80° el)", { theta: 1.564418, phi: 0.171524, radius: 309.5496, fov: 18.7417, center: new THREE.Vector3(3.4759, 36.2411, 0.6481), roof: "down", wing: "stowed_cradle" }],
-      ["Right side profile · Fuel filler flap open", { theta: 1.646741, phi: 1.509574, radius: 309.4909, fov: 20.5260, center: new THREE.Vector3(3.8900, 37.0943, 0.7047), roof: "up", wing: "stowed_cradle", fuelFlap: "open", panels: {"fuel": 1} }],
+      ["Right side profile · Fuel filler flap open", { theta: 1.646741, phi: 1.509574, radius: 309.4909, fov: 20.5260, center: new THREE.Vector3(3.8900, 37.0943, 0.7047), roof: "up", wing: "stowed_cradle", fuelFlap: "open" }],
       ["Front-left wheel, yellow PCCB brake & t-hybrid badge", { theta: -2.28767958, phi: 1.51753962, radius: 86.18798956, fov: 15.45688817, center: new THREE.Vector3(67.38279105, 19.08046611, -50.0), roof: "down", wing: "stowed_cradle" }],
       ["Cabin · Dashboard, curved digital cluster & console", { theta: -2.89249879, phi: 1.28353576, radius: 114.73551404, fov: 55.819, center: new THREE.Vector3(17.94444444, 43.0, -10.83333333), group: "Interior", roof: "down", wing: "stowed_cradle", hide: "Seat_Front|Seatbelt|SeatBelt" }],
       ["Cabin · Front 18-way Sport Seats Plus & rear 2+2 seats", { theta: 0.51833453, phi: 1.20913649, radius: 109.8065255, fov: 68.69450535, center: new THREE.Vector3(-18.70286104, 42.43088017, -2.21906877), group: "Interior", roof: "down", wing: "stowed_cradle" }],
@@ -1880,7 +1928,11 @@
       const offset = new THREE.Vector3();
       if (parent.startsWith('Pivot_WheelSpin')) {
         const side = parent.endsWith('L') ? -1 : 1;
-        if (/Tire/.test(tag)) offset.z = side * 38;
+        if (/Tire/.test(tag)) {
+          // Offset is local to the cambered hub. Recover the vertical
+          // travel so the separated shoulder clears the studio floor.
+          offset.set(0, parent.includes('Spin_R') ? 1.35 : .65, side * 38);
+        }
         else if (/CenterCrestCap|CenterLockHub|LockNut/.test(tag)) offset.z = side * 50;
         else if (/YSpoke|Rim_Spoke|Rim_Barrel|Rim_Valve/.test(tag)) offset.z = side * 16;
       } else if (parent === 'Pivot_Interior_Cabin') {
@@ -2067,7 +2119,7 @@
       const photoPose = activePose(selectedView);
       const focusTarget = state.interiorView
         ? FOCUS_INTERIOR
-        : (photoPose?.center ?? (selectedView === 'top' ? TOP_CENTER : selectedView === 'rear' ? REAR_CENTER : FOCUS_EXTERIOR));
+        : (photoPose?.center ?? (selectedView === 'fuel' ? FUEL_CENTER : selectedView === 'top' ? TOP_CENTER : selectedView === 'rear' ? REAR_CENTER : FOCUS_EXTERIOR));
       const focusDelta = state.targetCenter.distanceToSquared(focusTarget);
 
       const mechDelta =
@@ -2139,7 +2191,7 @@
 
       state.explode += (state.explodeTarget - state.explode) * damp;
       if (Math.abs(state.explodeTarget - state.explode) < 5e-4) state.explode = state.explodeTarget;
-      const fuelStep = reducedMotion.matches ? 1 : transitionTime / 1.05;
+      const fuelStep = reducedMotion.matches ? 1 : transitionTime / 1.68;
       state.fuel += THREE.MathUtils.clamp(state.fuelTarget - state.fuel, -fuelStep, fuelStep);
       state.doorL += (state.doorLTarget - state.doorL) * damp;
       state.doorR += (state.doorRTarget - state.doorR) * damp;
@@ -2259,7 +2311,7 @@
               if (p.hinge) piv.quaternion.setFromEuler(rr).multiply(hingeTurn.setFromAxisAngle(p.hinge, opening * p.angle));
               else piv.rotation[p.axis] = rr[p.axis] + opening * p.angle;
             }
-          } else if (pname === 'Pivot_Fuel_Cap') {
+          } else if (pname === 'Pivot_Fuel_Cap' && !articulatePanels) {
             const lifted = THREE.MathUtils.smoothstep(state.fuel, 0.48, 0.72);
             const parked = THREE.MathUtils.smoothstep(state.fuel, 0.72, 1);
             piv.position.addScaledVector(capLift, lifted * (1 - parked)).addScaledVector(capPark, parked);
@@ -2277,6 +2329,7 @@
         for (const [mesh, part] of explodedParts) {
           mesh.position.copy(part.home).addScaledVector(part.offset, ex);
         }
+        articulatePanels?.(state);
         // Retract side glass smoothly when soft top is lowered (not during exploded view)
         const glassRetract = state.roof * (1 - ex);
         for (const item of retractableGlass) {

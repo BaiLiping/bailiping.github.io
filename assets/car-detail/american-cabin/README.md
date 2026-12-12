@@ -9,7 +9,8 @@ Extract the vehicle's `mechanical-source.zip` in a temporary directory one level
 ```sh
 export OPENBLAS_NUM_THREADS=1
 python3 ../assets/car-detail/american-cabin/build.py panels.glb cabin.glb
-python3 ../assets/car-detail/bake-contact.py cabin.glb finished.glb
+python3 ../assets/car-detail/american-openings/build-openings.py cabin.glb openings.glb
+python3 ../assets/car-detail/bake-contact.py openings.glb finished.glb
 ```
 
 The geometry was tested on Linux with Python 3.10, NumPy 1.26.4, SciPy 1.15.3 and DracoPy 2.2.0. The input checksum selects the model and scene scale. The table gives the expected SHA-256 for each intermediate `cabin.glb` before shading.

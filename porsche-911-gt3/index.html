@@ -9,7 +9,7 @@
     if (location.hash === '#porsche-views') document.documentElement.classList.add('show-photos');
     if (labTab) document.documentElement.classList.add('show-lab');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './porsche_911_gt3_992_2.glb?v=81012a28038b';
+    const modelFile = overrideModel || './porsche_911_gt3_992_2.glb?v=57d6b621ab70';
     // A page opened on a lab tab fetches the car when the 3D model is first shown.
     if (!labTab) {
       const preload = document.createElement('link');
@@ -23,14 +23,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2025 Porsche 911 GT3 (992.2)">
   <meta property="og:url" content="https://bailiping.com/porsche-911-gt3/">
-  <meta property="og:image" content="https://bailiping.com/porsche-911-gt3/preview.jpg?v=8af43fcf65">
+  <meta property="og:image" content="https://bailiping.com/porsche-911-gt3/preview.jpg?v=324526b2fe">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2025 Porsche 911 GT3 (992.2) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2025 Porsche 911 GT3 (992.2)">
-  <meta name="twitter:image" content="https://bailiping.com/porsche-911-gt3/preview.jpg?v=8af43fcf65">
+  <meta name="twitter:image" content="https://bailiping.com/porsche-911-gt3/preview.jpg?v=324526b2fe">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2025 Porsche 911 GT3 (992.2) 3D model">
   <link rel="canonical" href="https://bailiping.com/porsche-911-gt3/" />
   <link rel="icon" href="/favicon.ico" />
@@ -83,7 +83,7 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 911 GT3"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=8af43fcf65" width="1200" height="630" alt="Front three-quarter view of the 2025 Porsche 911 GT3 (992.2) 3D model" decoding="async">
+    <img src="./preview.jpg?v=324526b2fe" width="1200" height="630" alt="Front three-quarter view of the 2025 Porsche 911 GT3 (992.2) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <dialog id="transmission" aria-labelledby="mt-title">
@@ -148,7 +148,7 @@
         <a href="https://www.porsche.com/international/models/911/911-gt3-models/911-gt3/">Rear photographs · Porsche</a><br>
         <a href="https://www.carpaints.co/uploads/detail/lugano-blue-porsche-911-gt3-992-2">Lugano Blue GT3 photos · Porsche Boston</a><br>
         <a href="https://newsroom.porsche.com/dam/jcr%3A07bedb19-4e20-474e-905c-9cbcb2f9d940/2025%20Porsche_911_GT3%20U.S.%20press%20kit.pdf">2025 GT3 press kit · Porsche (PDF)</a><br>
-        <a href="./porsche_911_gt3_992_2.glb?v=81012a28038b" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/porsche-911-gt3/source">Mechanical detail scripts</a>
+        <a href="./porsche_911_gt3_992_2.glb?v=57d6b621ab70" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/porsche-911-gt3/source">Mechanical detail scripts</a>
           </div></details>
         </section>
       </details>
@@ -158,6 +158,7 @@
   <script type="module">
     import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
     import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
+    import { bindOpenings } from '../assets/car-detail/porsche-openings/articulation.js?v=505bf9b02eee';
     import * as THREE from '/honda-civic-type-r/vendor/three-r170.js?v=655c60e5';
     import { createPlanarMirror } from './mirror-reflection.js?v=studio-1';
     import { createTransmissionInspector, transmissionPartName } from './transmission.js?v=246321cf';
@@ -507,6 +508,7 @@
     // Porsche views and the lab tabs cover the car; it neither renders nor takes shortcuts meanwhile.
     const carHidden = () => document.documentElement.matches('.show-photos, .show-lab');
     const explosionButton = document.getElementById('exploded-view');
+    let articulatePanels;
     const capLift = new THREE.Vector3();
     const capPark = new THREE.Vector3();
     const assemblyView = { theta: exteriorView.theta, phi: exteriorView.phi, compactInset: 0, center: new THREE.Vector3(), points: [] };
@@ -530,23 +532,41 @@
     };
     const panelByNode = Object.fromEntries(Object.entries(panels).map(([key, panel]) => [panel.node, key]));
     const panelButtons = [...document.querySelectorAll('[data-panel]')];
-    function togglePanel(key) {
+    let fuelReturnView = null;
+    function togglePanel(key, focus = false) {
       if (!pivots[panels[key].node]) return;
       stopIntro();
       const target = key + 'Target';
+      if (key === 'fuel' && focus && !selectedView && !state.interiorView &&
+          !state.explodeTarget && !state.xrayTarget && !state.fuelTarget) {
+        const { targetTheta, targetPhi, targetRadius } = state;
+        showFuelView();
+        fuelReturnView = { targetTheta, targetPhi, targetRadius };
+        updateHudText();
+        return;
+      }
+      if (selectedView === 'fuel' && fuelReturnView && (key !== 'fuel' || state.fuelTarget)) {
+        selectedView = null;
+        Object.assign(state, fuelReturnView);
+        fuelReturnView = null;
+      }
       state[target] = 1 - state[target];
       playClickSound(state[target] ? 580 : 380, 0.06);
       updateHudText();
       wake(true);
     }
     for (const button of panelButtons) {
-      button.addEventListener('click', () => togglePanel(button.dataset.panel));
+      button.addEventListener('click', () => togglePanel(button.dataset.panel, true));
     }
     for (const button of document.querySelectorAll('[data-command]')) {
       button.addEventListener('click', () => runCommand(button.dataset.command));
     }
     stripeToggle.addEventListener('change', () => runCommand('c'));
     function setExplosion(amount) {
+      if (amount > 0 && selectedView === 'fuel') {
+        selectedView = null;
+        state.targetRadius = exteriorView.radius;
+      }
       if (amount > 0 && state.explodeTarget === 0) {
         assemblyView.theta = state.theta;
         assemblyView.phi = state.phi;
@@ -818,6 +838,7 @@
         }
         if (!overrideModel) finishSurfaces(rootCar, 254, 1.03, 0.82);
         dracoLoader.dispose();
+        articulatePanels = bindOpenings(THREE, pivots, restPos);
         const cap = pivots.Pivot_Fuel_Cap;
         if (cap?.userData.liftOffset && cap.userData.parkOffset) {
           capLift.fromArray(cap.userData.liftOffset);
@@ -832,7 +853,9 @@
         transmission.register(allPickableMeshes);
         if (pivots.Pivot_Body_Assembly) {
           measureExplodedView();
-          if (location.hash === '#rear') {
+          if (location.hash === '#fuel' && !overrideModel) {
+            showFuelView(true);
+          } else if (location.hash === '#rear') {
             showRearView(true);
           } else if (location.hash === '#top') {
             showTopView(true);
@@ -1155,7 +1178,7 @@
     function zoomTo(radius) {
       state.targetRadius = state.interiorView
         ? THREE.MathUtils.clamp(radius, 21, 47)
-        : THREE.MathUtils.clamp(radius, 125, 820);
+        : THREE.MathUtils.clamp(radius, selectedView === 'fuel' ? 32 : 125, 820);
     }
 
     // Wheel zoom
@@ -1200,6 +1223,27 @@
       wake(true);
     }
     window.addEventListener('match-porsche-view', event => matchPorscheView(event.detail));
+
+    function showFuelView(immediate = false) {
+      stopIntro();
+      fuelReturnView = null;
+      selectedView = 'fuel';
+      state.interiorView = false;
+      state.explodeTarget = state.xrayTarget = 0;
+      state.targetTheta = 2.13;
+      state.targetPhi = 1.02;
+      state.targetRadius = 51;
+      state.fuelTarget = 1;
+      if (immediate) {
+        state.theta = state.targetTheta;
+        state.phi = state.targetPhi;
+        state.radius = state.targetRadius;
+        state.fuel = 1;
+        state.frontLens = 0;
+        state.targetCenter.copy(FUEL_CENTER);
+      }
+      wake(true);
+    }
 
     function showRearView(immediate = false) {
       stopIntro();
@@ -1258,6 +1302,7 @@
       if (state.loaded && location.hash === '#rear') showRearView();
     });
     window.addEventListener('hashchange', () => {
+      if (state.loaded && location.hash === '#fuel' && !overrideModel) showFuelView();
       if (state.loaded && location.hash === '#top') showTopView();
       if (state.loaded && location.hash === '#assembly') startAssembly();
       if (state.loaded && location.hash === '#rear') showRearView();
@@ -1274,7 +1319,7 @@
         playClickSound(open > 0.5 ? 580 : 380, 0.06);
         wake(true);
       } else if ('12lfg'.includes(k)) {
-        togglePanel({ '1': 'doorL', '2': 'doorR', l: 'lid', f: 'hood', g: 'fuel' }[k]);
+        togglePanel({ '1': 'doorL', '2': 'doorR', l: 'lid', f: 'hood', g: 'fuel' }[k], true);
       } else if (k === 'i') {
         selectedView = null;
         // Enter at eye level and retain the current position of both doors.
@@ -1454,6 +1499,7 @@
     }
     const FOCUS_EXTERIOR = new THREE.Vector3(5.2, 38.4, -0.8);
     const TOP_CENTER = new THREE.Vector3(0, 35, 0);
+    const FUEL_CENTER = new THREE.Vector3(51, 43, 48);
     const REAR_CENTER = new THREE.Vector3(-33.6, 33.5, 0);
     // Exterior camera presets share their names with the configurator angle selector.
     // Radius is the equivalent orbit distance at 30°; the render loop compensates
@@ -1697,7 +1743,7 @@
         Math.abs(Number(selectedView === 'rear') - state.rearLens) +
         Math.abs(frontLensTarget() - state.frontLens);
       const photoPose = referenceViews.get(selectedView);
-      const focusTarget = state.interiorView ? FOCUS_INTERIOR : (photoPose?.center ?? (selectedView === 'top' ? TOP_CENTER : selectedView === 'rear' ? REAR_CENTER : FOCUS_EXTERIOR));
+      const focusTarget = state.interiorView ? FOCUS_INTERIOR : (photoPose?.center ?? (selectedView === 'fuel' ? FUEL_CENTER : selectedView === 'top' ? TOP_CENTER : selectedView === 'rear' ? REAR_CENTER : FOCUS_EXTERIOR));
       const focusDelta = state.targetCenter.distanceToSquared(focusTarget);
 
       const mechDelta =
@@ -1767,7 +1813,7 @@
       // Smoothly spring-damp interactive parameters
       state.explode += (state.explodeTarget - state.explode) * damp;
       if (Math.abs(state.explodeTarget - state.explode) < 5e-4) state.explode = state.explodeTarget;
-      const fuelStep = reducedMotion.matches ? 1 : transitionTime / 1.05;
+      const fuelStep = reducedMotion.matches ? 1 : transitionTime / 1.68;
       state.fuel += THREE.MathUtils.clamp(state.fuelTarget - state.fuel, -fuelStep, fuelStep);
       state.doorL += (state.doorLTarget - state.doorL) * damp;
       state.doorR += (state.doorRTarget - state.doorR) * damp;
@@ -1906,7 +1952,7 @@
             const { axis, angle } = panels[panelKey];
             const opening = panelKey === 'fuel' ? THREE.MathUtils.smoothstep(state.fuel, 0, .48) : state[panelKey];
             piv.rotation[axis] = rr[axis] + opening * angle;
-          } else if (pname === 'Pivot_Fuel_Cap') {
+          } else if (pname === 'Pivot_Fuel_Cap' && !articulatePanels) {
             const lifted = THREE.MathUtils.smoothstep(state.fuel, .48, .72);
             const parked = THREE.MathUtils.smoothstep(state.fuel, .72, 1);
             piv.position.addScaledVector(capLift, lifted * (1 - parked)).addScaledVector(capPark, parked);
@@ -1923,6 +1969,7 @@
         for (const [mesh, part] of explodedParts) {
           mesh.position.copy(part.home).addScaledVector(part.offset, ex);
         }
+        articulatePanels?.(state);
         // A manual pull adds to the part's current assembly position.
         for (const [obj, ps] of pullOffsets.entries()) {
           if (obj.isMesh) {

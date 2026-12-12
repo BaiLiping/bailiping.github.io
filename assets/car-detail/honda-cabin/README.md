@@ -6,7 +6,7 @@ Run from the site root with Python 3, NumPy, SciPy, Pillow and DracoPy 2.2. Use 
 python3 assets/car-detail/honda-cabin/cabin.py ../smoothed ../cabin-build
 ```
 
-Append one or more filename stems to rebuild selected cars. Bake contact shading once on each output. The coupe gallery uses the revised `int-16` and `int-26` poses in `studio.json`.
+Append one or more filename stems to rebuild selected cars. Continue with [opening panels](../honda-openings/README.md), then follow the [full build](../README.md) for the coupe exterior and contact shading. The coupe gallery uses the revised `int-16` and `int-26` poses in `studio.json`.
 
 ## Photographic references
 

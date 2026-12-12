@@ -8,7 +8,7 @@
   <script>
     if (location.hash === '#crv-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './honda-crv-2003.glb?v=b4713ed351e0';
+    const modelFile = overrideModel || './honda-crv-2003.glb?v=295c8d5e7fe4';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -19,14 +19,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2003 Honda CR-V EX 4WD (RD7)">
   <meta property="og:url" content="https://bailiping.com/honda-crv-2003/">
-  <meta property="og:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=9b8503308d">
+  <meta property="og:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=78799541f0">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2003 Honda CR-V EX 4WD (RD7)">
-  <meta name="twitter:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=9b8503308d">
+  <meta name="twitter:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=78799541f0">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model">
   <link rel="canonical" href="https://bailiping.com/honda-crv-2003/" />
   <link rel="icon" href="/favicon.ico" />
@@ -76,7 +76,7 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 2003 Honda CR-V"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=9b8503308d" width="1200" height="630" alt="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model" decoding="async">
+    <img src="./preview.jpg?v=78799541f0" width="1200" height="630" alt="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -111,7 +111,7 @@
             <p>D opens all four doors. 1–4 operate each door individually. F opens the hood, K swings the right-hinged rear tailgate &amp; spare tire, L flips up the rear hatch glass, T deploys the folding cargo picnic table, U slides the moonroof, G opens the fuel filler, and V sweeps the wipers.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · Space rev K24A1 · M sound · H hide controls</p>
           </details>
-          <details class="notes"><summary>Model references</summary><div class="sources" id="reference-sources"><p><a href="./honda-crv-2003.glb?v=b4713ed351e0" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
+          <details class="notes"><summary>Model references</summary><div class="sources" id="reference-sources"><p><a href="./honda-crv-2003.glb?v=295c8d5e7fe4" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
             <p>Photo-matched 2003 USDM Honda CR-V EX 4WD (RD7 pre-facelift) reconstruction in Eternal Blue Pearl (B-96P) with unpainted dark-charcoal lower cladding and a black cloth interior. Equipped with the K24A1 2.4L DOHC i-VTEC inline-four (160 hp, 162 lb-ft), dash-mounted 4-speed automatic with Grade Logic Control, Real Time™ 4WD, 15&quot; 5-split-spoke EX alloys on P205/70R15 tires, power moonroof, right-hinged spare-carrying tailgate, independent flip-up rear glass, and built-in folding cargo picnic table (2,620 mm wheelbase, 4,537 mm overall length, 3,347 lbs curb weight).</p>
             <a href="#rear">Rear three-quarter view</a> · <a href="#crv-views">Compare with reference photos</a> · <a href="./frame-by-frame/">Frame-by-frame outline audit</a><br>
             <a href="https://hondanews.com/en-US/honda-automobiles/releases/release-9f9a8b5d2cfa6463d9dc60004c34c6cf-2003-honda-cr-v-specifications">American Honda Newsroom · 2003 Honda CR-V Official Press Archive &amp; Specifications</a><br>
@@ -127,6 +127,8 @@
     </div>
   </div>
   <script type="module">
+    import {makeSupports} from '/assets/car-detail/supports.js?v=4f02f3bff4c8';
+    let updateSupports;
     import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
     import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
     import * as THREE from './vendor/three-r170.js?v=31c84364';
@@ -613,16 +615,16 @@
 
     function facePanel(key) {
       const views = {
-        doorFL:      [-1.12, 1.38, 360],
-        doorFR:      [ 1.12, 1.38, 360],
-        doorRL:      [-1.85, 1.38, 360],
-        doorRR:      [ 1.85, 1.38, 360],
+        doorFL:      [-2.10, 1.32, 263],
+        doorFR:      [ 2.10, 1.32, 263],
+        doorRL:      [-2.14, 1.32, 257],
+        doorRR:      [ 2.14, 1.32, 257],
         hood:        [-0.48, 0.96, 305],
-        tailgate:    [ 2.42, 1.24, 340],
+        tailgate:    [-2.73, 1.29, 294],
         rearGlass:   [-2.58, 1.18, 320],
         picnicTable: [-2.56, 1.10, 355],
         sunroof:     [-0.85, 0.68, 325],
-        fuel:        [-1.78, 1.30, 125],
+        fuel:        [-2.12, 1.33, 54],
       };
       const [theta, phi, radius] = views[key];
       const turn = theta - state.theta;
@@ -897,6 +899,7 @@
 
         if (!overrideModel) finishSurfaces(rootCar, 253, 0.92, 1.04);
         dracoLoader.dispose();
+        if (!overrideModel) updateSupports = makeSupports(THREE, pivots, restPos);
         const cap = pivots.Pivot_FuelCap;
         if (cap?.userData.liftOffset && cap.userData.parkOffset) {
           capLift.fromArray(cap.userData.liftOffset);
@@ -919,6 +922,13 @@
           const detail = location.hash.slice(1);
           if (isDetailView(detail) && !overrideModel) {
             document.documentElement.dataset.matchView = detail;
+          } else if (detail === 'fuel' && !overrideModel) {
+            state.fuel = state.fuelTarget = 1;
+            facePanel('fuel');
+            state.theta = state.targetTheta;
+            state.phi = state.targetPhi;
+            state.radius = state.targetRadius;
+            state.targetCenter.copy(PANEL_CENTERS.fuel);
           } else if (location.hash === '#rear') {
             showRearView(true);
           } else if (!document.documentElement.dataset.matchView) {
@@ -1352,6 +1362,10 @@
     window.addEventListener('hashchange', () => {
       if (state.loaded && isDetailView(location.hash.slice(1))) matchCrvView(location.hash.slice(1));
       if (state.loaded && location.hash === '#assembly') startAssembly();
+      if (state.loaded && location.hash === '#fuel') {
+        state.fuelTarget = 0;
+        togglePanel('fuel', true);
+      }
       if (state.loaded && location.hash === '#rear') showRearView();
     });
 
@@ -2119,12 +2133,15 @@
               piv.rotation[panel.axis] = rr[panel.axis] + opening * panel.angle;
             }
           } else if (pname === 'Pivot_FuelCap') {
-            const lifted = THREE.MathUtils.smoothstep(state.fuel, 0.48, 0.72);
+            const lifted = THREE.MathUtils.smoothstep(state.fuel, .54, .72);
             const parked = THREE.MathUtils.smoothstep(state.fuel, 0.72, 1.0);
             piv.position.addScaledVector(capLift, lifted * (1 - parked)).addScaledVector(capPark, parked);
             const flapPull = pullOffsets.get(pivots.Pivot_FuelDoor);
             if (flapPull) piv.position.addScaledVector(flapPull.cur, parked);
-            piv.rotation.set(rr.x, rr.y - parked * Math.PI / 2, rr.z);
+            // Release the thread first. Turn the cap only once it has cleared the lip.
+            const twist = THREE.MathUtils.smoothstep(state.fuel, .46, .59);
+            const turn = THREE.MathUtils.smoothstep(state.fuel, .685, .896);
+            piv.rotation.set(rr.x, rr.y + turn * Math.PI * .48, rr.z - Math.PI * 2 * twist);
           } else if (pname === 'Pivot_PicnicTable_LegsL') {
             piv.rotation.set(rr.x + picnicLegsDeploy * (88 * Math.PI / 180), rr.y, rr.z);
           } else if (pname === 'Pivot_PicnicTable_LegsR') {
@@ -2143,6 +2160,7 @@
           }
         }
 
+        updateSupports?.(state);
         for (const [mesh, part] of explodedParts) {
           mesh.position.copy(part.home).addScaledVector(part.offset, ex);
         }

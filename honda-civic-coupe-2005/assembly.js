@@ -100,7 +100,7 @@ export function createAssemblyPicker(T, model, config, canvas, camera, onSelect,
     xray=value;
     canvas.dataset.xray=String(value);
     for (const {mesh,owner} of meshes) {
-      if (!/^(Body|Door|Fender|Hood|Trunk|BackGlass|Windshield|Moonroof|QuarterGlass|FrontBumper|RearBumper)/.test(owner.node)) continue;
+      if (!/^(Body|Door|FuelDoor|Fender|Hood|Trunk|BackGlass|Windshield|Moonroof|QuarterGlass|FrontBumper|RearBumper)/.test(owner.node)) continue;
       if (value) {
         const ghost = m => {
           const copy=m.clone();
@@ -128,7 +128,7 @@ export function createAssemblyPicker(T, model, config, canvas, camera, onSelect,
   }
   function closure(name) {
     if (/^(DoorGlass|DoorTrim|Mirror)(Left|Right)$/.test(name)) return 'Door'+(name.endsWith('Left')?'Left':'Right');
-    return /^(DoorLeft|DoorRight|Trunk|Hood)$/.test(name) ? name : null;
+    return /^(DoorLeft|DoorRight|Trunk|Hood|FuelDoor)$/.test(name) ? name : null;
   }
   canvas.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button!==0) { pending=null; return; }

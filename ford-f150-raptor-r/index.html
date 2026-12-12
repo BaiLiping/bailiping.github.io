@@ -15,7 +15,7 @@
       document.documentElement.classList.add('show-photos');
     }
     const overrideModel = initParams.get('model');
-    const modelFile = overrideModel || './ford_f150_raptor_r.glb?v=5dfd2c7be883';
+    const modelFile = overrideModel || './ford_f150_raptor_r.glb?v=c75eefa6735b';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -26,14 +26,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2024 Ford F-150 Raptor R">
   <meta property="og:url" content="https://bailiping.com/ford-f150-raptor-r/">
-  <meta property="og:image" content="https://bailiping.com/ford-f150-raptor-r/preview.jpg?v=e126addace">
+  <meta property="og:image" content="https://bailiping.com/ford-f150-raptor-r/preview.jpg?v=00d2dda718">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2024 Ford F-150 Raptor R 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2024 Ford F-150 Raptor R">
-  <meta name="twitter:image" content="https://bailiping.com/ford-f150-raptor-r/preview.jpg?v=e126addace">
+  <meta name="twitter:image" content="https://bailiping.com/ford-f150-raptor-r/preview.jpg?v=00d2dda718">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2024 Ford F-150 Raptor R 3D model">
   <link rel="canonical" href="https://bailiping.com/ford-f150-raptor-r/" />
   <link rel="icon" href="/favicon.ico" />
@@ -81,7 +81,7 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 2024 Ford F-150 Raptor R"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=e126addace" width="1200" height="630" alt="Front three-quarter view of the 2024 Ford F-150 Raptor R 3D model" decoding="async">
+    <img src="./preview.jpg?v=00d2dda718" width="1200" height="630" alt="Front three-quarter view of the 2024 Ford F-150 Raptor R 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -127,7 +127,7 @@
               <p><a href="https://www.ford.com/trucks/f150/#360viewer">Ford studio views</a> · <a href="https://bringatrailer.com/listing/2024-ford-f-150-raptor-r-18/">2024 Raptor R photographs by 710HP</a> · <a href="https://www.performanceparts.ford.com/part/M-6007-M52SCA">Ford Racing engine photographs</a></p>
               <p><a href="https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2024/specs/2024-Ford-Raptor-and-Raptor-R-Tech-Specs.pdf">Ford specifications</a> · <a href="./frame-by-frame/#schematics">Cab and pickup-box drawings</a> · <a href="./frame-by-frame/#geometry-audit">Measured model dimensions</a></p>
               <p><a href="./frame-by-frame/#outline">36-view outline comparison</a> · <a href="./frame-by-frame/#frame-review">Earlier 50-frame review</a> · <a href="./inventory.json">Reference inventory</a> · <a href="./exterior-photo-cameras.json">Camera poses</a></p>
-              <p><button id="download-master" type="button" style="border:0;padding:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:.2em">Base Blender model</button><span id="download-status" role="status"></span> · <a href="./ford_f150_raptor_r.glb?v=5dfd2c7be883" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/ford-f150-raptor-r/model">Model build scripts</a> · <a href="./mechanical-source.zip?v=6ad637888803" download>Mechanical detail scripts</a></p>
+              <p><button id="download-master" type="button" style="border:0;padding:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:.2em">Base Blender model</button><span id="download-status" role="status"></span> · <a href="./ford_f150_raptor_r.glb?v=c75eefa6735b" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/ford-f150-raptor-r/model">Model build scripts</a> · <a href="./mechanical-source.zip?v=5c7065c44ac3" download>Mechanical detail scripts</a></p>
             </div></details>
           </div>
         </section>
@@ -175,6 +175,8 @@
   <script type="module">
     import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
     import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
+    import {bindHardware} from '/assets/car-detail/american-openings/hardware.js?v=931d0ca22e0e';
+    let updateHardware = () => {};
     import * as THREE from './vendor/three-r170.js';
     import { applyStudioVisibility } from './studio-visibility.js';
     import { createPlanarMirror } from './mirror-reflection.js';
@@ -978,7 +980,7 @@
       hood:     { nodes: ['Pivot_Hood'],      axis: 'z', angle:  48 * Math.PI / 180 },
       tonneau:  { nodes: ['Pivot_Tonneau_Middle', 'Pivot_Tonneau_Rear'], axis: 'z', angle: -Math.PI },
       tailgate: { nodes: ['Pivot_Tailgate'],  axis: 'z', angle:  88 * Math.PI / 180 },
-      fuel:     { nodes: ['Pivot_Fuel_Door'], axis: 'y', angle: -80 * Math.PI / 180 },
+      fuel:     { nodes: ['Pivot_Fuel_Door'], axis: 'y', angle: -101 * Math.PI / 180 },
     };
     const panelByNode = {};
     for (const [key, panel] of Object.entries(panels)) {
@@ -1121,6 +1123,7 @@
       MODEL_URL,
       (gltf) => {
         rootCar = gltf.scene;
+        updateHardware = bindHardware(THREE, rootCar);
         scene.add(rootCar);
 
         const sharedMaterials = new Map();
@@ -2412,6 +2415,7 @@
       for (const [node, part] of explodedParts) {
         node.position.copy(part.home).addScaledVector(part.offset, ex);
       }
+      updateHardware(state);
       for (const [obj, ps] of pullOffsets.entries()) {
         if (obj.isMesh) {
           if (damp >= 1) ps.cur.copy(ps.tgt);

@@ -1,6 +1,6 @@
 import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
 import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
-import {createAssemblyPicker,detailDirection} from './assembly.js?v=c1b85ab52709';
+import {createAssemblyPicker,detailDirection} from './assembly.js?v=a94934401e8e';
 import * as T from '/honda-civic-type-r/vendor/three-r170.js';
 const $ = id => document.getElementById(id);
 const vec = a => new T.Vector3(...a);
@@ -85,6 +85,24 @@ const pointers = new Map();
 let updateGround,dirtyGround=true;
 const pressed = (id,on) => $(id).setAttribute('aria-pressed',String(on));
 
+const hingeMotions=new Map();
+let matchingPhoto=false;
+function setPanel(n,open){
+  const to=n.original[n.axis]+(open?T.MathUtils.degToRad(n.degrees):0);
+  n.open=open;
+  if (matchingPhoto || reduced.matches || params.has('capture')) n.object.rotation[n.axis]=to;
+  else hingeMotions.set(n,{from:n.object.rotation[n.axis],to,start:performance.now()});
+}
+
+let bonnetStay, bonnet, stayTarget;
+// The rod remains stowed until the bonnet clears it. It then swings as a
+// rigid link to the socket, retracting before the bonnet closes.
+function syncOpenings() {
+  if (!bonnetStay) return;
+  const raised = T.MathUtils.smoothstep(-bonnet.rotation.z / bonnetStay.userData.raisedAngle, .69, 1);
+  bonnetStay.quaternion.identity().slerp(stayTarget, raised * (1 - amount));
+}
+
 function draw() {
   frame = 0;
   if (motion) {
@@ -95,6 +113,14 @@ function draw() {
     if (t >= 1) motion = null;
     else invalidate();
   }
+  for(const [n,p] of hingeMotions){
+    const t=T.MathUtils.clamp((performance.now()-p.start)/330,0,1);
+    n.object.rotation[n.axis]=T.MathUtils.lerp(p.from,p.to,t*t*(3-2*t));
+    if(t>=1) hingeMotions.delete(n);
+    else invalidate();
+    dirtyGround=true;
+  }
+  syncOpenings();
   if(dirtyGround && updateGround){updateGround();dirtyGround=false;}
   renderer.render(scene,camera);
 }
@@ -195,6 +221,7 @@ function resize() {
   const w=canvas.clientWidth, h=canvas.clientHeight;
   if (!w || !h) return;
   renderer.setSize(w,h,false);
+  if(fuelReturn) camera.position.sub(target).multiplyScalar(fuelScale(w/h)/fuelScale(aspect)).add(target);
   aspect=w/h;
   const portrait=aspect<.87;
   if (explodedTall && portrait!==portraitLayout) {
@@ -251,9 +278,31 @@ function unmatch(keepParts = false) {
   matched=null;camera.clearViewOffset();camera.up.set(0,1,0);
   $('angles').value='';$('ref-line').hidden=true;applyViewport(canvas.clientWidth,canvas.clientHeight);
 }
+const fuelScale = ratio => Math.max(1, .95 / ratio);
+let fuelReturn;
+function frameFuel(open) {
+  if(open && !fuelReturn){
+    fuelReturn={eye:camera.position.clone(),center:target.clone(),fov:camera.fov,userOrbit};
+    userOrbit=true;
+    target.set(1.529,.825,.89);
+    camera.position.set(.428,.194,.477).multiplyScalar(fuelScale(aspect)).add(target);
+    camera.fov=36;
+  }else if(!open && fuelReturn){
+    camera.position.copy(fuelReturn.eye);
+    target.copy(fuelReturn.center);
+    camera.fov=fuelReturn.fov;
+    userOrbit=fuelReturn.userOrbit;
+    fuelReturn=null;
+    if(!userOrbit)frameCamera();
+  }else return;
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
+}
 function clearActions() {
+  fuelReturn=null;
+  hingeMotions.clear();
   for(const a of actions){
-    for(const b of a.nodes){b.object.rotation.copy(b.original);b.object.visible=b.visible;}
+    for(const b of a.nodes){b.open=false;b.object.rotation.copy(b.original);b.object.visible=b.visible;}
     a.active=false;a.button.setAttribute('aria-pressed','false');
   }
 }
@@ -268,7 +317,7 @@ function match(id){
   const v=cfg.views.find(record=>String(record.id)===String(id));
   if(!v)return false;
   reset();matched=v;userOrbit=true;
-  if(v.actions){matched=null;for(const a of actions)if(v.actions.includes(a.label))a.button.click();matched=v;}
+  if(v.actions){matched=null;matchingPhoto=true;for(const a of actions)if(v.actions.includes(a.label))a.button.click();matchingPhoto=false;matched=v;}
   // A calibrated detail view includes the photographed panel position and any occluders.
   const remember = object => photoState.push({object, rotation:object.rotation.clone(), visible:object.visible});
   for (const [name, degrees] of Object.entries(v.rotate || {})) {
@@ -404,7 +453,7 @@ function openExplodedLink() {
   focusAssembly(cfg.parts.some(part => part.node === requested) ? requested : '');
 }
 async function init(){
-  cfg=await (await fetch('studio.json?v=9eaff3344e79')).json();
+  cfg=await (await fetch('studio.json?v=263fad0197ed')).json();
   $('spec').textContent=cfg.subtitle;
   renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:params.has('capture')});
   renderer.setPixelRatio(params.has('capture')?1:Math.min(devicePixelRatio,2));
@@ -420,13 +469,13 @@ async function init(){
   pmrem.dispose();
   scene.environmentIntensity = 32 * .73;
   scene.environmentRotation.y = -1.03;
-  scene.add(new T.HemisphereLight(0xf4f7ff, 0x606066, .83));
-  const key = new T.DirectionalLight(0xfff6eb, 1.15);
+  scene.add(new T.HemisphereLight(0xf4f7ff, 0x606066, 1.16));
+  const key = new T.DirectionalLight(0xfff6eb, 1.62);
   key.position.set(-3,6,3);
   scene.add(key);
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.1,far:22});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.008;
-  const fill = new T.DirectionalLight(0xebf1ff, .52);
+  const fill = new T.DirectionalLight(0xebf1ff, .92);
   fill.position.set(-5,2,-4);
   scene.add(fill);
   studioLights(key, fill, -1);
@@ -436,16 +485,37 @@ async function init(){
   const draco=new T.DRACOLoader().setDecoderPath('/honda-civic-type-r/vendor/');
   const gltf=await new T.GLTFLoader().setDRACOLoader(draco).loadAsync(cfg.model).finally(()=>draco.dispose());
   model=gltf.scene;scene.add(model);model.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;if(o.castShadow)ground.addCaster(o);}});
-  finishSurfaces(model, 4.46, 1.17, 1.44);
+  // Narrow the overhead reflection on the hood without darkening the
+  // reflectors, bare alloy or cabin. Retain the original R513 base coat.
+  model.traverse(o => {
+    const m = o.material;
+    if (!m?.name.startsWith('R513 Rallye Red clear coat')) return;
+    m.envMap = scene.environment;
+    m.envMapRotation.y = scene.environmentRotation.y;
+    m.envMapIntensity = 32 * .52;
+    m.clearcoatRoughness = .065;
+    m.roughness = .185;
+  });
+  finishSurfaces(model, 4.46, 2.3, 1.18);
+  bonnet = model.getObjectByName('Hood');
+  bonnetStay = model.getObjectByName('BonnetStay');
+  if (bonnetStay) stayTarget = new T.Quaternion().setFromUnitVectors(
+    new T.Vector3(0, 0, -1), new T.Vector3(...bonnetStay.userData.raisedDirection));
+
   for(const p of cfg.parts){const object=model.getObjectByName(p.node);if(!object)throw Error('Missing assembly '+p.node);const wide=vec(p.offset),tall=vec(p.portraitOffset||p.offset);parts.push({object,original:object.position.clone(),wide,tall,offset:wide});}
   for(const a of cfg.actions||[]){
     const button=document.createElement('button');button.textContent=a.label;button.setAttribute('aria-pressed','false');$('actions').append(button);
     const nodes=a.nodes.map(n=>{const object=model.getObjectByName(n.node);if(!object)throw Error('Missing pivot '+n.node);return {...n,object,original:object.rotation.clone(),visible:object.visible};});
     const state={...a,nodes,button,active:false};actions.push(state);
-    button.onclick=()=>{stop();if(amount || matched || inspection || photoState.length)resetView();state.active=!state.active;
+    const fuel=nodes[0].node==='FuelDoor';
+    button.onclick=()=>{stop();if(amount || matched || inspection || photoState.length || (fuel && cabin))resetView();state.active=!state.active;
+      if(!matchingPhoto){
+        frameFuel(fuel && state.active);
+        if(fuel && !$('panel').hidden){$('controls').click();$('controls').focus({preventScroll:true});}
+      }
       for(const n of nodes){
         if(n.hidden)n.object.visible=state.active?false:n.visible;
-        else n.object.rotation[n.axis]=n.original[n.axis]+(state.active?T.MathUtils.degToRad(n.degrees):0);
+        else setPanel(n,state.active);
       }
       button.setAttribute('aria-pressed',String(state.active));dirtyGround=true;invalidate();};
   }
@@ -457,9 +527,8 @@ async function init(){
       const action=actions.find(a=>a.nodes.some(n=>n.object.name===name && n.axis));
       if (!action || inspection || matched || cabin) return;
       const n=action.nodes.find(n=>n.object.name===name);
-      const opening=Math.abs(n.object.rotation[n.axis]-n.original[n.axis]) < .001;
-      n.object.rotation[n.axis]=n.original[n.axis]+(opening?T.MathUtils.degToRad(n.degrees):0);
-      action.active=action.nodes.every(b=>Math.abs(b.object.rotation[b.axis]-b.original[b.axis])>.001);
+      setPanel(n,!n.open);
+      action.active=action.nodes.every(b=>b.open);
       action.button.setAttribute('aria-pressed',String(action.active));
       dirtyGround=true;invalidate();
     },
