@@ -90,6 +90,21 @@ def lookup(itinerary: dict, search=None) -> dict:
     search = search or SearchFlights()
     locale = dict(currency="USD", language="en", country="US")
     rows = search._fetch_flights(filters, capture_session=True, **locale)
+    if not rows:  # the narrowed search can come back empty; try the plain route search
+        print("The narrowed search listed nothing; trying the plain route search.", file=sys.stderr)
+        broad = deepcopy(filters)
+        broad.airlines = None
+        broad.layover_restrictions = None
+        for segment in broad.flight_segments:
+            segment.time_restrictions = None
+        rows = search._fetch_flights(broad, capture_session=True, **locale)
+        filters = broad
+        if not rows:  # diagnose: does a one-way search on the same route list anything?
+            one_way = deepcopy(broad)
+            one_way.trip_type = TripType.ONE_WAY
+            one_way.flight_segments = one_way.flight_segments[:1]
+            probe = search._fetch_flights(one_way, capture_session=False, **locale)
+            print(f"One-way probe listed {len(probe or [])} itineraries.", file=sys.stderr)
     outbound = find(rows, out)
     if outbound is None:
         describe(rows)
@@ -109,10 +124,13 @@ def lookup(itinerary: dict, search=None) -> dict:
 
 
 def main() -> int:
+    import logging
+    logging.basicConfig(level=logging.WARNING, stream=sys.stderr, format="reader: %(message)s")
     data = json.loads((Path(__file__).parent / "data.json").read_text())
     try:
         result = lookup(data["itinerary"])
     except Exception as error:  # report, never crash without a result
+        print(f"reader error: {type(error).__name__}: {str(error)[:300]}", file=sys.stderr)
         result = {"status": "error", "price": None, "searches": 0, "note": f"Google Flights lookup failed ({type(error).__name__})."}
     print(json.dumps(result))
     return 0
