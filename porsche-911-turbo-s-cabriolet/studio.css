@@ -201,3 +201,8 @@ a { color: inherit; text-underline-offset: .2em; }
   .cars-back { font-size: 12px; }
 }
 @media (orientation: landscape) and (max-height: 540px) and (max-width: 840px) { .finish { display: none; } }
+
+/* Keep the color swatch when the full paint name would be clipped. */
+@media (max-width: 1370px), (max-height: 540px) {
+  .finish span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+}

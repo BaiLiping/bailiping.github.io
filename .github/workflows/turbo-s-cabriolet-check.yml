@@ -44,7 +44,7 @@ jobs:
         run: |
           cd porsche-911-turbo-s-cabriolet
           cat source/model-a? > source/turbo-s-cabriolet.blend
-          echo "b0f3fed6a4d16daf761daf751ee2a0f1a7342e2d9ada662287fb744159c77a23  source/turbo-s-cabriolet.blend" | sha256sum -c
+          echo "73cde0fda56b32adb195cddc6b78ab56df04efd82de598a7ef5315c464721189  source/turbo-s-cabriolet.blend" | sha256sum -c
           git add source/turbo-s-cabriolet.blend
           if test -d ../renders/check; then
             cp ../renders/check/*.webp comparisons/current/

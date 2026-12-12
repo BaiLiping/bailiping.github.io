@@ -38,7 +38,7 @@ def main():
     web = Path(a.web)
     srv = None
     if not port_open(a.port):
-        srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(a.port), '--bind', '127.0.0.1', '--directory', str(web)],
+        srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(a.port), '--bind', '127.0.0.1', '--directory', str(web.resolve().parent)],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(50):
             if port_open(a.port): break
@@ -47,7 +47,7 @@ def main():
     out = Path(a.out) / a.tag
     out.mkdir(parents=True, exist_ok=True)
     errors = []
-    origin = f'http://127.0.0.1:{a.port}/'
+    origin = f'http://127.0.0.1:{a.port}/{web.resolve().name}/'
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel='chrome', headless=True,

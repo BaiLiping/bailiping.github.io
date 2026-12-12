@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#porsche-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './porsche.glb?v=glb-f9f3459501d1';
+    const modelFile = overrideModel || './porsche.glb?v=glb-ae978f71b39d';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -22,7 +22,7 @@
   <link rel="canonical" href="https://bailiping.com/porsche-911-turbo-s-cabriolet/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2027 Porsche 911 Turbo S Cabriolet (992.2 T-Hybrid) — Gentian Blue Metallic</title>
-  <link rel="stylesheet" href="./studio.css?v=27ea04d2">
+  <link rel="stylesheet" href="./studio.css?v=922413117a">
   <script type="module" src="./studio.js?v=aa67dcc9"></script>
 </head>
 <body>
@@ -101,7 +101,7 @@
           </details>
           <details class="notes"><summary>Model references</summary><div class="sources">
             <p>The 992.2 Turbo S Cabriolet (992652) is reconstructed from Porsche’s 4K configurator views and powertrain illustrations. The dimensions follow the October 2025 EU technical sheet. Trim and model years vary by market. The internal PDK gears use earlier 992.1 diagrams as a guide. The engine castings, wiring, concealed brake parts and seat contours are approximate.</p>
-            <a href="./source/turbo-s-cabriolet.blend" download>Editable Blender model</a> · <a href="./porsche.glb?v=glb-f9f3459501d1" download>GLB</a> · <a href="./source/rebuild.zip" download>Rebuild source</a> · <a href="./review.html">Frame-by-frame review</a> · <a href="./source/frame-review.json">Measurements</a><br>
+            <a href="./source/turbo-s-cabriolet.blend" download>Editable Blender model</a> · <a href="./porsche.glb?v=glb-ae978f71b39d" download>GLB</a> · <a href="./source/rebuild.zip" download>Rebuild source</a> · <a href="./review.html">Frame-by-frame review</a> · <a href="./source/frame-review.json">Measurements</a><br>
             <a href="#rear">Rear three-quarter view</a> · <a href="./source/rear-rebuild.webp">Rear detail comparison</a> · <a href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Compare on Porsche’s configurator</a><br>
             <a href="https://newsroom.porsche.com/en/press-kits/pfv-porsche-911-turbo-s.html">911 Turbo S Press Kit &amp; Powertrain Illustrations · Porsche Newsroom</a><br>
             <a href="https://newsroom.porsche.com/dam/jcr%3Aba520cc9-70d6-4b3b-91f0-514c4b1aa3c7/pag-911-turbo-s-cabriolet-en.pdf">911 Turbo S Cabriolet Technical Data · Porsche AG (PDF)</a><br>
@@ -198,11 +198,11 @@
     // fitted to 20 Porsche studio frames (tools/fit_paint.py in the rebuild archive); the base
     // level and colour were then deepened by eye toward the studio frames' contrast.
     const PAINT_LOOK = {
-      color: [0.020, 0.043, 0.137], metalness: 0.6, roughness: 0.297, clearcoat: 1.0,
-      clearcoatRoughness: 0.035, specular: 0.5, gain: 2.703, base: 0.235, floor: 0.310, floorLo: 0.1,
+      color: [0.0235, 0.049, 0.153], metalness: 0.6, roughness: 0.339, clearcoat: 1.0,
+      clearcoatRoughness: 0.078, specular: 0.5, gain: 2.703, base: 0.235, floor: 0.310, floorLo: 0.1,
       floorHi: 0.6, wall: 1.027, wallLo: -0.06, wallMid: 0.1, wallHi: 0.161, ceiling: 0.43, ceilLo: 0.7,
       ceilHi: 1.3, box: 2.643, boxLo: 0.12, boxHi: 0.75, boxSides: 0.862, boxPhase: 0.18, key: 0.5,
-      keyAz: 0.5, envFollow: 0, envYaw: 0.065, ccF90: 0.48, baseF90: 0.59
+      keyAz: 0.5, envFollow: 0, envYaw: 0.065, ccF90: 0.35, baseF90: 0.59
     };
     try {
       const override = new URLSearchParams(location.search).get('paintenv');
@@ -307,6 +307,8 @@
       }
       contactShadow(1010, 1002, 152, 74, 0.27);
       contactShadow(1020, 1029, 143, 67, 0.45);
+      contactShadow(1108, 1024, 50, 45, 0.64);
+      contactShadow(940, 1024, 50, 45, 0.56);
       contactShadow(1024, 1024, 127, 52, 0.88);
       contactShadow(1024, 1024, 94, 43, 0.72);
       // 992.2 Turbo S wheelbase 2450 mm (+/-68.1 units -> +/-58 px), wide Turbo track (~1583 F / 1600 R -> +/-38 px)
@@ -750,11 +752,11 @@
                         float nv = saturate(dot(normal,geometryViewDir));
                         float hood = smoothstep(.55,.98,worldN.y);
                         float bank = smoothstep(-.075,.23,R.y) * (1.-smoothstep(.26,.64,R.y));
-                        float strip = smoothstep(.07,.111,R.y) * (1.-smoothstep(.115,.24,R.y));
+                        float strip = smoothstep(.01,.13,R.y) * (1.-smoothstep(.16,.33,R.y));
                         float edge = pow(1.-nv,3.);
                         float topBox = (1.-smoothstep(.015,.39,abs(R.y-.125))) * hood;
                         clearcoatSpecularIndirect += vec3(.79,.875,1.) * (
-                          (.012+.083*edge)*bank + .036*strip*(1.-hood)
+                          smoothstep(.27,.75,worldN.y)*((.006+.042*edge)*bank + .015*strip*(1.-hood))
                           + (.03+.63*edge)*topBox );
                       #endif`);
                   };
@@ -768,9 +770,7 @@
                   shared.envMapIntensity = .5;
                 }
                 if (/^Mat_Wheel_Turbonite_/.test(shared.name)) {
-                  shared.envMap = scene.environment;
-                  shared.envMapIntensity = shared.name.endsWith('Lip') ? .82 :
-                    shared.name.endsWith('Wall') ? .75 : 1.12;
+                  shared.color.multiplyScalar(.84);
                 }
                 if (shared.name === 'Mat_PCCB_Caliper_Yellow_TS') {
                   shared.color.setRGB(.86,.43,.002);
@@ -909,7 +909,7 @@
                         float canopy = smoothstep(.20,.91,panelRay.y);
                         float windscreen = smoothstep(.15,.55,abs(glazingN.x));
                         float screen = exp(-8.*(panelRay.z+.18)*(panelRay.z+.18));
-                        float scatter = .011 + .043*canopy + windscreen*canopy*(.020+.095*screen);
+                        float scatter = .003 + .013*canopy + windscreen*canopy*(.006+.028*screen);
                         reflection += vec3(.75,.87,1.) * scatter * smoothstep(.21,.39,diffuseColor.a);
                       `}
                       vec3 transmittedTint = totalDiffuse * diffuseColor.a;
@@ -1743,7 +1743,7 @@
       ["Cabin · Rear seats & cockpit from right-rear", { theta: 1.83637133, phi: 0.97938649, radius: 87.83324458, fov: 57, center: new THREE.Vector3(-27.77777778, 34.72222222, -27.77777778), group: "Interior", roof: "down", wing: "stowed_cradle" }],
       ["Powertrain · 3.6L twin-eTurbo flat-6 engine (rear view)", { theta: 3.129773, phi: 0.988415, radius: 85.6774, fov: 26.0000, center: new THREE.Vector3(-96.2813, 21.1449, -0.2546), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "FanShroud|Intercooler|ChargePipe", isolate: "Pivot_Flat6_Engine", background: "#eeeeed" }],
       ["Powertrain · 3.6L twin-eTurbo engine & titanium exhaust (rear 3/4)", { theta: 2.623566, phi: 1.089653, radius: 88.8987, fov: 27.0000, center: new THREE.Vector3(-100.1308, 19.5203, 0.6297), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "FanShroud|Intercooler|ChargePipe|Exhaust_Tip", isolate: "Pivot_Flat6_Engine|Pivot_Exhaust_System", background: "#eeeeed" }],
-      ["Powertrain · 8-speed hybrid PDK (CDU.50) & 60 kW PMSM electric motor", { theta: -2.153840, phi: 1.184387, radius: 70.9020, fov: 27.0000, center: new THREE.Vector3(-61.3426, 15.5738, 3.7781), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "", isolate: "PDK_(Case|EMotor)", background: "#eeeeed", motorOffset: -13.88888888888889 }],
+      ["Powertrain · 8-speed hybrid PDK (CDU.50) & 60 kW PMSM electric motor", { theta: -2.153840, phi: 1.184387, radius: 70.9020, fov: 27.0000, center: new THREE.Vector3(-61.3426, 15.5738, 3.7781), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "", isolate: "PDK_(Case|EMotor)", background: "#eeeeed", motorOffset: -12.38888888888889 }],
       ["Powertrain · Rolling chassis, AWD & 400V HV routing (front-left 3/4)", { theta: -0.775997, phi: 0.973513, radius: 277.9793, fov: 30.0069, center: new THREE.Vector3(6.9497, 13.3504, -6.2624), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "Chassis_Floor|Chassis_FrunkTub|FuelTank|Radiator|Undertray|FanShroud", isolate: "Pivot_Drivetrain_Chassis|Pivot_Flat6_Engine|Pivot_Exhaust_System|Pivot_Corner_|Pivot_WheelSpin_", background: "#eeeeed" }],
       ["Powertrain · Rolling chassis, AWD & 400V HV routing (rear-left 3/4)", { theta: -2.344059, phi: 0.917707, radius: 292.0691, fov: 27.5540, center: new THREE.Vector3(-22.2465, 2.0447, 12.6847), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "Chassis_Floor|Chassis_FrunkTub|FuelTank|Radiator|Undertray|FanShroud", isolate: "Pivot_Drivetrain_Chassis|Pivot_Flat6_Engine|Pivot_Exhaust_System|Pivot_Corner_|Pivot_WheelSpin_", background: "#eeeeed" }],
     ]);
@@ -2050,9 +2050,11 @@
       const active = presenting || needsRender || opticsMoving || camDelta > 2e-4 || focusDelta > 1e-3 || xrayDelta > 5e-4 || geoMoving;
 
       const ratio = geoMoving || opticsMoving || camDelta > 2e-4 || focusDelta > 1e-3 ? motionRatio : stillRatio();
-      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+      const resolutionChanged = renderer.getPixelRatio() !== ratio;
+      if (resolutionChanged) renderer.setPixelRatio(ratio);
       if (!active) {
         wasMoving = false;
+        if (!shadowDirty && !resolutionChanged) return;
         if (shadowDirty) renderer.shadowMap.needsUpdate = true;
         orientPaintEnvironment();
         renderer.render(scene, camera);
