@@ -43,6 +43,21 @@ class Cabin(Detail):
             ('satin',(.42,.43,.45),.73,.27),('pad',(.025,.027,.029),0,.58)]:
             self.create_material(key,val,metal,rough)
 
+    def pack(self):
+        super().pack()
+        if not self.crv:return
+        # Match the indirect lighting on the original pillar trim and
+        # headliner. Store closed-door and open-door visibility separately.
+        for mesh in self.doc['meshes']:
+            if not mesh.get('name','').startswith(('CRV_SeatBelt_', 'CRV_Int_Headliner_Handles')):continue
+            for part in mesh['primitives']:
+                if part['material']!=self.mats['roof']:continue
+                attrs=part['attributes']
+                count=self.doc['accessors'][attrs['POSITION']]['count']
+                values=np.broadcast_to(np.array([.078,.194],dtype='<f4'),(count,2))
+                attrs['_STUDIO_VISIBILITY']=len(self.doc['accessors'])
+                self.doc['accessors'].append(dict(bufferView=self.blob(values.tobytes()),componentType=5126,count=count,type='VEC2'))
+
     def start(self,name,rename=None):
         self.part(PIVOT,rename or name,name if any(n['name']==name for n in self.nodes) else None)
         if rename:
@@ -150,7 +165,7 @@ class Cabin(Detail):
         self.frame()
 
     def guide(self,c,side,tilt,slider=False,axis=X):
-        self.frame(c,x=axis,z=[tilt,0,1])
+        self.frame(c,x=axis,z=[tilt,-side*.338 if slider else 0,1])
         s=side
         if slider:
             self.box('dark',(0,18*s,0),(81,19,205),9)
@@ -432,13 +447,15 @@ def crv_belts(d):
     for s in (-1,1):
         d.receiver((-109,s*132,676),(-203,s*136,482),.34)
         d.frame((-251,706*s,860),z=[-.03,-s*.105,1])
-        d.soft('dark',(0,0,0),(109,54,967),18)
-        d.soft('roof',(0,-s*10,450),(114,66,478),26)
-        d.soft('roof',(-5,-s*51,689),(131,131,75),24)
+        d.soft('dark',(0,0,-94),(105,53,780),18)
+        # Match the inward slope of the side glass. The top must clear
+        # the narrow roof rail even when both doors are closed.
+        d.frame((-247,s*616,1320),z=[-.032,-s*.356,1])
+        d.soft('roof',(0,0,0),(84,37,537),15)
         d.frame()
-        d.guide((-267,s*620,1348),s,-.035,slider=True)
-        track=d.band([(-270,s*634,1383),(-268,s*614,1320),(-257,s*623,1125),
-                      (-247,s*641,887),(-236,s*647,620),(-222,s*650,419)])
+        d.guide((-249,s*589,1335),s,-.035,slider=True)
+        track=d.band([(-251,s*590,1370),(-249,s*578,1309),(-243,s*614,1125),
+                      (-240,s*641,887),(-236,s*647,620),(-222,s*650,419)])
         d.latch(track(432),[-.04,0,1],-s)
         d.pin('resin',(-222,s*635,425),(-222,s*690,425),24)
         d.pin('satin',(-222,s*633,425),(-222,s*640,425),8,6)
@@ -447,10 +464,13 @@ def crv_belts(d):
         # The rear belts cross the outer edge of the back cushion and
         # disappear into the trim behind the rear doors.
         d.frame((-1164,s*651,1121),x=Z,z=[1,0,.24])
-        d.soft('roof',(119,0,-8),(574,130,67),24)
+
         d.soft('dark',(-215,0,-3),(359,92,58),23)
         d.frame()
-        d.soft('roof',(-1192,s*602,1262),(107,144,148),25)
+        d.frame((-1175,s*620,1297),z=[.064,-s*.332,1])
+        d.soft('roof',(0,0,0),(92,45,582),17)
+        d.frame()
+        d.soft('roof',(-1177,s*590,1262),(80,105,127),23)
         d.guide((-1140,566*s,1271),1,-.12,axis=Y)
         track=d.band([(-1155,s*567,1281),(-1129,s*566,1240),(-1104,s*553,1130),
                       (-1054,s*551,1073),(-1023,s*555,962),(-953,s*565,742),(-924,s*591,596),

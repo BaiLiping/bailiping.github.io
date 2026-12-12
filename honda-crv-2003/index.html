@@ -8,7 +8,7 @@
   <script>
     if (location.hash === '#crv-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './honda-crv-2003.glb?v=269c315a880c';
+    const modelFile = overrideModel || './honda-crv-2003.glb?v=b4713ed351e0';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -19,14 +19,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2003 Honda CR-V EX 4WD (RD7)">
   <meta property="og:url" content="https://bailiping.com/honda-crv-2003/">
-  <meta property="og:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=03d19ce3d1">
+  <meta property="og:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=9b8503308d">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2003 Honda CR-V EX 4WD (RD7)">
-  <meta name="twitter:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=03d19ce3d1">
+  <meta name="twitter:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=9b8503308d">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model">
   <link rel="canonical" href="https://bailiping.com/honda-crv-2003/" />
   <link rel="icon" href="/favicon.ico" />
@@ -76,7 +76,7 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 2003 Honda CR-V"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=03d19ce3d1" width="1200" height="630" alt="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model" decoding="async">
+    <img src="./preview.jpg?v=9b8503308d" width="1200" height="630" alt="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -111,7 +111,7 @@
             <p>D opens all four doors. 1–4 operate each door individually. F opens the hood, K swings the right-hinged rear tailgate &amp; spare tire, L flips up the rear hatch glass, T deploys the folding cargo picnic table, U slides the moonroof, G opens the fuel filler, and V sweeps the wipers.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · Space rev K24A1 · M sound · H hide controls</p>
           </details>
-          <details class="notes"><summary>Model references</summary><div class="sources" id="reference-sources"><p><a href="./honda-crv-2003.glb?v=269c315a880c" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
+          <details class="notes"><summary>Model references</summary><div class="sources" id="reference-sources"><p><a href="./honda-crv-2003.glb?v=b4713ed351e0" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
             <p>Photo-matched 2003 USDM Honda CR-V EX 4WD (RD7 pre-facelift) reconstruction in Eternal Blue Pearl (B-96P) with unpainted dark-charcoal lower cladding and a black cloth interior. Equipped with the K24A1 2.4L DOHC i-VTEC inline-four (160 hp, 162 lb-ft), dash-mounted 4-speed automatic with Grade Logic Control, Real Time™ 4WD, 15&quot; 5-split-spoke EX alloys on P205/70R15 tires, power moonroof, right-hinged spare-carrying tailgate, independent flip-up rear glass, and built-in folding cargo picnic table (2,620 mm wheelbase, 4,537 mm overall length, 3,347 lbs curb weight).</p>
             <a href="#rear">Rear three-quarter view</a> · <a href="#crv-views">Compare with reference photos</a> · <a href="./frame-by-frame/">Frame-by-frame outline audit</a><br>
             <a href="https://hondanews.com/en-US/honda-automobiles/releases/release-9f9a8b5d2cfa6463d9dc60004c34c6cf-2003-honda-cr-v-specifications">American Honda Newsroom · 2003 Honda CR-V Official Press Archive &amp; Specifications</a><br>
@@ -770,7 +770,8 @@
                 : /Glass_Quarter/.test(obj.name) ? 'GQ'
                 : /Glass_Sunroof|Sunroof_Glass/.test(obj.name) ? 'GS'
                 : /Glass_Windshield/.test(obj.name) ? 'GW' : '';
-              const parentName = obj.parent?.name || '';
+              const parentName = obj.parent?.parent?.name === 'Pivot_Interior_Cabin'
+                ? 'Pivot_Interior_Cabin' : obj.parent?.name || '';
               const enclosure = !obj.geometry.hasAttribute('_studio_visibility') ? ''
                 : /Interior_Cabin|Pivot_Door_|Pivot_PicnicTable|Pivot_SteeringWheel/.test(parentName) ? 'cabin'
                 : /Pivot_Engine_K24A1/.test(parentName) || obj.material.name === 'Mat_Engine_Bay_Wall' ? 'engine'
