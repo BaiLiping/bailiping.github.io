@@ -1,0 +1,25 @@
+name: Assemble the Cabriolet master with refined bodywork and badges
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/assemble-cabriolet-curves.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    if: github.event.head_commit.message == 'Stage the verified Cabriolet body and badge master in four parts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: porsche-911-turbo-s-cabriolet/source
+      - name: Reassemble and verify the editable Blender file
+        working-directory: porsche-911-turbo-s-cabriolet/source
+        run: |
+          set -eu
+          cat model-aa model-ab model-ac model-ad > turbo-s-cabriolet.blend
+          echo "ce2740803aeca5e22b714c001ae26a8adc74fb8ca6b83e9b3d867d9f6a0d1127  turbo-s-cabriolet.blend" | sha256sum -c
+          git add -- turbo-s-cabriolet.blend
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update the editable Cabriolet master with fitted bodywork and Turbonite emblems" -- turbo-s-cabriolet.blend
+          git push origin HEAD:main
