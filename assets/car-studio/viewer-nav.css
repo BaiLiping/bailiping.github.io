@@ -30,3 +30,34 @@
   .mode-switch { flex-shrink: 1; min-width: 0; }
   .mode-switch a { padding-inline: 6px; font-size: 12px; }
 }
+
+/* The same still remains visible if WebGL cannot initialize. */
+#loader.model-poster {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  padding: var(--header-height) 0 max(12px, env(safe-area-inset-bottom));
+  background: white;
+}
+#loader.model-poster.done {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.model-poster img {
+  width: 100%;
+  max-width: 1200px;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.model-poster #load-status {
+  position: static;
+  transform: none;
+  margin: 0;
+  padding: 8px 0;
+  max-width: min(90%, 54em);
+  font-size: 13px;
+  text-align: center;
+}

@@ -69,13 +69,16 @@ def main():
             <strong>{title}</strong>
           </a>''')
 
-        # Only update the version for this viewer's own Open Graph and X images.
+        # Keep the loader and both sharing services on the same model revision.
         viewer = source.with_name('index.html')
         text = viewer.read_text()
+        poster_url = versioned(source)
         image_tag = r'(<meta (?:property="og:image"|name="twitter:image") content=")[^"]+'
-        updated, count = re.subn(image_tag, rf'\g<1>{SITE}{versioned(source)}', text)
+        updated, count = re.subn(image_tag, rf'\g<1>{SITE}{poster_url}', text)
         if count != 2:
             raise ValueError(f'Expected both sharing image tags in {viewer}')
+        updated = re.sub(r'<img src="\./preview\.jpg(?:\?v=[0-9a-f]+)?"',
+                         f'<img src="./{poster_url.rsplit("/", 1)[-1]}"', updated)
         if updated != text:
             viewer.write_text(updated)
 
