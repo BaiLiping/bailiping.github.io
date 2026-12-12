@@ -55,24 +55,28 @@ def main():
             page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1, reduced_motion='reduce')
             page.on('pageerror', lambda e: (print(str(e),flush=True),errors.append(str(e))))
             page.on('console', lambda m: (print(m.text[:600],flush=True),errors.append('console ' + m.text)) if m.type == 'error' else None)
-            page.goto(origin + '?frame=0&compare=1#porsche-views')
-            page.wait_for_function('window.__studioDiag?.loaded && document.documentElement.classList.contains("compare-photos")', timeout=90000)
+            ids = parse_frames(a.frames, views)
+            page.set_default_timeout(120000)
+            page.goto(origin + '?frame='+str(ids[0])+'&compare=1#porsche-views')
+            page.wait_for_function('window.__studioDiag?.loaded && document.documentElement.classList.contains("compare-photos")', timeout=180000)
             page.add_style_tag(content='#studio-header,#photo-footer,#comparison-controls,.photo-frame::after{display:none!important}'
                                        '#photo-room{inset:0!important;grid-template-rows:100%!important}#photo-room figure{width:100%;height:100%}')
             page.eval_on_selector('#comparison-split', '(el,v)=>{el.value=String(v);el.dispatchEvent(new Event("input"))}', a.photo)
-            for i in parse_frames(a.frames, views):
+            for i in ids:
                 view = views[i]
                 w, h = round(view['width'] / a.scale), round(view['height'] / a.scale)
-                page.set_viewport_size({'width': w, 'height': h})
-                page.locator('#photo-angle').select_option(index=i, force=True)
-                page.wait_for_function('id=>document.querySelector("#photo").complete && document.querySelector("#photo").currentSrc.includes(id+".webp") && window.__studioDiag.selectedView===document.querySelector("#photo-angle").selectedOptions[0].text', arg=view['id'], timeout=60000)
+                if page.viewport_size != {'width': w, 'height': h}:
+                    page.set_viewport_size({'width': w, 'height': h})
+                if i != ids[0]:
+                    page.locator('#photo-angle').select_option(index=i, force=True)
+                page.wait_for_function('id=>document.querySelector("#photo").complete && document.querySelector("#photo").currentSrc.includes(id+".webp") && window.__studioDiag.selectedView===document.querySelector("#photo-angle").selectedOptions[0].text', arg=view['id'], timeout=120000)
                 page.evaluate('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
-                page.wait_for_function('window.__studioDiag.framingSettled', timeout=60000)
+                page.wait_for_function('window.__studioDiag.framingSettled', timeout=120000)
                 page.evaluate('()=>new Promise(done=>setTimeout(done,150))')
                 box = page.locator('.photo-frame').bounding_box()
                 if max(abs(box['width'] - w), abs(box['height'] - h), abs(box['x']), abs(box['y'])) > 1.5:
                     print('WARN box', i, box, w, h)
-                image = Image.open(io.BytesIO(page.screenshot(type='png'))).convert('RGB')
+                image = Image.open(io.BytesIO(page.screenshot(type='png', timeout=120000))).convert('RGB')
                 path = out / (view['id'] + '.webp')
                 image.save(path, quality=91, method=3)
                 print(i, path, flush=True)
@@ -81,6 +85,7 @@ def main():
         if srv: srv.terminate()
     if errors:
         print('ERRORS:', errors[:20])
+        if any('Shader Error' in e or 'WebGLProgram' in e or 'ReferenceError' in e for e in errors): raise RuntimeError('Viewer failed to render')
 
 if __name__ == '__main__':
     main()
