@@ -1,0 +1,387 @@
+{
+  "model": {
+    "sha256": "be44d516431563982d72fe3a89e5013df74ac05b5cf5bb39f52caaa266649e0e",
+    "bytes": 5975364,
+    "positions": 872323,
+    "triangles": 1118879,
+    "meshes": 384,
+    "pivots": 21,
+    "dimensions_mm": {
+      "length": 4753.6,
+      "mirror_width": 2124.5,
+      "body_width": 1919.8,
+      "height": 1623.9,
+      "width_across_tires": 1893.5,
+      "gemini_width": 1888.2
+    }
+  },
+  "baseline_sha256": "dbfa5aa777e89699136e55ad8f63a17a96f9627cf8bb251f1253fca368bc7ec5",
+  "units": "Native image pixels, all cameras held fixed between revisions.",
+  "method": "One-way distance from fixed photo samples to the closest projected outline pixel. Samples lie on strong edges near the baseline contour at least 792 mm above the floor and less than 954 mm from the vehicle center plane. See measure/method.txt in exterior-refinement.zip for sampling details.",
+  "limitations": "These same photos guided the fit. Some detected edges may correspond to trim or reflections. The upper-body metric excludes wheels and lower body. The separate historical comparison in benchmark-data.json used whole-car masks.",
+  "photos_with_lower_median": 25,
+  "upper_body": {
+    "orbit": {
+      "samples": 8234,
+      "previous_median_px": 9.434,
+      "median_px": 5.177,
+      "previous_p90_px": 21.977,
+      "p90_px": 20.0
+    },
+    "stills": {
+      "samples": 3443,
+      "previous_median_px": 9.595,
+      "median_px": 7.834,
+      "previous_p90_px": 21.557,
+      "p90_px": 22.423
+    },
+    "all": {
+      "samples": 11677,
+      "previous_median_px": 9.496,
+      "median_px": 5.89,
+      "previous_p90_px": 21.91,
+      "p90_px": 20.978
+    },
+    "jam-view-00": {
+      "samples": 378,
+      "previous_median_px": 14.021,
+      "median_px": 4.926,
+      "previous_p90_px": 20.0,
+      "p90_px": 19.0
+    },
+    "jam-view-01": {
+      "samples": 371,
+      "previous_median_px": 14.297,
+      "median_px": 5.068,
+      "previous_p90_px": 19.786,
+      "p90_px": 17.0
+    },
+    "jam-view-02": {
+      "samples": 435,
+      "previous_median_px": 12.305,
+      "median_px": 6.721,
+      "previous_p90_px": 21.0,
+      "p90_px": 26.326
+    },
+    "jam-view-03": {
+      "samples": 633,
+      "previous_median_px": 10.261,
+      "median_px": 4.999,
+      "previous_p90_px": 16.685,
+      "p90_px": 12.557
+    },
+    "jam-view-04": {
+      "samples": 570,
+      "previous_median_px": 4.0,
+      "median_px": 2.828,
+      "previous_p90_px": 12.82,
+      "p90_px": 6.517
+    },
+    "jam-view-05": {
+      "samples": 511,
+      "previous_median_px": 4.0,
+      "median_px": 3.999,
+      "previous_p90_px": 20.914,
+      "p90_px": 22.583
+    },
+    "jam-view-06": {
+      "samples": 404,
+      "previous_median_px": 7.904,
+      "median_px": 6.965,
+      "previous_p90_px": 23.701,
+      "p90_px": 23.929
+    },
+    "jam-view-07": {
+      "samples": 309,
+      "previous_median_px": 17.0,
+      "median_px": 7.9,
+      "previous_p90_px": 27.797,
+      "p90_px": 21.939
+    },
+    "jam-view-08": {
+      "samples": 215,
+      "previous_median_px": 21.376,
+      "median_px": 14.0,
+      "previous_p90_px": 35.826,
+      "p90_px": 36.528
+    },
+    "jam-view-09": {
+      "samples": 254,
+      "previous_median_px": 18.551,
+      "median_px": 7.337,
+      "previous_p90_px": 24.981,
+      "p90_px": 23.62
+    },
+    "jam-view-10": {
+      "samples": 327,
+      "previous_median_px": 9.324,
+      "median_px": 5.217,
+      "previous_p90_px": 20.394,
+      "p90_px": 21.897
+    },
+    "jam-view-11": {
+      "samples": 389,
+      "previous_median_px": 6.804,
+      "median_px": 3.279,
+      "previous_p90_px": 17.0,
+      "p90_px": 16.167
+    },
+    "jam-view-12": {
+      "samples": 505,
+      "previous_median_px": 2.0,
+      "median_px": 3.303,
+      "previous_p90_px": 17.601,
+      "p90_px": 11.124
+    },
+    "jam-view-13": {
+      "samples": 601,
+      "previous_median_px": 5.0,
+      "median_px": 4.553,
+      "previous_p90_px": 19.0,
+      "p90_px": 8.802
+    },
+    "jam-view-14": {
+      "samples": 533,
+      "previous_median_px": 6.892,
+      "median_px": 3.999,
+      "previous_p90_px": 27.346,
+      "p90_px": 25.835
+    },
+    "jam-view-15": {
+      "samples": 385,
+      "previous_median_px": 11.555,
+      "median_px": 6.517,
+      "previous_p90_px": 20.487,
+      "p90_px": 20.579
+    },
+    "jam-view-16": {
+      "samples": 393,
+      "previous_median_px": 12.438,
+      "median_px": 5.286,
+      "previous_p90_px": 22.976,
+      "p90_px": 22.976
+    },
+    "jam-view-17": {
+      "samples": 305,
+      "previous_median_px": 18.736,
+      "median_px": 9.57,
+      "previous_p90_px": 25.353,
+      "p90_px": 22.207
+    },
+    "jam-view-18": {
+      "samples": 413,
+      "previous_median_px": 18.384,
+      "median_px": 10.264,
+      "previous_p90_px": 31.797,
+      "p90_px": 20.835
+    },
+    "jam-view-19": {
+      "samples": 303,
+      "previous_median_px": 14.999,
+      "median_px": 7.836,
+      "previous_p90_px": 21.543,
+      "p90_px": 19.981
+    },
+    "jam-view-20": {
+      "samples": 362,
+      "previous_median_px": 6.806,
+      "median_px": 8.529,
+      "previous_p90_px": 27.444,
+      "p90_px": 23.937
+    },
+    "jam-view-21": {
+      "samples": 560,
+      "previous_median_px": 8.389,
+      "median_px": 7.735,
+      "previous_p90_px": 16.577,
+      "p90_px": 17.129
+    },
+    "jam-view-22": {
+      "samples": 438,
+      "previous_median_px": 9.379,
+      "median_px": 6.283,
+      "previous_p90_px": 19.937,
+      "p90_px": 24.059
+    },
+    "jam-view-23": {
+      "samples": 254,
+      "previous_median_px": 17.099,
+      "median_px": 8.54,
+      "previous_p90_px": 42.192,
+      "p90_px": 43.156
+    },
+    "jam-view-24": {
+      "samples": 402,
+      "previous_median_px": 7.818,
+      "median_px": 8.368,
+      "previous_p90_px": 20.879,
+      "p90_px": 22.962
+    },
+    "jam-view-25": {
+      "samples": 561,
+      "previous_median_px": 7.0,
+      "median_px": 4.794,
+      "previous_p90_px": 11.31,
+      "p90_px": 10.697
+    },
+    "jam-view-26": {
+      "samples": 393,
+      "previous_median_px": 13.3,
+      "median_px": 11.385,
+      "previous_p90_px": 21.0,
+      "p90_px": 24.079
+    },
+    "jam-view-27": {
+      "samples": 473,
+      "previous_median_px": 14.886,
+      "median_px": 13.0,
+      "previous_p90_px": 23.102,
+      "p90_px": 19.863
+    }
+  },
+  "rear_reflectors": {
+    "method": "Euclidean distance between the projected reflector centroid and the largest red region in each local photo crop. Three centered rear angles per set, both sides. Small oblique areas are sensitive to occlusion.",
+    "orbit_views_07_08_09": {
+      "observations": 6,
+      "previous_median_px": 57.47,
+      "median_px": 9.14
+    },
+    "stills_22_23_24": {
+      "observations": 6,
+      "previous_median_px": 67.56,
+      "median_px": 13.58
+    },
+    "columns": [
+      "photo_index",
+      "side_minus_left_plus_right",
+      "photo_x",
+      "photo_y",
+      "baseline_x",
+      "baseline_y",
+      "revised_x",
+      "revised_y"
+    ],
+    "points": [
+      [
+        7.0,
+        -1.0,
+        1683.119,
+        1317.47,
+        1731.496,
+        1353.687,
+        1675.527,
+        1327.186
+      ],
+      [
+        7.0,
+        1.0,
+        2270.767,
+        1278.464,
+        2232.855,
+        1317.624,
+        2266.846,
+        1287.249
+      ],
+      [
+        8.0,
+        -1.0,
+        1158.814,
+        1316.679,
+        1198.716,
+        1350.987,
+        1145.526,
+        1321.681
+      ],
+      [
+        8.0,
+        1.0,
+        1844.722,
+        1307.483,
+        1790.353,
+        1345.338,
+        1841.155,
+        1315.374
+      ],
+      [
+        9.0,
+        -1.0,
+        714.672,
+        1290.168,
+        747.321,
+        1321.019,
+        709.209,
+        1291.127
+      ],
+      [
+        9.0,
+        1.0,
+        1334.045,
+        1313.792,
+        1275.745,
+        1346.639,
+        1331.83,
+        1319.514
+      ],
+      [
+        22.0,
+        -1.0,
+        1880.605,
+        1252.368,
+        1943.779,
+        1277.373,
+        1895.954,
+        1252.159
+      ],
+      [
+        22.0,
+        1.0,
+        2280.021,
+        1190.77,
+        2265.746,
+        1215.504,
+        2278.084,
+        1185.002
+      ],
+      [
+        23.0,
+        -1.0,
+        834.234,
+        1315.311,
+        901.363,
+        1317.684,
+        833.07,
+        1281.4
+      ],
+      [
+        23.0,
+        1.0,
+        1718.837,
+        1303.766,
+        1651.235,
+        1312.42,
+        1715.836,
+        1275.663
+      ],
+      [
+        24.0,
+        -1.0,
+        220.725,
+        1216.377,
+        235.764,
+        1238.507,
+        216.783,
+        1205.238
+      ],
+      [
+        24.0,
+        1.0,
+        690.356,
+        1272.347,
+        626.827,
+        1303.543,
+        680.273,
+        1277.099
+      ]
+    ]
+  }
+}

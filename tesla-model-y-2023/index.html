@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="modulepreload" href="./vendor/three-r170.js?v=1d65f356">
-  <link rel="modulepreload" href="./model-y-config.js?v=my23-dbfa5aa7-2">
+  <link rel="modulepreload" href="./model-y-config.js?v=my23-be44d516-1">
   <script>
     function openTechnicalBookmark() {
       const inspection = ['#electric-drive', '#battery', '#battery-modules', '#front-motor', '#rear-motor', '#exploded'];
@@ -17,7 +17,7 @@
     window.addEventListener('hashchange', openTechnicalBookmark);
     if (location.hash === '#tesla-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './model-y.glb?v=my23-dbfa5aa7-2';
+    const modelFile = overrideModel || './model-y.glb?v=my23-be44d516-1';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -33,8 +33,8 @@
   <meta property="og:title" content="2023 Tesla Model Y — Long Range AWD" />
   <meta property="og:description" content="Explore the photo-matched 2023 Tesla Model Y Long Range AWD in 3D, with animated exploded assembly, cabin view, and frame-by-frame studio Compare." />
   <meta property="og:image" content="https://bailiping.com/tesla-model-y-2023/poster.webp" />
-  <link rel="stylesheet" href="./studio.css?v=my23-dbfa5aa7-2">
-  <script type="module" src="./studio.js?v=my23-dbfa5aa7-2"></script>
+  <link rel="stylesheet" href="./studio.css?v=my23-be44d516-1">
+  <script type="module" src="./studio.js?v=my23-be44d516-1"></script>
 </head>
 <body>
   <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">The interactive 2023 Tesla Model Y viewer requires JavaScript.</p></noscript>
@@ -115,7 +115,9 @@
             <a href="./benchmark.html">Photo benchmark and factory measurements</a><br>
             <a href="https://www.carla.se/bil/tesla-model-y-2023-daanvk29io6g00dg9r90">2023 blue studio car · Carla / Spinio</a><br>
             <a href="https://static.nhtsa.gov/odi/tsbs/2023/MC-10247399-9999.pdf#page=264">2023 Model Y Owner’s Manual · Dimensions (PDF)</a><br>
-            <a href="editable-model.zip" download>Editable Blender model and build scripts</a><br>
+            <a href="model-y.glb?v=my23-be44d516-1" download>Refined 3D model (GLB)</a><br>
+            <a href="editable-model.zip" download>Base Blender model and exporter</a><br>
+            <a href="exterior-refinement.zip" download>Exterior refinement scripts</a><br>
             <a href="https://sketchfab.com/3d-models/tesla-model-y-2021-c0a86cac582d4b33aba0fb1b1912d970">Body geometry adapted from Tesla Model Y 2021 by 763468712</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>
             <a href="technical.html#exploded">51-assembly drawing</a> · <a href="technical.html#electric-drive">Electric drivetrain</a><br>
             <a href="review.html">Earlier photo comparisons and technical sources</a><br>
@@ -129,8 +131,9 @@
 
   <script type="module">
     import * as THREE from './vendor/three-r170.js?v=1d65f356';
-    import { createPlanarMirror } from './mirror-reflection.js?v=my23-dbfa5aa7-2';
+    import { createPlanarMirror } from './mirror-reflection.js?v=my23-be44d516-1';
     import {
+      ASSET_VERSION,
       VEHICLE,
       SCENE_TUNING,
       CAMERAS,
@@ -140,7 +143,7 @@
       NAME_PATTERNS,
       loadViews,
       PART_CATALOG,
-    } from './model-y-config.js?v=my23-dbfa5aa7-2';
+    } from './model-y-config.js?v=my23-be44d516-1';
     const { GLTFLoader, DRACOLoader } = THREE;
 
     // Sync swatch & paint label with config
@@ -190,26 +193,38 @@
     scene.background = new THREE.Color(BG_HEX);
     scene.fog = new THREE.FogExp2(BG_HEX, studioFogDensity);
 
-    // Long studio side banks read as a continuous horizon across metallic clearcoat paint.
+    // A continuous ceiling bounce, long strip lights and two softboxes. Their
+    // different heights let the hood crown and both door creases read in orbit.
     const pmrem = new THREE.PMREMGenerator(renderer);
     const panorama = document.createElement('canvas');
-    panorama.width = 256;
-    panorama.height = 128;
+    panorama.width = 1024;
+    panorama.height = 512;
     const context = panorama.getContext('2d');
     const pixels = context.createImageData(panorama.width, panorama.height);
     const radiance = pixels.data;
-    for (let y = 0; y < panorama.height; y++) {
-      const elevation = (0.5 - (y + 0.5) / panorama.height) * Math.PI;
-      const band = THREE.MathUtils.smoothstep(elevation, 0.14, 0.41)
-        * (1 - THREE.MathUtils.smoothstep(elevation, 0.58, 1.10));
-      const floor = 0.75 * THREE.MathUtils.smoothstep(-elevation, 0.20, 0.65);
-      for (let x = 0; x < panorama.width; x++) {
-        const azimuth = ((x + 0.5) / panorama.width - 0.5) * Math.PI * 2;
-        const sides = 0.5 - 0.5 * Math.cos(2 * (azimuth + 0.18));
-        const bank = 0.40 + 3.7 * sides + 0.85 * Math.max(0, Math.cos(azimuth - 0.50));
-        const luminance = 0.13 + floor + bank * band;
+    const smooth = (lo, hi, x) => THREE.MathUtils.smoothstep(x, lo, hi);
+    const band = (x, start, end, blur) =>
+      smooth(start - blur, start + blur, x) * (1 - smooth(end - blur, end + blur, x));
+    for (let x = 0; x < panorama.width; x++) {
+      const az = ((x + 0.5) / panorama.width - 0.5) * 2 * Math.PI;
+      const side = Math.sin(az) ** 2;
+      const bank = 0.40 + 0.60 * side;
+      const rear = Math.cos(az + 0.15);
+      const rise = 0.09 * Math.cos(2 * az - 0.24);
+      const box = smooth(0.52, 0.84, Math.cos(az - 1.12)) +
+        smooth(0.75, 0.95, Math.cos(az + 2.45));
+      for (let y = 0; y < panorama.height; y++) {
+        const el = (0.5 - (y + 0.5) / panorama.height) * Math.PI;
+        const wall = bank * band(el + rise, 0.13, 0.54, 0.078);
+        const strip = (0.42 + 0.58 * side) * band(el + rise, 0.47, 0.545, 0.034);
+        const skylight = (0.23 + 0.77 * box) * band(el, 0.70, 1.22, 0.12);
+        const floor = smooth(0.09, 0.53, -el) * (0.125 + 0.05 * rear);
+        const light = 0.026 + 0.34 * wall + 0.74 * strip + 0.36 * skylight + floor
+          + 0.083 * smooth(0.83, 1.55, el) + 0.11 * box * band(el, -0.07, 0.29, 0.10);
         const offset = 4 * (y * panorama.width + x);
-        radiance[offset] = radiance[offset + 1] = radiance[offset + 2] = Math.round(255 * luminance / 4);
+        radiance[offset] = Math.round(251 * light);
+        radiance[offset + 1] = Math.round(253 * light);
+        radiance[offset + 2] = Math.round(255 * light);
         radiance[offset + 3] = 255;
       }
     }
@@ -226,7 +241,7 @@
 
     const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 1.0, 4000);
 
-    const hemi = new THREE.HemisphereLight(0xf4f6fa, 0xb6b3b1, 0.95);
+    const hemi = new THREE.HemisphereLight(0xf4f6fa, 0x8c919a, 0.48);
     scene.add(hemi);
 
     const keyLight = new THREE.DirectionalLight(0xfffefa, exteriorKeyGain);
@@ -252,65 +267,30 @@
     // -----------------------------------------------------------------------
     // 3. Studio floor
     // -----------------------------------------------------------------------
-    let showroomFloor = null;
-    function buildSpecimenFloor() {
-      const c = document.createElement('canvas');
-      c.width = c.height = 1024;
-      const ctx = c.getContext('2d');
-      ctx.scale(0.5, 0.5);
-      ctx.fillStyle = '#dadee1';
-      ctx.fillRect(0, 0, 2048, 2048);
-
-      function contactShadow(cx, cy, rx, ry, opacity) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(rx, ry);
-        const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-        gradient.addColorStop(0, `rgba(24,29,35,${opacity})`);
-        gradient.addColorStop(0.58, `rgba(24,29,35,${opacity * 0.72})`);
-        gradient.addColorStop(1, 'rgba(24,29,35,0)');
-        ctx.fillStyle = gradient;
-        ctx.fillRect(-1, -1, 2, 2);
-        ctx.restore();
-      }
-      const cs = SCENE_TUNING.contactShadows;
-      for (const [cx, cy, rx, ry, op] of cs.chassis) contactShadow(cx, cy, rx, ry, op);
-      for (const axle of cs.axles) {
-        for (const side of cs.sides) {
-          contactShadow(1024 + axle, 1024 + side, cs.tireRx, cs.tireRy, cs.tireOpacity);
-        }
-      }
-
-      const tex = new THREE.CanvasTexture(c);
-      tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-      tex.colorSpace = THREE.SRGBColorSpace;
-      const geo = new THREE.PlaneGeometry(24000, 24000);
-      tex.repeat.set(10, 10);
-      tex.offset.set(-4.5, -4.5);
-      const mat = new THREE.MeshStandardMaterial({
-        map: tex,
-        roughness: 0.90,
-        metalness: 0.02,
-      });
-      const fadeNear = SCENE_TUNING.floorFadeNear.toFixed(1);
-      const fadeFar = SCENE_TUNING.floorFadeFar.toFixed(1);
-      mat.onBeforeCompile = shader => {
-        shader.vertexShader = 'varying vec2 vGround;\n' + shader.vertexShader.replace(
-          '#include <begin_vertex>', '#include <begin_vertex>\nvGround = position.xy;'
-        );
-        shader.fragmentShader = 'varying vec2 vGround;\n' + shader.fragmentShader.replace(
-          '#include <fog_fragment>',
-          `gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(${fadeNear}, ${fadeFar}, length(vGround)));`
-        );
-      };
-      const floor = new THREE.Mesh(geo, mat);
-      floor.rotation.x = -Math.PI / 2;
-      floor.position.y = -0.1;
-      floor.receiveShadow = true;
-      scene.add(floor);
-      return floor;
-    }
-    showroomFloor = buildSpecimenFloor();
+    // The mat records soft shadow coverage from the assembled mesh. Keep its
+    // colors independent of exposure, with all four contacts on the axle lines.
+    const matImage = new Image();
+    const groundMap = new THREE.CanvasTexture(matImage);
+    groundMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    groundMap.colorSpace = THREE.SRGBColorSpace;
+    const floorMaterial = new THREE.MeshStandardMaterial({
+      map: groundMap, toneMapped: false, transparent: true, depthWrite: false,
+    });
+    floorMaterial.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <opaque_fragment>', 'gl_FragColor = diffuseColor;')
+        .replace('#include <fog_fragment>', '');
+    };
+    const showroomFloor = new THREE.Mesh(new THREE.PlaneGeometry(420, 236.25), floorMaterial);
+    showroomFloor.rotation.x = -Math.PI / 2;
+    showroomFloor.position.y = -0.035;
+    showroomFloor.renderOrder = -10;
+    matImage.onload = () => {
+      groundMap.needsUpdate = true;
+      scene.add(showroomFloor);
+      if (state.loaded) wake();
+    };
+    matImage.src = `./contact.webp?v=${ASSET_VERSION}`;
 
     // -----------------------------------------------------------------------
     // 4. Part Metadata Catalog
@@ -373,6 +353,7 @@
     };
 
     const pivots = {};
+    const chargeAxis = new THREE.Vector3(...PANEL_SPECS.charge.axis).normalize();
     let selectedView = null;
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const carHidden = () => document.documentElement.classList.contains('show-photos');
@@ -550,12 +531,25 @@
                     if (texture) texture.anisotropy = filtering;
                   }
                 }
-                if (shared.metalness > 0.3) shared.envMapIntensity = 1.25;
+                // Recessed components receive much less sky light through the wheel wells.
+                if (/Body inner e-coat|Wheel housing liner|Stamped aluminium|Gemini alloy graphite|Turned brake rotor/.test(shared.name)) {
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = 0.24;
+                }
                 if (NAME_PATTERNS.paintMatRe.test(shared.name)) {
-                  shared.envMapIntensity = 0.85;
-                  shared.clearcoat = 0.78;
-                  shared.clearcoatRoughness = 0.06;
-                  shared.roughness = 0.22;
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = 2.40;
+                  shared.customProgramCacheKey = () => 'modely-coat';
+                  shared.onBeforeCompile = shader => {
+                    // Occlusion carried by the panel vertices also attenuates
+                    // the clear layer down inside the stamped reveals.
+                    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+                      #ifdef USE_COLOR
+                        outgoingLight *= vColor.r;
+                      #endif
+                      #include <opaque_fragment>
+                    `);
+                  };
                   shared.specularIntensity = 0.78;
                 }
                 if (shared.transmission > 0) {
@@ -570,8 +564,8 @@
                   const rearPrivacy = NAME_PATTERNS.rearGlassMatRe.test(shared.name);
                   shared.transparent = true;
                   shared.depthWrite = false;
-                  shared.color.setRGB(0.013, 0.020, 0.024);
-                  shared.opacity = roofPane ? 0.90 : rearPrivacy ? 0.88 : doorPane ? 0.36 : 0.48;
+                  shared.color.setRGB(0.006, 0.010, 0.015);
+                  shared.opacity = roofPane ? 0.96 : rearPrivacy ? 0.80 : doorPane ? 0.49 : 0.55;
                   shared.roughness = roofPane ? 0.06 : 0.085;
                   shared.clearcoat = 0.62;
                   shared.clearcoatRoughness = 0.04;
@@ -579,7 +573,7 @@
                   shared.userData.cabinOpacity = roofPane ? 0.36 : rearPrivacy ? 0.32 : 0.22;
                   shared.envMap = scene.environment;
                   shared.envMapRotation.copy(scene.environmentRotation);
-                  shared.envMapIntensity = rearPrivacy || roofPane ? 0.68 : 0.97;
+                  shared.envMapIntensity = roofPane ? 0.42 : rearPrivacy ? 0.62 : 0.76;
                   shared.customProgramCacheKey = () => 'modely-window-fresnel';
                   shared.onBeforeCompile = shader => {
                     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
@@ -592,7 +586,9 @@
                         max(paneAlpha, 0.05), paneAlpha);
                     `);
                   };
-                  shared.forceSinglePass = true;
+                  // Draw the far side of the curved canopy before the near
+                  // surface, including when both faces occupy the same pixel.
+                  shared.forceSinglePass = false;
                 }
                 if (shared.name === NAME_PATTERNS.headlightLensMat) {
                   shared.transmission = 0;
@@ -654,7 +650,7 @@
           } else if (location.hash === '#top') {
             showTopView(true);
           } else if (location.hash === '#assembly' ||
-              (!overrideModel && ['', '#model'].includes(location.hash) && !document.documentElement.dataset.matchView)) {
+              (!reducedMotion.matches && !overrideModel && ['', '#model'].includes(location.hash) && !document.documentElement.dataset.matchView)) {
             startAssembly(true);
           }
         }
@@ -1019,6 +1015,7 @@
       delete document.documentElement.dataset.matchView;
       runCommand('r');
       selectedView = name;
+      state.wheelSpinAngle = THREE.MathUtils.degToRad(pose.wheelAngle ?? 0);
       measurePhotoFrame();
       lensFov = null;
       state.theta = state.targetTheta = pose.theta;
@@ -1348,6 +1345,10 @@
       const compact = camera.aspect > 1 ? THREE.MathUtils.clamp((540 - innerHeight) / 120, 0, 1) : 0;
       const headerHeight = document.getElementById('studio-header').offsetHeight;
       const footerHeight = barEl.offsetHeight + 24;
+      // Leave space for the ground shadow and the controls on short screens.
+      const bottomInset = innerHeight - barEl.getBoundingClientRect().top;
+      assemblyView.exteriorHeight = Math.max(0.18, 1 - (headerHeight + bottomInset + 24) / innerHeight);
+      assemblyView.exteriorOffset = (bottomInset - headerHeight) / 2;
       assemblyView.compactInset = compact * (footerHeight - headerHeight) / innerHeight;
       assemblyView.availableHeight = Math.max(0.18, 1 - compact * (footerHeight + headerHeight + 18) / innerHeight);
 
@@ -1531,7 +1532,7 @@
       const portraitMargin = THREE.MathUtils.clamp(1.5 - camera.aspect, 0, 1);
       const minimumAspect = 1.60 + 0.05 * portraitMargin;
       const exteriorScale = THREE.MathUtils.lerp(
-        Math.max(1, minimumAspect / camera.aspect, 0.76 / availableHeight),
+        Math.max(1, minimumAspect / camera.aspect, 0.72 / (assemblyView.exteriorHeight || 1)),
         rearScale,
         state.rearLens
       );
@@ -1548,7 +1549,11 @@
       const cabinFov = THREE.MathUtils.radToDeg(2 * Math.atan(cabinLens * Math.min(1, state.radius / cabinRadius)));
 
       const targetHeight = THREE.MathUtils.lerp(photoPose ? photoFraming.height : 1 / exteriorScale, 1, state.explode);
-      const targetOffset = photoPose ? photoFraming.offset * (1 - state.explode) : 0;
+      // The near tire projects below the body's midpoint. Center the complete
+      // silhouette in the free space without changing the registered cameras.
+      const lift = selectedView ? 0 : (0.064 * innerHeight / exteriorScale + (assemblyView.exteriorOffset || 0))
+        * (1 - state.cabinBlend);
+      const targetOffset = (photoPose ? photoFraming.offset : lift) * (1 - state.explode);
       frameHeight = THREE.MathUtils.lerp(frameHeight, targetHeight, opticalStep);
       frameOffset = THREE.MathUtils.lerp(frameOffset, targetOffset, opticalStep);
       opticsMoving = Math.abs(lensFov - targetLens) > 0.003 || Math.abs(frameHeight - targetHeight) > 0.0001 ||
@@ -1559,15 +1564,18 @@
       if (Math.abs(frameOffset) > 0.05) camera.setViewOffset(innerWidth, innerHeight, 0, frameOffset, innerWidth, innerHeight);
       else if (camera.view?.enabled) camera.clearViewOffset();
 
-      const far = Math.max(4000, effRadius + 1200);
-      if (Math.abs(camera.fov - fov) > 0.002 || Math.abs(camera.far - far) > 1) {
+      // Keep submillimeter details distinct on distant panels.
+      const near = THREE.MathUtils.clamp((effRadius - 168) * 0.06, 0.6, 12);
+      const far = Math.max(1200, effRadius + 940);
+      if (Math.abs(camera.fov - fov) > 0.002 || Math.abs(camera.far - far) > 1 || Math.abs(camera.near - near) > 0.01) {
         camera.fov = fov;
+        camera.near = near;
         camera.far = far;
         camera.updateProjectionMatrix();
       }
 
       const effX = THREE.MathUtils.lerp(state.targetCenter.x, assemblyView.center.x, state.explode);
-      const compactLift = (photoPose ? 0 : effRadius) * lensTangent / frameHeight * assemblyView.compactInset * (1 - state.explode) * (1 - state.cabinBlend);
+      const compactLift = (photoPose || !selectedView ? 0 : effRadius) * lensTangent / frameHeight * assemblyView.compactInset * (1 - state.explode) * (1 - state.cabinBlend);
       const effY = THREE.MathUtils.lerp(state.targetCenter.y, assemblyView.center.y, state.explode) - compactLift;
       const effZ = THREE.MathUtils.lerp(state.targetCenter.z, assemblyView.center.z, state.explode);
 
@@ -1594,6 +1602,7 @@
       if (state.steerMode) state.steerPhase += 1.4 * dt;
       const steerRad = state.steerMode ? Math.sin(state.steerPhase) * 0.44 : 0.0;
 
+      floorMaterial.opacity = (1 - 0.94 * state.explode) * (1 - 0.72 * state.xray);
       if (geoMoving || needsShadow) {
         const ex = state.explode;
         for (const [pname, piv] of Object.entries(pivots)) {
@@ -1610,7 +1619,8 @@
           const panelKey = panelByNode[pname];
           if (panelKey) {
             const { axis, angle } = panels[panelKey];
-            piv.rotation[axis] = rr[axis] + state[panelKey] * angle;
+            if (panelKey === 'charge') piv.quaternion.setFromAxisAngle(chargeAxis, state.charge * angle);
+            else piv.rotation[axis] = rr[axis] + state[panelKey] * angle;
           } else if (pname === 'Pivot_Corner_FL' || pname === 'Pivot_Corner_FR') {
             piv.rotation.set(rr.x, rr.y + steerRad, rr.z);
           } else if (pname.startsWith('Pivot_WheelSpin_')) {

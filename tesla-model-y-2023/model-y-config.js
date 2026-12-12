@@ -3,7 +3,7 @@
 // Update this file (and the <head> preload token in index.html) when locking final
 // paint, GLB revision, calibrated cameras, rig pivot names, or explode tuning.
 
-export const ASSET_VERSION = 'my23-dbfa5aa7-2';
+export const ASSET_VERSION = 'my23-be44d516-1';
 export const VIEWS_URL = `./tesla-views.json?v=${ASSET_VERSION}`;
 
 export const VEHICLE = {
@@ -15,7 +15,7 @@ export const VEHICLE = {
   footerConfig: '2023 Model Y Long Range AWD',
   paintName: 'Deep Blue Metallic',
   paintCode: 'PPSB',
-  paintHex: '#1f4064',
+  paintHex: '#183566',
   configuratorUrl: 'https://www.tesla.com/modely/design',
   footerCredit: 'Images © Tesla, Inc.',
   defaultPhotoWidth: 2048,
@@ -26,28 +26,12 @@ export const VEHICLE = {
 export const SCENE_TUNING = {
   bgHex: 0xf1f2f3,
   studioFogDensity: 0.000135,
-  exteriorEnvironmentGain: 1.65,
-  exteriorRimGain: 0.006,
-  exteriorKeyGain: 0.015,
+  exteriorEnvironmentGain: 3.05,
+  exteriorRimGain: 0.24,
+  exteriorKeyGain: 0.29,
   keyLightPos: [185, 340, -85],
   rimLightPos: [-110, 250, 235],
   shadowExtent: 235,
-  floorFadeNear: 165.0,
-  floorFadeFar: 1560.0,
-  // Floor UV space: 2048 px = 2400 model units (0.8533 px/unit).
-  // Model Y WB = 2890 mm -> half-WB = 80.28 u -> 68.5 px; Track = 1636 mm -> half-track = 45.44 u -> 38.8 px.
-  contactShadows: {
-    axles: [-69, 69],
-    sides: [-39, 39],
-    tireRx: 16,
-    tireRy: 8.5,
-    tireOpacity: 0.92,
-    chassis: [
-      [1020, 1029, 158, 71, 0.58],
-      [1024, 1024, 132, 53, 0.78],
-      [1024, 1024, 98, 43, 0.64],
-    ],
-  },
   zoomExterior: [130, 860],
   zoomCabin: [20, 48],
   pullParkDist: 40,
@@ -81,7 +65,7 @@ export const PANEL_SPECS = {
   doorRR:   { node: 'Pivot_Door_RR',     axis: 'y', angle:  1.05,  label: 'rear-right door' },
   hood:     { node: 'Pivot_Front_Lid',   axis: 'z', angle:  1.152, label: 'frunk lid' },
   liftgate: { node: 'Pivot_Liftgate',    axis: 'z', angle: -1.100, label: 'liftgate' },
-  charge:   { node: 'Pivot_Charge_Port', axis: 'x', angle:  1.484, label: 'charge port' },
+  charge:   { node: 'Pivot_Charge_Port', axis: [1, 0.0245, -0.372], angle:  1.484, label: 'charge port' },
 };
 
 // Compact exploded offsets per Pivot_* in the pivot's parent frame (1:18 units).
