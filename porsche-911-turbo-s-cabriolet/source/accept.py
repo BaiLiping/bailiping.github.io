@@ -32,13 +32,13 @@ with sync_playwright() as pw:
         snap('transition')
     check('window.__studioDiag.explode===0 && !window.__studioDiag.introActive')
     snap('assembled')
-    for el in ['#exploded-view','#tools [data-command="i"]','#more summary','#tools [data-command="r"]']:
+    for el in ['#exploded-view','#tools [data-command="i"]','#more > summary','#tools [data-command="r"]']:
         box=s.locator(el).bounding_box()
         print(el,box)
         assert box and box['x']>=-1 and box['x']+box['width']<=w+1
     if w==1280:
         for i,k in enumerate(['doorL','doorR','hood','fuel','lid','wing','roof']):
-            s.locator('#more summary').click()
+            s.locator('#more > summary').click()
             s.locator('[data-panel="'+k+'"]').click()
             assert diag()['panels'][k]==1
         snap('open')
