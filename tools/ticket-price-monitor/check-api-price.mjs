@@ -162,9 +162,10 @@ export function validateApiHistory(history, data) {
 
 // Two checks a day, 12 hours apart. Each half-day slot gets at most two attempts:
 // the scheduled run and one retry an hour later if the first failed or never ran.
-export function apiDue(history, data, now) {
+export function apiDue(history, data, now, {manual = false} = {}) {
   const today = day.format(now);
   if (today < data.monitoring.start_date || today > data.monitoring.end_date || now >= Date.parse(data.itinerary.departure_at)) return false;
+  if (manual) return true; // a run started by hand always checks
   const slot = slotOf(now);
   const attempts = history.checks.filter(row => row.date === today && row.slot === slot);
   if (attempts.some(row => row.status !== 'error')) return false;
@@ -230,7 +231,7 @@ async function main() {
   validateData(data);
   validateApiHistory(history, data);
   const now = Date.now();
-  if (!apiDue(history, data, now)) {
+  if (!apiDue(history, data, now, {manual: process.env.MANUAL_CHECK === 'true'})) {
     console.log('This half-day check is already complete, or monitoring has ended.');
     setOutput('outcome', 'skipped');
     return;

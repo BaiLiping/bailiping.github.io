@@ -45,8 +45,26 @@ def find(rows, expected: list[dict]):
     return None
 
 
+def describe(rows, limit: int = 8) -> None:
+    """Log the listed itineraries (flight numbers and local times only) to help diagnose a miss."""
+    rows = list(rows or [])
+    print(f"Google Flights listed {len(rows)} itineraries.", file=sys.stderr)
+    for row in rows[:limit]:
+        legs = ", ".join(
+            f"{leg.airline.name.lstrip('_')}{leg.flight_number} {leg.departure_airport.name}-{leg.arrival_airport.name} "
+            f"{leg.departure_datetime:%m-%d %H:%M}" for leg in row.legs)
+        print(f"  {legs} | {row.price}", file=sys.stderr)
+
+
+def hours(expected: dict) -> tuple[int, int]:
+    """A two-hour departure window around the monitored local departure time."""
+    hour = datetime.fromisoformat(expected["departure"]).hour
+    return max(hour - 1, 0), min(hour + 2, 23)
+
+
 def lookup(itinerary: dict, search=None) -> dict:
-    from fli.models import Airport, FlightSearchFilters, FlightSegment, MaxStops, PassengerInfo, SeatType, SortBy
+    from fli.models import (Airline, Airport, FlightSearchFilters, FlightSegment, LayoverRestrictions, MaxStops,
+                            PassengerInfo, SeatType, SortBy, TimeRestrictions)
     from fli.models.google_flights.base import TripType
     from fli.search import SearchFlights
 
@@ -56,23 +74,32 @@ def lookup(itinerary: dict, search=None) -> dict:
         passenger_info=PassengerInfo(adults=1),
         flight_segments=[
             FlightSegment(departure_airport=[[Airport[out[0]["from"]], 0]], arrival_airport=[[Airport[out[-1]["to"]], 0]],
-                          travel_date=out[0]["departure"][:10]),
+                          travel_date=out[0]["departure"][:10],
+                          time_restrictions=TimeRestrictions(earliest_departure=hours(out[0])[0], latest_departure=hours(out[0])[1])),
             FlightSegment(departure_airport=[[Airport[back[0]["from"]], 0]], arrival_airport=[[Airport[back[-1]["to"]], 0]],
-                          travel_date=back[0]["departure"][:10]),
+                          travel_date=back[0]["departure"][:10],
+                          time_restrictions=TimeRestrictions(earliest_departure=hours(back[0])[0], latest_departure=hours(back[0])[1])),
         ],
         seat_type=SeatType.ECONOMY,
         stops=MaxStops.TWO_OR_FEWER_STOPS,
         sort_by=SortBy.CHEAPEST,
+        airlines=sorted({Airline[flight_code(leg["flight"])[0]] for leg in out + back} | {Airline.LH}, key=lambda a: a.name),
+        layover_restrictions=LayoverRestrictions(airports=sorted(
+            {Airport[leg["to"]] for leg in out[:-1] + back[:-1]}, key=lambda a: a.name)),
     )
     search = search or SearchFlights()
     locale = dict(currency="USD", language="en", country="US")
-    outbound = find(search._fetch_flights(filters, capture_session=True, **locale), out)
+    rows = search._fetch_flights(filters, capture_session=True, **locale)
+    outbound = find(rows, out)
     if outbound is None:
+        describe(rows)
         return {"status": "no_match", "price": None, "searches": 1, "note": "The outbound flights were not listed."}
     pinned = deepcopy(filters)
     pinned.flight_segments[0].selected_flight = outbound
-    inbound = find(search._fetch_flights(pinned, capture_session=False, **locale), back)
+    rows = search._fetch_flights(pinned, capture_session=False, **locale)
+    inbound = find(rows, back)
     if inbound is None:
+        describe(rows)
         return {"status": "no_match", "price": None, "searches": 2, "note": "The return flights were not listed with this outbound."}
     price = inbound.price
     currency = (inbound.currency or "USD").upper()

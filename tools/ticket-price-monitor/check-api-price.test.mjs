@@ -109,6 +109,8 @@ test('checks run twice a day, 12 hours apart, with one retry per half-day slot',
   assert.equal(apiDue(feed, data, evening), true, 'the evening check is independent');
   feed.checks.push(row(evening, 'listed', 905));
   assert.equal(apiDue(feed, data, evening + 3600_000), false, 'a listed fare completes the slot');
+  assert.equal(apiDue(feed, data, evening + 3600_000, {manual: true}), true, 'a run started by hand always checks');
+  assert.equal(apiDue(feed, data, Date.parse(trip.departure_at), {manual: true}), false, 'but not after departure');
   validateApiHistory(feed, data);
   assert.equal(searchesThisMonth(feed, evening), 3);
   assert.equal(apiDue(feed, data, evening + 12 * 3600_000), true, 'the next morning is due');

@@ -53,6 +53,7 @@ jobs:
         if: steps.window.outputs.ended == 'false'
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          MANUAL_CHECK: ${{ github.event_name == 'workflow_dispatch' }}
         run: node tools/ticket-price-monitor/check-api-price.mjs
       - name: Publish the result
         id: publish
