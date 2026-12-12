@@ -14,7 +14,7 @@
     window.addEventListener('hashchange', resolveOverheadBookmark);
     if (location.hash === '#mr2-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './toyota_mr2_aw11_sc.glb?v=fd4efb4bda';
+    const modelFile = overrideModel || './toyota_mr2_aw11_sc.glb?v=8b30b3dc24';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -25,21 +25,21 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="1988 Toyota MR2 Supercharged (AW11)">
   <meta property="og:url" content="https://bailiping.com/toyota-mr2-supercharged/">
-  <meta property="og:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=ad072774ef">
+  <meta property="og:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=52021f9cdd">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="1988 Toyota MR2 Supercharged (AW11)">
-  <meta name="twitter:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=ad072774ef">
+  <meta name="twitter:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=52021f9cdd">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model">
   <link rel="canonical" href="https://bailiping.com/toyota-mr2-supercharged/" />
   <link rel="icon" href="/favicon.ico" />
   <title>1988 Toyota MR2 Supercharged (AW11) — Super Red</title>
   <link rel="stylesheet" href="./studio.css?v=24f829ea3e">
   <link rel="stylesheet" href="/assets/car-studio/viewer-nav.css?v=2">
-  <script type="module" src="./studio.js?v=ed351a8b4a"></script>
+  <script type="module" src="./studio.js?v=ef7ccd18b8"></script>
 </head>
 <body>
   <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">The interactive 1988 Toyota MR2 Supercharged viewer requires JavaScript. <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/">View the reference listing</a>.</p></noscript>
@@ -80,7 +80,7 @@
   </div>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=ad072774ef" width="1200" height="630" alt="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model" decoding="async">
+    <img src="./preview.jpg?v=52021f9cdd" width="1200" height="630" alt="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -126,7 +126,7 @@
   </div>
   <script type="module">
     import * as THREE from './vendor/three-r170.js?v=31c84364';
-    import { createStudioFloor } from './studio-floor.js?v=52c7b8fe2f';
+    import { createStudioFloor } from './studio-floor.js?v=8c63ef6b7e';
     import { applyStudioVisibility } from './studio-visibility.js?v=616fb3a0';
     import { createPlanarMirror } from './mirror-reflection.js?v=cd0eff4a';
     import { interiorPhotoViews } from './interior-photo-views.js?v=fb8c2032a3';
@@ -194,8 +194,8 @@
     // falls off toward the dark ceiling and the floor below the beltline.
     const pmrem = new THREE.PMREMGenerator(renderer);
     const panorama = document.createElement('canvas');
-    panorama.width = 256;
-    panorama.height = 128;
+    panorama.width = 512;
+    panorama.height = 256;
     const context = panorama.getContext('2d');
     const pixels = context.createImageData(panorama.width, panorama.height);
     const radiance = pixels.data;
@@ -219,7 +219,43 @@
     scene.environment = pmrem.fromEquirectangular(studio).texture;
     studio.dispose();
     pmrem.dispose();
-    scene.environmentIntensity = 1.65;
+
+    // A broad studio source illuminates the basecoat. Resolve the much
+    // sharper reflection of the surroundings in the polished top layer
+    // separately so narrow branches stay visible when the camera moves.
+    const scenery = await new THREE.TextureLoader().loadAsync('./treeline-environment.webp')
+      .catch(() => null);
+    if (scenery) {
+      scenery.colorSpace = THREE.SRGBColorSpace;
+      scenery.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    }
+    function reflectSky(material, glass) {
+      if (!scenery) return;
+      const previous = material.onBeforeCompile;
+      const key = material.customProgramCacheKey();
+      material.customProgramCacheKey = () => key + (glass ? '|sky-glass' : '|sky-paint');
+      material.onBeforeCompile = function (shader, renderer) {
+        previous.call(this, shader, renderer);
+        shader.uniforms.scenery = { value: scenery };
+        shader.fragmentShader = 'uniform sampler2D scenery;\n' +
+          shader.fragmentShader.replace('#include <aomap_fragment>', `
+            #include <aomap_fragment>
+            #ifdef USE_CLEARCOAT
+              vec3 viewRay = reflect(-geometryViewDir, geometryClearcoatNormal);
+              vec3 reflected = inverseTransformDirection(viewRay, viewMatrix);
+              vec2 uvSky = equirectUv(reflected);
+              vec3 sky = texture2D(scenery, uvSky, ${glass ? '0.55' : '1.5'}).rgb;
+              float horizon = smoothstep(-0.09, 0.13, reflected.y);
+              float cosI = saturate(dot(geometryViewDir, geometryClearcoatNormal));
+              float fresnel = 0.04 + 0.96 * pow(1.0 - cosI, 5.0);
+              // Leave grazing rays below the horizon to the studio floor.
+              vec3 reflectedSky = sky * vec3(0.70, 0.88, 1.0) * fresnel * ${glass ? '2.62' : '1.63'};
+              clearcoatSpecularIndirect = mix(clearcoatSpecularIndirect,
+                reflectedSky, horizon * ${glass ? '0.86' : '0.72'});
+            #endif
+          `);
+      };
+    }
 
     // The rear deck sees the underside of the wing and the adjacent engine lid.
     // All unobstructed rays continue to sample the same world-space studio.
@@ -295,8 +331,8 @@
 
     const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 1.0, 4000);
 
-    const studioFill = new THREE.HemisphereLight(0xf4f6fa, 0xb6b3b1, .95);
-    const keyLight = new THREE.DirectionalLight(0xfffefa, .015);
+    const studioFill = new THREE.HemisphereLight(0xf4f6fa, 0x727274, .72);
+    const keyLight = new THREE.DirectionalLight(0xfffefa, .95);
     keyLight.position.set(170, 310, -75);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
@@ -308,9 +344,10 @@
     keyLight.shadow.camera.top = sc;
     keyLight.shadow.camera.bottom = -sc;
     keyLight.shadow.bias = -0.0005;
-    keyLight.shadow.intensity = .44;
+    keyLight.shadow.normalBias = .045;
+    keyLight.shadow.intensity = .80;
     keyLight.shadow.radius = 3.5;
-    const rimLight = new THREE.DirectionalLight(0xe0e7f3, .006);
+    const rimLight = new THREE.DirectionalLight(0xe0e7f3, .48);
     rimLight.position.set(-100, 240, 225);
     const detailFill = new THREE.DirectionalLight(0xf4f1ed, 0);
     detailFill.position.set(65, -115, 95);
@@ -612,6 +649,7 @@
       const pose = referenceViews.get(selectedView);
       if (!pose?.photo) return;
       matchMr2View(selectedView);
+      overlay.dataset.fallback = './frame-by-frame/frames/' + selectedView.slice(6) + '-photo.webp';
       overlay.src = pose.image;
       overlay.style.opacity = overlayOpacity.value / 100;
       overlay.hidden = overlayOpacity.hidden = false;
@@ -619,7 +657,15 @@
       overlayToggle.setAttribute('aria-pressed', 'true');
     });
     overlayOpacity.addEventListener('input', () => { overlay.style.opacity = overlayOpacity.value / 100; });
-    overlay.addEventListener('error', () => { closeOverlay(); overlayError.hidden = false; });
+    overlay.addEventListener('error', () => {
+      if (overlay.dataset.fallback) {
+        overlay.src = overlay.dataset.fallback;
+        delete overlay.dataset.fallback;
+        return;
+      }
+      closeOverlay();
+      overlayError.hidden = false;
+    });
     canvas.addEventListener('pointerdown', closeOverlay);
     canvas.addEventListener('wheel', closeOverlay, { passive: true });
     window.addEventListener('studio-mode-change', closeOverlay);
@@ -833,7 +879,7 @@
               let shared = sharedMaterials.get(matKey);
               if (!shared) {
                 shared = obj.material.clone();
-                if (/Mat_(Cabin|Interior)/.test(shared.name)) {
+                if (/Mat_(Cabin|Interior|North_Carolina_Plate|Tail_Molded_Optics|Tire_Sidewall)/.test(shared.name)) {
                   const filtering = Math.min(8, renderer.capabilities.getMaxAnisotropy());
                   for (const texture of [shared.map, shared.normalMap, shared.emissiveMap]) {
                     if (texture) texture.anisotropy = filtering;
@@ -848,15 +894,21 @@
                 }
                 if (/^Mat_Wheel_(Machined_Silver|Pocket_LeadIn)$/.test(shared.name)) {
                   shared.envMap = scene.environment;
-                  shared.envMapIntensity = 3.05;
+                  shared.envMapIntensity = 2.27;
+                }
+                if (/^Mat_Tail_(Molded_Optics|Smoked_Garnish)$/.test(shared.name)) {
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = 1.64;
                 }
                 if (shared.name === 'Mat_Super_Red_3E5') {
                   // Keep 3E5 scarlet under the neutral studio's filmic exposure.
-                  shared.color.setRGB(.72, .011, .004);
-                  shared.roughness = .24;
-                  shared.clearcoat = .68;
-                  shared.clearcoatRoughness = .075;
-                  shared.specularIntensity = .72;
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = 1.28;
+                  shared.color.setRGB(.85, .014, .009);
+                  shared.roughness = .29;
+                  shared.clearcoat = .94;
+                  shared.clearcoatRoughness = .058;
+                  shared.specularIntensity = .49;
                 }
                 // Blended glazing preserves the view into the cabin and avoids extra transmission passes.
                 if (shared.transmission > 0) {
@@ -872,16 +924,16 @@
                   const doorPane = glassKind === 'GD';
                   shared.transparent = true;
                   shared.depthWrite = false;
-                  shared.opacity = rearVisor ? .72 : rearBulk ? .54 : doorPane ? .30 : glassKind === 'GQ' ? .39 : .53;
+                  shared.opacity = rearVisor ? .69 : rearBulk ? .59 : doorPane ? .52 : glassKind === 'GQ' ? .58 : .65;
                   shared.userData.cabinOpacity = rearVisor ? .20 : rearBulk ? .14 : .17;
                   if (rearVisor) shared.color.setRGB(.082, .106, .145);
-                  else shared.color.setRGB(.013, .025, .031);
-                  shared.roughness = .09;
+                  else shared.color.setRGB(.017, .051, .067);
+                  shared.roughness = .061;
                   shared.clearcoat = .58;
                   shared.clearcoatRoughness = .045;
                   shared.specularIntensity = .85;
                   shared.envMap = scene.environment;
-                  shared.envMapIntensity = .97;
+                  shared.envMapIntensity = rearVisor ? 1.05 : 1.38;
                   // Keep the reflected light visible through the transparency blend.
                   // At grazing angles the laminated pane reflects more of the studio.
                   shared.customProgramCacheKey = () => 'mr2-window-fresnel';
@@ -932,6 +984,9 @@
                   shared.roughness = .38;
                 }
                 if (reflectsLid) applyDeckReflections(shared);
+                if (/^Mat_(Super_Red_3E5|Automotive_Glass|Rear_Visor_Smoke|Tail_Molded_Optics|Tail_Smoked_Garnish|Gloss_Black_Trim)$/.test(shared.name)) {
+                  reflectSky(shared, isGlass);
+                }
                 if (enclosure && shared.isMeshStandardMaterial) {
                   const weight = enclosure === 'exterior' ? trimEnclosure : enclosure === 'cabin' ? cabinEnclosure : engineEnclosure;
                   applyStudioVisibility(shared, weight);

@@ -33,6 +33,7 @@ function showAngle() {
   fullPhoto.hidden = false;
   updateMatch();
   document.getElementById('compare-frames').href = './frame-by-frame/#' + option.dataset.photoView;
+  photo.dataset.fallback = './frame-by-frame/frames/' + option.dataset.photoView.slice(6) + '-photo.webp';
   photo.src = option.value;
 }
 
@@ -43,6 +44,12 @@ function moveAngle(delta) {
 }
 
 photo.addEventListener('error', () => {
+  // The listing host may block a remote image. Keep the matched view available.
+  if (photo.dataset.fallback) {
+    photo.src = photo.dataset.fallback;
+    delete photo.dataset.fallback;
+    return;
+  }
   photo.hidden = true;
   error.hidden = false;
 });

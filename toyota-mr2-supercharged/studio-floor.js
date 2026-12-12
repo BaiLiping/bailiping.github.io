@@ -66,7 +66,7 @@ export function createStudioFloor(scene, renderer, backgroundColor) {
         float contact = blurredFootprint(uvGround, 1.4).r;
         float middle = blurredFootprint(uvGround, 5.5).g;
         float broad = blurredFootprint(uvGround, 17.0).b;
-        float shade = min(.97, .22 * contact + .68 * middle + .34 * broad);
+        float shade = min(.97, .345 * contact + .76 * middle + .397 * broad);
         shade *= 1.0 - smoothstep(.47, .5, edge);
         outgoingLight *= 1.0 - shade;
       }
