@@ -1,6 +1,6 @@
 {
   "vehicle": "Porsche 911 Turbo S Cabriolet (992.2) · Gentian Blue Metallic",
-  "revision": "a7ceb936dab8",
+  "revision": "c6b5f531bf7f",
   "frames": [
     {
       "id": "view-00",
@@ -10,17 +10,17 @@
       "photo": "porsche-views/view-00.webp",
       "render": "comparisons/current/view-00.webp",
       "camera": "source/cameras.json#view-00",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The near intake follows the bumper opening closely. A wider strip of grille shows beside the innermost vane.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 15.0 px.",
-      "render_sha256": "b189316b69e594b51bf701adefe3ef53e58b0e5a35ec9792718fa530e4963965",
+      "note": "The crown now sweeps from the windshield to the left lamp without the earlier dip above the wheel. The lens is darker than in the reference.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 10.4 px.",
+      "render_sha256": "33ae8e04e1ff81af2ac9ae5218c9c013618cab002e2ccc8239cf4b94833967e2",
       "outline": "comparisons/outline/view-00.png",
       "outer_envelope": {
         "median_px": 3.0,
-        "p95_px": 15.0,
-        "span_px": 2388,
+        "p95_px": 10.44,
+        "span_px": 2385,
         "cutoff_y": 1390,
-        "samples": 6001
+        "samples": 5995
       }
     },
     {
@@ -31,17 +31,17 @@
       "photo": "porsche-views/view-01.webp",
       "render": "comparisons/current/view-01.webp",
       "camera": "source/cameras.json#view-01",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The left headlight follows the angle of the fender, with its lower tip slightly below the photo.\nSampled outer edge at 3840 × 2160 · median 5.0 px · 95th percentile 24.0 px.",
-      "render_sha256": "4b17b7cbf0738d59b6ae06a803f0ceab8b9de20f28bff7fa6d73bfab38ba42cf",
+      "note": "The left headlight follows the angle of the fender, with its lower tip slightly below the photo.\nSampled outer edge at 3840 × 2160 · median 4.5 px · 95th percentile 22.2 px.",
+      "render_sha256": "0c3a924d82eac3384f80fb4a2d66fd565004d6dd59a2a2db51e406207a32a146",
       "outline": "comparisons/outline/view-01.png",
       "outer_envelope": {
-        "median_px": 5.0,
-        "p95_px": 24.0,
-        "span_px": 2764,
+        "median_px": 4.47,
+        "p95_px": 22.18,
+        "span_px": 2762,
         "cutoff_y": 1390,
-        "samples": 6762
+        "samples": 6764
       }
     },
     {
@@ -52,17 +52,17 @@
       "photo": "porsche-views/view-02.webp",
       "render": "comparisons/current/view-02.webp",
       "camera": "source/cameras.json#view-02",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The left intake narrows toward the wheel as in the photo. Its outer edge ends slightly farther forward.\nSampled outer edge at 3840 × 2160 · median 3.6 px · 95th percentile 33.1 px.",
-      "render_sha256": "99f434546c6c71a2edeba473265b17a2699c7c61aa2adc3734afcaf243707f54",
+      "note": "The left intake narrows toward the wheel as in the photo. Its outer edge ends slightly farther forward.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 34.3 px.",
+      "render_sha256": "084e2f01a2b971a5e742bb44e688bd46224b07718f84c958f317f9adf2d0eef2",
       "outline": "comparisons/outline/view-02.png",
       "outer_envelope": {
-        "median_px": 3.61,
-        "p95_px": 33.13,
-        "span_px": 3184,
+        "median_px": 3.0,
+        "p95_px": 34.29,
+        "span_px": 3174,
         "cutoff_y": 1390,
-        "samples": 7508
+        "samples": 7515
       }
     },
     {
@@ -73,17 +73,17 @@
       "photo": "porsche-views/view-03.webp",
       "render": "comparisons/current/view-03.webp",
       "camera": "source/cameras.json#view-03",
-      "revision": "a7ceb936dab8",
-      "status": "fix",
-      "note": "The left side marker starts at the right height but its housing stops short of the wheel arch.\nSampled outer edge at 3840 × 2160 · median 4.2 px · 95th percentile 28.2 px.",
-      "render_sha256": "b2c2f2d80c83536c8b724a0b3d61072202630915cbfcfb6ade3ae0d884f1d113",
+      "revision": "c6b5f531bf7f",
+      "status": "verified",
+      "note": "The marker now follows the wheel opening. The fender crest tapers gradually into the lamp.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 26.0 px.",
+      "render_sha256": "38b4eee69329d49e427aeb02ce2537fc4b8682c7092f8df7c2d5bfae57033e38",
       "outline": "comparisons/outline/view-03.png",
       "outer_envelope": {
-        "median_px": 4.24,
-        "p95_px": 28.18,
-        "span_px": 3376,
+        "median_px": 4.0,
+        "p95_px": 25.99,
+        "span_px": 3370,
         "cutoff_y": 1390,
-        "samples": 7869
+        "samples": 7887
       }
     },
     {
@@ -94,17 +94,17 @@
       "photo": "porsche-views/view-04.webp",
       "render": "comparisons/current/view-04.webp",
       "camera": "source/cameras.json#view-04",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "fix",
-      "note": "The front lip meets the wheel opening at the right height, but the underside drops too steeply below the intake.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 22.8 px.",
-      "render_sha256": "44b0af3560a7cbdd471a67f7fc9c93891f6417c641b83857e04636c3fffb84b4",
+      "note": "The front fender has one continuous arc. The lower edge of the bumper turns down more sharply than in the photo.\nSampled outer edge at 3840 × 2160 · median 2.8 px · 95th percentile 15.0 px.",
+      "render_sha256": "608fe78a6d1b0c8d5985ef6f91911db21fda147558a845ef72a5bcdcd640bde3",
       "outline": "comparisons/outline/view-04.png",
       "outer_envelope": {
-        "median_px": 3.0,
-        "p95_px": 22.8,
-        "span_px": 3366,
+        "median_px": 2.83,
+        "p95_px": 15.0,
+        "span_px": 3355,
         "cutoff_y": 1390,
-        "samples": 7904
+        "samples": 7911
       }
     },
     {
@@ -115,17 +115,17 @@
       "photo": "porsche-views/view-05.webp",
       "render": "comparisons/current/view-05.webp",
       "camera": "source/cameras.json#view-05",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "fix",
-      "note": "The outer wing tip sits lower and projects farther back than in the photo.\nSampled outer edge at 3840 × 2160 · median 6.0 px · 95th percentile 35.2 px.",
-      "render_sha256": "3250b35ee43745cd288528143358a9c221ac39ff299e1987c2ea3c2d186b8dbe",
+      "note": "The grille and wing sit higher on the revised deck. The spoiler tip still projects farther back than in the photo.\nSampled outer edge at 3840 × 2160 · median 5.0 px · 95th percentile 35.0 px.",
+      "render_sha256": "c65f0defd05788daa92838cca5ed6729b7d8e16316feab8f92e270b0e0dcbcf4",
       "outline": "comparisons/outline/view-05.png",
       "outer_envelope": {
-        "median_px": 6.0,
-        "p95_px": 35.17,
-        "span_px": 3260,
+        "median_px": 5.0,
+        "p95_px": 35.0,
+        "span_px": 3257,
         "cutoff_y": 1390,
-        "samples": 7765
+        "samples": 7787
       }
     },
     {
@@ -136,15 +136,15 @@
       "photo": "porsche-views/view-06.webp",
       "render": "comparisons/current/view-06.webp",
       "camera": "source/cameras.json#view-06",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "fix",
-      "note": "The left exhaust trim sits low and the dark recess extends too far toward the wheel.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 22.0 px.",
-      "render_sha256": "b4165f4af21fef36188c1330031ce024e8d3dff02bbc0c2302e72d6d340c36ec",
+      "note": "The left exhaust trim sits low and the dark recess extends too far toward the wheel.\nSampled outer edge at 3840 × 2160 · median 3.2 px · 95th percentile 20.2 px.",
+      "render_sha256": "02d2ea867d6e0b458fe22b14a97cde23aa3e4cceec8fcb94fc8b29e43b2d9e4c",
       "outline": "comparisons/outline/view-06.png",
       "outer_envelope": {
-        "median_px": 3.0,
-        "p95_px": 22.02,
-        "span_px": 2974,
+        "median_px": 3.16,
+        "p95_px": 20.22,
+        "span_px": 2968,
         "cutoff_y": 1390,
         "samples": 7183
       }
@@ -157,17 +157,17 @@
       "photo": "porsche-views/view-07.webp",
       "render": "comparisons/current/view-07.webp",
       "camera": "source/cameras.json#view-07",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "fix",
-      "note": "The far end of the spoiler blends into its support and loses the thin overhang in the photo.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 27.0 px.",
-      "render_sha256": "b9318e072cc514c64e4628a710eda2eb8f645025ad86e7935b8e7a95dd502891",
+      "note": "The far end of the spoiler blends into its support and loses the thin overhang in the photo.\nSampled outer edge at 3840 × 2160 · median 3.6 px · 95th percentile 23.1 px.",
+      "render_sha256": "74dcb903d011366002ae212ed297998ed89d5c2c54ddc1bfefb220190c612608",
       "outline": "comparisons/outline/view-07.png",
       "outer_envelope": {
-        "median_px": 3.0,
-        "p95_px": 27.02,
-        "span_px": 2631,
+        "median_px": 3.61,
+        "p95_px": 23.1,
+        "span_px": 2623,
         "cutoff_y": 1390,
-        "samples": 6487
+        "samples": 6499
       }
     },
     {
@@ -178,17 +178,17 @@
       "photo": "porsche-views/view-08.webp",
       "render": "comparisons/current/view-08.webp",
       "camera": "source/cameras.json#view-08",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The twin exhaust surround follows the photographed angle and pinched center. The inner pipes are more visible.\nSampled outer edge at 3840 × 2160 · median 2.2 px · 95th percentile 26.2 px.",
-      "render_sha256": "4ff2671232f6305fb29749603c853f0ec0491200aa6be1b3fc7c263f9c39fd59",
+      "note": "The twin exhaust surround follows the photographed angle and pinched center. The inner pipes are more visible.\nSampled outer edge at 3840 × 2160 · median 3.6 px · 95th percentile 21.6 px.",
+      "render_sha256": "e4753e990b005702ee5e4fe5e0ae223cb9788286fa2d2412e19b3c77c19f2e1e",
       "outline": "comparisons/outline/view-08.png",
       "outer_envelope": {
-        "median_px": 2.24,
-        "p95_px": 26.25,
-        "span_px": 2400,
+        "median_px": 3.61,
+        "p95_px": 21.59,
+        "span_px": 2389,
         "cutoff_y": 1390,
-        "samples": 6056
+        "samples": 6074
       }
     },
     {
@@ -199,17 +199,17 @@
       "photo": "porsche-views/view-09.webp",
       "render": "comparisons/current/view-09.webp",
       "camera": "source/cameras.json#view-09",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The parking sensor and inner end of the left reflector line up with the photo.\nSampled outer edge at 3840 × 2160 · median 2.8 px · 95th percentile 17.0 px.",
-      "render_sha256": "5ab5a3d1d91bb645eeaff91a34945f382628ae208f83ce76ae35de29c7ce89ae",
+      "note": "The parking sensor and inner end of the left reflector line up with the photo.\nSampled outer edge at 3840 × 2160 · median 2.2 px · 95th percentile 19.0 px.",
+      "render_sha256": "6957e2f5ca4d1258b8dbdeb5f7108403afa2f7b038363bd96654372877679d33",
       "outline": "comparisons/outline/view-09.png",
       "outer_envelope": {
-        "median_px": 2.83,
-        "p95_px": 16.97,
-        "span_px": 2077,
+        "median_px": 2.24,
+        "p95_px": 19.01,
+        "span_px": 2067,
         "cutoff_y": 1390,
-        "samples": 5533
+        "samples": 5551
       }
     },
     {
@@ -220,17 +220,17 @@
       "photo": "porsche-views/view-10.webp",
       "render": "comparisons/current/view-10.webp",
       "camera": "source/cameras.json#view-10",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "fix",
-      "note": "The left taillight housing reaches too far toward the wheel arch and its clear strip starts too far left.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 18.0 px.",
-      "render_sha256": "765945db346a7ee17d6e42e440fa62c9bb7c506211ab97895241112dc09bd292",
+      "note": "The left taillight housing reaches too far toward the wheel arch and its clear strip starts too far left.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 18.9 px.",
+      "render_sha256": "104fc1320600f911e6f620032965e5202ffa7f40b577370a910841e514e940c0",
       "outline": "comparisons/outline/view-10.png",
       "outer_envelope": {
         "median_px": 3.0,
-        "p95_px": 18.03,
+        "p95_px": 18.87,
         "span_px": 1878,
         "cutoff_y": 1390,
-        "samples": 5354
+        "samples": 5371
       }
     },
     {
@@ -241,14 +241,14 @@
       "photo": "porsche-views/view-11.webp",
       "render": "comparisons/current/view-11.webp",
       "camera": "source/cameras.json#view-11",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The Turbo S badge sits above the rear camera at the photographed height, with heavier lettering.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 18.8 px.",
-      "render_sha256": "59cec0dd9554bf8889017daddbbc89184c47edd5157c6345187fd10108cb6bfb",
+      "note": "The Turbo S badge sits above the rear camera at the photographed height, with heavier lettering.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 18.4 px.",
+      "render_sha256": "86fc856c2733e74c04295f4da1f2a8aafb53f68345955dfe20a8c3874dd8ba2a",
       "outline": "comparisons/outline/view-11.png",
       "outer_envelope": {
         "median_px": 3.0,
-        "p95_px": 18.75,
+        "p95_px": 18.38,
         "span_px": 1699,
         "cutoff_y": 1390,
         "samples": 5269
@@ -262,10 +262,10 @@
       "photo": "porsche-views/view-12.webp",
       "render": "comparisons/current/view-12.webp",
       "camera": "source/cameras.json#view-12",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The light bar and Porsche lettering line up across the center. The grille behind the wing sits slightly high.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 19.1 px.",
-      "render_sha256": "cb21d5c7a8e75cb3a42a527ce06ff2e1494951b9314db0150822cf918aa0e1f4",
+      "note": "The light bar and lettering line up across the center. The wing hides more of the grille than in the photo.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 19.1 px.",
+      "render_sha256": "34affcc82848e885fb15eaeec5dc9aa176e874451f59523aa6a889bb5057e9f9",
       "outline": "comparisons/outline/view-12.png",
       "outer_envelope": {
         "median_px": 4.0,
@@ -283,10 +283,10 @@
       "photo": "porsche-views/view-13.webp",
       "render": "comparisons/current/view-13.webp",
       "camera": "source/cameras.json#view-13",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
       "note": "The diffuser follows the lower bumper contour. The right mirror sits slightly below the photographed mirror.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 19.4 px.",
-      "render_sha256": "3bac2c633c7dcd9ebfb1c8523a0a676c51116dd6d221d0b5ba6b1d9a4882194c",
+      "render_sha256": "a4795158e5b77b1f70ac06fc8b351f6b8e896da1c46677bff5d799d94dcfd994",
       "outline": "comparisons/outline/view-13.png",
       "outer_envelope": {
         "median_px": 4.0,
@@ -304,10 +304,10 @@
       "photo": "porsche-views/view-14.webp",
       "render": "comparisons/current/view-14.webp",
       "camera": "source/cameras.json#view-14",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
       "note": "The left shoulder follows the outline above the wing. The right taillight has a rounder outer corner.\nSampled outer edge at 3840 × 2160 · median 4.5 px · 95th percentile 21.2 px.",
-      "render_sha256": "5d9f76e2bfd6d0fb619088648b2b9d3dc34911fe2273acebd5dced69faaddb8a",
+      "render_sha256": "eb1c9acf89e8c6d1bafe21dcf597f72ca1d7a477e45acc7d0bacbdb3b9361c57",
       "outline": "comparisons/outline/view-14.png",
       "outer_envelope": {
         "median_px": 4.47,
@@ -325,17 +325,17 @@
       "photo": "porsche-views/view-15.webp",
       "render": "comparisons/current/view-15.webp",
       "camera": "source/cameras.json#view-15",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The seam alongside the right wing tip meets the rear fender near the photographed junction.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 17.3 px.",
-      "render_sha256": "5f4c373d59b6819a65cf50982bf8856e1a4853974f9ad0ec4edd37d4989436ae",
+      "note": "The seam alongside the right wing tip meets the rear fender near the photographed junction.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 18.0 px.",
+      "render_sha256": "6a5aebfbf0e61f0fc29b7b9c36b05093eae5a8c9acc51ffc99cee4f6e5221f9e",
       "outline": "comparisons/outline/view-15.png",
       "outer_envelope": {
         "median_px": 3.0,
-        "p95_px": 17.34,
+        "p95_px": 18.03,
         "span_px": 1813,
         "cutoff_y": 1390,
-        "samples": 5313
+        "samples": 5330
       }
     },
     {
@@ -346,17 +346,17 @@
       "photo": "porsche-views/view-16.webp",
       "render": "comparisons/current/view-16.webp",
       "camera": "source/cameras.json#view-16",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "fix",
-      "note": "The lower lip forms a flat ledge below the right bumper vents and misses the upward curve around the corner.\nSampled outer edge at 3840 × 2160 · median 2.8 px · 95th percentile 19.9 px.",
-      "render_sha256": "e24cda78cf01020646d4102934a248fada35d0cd2196926b121bb27979817c95",
+      "note": "The lower lip forms a flat ledge below the right bumper vents and misses the upward curve around the corner.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 20.6 px.",
+      "render_sha256": "fed140ce72a901ab8bd9605c5d772f678da2a5a4ee3dae5ef1db8e5d642c0197",
       "outline": "comparisons/outline/view-16.png",
       "outer_envelope": {
-        "median_px": 2.83,
-        "p95_px": 19.94,
-        "span_px": 1964,
+        "median_px": 3.0,
+        "p95_px": 20.59,
+        "span_px": 1962,
         "cutoff_y": 1390,
-        "samples": 5498
+        "samples": 5513
       }
     },
     {
@@ -367,17 +367,17 @@
       "photo": "porsche-views/view-17.webp",
       "render": "comparisons/current/view-17.webp",
       "camera": "source/cameras.json#view-17",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "fix",
-      "note": "The vent beside the right reflector has a wide black opening and lacks the narrow curved upper lip.\nSampled outer edge at 3840 × 2160 · median 2.2 px · 95th percentile 16.0 px.",
-      "render_sha256": "9d6bcc68ed9e67f3530a0cf435788cf27666e07fa73fcbcb6f85aef996e5f4e1",
+      "note": "The vent beside the right reflector has a wide black opening and lacks the narrow curved upper lip.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 16.0 px.",
+      "render_sha256": "9226100d5739ef5331d80a2f19252ea2d371771ee20c701cb7b7a204f7700566",
       "outline": "comparisons/outline/view-17.png",
       "outer_envelope": {
-        "median_px": 2.24,
+        "median_px": 3.0,
         "p95_px": 16.0,
-        "span_px": 2252,
+        "span_px": 2240,
         "cutoff_y": 1390,
-        "samples": 5895
+        "samples": 5913
       }
     },
     {
@@ -388,17 +388,17 @@
       "photo": "porsche-views/view-18.webp",
       "render": "comparisons/current/view-18.webp",
       "camera": "source/cameras.json#view-18",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The grille fins follow the angle seen above the wing, though the horizontal supports show more clearly.\nSampled outer edge at 3840 × 2160 · median 4.5 px · 95th percentile 25.3 px.",
-      "render_sha256": "d2adb2e67fa933e2570042fac636d4326f0299f4f80edefc0c8bcde2015580fb",
+      "note": "The grille fins follow the angle seen above the wing, though the horizontal supports show more clearly.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 19.0 px.",
+      "render_sha256": "6c87dee086eae44a26d7eebdfc9e011bb1fc6fa87a9814f6e65d3687fd7f2698",
       "outline": "comparisons/outline/view-18.png",
       "outer_envelope": {
-        "median_px": 4.47,
-        "p95_px": 25.32,
-        "span_px": 2557,
+        "median_px": 4.0,
+        "p95_px": 19.0,
+        "span_px": 2546,
         "cutoff_y": 1390,
-        "samples": 6477
+        "samples": 6488
       }
     },
     {
@@ -409,17 +409,17 @@
       "photo": "porsche-views/view-19.webp",
       "render": "comparisons/current/view-19.webp",
       "camera": "source/cameras.json#view-19",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "fix",
-      "note": "The blue trim on the lower bumper stops abruptly behind the rear wheel. The photo shows a continuous taper.\nSampled outer edge at 3840 × 2160 · median 3.6 px · 95th percentile 27.1 px.",
-      "render_sha256": "03b9c232d68f59f2feaa991882b30d2fb3f84d710b0e0a341d2f990b07d17ea7",
+      "note": "The blue trim on the lower bumper stops abruptly behind the rear wheel. The photo shows a continuous taper.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 24.4 px.",
+      "render_sha256": "3e6c584e2a7b37c801157bd0b8401047abf64f86156bea3317010075e3545348",
       "outline": "comparisons/outline/view-19.png",
       "outer_envelope": {
-        "median_px": 3.61,
-        "p95_px": 27.15,
-        "span_px": 2841,
+        "median_px": 3.0,
+        "p95_px": 24.42,
+        "span_px": 2834,
         "cutoff_y": 1390,
-        "samples": 7006
+        "samples": 7011
       }
     },
     {
@@ -430,15 +430,15 @@
       "photo": "porsche-views/view-20.webp",
       "render": "comparisons/current/view-20.webp",
       "camera": "source/cameras.json#view-20",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The right intake ends beside the door seam at the photographed height, with a rounder lower tip.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 21.9 px.",
-      "render_sha256": "1a3842f1f3d6aff81b671f976614be0a3d0e3f282faf7f759c29ee4486d138c5",
+      "note": "The right intake ends beside the door seam at the photographed height, with a rounder lower tip.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 17.2 px.",
+      "render_sha256": "c68c6b603fc2a382f7b4f1507bb22a992dd99fb8ab50bee8ffe9a271e9910275",
       "outline": "comparisons/outline/view-20.png",
       "outer_envelope": {
-        "median_px": 4.0,
-        "p95_px": 21.93,
-        "span_px": 2983,
+        "median_px": 3.0,
+        "p95_px": 17.22,
+        "span_px": 2977,
         "cutoff_y": 1390,
         "samples": 7274
       }
@@ -451,17 +451,17 @@
       "photo": "porsche-views/view-21.webp",
       "render": "comparisons/current/view-21.webp",
       "camera": "source/cameras.json#view-21",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The rear center lock and spoke pattern line up closely, though the yellow caliper has less surface detail.\nSampled outer edge at 3840 × 2160 · median 3.2 px · 95th percentile 21.0 px.",
-      "render_sha256": "94eaae353155298d76e99e1b865f93ac9c42c487c2e38b0e3a71a74ed51c897a",
+      "note": "The rear center lock and spoke pattern line up closely, though the yellow caliper has less surface detail.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 17.0 px.",
+      "render_sha256": "98dd183c30495e47ed2fd0861550eb43eb20e26e13cd6df480e0359e2e7ea184",
       "outline": "comparisons/outline/view-21.png",
       "outer_envelope": {
-        "median_px": 3.16,
-        "p95_px": 21.0,
-        "span_px": 3060,
+        "median_px": 3.0,
+        "p95_px": 17.0,
+        "span_px": 3057,
         "cutoff_y": 1390,
-        "samples": 7429
+        "samples": 7428
       }
     },
     {
@@ -472,17 +472,17 @@
       "photo": "porsche-views/view-22.webp",
       "render": "comparisons/current/view-22.webp",
       "camera": "source/cameras.json#view-22",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The rear wheel hub and yellow caliper sit close to their positions in the photo. The spokes look darker.\nSampled outer edge at 3840 × 2160 · median 3.2 px · 95th percentile 19.6 px.",
-      "render_sha256": "8be63c3f16d21abe21492c34e5a7b2759f46b0c83206eb157562416e263dd0a9",
+      "note": "The rear wheel hub and yellow caliper sit close to their positions in the photo. The spokes look darker.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 18.0 px.",
+      "render_sha256": "2524f7266511e14e18b5b9d9207d13102804854626a7a3ef6dcc2c2976642090",
       "outline": "comparisons/outline/view-22.png",
       "outer_envelope": {
-        "median_px": 3.16,
-        "p95_px": 19.65,
-        "span_px": 3139,
+        "median_px": 3.0,
+        "p95_px": 18.03,
+        "span_px": 3138,
         "cutoff_y": 1390,
-        "samples": 7594
+        "samples": 7590
       }
     },
     {
@@ -493,17 +493,17 @@
       "photo": "porsche-views/view-23.webp",
       "render": "comparisons/current/view-23.webp",
       "camera": "source/cameras.json#view-23",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "fix",
-      "note": "The right intake has a black gap through the lower vane where the photo shows a continuous surface.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 19.9 px.",
-      "render_sha256": "4dcf5c2c5d7b8932dc7c643ba8fba12e427d21797f61eb3d941a5fd16aa58cc9",
+      "note": "The right intake has a black gap through the lower vane where the photo shows a continuous surface.\nSampled outer edge at 3840 × 2160 · median 2.0 px · 95th percentile 19.4 px.",
+      "render_sha256": "fbb348a3d673ebe3c8e0123b4e3fc331a6d07b073da24493041bfdf09bf98b27",
       "outline": "comparisons/outline/view-23.png",
       "outer_envelope": {
-        "median_px": 3.0,
-        "p95_px": 19.92,
-        "span_px": 3234,
+        "median_px": 2.0,
+        "p95_px": 19.42,
+        "span_px": 3231,
         "cutoff_y": 1390,
-        "samples": 7731
+        "samples": 7759
       }
     },
     {
@@ -514,17 +514,17 @@
       "photo": "porsche-views/view-24.webp",
       "render": "comparisons/current/view-24.webp",
       "camera": "source/cameras.json#view-24",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The right mirror housing and base line up with the door, though the indicator projects farther out.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 22.1 px.",
-      "render_sha256": "77276cca26196d23501ca4fd9679256dcdd3e81934c6e42f326ebd5825e45c36",
+      "note": "The door and rear quarter share a continuous shoulder highlight above the side intake. The mirror indicator projects farther out.\nSampled outer edge at 3840 × 2160 · median 2.2 px · 95th percentile 15.8 px.",
+      "render_sha256": "f59966ada1549baaf1de75ebf7847919a88fd009fc53913b89319d187ccf95ab",
       "outline": "comparisons/outline/view-24.png",
       "outer_envelope": {
-        "median_px": 3.0,
-        "p95_px": 22.14,
+        "median_px": 2.24,
+        "p95_px": 15.81,
         "span_px": 3293,
         "cutoff_y": 1390,
-        "samples": 7860
+        "samples": 7871
       }
     },
     {
@@ -535,17 +535,17 @@
       "photo": "porsche-views/view-25.webp",
       "render": "comparisons/current/view-25.webp",
       "camera": "source/cameras.json#view-25",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The fuel door matches the oval outline above the wheel arch. Its seam is fainter in the model.\nSampled outer edge at 3840 × 2160 · median 3.6 px · 95th percentile 25.0 px.",
-      "render_sha256": "bdccc3e689e8ba289d64b644c954382bfc417e24a6d13e03fc9ea4cab7cac04f",
+      "note": "The fuel flap follows the same curved surface as the fender. Its outline remains lighter than in the photo.\nSampled outer edge at 3840 × 2160 · median 3.2 px · 95th percentile 17.1 px.",
+      "render_sha256": "f2bf36d440c7baf88eaee9aebfc61d451891fea94c8f23b41362465c2f0349d1",
       "outline": "comparisons/outline/view-25.png",
       "outer_envelope": {
-        "median_px": 3.61,
-        "p95_px": 25.0,
-        "span_px": 3371,
+        "median_px": 3.16,
+        "p95_px": 17.09,
+        "span_px": 3360,
         "cutoff_y": 1390,
-        "samples": 7925
+        "samples": 7936
       }
     },
     {
@@ -556,17 +556,17 @@
       "photo": "porsche-views/view-26.webp",
       "render": "comparisons/current/view-26.webp",
       "camera": "source/cameras.json#view-26",
-      "revision": "a7ceb936dab8",
-      "status": "fix",
-      "note": "The rear edge of the right side marker leaves a strip of blue paint where the trim should meet the wheel arch.\nSampled outer edge at 3840 × 2160 · median 4.1 px · 95th percentile 27.0 px.",
-      "render_sha256": "6ee13a780163e5996555214a401df470c6faa387f5ef9ac7469e4a1242bacb86",
+      "revision": "c6b5f531bf7f",
+      "status": "verified",
+      "note": "The marker finishes at the wheel opening, and the headlight sits in a curved painted recess.\nSampled outer edge at 3840 × 2160 · median 4.5 px · 95th percentile 20.5 px.",
+      "render_sha256": "33df89a6e8270fdde7777eb997d03a08d3c00ce7f95a050c91d970984d92272e",
       "outline": "comparisons/outline/view-26.png",
       "outer_envelope": {
-        "median_px": 4.12,
-        "p95_px": 27.0,
-        "span_px": 3345,
+        "median_px": 4.47,
+        "p95_px": 20.52,
+        "span_px": 3342,
         "cutoff_y": 1390,
-        "samples": 7808
+        "samples": 7825
       }
     },
     {
@@ -577,17 +577,17 @@
       "photo": "porsche-views/view-27.webp",
       "render": "comparisons/current/view-27.webp",
       "camera": "source/cameras.json#view-27",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The fuel door follows the oval above the right wheel arch, though the seam is much fainter.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 22.2 px.",
-      "render_sha256": "e362b25bfd3db37119a012605de54be4060ee8bb25642f578ab0c7258a8953a3",
+      "note": "The fuel flap lies flush with the shoulder above the right wheel. The photo has a darker panel gap.\nSampled outer edge at 3840 × 2160 · median 2.2 px · 95th percentile 18.6 px.",
+      "render_sha256": "1ccaf5b5478731a37ef02940577b412042792208b7153687d1a981bfe1849d61",
       "outline": "comparisons/outline/view-27.png",
       "outer_envelope": {
-        "median_px": 3.0,
-        "p95_px": 22.2,
-        "span_px": 3214,
+        "median_px": 2.24,
+        "p95_px": 18.6,
+        "span_px": 3205,
         "cutoff_y": 1390,
-        "samples": 7559
+        "samples": 7566
       }
     },
     {
@@ -598,17 +598,17 @@
       "photo": "porsche-views/view-28.webp",
       "render": "comparisons/current/view-28.webp",
       "camera": "source/cameras.json#view-28",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The right headlight spans the same stretch of fender, with its lower edge slightly below the reference.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 20.6 px.",
-      "render_sha256": "cc95faf9fcfeb707ada2bedb648b94a8f358fffa80bafb7e1e12147ec5fdd3eb",
+      "note": "The right headlight spans the same stretch of fender, with its lower edge slightly below the reference.\nSampled outer edge at 3840 × 2160 · median 2.8 px · 95th percentile 17.5 px.",
+      "render_sha256": "e76d196bd6faf572dfed2135e9e1643c5e9f5774f00577ec35341d474ca88c2a",
       "outline": "comparisons/outline/view-28.png",
       "outer_envelope": {
-        "median_px": 3.0,
-        "p95_px": 20.62,
-        "span_px": 3088,
+        "median_px": 2.83,
+        "p95_px": 17.49,
+        "span_px": 3078,
         "cutoff_y": 1390,
-        "samples": 7328
+        "samples": 7338
       }
     },
     {
@@ -619,17 +619,17 @@
       "photo": "porsche-views/view-29.webp",
       "render": "comparisons/current/view-29.webp",
       "camera": "source/cameras.json#view-29",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The right intake vanes overlap at this angle. The small round insert above the outer vane is missing.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 26.2 px.",
-      "render_sha256": "0a15ef9e91d83c347b0229790701a95b5cd5dea33200693c42a112bc7a9476db",
+      "note": "The right intake vanes overlap at this angle. The small round insert above the outer vane is missing.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 16.2 px.",
+      "render_sha256": "491f8deb4e468628cbf47bd2779c985d6fa29dda07462e4532b93dd621c9efea",
       "outline": "comparisons/outline/view-29.png",
       "outer_envelope": {
         "median_px": 3.0,
-        "p95_px": 26.17,
-        "span_px": 2892,
+        "p95_px": 16.16,
+        "span_px": 2893,
         "cutoff_y": 1390,
-        "samples": 7043
+        "samples": 7062
       }
     },
     {
@@ -640,17 +640,17 @@
       "photo": "porsche-views/view-30.webp",
       "render": "comparisons/current/view-30.webp",
       "camera": "source/cameras.json#view-30",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The outside edge and bottom corner of the right intake line up. The vanes have rounder faces.\nSampled outer edge at 3840 × 2160 · median 3.2 px · 95th percentile 24.0 px.",
-      "render_sha256": "f561c308b1188d63c0cbab5e1f0f94a8dbad97c39226deded108ce6eda05902f",
+      "note": "The outside edge and bottom corner of the right intake line up. The vanes have rounder faces.\nSampled outer edge at 3840 × 2160 · median 3.2 px · 95th percentile 17.0 px.",
+      "render_sha256": "e49e67f179a19c7c2dd07dab6bd9d805b559a652ff170d5bd828f653fc1efedb",
       "outline": "comparisons/outline/view-30.png",
       "outer_envelope": {
         "median_px": 3.16,
-        "p95_px": 24.02,
-        "span_px": 2687,
+        "p95_px": 17.03,
+        "span_px": 2684,
         "cutoff_y": 1390,
-        "samples": 6651
+        "samples": 6641
       }
     },
     {
@@ -661,17 +661,17 @@
       "photo": "porsche-views/view-31.webp",
       "render": "comparisons/current/view-31.webp",
       "camera": "source/cameras.json#view-31",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The side intake ends just ahead of the rear wheel at the same angle. The trim around its lower tip is darker.\nSampled outer edge at 3840 × 2160 · median 5.0 px · 95th percentile 20.1 px.",
-      "render_sha256": "7ebbf485238bf0f9ed3c555d3879b3a415351d15059091f3f2baf8a32717b86b",
+      "note": "The side intake ends just ahead of the rear wheel at the same angle. The trim around its lower tip is darker.\nSampled outer edge at 3840 × 2160 · median 5.0 px · 95th percentile 20.6 px.",
+      "render_sha256": "0c76c77bbf737cf9d1e0b8b33de5ebe314c11460e85719ead61c90e99aff5580",
       "outline": "comparisons/outline/view-31.png",
       "outer_envelope": {
         "median_px": 5.0,
-        "p95_px": 20.12,
-        "span_px": 2524,
+        "p95_px": 20.59,
+        "span_px": 2525,
         "cutoff_y": 1390,
-        "samples": 6330
+        "samples": 6332
       }
     },
     {
@@ -682,17 +682,17 @@
       "photo": "porsche-views/view-32.webp",
       "render": "comparisons/current/view-32.webp",
       "camera": "source/cameras.json#view-32",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The hood crest sits at a similar distance above the front seam. Both appear slightly lower in the frame.\nSampled outer edge at 3840 × 2160 · median 2.0 px · 95th percentile 18.0 px.",
-      "render_sha256": "88b0819f592f889a96dad7dba9e720e82f759d7525aaf3525877939b5c387b3a",
+      "note": "The hood crest sits at a similar distance above the front seam. Both appear slightly lower in the frame.\nSampled outer edge at 3840 × 2160 · median 2.0 px · 95th percentile 14.9 px.",
+      "render_sha256": "fcbe0b1089b4fd426d246bebb9b8a7c80b3118341ff14464b04b5f2d0fd62558",
       "outline": "comparisons/outline/view-32.png",
       "outer_envelope": {
         "median_px": 2.0,
-        "p95_px": 18.03,
-        "span_px": 2298,
+        "p95_px": 14.87,
+        "span_px": 2292,
         "cutoff_y": 1390,
-        "samples": 5874
+        "samples": 5881
       }
     },
     {
@@ -703,17 +703,17 @@
       "photo": "porsche-views/view-33.webp",
       "render": "comparisons/current/view-33.webp",
       "camera": "source/cameras.json#view-33",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The near intake follows the sloping upper edge in the photo, with more grille exposed between the inner vanes.\nSampled outer edge at 3840 × 2160 · median 2.0 px · 95th percentile 17.0 px.",
-      "render_sha256": "5f4eb9754221f8d1a86b29702fe401221fe760da4a84fe925178683d02ea6c2f",
+      "note": "The near intake follows the sloping upper edge in the photo, with more grille exposed between the inner vanes.\nSampled outer edge at 3840 × 2160 · median 2.0 px · 95th percentile 15.7 px.",
+      "render_sha256": "12cabd42e09d7a7ab0927182b03871df33e3b702c904d127d6a27df66e0ae820",
       "outline": "comparisons/outline/view-33.png",
       "outer_envelope": {
         "median_px": 2.0,
-        "p95_px": 17.03,
-        "span_px": 2045,
+        "p95_px": 15.65,
+        "span_px": 2034,
         "cutoff_y": 1390,
-        "samples": 5471
+        "samples": 5473
       }
     },
     {
@@ -724,17 +724,17 @@
       "photo": "porsche-views/view-34.webp",
       "render": "comparisons/current/view-34.webp",
       "camera": "source/cameras.json#view-34",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The light strips sit at the expected heights in the right headlight. The top pair slopes more sharply toward the center.\nSampled outer edge at 3840 × 2160 · median 3.2 px · 95th percentile 13.9 px.",
-      "render_sha256": "265579066840fccd41713edb2077d166f9a87752abb6d6e6de56ae275234a5c4",
+      "note": "The light strips sit at the expected heights in the right headlight. The top pair slopes more sharply toward the center.\nSampled outer edge at 3840 × 2160 · median 3.2 px · 95th percentile 14.4 px.",
+      "render_sha256": "2279d521979a01f9c2831989489c41b3677d9f6c06e2677382e4609408a3912c",
       "outline": "comparisons/outline/view-34.png",
       "outer_envelope": {
         "median_px": 3.16,
-        "p95_px": 13.93,
-        "span_px": 1741,
+        "p95_px": 14.42,
+        "span_px": 1725,
         "cutoff_y": 1390,
-        "samples": 5280
+        "samples": 5263
       }
     },
     {
@@ -745,17 +745,17 @@
       "photo": "porsche-views/view-35.webp",
       "render": "comparisons/current/view-35.webp",
       "camera": "source/cameras.json#view-35",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The center grille sits at the same height as the reference. Its horizontal bars stand out more against the darker mesh. The three openings measure approximately 323, 666 and 314 px from left to right. Porsche’s reference measures about 322, 669 and 314 px. The hood crest center is about 5 px from the reference, down from 13 px.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 12.1 px.",
-      "render_sha256": "bc7720a01a642d50c4fac31cd04ad8a429de90f2c5bc6076bf2c05ca6485f271",
+      "note": "Both fender crowns roll into the headlights more gradually. The center grille bars stand out more clearly in the model.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 10.8 px.",
+      "render_sha256": "63204a9aa8abd9d91977d1769c3594ac1842a467ff21580271acd0fdefaee974",
       "outline": "comparisons/outline/view-35.png",
       "outer_envelope": {
         "median_px": 3.0,
-        "p95_px": 12.08,
-        "span_px": 1625,
+        "p95_px": 10.77,
+        "span_px": 1609,
         "cutoff_y": 1390,
-        "samples": 5263
+        "samples": 5265
       }
     },
     {
@@ -766,17 +766,17 @@
       "photo": "porsche-views/view-36.webp",
       "render": "comparisons/current/view-36.webp",
       "camera": "source/cameras.json#view-36",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
       "note": "The near intake rises toward the fender at the same angle. The vanes leave more of the grille exposed at the inboard edge.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 16.5 px.",
-      "render_sha256": "cec85fc1371f77b349a0101fbf1c4b1e50e7abd3938c4ad00cacdf046e83f902",
+      "render_sha256": "a02bdb253d8e37d596f58d306977a2799c0eb3c3a2b0356d074a2df3699bc98a",
       "outline": "comparisons/outline/view-36.png",
       "outer_envelope": {
         "median_px": 4.0,
-        "p95_px": 16.49,
-        "span_px": 1698,
+        "p95_px": 16.47,
+        "span_px": 1681,
         "cutoff_y": 1390,
-        "samples": 5315
+        "samples": 5305
       }
     },
     {
@@ -787,15 +787,15 @@
       "photo": "porsche-views/view-37.webp",
       "render": "comparisons/current/view-37.webp",
       "camera": "source/cameras.json#view-37",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The paired light strips line up across the left headlight. The blue rim is broader along its outer edge.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 18.9 px.",
-      "render_sha256": "bb5c33f53234f69f44a3281b480803a94d6ed08012849934710257acc2b497f2",
+      "note": "The paired light strips line up across the left headlight. The blue rim is broader along its outer edge.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 19.0 px.",
+      "render_sha256": "8a7bbc36d5d4a4b58a24636d71727b8e47598f6f6d0cc54861223e933fade03d",
       "outline": "comparisons/outline/view-37.png",
       "outer_envelope": {
         "median_px": 3.0,
-        "p95_px": 18.87,
-        "span_px": 1848,
+        "p95_px": 18.98,
+        "span_px": 1834,
         "cutoff_y": 1390,
         "samples": 5299
       }
@@ -808,15 +808,15 @@
       "photo": "porsche-views/view-38.webp",
       "render": "comparisons/current/view-38.webp",
       "camera": "source/cameras.json#view-38",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The left intake follows the lower bumper curve. The outer vane extends higher into the corner than in the photo.\nSampled outer edge at 3840 × 2160 · median 2.0 px · 95th percentile 18.8 px.",
-      "render_sha256": "4e8fe2e7d47f2f53693fd78f851e82303039f8cd7785f96c84c95ce0ee0827d0",
+      "note": "The left intake follows the lower bumper curve. The outer vane extends higher into the corner than in the photo.\nSampled outer edge at 3840 × 2160 · median 2.0 px · 95th percentile 18.0 px.",
+      "render_sha256": "8d5f1b54b54c02e8d89b030b116c86883c44b7800115a2f13ec5212cd136017b",
       "outline": "comparisons/outline/view-38.png",
       "outer_envelope": {
         "median_px": 2.0,
-        "p95_px": 18.82,
-        "span_px": 2161,
+        "p95_px": 18.01,
+        "span_px": 2152,
         "cutoff_y": 1390,
         "samples": 5692
       }
@@ -829,17 +829,17 @@
       "photo": "porsche-views/view-39.webp",
       "render": "comparisons/current/view-39.webp",
       "camera": "source/cameras.json#view-39",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The closed fuel door sits above the right front wheel arch in both views, though its seam is fainter in the model.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 16.8 px.",
-      "render_sha256": "0fed40dd2451b986bfd62e268d5b8ef5c425eacdc8f2e3069eb3c27c460dcd00",
+      "note": "The fuel flap follows the upper fender curve. The grille behind the soft top meets the deck along a shallower arc.\nSampled outer edge at 3840 × 2160 · median 3.2 px · 95th percentile 17.5 px.",
+      "render_sha256": "20cab23f6e391ffbdbfd145f2b14a9f326177dc7463e59aeb06d07ab224feb11",
       "outline": "comparisons/outline/view-39.png",
       "outer_envelope": {
-        "median_px": 4.0,
-        "p95_px": 16.76,
-        "span_px": 3268,
+        "median_px": 3.16,
+        "p95_px": 17.46,
+        "span_px": 3273,
         "cutoff_y": 1530,
-        "samples": 8624
+        "samples": 8634
       }
     },
     {
@@ -850,17 +850,17 @@
       "photo": "porsche-views/view-40.webp",
       "render": "comparisons/current/view-40.webp",
       "camera": "source/cameras.json#view-40",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The intake follows the same diagonal behind the right door, with a rounder lower tip in the model.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 18.2 px.",
-      "render_sha256": "c8703bc2f24c501d0297cdffab68277a487f4e7f53380b5e45c143287395e920",
+      "note": "The intake follows the same diagonal behind the right door, with a rounder lower tip in the model.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 18.0 px.",
+      "render_sha256": "3aa5a032d938decf59243339e22f9e12bcf977aab3d94b64d9e9c1a460dcf438",
       "outline": "comparisons/outline/view-40.png",
       "outer_envelope": {
         "median_px": 4.0,
-        "p95_px": 18.25,
-        "span_px": 3276,
+        "p95_px": 18.03,
+        "span_px": 3278,
         "cutoff_y": 1530,
-        "samples": 8899
+        "samples": 8910
       }
     },
     {
@@ -871,17 +871,17 @@
       "photo": "porsche-views/view-41.webp",
       "render": "comparisons/current/view-41.webp",
       "camera": "source/cameras.json#view-41",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The left mirror follows the reference outline, with a slightly squarer outer corner.\nSampled outer edge at 3840 × 2160 · median 5.0 px · 95th percentile 18.0 px.",
-      "render_sha256": "b6760e48818a2701b652cf95d2348daa6f7cbeaafa0ad34c98f972fccfaea7be",
+      "note": "The left mirror follows the reference outline, with a slightly squarer outer corner.\nSampled outer edge at 3840 × 2160 · median 5.1 px · 95th percentile 18.0 px.",
+      "render_sha256": "9d6381786fc36bed29cfc0ccf3b8b8a22f5721a11926e782de678a104cd2bcf1",
       "outline": "comparisons/outline/view-41.png",
       "outer_envelope": {
-        "median_px": 5.0,
+        "median_px": 5.1,
         "p95_px": 18.0,
-        "span_px": 3225,
+        "span_px": 3234,
         "cutoff_y": 2160,
-        "samples": 15914
+        "samples": 15902
       }
     },
     {
@@ -892,17 +892,17 @@
       "photo": "porsche-views/view-42.webp",
       "render": "comparisons/current/view-42.webp",
       "camera": "source/cameras.json#view-42",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The hood crest sits near the center of the nose in both views. The model’s headlight lenses look darker.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 15.7 px.",
-      "render_sha256": "ceff3b261e07f787d23e10a84fa4195cbe82c9f16ea24a788df735d9bef9775f",
+      "note": "The hood crest sits near the center of the nose in both views. The model’s headlight lenses look darker.\nSampled outer edge at 3840 × 2160 · median 4.1 px · 95th percentile 15.5 px.",
+      "render_sha256": "d7b6f995d7e410de21ec23c034004f1ef02822a87668439fa4cde828f1b9b45b",
       "outline": "comparisons/outline/view-42.png",
       "outer_envelope": {
-        "median_px": 4.0,
-        "p95_px": 15.65,
-        "span_px": 3225,
+        "median_px": 4.12,
+        "p95_px": 15.52,
+        "span_px": 3235,
         "cutoff_y": 2160,
-        "samples": 15912
+        "samples": 15901
       }
     },
     {
@@ -913,17 +913,17 @@
       "photo": "porsche-views/view-43.webp",
       "render": "comparisons/current/view-43.webp",
       "camera": "source/cameras.json#view-43",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The vertical vanes fill the left bumper opening, but the small round inset above the outer vane is missing.\nSampled outer edge at 3840 × 2160 · median 7.1 px · 95th percentile 20.0 px.",
-      "render_sha256": "5a70032caa598b38f4295e91bca29d46ba7482ba7e3d995412dfb5c8328c0070",
+      "note": "The vertical vanes fill the left bumper opening, but the small round inset above the outer vane is missing.\nSampled outer edge at 3840 × 2160 · median 7.0 px · 95th percentile 16.2 px.",
+      "render_sha256": "bf25895c7d1d97a991545de81f9d2c2d051df30042ce686c8e734e21ec535708",
       "outline": "comparisons/outline/view-43.png",
       "outer_envelope": {
-        "median_px": 7.07,
-        "p95_px": 20.01,
-        "span_px": 2388,
+        "median_px": 7.0,
+        "p95_px": 16.24,
+        "span_px": 2385,
         "cutoff_y": 1390,
-        "samples": 6113
+        "samples": 6107
       }
     },
     {
@@ -934,17 +934,17 @@
       "photo": "porsche-views/view-44.webp",
       "render": "comparisons/current/view-44.webp",
       "camera": "source/cameras.json#view-44",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The left intake lines up ahead of the wheel arch. The front headrest sits higher and tilts farther back in the model.\nSampled outer edge at 3840 × 2160 · median 6.0 px · 95th percentile 22.6 px.",
-      "render_sha256": "7a7addd2ac12690867198410fc791d9e69d37edde4963678ee42af46047573d8",
+      "note": "The left intake lines up ahead of the wheel arch. The front headrest sits higher and tilts farther back in the model.\nSampled outer edge at 3840 × 2160 · median 5.4 px · 95th percentile 19.1 px.",
+      "render_sha256": "34105a6a862cd85c4f5902673341ddf9a3c2a3be2d5754e3a957a244ecace481",
       "outline": "comparisons/outline/view-44.png",
       "outer_envelope": {
-        "median_px": 6.0,
-        "p95_px": 22.56,
-        "span_px": 3128,
+        "median_px": 5.39,
+        "p95_px": 19.1,
+        "span_px": 3119,
         "cutoff_y": 1390,
-        "samples": 7569
+        "samples": 7583
       }
     },
     {
@@ -955,17 +955,17 @@
       "photo": "porsche-views/view-45.webp",
       "render": "comparisons/current/view-45.webp",
       "camera": "source/cameras.json#view-45",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "fix",
-      "note": "The near wing tip is too thick and rounded. The far tip falls short of the photographed overhang.\nSampled outer edge at 3840 × 2160 · median 12.0 px · 95th percentile 25.0 px.",
-      "render_sha256": "cb4c8a434e40b0209ab1ecb006b060104295d5c32697f47e465646d927334c7c",
+      "note": "The near wing tip is too thick and rounded. The far tip falls short of the photographed overhang.\nSampled outer edge at 3840 × 2160 · median 11.4 px · 95th percentile 21.2 px.",
+      "render_sha256": "c00f2495c592d10c592f5395a1a3a8e78029d97b27e73b02acbadedcb7823ee2",
       "outline": "comparisons/outline/view-45.png",
       "outer_envelope": {
-        "median_px": 12.0,
-        "p95_px": 25.0,
-        "span_px": 2354,
+        "median_px": 11.4,
+        "p95_px": 21.21,
+        "span_px": 2342,
         "cutoff_y": 1390,
-        "samples": 6202
+        "samples": 6218
       }
     },
     {
@@ -976,17 +976,17 @@
       "photo": "porsche-views/view-46.webp",
       "render": "comparisons/current/view-46.webp",
       "camera": "source/cameras.json#view-46",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "With the roof down, the right fender follows the photo around the taillight and the clear lens lines up.\nSampled outer edge at 3840 × 2160 · median 14.0 px · 95th percentile 20.5 px.",
-      "render_sha256": "63ff5e109fd7bd2981c559cbc8c5404dd9a03574163a89418e4ead25e0628ef3",
+      "note": "With the roof down, the right fender follows the photo around the taillight and the clear lens lines up.\nSampled outer edge at 3840 × 2160 · median 12.7 px · 95th percentile 19.7 px.",
+      "render_sha256": "7bcd506aecb04673f26c2c72a3145f7ac81f46b0b2f55aeb6d9fdd2a3696ece7",
       "outline": "comparisons/outline/view-46.png",
       "outer_envelope": {
-        "median_px": 14.04,
-        "p95_px": 20.54,
+        "median_px": 12.73,
+        "p95_px": 19.7,
         "span_px": 1937,
         "cutoff_y": 1390,
-        "samples": 5516
+        "samples": 5542
       }
     },
     {
@@ -997,17 +997,17 @@
       "photo": "porsche-views/view-47.webp",
       "render": "comparisons/current/view-47.webp",
       "camera": "source/cameras.json#view-47",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The right mirror sits at the windshield base in both views. Its black mounting foot is taller in the model.\nSampled outer edge at 3840 × 2160 · median 7.0 px · 95th percentile 22.0 px.",
-      "render_sha256": "a229b76fc7cb674c9e94a8093d0dfbd8864df695e113c145582d104f73771590",
+      "note": "The right mirror sits at the windshield base in both views. Its black mounting foot is taller in the model.\nSampled outer edge at 3840 × 2160 · median 6.0 px · 95th percentile 24.2 px.",
+      "render_sha256": "44e2dd4f56477dbd8a9f2b900971ff93924c9259aec13e59b910e6a6eca630cf",
       "outline": "comparisons/outline/view-47.png",
       "outer_envelope": {
-        "median_px": 7.0,
-        "p95_px": 22.0,
-        "span_px": 3369,
+        "median_px": 6.0,
+        "p95_px": 24.21,
+        "span_px": 3360,
         "cutoff_y": 1390,
-        "samples": 7964
+        "samples": 7985
       }
     },
     {
@@ -1018,17 +1018,17 @@
       "photo": "porsche-views/view-48.webp",
       "render": "comparisons/current/view-48.webp",
       "camera": "source/cameras.json#view-48",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "With the roof down, the windshield follows the reference arc. The rearview mirror sits higher and has squarer corners.\nSampled outer edge at 3840 × 2160 · median 11.0 px · 95th percentile 22.3 px.",
-      "render_sha256": "631cd71b6d18926ed99609e1221ea427def4054352300eb51c0cd34192eabd0a",
+      "note": "With the roof down, the windshield follows the reference arc. The rearview mirror sits higher and has squarer corners.\nSampled outer edge at 3840 × 2160 · median 10.0 px · 95th percentile 22.6 px.",
+      "render_sha256": "8d644b5b03cec328c59361d76ad2ed8fc1a414b30010a8958b83893b3fff1b16",
       "outline": "comparisons/outline/view-48.png",
       "outer_envelope": {
-        "median_px": 11.0,
-        "p95_px": 22.27,
-        "span_px": 2174,
+        "median_px": 10.0,
+        "p95_px": 22.56,
+        "span_px": 2132,
         "cutoff_y": 1390,
-        "samples": 6393
+        "samples": 6399
       }
     },
     {
@@ -1039,17 +1039,17 @@
       "photo": "porsche-views/view-49.webp",
       "render": "comparisons/current/view-49.webp",
       "camera": "source/cameras.json#view-49",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The rear belt runs diagonally from the cabin rim, but the strap appears narrower and farther forward in the model.\nSampled outer edge at 3840 × 2160 · median 6.1 px · 95th percentile 25.5 px.",
-      "render_sha256": "a60f4ce01e5c1099a32e6bf0e36ee2c37d47c02a518eef8ddc4874a830b84cdc",
+      "note": "The rear belt runs diagonally from the cabin rim, but the strap appears narrower and farther forward in the model.\nSampled outer edge at 3840 × 2160 · median 5.7 px · 95th percentile 21.8 px.",
+      "render_sha256": "27d42a8fbb9537625a8f62c0fc15adc1d0a50f204ad3a0d65d42f91746f3e12a",
       "outline": "comparisons/outline/view-49.png",
       "outer_envelope": {
-        "median_px": 6.08,
-        "p95_px": 25.5,
-        "span_px": 3240,
+        "median_px": 5.66,
+        "p95_px": 21.84,
+        "span_px": 3245,
         "cutoff_y": 1530,
-        "samples": 8586
+        "samples": 8610
       }
     },
     {
@@ -1060,17 +1060,17 @@
       "photo": "porsche-views/view-50.webp",
       "render": "comparisons/current/view-50.webp",
       "camera": "source/cameras.json#view-50",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
-      "note": "The grille follows the curve of the rear deck. The model exposes more of the crossbars beneath the slats.\nSampled outer edge at 3840 × 2160 · median 8.2 px · 95th percentile 30.4 px.",
-      "render_sha256": "f7387969e8931965a654a70904ee852b18d469d26f3ef4973b3f3c3a41c4e1f3",
+      "note": "The grille follows the curve of the rear deck. The model exposes more of the crossbars beneath the slats.\nSampled outer edge at 3840 × 2160 · median 8.5 px · 95th percentile 31.1 px.",
+      "render_sha256": "8494b9792f840417acf38568dc042dadba833c0a3ffbbcc8b7b8c61e6a22a442",
       "outline": "comparisons/outline/view-50.png",
       "outer_envelope": {
-        "median_px": 8.25,
-        "p95_px": 30.4,
+        "median_px": 8.49,
+        "p95_px": 31.11,
         "span_px": 2528,
         "cutoff_y": 1530,
-        "samples": 7148
+        "samples": 7165
       }
     },
     {
@@ -1081,17 +1081,17 @@
       "photo": "porsche-views/view-51.webp",
       "render": "comparisons/current/view-51.webp",
       "camera": "source/cameras.json#view-51",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "fix",
-      "note": "The rear belts look too narrow from above, and the red buckle buttons between the rear seats are missing.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 15.2 px.",
-      "render_sha256": "8ac052d7a856851d5a5168091c8c06b02410d96533d6c8f773fd6e4a10ebf451",
+      "note": "The rear belts look too narrow from above, and the red buckle buttons between the rear seats are missing.\nSampled outer edge at 3840 × 2160 · median 4.1 px · 95th percentile 15.0 px.",
+      "render_sha256": "036047f0a20ba8327244ad034d7dd32f9b4089fe606b770eaeb4a2e1baf08b94",
       "outline": "comparisons/outline/view-51.png",
       "outer_envelope": {
-        "median_px": 4.0,
-        "p95_px": 15.23,
-        "span_px": 3224,
+        "median_px": 4.12,
+        "p95_px": 15.0,
+        "span_px": 3234,
         "cutoff_y": 2160,
-        "samples": 15921
+        "samples": 15908
       }
     },
     {
@@ -1102,10 +1102,10 @@
       "photo": "porsche-views/detail-fuel-flap-open.webp",
       "render": "comparisons/current/detail-fuel-flap-open.webp",
       "camera": "source/cameras.json#detail-fuel-flap-open",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
       "note": "The bright grip now crosses the dark cap and the tether curves toward the hinge. The bowl appears darker and the open flap sits slightly farther back than in the reference.",
-      "render_sha256": "81b49be879bafd173b1f600b8b004dd11d335ccaa6989ad4545ff2abc2b53c6d"
+      "render_sha256": "04816d1b59bb9e3ce2ea05e3a3cdeac9e77d87fff478b8b19b30e7bacd780b37"
     },
     {
       "id": "detail-wheel-pccb-fl",
@@ -1115,10 +1115,10 @@
       "photo": "porsche-views/detail-wheel-pccb-fl.webp",
       "render": "comparisons/current/detail-wheel-pccb-fl.webp",
       "camera": "source/cameras.json#detail-wheel-pccb-fl",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "verified",
       "note": "The center lock and split spokes align closely. The brake caliper lettering is more widely spaced, and the door script sits lower. The median distance to an image edge on the fitted wheel landmarks fell from 8.4 to 6.5 px. The 95th percentile fell from 29.5 to 22.4 px.",
-      "render_sha256": "0f9f272b30ac73fc94e2125a3095f3366cb75f6adb3c55fd233d1648764a7565"
+      "render_sha256": "19ef71ac1007ec20faa0471ac17041f0f216c3e1f1576e7c986c8515e42ca196"
     },
     {
       "id": "detail-mech-engine-rear",
@@ -1128,7 +1128,7 @@
       "photo": "porsche-views/detail-mech-engine-rear.webp",
       "render": "comparisons/current/detail-mech-engine-rear.webp",
       "camera": "source/cameras.json#detail-mech-engine-rear",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "limited",
       "note": "Both compressor openings and the paired cylinder banks are visible. The upper mount and throttle supports differ in height. A single rear illustration leaves the pipe depths and hidden connections uncertain.",
       "render_sha256": "708b439d1d79d8bf2e4ade1b881d9eb2ef3f00c462ccceb9155b2b3d83cd090d"
@@ -1141,7 +1141,7 @@
       "photo": "porsche-views/detail-mech-engine-3q.webp",
       "render": "comparisons/current/detail-mech-engine-3q.webp",
       "camera": "source/cameras.json#detail-mech-engine-3q",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "limited",
       "note": "The silencer spans the lower casing and turns up at each side. The end shields have a simpler profile. The illustration partly conceals the joint between the turbine and catalyst.",
       "render_sha256": "fbf5000640b36258e42b5b05676237073be46dbd1d3196633a6b9dc034b4c07c"
@@ -1154,7 +1154,7 @@
       "photo": "porsche-views/detail-mech-pdk-emotor.webp",
       "render": "comparisons/current/detail-mech-pdk-emotor.webp",
       "camera": "source/cameras.json#detail-mech-pdk-emotor",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "limited",
       "note": "The motor separates from the gearbox along its shaft, exposing the windings and center hub. The visible motor face is narrower than in the illustration. The cut plane and spline profile are inferred.",
       "render_sha256": "05382c9549a14e6cbe683c1a171583a2c10e92de302870692ff4cf8d11c1a3b2"
@@ -1167,7 +1167,7 @@
       "photo": "porsche-views/detail-mech-chassis-front.webp",
       "render": "comparisons/current/detail-mech-chassis-front.webp",
       "camera": "source/cameras.json#detail-mech-chassis-front",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "limited",
       "note": "The battery, front driveshafts and long orange cable follow the illustrated layout. The strut tops and steering joints lack some small fittings. The front drive unit obscures the cable connections.",
       "render_sha256": "5ced586d7df6a27d046014ca68cd12f04d7c11bda5e0f07546291545488e3648"
@@ -1180,7 +1180,7 @@
       "photo": "porsche-views/detail-mech-chassis-rear.webp",
       "render": "comparisons/current/detail-mech-chassis-rear.webp",
       "camera": "source/cameras.json#detail-mech-chassis-rear",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "limited",
       "note": "The engine, rear suspension and longitudinal cable run are visible. The electronic housings are simplified. Most branches of the harness disappear behind the engine in this illustration.",
       "render_sha256": "ec6d4d8790a0b6490ba75e05948c5820a4abb3f83eeb2ba92d56491734649ac7"
@@ -1193,10 +1193,10 @@
       "photo": "porsche-views/detail-cabin-dash.webp",
       "render": "comparisons/current/detail-cabin-dash.webp",
       "camera": "source/cameras.json#detail-cabin-dash",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "limited",
       "note": "The wheel center, dash clock and screen register together. The windshield header is more exposed and the console is wider toward the armrest. The cabin lens and exact seat position are unknown.",
-      "render_sha256": "188084c56ae8ed232a7539a93d9062f46315952037ad697ecc9a003ff5975c69"
+      "render_sha256": "0b3fffa3457128973648fd881bfd8e60a258efd40556a9f2599a0db99f1fe904"
     },
     {
       "id": "detail-cabin-seats-front",
@@ -1206,10 +1206,10 @@
       "photo": "porsche-views/detail-cabin-seats-front.webp",
       "render": "comparisons/current/detail-cabin-seats-front.webp",
       "camera": "source/cameras.json#detail-cabin-seats-front",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "limited",
       "note": "The headrests now reach the upper edge of the rear deck in the expected positions. The nearer side bolster is flatter and the rear belt is less visible. The two seat adjustments are unknown.",
-      "render_sha256": "dc80e07ac6efcaa1b60f8e5323a516a3edb83ccb59eb7fef5c3cc7bd0926f53d"
+      "render_sha256": "af26563ad6bd70ed24bcd91b8b3934abbf5a00ea27c93d04b1d3274c0bf5dd08"
     },
     {
       "id": "detail-cabin-seats-rear",
@@ -1219,10 +1219,10 @@
       "photo": "porsche-views/detail-cabin-seats-rear.webp",
       "render": "comparisons/current/detail-cabin-seats-rear.webp",
       "camera": "source/cameras.json#detail-cabin-seats-rear",
-      "revision": "a7ceb936dab8",
+      "revision": "c6b5f531bf7f",
       "status": "limited",
       "note": "The complete steering wheel, shoulder belt and seatback are visible together. The belt lies flatter across the rear seat, and the seatback is thinner than in the reference. The foreground cushion hides the lower anchor.",
-      "render_sha256": "667eff61a40341a3e6cbec63da2129f40c04a50ac22c1362fefe8fc006056106"
+      "render_sha256": "7ef1e176a0a8dd74ca16ae4f05fe67232d8f3e8c49d0943f8074727419a526ff"
     },
     {
       "id": "studio-57-dup",
@@ -1282,8 +1282,8 @@
     }
   ],
   "summary": {
-    "verified": 45,
-    "fix": 9,
+    "verified": 43,
+    "fix": 11,
     "limited": 11,
     "excluded": 4
   },
@@ -1551,10 +1551,389 @@
   },
   "silhouette_revision": "8822f066436f",
   "measurement_notes": {
-    "glb_sha256": "a7ceb936dab862e318714ed2dc70d06c54ce4ccfd725909bda632174167f8196",
-    "previous_glb": "8822f066436f",
+    "glb_sha256": "c6b5f531bf7fe6e64d0f164eacee182f69851e4fd621c7d37108af031a676d1b",
+    "previous_glb": "a7ceb936dab8",
     "outer_envelope": "Bidirectional nearest boundary distances between the projected Blender mesh and a color-thresholded foreground outline. Samples use the upper and lateral envelope above cutoff_y, and both top and bottom in overhead frames. Ground shadows, reflections and glass can affect the mask. This metric does not test interior features or materials. See tools/contour.py in the rebuild archive.",
-    "view-35": "Median aperture spans in mesh projection at rows 1585–1615 for the outer ducts and rows 1665–1695 for the center grille. Reference boundaries use the blue paint to dark trim transition. Typical reference edge uncertainty is 2–3 px.",
-    "detail-wheel-pccb-fl": "Edge proximity measured on fitted rim, center lock and spoke features. See calibration.edge_test in cameras.json."
+    "detail-wheel-pccb-fl": "Edge proximity measured on fitted rim, center lock and spoke features. See calibration.edge_test in cameras.json.",
+    "earlier_silhouette": "The separate silhouette table retains historical measurements for the build labeled silhouette_revision. Use each frame’s outer_envelope for this revision."
+  },
+  "curve_review": {
+    "baseline": "a7ceb936dab8",
+    "revision": "c6b5f531bf7f",
+    "method": "Both Blender meshes projected with the same cameras, photo masks and ground cutoffs using tools/contour.py. Each of the 52 exterior views has equal weight.",
+    "mean_frame_p95_px": {
+      "a7ceb936dab8": 21.35,
+      "c6b5f531bf7f": 19.34
+    },
+    "mean_frame_median_px": {
+      "a7ceb936dab8": 4.3,
+      "c6b5f531bf7f": 4.09
+    },
+    "baseline_outer_envelope": {
+      "view-00": {
+        "median_px": 3.0,
+        "p95_px": 15.0,
+        "span_px": 2388,
+        "cutoff_y": 1390,
+        "samples": 6001
+      },
+      "view-01": {
+        "median_px": 5.0,
+        "p95_px": 24.0,
+        "span_px": 2764,
+        "cutoff_y": 1390,
+        "samples": 6762
+      },
+      "view-02": {
+        "median_px": 3.61,
+        "p95_px": 33.13,
+        "span_px": 3184,
+        "cutoff_y": 1390,
+        "samples": 7508
+      },
+      "view-03": {
+        "median_px": 4.24,
+        "p95_px": 28.18,
+        "span_px": 3376,
+        "cutoff_y": 1390,
+        "samples": 7869
+      },
+      "view-04": {
+        "median_px": 3.0,
+        "p95_px": 22.8,
+        "span_px": 3366,
+        "cutoff_y": 1390,
+        "samples": 7904
+      },
+      "view-05": {
+        "median_px": 6.0,
+        "p95_px": 35.17,
+        "span_px": 3260,
+        "cutoff_y": 1390,
+        "samples": 7765
+      },
+      "view-06": {
+        "median_px": 3.0,
+        "p95_px": 22.02,
+        "span_px": 2974,
+        "cutoff_y": 1390,
+        "samples": 7183
+      },
+      "view-07": {
+        "median_px": 3.0,
+        "p95_px": 27.02,
+        "span_px": 2631,
+        "cutoff_y": 1390,
+        "samples": 6487
+      },
+      "view-08": {
+        "median_px": 2.24,
+        "p95_px": 26.25,
+        "span_px": 2400,
+        "cutoff_y": 1390,
+        "samples": 6056
+      },
+      "view-09": {
+        "median_px": 2.83,
+        "p95_px": 16.97,
+        "span_px": 2077,
+        "cutoff_y": 1390,
+        "samples": 5533
+      },
+      "view-10": {
+        "median_px": 3.0,
+        "p95_px": 18.03,
+        "span_px": 1878,
+        "cutoff_y": 1390,
+        "samples": 5354
+      },
+      "view-11": {
+        "median_px": 3.0,
+        "p95_px": 18.75,
+        "span_px": 1699,
+        "cutoff_y": 1390,
+        "samples": 5269
+      },
+      "view-12": {
+        "median_px": 4.0,
+        "p95_px": 19.1,
+        "span_px": 1692,
+        "cutoff_y": 1390,
+        "samples": 5237
+      },
+      "view-13": {
+        "median_px": 4.0,
+        "p95_px": 19.42,
+        "span_px": 1704,
+        "cutoff_y": 1390,
+        "samples": 5283
+      },
+      "view-14": {
+        "median_px": 4.47,
+        "p95_px": 21.19,
+        "span_px": 1703,
+        "cutoff_y": 1390,
+        "samples": 5290
+      },
+      "view-15": {
+        "median_px": 3.0,
+        "p95_px": 17.34,
+        "span_px": 1813,
+        "cutoff_y": 1390,
+        "samples": 5313
+      },
+      "view-16": {
+        "median_px": 2.83,
+        "p95_px": 19.94,
+        "span_px": 1964,
+        "cutoff_y": 1390,
+        "samples": 5498
+      },
+      "view-17": {
+        "median_px": 2.24,
+        "p95_px": 16.0,
+        "span_px": 2252,
+        "cutoff_y": 1390,
+        "samples": 5895
+      },
+      "view-18": {
+        "median_px": 4.47,
+        "p95_px": 25.32,
+        "span_px": 2557,
+        "cutoff_y": 1390,
+        "samples": 6477
+      },
+      "view-19": {
+        "median_px": 3.61,
+        "p95_px": 27.15,
+        "span_px": 2841,
+        "cutoff_y": 1390,
+        "samples": 7006
+      },
+      "view-20": {
+        "median_px": 4.0,
+        "p95_px": 21.93,
+        "span_px": 2983,
+        "cutoff_y": 1390,
+        "samples": 7274
+      },
+      "view-21": {
+        "median_px": 3.16,
+        "p95_px": 21.0,
+        "span_px": 3060,
+        "cutoff_y": 1390,
+        "samples": 7429
+      },
+      "view-22": {
+        "median_px": 3.16,
+        "p95_px": 19.65,
+        "span_px": 3139,
+        "cutoff_y": 1390,
+        "samples": 7594
+      },
+      "view-23": {
+        "median_px": 3.0,
+        "p95_px": 19.92,
+        "span_px": 3234,
+        "cutoff_y": 1390,
+        "samples": 7731
+      },
+      "view-24": {
+        "median_px": 3.0,
+        "p95_px": 22.14,
+        "span_px": 3293,
+        "cutoff_y": 1390,
+        "samples": 7860
+      },
+      "view-25": {
+        "median_px": 3.61,
+        "p95_px": 25.0,
+        "span_px": 3371,
+        "cutoff_y": 1390,
+        "samples": 7925
+      },
+      "view-26": {
+        "median_px": 4.12,
+        "p95_px": 27.0,
+        "span_px": 3345,
+        "cutoff_y": 1390,
+        "samples": 7808
+      },
+      "view-27": {
+        "median_px": 3.0,
+        "p95_px": 22.2,
+        "span_px": 3214,
+        "cutoff_y": 1390,
+        "samples": 7559
+      },
+      "view-28": {
+        "median_px": 3.0,
+        "p95_px": 20.62,
+        "span_px": 3088,
+        "cutoff_y": 1390,
+        "samples": 7328
+      },
+      "view-29": {
+        "median_px": 3.0,
+        "p95_px": 26.17,
+        "span_px": 2892,
+        "cutoff_y": 1390,
+        "samples": 7043
+      },
+      "view-30": {
+        "median_px": 3.16,
+        "p95_px": 24.02,
+        "span_px": 2687,
+        "cutoff_y": 1390,
+        "samples": 6651
+      },
+      "view-31": {
+        "median_px": 5.0,
+        "p95_px": 20.12,
+        "span_px": 2524,
+        "cutoff_y": 1390,
+        "samples": 6330
+      },
+      "view-32": {
+        "median_px": 2.0,
+        "p95_px": 18.03,
+        "span_px": 2298,
+        "cutoff_y": 1390,
+        "samples": 5874
+      },
+      "view-33": {
+        "median_px": 2.0,
+        "p95_px": 17.03,
+        "span_px": 2045,
+        "cutoff_y": 1390,
+        "samples": 5471
+      },
+      "view-34": {
+        "median_px": 3.16,
+        "p95_px": 13.93,
+        "span_px": 1741,
+        "cutoff_y": 1390,
+        "samples": 5280
+      },
+      "view-35": {
+        "median_px": 3.0,
+        "p95_px": 12.08,
+        "span_px": 1625,
+        "cutoff_y": 1390,
+        "samples": 5263
+      },
+      "view-36": {
+        "median_px": 4.0,
+        "p95_px": 16.49,
+        "span_px": 1698,
+        "cutoff_y": 1390,
+        "samples": 5315
+      },
+      "view-37": {
+        "median_px": 3.0,
+        "p95_px": 18.87,
+        "span_px": 1848,
+        "cutoff_y": 1390,
+        "samples": 5299
+      },
+      "view-38": {
+        "median_px": 2.0,
+        "p95_px": 18.82,
+        "span_px": 2161,
+        "cutoff_y": 1390,
+        "samples": 5692
+      },
+      "view-39": {
+        "median_px": 4.0,
+        "p95_px": 16.76,
+        "span_px": 3268,
+        "cutoff_y": 1530,
+        "samples": 8624
+      },
+      "view-40": {
+        "median_px": 4.0,
+        "p95_px": 18.25,
+        "span_px": 3276,
+        "cutoff_y": 1530,
+        "samples": 8899
+      },
+      "view-41": {
+        "median_px": 5.0,
+        "p95_px": 18.0,
+        "span_px": 3225,
+        "cutoff_y": 2160,
+        "samples": 15914
+      },
+      "view-42": {
+        "median_px": 4.0,
+        "p95_px": 15.65,
+        "span_px": 3225,
+        "cutoff_y": 2160,
+        "samples": 15912
+      },
+      "view-43": {
+        "median_px": 7.07,
+        "p95_px": 20.01,
+        "span_px": 2388,
+        "cutoff_y": 1390,
+        "samples": 6113
+      },
+      "view-44": {
+        "median_px": 6.0,
+        "p95_px": 22.56,
+        "span_px": 3128,
+        "cutoff_y": 1390,
+        "samples": 7569
+      },
+      "view-45": {
+        "median_px": 12.0,
+        "p95_px": 25.0,
+        "span_px": 2354,
+        "cutoff_y": 1390,
+        "samples": 6202
+      },
+      "view-46": {
+        "median_px": 14.04,
+        "p95_px": 20.54,
+        "span_px": 1937,
+        "cutoff_y": 1390,
+        "samples": 5516
+      },
+      "view-47": {
+        "median_px": 7.0,
+        "p95_px": 22.0,
+        "span_px": 3369,
+        "cutoff_y": 1390,
+        "samples": 7964
+      },
+      "view-48": {
+        "median_px": 11.0,
+        "p95_px": 22.27,
+        "span_px": 2174,
+        "cutoff_y": 1390,
+        "samples": 6393
+      },
+      "view-49": {
+        "median_px": 6.08,
+        "p95_px": 25.5,
+        "span_px": 3240,
+        "cutoff_y": 1530,
+        "samples": 8586
+      },
+      "view-50": {
+        "median_px": 8.25,
+        "p95_px": 30.4,
+        "span_px": 2528,
+        "cutoff_y": 1530,
+        "samples": 7148
+      },
+      "view-51": {
+        "median_px": 4.0,
+        "p95_px": 15.23,
+        "span_px": 3224,
+        "cutoff_y": 2160,
+        "samples": 15921
+      }
+    }
   }
 }
