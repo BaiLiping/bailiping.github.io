@@ -7,14 +7,17 @@ The detail pass starts from the calibrated viewer model at Git commit `d7c3cb9a1
 Run these commands from `porsche-911-gt3/` in a checkout with that commit available. Use Blender 5.2.1 with the bundled Draco glTF extension. The Python stages require NumPy, SciPy, Pillow, DracoPy and embreex.
 
 ```sh
+export OPENBLAS_NUM_THREADS=1
 git show d7c3cb9a1f23d2a6575cad346c59892f359b42e7:porsche-911-gt3/porsche_911_gt3_992_2.glb > base.glb
 blender -b --python-exit-code 1 -P source/gt3_service.py -- base.glb detail.glb
 python3 ../assets/car-detail/fair-panels.py detail.glb panels.glb
 python3 ../assets/car-detail/porsche-cabin/restraints.py panels.glb cabin.glb
 python3 ../assets/car-detail/porsche-openings/openings.py cabin.glb openings.glb
 python3 ../assets/car-detail/porsche-openings/gt3_front.py openings.glb upper.glb
-python3 ../assets/car-detail/porsche-openings/nose.py upper.glb pre-contact.glb
+python3 ../assets/car-detail/porsche-openings/nose.py upper.glb nose.glb
+python3 source/surface.py nose.glb pre-contact.glb
 python3 ../assets/car-detail/bake-contact.py pre-contact.glb porsche_911_gt3_992_2.glb
+python3 source/check_front.py porsche_911_gt3_992_2.glb
 ```
 
 The Blender step checks the input digest, writes the full editable scene to `detail.blend`, exports the replacement meshes to `detail.parts.glb` and merges them into `detail.glb`. The Python steps smooth the paint and glass, refine both seat belts and their guides, refit the fenders and opening panels, then add per-vertex shading. The cabin step can also take the exact GLB from d3f2288 as input. Keep the unshaded export when editing and run the postprocessing once per export.
@@ -46,6 +49,12 @@ The fender curvature and filler outline were fitted against Porsche views 16, 18
 
 ## Front bodywork
 
-After the opening panels, `gt3_front.py` raises the hood center between the two shoulders, refits the lamp apertures and builds the painted hood skin around two open vents. The carbon stripe and black inner panel follow the same surface. `nose.py` shapes the bumper and splitter and adds grille rails, radiator fins and honeycomb. Keep the adjacent `american-cabin/mesh.py` with the other website build tools.
+The first two stages, `gt3_front.py` and `nose.py`, establish the opening lid, its fittings, the lamps and the cooling pack. Keep the adjacent `american-cabin/mesh.py` with the other website build tools. The final geometry stage, `surface.py`, expects that exact unshaded export. Its input and output digests are recorded in [build.json](build.json).
 
-Porsche views 00, 18, 19, 21 and 25 show the main surface contours. The stripe, wheel and brake finishes follow the custom configuration. The lighting of the studio reference and the live viewer differs.
+- [bonnet.py](bonnet.py) fits a smooth centerline and two outer edges. A single quartic section joins them across the lid, following the curvature of the [992.2 Turbo S Cabriolet](https://bailiping.com/porsche-911-turbo-s-cabriolet/) with the GT3's own heights, twin air outlets and leading edge. The crest, stripe, vent screens and inner liner travel with the lid.
+- [wings.py](wings.py) fits the two raised fenders to the lid, lamp rims, wheel openings and retained bodywork. The original filler door and hinge stay in place.
+- [apron.py](apron.py) joins the painted bumper to the fenders and splitter. [intakes.py](intakes.py) shapes the dark air guides around the grille, blades and radiators.
+
+The [first studio view](https://bailiping.com/porsche-911-gt3/?frame=0&compare=1#porsche-views) sets the main three-quarter check. Its camera was recalibrated against the visible wheel rims. Check the [opposite side](https://bailiping.com/porsche-911-gt3/?frame=18&compare=1#porsche-views), [front](https://bailiping.com/porsche-911-gt3/?frame=21&compare=1#porsche-views) and [overhead](https://bailiping.com/porsche-911-gt3/?frame=26&compare=1#porsche-views) for the lamp shape and spacing of the outlets. Use **Match in 3D**, then **C** to hide the custom stripe. The model retains the black wheels and yellow calipers. Porsche's studio images show silver wheels and red calipers.
+
+[check_front.py](check_front.py) measures the exported mesh. At X = 1500 mm the center of the preceding hood sat 47.5 mm below the two points at Y = ±450 mm. The new center sits 3.7 mm above those points and 19.6 mm below the tops of the fenders at the same station. These are measurements of the reconstruction. The exact curvature between photographed edges and the hidden duct profiles are estimates.

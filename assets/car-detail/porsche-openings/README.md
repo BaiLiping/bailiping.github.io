@@ -16,17 +16,19 @@ Passing two directories processes both `porsche_911_gt3_992_2.glb` and `porsche.
 
 ## GT3 hood and front bumper
 
-The GT3 has two additional geometry steps after the opening panels. From the repository root, run
+The GT3 has three additional geometry steps after the opening panels. From the repository root, run
 
 ```sh
 python3 assets/car-detail/porsche-openings/gt3_front.py openings.glb upper.glb
-python3 assets/car-detail/porsche-openings/nose.py upper.glb pre-contact.glb
+python3 assets/car-detail/porsche-openings/nose.py upper.glb nose.glb
+OPENBLAS_NUM_THREADS=1 python3 porsche-911-gt3/source/surface.py nose.glb pre-contact.glb
 python3 assets/car-detail/bake-contact.py pre-contact.glb porsche_911_gt3_992_2.glb
+python3 porsche-911-gt3/source/check_front.py porsche_911_gt3_992_2.glb
 ```
 
 The upper panel script fits the crown and two headlamp assemblies to the [first Porsche studio view](../../../porsche-911-gt3/porsche-views/view-00.webp), [front](../../../porsche-911-gt3/porsche-views/view-21.webp) and [right front](../../../porsche-911-gt3/porsche-views/view-19.webp). It preserves the custom stripe and rebuilds the two open air outlets and inner liner. The shape and depth of the surfaces between photographed contours are estimates.
 
-The lower bumper script uses the adjacent `american-cabin/mesh.py`. It refits the intake shoulders and splitter, adds rails, ribs, honeycomb and radiator fins, then compacts the retained mesh data. The Turbo S Cabriolet proceeds directly from `openings.py` to `bake-contact.py`.
+The lower bumper script uses the adjacent `american-cabin/mesh.py`. It refits the intake shoulders and splitter, adds rails, ribs, honeycomb and radiator fins, then compacts the retained mesh data. The [final GT3 surface fit](../../../porsche-911-gt3/source/README.md#front-bodywork) shapes the lid, fenders, headlamps and bumper together. The Turbo S Cabriolet proceeds directly from `openings.py` to `bake-contact.py`.
 
 ## Reference views
 
