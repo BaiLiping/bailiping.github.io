@@ -81,8 +81,9 @@ def main():
         updated, count = re.subn(image_tag, rf'\g<1>{SITE}{poster_url}', text)
         if count != 2:
             raise ValueError(f'Expected both sharing image tags in {viewer}')
-        updated = re.sub(r'<img src="\./preview\.jpg(?:\?v=[0-9a-f]+)?"',
-                         f'<img src="./{poster_url.rsplit("/", 1)[-1]}"', updated)
+        # Some viewers give the loading image an id before the src attribute.
+        loader = r'(<img\b[^>]*?\ssrc="\./)preview\.jpg(?:\?v=[0-9a-f]+)?"'
+        updated = re.sub(loader, rf'\g<1>{poster_url.rsplit("/", 1)[-1]}"', updated)
         if updated != text:
             viewer.write_text(updated)
 

@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#chevrolet-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './corvette_zr1x_2027.glb?v=9f4a6ed220d2';
+    const modelFile = overrideModel || './corvette_zr1x_2027.glb?v=484f6b1efa88';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -18,14 +18,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2027 Chevrolet Corvette ZR1X">
   <meta property="og:url" content="https://bailiping.com/chevrolet-corvette-zr1x/">
-  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=f274786c5e">
+  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=5ae56320e1">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2027 Chevrolet Corvette ZR1X 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2027 Chevrolet Corvette ZR1X">
-  <meta name="twitter:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=f274786c5e">
+  <meta name="twitter:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=5ae56320e1">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2027 Chevrolet Corvette ZR1X 3D model">
   <link rel="canonical" href="https://bailiping.com/chevrolet-corvette-zr1x/" />
   <link rel="icon" href="/favicon.ico" />
@@ -71,7 +71,7 @@
   <canvas id="stage" aria-describedby="drag-hint" tabindex="0" aria-label="Interactive 3D Corvette ZR1X. Use arrow keys to orbit, and plus or minus to zoom."></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader">
-    <img id="model-preview" src="./preview.jpg?v=f274786c5e" alt="Front three-quarter view of the Torch Red ZR1X model" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+    <img id="model-preview" src="./preview.jpg?v=5ae56320e1" alt="Front three-quarter view of the Torch Red ZR1X model" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -112,8 +112,8 @@
             <a href="./sources.json">Reference inventory and model dimensions</a><br>
             <a href="./cameras.json">Saved photo cameras</a><br>
             <a href="./editable-zr1x.zip" download>Original Blender model and build scripts</a><br>
-            <a href="./exterior-source.zip" download>Exterior refinement scripts and fit checks</a><br>
-            <a href="./mechanical-source.zip?v=eff627b90664" download>Mechanical detail scripts</a> · <a href="./corvette_zr1x_2027.glb?v=9f4a6ed220d2" download>Download GLB</a>
+            <a href="./exterior-source.zip?v=456df3c7c9c5" download>Exterior refinement scripts and fit checks</a><br>
+            <a href="./mechanical-source.zip?v=eff627b90664" download>Mechanical detail scripts</a> · <a href="./corvette_zr1x_2027.glb?v=484f6b1efa88" download>Download GLB</a>
           </div></details>
         </section>
       </details>
@@ -192,12 +192,12 @@
         const lateral = Math.abs(Math.sin(azimuth + .09));
         const forward = Math.cos(azimuth);
         const sweep = elevation + .067 * forward;
-        const cove = step(sweep, .28, .52) * (1 - step(sweep, .66, .94));
-        const strip = step(sweep, .51, .548) * (1 - step(sweep, .586, .65));
-        const rim = step(sweep, .91, .94) * (1 - step(sweep, .98, 1.07));
+        const cove = step(sweep, .19, .49) * (1 - step(sweep, .62, 1.03));
+        const strip = step(sweep, .395, .536) * (1 - step(sweep, .598, .735));
+        const rim = step(sweep, .79, .93) * (1 - step(sweep, .99, 1.16));
         const endBox = (1 - step(lateral, .05, .69)) * step(elevation, .06, .20)
           * (1 - step(elevation, .30, .51));
-        const wall = .31 + .65 * lateral * lateral;
+        const wall = .30 + .69 * lateral * lateral;
         const sideBox = step(lateral, .32, .53) * (1 - step(lateral, .73, .81));
         const highlight = wall * (.62 * cove + .27 * strip + .27 * rim);
         const lowBank = horizon * (.066 + .143 * sideBox);
@@ -265,7 +265,7 @@
         [/Fuel_Flap/, 'Fuel filler door', 'left rear quarter · click to open or close'],
         [/Body_Front_Wheelhouse_/, 'Wheel-well liners', 'inner splash shields and returns attached to the body'],
         [/Front_Hood|Hood_ExtractorLip|Hood_Divider/, 'Flow-through carbon front hood', 'rear-hinged · click to open or close · routes radiator air over the cowl'],
-        [/Rear_Hatch|Hatch_SpineLouvers|Hatch_Scoop/, 'Split-window rear engine hatch', 'front-hinged · click to open or close · carbon spine louvers over LT7'],
+        [/Rear_Hatch|Hatch_SpineLouvers|Hatch_Scoop/, 'Split-window rear engine hatch', 'front-hinged · click to open or close · four raised louvers, six mesh outlets and twin carbon intakes'],
         [/Roof_CarbonPanel|Roof_CantRail|Roof_Headliner/, 'Removable visible carbon roof (C2Z)', 'click to lift or seat · 2×2 carbon twill targa panel'],
         [/Door_Shell|Door_Handle/, 'Sculpted ZR1X door', 'front-hinged · click to open or close'],
         [/Door_Card/, '3LZ Jet Black interior door card', 'swings open with the door assembly'],
@@ -619,16 +619,33 @@
                   shared.envMap = scene.environment;
                   shared.envMapIntensity = 4.55;
                 }
+                if (shared.name === 'Polished badge edge') {
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = .48;
+                  shared.roughness = .34;
+                }
                 if (shared.name === 'Visible carbon roof') {
                   shared.envMap = scene.environment;
                   shared.envMapIntensity = 1.16;
                   shared.roughness = .235;
                 }
                 if (shared.name === 'Mat_Torch_Red_GKZ') {
-                  // Preserve the GLB's paint and coat settings across all exterior panels.
+                  // Broaden the studio reflection on the painted panels.
                   shared.envMap = scene.environment;
-                  shared.envMapIntensity = 3.12;
-                  shared.specularIntensity = .72;
+                  shared.envMapIntensity = 1.87;
+                  shared.specularIntensity = .47;
+                  shared.clearcoat = .47;
+                  shared.clearcoatRoughness = .207;
+                }
+                if (shared.name === 'ZR1X clear-coated 2x2 carbon') {
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = 1.65;
+                  shared.clearcoatRoughness = .28;
+                  shared.clearcoat = .29;
+                  const filtering = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+                  for (const texture of [shared.map, shared.normalMap, shared.roughnessMap]) {
+                    if (texture) texture.anisotropy = filtering;
+                  }
                 }
                 if (shared.name === 'Mat_Carbon_Twill_2x2' || shared.name.startsWith('Exposed carbon aero')) {
                   shared.specularIntensity = .49;
@@ -654,11 +671,11 @@
                   shared.transparent = true;
                   shared.depthWrite = false;
                   shared.color.setRGB(.013, .020, .024);
-                  shared.opacity = bulkhead ? .22 : hatchGlass ? .65 : quarter ? .85 : doorPane ? .84 : .81;
-                  shared.roughness = hatchGlass ? .075 : .085;
-                  shared.clearcoat = .58;
-                  shared.clearcoatRoughness = .045;
-                  shared.specularIntensity = .85;
+                  shared.opacity = bulkhead ? .22 : hatchGlass ? .949 : quarter ? .94 : doorPane ? .742 : .702;
+                  shared.roughness = hatchGlass ? .156 : .116;
+                  shared.clearcoat = .34;
+                  shared.clearcoatRoughness = hatchGlass ? .145 : .085;
+                  shared.specularIntensity = .72;
                   shared.userData.cabinOpacity = bulkhead ? .18 : hatchGlass ? .26 : .22;
                   shared.envMap = scene.environment;
                   shared.envMapRotation.copy(scene.environmentRotation);
@@ -669,8 +686,16 @@
                       float facing = saturate(abs(dot(geometryNormal,geometryViewDir)));
                       float grazing = pow(1.0 - facing, 5.0);
                       float paneAlpha = mix(diffuseColor.a, 1.0, grazing * smoothstep(0.1,0.4,diffuseColor.a));
-                      vec3 reflection = totalSpecular + clearcoatSpecularDirect + clearcoatSpecularIndirect;
-                      vec3 transmittedTint = totalDiffuse * diffuseColor.a;
+                      vec3 reflection = reflectedLight.indirectSpecular + clearcoatSpecularIndirect
+                        + .055 * (reflectedLight.directSpecular + clearcoatSpecularDirect);
+                      vec3 glassRay = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+                      vec3 glassNormal = inverseTransformDirection(geometryNormal, viewMatrix);
+                      float side = smoothstep(.47, .83, abs(glassNormal.z));
+                      float glazingBand = smoothstep(-.30, .22, glassRay.y);
+                      reflection += vec3(.058, .057, .055) * side * (.24 + .76 * glazingBand)
+                        * (.44 + .56 * smoothstep(.02, .72, abs(glassRay.y)));
+                      reflection += vec3(.038) * smoothstep(.25, .75, abs(glassNormal.x));
+                      vec3 transmittedTint = totalDiffuse * .82 * diffuseColor.a;
                       gl_FragColor = vec4((transmittedTint + reflection * smoothstep(0.05,0.30,diffuseColor.a)) /
                         max(paneAlpha, 0.05), paneAlpha);
                     `);
@@ -724,7 +749,7 @@
                 const paint = shared.name === 'Mat_Torch_Red_GKZ';
                 if (paint || shared.vertexColors) {
                   const contact = shared.vertexColors;
-                  shared.customProgramCacheKey = () => 'zr1x-contact-2-' + Number(contact) + Number(paint);
+                  shared.customProgramCacheKey = () => 'zr1x-contact-3-' + Number(contact) + Number(paint);
                   shared.onBeforeCompile = shader => {
                     if (contact) {
                       shader.uniforms.contactWeight = contactWeight;
@@ -745,12 +770,43 @@
                     if (paint) {
                       // Preserve the saturation of the red base layer in bright
                       // areas while allowing colorless clear-coat reflections.
-                      shader.fragmentShader = shader.fragmentShader.replace('#include <tonemapping_fragment>', `
-                        #ifdef TONE_MAPPING
-                          vec3 enamel = gl_FragColor.rgb;
-                          gl_FragColor.rgb = mix(toneMapping(enamel), NeutralToneMapping(enamel * 1.17), .85);
-                        #endif
-                      `);
+                      shader.fragmentShader = shader.fragmentShader
+                        .replace('#include <lights_fragment_end>', `
+                          #include <lights_fragment_end>
+                          // The side wall and overhead softbox reflect across
+                          // the shoulder. Reflections follow the surface
+                          // as panels move independently from the body.
+                          vec3 enamelRay = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+                          vec3 enamelNormal = inverseTransformDirection(geometryNormal, viewMatrix);
+                          float lateral = smoothstep(.29, .73, abs(enamelNormal.z));
+                          float wall = smoothstep(-.04, .33, enamelRay.y)
+                            * (1.0 - smoothstep(.56, .93, enamelRay.y)) * smoothstep(.19, .62, abs(enamelRay.z));
+                          float overhead = smoothstep(.41, .61, enamelRay.y)
+                            * (1.0 - smoothstep(.68, .97, enamelRay.y));
+                          float shoulder = smoothstep(.16, .46, enamelNormal.y)
+                            * (1.0 - smoothstep(.66, .94, enamelNormal.y));
+                          float bank = (.093 * wall + .031 * overhead) * (.34 + .66 * lateral)
+                            + .068 * shoulder * lateral;
+                          reflectedLight.indirectSpecular += vec3(1., .967, .98) * bank;
+                          // Soften the reflection of the overhead cloth and keep
+                          // the dark return below the door crease.
+                          float ceiling = smoothstep(.72, .97, enamelNormal.y);
+                          float ground = smoothstep(.08, .68, -enamelRay.y) * lateral;
+                          reflectedLight.indirectSpecular *= 1.0 - .52 * ceiling;
+                          reflectedLight.indirectDiffuse *= 1.0 - .51 * ground - .16 * ceiling;
+                          reflectedLight.directDiffuse *= 1.0 - .18 * ground - .14 * ceiling;
+                          reflectedLight.directSpecular *= .135;
+                          #ifdef USE_CLEARCOAT
+                            clearcoatSpecularDirect *= .07;
+                            clearcoatSpecularIndirect *= 1.0 - .58 * ceiling;
+                          #endif
+                        `)
+                        .replace('#include <tonemapping_fragment>', `
+                          #ifdef TONE_MAPPING
+                            vec3 enamel = gl_FragColor.rgb;
+                            gl_FragColor.rgb = mix(toneMapping(enamel), NeutralToneMapping(enamel * 1.17), .89);
+                          #endif
+                        `);
                     }
                   };
                 }
@@ -767,7 +823,7 @@
           }
         });
 
-        if (!overrideModel) finishSurfaces(rootCar, 262, 0.53, 0.82);
+        if (!overrideModel) finishSurfaces(rootCar, 262, 0.42, 0.36);
         dracoLoader.dispose();
         for (const button of panelButtons) {
           button.disabled = !pivots[panels[button.dataset.panel].node];
