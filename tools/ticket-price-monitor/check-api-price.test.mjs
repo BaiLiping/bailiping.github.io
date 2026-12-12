@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {apiDue, emptyHistory, listedPrice, migrate, searchFare, searchesThisMonth, slotOf, validateApiHistory} from './check-api-price.mjs';
+import {apiDue, emptyHistory, keylessLookup, listedPrice, migrate, searchFare, searchesThisMonth, slotOf, validateApiHistory} from './check-api-price.mjs';
 
 const data = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
 const trip = data.itinerary;
@@ -101,7 +101,7 @@ test('checks run twice a day, 12 hours apart, with one retry per half-day slot',
   assert.equal(slotOf(morning), 'morning');
   assert.equal(slotOf(evening), 'evening');
   assert.equal(apiDue(feed, data, morning), true);
-  const row = (at, status, price = null) => ({date: '2026-12-10', slot: slotOf(at), checked_at: new Date(at).toISOString(), status, price, searches: 1});
+  const row = (at, status, price = null) => ({date: '2026-12-10', slot: slotOf(at), checked_at: new Date(at).toISOString(), status, price, searches: 1, provider: 'serpapi'});
   feed.checks.push(row(morning, 'error'));
   assert.equal(apiDue(feed, data, morning + 3600_000), true, 'the 08:17 retry runs after a failure');
   feed.checks.push(row(morning + 3600_000, 'error'));
@@ -118,7 +118,7 @@ test('checks run twice a day, 12 hours apart, with one retry per half-day slot',
 
 test('a slot recorded under the wrong half of the day is rejected', () => {
   const feed = history();
-  feed.checks.push({date: '2026-12-10', slot: 'evening', checked_at: '2026-12-10T06:17:00.000Z', status: 'no_match', price: null, searches: 2});
+  feed.checks.push({date: '2026-12-10', slot: 'evening', checked_at: '2026-12-10T06:17:00.000Z', status: 'no_match', price: null, searches: 2, provider: 'google_flights'});
   assert.throws(() => validateApiHistory(feed, data));
   feed.checks[0].slot = 'morning';
   validateApiHistory(feed, data);
@@ -131,15 +131,16 @@ test('near the monthly allowance only the single pinned search is spent', async 
   assert.equal(calls, 1);
 });
 
-test('an empty version 1 history migrates to the twice-daily format', () => {
+test('an empty older history migrates to the twice-daily format', () => {
   const migrated = migrate({schema_version: 1, source: 'Google Flights via SerpApi', currency: 'USD', checks: []});
   validateApiHistory(migrated, data);
+  validateApiHistory(migrate({schema_version: 2, checks: []}), data);
   assert.deepEqual(migrated.schedule.times_local, ['07:17', '19:17']);
 });
 
 test('the public API history excludes raw provider tokens, secrets and prices on failed checks', () => {
   const feed = history();
-  feed.checks.push({date: '2026-12-10', slot: 'morning', checked_at: '2026-12-10T03:07:00.000Z', status: 'no_match', price: 905, searches: 1});
+  feed.checks.push({date: '2026-12-10', slot: 'morning', checked_at: '2026-12-10T03:07:00.000Z', status: 'no_match', price: 905, searches: 1, provider: 'google_flights'});
   assert.throws(() => validateApiHistory(feed, data));
   feed.checks[0].price = null;
   validateApiHistory(feed, data);
@@ -148,4 +149,18 @@ test('the public API history excludes raw provider tokens, secrets and prices on
   delete feed.checks[0].booking_token;
   feed.last_run = {checked_at: '2026-12-10T03:07:00.000Z', state: 'error', message: 'api_key=abc'};
   assert.throws(() => validateApiHistory(feed, data));
+});
+
+test('the keyless reader passes on a listed price and turns anything broken into an error', async () => {
+  const {mkdtempSync, writeFileSync} = await import('node:fs');
+  const {join} = await import('node:path');
+  const {tmpdir} = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'reader-'));
+  const fake = (name, body) => { const file = join(dir, name); writeFileSync(file, body); return file; };
+  assert.deepEqual(keylessLookup(fake('ok.py', 'print("progress")\nprint(\'{"status": "listed", "price": 812.4, "searches": 2, "note": "ok"}\')')),
+    {status: 'listed', price: 812.4, searches: 2, note: 'ok'});
+  assert.equal(keylessLookup(fake('crash.py', 'raise SystemExit(3)')).status, 'error');
+  assert.equal(keylessLookup(fake('junk.py', 'print("<html>")')).status, 'error');
+  assert.equal(keylessLookup(fake('zero.py', 'print(\'{"status": "listed", "price": 0, "searches": 2}\')')).status, 'error');
+  assert.deepEqual(keylessLookup(fake('none.py', 'print(\'{"status": "no_match", "price": 5, "searches": 1}\')')).price, null);
 });

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {readFileSync, renameSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -122,7 +123,7 @@ async function requestSearch(params, key) {
 }
 
 
-export const emptyHistory = () => ({schema_version: 2, source: 'Google Flights via SerpApi', currency: 'USD',
+export const emptyHistory = () => ({schema_version: 3, source: 'Google Flights', currency: 'USD',
   schedule: {...SCHEDULE}, monthly_search_budget: MONTHLY_SEARCH_BUDGET, last_run: null, checks: []});
 
 export const slotOf = when => Number(hour.format(when)) < 12 ? 'morning' : 'evening';
@@ -130,8 +131,8 @@ export const slotOf = when => Number(hour.format(when)) < 12 ? 'morning' : 'even
 const RUN_STATES = ['ok', 'no_match', 'error', 'not_configured', 'budget'];
 
 export function validateApiHistory(history, data) {
-  assert.equal(history.schema_version, 2);
-  assert.equal(history.source, 'Google Flights via SerpApi');
+  assert.equal(history.schema_version, 3);
+  assert.equal(history.source, 'Google Flights');
   assert.equal(history.currency, 'USD');
   assert.deepEqual(history.schedule, SCHEDULE);
   assert.equal(history.monthly_search_budget, MONTHLY_SEARCH_BUDGET);
@@ -145,7 +146,8 @@ export function validateApiHistory(history, data) {
   assert.ok(Array.isArray(history.checks));
   let previous = -Infinity;
   for (const row of history.checks) {
-    assert.deepEqual(Object.keys(row).sort(), ['checked_at', 'date', 'price', 'searches', 'slot', 'status']);
+    assert.deepEqual(Object.keys(row).sort(), ['checked_at', 'date', 'price', 'provider', 'searches', 'slot', 'status']);
+    assert.ok(['google_flights', 'serpapi'].includes(row.provider));
     const when = checkedAtMillis(row.checked_at);
     assert.ok(when > previous && when < Date.parse(data.itinerary.departure_at), 'Invalid API check timestamp');
     assert.equal(day.format(when), row.date);
@@ -171,7 +173,7 @@ export function apiDue(history, data, now) {
 
 export function searchesThisMonth(history, now) {
   const month = day.format(now).slice(0, 7);
-  return history.checks.filter(row => row.date.startsWith(month)).reduce((sum, row) => sum + row.searches, 0);
+  return history.checks.filter(row => row.provider === 'serpapi' && row.date.startsWith(month)).reduce((sum, row) => sum + row.searches, 0);
 }
 
 function setOutput(name, value) {
@@ -197,10 +199,29 @@ function noteState(history, data, state, message, now) {
 }
 
 export function migrate(history) {
-  if (history.schema_version === 2) return history;
-  assert.equal(history.schema_version, 1);
-  assert.equal(history.checks.length, 0, 'Version 1 history with checks needs a manual migration');
+  if (history.schema_version === 3) return history;
+  assert.ok([1, 2].includes(history.schema_version));
+  assert.equal(history.checks.length, 0, 'An older history with checks needs a manual migration');
   return emptyHistory();
+}
+
+// The keyless reader: the open-source `fli` package reads Google Flights' public results.
+export function keylessLookup(script = fileURLToPath(new URL('google-flights-lookup.py', directory))) {
+  let output;
+  try {
+    output = execFileSync(process.env.PYTHON || 'python3', [script], {encoding: 'utf8', timeout: 240000, stdio: ['ignore', 'pipe', 'inherit']});
+  } catch {
+    return {status: 'error', price: null, searches: 0, note: 'The Google Flights reader did not finish.'};
+  }
+  let result;
+  try { result = JSON.parse(output.trim().split('\n').at(-1)); } catch { result = null; }
+  if (!result || !['listed', 'no_match', 'error'].includes(result.status)) {
+    return {status: 'error', price: null, searches: 0, note: 'The Google Flights reader returned no result.'};
+  }
+  const searches = Number.isInteger(result.searches) && result.searches >= 0 && result.searches <= 4 ? result.searches : 0;
+  if (result.status === 'listed' && !money(result.price)) return {status: 'error', price: null, searches, note: 'The listed price was not valid.'};
+  return {status: result.status, price: result.status === 'listed' ? result.price : null, searches,
+    note: typeof result.note === 'string' ? result.note.slice(0, 160) : ''};
 }
 
 async function main() {
@@ -214,34 +235,38 @@ async function main() {
     setOutput('outcome', 'skipped');
     return;
   }
-  const key = process.env.SERPAPI_KEY;
-  if (!key?.trim()) {
-    noteState(history, data, 'not_configured', 'Automatic checks are paused until the SerpApi key is added to the repository secrets.', now);
-    return;
-  }
-  const used = searchesThisMonth(history, now);
-  const remaining = MONTHLY_SEARCH_BUDGET - used;
-  if (remaining < 1) {
-    noteState(history, data, 'budget', 'This month’s search allowance is used up. Checks resume on the 1st.', now);
-    return;
-  }
+  const key = process.env.SERPAPI_KEY?.trim();
   let price = null;
   let status;
   let searches = 0;
-  const counted = params => { searches++; return requestSearch(params, key); };
-  try {
-    price = await searchFare(data.itinerary, counted, {pinnedOnly: remaining < 4});
-    status = price === null ? 'no_match' : 'listed';
-  } catch (error) {
-    // All transport messages are generated locally. Never log response bodies, keys, or tokens.
-    console.error(error instanceof Error && error.message.startsWith('SerpApi ') ? error.message : 'Fare lookup failed.');
-    status = 'error';
+  let provider = 'google_flights';
+  let note = '';
+  if (key) {
+    // Optional: a SerpApi key, if one is ever added, is used instead of the keyless reader.
+    provider = 'serpapi';
+    const remaining = MONTHLY_SEARCH_BUDGET - searchesThisMonth(history, now);
+    if (remaining < 1) {
+      noteState(history, data, 'budget', 'This month\u2019s search allowance is used up. Checks resume on the 1st.', now);
+      return;
+    }
+    const counted = params => { searches++; return requestSearch(params, key); };
+    try {
+      price = await searchFare(data.itinerary, counted, {pinnedOnly: remaining < 4});
+      status = price === null ? 'no_match' : 'listed';
+    } catch (error) {
+      // All transport messages are generated locally. Never log response bodies, keys, or tokens.
+      console.error(error instanceof Error && error.message.startsWith('SerpApi ') ? error.message : 'Fare lookup failed.');
+      status = 'error';
+    }
+  } else {
+    ({status, price, searches, note} = keylessLookup());
+    if (note) console.log(note);
   }
   const checked = new Date();
-  history.checks.push({date: day.format(checked), slot: slotOf(checked), checked_at: checked.toISOString(), status, price, searches});
+  history.checks.push({date: day.format(checked), slot: slotOf(checked), checked_at: checked.toISOString(), status, price, searches, provider});
   const message = {
-    listed: 'United Basic Economy listing found for all six flights.',
-    no_match: 'Google Flights did not list United Basic Economy for all six flights.',
+    listed: 'Round-trip price found for all six flights.',
+    no_match: 'Google Flights did not list a price for all six flights.',
     error: 'The fare lookup could not be completed. The next scheduled run will try again.',
   }[status];
   history.last_run = {checked_at: checked.toISOString(), state: status === 'listed' ? 'ok' : status, message};

@@ -40,6 +40,14 @@ jobs:
           node-version: '22'
       - name: Test fare matching and the daily limits
         run: node --test tools/ticket-price-monitor/check-api-price.test.mjs
+      - uses: actions/setup-python@v5
+        if: steps.window.outputs.ended == 'false'
+        with:
+          python-version: '3.12'
+      - name: Install the Google Flights reader
+        if: steps.window.outputs.ended == 'false'
+        # fli: open-source, keyless reader of Google Flights' public results (MIT). Pinned.
+        run: python -m pip install --disable-pip-version-check --quiet 'flights==0.11.1'
       - name: Look up the fare
         id: lookup
         if: steps.window.outputs.ended == 'false'
@@ -90,12 +98,11 @@ jobs:
           done
           echo '::warning::The live site has not shown the new check yet. The next Pages build will publish it.'
       - name: Report a check that did not complete
-        if: steps.lookup.outputs.outcome == 'error' || steps.lookup.outputs.outcome == 'not_configured' || steps.lookup.outputs.outcome == 'budget'
+        if: steps.lookup.outputs.outcome == 'error' || steps.lookup.outputs.outcome == 'budget'
         run: |
           case "${{ steps.lookup.outputs.outcome }}" in
-            not_configured) echo '::error::No price was checked: add the SERPAPI_KEY repository secret (Settings > Secrets and variables > Actions).' ;;
             budget) echo '::error::No price was checked: this month'"'"'s SerpApi search allowance is used up.' ;;
-            *) echo '::error::The fare lookup failed. The retry run an hour later will try again.' ;;
+            *) echo '::error::The Google Flights lookup failed. The retry run an hour later will try again; repeated failures mean the reader needs an update.' ;;
           esac
           exit 1
 

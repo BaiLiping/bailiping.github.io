@@ -51,10 +51,9 @@ export function quoteSummary(data) {
   };
 }
 
-const AUTO_LABEL = {listed: 'Listed', no_match: 'No listing', error: 'Check failed'};
 
 export function autoChecks(feed) {
-  if (feed?.schema_version !== 2 || feed.currency !== 'USD' || !Array.isArray(feed.checks)) return [];
+  if (feed?.schema_version !== 3 || feed.currency !== 'USD' || !Array.isArray(feed.checks)) return [];
   return feed.checks.filter(row => Number.isFinite(Date.parse(row?.checked_at)) &&
     (row.status === 'listed' ? typeof row.price === 'number' && Number.isFinite(row.price) && row.price > 0 : ['error', 'no_match'].includes(row.status)))
     .sort((a, b) => Date.parse(a.checked_at) - Date.parse(b.checked_at));
@@ -107,34 +106,40 @@ export function autoSummary(feed, now = Date.now(), endsAt = Infinity) {
   };
 }
 
-// A missed or failed check breaks the automatic line.
-export function autoSegments(checks) {
+// Every trustworthy price, from both the automatic checks and the United checkout
+// checks, on one timeline.
+export function pricePoints(data, feed) {
+  const united = data.observations.filter(row => isComparable(row, data)).map(row => ({at: Date.parse(row.checked_at), price: row.price, source: 'United checkout'}));
+  const automatic = autoChecks(feed).filter(row => row.status === 'listed').map(row => ({at: Date.parse(row.checked_at), price: row.price, source: 'Google Flights'}));
+  return [...united, ...automatic].sort((a, b) => a.at - b.at);
+}
+
+// A gap of more than 30 hours without a price breaks the line.
+export function priceSegments(points) {
   const segments = [];
-  let open = false;
-  for (const row of checks) {
-    if (row.status !== 'listed') { open = false; continue; }
+  for (const point of points) {
     const previous = segments.at(-1)?.at(-1);
-    if (!open || !previous || Date.parse(row.checked_at) - Date.parse(previous.checked_at) > 18 * 3600000) segments.push([]);
-    segments.at(-1).push(row);
-    open = true;
+    if (!previous || point.at - previous.at > 30 * 3600000) segments.push([]);
+    segments.at(-1).push(point);
   }
   return segments;
 }
 
-export function csvText(data, feed = null) {
-  const headers = ['source', 'date', 'checked_at', 'status', 'price', 'currency', 'fare_brand', 'passengers', 'exact_itinerary', 'booking_classes', 'source_url', 'note'];
-  const cell = value => `"${String(value ?? '').replaceAll('"', '""')}"`;
-  const rows = [
-    ...data.observations.map(row => ({source: 'United checkout', ...row})),
-    ...autoChecks(feed).map(row => ({source: 'Google Flights (automatic)', date: row.date, checked_at: row.checked_at, status: row.status, price: row.price,
-      currency: 'USD', fare_brand: 'Basic Economy', passengers: 1, note: `${AUTO_LABEL[row.status]}; ${row.searches ?? 0} searches`}))
-  ].sort((a, b) => Date.parse(a.checked_at) - Date.parse(b.checked_at));
-  return [headers.map(cell).join(','), ...rows.map(row => headers.map(key => cell(Array.isArray(row[key]) ? row[key].join('/') : row[key])).join(','))].join('\r\n') + '\r\n';
+export function priceStatus(data, feed, now = Date.now()) {
+  const ended = now >= Date.parse(data.itinerary.departure_at);
+  const auto = autoSummary(feed, now, Date.parse(data.itinerary.departure_at));
+  const last = auto.lastCheck;
+  let warning = null;
+  if (!ended) {
+    if (last?.status === 'error') warning = 'The last automatic check failed. It retries an hour after each scheduled check.';
+    else if (last && now - Date.parse(last.checked_at) > 14 * 3600000) warning = 'The automatic check is overdue.';
+  }
+  return {ended, auto, warning};
 }
 
-const currency = value => new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2}).format(value);
-const shortDate = date => new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', timeZone: 'UTC'}).format(new Date(`${date}T12:00:00Z`));
-const checkTime = (date, timezone) => new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: timezone}).format(new Date(date));
+const money = value => new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 0}).format(value);
+const when = (ms, tz) => new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: tz}).format(new Date(ms));
+const shortDay = ms => new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', timeZone: 'Europe/Stockholm'}).format(new Date(ms));
 const setText = (id, value) => { document.getElementById(id).textContent = value; };
 
 function svgElement(name, attrs = {}, text = null) {
@@ -144,227 +149,77 @@ function svgElement(name, attrs = {}, text = null) {
   return el;
 }
 
-function safeSource(url) {
-  try { const parsed = new URL(url); return parsed.protocol === 'https:' && (parsed.hostname === 'united.com' || parsed.hostname.endsWith('.united.com')) ? parsed.href : null; }
-  catch { return null; }
-}
-
-function statusLabel(record, data) {
-  if (isComparable(record, data)) return 'Verified';
-  return {available: 'Not comparable', blocked: 'Check blocked', unavailable: 'Not offered', error: 'Check failed'}[record.status] || 'No quote';
-}
-
-function renderStats(data, summary, auto, feed) {
-  const {latest, previous, lowest, highest, lastCheck} = summary;
-  for (const [key, record] of [['latest', latest], ['lowest', lowest], ['highest', highest]]) {
-    if (record) {
-      setText(`${key}-price`, currency(record.price));
-      setText(`${key}-date`, `${shortDate(record.date)} · ${record.date.slice(0, 4)}`);
-    }
-  }
-  if (latest) setText('latest-date', `${checkTime(latest.checked_at, data.monitoring.timezone)} · Stockholm`);
-  if (latest && previous) {
-    const change = Math.round((latest.price - previous.price) * 100) / 100;
-    setText('price-change', change === 0 ? '$0.00' : `${change > 0 ? '+' : '−'}${currency(Math.abs(change))}`);
-    setText('change-detail', `${change === 0 ? 'Unchanged' : `${Math.abs(change / previous.price * 100).toFixed(1)}% ${change > 0 ? 'increase' : 'decrease'}`} since ${shortDate(previous.date)}`);
-  }
-  const ended = Date.now() >= Date.parse(data.itinerary.departure_at);
-  setText('monitor-state', ended ? 'Monitoring complete' : 'Checked twice a day');
-  const times = feed?.schedule?.times_local;
-  setText('schedule-label', ended ? 'History preserved · Monitoring ended 19 February 2027'
-    : `Through 19 February 2027 · Automatic checks at ${times?.length ? times.join(' and ') : '07:17 and 19:17'} Stockholm time, 12 hours apart`);
-  if (lastCheck) {
-    const verified = isComparable(lastCheck, data);
-    document.getElementById('check-status').classList.toggle('verified', verified);
-    const stale = !ended && Date.now() - Date.parse(lastCheck.checked_at) > 40 * 60 * 60 * 1000;
-    const message = `Last United checkout check: ${checkTime(lastCheck.checked_at, data.monitoring.timezone)} Stockholm. ${verified ? 'Exact itinerary and Basic Economy total verified.' : `${statusLabel(lastCheck, data)}. ${lastCheck.note || 'No comparable quote could be verified.'}`} ${stale ? 'No checkout check in the last day and a half.' : ''}`;
-    setText('check-message', message.trim());
-  } else {
-    setText('check-message', 'No United checkout check has been recorded yet.');
-  }
-  setText('quote-count', `${auto.listed.length} automatic ${auto.listed.length === 1 ? 'price' : 'prices'} · ${summary.quotes.length} verified at United`);
-}
-
-function renderAuto(data, auto, feed) {
+function renderSummary(data, points, status) {
   const tz = data.monitoring.timezone;
-  const ended = Date.now() >= Date.parse(data.itinerary.departure_at);
-  const panel = document.getElementById('auto-panel');
-  const state = document.getElementById('auto-state');
-  let tone = 'ok', label, message;
-  if (auto.latest) {
-    setText('auto-price', currency(auto.latest.price));
-    setText('auto-detail', `Listed ${checkTime(auto.latest.checked_at, tz)} · Stockholm`);
+  const latest = points.at(-1);
+  if (latest) {
+    setText('price', money(latest.price));
+    const previous = points.at(-2);
+    const first = points[0];
+    const change = (from, label) => {
+      const diff = Math.round(latest.price - from.price);
+      return diff === 0 ? `unchanged ${label}` : `${diff > 0 ? '+' : '−'}${money(Math.abs(diff))} ${label}`;
+    };
+    setText('change', previous ? `${change(previous, 'since the last check')} · ${change(first, `since ${shortDay(first.at)}`)}` : 'First recorded price');
   }
-  if (auto.latest && auto.previous) {
-    const change = Math.round((auto.latest.price - auto.previous.price) * 100) / 100;
-    setText('auto-change', change === 0 ? 'No change' : `${change > 0 ? '+' : '−'}${currency(Math.abs(change))} since ${checkTime(auto.previous.checked_at, tz)}`);
-  } else {
-    setText('auto-change', 'Needs two listed prices');
-  }
-  setText('auto-last', auto.lastCheck ? `${checkTime(auto.lastCheck.checked_at, tz)} · ${AUTO_LABEL[auto.lastCheck.status]}` : 'None yet');
-  setText('auto-next', ended ? 'Monitoring ended' : auto.next ? checkTime(auto.next, tz) : '—');
-  const run = auto.lastRun;
-  const overdue = !ended && auto.lastCheck && Date.now() - Date.parse(auto.lastCheck.checked_at) > 14 * 3600000;
-  if (ended) { label = 'Finished'; message = 'Monitoring ended at the outbound departure. The history stays available.'; tone = 'idle'; }
-  else if (run?.state === 'not_configured') { label = 'Paused'; tone = 'warn'; message = 'Automatic checks are paused: the SerpApi key has not been added to the site’s GitHub settings yet.'; }
-  else if (run?.state === 'budget') { label = 'Paused'; tone = 'warn'; message = 'This month’s search allowance is used up. Checks resume on the 1st.'; }
-  else if (!auto.lastCheck) { label = 'Waiting'; tone = 'idle'; message = 'No automatic check has run yet.'; }
-  else if (auto.lastCheck.status === 'error') { label = 'Last check failed'; tone = 'warn'; message = 'The last lookup could not be completed. An automatic retry runs an hour after each scheduled check.'; }
-  else if (overdue) { label = 'Overdue'; tone = 'warn'; message = 'The last automatic check is more than 14 hours old. GitHub may have skipped a scheduled run.'; }
-  else if (auto.lastCheck.status === 'no_match') { label = 'No listing'; tone = 'idle'; message = 'Google Flights did not list United Basic Economy for all six flights at the last check.'; }
-  else { label = 'Up to date'; message = 'Google Flights’ United Basic Economy price for one adult on all six flights.'; }
-  state.textContent = label;
-  panel.dataset.tone = tone;
-  setText('auto-message', message);
+  const last = status.auto.lastCheck;
+  const parts = [];
+  if (latest) parts.push(`Price from ${when(latest.at, tz)}`);
+  if (status.ended) parts.push('Monitoring ended at departure');
+  else if (status.auto.next) parts.push(`next check ${when(status.auto.next, tz)} (every 12 hours)`);
+  setText('checked', parts.join(' · '));
+  const warning = document.getElementById('warning');
+  warning.hidden = !status.warning;
+  warning.textContent = status.warning || '';
+  if (!last && !latest) setText('checked', 'No price recorded yet.');
 }
 
-function renderChart(data, summary, auto) {
+function renderChart(data, points) {
   const svg = document.getElementById('price-chart');
   const wrap = document.getElementById('chart-wrap');
   const width = Math.max(280, Math.round(wrap.clientWidth));
   const narrow = width < 600;
-  const height = narrow ? 280 : 340;
-  const hasPrices = summary.quotes.length + auto.listed.length > 0;
-  const margin = {left: hasPrices ? 67 : 28, right: 24, top: 35, bottom: 52};
+  const height = narrow ? 260 : 340;
+  const margin = {left: 58, right: 18, top: 20, bottom: 40};
   const plotWidth = width - margin.left - margin.right;
   const plotHeight = height - margin.top - margin.bottom;
-  const fullRange = document.getElementById('chart-range').value === 'full';
-  const start = dayNumber(data.monitoring.start_date);
-  const end = dayNumber(data.monitoring.end_date);
-  const lastRecorded = Math.max(start, ...[...data.observations, ...auto.checks].map(r => dayNumber(r.date)).filter(Number.isFinite));
-  const xEnd = fullRange ? end : Math.min(end, Math.max(start + 1, lastRecorded));
-  const x = day => margin.left + (day - start) / Math.max(1, xEnd - start) * plotWidth;
+  const start = Date.parse(`${data.monitoring.start_date}T00:00:00+01:00`);
+  const end = Math.max(start + DAY, points.at(-1)?.at ?? start, Date.now()) + DAY / 2;
+  const x = t => margin.left + (t - start) / (end - start) * plotWidth;
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-  svg.replaceChildren();
-  svg.append(svgElement('title', {id: 'chart-title'}, 'Round-trip price history'));
-  const desc = hasPrices ? `${auto.listed.length} automatic Google Flights prices and ${summary.quotes.length} verified daily United quotes in USD. Missing or failed checks break the lines. Full data is in the check history table.` : 'No verified fare has been recorded. The chart will show daily quotes when available. Failed checks are not prices.';
-  svg.append(svgElement('desc', {id: 'chart-description'}, desc));
-  const futureStart = Math.min(xEnd, Math.max(start, lastRecorded + .5));
-  if (futureStart < xEnd) svg.append(svgElement('rect', {x: x(futureStart), y: margin.top, width: Math.max(0, x(xEnd) - x(futureStart)), height: plotHeight, class: 'future-fill'}));
-  const at = record => Date.parse(record.checked_at) / DAY;
-  const prices = [...summary.quotes, ...auto.listed].map(r => r.price);
-  const min = prices.length ? Math.min(...prices) : 0;
-  const max = prices.length ? Math.max(...prices) : 1;
-  const pad = Math.max((max - min) * .2, max * .06, 10);
-  const yMin = Math.max(0, min - pad);
-  const yMax = max + pad;
-  const y = value => margin.top + (yMax - value) / (yMax - yMin) * plotHeight;
+  svg.replaceChildren(svgElement('title', {}, 'Round-trip price over time'));
+  document.getElementById('chart-empty').hidden = points.length > 0;
+  if (!points.length) return;
+  const prices = points.map(p => p.price);
+  const min = Math.min(...prices), max = Math.max(...prices);
+  const pad = Math.max((max - min) * .25, 15);
+  const yMin = Math.max(0, min - pad), yMax = max + pad;
+  const y = v => margin.top + (yMax - v) / (yMax - yMin) * plotHeight;
   for (let i = 0; i <= 4; i++) {
-    const position = margin.top + plotHeight * i / 4;
-    svg.append(svgElement('line', {x1: margin.left, y1: position, x2: width - margin.right, y2: position, class: 'grid-line'}));
-    if (prices.length) {
-      const value = yMax - (yMax - yMin) * i / 4;
-      svg.append(svgElement('text', {x: margin.left - 10, y: position + 4, 'text-anchor': 'end'}, `$${Math.round(value).toLocaleString('en-US')}`));
-    }
+    const value = yMax - (yMax - yMin) * i / 4;
+    const py = y(value);
+    svg.append(svgElement('line', {x1: margin.left, y1: py, x2: width - margin.right, y2: py, class: 'grid-line'}));
+    svg.append(svgElement('text', {x: margin.left - 8, y: py + 4, 'text-anchor': 'end'}, money(value)));
   }
-  if (prices.length) svg.append(svgElement('text', {x: margin.left, y: 17, class: 'axis-title'}, 'USD · round trip'));
-  const tickCount = narrow ? 2 : 4;
-  const tickDays = [...new Set(Array.from({length: tickCount + 1}, (_, i) => Math.round(start + (xEnd - start) * i / tickCount)))];
-  for (const [i, day] of tickDays.entries()) {
-    const date = new Date(day * DAY).toISOString().slice(0, 10);
-    svg.append(svgElement('text', {x: x(day), y: height - 23, 'text-anchor': i === 0 ? 'start' : i === tickDays.length - 1 ? 'end' : 'middle'}, shortDate(date)));
+  const ticks = narrow ? 3 : 5;
+  for (let i = 0; i <= ticks; i++) {
+    const t = start + (end - start) * i / ticks;
+    svg.append(svgElement('text', {x: x(t), y: height - 14, 'text-anchor': i === 0 ? 'start' : i === ticks ? 'end' : 'middle'}, shortDay(t)));
   }
-  const dayWithQuote = new Set([...summary.quotes, ...auto.listed].map(r => r.date));
-  const attemptedDays = new Set([...data.observations, ...auto.checks].map(r => r.date));
-  for (const date of attemptedDays) {
-    const day = dayNumber(date);
-    if (dayWithQuote.has(date) || !Number.isFinite(day) || day < start || day > xEnd) continue;
-    const px = x(day), py = margin.top + plotHeight + 9;
-    const mark = svgElement('g', {'aria-label': `No verified quote on ${date}`});
-    mark.append(svgElement('line', {x1: px - 3, y1: py - 3, x2: px + 3, y2: py + 3, class: 'missing-mark'}), svgElement('line', {x1: px + 3, y1: py - 3, x2: px - 3, y2: py + 3, class: 'missing-mark'}));
-    svg.append(mark);
+  for (const segment of priceSegments(points)) {
+    if (segment.length > 1) svg.append(svgElement('polyline', {points: segment.map(p => `${x(p.at)},${y(p.price)}`).join(' '), class: 'price-line'}));
   }
-  for (const segment of quoteSegments(summary.quotes)) {
-    if (segment.length > 1) svg.append(svgElement('polyline', {points: segment.map(r => `${x(at(r))},${y(r.price)}`).join(' '), class: 'price-line'}));
-  }
-  for (const quote of summary.quotes) {
-    const label = `${shortDate(quote.date)} ${quote.date.slice(0, 4)}: ${currency(quote.price)}, verified round-trip Basic Economy total`;
-    const dot = svgElement('circle', {cx: x(at(quote)), cy: y(quote.price), r: 4.5, class: 'price-dot', tabindex: '0', role: 'img', 'aria-label': label});
+  for (const point of points) {
+    const label = `${when(point.at, data.monitoring.timezone)}: ${money(point.price)}`;
+    const dot = svgElement('circle', {cx: x(point.at), cy: y(point.price), r: 4, class: 'price-dot', tabindex: '0', role: 'img', 'aria-label': label});
     dot.append(svgElement('title', {}, label));
     svg.append(dot);
   }
-  for (const segment of autoSegments(auto.checks)) {
-    if (segment.length > 1) svg.append(svgElement('polyline', {points: segment.map(r => `${x(at(r))},${y(r.price)}`).join(' '), class: 'auto-line'}));
-  }
-  for (const row of auto.listed) {
-    const label = `${checkTime(row.checked_at, data.monitoring.timezone)}: ${currency(row.price)}, automatic Google Flights price`;
-    const mark = svgElement('rect', {x: x(at(row)) - 3.5, y: y(row.price) - 3.5, width: 7, height: 7, class: 'auto-dot', tabindex: '0', role: 'img', 'aria-label': label});
-    mark.append(svgElement('title', {}, label));
-    svg.append(mark);
-  }
-  if (summary.quotes.length === 1 && !auto.listed.length) {
-    const first = summary.quotes[0];
-    const px = x(at(first));
-    const alignRight = px > width - 125;
-    svg.append(svgElement('text', {x: px + (alignRight ? -12 : 12), y: y(first.price) - 13, 'text-anchor': alignRight ? 'end' : 'start', class: 'axis-title'}, currency(first.price)));
-  }
-  document.getElementById('chart-empty').hidden = hasPrices;
 }
 
-function renderHistory(data, summary, auto) {
-  const body = document.getElementById('history-body');
-  body.replaceChildren();
-  const rows = [...summary.attempts.map(record => ({kind: 'united', record})), ...auto.checks.map(record => ({kind: 'auto', record}))]
-    .sort((a, b) => Date.parse(b.record.checked_at) - Date.parse(a.record.checked_at));
-  if (!rows.length) {
-    const row = body.insertRow(), cell = row.insertCell();
-    cell.colSpan = 4;
-    cell.textContent = 'No checks have been recorded yet.';
-    return;
-  }
-  for (const {kind, record} of rows) {
-    if (kind === 'auto') {
-      const row = body.insertRow();
-      row.className = 'auto-row';
-      const dateCell = row.insertCell();
-      dateCell.textContent = checkTime(record.checked_at, data.monitoring.timezone);
-      const sub = document.createElement('small');
-      sub.textContent = 'Stockholm time';
-      dateCell.append(sub);
-      row.insertCell().textContent = record.status === 'listed' ? currency(record.price) : '—';
-      const badge = document.createElement('span');
-      badge.className = `result-pill auto ${record.status === 'listed' ? 'available' : record.status === 'error' ? 'error' : ''}`;
-      badge.textContent = AUTO_LABEL[record.status];
-      row.insertCell().append(badge);
-      const note = row.insertCell();
-      note.className = 'history-note';
-      note.textContent = {listed: 'Automatic check. Google Flights listed United Basic Economy for all six flights.', no_match: 'Automatic check. No United Basic Economy listing for all six flights.', error: 'Automatic check. The lookup could not be completed.'}[record.status];
-      continue;
-    }
-    const verified = isComparable(record, data);
-    const row = body.insertRow();
-    const dateCell = row.insertCell();
-    dateCell.textContent = checkTime(record.checked_at, data.monitoring.timezone);
-    const dateSub = document.createElement('small');
-    dateSub.textContent = 'Stockholm time';
-    dateCell.append(dateSub);
-    row.insertCell().textContent = verified ? currency(record.price) : '—';
-    const stateCell = row.insertCell();
-    const badge = document.createElement('span');
-    badge.className = `result-pill ${verified ? 'available' : record.status === 'error' ? 'error' : ''}`;
-    badge.textContent = verified ? 'Verified at United' : statusLabel(record, data);
-    stateCell.append(badge);
-    const noteCell = row.insertCell();
-    noteCell.className = 'history-note';
-    noteCell.textContent = record.note || (verified ? 'All six flights and the Basic Economy total verified.' : 'No comparable fare verified.');
-    if (record.booking_classes?.length) {
-      const classes = document.createElement('small');
-      classes.textContent = `Booking classes: ${record.booking_classes.join(' / ')}`;
-      noteCell.append(classes);
-    }
-    const source = safeSource(record.source_url);
-    if (source) {
-      const link = document.createElement('a');
-      link.href = source;
-      link.textContent = 'Source: United';
-      noteCell.append(link);
-    }
-  }
-}
-
-async function loadFeed() {
+async function load(name) {
   try {
-    const response = await fetch(new URL('./api-prices.json', import.meta.url), {cache: 'no-store'});
+    const response = await fetch(new URL(`./${name}`, import.meta.url), {cache: 'no-store'});
     return response.ok ? await response.json() : null;
   } catch {
     return null;
@@ -372,40 +227,15 @@ async function loadFeed() {
 }
 
 async function initialize() {
-  try {
-    const [response, feed] = await Promise.all([fetch(new URL('./data.json', import.meta.url), {cache: 'no-store'}), loadFeed()]);
-    if (!response.ok) throw new Error('The saved data could not be loaded');
-    const data = await response.json();
-    if (data.schema_version !== 1 || !Array.isArray(data.observations) || !data.criteria || !data.monitoring || !data.itinerary || !Number.isFinite(dayNumber(data.monitoring.start_date)) || !Number.isFinite(dayNumber(data.monitoring.end_date))) throw new Error('The saved data format is not supported');
-    const summary = quoteSummary(data);
-    const auto = autoSummary(feed, Date.now(), Date.parse(data.itinerary.departure_at));
-    renderStats(data, summary, auto, feed);
-    renderAuto(data, auto, feed);
-    renderHistory(data, summary, auto);
-    renderChart(data, summary, auto);
-    const updated = [...summary.attempts, ...auto.checks].map(r => Date.parse(r.checked_at)).filter(Number.isFinite);
-    if (updated.length) setText('data-updated', `Data updated ${checkTime(Math.max(...updated), data.monitoring.timezone)} Stockholm time`);
-    document.getElementById('chart-range').addEventListener('change', () => renderChart(data, summary, auto));
-    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => renderChart(data, summary, auto)).observe(document.getElementById('chart-wrap'));
-    const download = document.getElementById('download-csv');
-    download.disabled = data.observations.length + auto.checks.length === 0;
-    download.addEventListener('click', () => {
-      const url = URL.createObjectURL(new Blob(['\ufeff', csvText(data, feed)], {type: 'text/csv;charset=utf-8'}));
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'united-got-rno-2027-price-history.csv';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
-  } catch (error) {
-    setText('check-message', 'The saved history could not be loaded. Please reload this page or use the source data link below.');
-    const row = document.getElementById('history-body').rows[0];
-    row.cells[0].textContent = 'History temporarily unavailable. The source data link remains available.';
-    document.querySelector('#chart-empty strong').textContent = 'History temporarily unavailable';
-    document.querySelector('#chart-empty span').textContent = 'Reload this page to try again.';
+  const [data, feed] = await Promise.all([load('data.json'), load('api-prices.json')]);
+  if (!data?.itinerary || !Array.isArray(data.observations)) {
+    setText('checked', 'The price history could not be loaded. Please reload the page.');
+    return;
   }
+  const points = pricePoints(data, feed);
+  renderSummary(data, points, priceStatus(data, feed));
+  renderChart(data, points);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => renderChart(data, points)).observe(document.getElementById('chart-wrap'));
 }
 
-if (typeof document !== 'undefined') {
-  initialize();
-}
+if (typeof document !== 'undefined') initialize();

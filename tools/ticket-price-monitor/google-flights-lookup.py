@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Look up the round-trip price of the monitored itinerary on Google Flights.
+
+Uses the open-source `fli` reader (PyPI package `flights`, pinned in the workflow),
+which reads Google Flights' public search results without an account or key.
+It is unofficial, so a change on Google's side can break it; every failure is
+reported as an `error` result rather than a price.
+
+Prints one JSON object: {"status": "listed"|"no_match"|"error", "price": number|null,
+"searches": int, "note": str}. Never prints response bodies.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from copy import deepcopy
+from datetime import datetime, timedelta
+from pathlib import Path
+
+TIME_TOLERANCE = timedelta(minutes=90)
+
+
+def flight_code(text: str) -> tuple[str, str]:
+    compact = text.replace(" ", "").upper()
+    return compact[:2], compact[2:].lstrip("0")
+
+
+def leg_matches(leg, expected: dict) -> bool:
+    """Same airports and local date; same flight number or (codeshare) same departure time."""
+    if leg.departure_airport.name != expected["from"] or leg.arrival_airport.name != expected["to"]:
+        return False
+    want = datetime.fromisoformat(expected["departure"]).replace(tzinfo=None)
+    got = leg.departure_datetime.replace(tzinfo=None)
+    if got.date() != want.date():
+        return False
+    carrier, number = flight_code(expected["flight"])
+    same_number = leg.airline.name.lstrip("_") == carrier and str(leg.flight_number).lstrip("0") == number
+    return same_number or abs(got - want) <= TIME_TOLERANCE
+
+
+def find(rows, expected: list[dict]):
+    for row in rows or []:
+        if len(row.legs) == len(expected) and all(leg_matches(l, e) for l, e in zip(row.legs, expected)):
+            return row
+    return None
+
+
+def lookup(itinerary: dict, search=None) -> dict:
+    from fli.models import Airport, FlightSearchFilters, FlightSegment, MaxStops, PassengerInfo, SeatType, SortBy
+    from fli.models.google_flights.base import TripType
+    from fli.search import SearchFlights
+
+    out, back = itinerary["outbound"], itinerary["return"]
+    filters = FlightSearchFilters(
+        trip_type=TripType.ROUND_TRIP,
+        passenger_info=PassengerInfo(adults=1),
+        flight_segments=[
+            FlightSegment(departure_airport=[[Airport[out[0]["from"]], 0]], arrival_airport=[[Airport[out[-1]["to"]], 0]],
+                          travel_date=out[0]["departure"][:10]),
+            FlightSegment(departure_airport=[[Airport[back[0]["from"]], 0]], arrival_airport=[[Airport[back[-1]["to"]], 0]],
+                          travel_date=back[0]["departure"][:10]),
+        ],
+        seat_type=SeatType.ECONOMY,
+        stops=MaxStops.TWO_OR_FEWER_STOPS,
+        sort_by=SortBy.CHEAPEST,
+    )
+    search = search or SearchFlights()
+    locale = dict(currency="USD", language="en", country="US")
+    outbound = find(search._fetch_flights(filters, capture_session=True, **locale), out)
+    if outbound is None:
+        return {"status": "no_match", "price": None, "searches": 1, "note": "The outbound flights were not listed."}
+    pinned = deepcopy(filters)
+    pinned.flight_segments[0].selected_flight = outbound
+    inbound = find(search._fetch_flights(pinned, capture_session=False, **locale), back)
+    if inbound is None:
+        return {"status": "no_match", "price": None, "searches": 2, "note": "The return flights were not listed with this outbound."}
+    price = inbound.price
+    currency = (inbound.currency or "USD").upper()
+    if currency != "USD" or not isinstance(price, (int, float)) or not 0 < price < 100000:
+        return {"status": "no_match", "price": None, "searches": 2, "note": "No USD round-trip price was listed."}
+    return {"status": "listed", "price": round(float(price), 2), "searches": 2, "note": "Round-trip price listed for all six flights."}
+
+
+def main() -> int:
+    data = json.loads((Path(__file__).parent / "data.json").read_text())
+    try:
+        result = lookup(data["itinerary"])
+    except Exception as error:  # report, never crash without a result
+        result = {"status": "error", "price": None, "searches": 0, "note": f"Google Flights lookup failed ({type(error).__name__})."}
+    print(json.dumps(result))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {autoSegments, autoSummary, dayNumber, isComparable, nextScheduledCheck, quoteSummary, quoteSegments, csvText} from './monitor.mjs';
+import {autoSummary, dayNumber, isComparable, nextScheduledCheck, pricePoints, priceSegments, priceStatus, quoteSummary, quoteSegments} from './monitor.mjs';
 import {dailyCheckStatus, validateData} from './check-data.mjs';
 
 const current = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
@@ -87,17 +87,9 @@ test('nonquotes cannot silently reuse a price or a fare breakdown', () => {
   assert.throws(() => validateData(data), /fare breakdown/);
 });
 
-test('CSV preserves commas and quotes in the evidence note', () => {
-  const data = structuredClone(baseline);
-  data.observations[0].note = 'United says "Basic Economy", total verified';
-  const csv = csvText(data);
-  assert.ok(csv.includes('"United says ""Basic Economy"", total verified"'));
-  assert.ok(csv.includes('"787.89"'));
-});
-
-const feed = (checks = []) => ({schema_version: 2, source: 'Google Flights via SerpApi', currency: 'USD',
+const feed = (checks = []) => ({schema_version: 3, source: 'Google Flights', currency: 'USD',
   schedule: {timezone: 'Europe/Stockholm', times_local: ['07:17', '19:17'], retry_after_minutes: 60}, monthly_search_budget: 240, last_run: null, checks});
-const auto = (checked_at, status = 'listed', price = 800) => ({date: checked_at.slice(0, 10), slot: 'morning', checked_at, status, price: status === 'listed' ? price : null, searches: 1});
+const auto = (checked_at, status = 'listed', price = 800) => ({date: checked_at.slice(0, 10), slot: 'morning', checked_at, status, price: status === 'listed' ? price : null, searches: 2, provider: 'google_flights'});
 
 test('the next automatic check is the next 07:17 or 19:17 in Stockholm, across daylight saving time', () => {
   assert.equal(new Date(nextScheduledCheck(feed(), Date.parse('2026-12-12T12:30:00Z'))).toISOString(), '2026-12-12T18:17:00.000Z');
@@ -106,19 +98,19 @@ test('the next automatic check is the next 07:17 or 19:17 in Stockholm, across d
   assert.equal(nextScheduledCheck(feed(), Date.parse('2027-02-18T18:30:00Z'), Date.parse('2027-02-19T05:00:00Z')), null);
 });
 
-test('automatic prices keep their own line, broken by failures and missed checks', () => {
+test('the chart puts checkout and automatic prices on one timeline, broken by long gaps', () => {
   const checks = [auto('2026-12-12T06:17:00Z'), auto('2026-12-12T18:17:00Z', 'listed', 810), auto('2026-12-13T06:17:00Z', 'error'),
-    auto('2026-12-13T18:17:00Z', 'listed', 790), auto('2026-12-15T06:17:00Z', 'listed', 795)];
-  assert.deepEqual(autoSegments(checks).map(seg => seg.map(r => r.price)), [[800, 810], [790], [795]]);
+    auto('2026-12-15T06:17:00Z', 'listed', 795)];
+  const points = pricePoints(baseline, feed(checks));
+  assert.deepEqual(points.map(p => p.price), [787.89, 800, 810, 795]);
+  assert.deepEqual(priceSegments(points).map(seg => seg.length), [1, 2, 1]);
   const summary = autoSummary(feed(checks), Date.parse('2026-12-15T07:00:00Z'));
   assert.equal(summary.latest.price, 795);
-  assert.equal(summary.previous.price, 790);
-  assert.equal(summary.lowest.price, 790);
-  assert.equal(summary.lastCheck.checked_at, '2026-12-15T06:17:00Z');
-  assert.equal(autoSummary({...feed(checks), schema_version: 1}).checks.length, 0);
+  assert.equal(autoSummary({...feed(checks), schema_version: 2}).checks.length, 0);
 });
 
-test('the CSV download includes both the checkout checks and the automatic checks', () => {
-  const csv = csvText(baseline, feed([auto('2026-12-12T06:17:00Z', 'listed', 801.5)]));
-  assert.ok(csv.includes('"Google Flights (automatic)"') && csv.includes('"801.5"') && csv.includes('"United checkout"'));
+test('a failed or overdue automatic check is flagged on the page', () => {
+  assert.match(priceStatus(baseline, feed([auto('2026-12-13T06:17:00Z', 'error')]), Date.parse('2026-12-13T07:00:00Z')).warning, /failed/);
+  assert.match(priceStatus(baseline, feed([auto('2026-12-12T06:17:00Z')]), Date.parse('2026-12-13T07:00:00Z')).warning, /overdue/);
+  assert.equal(priceStatus(baseline, feed([auto('2026-12-13T06:17:00Z')]), Date.parse('2026-12-13T07:00:00Z')).warning, null);
 });

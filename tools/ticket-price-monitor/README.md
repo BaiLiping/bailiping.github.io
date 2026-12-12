@@ -35,30 +35,30 @@ The **Ticket price check (every 12 hours)** workflow
 failed or GitHub skipped it; otherwise it exits at once. Each half-day slot
 gets at most two attempts. The workflow ends at the outbound departure cutoff.
 
-It needs a SerpApi key in the repository's Actions secrets under
-`SERPAPI_KEY`. Without it, the run records `last_run.state = not_configured`
-once, the page shows the automatic check as paused, and the workflow fails
-with a clear error instead of reporting success. (Before December 12, 2026 a
-missing key was reported as a successful run, so no automatic check ever ran.)
+Prices come from `google-flights-lookup.py`, which uses the open-source
+keyless reader `fli` (PyPI package `flights`, pinned to 0.11.1 in the
+workflow, MIT licence) to read Google Flights' public results. It needs no
+account or key. It searches the round trip, picks the outbound row whose three
+legs match the monitored airports, local dates and flight numbers (or, for the
+Lufthansa-operated codeshares, departure times within 90 minutes), then pins
+that outbound and finds the matching return. The listed round-trip total in
+USD is recorded. Two page fetches per check. The reader is unofficial: if
+Google changes its page, the check records `error`, the workflow fails, and
+the page says the last automatic check failed. Updating the pinned version
+usually fixes it.
 
-Every search counts against a monthly allowance of 240 (SerpApi's free plan
-has 250). A normal check uses one pinned search. The codeshare fallback can use
-up to three more, and is skipped when fewer than four searches remain. When the
-allowance is used up, the page says so and checks resume next month.
+If a `SERPAPI_KEY` repository secret is ever added, the older SerpApi lookup is
+used instead (monthly allowance of 240 searches).
 
-The search requests one adult, round trip, in the U.S. market and USD. It
-pins the six United marketing flight numbers, their airports, and their local
-departure dates. The collector requires one combined United booking option
-labeled Basic Economy and verifies all six marketing numbers.
+`api-prices.json` (schema version 3) holds `schedule`, `last_run` and `checks`,
+one row per attempt: `date`, `slot` (`morning` or `evening`, Stockholm time),
+`checked_at`, `status` (`listed`, `no_match`, `error`), `price` (only when
+listed), `searches` and `provider` (`google_flights` or `serpapi`).
 
-`api-prices.json` (schema version 2) holds `schedule`, `last_run` (state and
-time of the latest run, including paused states) and `checks`, one row per
-attempt: `date`, `slot` (`morning` or `evening`, Stockholm time), `checked_at`,
-`status` (`listed`, `no_match`, `error`), `price` (only when listed) and
-`searches`. The page plots these as a separate series beside the United
-checkout totals, shows the last and next check, and flags failed, overdue or
-paused checks. See the [flight search parameters](https://serpapi.com/google-flights-api)
-and [booking option fields](https://serpapi.com/google-flights-booking-options).
+The page shows only the price over time: the latest price and its change, one
+chart combining the automatic prices and the verified United checkout totals,
+the time of the latest price and next check, and a warning when the last
+automatic check failed or is overdue.
 
 The monitor's fixed flights are:
 
