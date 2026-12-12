@@ -101,19 +101,6 @@ h1 {
 .brand { color: var(--ink); }
 .brand:hover { color: var(--ink); }
 
-.role-line {
-  margin: 0 0 18px;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--body);
-}
-
-.role-unit {
-  display: block;
-  font-size: 14px;
-  color: var(--muted);
-}
-
 /* ── Profile links ────────────────────────────────────────────────── */
 
 .profile-links {
@@ -215,7 +202,7 @@ main { padding-bottom: 56px; }
   margin-top: 30px;
 }
 
-.research-entry {
+.research-entry, .toolkit-link {
   display: grid;
   grid-template-columns: 184px minmax(0, 1fr);
   align-items: start;
@@ -237,19 +224,24 @@ main { padding-bottom: 56px; }
   transition: opacity 0.15s ease;
 }
 
-.research-preview:hover img { opacity: 0.86; }
+.toolkit-link {
+  margin-top: 20px;
+  align-items: center;
+}
 
-.research-details h3 {
-  margin: 0 0 5px;
+.toolkit-link:hover img { opacity: 0.86; }
+
+.research-details h3, .toolkit-link strong {
+  color: var(--ink);
   font-family: var(--serif);
   font-size: 18.5px;
   line-height: 1.35;
   font-weight: 600;
 }
 
-.research-details h3 a { color: var(--ink); }
+.research-details h3 { margin: 0 0 5px; }
 
-.research-details h3 a:hover {
+.toolkit-link:hover strong {
   color: var(--accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -334,19 +326,18 @@ main { padding-bottom: 56px; }
   .site-header, main { width: calc(100% - 32px); }
   .site-header { padding-top: 30px; }
   h1 { font-size: 32px; }
-  .role-line { margin-bottom: 14px; }
   .profile-links { gap: 0 18px; margin-bottom: 22px; }
   .profile-link { padding: 8px 0; }
   .category-tabs { gap: 22px; }
   .group { margin-top: 28px; }
   .group-title { font-size: 22px; }
-  .research-entry { grid-template-columns: 124px minmax(0, 1fr); gap: 16px; }
+  .research-entry, .toolkit-link { grid-template-columns: 124px minmax(0, 1fr); gap: 16px; }
   .research-preview img { max-height: 130px; }
-  .research-details h3 { font-size: 17px; }
+  .research-details h3, .toolkit-link strong { font-size: 17px; }
 }
 
 @media (max-width: 440px) {
-  .research-entry { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .research-entry, .toolkit-link { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .research-preview { width: 184px; margin-top: 0; }
   .research-preview img { max-height: 150px; }
   .research-list { gap: 32px; }

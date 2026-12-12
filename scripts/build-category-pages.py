@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://bailiping.com"
-ASSET_VERSION = "category-routes-1"
+ASSET_VERSION = "category-routes-2"
 CATEGORIES = {
     "work": (
         "Work",

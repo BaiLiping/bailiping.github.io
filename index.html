@@ -23,7 +23,7 @@
 
     <link rel="icon" href="/favicon.ico">
     <link rel="preload" href="/assets/fonts/source-serif-4-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/assets/home.css">
+    <link rel="stylesheet" href="/assets/home.css?v=category-routes-2">
 
     <script type="application/ld+json">
     {
@@ -51,10 +51,6 @@
   <body>
     <header class="site-header">
       <h1><a class="brand" href="/">Bai Liping</a></h1>
-      <p class="role-line">
-        Doctoral student, Chalmers University of Technology
-        <span class="role-unit">Communication, Antennas and Optical Networks, Electrical Engineering</span>
-      </p>
       <nav class="profile-links" aria-label="Profile links">
         <a class="profile-link" href="mailto:lipingb@chalmers.se">
           <svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3.5" width="14" height="10" rx="1.5"/><path d="m1 5 7 4.5L15 5"/></svg>
@@ -105,49 +101,50 @@
         <p class="research-interests"><span class="research-label">Research focus</span> Multitarget tracking, radio SLAM, Integrated Sensing and Communication (ISAC)</p>
         <div class="research-list">
           <article class="research-entry">
-            <a class="research-preview" href="/et-handover/" aria-label="Extended-Target Handover presentation">
+            <div class="research-preview">
               <img src="/assets/home/handover.webp" width="640" height="349" alt="A sensing target moving between overlapping base-station coverage areas." fetchpriority="high">
-            </a>
+            </div>
             <div class="research-details">
-              <h3><a href="/et-handover/">Scalable Extended-Target Handover in Distributed Integrated Sensing and Communication</a></h3>
+              <h3>Scalable Extended-Target Handover in Distributed Integrated Sensing and Communication</h3>
               <p><strong>Liping Bai</strong>, Yu Ge, Ali Al Khansa, Hyowon Kim, Erik Leitinger, Henk Wymeersch</p>
               <p class="research-venue">arXiv preprint, 2026</p>
-              <p class="research-links"><a href="/et-handover/">presentation</a><span aria-hidden="true">/</span><a href="https://arxiv.org/abs/2609.25737">paper</a><span aria-hidden="true">/</span><a href="https://github.com/BaiLiping/EO_Target_Handover">code</a></p>
+              <p class="research-links"><a href="https://arxiv.org/abs/2609.25737">paper</a><span aria-hidden="true">/</span><a href="https://github.com/BaiLiping/EO_Target_Handover">code</a></p>
               <p class="research-description">Distributed tracking and target handover across base stations, with interactive examples of the accuracy and communication trade-offs.</p>
             </div>
           </article>
           <article class="research-entry">
-            <a class="research-preview" href="/target-handover-slides/" aria-label="Target Handover presentation">
+            <div class="research-preview">
               <img src="/assets/home/target-handover.webp" width="640" height="357" alt="Target handover between base stations with overlapping sensing coverage." decoding="async">
-            </a>
+            </div>
             <div class="research-details">
-              <h3><a href="/target-handover-slides/">Belief Propagation-based Target Handover in Distributed Integrated Sensing and Communication</a></h3>
+              <h3>Belief Propagation-based Target Handover in Distributed Integrated Sensing and Communication</h3>
               <p><strong>Liping Bai</strong>, Yu Ge, Henk Wymeersch</p>
               <p class="research-venue">IEEE GLOBECOM, 2025</p>
-              <p class="research-links"><a href="/handover/">project page</a><span aria-hidden="true">/</span><a href="https://ieeexplore.ieee.org/document/11432274">paper</a><span aria-hidden="true">/</span><a href="/target-handover-slides/">presentation</a><span aria-hidden="true">/</span><a href="https://github.com/BaiLiping/BPTargetHandover">code</a></p>
+              <p class="research-links"><a href="https://ieeexplore.ieee.org/document/11432274">paper</a><span aria-hidden="true">/</span><a href="https://github.com/BaiLiping/BPTargetHandover">code</a></p>
               <p class="research-description">Belief-propagation tracking with target handover between base stations, maintaining track continuity while reducing communication.</p>
             </div>
           </article>
           <article class="research-entry">
-            <a class="research-preview" href="/multitarget-tracking/" aria-label="Multitarget Tracking on nuScenes project page">
+            <div class="research-preview">
               <img src="/assets/home/nuscenes-crossing.webp" width="352" height="345" alt="Animated bird’s-eye view of tracked objects and their trajectories in a nuScenes driving scene." loading="lazy" decoding="async">
-            </a>
+            </div>
             <div class="research-details">
-              <h3><a href="/multitarget-tracking/">Multitarget Tracking on nuScenes</a></h3>
+              <h3>Multitarget Tracking on nuScenes</h3>
               <p><strong>Bai Liping</strong> (co-first author)</p>
               <p class="research-venue">Research project · Random finite sets</p>
-              <p class="research-links"><a href="/multitarget-tracking/">project page</a><span aria-hidden="true">/</span><a href="https://ieeexplore.ieee.org/document/9931411">paper</a><span aria-hidden="true">/</span><a href="/multitarget-tracking/presentation.html">presentation</a><span aria-hidden="true">/</span><a href="https://github.com/BaiLiping/RFS_Filters">code</a></p>
+              <p class="research-links"><a href="https://ieeexplore.ieee.org/document/9931411">paper</a><span aria-hidden="true">/</span><a href="https://github.com/BaiLiping/RFS_Filters">code</a></p>
               <p class="research-description">Tracking objects through missed detections, crossings, and changing class labels, with archived results and visual analyses on nuScenes.</p>
             </div>
           </article>
         </div>
         <section class="group" aria-labelledby="toolkit">
           <h2 class="group-title" id="toolkit">Toolkit</h2>
-          <div class="page-list">
-            <a class="page-link" href="/work/mtt-diagnostic-visualization/">
-              <strong>MTT Diagnostic Visualization</strong>
-            </a>
-          </div>
+          <a class="toolkit-link" href="/work/mtt-diagnostic-visualization/">
+            <span class="research-preview">
+              <img src="/assets/home/mtt-diagnostic.webp" width="798" height="444" alt="GrBP-D tracks crossing near base station BS2." loading="lazy" decoding="async">
+            </span>
+            <strong>MTT Diagnostic Visualization</strong>
+          </a>
         </section>
       </section>
 
@@ -368,6 +365,6 @@
         <a href="/site-map/">All pages</a>
       </footer>
     </main>
-    <script src="/assets/home.js?v=category-routes-1"></script>
+    <script src="/assets/home.js?v=category-routes-2"></script>
   </body>
 </html>
