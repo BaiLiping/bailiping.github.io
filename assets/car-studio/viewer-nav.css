@@ -1,0 +1,32 @@
+/* Keep the gallery link separate from the model and photo mode switch. */
+.cars-back {
+  flex: none;
+  padding-block: 6px;
+  white-space: nowrap;
+  color: #4e565c;
+  font-size: 14px;
+  font-weight: 550;
+  text-underline-offset: 3px;
+}
+.cars-back:hover { color: var(--ink); }
+#drag-hint { text-align: center; }
+
+@media (max-width: 480px) {
+  .cars-back { font-size: 13px; }
+  .identity { gap: 9px; }
+  .identity h1 { font-size: clamp(17px, 5vw, 22px); }
+  .identity .finish { display: none; }
+}
+
+/* Leave room for the GT3 lab tabs and long paint names. */
+@media (max-width: 980px) and (orientation: landscape) {
+  .identity .finish { display: none; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 760px) {
+  #studio-header { gap: 6px; padding-inline: 8px; }
+  .identity { gap: 6px; }
+  .identity h1 { font-size: clamp(13px, 2.5vw, 19px); }
+  .cars-back { font-size: 12px; }
+  .mode-switch { flex-shrink: 1; min-width: 0; }
+  .mode-switch a { padding-inline: 6px; font-size: 12px; }
+}

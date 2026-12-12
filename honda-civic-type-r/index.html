@@ -18,17 +18,30 @@
     preload.href = modelFile;
     document.head.append(preload);
   </script>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="2020 Honda Civic Type R (FK8)">
+  <meta property="og:url" content="https://bailiping.com/honda-civic-type-r/">
+  <meta property="og:image" content="https://bailiping.com/honda-civic-type-r/preview.jpg?v=8ef4b4630e">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="2020 Honda Civic Type R (FK8)">
+  <meta name="twitter:image" content="https://bailiping.com/honda-civic-type-r/preview.jpg?v=8ef4b4630e">
+  <meta name="twitter:image:alt" content="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model">
   <link rel="canonical" href="https://bailiping.com/honda-civic-type-r/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2020 Honda Civic Type R (FK8) — Boost Blue Pearl</title>
   <meta name="description" content="Explore the 2020 Honda Civic Type R (FK8) in Boost Blue Pearl. Watch it assemble, open the doors, hood and hatch, sit in the driver’s seat and compare the model with American Honda’s 36 studio views." />
   <link rel="stylesheet" href="./civic-studio.css?v=ae41d1385d">
+  <link rel="stylesheet" href="/assets/car-studio/viewer-nav.css">
   <script type="module" src="./studio.js?v=a336480d53"></script>
 </head>
 <body>
   <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">The interactive Civic Type R requires JavaScript. <a href="https://web.archive.org/web/20200924143435/https://automobiles.honda.com/2020/civic-type-r">Open American Honda’s archived 2020 Civic Type R page</a>.</p></noscript>
   <header id="studio-header">
-    <div class="identity"><h1>2020 Civic Type R</h1><span class="finish"><i aria-hidden="true"></i><span>Boost Blue Pearl</span></span></div>
+    <div class="identity"><a class="cars-back" href="/cars/" aria-label="Back to Cars">‹ Cars</a><h1>2020 Civic Type R</h1><span class="finish"><i aria-hidden="true"></i><span>Boost Blue Pearl</span></span></div>
     <nav class="mode-switch" aria-label="Views">
       <a href="#model" aria-current="true">3D model</a>
       <a href="#civic-views">Honda views</a>
@@ -58,13 +71,13 @@
       <p>2020 Civic Type R · Boost Blue Pearl · 36 studio views · Images © American Honda Motor Co., Inc. · <a href="https://web.archive.org/web/20200924143435/https://automobiles.honda.com/2020/civic-type-r">Archived colour selector</a></p>
     </div>
   </section>
-  <canvas id="stage" aria-label="Interactive 3D model of a Boost Blue Pearl Honda Civic Type R"></canvas>
+  <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a Boost Blue Pearl Honda Civic Type R"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
-    <p id="drag-hint"><span class="mouse">Drag the background to orbit · Scroll to zoom</span><span class="touch">Drag to orbit · Pinch to zoom</span><span class="cabin-hint mouse">Drag to look around · Scroll to zoom</span><span class="cabin-hint touch">Drag to look around · Pinch to zoom</span></p>
+    <p id="drag-hint"><span class="mouse">Drag to orbit · Scroll to zoom · Click to interact</span><span class="touch">Drag to orbit · Pinch to zoom · Tap to interact</span><span class="cabin-hint mouse">Drag to look around · Scroll to zoom</span><span class="cabin-hint touch">Drag to look around · Pinch to zoom</span></p>
     <div id="tools" role="group" aria-label="Model controls">
       <button type="button" id="exploded-view" aria-pressed="false">Exploded view</button>
       <button type="button" data-command="i" aria-pressed="false">Cabin view</button>

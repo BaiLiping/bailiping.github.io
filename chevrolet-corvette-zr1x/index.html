@@ -15,18 +15,30 @@
     preload.href = modelFile;
     document.head.append(preload);
   </script>
-  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/poster.webp?v=c0cbf31f3a43">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="2027 Chevrolet Corvette ZR1X">
+  <meta property="og:url" content="https://bailiping.com/chevrolet-corvette-zr1x/">
+  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=f832f899c5">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Front three-quarter view of the 2027 Chevrolet Corvette ZR1X 3D model">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="2027 Chevrolet Corvette ZR1X">
+  <meta name="twitter:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=f832f899c5">
+  <meta name="twitter:image:alt" content="Front three-quarter view of the 2027 Chevrolet Corvette ZR1X 3D model">
   <link rel="canonical" href="https://bailiping.com/chevrolet-corvette-zr1x/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2027 Chevrolet Corvette ZR1X — Torch Red | Bai Liping</title>
   <meta name="description" content="Explore the Torch Red 2027 Chevrolet Corvette ZR1X 3LZ Coupe with ZTK carbon aero in 3D, inspect the LT7 twin-turbo V8, 8-speed DCT, front e-AWD unit and tunnel battery, and compare photo by photo against Chevrolet views." />
   <link rel="stylesheet" href="./studio.css?v=a581878ca663">
+  <link rel="stylesheet" href="/assets/car-studio/viewer-nav.css">
   <script type="module" src="./studio.js?v=6f5cb1bbcb45"></script>
 </head>
 <body>
   <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">The interactive 2027 Chevrolet Corvette ZR1X requires JavaScript.</p></noscript>
   <header id="studio-header">
-    <div class="identity"><a class="cars-link" href="/cars/">Cars</a><h1>2027 Corvette ZR1X</h1><span class="finish"><i aria-hidden="true"></i><span>Torch Red</span></span></div>
+    <div class="identity"><a class="cars-back" href="/cars/" aria-label="Back to Cars">‹ Cars</a><h1>2027 Corvette ZR1X</h1><span class="finish"><i aria-hidden="true"></i><span>Torch Red</span></span></div>
     <nav class="mode-switch" aria-label="Studio views">
       <a href="#model" aria-current="true">3D model</a>
       <a href="#chevrolet-views">Chevrolet views</a>
@@ -56,14 +68,14 @@
       <p id="photo-credit">2027 Corvette ZR1X 3LZ · Images © General Motors / Chevrolet · <a href="https://www.chevrolet.com/performance/corvette/zr1x">Open configurator</a></p>
     </div>
   </section>
-  <canvas id="stage" tabindex="0" aria-label="Interactive 3D Corvette ZR1X. Use arrow keys to orbit, and plus or minus to zoom."></canvas>
+  <canvas id="stage" aria-describedby="drag-hint" tabindex="0" aria-label="Interactive 3D Corvette ZR1X. Use arrow keys to orbit, and plus or minus to zoom."></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader">
     <img id="model-preview" src="./poster.webp?v=c0cbf31f3a43" alt="Front three-quarter view of the Torch Red ZR1X model" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
-    <p id="drag-hint"><span class="mouse">Drag the background to orbit · Scroll to zoom</span><span class="touch">Drag to orbit · Pinch to zoom</span><span class="cabin-hint mouse">Drag to look around · Scroll to zoom</span><span class="cabin-hint touch">Drag to look around · Pinch to zoom</span></p>
+    <p id="drag-hint"><span class="mouse">Drag to orbit · Scroll to zoom · Click to interact</span><span class="touch">Drag to orbit · Pinch to zoom · Tap to interact</span><span class="cabin-hint mouse">Drag to look around · Scroll to zoom</span><span class="cabin-hint touch">Drag to look around · Pinch to zoom</span></p>
     <div id="tools" role="group" aria-label="Model controls">
       <button type="button" id="exploded-view" aria-pressed="false">Exploded view</button>
       <button type="button" data-command="i" aria-pressed="false">Cabin view</button>
