@@ -72,6 +72,10 @@ def main():
         # Keep the loader and both sharing services on the same model revision.
         viewer = source.with_name('index.html')
         text = viewer.read_text()
+        # Signal falls back to the HTML description when og:description is absent.
+        description = r'''<meta\b[^>]*\s(?:name|property)\s*=\s*["'](?:(?:og|twitter):)?description["']'''
+        if re.search(description, text, re.I):
+            raise ValueError(f'Use site-map-summary in {viewer} to keep link previews free of descriptions')
         poster_url = versioned(source)
         image_tag = r'(<meta (?:property="og:image"|name="twitter:image") content=")[^"]+'
         updated, count = re.subn(image_tag, rf'\g<1>{SITE}{poster_url}', text)
@@ -95,7 +99,7 @@ def main():
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cars | Bai Liping</title>
-    <meta name="description" content="{listing}">
+    <meta name="site-map-summary" content="{listing}">
     <link rel="canonical" href="{SITE}/cars/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Cars">

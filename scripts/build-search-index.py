@@ -45,7 +45,7 @@ class Head(HTMLParser):
         elif tag == "meta":
             name = attrs.get("name", "").lower()
             content = attrs.get("content", "")
-            if name == "description":
+            if name in {"description", "site-map-summary"}:
                 self.description = content
             if name in {"robots", "googlebot"}:
                 self.noindex |= bool({"noindex", "none"} & set(re.split(r"[\s,]+", content.lower())))
