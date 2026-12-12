@@ -8,7 +8,7 @@
   <script>
     if (location.hash === '#crv-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './honda-crv-2003.glb?v=acd0a041b0';
+    const modelFile = overrideModel || './honda-crv-2003.glb?v=728ac57971';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -19,14 +19,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2003 Honda CR-V EX 4WD (RD7)">
   <meta property="og:url" content="https://bailiping.com/honda-crv-2003/">
-  <meta property="og:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=b039b1c99a">
+  <meta property="og:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=98c82e75e0">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2003 Honda CR-V EX 4WD (RD7)">
-  <meta name="twitter:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=b039b1c99a">
+  <meta name="twitter:image" content="https://bailiping.com/honda-crv-2003/preview.jpg?v=98c82e75e0">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model">
   <link rel="canonical" href="https://bailiping.com/honda-crv-2003/" />
   <link rel="icon" href="/favicon.ico" />
@@ -70,7 +70,7 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 2003 Honda CR-V"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=b039b1c99a" width="1200" height="630" alt="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model" decoding="async">
+    <img src="./preview.jpg?v=98c82e75e0" width="1200" height="630" alt="Front three-quarter view of the 2003 Honda CR-V EX 4WD (RD7) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -120,11 +120,11 @@
     import { createStudioFloor } from './studio-floor.js';
     import { applyStudioVisibility } from './studio-visibility.js';
     import { createPlanarMirror } from './mirror-reflection.js';
-    import { interiorPhotoViews } from './interior-photo-views.js?v=8fd8ed2f6c';
+    import { interiorPhotoViews } from './interior-photo-views.js?v=a69947cd1a';
     import { powertrainPhotoViews } from './powertrain-photo-views.js?v=0628d03f2c';
 
     const [photoSources, exteriorCameras, frontCameras] = await Promise.all(
-      ['./crv-views.json?v=16e190585e', './exterior-photo-cameras.json?v=93cdae805e', './front-photo-cameras.json?v=d9edb8aee9']
+      ['./crv-views.json?v=16e190585e', './exterior-photo-cameras.json?v=941ddd10e5', './front-photo-cameras.json?v=d9edb8aee9']
         .map(url => fetch(url).then(response => response.json()))
     );
     const fittedCameras = { ...exteriorCameras, ...frontCameras, ...interiorPhotoViews, ...powertrainPhotoViews };
@@ -204,7 +204,11 @@
         const azimuth = ((x + 0.5) / panorama.width - 0.5) * Math.PI * 2;
         const sides = 0.5 - 0.5 * Math.cos(2 * (azimuth + 0.18));
         const bank = 0.40 + 3.7 * sides + 0.85 * Math.max(0, Math.cos(azimuth - 0.50));
-        const luminance = 0.13 + floor + bank * band;
+        // Reflections of the two narrow studio strips define the shoulder and wheel arches.
+        const strip = Math.exp(-Math.pow((elevation - 0.32 - 0.08 * Math.cos(azimuth)) / 0.083, 2));
+        const overhead = Math.exp(-Math.pow((elevation - 1.16) / 0.16, 2));
+        const luminance = 0.12 + floor + bank * band * 0.82
+          + (1.15 + 1.4 * sides) * strip + 0.72 * overhead;
         const offset = 4 * (y * panorama.width + x);
         radiance[offset] = radiance[offset + 1] = radiance[offset + 2] = Math.round(255 * luminance / 4);
         radiance[offset + 3] = 255;
@@ -219,8 +223,8 @@
 
     const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 1.0, 4500);
 
-    const studioFill = new THREE.HemisphereLight(0xf4f6fa, 0xb6b3b1, 0.95);
-    const keyLight = new THREE.DirectionalLight(0xfffefa, 0.015);
+    const studioFill = new THREE.HemisphereLight(0xf4f6fa, 0xb6b3b1, 0.93);
+    const keyLight = new THREE.DirectionalLight(0xfffefa, 0.44);
     keyLight.position.set(185, 340, -85);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
@@ -234,7 +238,7 @@
     keyLight.shadow.bias = -0.0005;
     keyLight.shadow.intensity = 0.44;
     keyLight.shadow.radius = 3.5;
-    const rimLight = new THREE.DirectionalLight(0xe0e7f3, 0.006);
+    const rimLight = new THREE.DirectionalLight(0xe0e7f3, 0.24);
     rimLight.position.set(-115, 260, 240);
     const detailFill = new THREE.DirectionalLight(0xf4f1ed, 0);
     detailFill.position.set(70, -120, 100);
@@ -785,7 +789,7 @@
                   shared.transparent = true;
                   shared.depthWrite = false;
                   // Authentic 2003 EX factory dark rear privacy glass (alpha 0.86, dark #121619 tint) vs light-tinted front glazing.
-                  shared.opacity = isSunroof ? 0.82 : isPrivacy ? 0.86 : isFrontDoor ? 0.28 : 0.36;
+                  shared.opacity = isSunroof ? 0.82 : isPrivacy ? 0.86 : isFrontDoor ? 0.39 : 0.43;
                   shared.userData.cabinOpacity = isSunroof ? 0.30 : isPrivacy ? 0.24 : 0.14;
                   if (isPrivacy || isSunroof) shared.color.setRGB(0.006, 0.008, 0.010);
                   else shared.color.setRGB(0.018, 0.034, 0.038);
@@ -794,7 +798,7 @@
                   shared.clearcoatRoughness = 0.032;
                   shared.specularIntensity = 0.90;
                   shared.envMap = scene.environment;
-                  shared.envMapIntensity = isPrivacy || isSunroof ? 1.15 : 0.96;
+                  shared.envMapIntensity = isPrivacy || isSunroof ? 1.14 : 1.16;
                   shared.customProgramCacheKey = () => 'crv-window-fresnel';
                   shared.onBeforeCompile = shader => {
                     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
@@ -1559,7 +1563,7 @@
       rearGlass:   new THREE.Vector3(-106, 68, 0),
       picnicTable: new THREE.Vector3(-118, 36, 0),
       sunroof:     new THREE.Vector3(6, 86, 0),
-      fuel:        new THREE.Vector3(-72, 54, -48),
+      fuel:        new THREE.Vector3(-86, 54, -47),
       rear:        new THREE.Vector3(...rearView.center),
     };
 
@@ -1958,7 +1962,10 @@
         offsetX = (1 - 2 * (galleryRect.x + galleryRect.width / 2) / innerWidth + px * (imageWidth / innerWidth)) * match;
         offsetY = (2 * (galleryRect.y + galleryRect.height / 2) / innerHeight - 1 + py * (imageHeight / innerHeight)) * match;
       }
-      const near = photoPose?.photo && photoPose.group !== 'Exterior' ? 0.16 : 1;
+      // Long-lens reference views place the camera up to 1,800 units away.
+      // Keep depth precision for the narrow gaps between paint, trim and glass.
+      const exteriorNear = THREE.MathUtils.clamp((effRadius - 300) * 0.20, 1, 64);
+      const near = photoPose?.photo && photoPose.group !== 'Exterior' ? 0.16 : exteriorNear;
       const far = Math.max(4500, effRadius + 1400);
       if (Math.abs(camera.fov - fov) > 0.002 || Math.abs(camera.far - far) > 1 || camera.near !== near) {
         camera.fov = fov;

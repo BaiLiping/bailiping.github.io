@@ -3,7 +3,7 @@
 const cabin = /^CRV_(?:Seat|DoorCard|Pedal|SteeringWheel|InstrumentCluster|Dashboard|ClimateControl|AudioUnit|CenterTray|Shifter|ParkingBrake|PicnicTable|CargoFloor|Int_FloorCarpet|Mirror_Cabin)/;
 const dashAndWheel = /^CRV_(?:Dashboard|InstrumentCluster|ClimateControl|AudioUnit|Shifter|ParkingBrake|SteeringWheel|Pedal|DoorCard_FL|Int_FloorCarpet)/;
 const dash = /^CRV_(?:Dashboard|InstrumentCluster|ClimateControl|AudioUnit|Shifter|ParkingBrake|Int_FloorCarpet)/;
-const clusterOnly = /^CRV_(?:Dashboard|InstrumentCluster)/;
+const clusterOnly = /^CRV_InstrumentCluster/;
 const doorCardFL = /^CRV_DoorCard_FL/;
 
 export const interiorPhotoViews = {
@@ -13,7 +13,7 @@ export const interiorPhotoViews = {
   "4-speed automatic dash shifter": { theta: -2.98, phi: 1.48, distance: 30.5, fov: 34.0, center: [29.5, 58.2, -9.2], roll: 0.0, isolate: dash, background: 0x181b20 },
   "Vertical dash-integrated parking brake": { theta: -2.8, phi: 1.48, distance: 28.5, fov: 34.0, center: [29.8, 41.2, -6.2], roll: 0.0, isolate: dash, background: 0x181b20 },
   "Walk-through folding center tray": { theta: -1.6, phi: 0.52, distance: 23.5, fov: 42.0, center: [5.2, 34.0, 0.2], roll: 0.18, isolate: cabin, background: 0x181b20 },
-  "Instrument cluster gauges": { theta: -3.1416, phi: 1.56, distance: 18.2, fov: 26.0, center: [32.8, 56.8, -21.2], roll: 0.0, isolate: clusterOnly, background: 0x181b20 },
+  "Instrument cluster gauges": { theta: 2.98, phi: 1.47, distance: 30.5, fov: 26.0, center: [28.0, 60.3, -21.5], roll: -0.024, isolate: clusterOnly, background: 0x181b20 },
   "Driver door card (Saddle)": { theta: 1.57, phi: 1.42, distance: 27.5, fov: 34.0, center: [16.5, 45.8, -40.5], roll: -0.28, isolate: doorCardFL, background: 0x181b20 },
   "Cargo bay and stowed picnic floor": { theta: -2.76529, phi: 1.415158, distance: 162.554549, fov: 28.0, center: [-81.093932, 49.380831, 14.42459], roll: 0.01623, panels: {"tailgate": 1} },
   "Black cloth · dashboard and seats": {"theta": -3.108349, "phi": 1.020724, "distance": 99.430303, "fov": 24.986197, "center": [20.640211, 44.032901, -3.083971], "roll": -0.057856, isolate: cabin, background: 0x181b20 },
