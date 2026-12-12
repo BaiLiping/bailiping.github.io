@@ -2820,64 +2820,65 @@
     "wing": "stowed_cradle",
     "solved": {
       "position": [
-        15.27777777777778,
-        59.05555555555556,
-        7.722222222222223
+        16.27777778,
+        57.66510598,
+        17.73222533
       ],
       "target": [
-        -19.043333333333333,
-        40.22222222222222,
-        -4.388888888888889
+        -18.70286104,
+        42.43088017,
+        -2.21906877
       ],
-      "fy": 1287.0938800017468,
+      "fy": 1580.419394626223,
       "cx": 1920,
       "cy": 1080,
       "width": 3840,
       "height": 2160
     },
     "viewer": {
-      "theta": 0.3392350373982264,
-      "phi": 1.0932736569884385,
-      "radius": 128.32958491694708,
-      "fov": 80,
+      "theta": 0.51833453,
+      "phi": 1.20913649,
+      "radius": 109.8065255,
+      "fov": 68.69450535,
       "center": [
-        -19.043333333333333,
-        40.22222222222222,
-        -4.388888888888889
+        -18.70286104,
+        42.43088017,
+        -2.21906877
       ]
     },
     "blender_m": {
       "position": [
-        0.275,
-        -0.139,
-        1.063
+        0.293,
+        -0.3191801,
+        1.0379719
       ],
       "target": [
-        -0.34278,
-        0.079,
-        0.724
+        -0.3366515,
+        0.0399432,
+        0.7637558
       ],
-      "fov_deg": 80,
+      "fov_deg": 68.69450535,
       "roll_deg": 0.0
     },
     "calibration": {
       "previous_pose": {
-        "theta": 0.274589,
-        "phi": 1.17703,
-        "radius": 118.1158,
-        "fov": 80.0,
+        "theta": 0.3392350373982264,
+        "phi": 1.0932736569884385,
+        "radius": 128.32958491694708,
+        "fov": 80,
         "center": [
-          -19.0436,
-          42.2923,
-          -4.5466
+          -19.043333333333333,
+          40.22222222222222,
+          -4.388888888888889
         ]
       },
       "anchors": [
-        "headrests",
-        "center armrest",
-        "rear seat tops"
+        "headrest embroidery",
+        "upper guides",
+        "parked belt tongues",
+        "front buckle"
       ],
-      "method": "Perspective fit to the visible cabin landmarks. The field of view is approximate."
+      "method": "Least squares fit to visible landmarks with a perspective camera. Approximate dimensions and field of view."
     }
   },
   "detail-cabin-seats-rear": {
@@ -2889,64 +2890,65 @@
     "wing": "stowed_cradle",
     "solved": {
       "position": [
-        -34.833333333333336,
-        58.88888888888889,
-        12.111111111111112
+        -33.57317771,
+        56.64080879,
+        10.0
       ],
       "target": [
-        -20.055555555555557,
-        31.111111111111118,
-        -27.77777777777778
+        -18.82438459,
+        31.88623023,
+        -32.21409268
       ],
-      "fy": 1797.4218409385594,
+      "fy": 1804.7369376255174,
       "cx": 1920,
       "cy": 1080,
       "width": 3840,
       "height": 2160
     },
     "viewer": {
-      "theta": 1.9255926982104687,
-      "phi": 0.9923105180410805,
-      "radius": 113.92646936286172,
-      "fov": 62,
+      "theta": 1.90691941,
+      "phi": 1.06520061,
+      "radius": 114.14915952,
+      "fov": 61.79472765,
       "center": [
-        -20.055555555555557,
-        31.111111111111118,
-        -27.77777777777778
+        -18.82438459,
+        31.88623023,
+        -32.21409268
       ]
     },
     "blender_m": {
       "position": [
-        -0.627,
-        -0.218,
-        1.06
+        -0.6043172,
+        -0.18,
+        1.0195346
       ],
       "target": [
-        -0.361,
-        0.5,
-        0.56
+        -0.3388389,
+        0.5798537,
+        0.5739521
       ],
-      "fov_deg": 62,
-      "roll_deg": -0.0
+      "fov_deg": 61.79472765,
+      "roll_deg": 0.0
     },
     "calibration": {
       "previous_pose": {
-        "theta": 1.911162,
-        "phi": 1.030751,
-        "radius": 104.7366,
-        "fov": 62.28,
+        "theta": 1.9255926982104687,
+        "phi": 0.9923105180410805,
+        "radius": 113.92646936286172,
+        "fov": 62,
         "center": [
-          -27.2463,
-          32.3752,
-          -22.9793
+          -20.055555555555557,
+          31.111111111111118,
+          -27.77777777777778
         ]
       },
       "anchors": [
-        "near shoulder belt",
-        "opposite rear speaker",
-        "front seat back"
+        "rear shoulder belt",
+        "rear speaker",
+        "steering wheel",
+        "door mirror"
       ],
-      "method": "Perspective fit to the visible cabin landmarks. The field of view is approximate."
+      "method": "Least squares fit to visible landmarks with a perspective camera. Approximate dimensions and field of view."
     }
   },
   "detail-mech-engine-rear": {

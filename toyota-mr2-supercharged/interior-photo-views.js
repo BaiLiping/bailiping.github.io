@@ -12,12 +12,12 @@ export const interiorPhotoViews = {
     center: [14.54891, 43.13703, -19.29538], roll: 0.00539, isolate: cabin,
   },
   "Driver’s seat and stitched bolsters": {
-    theta: -1.12504, phi: 0.61457, distance: 49.21272, fov: 42.17227,
-    center: [-13.32869, 31.17591, -20.4696], roll: 0.43655, isolate: seatAndConsole, background: 0x181b20,
+    theta: -1.12504, phi: 0.61457, distance: 43.82, fov: 42.17227,
+    center: [-14.12869, 31.17591, -21.4696], roll: 0.43655, isolate: seatAndConsole, background: 0x181b20,
   },
   "Perforated leather and cushion pleats": {
-    theta: -1.93381, phi: 0.74424, distance: 14.05454, fov: 64.24579,
-    center: [-1.22352, 19.85416, -13.95254], roll: -0.22176, isolate: seatAndConsole, background: 0x181b20,
+    theta: -1.93381, phi: 0.74424, distance: 13.35454, fov: 64.24579,
+    center: [-1.824, 19.85416, -15.414], roll: -0.22176, isolate: seatAndConsole, background: 0x181b20,
   },
   "Door trim and recessed handle": {
     theta: 2.28017, phi: 1.60377, distance: 203.50935, fov: 10.18718,

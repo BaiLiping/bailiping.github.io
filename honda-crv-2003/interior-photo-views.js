@@ -12,7 +12,7 @@ export const interiorPhotoViews = {
   "Center stack, 4AT shifter and dash handbrake": { theta: 2.559218, phi: 1.470044, distance: 96.73747, fov: 24.0, center: [27.655743, 46.707059, -3.811944], roll: 0.014243, isolate: dash, background: 0x181b20 },
   "4-speed automatic dash shifter": { theta: -2.98, phi: 1.48, distance: 30.5, fov: 34.0, center: [29.5, 58.2, -9.2], roll: 0.0, isolate: dash, background: 0x181b20 },
   "Vertical dash-integrated parking brake": { theta: -2.8, phi: 1.48, distance: 28.5, fov: 34.0, center: [29.8, 41.2, -6.2], roll: 0.0, isolate: dash, background: 0x181b20 },
-  "Walk-through folding center tray": { theta: -1.6, phi: 0.52, distance: 23.5, fov: 42.0, center: [5.2, 34.0, 0.2], roll: 0.18, isolate: cabin, background: 0x181b20 },
+  "Walk-through folding center tray": { theta: -1.50, phi: 0.65, distance: 27.1, fov: 42.0, center: [5.1, 35.4, 0.2], roll: 0.02, isolate: cabin, hide: /^CRV_Seat_Front_Armrests/, background: 0x181b20 },
   "Instrument cluster gauges": { theta: 2.98, phi: 1.47, distance: 30.5, fov: 26.0, center: [28.0, 60.3, -21.5], roll: -0.024, isolate: clusterOnly, background: 0x181b20 },
   "Driver door card (Saddle)": { theta: 1.57, phi: 1.42, distance: 27.5, fov: 34.0, center: [16.5, 45.8, -40.5], roll: -0.28, isolate: doorCardFL, background: 0x181b20 },
   "Cargo bay and stowed picnic floor": { theta: -2.76529, phi: 1.415158, distance: 162.554549, fov: 28.0, center: [-81.093932, 49.380831, 14.42459], roll: 0.01623, panels: {"tailgate": 1} },

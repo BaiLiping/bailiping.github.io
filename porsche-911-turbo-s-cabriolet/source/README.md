@@ -10,17 +10,18 @@ The Blender material `Mat_SoftTop_Blue` uses Porsche’s 7V swatch (`#242B40` in
 
 ## Rebuild the model
 
-Extract the rebuild archive and open a terminal in its root directory, where `blender/`, `tools/` and `cameras.json` sit together. The geometry build was tested with Blender 4.3.2 and its glTF exporter, Node.js and npm. The two final steps smooth the painted panels and glass and add local contact shading for the web viewer. They need Python with NumPy, SciPy, DracoPy and embreex, and a checkout of the website containing `assets/car-detail/`. Set `WEB` to the absolute path of the `porsche-911-turbo-s-cabriolet` directory in that checkout.
+Extract the rebuild archive and open a terminal in its root directory, where `blender/`, `tools/` and `cameras.json` sit together. The geometry build was tested with Blender 4.3.2 and its glTF exporter, Node.js and npm. The final steps smooth the painted panels and glass, refine the cabin, and add local contact shading for the web viewer. They need Python with NumPy, SciPy, Pillow, DracoPy and embreex, and a checkout of the website containing `assets/car-detail/`. Set `WEB` to the absolute path of the `porsche-911-turbo-s-cabriolet` directory in that checkout.
 
 ```sh
 blender -b --python-exit-code 1 -P blender/build_master.py -- --out-prefix final --no-draco
 npm install --no-save draco3d@1.5.9
 node tools/pack-draco.cjs blender/out/final.glb detail.glb
-python3 "$WEB"/../assets/car-detail/fair-panels.py detail.glb pre-contact.glb
+python3 "$WEB"/../assets/car-detail/fair-panels.py detail.glb panels.glb
+python3 "$WEB"/../assets/car-detail/porsche-cabin/restraints.py panels.glb pre-contact.glb
 python3 "$WEB"/../assets/car-detail/bake-contact.py pre-contact.glb porsche.glb
 ```
 
-Blender writes the editable, meter-scale master to `blender/out/final.blend` and the uncompressed viewer model to `blender/out/final.glb`. The Node script compresses the mesh geometry with Draco and writes `detail.glb` in the archive root. The panel smoothing step writes `pre-contact.glb`. The final script stores a per-vertex shading attribute in `porsche.glb`. The contact pass preserves the geometry of `pre-contact.glb`. The viewer supplies its own lighting, material adjustments, camera controls and assembly animation.
+Blender writes the editable, meter-scale master to `blender/out/final.blend` and the uncompressed viewer model to `blender/out/final.glb`. The Node script compresses the mesh geometry with Draco and writes `detail.glb` in the archive root. The panel smoothing step writes `panels.glb`. The cabin step adds four parked belts and adjusts the seats, inserts and trim. It accepts either the smoothed model or the exact GLB from d3f2288 and writes `pre-contact.glb`. The final script stores a per-vertex shading attribute in `porsche.glb`. The contact pass preserves the geometry of `pre-contact.glb`. The viewer supplies its own lighting, material adjustments, camera controls and assembly animation.
 
 ## Geometry and scale
 
@@ -81,13 +82,13 @@ Open **Badges and lettering** in the viewer controls to inspect the emblems. The
 
 ## Reference cameras and poses
 
-`cameras.json` stores 64 camera poses in Blender and viewer coordinates. The editable master includes them in **Porsche reference cameras**. Each camera records the reference image size, roof state and viewer pose. When comparing in Blender, select the camera, set the render dimensions from its properties and apply the corresponding part visibility and roof state. The web viewer applies those settings automatically in [Porsche views](https://bailiping.com/porsche-911-turbo-s-cabriolet/#porsche-views).
+`cameras.json` stores 64 camera poses in Blender and viewer coordinates. The original editable master includes the earlier poses in **Porsche reference cameras**. Use the updated records in `cameras.json` for the two seating views. Each camera records the reference image size, roof state and viewer pose. When comparing in Blender, select the camera, set the render dimensions from its properties and apply the corresponding part visibility and roof state. The web viewer applies those settings automatically in [Porsche views](https://bailiping.com/porsche-911-turbo-s-cabriolet/#porsche-views).
 
 The high rear view with the blue roof uses about 19° of front wheel steering. The field `viewer.steer` records this angle in radians. Other exterior views keep the wheels straight.
 
-The [silhouette measurements](https://bailiping.com/porsche-911-turbo-s-cabriolet/source/curve-review.json) compare 52 original exterior frames. The `current` results use the finished viewer GLB. The `blender_master` results use the master before web compression and panel smoothing. To reproduce them, follow `tools/README.md`. These scores cover the outside edge of the car. Panel contours, highlights, logos and the blue fabric require separate visual checks. The archived frame-by-frame review shows an earlier black-roof model.
+The [silhouette measurements](https://bailiping.com/porsche-911-turbo-s-cabriolet/source/curve-review.json) compare 52 original exterior frames. The `current` results use the body from d3f2288. The cabin update preserves that exterior geometry and the 52 exterior cameras. The `blender_master` results use the master before web compression and panel smoothing. To reproduce them, follow `tools/README.md`. These scores cover the outside edge of the car. Panel contours, highlights, logos and the blue fabric require separate visual checks. The archived frame-by-frame review shows an earlier black-roof model.
 
-The [front wheel camera](https://bailiping.com/porsche-911-turbo-s-cabriolet/?frame=53&compare=1#porsche-views) uses the rim, center lock and spoke edges with the axle fixed. The dashboard and two seating cameras use visible landmarks including the steering wheel, display, headrests, armrest and shoulder belt. The four camera records retain the previous poses and fitting notes. The cabin fields of view are approximate.
+The [front wheel camera](https://bailiping.com/porsche-911-turbo-s-cabriolet/?frame=53&compare=1#porsche-views) uses the rim, center lock and spoke edges with the axle fixed. The dashboard and two seating cameras use visible landmarks including the steering wheel, display, headrests, armrest and shoulder belt. The camera records include fitting notes. The cabin fields of view are approximate.
 
 The [hybrid transmission comparison](https://bailiping.com/porsche-911-turbo-s-cabriolet/?frame=56&compare=1#porsche-views) isolates the gearbox casing and electric motor. The viewer moves the rotor, stator and windings together along the longitudinal axis using `motorOffset` to show the separation in Porsche’s illustration. [PDK and electric motor](https://bailiping.com/porsche-911-turbo-s-cabriolet/#pdk-motor) shows the unit in its assembled position.
 
@@ -98,3 +99,7 @@ The [hybrid transmission comparison](https://bailiping.com/porsche-911-turbo-s-c
 Hidden surfaces and connections require interpretation. Examples include gear tooth and spline profiles, the backs of castings, wiring and hose routes, concealed brake clearances, seat contours and internal duct depth. The sectioned motor housing follows the presentation in the technical illustration.
 
 The [Car_Photos catalog](https://github.com/BaiLiping/Car_Photos) also contains third-party models of a 2019 Carrera 4S Cabriolet and a 2025 GT3. Their use was limited to comparing surface sections and reflections. This model contains none of their geometry.
+
+## Cabin details
+
+See the [cabin build and references](https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail/porsche-cabin). The editable base scene precedes the cabin pass. Import the final GLB for the latest upholstery, belt geometry and hardware. Dimensions behind the visible trim are approximate.

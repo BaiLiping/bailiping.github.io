@@ -577,7 +577,7 @@ function initGL() {
   layout();
   const decoder = new THREE.DRACOLoader().setDecoderPath('../honda-civic-type-r/vendor/');
   const loader = new THREE.GLTFLoader().setDRACOLoader(decoder);
-  return Promise.all([loader.loadAsync('./integra.glb?v=5bb06a598c0c'), lightMap])
+  return Promise.all([loader.loadAsync('./integra.glb?v=79ae6a89904c'), lightMap])
     .then(([asset]) => asset).finally(() => decoder.dispose());
 }
 $('#previous-view').onclick=()=>setURL((active+frames.length-1)%frames.length,'integra-views');

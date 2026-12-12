@@ -4,7 +4,7 @@ The ten [car viewers](https://bailiping.com/cars/) share a neutral studio, a lig
 
 ## Rebuild a model
 
-Start with the unmodified model at revision `d7c3cb9a1f23d2a6575cad346c59892f359b42e7`. Keep the original and the intermediate GLBs in a scratch directory. The scripts use Python 3, NumPy, SciPy, Pillow, trimesh, DracoPy 2.2 and embreex. The Honda and Acura scripts also use DejaVu Sans and Serif. Run from the repository root in an environment with these dependencies installed.
+Start with the unmodified model at revision `d7c3cb9a1f23d2a6575cad346c59892f359b42e7`. Keep the original and the intermediate GLBs in a scratch directory. The scripts use Python 3, NumPy, SciPy, Pillow, trimesh, DracoPy 2.2 and embreex. The Honda, Acura and Toyota scripts also use DejaVu Sans and Serif. The CR-V tray uses mapbox-earcut 2.1. Run from the repository root in an environment with these dependencies installed.
 
 The following example builds the MR2. The mechanical pass retains the original pivots. It rebuilds the plug wire runs, retains the molded elbows, adds the throttle linkage and wiring, and restores texture coordinates to the vinyl and carpet. The E51 has separate shift forks, guides and synchronizer details.
 
@@ -13,24 +13,38 @@ work=$(mktemp -d)
 git show d7c3cb9:toyota-mr2-supercharged/toyota_mr2_aw11_sc.glb > "$work/base.glb"
 python3 assets/car-detail/mr2-mechanics.py "$work/base.glb" "$work/mechanical.glb"
 python3 assets/car-detail/fair-panels.py "$work/mechanical.glb" "$work/panels.glb"
-python3 assets/car-detail/bake-contact.py "$work/panels.glb" "$work/finished.glb"
+python3 assets/car-detail/cabins.py "$work/panels.glb" "$work/cabin.glb"
+python3 assets/car-detail/bake-contact.py "$work/cabin.glb" "$work/finished.glb"
 ```
 
 For the Integra, Civic coupe, Civic Type R and CR-V, run the following in the same environment. The engine layout, ignition, intake and transmission details have separate definitions for each car.
 
 ```sh
 work=$(mktemp -d)
-mkdir -p "$work/base" "$work/detail" "$work/finished"
+mkdir -p "$work/base" "$work/detail" "$work/panels" "$work/cabin" "$work/finished"
 git archive d7c3cb9 -- 'acura-integra-gsr/*.glb' 'honda-*/*.glb' | tar -xf - -C "$work/base"
 python3 assets/car-detail/honda-mechanics.py "$work/base" "$work/detail"
 for input in "$work"/detail/*/*.glb
 do
-    python3 assets/car-detail/fair-panels.py "$input" "$work/panels.glb"
-    python3 assets/car-detail/bake-contact.py "$work/panels.glb" "$work/finished/$(basename "$input")"
+    python3 assets/car-detail/fair-panels.py "$input" "$work/panels/$(basename "$input")"
+done
+python3 assets/car-detail/honda-cabin/cabin.py "$work/panels" "$work/cabin"
+python3 assets/car-detail/cabins.py "$work/panels/honda-crv-2003.glb" "$work/cabin/honda-crv-2003.glb"
+for input in "$work"/cabin/*.glb
+do
+    python3 assets/car-detail/bake-contact.py "$input" "$work/finished/$(basename "$input")"
 done
 ```
 
-The Corvette, F-150 and Model Y each provide a `mechanical-source.zip` beside their viewer, with their own rebuild commands, cameras, reference notes and editable Blender import script. Both Porsches have instructions in the model's `source/README.md`. The two finishing scripts run once after the model-specific mechanical work.
+The Corvette, F-150 and Model Y each provide a `mechanical-source.zip` beside their viewer, with their own rebuild commands, cameras, reference notes and editable Blender import script. Both Porsches have instructions in the model's `source/README.md`. Run the cabin pass on the panel-smoothed model before baking contact shading.
+
+## Seats and belts
+
+The models depict empty seats. The visible shoulder webbing, latch plates and buckle receivers follow the photographed layout for each vehicle. Webbing is static. Hidden retractors, anchor positions and cushion profiles are estimates.
+
+- The [1988 MR2 Supercharged](https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/) shows the black receiver with a bright slotted rim, shoulder hardware and adjusters. Both seat bolsters now leave clearance beside the tunnel.
+- The [2003 CR-V EX](https://bringatrailer.com/listing/2003-honda-cr-v-13/) shows two rear headrests, black patterned cloth, the folding backrest insert and the center belt parked on the right side of the roof. The trim reference car is white. The [2003 Honda brochure](https://www.auto-brochures.com/makes/Honda/CR-V/Honda_US%20CR-V_2003.pdf) and [center tray photograph](https://hondanews.com/en-US/photos/photo-adaf8e057a428965eac090004c354525-2003-honda-cr-v-64) supplement the auction views. The close-up hides the two front armrests to expose the tray.
+- The [Integra and both Civics](honda-cabin/README.md), [Corvette, F-150 and Model Y](american-cabin/README.md) and [two Porsches](porsche-cabin/README.md) have separate fitting notes and reference lists.
 
 ## Surface and lighting checks
 
