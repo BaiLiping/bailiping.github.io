@@ -12,9 +12,19 @@
   },
   "monthly_search_budget": 240,
   "last_run": {
-    "checked_at": "2026-12-12T12:37:00.781Z",
-    "state": "not_configured",
-    "message": "Automatic checks are paused until the SerpApi key is added to the repository secrets."
+    "checked_at": "2026-12-12T13:11:39.639Z",
+    "state": "no_match",
+    "message": "Google Flights did not list a price for all six flights."
   },
-  "checks": []
+  "checks": [
+    {
+      "date": "2026-12-12",
+      "slot": "evening",
+      "checked_at": "2026-12-12T13:11:39.639Z",
+      "status": "no_match",
+      "price": null,
+      "searches": 1,
+      "provider": "google_flights"
+    }
+  ]
 }
