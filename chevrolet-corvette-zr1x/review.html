@@ -49,7 +49,7 @@
   <p>Each outline comes from a 3D model projected through the saved camera for that photo. The solid teal line shows the revised model. The dashed amber line shows the original.</p>
   <p>Both models use the same 30 Chevrolet turntable images at 1500 × 750. The overlap score divides the shared silhouette area by the union of both silhouettes. The score and edge distances use the top 450 rows to exclude floor shadows. Bright reflections, glass and openings around the wing can affect the measurements. The displayed outlines cover the whole car.</p>
   <p>For each angle, the distance check measures how far each contour pixel lies from the nearest pixel on the other contour, in both directions. The seven larger studio views have visual overlays only. Interior and powertrain views use the interactive comparison.</p>
-  <p>Across 16 side and quarter views, mean alignment error along the upper wheel arches fell from 1.34 to 0.55 pixels at the front and from 0.70 to 0.51 pixels at the rear. These checks use the same photos that guided the fit. Tread, vent depth and panel gaps are approximate.</p>
+  <p>Across 16 side and quarter views, mean alignment error along the upper wheel arches fell from 1.34 to 0.45 pixels at the front and from 0.70 to 0.51 pixels at the rear. These checks use the same photos that guided the fit. Tread, vent depth and panel gaps are approximate.</p>
   <div class="links"><a href="./outlines.json">Outlines and measurements</a><a href="./exterior-source.zip" download>Exterior scripts and fit checks</a><a href="./cameras.json">Saved cameras</a></div>
 </details>
 <details id="history"><summary>Original model renders and full-frame measurements</summary>
@@ -66,13 +66,18 @@
 const el=id=>document.getElementById(id);
 try{
   const fetchJson=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url);return r.json()};
-  const [report,views,fit]=await Promise.all([fetchJson('./benchmark.json'),fetchJson('./chevrolet-views.json'),fetchJson('./outlines.json?v=af4b60396279')]);
+  const [report,views,fit]=await Promise.all([fetchJson('./benchmark.json'),fetchJson('./chevrolet-views.json'),fetchJson('./outlines.json?v=c0cbf31f3a43')]);
   const percent=value=>(value*100).toFixed(2)+'%';
   el('fit-summary').textContent='Across the 30 Chevrolet turntable angles, average silhouette overlap in the upper 450 rows rose from '+percent(fit.before.silhouette_iou)+' to '+percent(fit.after.silhouette_iou)+'.';
   function showFit(v){
     const row=fit.frames[v.id];
     el('comparison').href='./?frame='+encodeURIComponent(v.id)+'&compare=1#chevrolet-views';
-    el('reference').src=v.image;
+    const photo=el('reference');
+    if(photo.getAttribute('src')!==v.image){
+      el('traces').style.visibility='hidden';
+      photo.onload=()=>{el('traces').style.visibility='visible'};
+      photo.src=v.image;
+    }
     el('reference').alt=v.label+' reference';
     el('reference').width=v.width;
     el('reference').height=v.height;
@@ -86,7 +91,7 @@ try{
     }
     el('fit-result').textContent=!row?'Open the live comparison for this view.':
       row.after.silhouette_iou===undefined?'Visual comparison only for this studio angle.':
-      'Silhouette overlap in the upper 450 rows rose from '+percent(row.before.silhouette_iou)+' to '+percent(row.after.silhouette_iou)+'. The revised median edge distance is '+row.after.median_px.toFixed(1)+' px and the 95th percentile is '+row.after.p95_px.toFixed(1)+' px.';
+      'Silhouette overlap in the upper 450 rows changed from '+percent(row.before.silhouette_iou)+' to '+percent(row.after.silhouette_iou)+'. The revised median edge distance is '+row.after.median_px.toFixed(1)+' px and the 95th percentile is '+row.after.p95_px.toFixed(1)+' px.';
   }
   const ids=views.map(f=>f.id), metrics=new Map(report.frames.map(f=>[f.id,f]));
   const oldDetail={'front-wheel':'view-36','side-inlet':'view-05','headlamp':'view-28','front-intakes':'view-28','tail-lamps':'view-13','high-wing':'ring-high','exhaust':'view-13','steering-wheel':'cabin-front'};

@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#chevrolet-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './corvette_zr1x_2027.glb?v=af4b60396279';
+    const modelFile = overrideModel || './corvette_zr1x_2027.glb?v=c0cbf31f3a43';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -15,7 +15,7 @@
     preload.href = modelFile;
     document.head.append(preload);
   </script>
-  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/poster.webp">
+  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/poster.webp?v=c0cbf31f3a43">
   <link rel="canonical" href="https://bailiping.com/chevrolet-corvette-zr1x/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2027 Chevrolet Corvette ZR1X — Torch Red | Bai Liping</title>
@@ -59,6 +59,7 @@
   <canvas id="stage" tabindex="0" aria-label="Interactive 3D Corvette ZR1X. Use arrow keys to orbit, and plus or minus to zoom."></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader">
+    <img id="model-preview" src="./poster.webp?v=c0cbf31f3a43" alt="Front three-quarter view of the Torch Red ZR1X model" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -116,6 +117,7 @@
     // 1. Model Path & Renderer Setup
     // -----------------------------------------------------------------------
     const MODEL_URL = modelFile;
+    if (overrideModel) document.getElementById('model-preview').hidden = true;
     const canvas = document.getElementById('stage');
     const infoEl = document.getElementById('info');
     const barEl = document.getElementById('bar');
@@ -148,32 +150,46 @@
 
     const scene = new THREE.Scene();
     const BG_HEX = 0xf1f2f3;
-    const studioFogDensity = 0.000135;
+    const studioFogDensity = 0.000085;
     scene.background = new THREE.Color(BG_HEX);
     scene.fog = new THREE.FogExp2(BG_HEX, studioFogDensity);
 
     // Long side reflection banks read across Torch Red curves and exposed carbon weave.
     const pmrem = new THREE.PMREMGenerator(renderer);
     const panorama = document.createElement('canvas');
-    panorama.width = 512;
-    panorama.height = 256;
+    panorama.width = 1024;
+    panorama.height = 512;
     const context = panorama.getContext('2d');
     const pixels = context.createImageData(panorama.width, panorama.height);
     const radiance = pixels.data;
     for (let y = 0; y < panorama.height; y++) {
       const elevation = (.5 - (y + .5) / panorama.height) * Math.PI;
-      const band = THREE.MathUtils.smoothstep(elevation, 0.14, 0.41)
-        * (1 - THREE.MathUtils.smoothstep(elevation, .58, 1.10));
-      const floorBand = .60 * THREE.MathUtils.smoothstep(-elevation, .20, .65);
-      const upperBank = THREE.MathUtils.smoothstep(elevation, .68, .93)
-        * (1 - THREE.MathUtils.smoothstep(elevation, 1.04, 1.28));
+      const step = THREE.MathUtils.smoothstep;
+      // Use linear intensities. A normalized panorama with a calibrated gain
+      // retains the soft edges of the strips without clipping the clear coat.
+      const ceiling = step(elevation, .97, 1.18) * (1 - step(elevation, 1.38, 1.52));
+      const bounce = .091 * step(-elevation, .18, .56);
+      const horizon = step(elevation, -.32, -.08) * (1 - step(elevation, .05, .20));
       for (let x = 0; x < panorama.width; x++) {
         const azimuth = ((x + .5) / panorama.width - .5) * Math.PI * 2;
-        const sides = .5 - .5 * Math.cos(2 * (azimuth + .18));
-        const bank = .40 + 3.7 * sides + .85 * Math.max(0, Math.cos(azimuth - .50));
-        const luminance = .13 + floorBand + bank * band + (.36 + 1.30 * sides) * upperBank;
+        const lateral = Math.abs(Math.sin(azimuth + .09));
+        const forward = Math.cos(azimuth);
+        const sweep = elevation + .067 * forward;
+        const cove = step(sweep, .28, .52) * (1 - step(sweep, .66, .94));
+        const strip = step(sweep, .51, .548) * (1 - step(sweep, .586, .65));
+        const rim = step(sweep, .91, .94) * (1 - step(sweep, .98, 1.07));
+        const endBox = (1 - step(lateral, .05, .69)) * step(elevation, .06, .20)
+          * (1 - step(elevation, .30, .51));
+        const wall = .31 + .65 * lateral * lateral;
+        const sideBox = step(lateral, .32, .53) * (1 - step(lateral, .73, .81));
+        const highlight = wall * (.62 * cove + .27 * strip + .27 * rim);
+        const lowBank = horizon * (.066 + .143 * sideBox);
+        const fill = .021 + bounce + lowBank + .22 * ceiling + .24 * endBox;
+        const value = 255 * Math.min(1, highlight + fill);
         const offset = 4 * (y * panorama.width + x);
-        radiance[offset] = radiance[offset + 1] = radiance[offset + 2] = Math.round(255 * luminance / 4);
+        radiance[offset] = value * .989;
+        radiance[offset + 1] = value * .995;
+        radiance[offset + 2] = value;
         radiance[offset + 3] = 255;
       }
     }
@@ -183,9 +199,9 @@
     studioEnv.dispose();
     pmrem.dispose();
 
-    const exteriorEnvironmentGain = 1.65;
-    const exteriorRimGain = .60;
-    const exteriorKeyGain = .85;
+    const exteriorEnvironmentGain = 2.12;
+    const exteriorRimGain = .68;
+    const exteriorKeyGain = .89;
     scene.environmentIntensity = exteriorEnvironmentGain;
 
     const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 1.0, 4200);
@@ -199,13 +215,14 @@
     keyLight.shadow.mapSize.set(2048, 2048);
     keyLight.shadow.camera.near = 20;
     keyLight.shadow.camera.far = 960;
-    const shadowExtent = 235;
+    const shadowExtent = 176;
     keyLight.shadow.camera.left = -shadowExtent;
     keyLight.shadow.camera.right = shadowExtent;
     keyLight.shadow.camera.top = shadowExtent;
     keyLight.shadow.camera.bottom = -shadowExtent;
     keyLight.shadow.bias = -0.0005;
-    keyLight.shadow.intensity = .44;
+    keyLight.shadow.intensity = .39;
+    keyLight.shadow.normalBias = .078;
     keyLight.shadow.radius = 3.5;
     scene.add(keyLight);
 
@@ -230,18 +247,21 @@
         ctx.translate(cx, cy);
         ctx.scale(rx, ry);
         const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-        gradient.addColorStop(0, `rgba(24,29,35,${opacity})`);
-        gradient.addColorStop(0.58, `rgba(24,29,35,${opacity * 0.72})`);
-        gradient.addColorStop(1, 'rgba(24,29,35,0)');
+        gradient.addColorStop(0, `rgba(11,12,15,${opacity})`);
+        gradient.addColorStop(0.58, `rgba(11,12,15,${opacity * 0.72})`);
+        gradient.addColorStop(1, 'rgba(11,12,15,0)');
         ctx.fillStyle = gradient;
         ctx.fillRect(-1, -1, 2, 2);
         ctx.restore();
       }
-      contactShadow(1020, 1029, 162, 72, .66);
-      contactShadow(1024, 1024, 135, 53, .88);
-      contactShadow(1024, 1024, 100, 44, .72);
+      contactShadow(1020, 1029, 143, 59, .69);
+      contactShadow(1024, 1024, 119, 49, .96);
+      contactShadow(1024, 1024, 98, 42, .94);
       for (const axle of [-65, 65]) {
-        for (const side of [-40, 40]) contactShadow(1024 + axle, 1024 + side, 16, 9, 0.94);
+        for (const side of [-40, 40]) {
+          contactShadow(1024 + axle, 1024 + side, 22, 12, .74);
+          contactShadow(1024 + axle, 1024 + side, 11, 8.5, .99);
+        }
       }
 
       const tex = new THREE.CanvasTexture(c);
@@ -365,7 +385,7 @@
     // 4. State & Mechanical Rig Controllers
     // -----------------------------------------------------------------------
     // Default front-left 3/4 view (1:18 mm viewer units, radius expressed at 30° orbit lens).
-    const exteriorView = { theta: -0.63, phi: 1.48, radius: 318, fov: 20.5 };
+    const exteriorView = { theta: -.785, phi: 1.484, radius: 311, fov: 16.8 };
     const state = {
       theta: exteriorView.theta,
       phi: exteriorView.phi,
@@ -540,6 +560,7 @@
     loader.setDRACOLoader(dracoLoader);
     let rootCar = null;
 
+    const contactWeight = { value: 1 };
     const EXTERIOR_RE = /Body_|Front_Fascia|Front_Splitter|Front_DivePlane|Front_Grille|Front_Intake|Side_Skirt|Side_Wishbone|Rear_Fascia|Rear_Diffuser|Rear_Plate|Badge_|Roof_Fin|Wiper_|Door_Shell|Door_Handle|Mirror_|Front_Hood|Hood_|Rear_Hatch|Hatch_|Roof_CarbonPanel|Roof_CantRail|Fuel_Flap|Wing_|Glass_|Headlight_|Taillight_|CHMSL|DCT_Case_|EDU_Case_|Battery_Cover_/;
     const SHADOW_CASTER_RE = /Body_Shell|Body_Quarter|Body_Front_Wheelhouse_|Front_Fascia|Front_Splitter|Rear_Fascia|Rear_Diffuser|Door_Shell|Front_Hood|Rear_Hatch|Roof_CarbonPanel|Wing_Mainplane|Wing_Endplate|Wing_Stanchion|Mirror_|Tire_|Eng_Crankcase|Exh_Muffler|Chassis_Undertray/;
     const ENCLOSED_INTERNALS_RE = /_(DCT|EDU|Battery)_Int_/;
@@ -602,28 +623,36 @@
                 }
                 if (shared.name === 'Mat_CCB_Rotor_J59') {
                   // The exposed friction ring in Chevrolet's 2500px wheel close-up is medium graphite.
-                  shared.envMapIntensity = .55;
+                  shared.envMapIntensity = 2.45;
                   shared.metalness = .27;
                   shared.roughness = .54;
                 }
                 if (wheelLug) {
-                  shared.color.setRGB(.27, .29, .32);
+                  shared.color.setRGB(.43, .45, .49);
                   shared.metalness = .68;
                   shared.roughness = .19;
                   shared.envMap = scene.environment;
-                  shared.envMapIntensity = 2.2;
+                  shared.envMapIntensity = 4.55;
+                }
+                if (shared.name === 'Visible carbon roof') {
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = 1.16;
+                  shared.roughness = .235;
                 }
                 if (shared.name === 'Mat_Torch_Red_GKZ') {
                   // Preserve the GLB's paint and coat settings across all exterior panels.
                   shared.envMap = scene.environment;
-                  shared.envMapIntensity = 1.36;
-                  shared.specularIntensity = .68;
+                  shared.envMapIntensity = 3.12;
+                  shared.specularIntensity = .72;
                 }
                 if (shared.name === 'Mat_Carbon_Twill_2x2' || shared.name.startsWith('Exposed carbon aero')) {
-                  shared.specularIntensity = .30;
-                  shared.envMapIntensity = 1.08;
+                  shared.specularIntensity = .49;
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = 2.92;
                   shared.roughness = .36;
-                  shared.clearcoat = .23;
+                  if (shared.normalMap) shared.normalScale.multiplyScalar(.48);
+                  if (shared.map) shared.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+                  shared.clearcoat = .35;
                   shared.clearcoatRoughness = .16;
                 }
                 if (shared.transmission > 0) {
@@ -640,7 +669,7 @@
                   shared.transparent = true;
                   shared.depthWrite = false;
                   shared.color.setRGB(.013, .020, .024);
-                  shared.opacity = bulkhead ? .22 : hatchGlass ? .68 : quarter ? .76 : doorPane ? .80 : .86;
+                  shared.opacity = bulkhead ? .22 : hatchGlass ? .65 : quarter ? .85 : doorPane ? .84 : .81;
                   shared.roughness = hatchGlass ? .075 : .085;
                   shared.clearcoat = .58;
                   shared.clearcoatRoughness = .045;
@@ -648,7 +677,7 @@
                   shared.userData.cabinOpacity = bulkhead ? .18 : hatchGlass ? .26 : .22;
                   shared.envMap = scene.environment;
                   shared.envMapRotation.copy(scene.environmentRotation);
-                  shared.envMapIntensity = .83;
+                  shared.envMapIntensity = .81;
                   shared.customProgramCacheKey = () => 'zr1x-window-fresnel';
                   shared.onBeforeCompile = shader => {
                     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
@@ -680,7 +709,7 @@
                   shared.specularIntensity = 0.92;
                   shared.envMap = scene.environment;
                   shared.envMapRotation.copy(scene.environmentRotation);
-                  shared.envMapIntensity = 1.15;
+                  shared.envMapIntensity = 1.45;
                   shared.customProgramCacheKey = () => 'zr1x-headlight-clear-cover-v1';
                   shared.onBeforeCompile = (shader) => {
                     shader.fragmentShader = shader.fragmentShader.replace(
@@ -694,6 +723,50 @@
                       vec3 coverColor = ( totalDiffuse * diffuseColor.a + ( lensSpec * 0.78 + vec3( 0.70, 0.78, 0.88 ) * ( 0.14 * lensFresnel ) ) * xrayScale ) / max( coverAlpha, 0.06 );
                       gl_FragColor = vec4( coverColor, coverAlpha );`
                     );
+                  };
+                }
+                if (shared.name === 'Mat_Wheel_CarbonFlash_SOJ' || shared.name === 'Silvered door mirror') {
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = 3.85;
+                }
+                // Dim reflections as well as color inside deep passages. Scale
+                // the assembled car's contact shading back when the parts move.
+                if (shared.name === 'Mat_Rubber_Tire') {
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = 2.75;
+                  shared.roughness = .54;
+                }
+                const paint = shared.name === 'Mat_Torch_Red_GKZ';
+                if (paint || shared.vertexColors) {
+                  const contact = shared.vertexColors;
+                  shared.customProgramCacheKey = () => 'zr1x-contact-2-' + Number(contact) + Number(paint);
+                  shared.onBeforeCompile = shader => {
+                    if (contact) {
+                      shader.uniforms.contactWeight = contactWeight;
+                      shader.fragmentShader = 'uniform float contactWeight;\n' + shader.fragmentShader
+                        .replace('#include <color_fragment>', `
+                          float visibility = mix(1.0, vColor.r, contactWeight);
+                          diffuseColor.rgb *= visibility;
+                        `)
+                        .replace('#include <aomap_fragment>', `
+                          #include <aomap_fragment>
+                          float reflectionWeight = mix(1.0, visibility, .76);
+                          reflectedLight.indirectSpecular *= reflectionWeight;
+                          #ifdef USE_CLEARCOAT
+                            clearcoatSpecularIndirect *= reflectionWeight;
+                          #endif
+                        `);
+                    }
+                    if (paint) {
+                      // Preserve the saturation of the red base layer in bright
+                      // areas while allowing colorless clear-coat reflections.
+                      shader.fragmentShader = shader.fragmentShader.replace('#include <tonemapping_fragment>', `
+                        #ifdef TONE_MAPPING
+                          vec3 enamel = gl_FragColor.rgb;
+                          gl_FragColor.rgb = mix(toneMapping(enamel), NeutralToneMapping(enamel * 1.17), .85);
+                        #endif
+                      `);
+                    }
                   };
                 }
                 shared.userData.origOpacity = shared.opacity ?? 1.0;
@@ -826,7 +899,10 @@
         }
         hoveredMesh = mesh;
         if (mesh && mesh.userData.baseMat) {
-          hoverCloneMat = mesh.userData.baseMat.clone();
+          const original = mesh.userData.baseMat;
+          hoverCloneMat = original.clone();
+          hoverCloneMat.onBeforeCompile = original.onBeforeCompile;
+          hoverCloneMat.customProgramCacheKey = original.customProgramCacheKey;
           if (hoverCloneMat.emissive) {
             hoverCloneMat.emissive.setHex(0xc81016);
             hoverCloneMat.emissiveIntensity = 0.25;
@@ -1630,6 +1706,8 @@
       scene.environmentIntensity = exteriorEnvironmentGain + .08 * state.cabinBlend;
       renderer.toneMappingExposure = .94 + .12 * state.cabinBlend;
 
+      const openPanel = Math.max(state.doorL, state.doorR, state.hood, state.hatch, state.roof, state.fuel);
+      contactWeight.value = (1 - .84 * state.explode) * (1 - .19 * openPanel);
       state.frontLens = state.frontLens + (frontLensTarget() - state.frontLens) * cameraDamp;
       state.rearLens += (Number(selectedView === 'rear') - state.rearLens) * cameraDamp;
 
@@ -1669,10 +1747,13 @@
       if (Math.abs(cx) > .05 || Math.abs(cy) > .05) camera.setViewOffset(innerWidth, innerHeight, cx, cy, innerWidth, innerHeight);
       else if (camera.view?.enabled) camera.clearViewOffset();
 
+      // A larger near plane at a distance preserves fine seams on low precision depth buffers.
+      const near = 1 + 31 * THREE.MathUtils.smoothstep(effRadius, 300, 455) * (1 - state.cabinBlend);
       const far = Math.max(4200, effRadius + 1200);
-      if (Math.abs(camera.fov - fov) > 0.002 || Math.abs(camera.far - far) > 1) {
+      if (Math.abs(camera.fov - fov) > 0.002 || Math.abs(camera.far - far) > 1 || Math.abs(camera.near - near) > .01) {
         camera.fov = fov;
         camera.far = far;
+        camera.near = near;
         camera.updateProjectionMatrix();
       }
 
