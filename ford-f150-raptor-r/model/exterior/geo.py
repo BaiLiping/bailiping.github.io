@@ -6,7 +6,11 @@ def pchip(xp, yp):
     xp = np.asarray(xp, float); yp = np.asarray(yp, float)
     h = np.diff(xp); d = np.diff(yp) / h
     m = np.zeros_like(yp)
-    m[1:-1] = np.where(d[:-1] * d[1:] > 0, 3 * (h[:-1] + h[1:]) / ((2 * h[1:] + h[:-1]) / d[:-1] + (h[1:] + 2 * h[:-1]) / d[1:]), 0.0)
+    # Constant spans and slope reversals have zero tangents. Evaluate the
+    # weighted harmonic mean only on monotone spans with nonzero slopes.
+    i = np.flatnonzero(d[:-1] * d[1:] > 0)
+    j = i + 1
+    m[j] = 3 * (h[i] + h[j]) / ((2*h[j] + h[i]) / d[i] + (h[j] + 2*h[i]) / d[j])
     m[0] = d[0]; m[-1] = d[-1]
     def f(x):
         x = np.clip(np.asarray(x, float), xp[0], xp[-1])

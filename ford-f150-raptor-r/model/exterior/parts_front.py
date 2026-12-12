@@ -8,8 +8,10 @@ PAINT = 'Mat_Rapid_Red_Paint'
 KY = 1.018   # front-view camera scale correction (official 2210/2438 mm widths)
 def XF(y, z):
     """front face of the upper fascia (grille surround / lamp lenses), slightly bowed in plan"""
-    u = np.abs(y) / (0.62 * KY)
-    return 2.722 - 0.058 * u ** 2 - 0.030 * np.clip(u - 1, 0, None) ** 2 - 0.008 * np.clip((z - 1.05) / 0.25, -1, 1)
+    # Match the leading hood contour and ease the outer corners forward
+    # towards the lower cladding, as seen in the profile.
+    roll = np.clip((np.abs(y) - 0.64) / 0.25, 0, 1)
+    return D.X_HOOD_LIP(y) + (0.018 + 0.035 * roll**2) * np.clip((1.292 - z) / 0.342, 0, 1)
 FS = lambda d=0.0: Surf('front', lambda y, z: XF(y, z) + d)
 
 def sy(P, k=None):
@@ -23,97 +25,106 @@ def rrect(y0, y1, z0, z1, r, n=6):
         for a in np.linspace(a0, a0 + np.pi / 2, n): pts.append((cy + r * np.cos(a), cz + r * np.sin(a)))
     return pts
 
+def _both_sides(half):
+    """Complete an outline running from the lower to the upper centreline."""
+    return half + [(-y, z) for y, z in reversed(half)]
+
+
 def grille(col):
+    # Ford frame 04. Cross sections in metres, with the arch of the grille
+    # carried through the bezels. The central spine separates two openings.
     out = {}
-    # grille opening outline (u=y, v=z): chamfered top corners, rounded bottom
-    def gopen(s=1.0):
-        return [(-0.600 * s, 0.890), (0.600 * s, 0.890), (0.640 * s, 0.925), (0.650 * s, 1.250), (0.618 * s, 1.292),
-                (-0.618 * s, 1.292), (-0.650 * s, 1.250), (-0.640 * s, 0.925)]
-    # surround frame (gloss black ring between lamps and opening)
-    surround = [(-0.67, 0.872), (0.67, 0.872), (0.67, 1.296), (-0.67, 1.296)]
-    out['frame'] = outline_panel('RaptorR_Front_Grille_Frame', sy(surround), FS(-0.004), holes=[sy(gopen())], h=0.03, hem=0.03, roll=0.006,
-                                 mat='Mat_Grille_Charcoal_Black', collection=col)
-    # recessed backing
-    out['back'] = outline_panel('RaptorR_Front_Grille_Backing', sy(gopen(1.02)), FS(-0.075), h=0.05, hem=0.0, hem_outer=False,
-                                mat='Mat_Trim_Matte_Black', collection=col)
-    # The two open tiers have narrow wavy horizontal webs ahead of the
-    # vertical radiator fins, visible above and below the FORD wordmark.
     face_mat = 'Mat_Grille_Charcoal_Black'
-    xs = np.linspace(-0.61, 0.61, 133)
+    shade = 'Mat_Eng_Crinkle_Black'
+    surround = _both_sides([
+        (0.580, 0.910), (0.599, 0.914), (0.653, 0.961), (0.657, 0.974),
+        (0.657, 1.231), (0.592, 1.239), (0.554, 1.293)])
+    upper = _both_sides([
+        (0.495, 1.168), (0.522, 1.175), (0.561, 1.228), (0.520, 1.259),
+        (0.359, 1.259), (0.322, 1.247)])
+    lower = _both_sides([
+        (0.269, 0.944), (0.319, 0.925), (0.525, 0.925), (0.578, 0.972),
+        (0.529, 1.033), (0.506, 1.046)])
+    out['frame'] = outline_panel('RaptorR_Front_Grille_Frame', surround, FS(-0.002),
+                                 holes=[upper, lower], h=0.019, bnd=0.006, hem=0.046,
+                                 roll=0.004, mat=face_mat, collection=col)
+    out['back'] = outline_panel('RaptorR_Front_Grille_Backing', surround, FS(-0.075),
+                                h=0.040, hem=0.0, mat=shade, collection=col)
+
+    # Narrow horizontal webs with the vertical supports set back in shadow.
+    xs = np.linspace(-0.568, 0.568, 185)
     bars = []
-    for level in (0.978, 1.214):
-        phase = np.cos(2 * np.pi * xs / 0.236)
-        centerline = level + 0.010 * np.clip(2.6 * phase, -1, 1)
-        ribbon = list(zip(xs, centerline - 0.005)) + list(zip(xs[::-1], (centerline + 0.005)[::-1]))
-        bars.append(outline_panel('RaptorR_Front_Grille_Bar', sy(ribbon), FS(-0.016),
-                                  h=0.012, bnd=0.005, hem=0.026, roll=0.002, mat=face_mat, collection=col))
-    carrier = rrect(-0.626, 0.626, 1.046, 1.169, 0.028)
-    bars.append(outline_panel('RaptorR_Front_Grille_LetterCarrier', sy(carrier), FS(-0.008),
-                              h=0.026, hem=0.034, roll=0.008, mat=face_mat, collection=col))
+    for level in (0.994, 1.206):
+        phase = np.cos(2 * np.pi * xs / 0.252)
+        centerline = level - 0.009 * np.tanh(2.4 * phase)
+        ribbon = list(zip(xs, centerline - 0.004)) + list(zip(xs[::-1], (centerline + 0.004)[::-1]))
+        bars.append(outline_panel('RaptorR_Front_Grille_Bar', ribbon, FS(-0.016),
+                                  h=0.012, bnd=0.004, hem=0.026, roll=0.002, mat=face_mat, collection=col))
+    carrier = _both_sides([(0.544, 1.049), (0.570, 1.058), (0.573, 1.138),
+                           (0.548, 1.155), (0.224, 1.155), (0.217, 1.161)])
+    bars.append(outline_panel('RaptorR_Front_Grille_LetterCarrier', carrier, FS(0.003),
+                              h=0.026, hem=0.020, roll=0.004, mat=shade, collection=col))
     out['bars'] = bars
     struts = []
-    for y in np.arange(-0.595, 0.600, 0.118):
-        fin = rrect(y - 0.005, y + 0.005, 0.897, 1.277, 0.002)
-        struts.append(outline_panel('RaptorR_Front_Grille_Strut', sy(fin), FS(-0.046),
+    for y in np.linspace(-0.425, 0.425, 10):
+        fin = rrect(y - 0.005, y + 0.005, 0.918, 1.273, 0.002)
+        struts.append(outline_panel('RaptorR_Front_Grille_Strut', fin, FS(-0.046),
                                     h=0.015, hem=0.018, roll=0.002, mat=face_mat, collection=col))
     out['struts'] = struts
-    # FORD letters: chunky block letters standing proud of the middle bar
+
+    # Letter contours from the frontal view. Each counter is open and the
+    # bevel returns to the centre spine, including the notch under the R.
     letters = []
-    def F_(y0):
-        w, z0, z1 = 0.235, 1.065, 1.152; t = 0.026
-        return [[(y0, z0), (y0 + t, z0), (y0 + t, 1.098), (y0 + w * 0.78, 1.098), (y0 + w * 0.80, 1.120), (y0 + t, 1.120),
-                 (y0 + t, z1 - t), (y0 + w, z1 - t), (y0 + w, z1), (y0, z1)]], []
-    def O_(y0):
-        w, z0, z1 = 0.235, 1.065, 1.152; c = 0.022
-        outer = [(y0 + c, z0), (y0 + w - c, z0), (y0 + w, z0 + c), (y0 + w, z1 - c), (y0 + w - c, z1), (y0 + c, z1), (y0, z1 - c), (y0, z0 + c)]
-        inner = [(y0 + 0.040, 1.091), (y0 + w - 0.040, 1.091), (y0 + w - 0.040, 1.126), (y0 + 0.040, 1.126)]
-        return [outer], [inner]
-    def R_(y0):
-        w, z0, z1 = 0.235, 1.065, 1.152
-        outer = [(y0, z0), (y0 + 0.030, z0), (y0 + 0.030, 1.098), (y0 + 0.140, 1.098), (y0 + 0.205, z0), (y0 + w, z0),
-                 (y0 + 0.170, 1.100), (y0 + w - 0.012, 1.104), (y0 + w, 1.118), (y0 + w, z1 - 0.016), (y0 + w - 0.016, z1), (y0, z1)]
-        inner = [(y0 + 0.030, 1.118), (y0 + w - 0.032, 1.118), (y0 + w - 0.032, 1.132), (y0 + 0.030, 1.132)]
-        return [outer], [inner]
-    def Dl(y0):
-        w, z0, z1 = 0.235, 1.065, 1.152; c = 0.030
-        outer = [(y0, z0), (y0 + w - c, z0), (y0 + w, z0 + c), (y0 + w, z1 - c), (y0 + w - c, z1), (y0, z1)]
-        inner = [(y0 + 0.032, 1.091), (y0 + w - 0.040, 1.091), (y0 + w - 0.040, 1.126), (y0 + 0.032, 1.126)]
-        return [outer], [inner]
-    # left side of vehicle is +y; seen from the front, F is on the vehicle's right (negative y)
-    for fn, y0 in ((F_, -0.552), (O_, -0.272), (R_, 0.005), (Dl, 0.286)):
-        outs, ins = fn(y0)
-        for o in outs:
-            # mirror letters left-right for correct reading from the front (camera right = +y)
-            letters.append(outline_panel('RaptorR_Front_Grille_FORD', sy(o), FS(0.012), holes=[sy(i) for i in ins], h=0.02, bnd=0.004, hem=0.028,
-                                         roll=0.004, mat='Mat_FORD_Letter_Face', collection=col))
+    def letter(y0, profile, counter=None):
+        def place(poly):
+            return [(y0 + u, 1.064 + v) for u, v in poly]
+        holes = [] if counter is None else [place(counter)]
+        letters.append(outline_panel('RaptorR_Front_Grille_FORD', place(profile), FS(0.018), holes=holes,
+                                     h=0.014, bnd=0.003, hem=0.018, roll=0.003,
+                                     mat='Mat_FORD_Letter_Face', collection=col))
+    letter(-0.548, [(0, 0.008), (0.011, 0), (0.051, 0), (0.051, 0.022), (0.241, 0.022),
+                    (0.245, 0.041), (0.051, 0.041), (0.051, 0.063), (0.245, 0.063),
+                    (0.245, 0.084), (0.032, 0.084), (0, 0.065)])
+    letter(-0.263, [(0, 0.021), (0.044, 0), (0.196, 0), (0.242, 0.021),
+                    (0.242, 0.063), (0.196, 0.084), (0.044, 0.084), (0, 0.063)],
+           rrect(0.041, 0.201, 0.022, 0.062, 0.003))
+    letter(0.021, [(0, 0), (0.045, 0), (0.045, 0.022), (0.190, 0.022), (0.200, 0.017),
+                   (0.200, 0), (0.245, 0), (0.245, 0.021), (0.221, 0.033), (0.245, 0.046),
+                   (0.245, 0.063), (0.198, 0.084), (0, 0.084)],
+           rrect(0.045, 0.197, 0.042, 0.063, 0.003))
+    letter(0.302, [(0, 0), (0.236, 0), (0.245, 0.008), (0.245, 0.062),
+                   (0.205, 0.084), (0, 0.084)],
+           [(0.045, 0.022), (0.191, 0.022), (0.191, 0.054), (0.175, 0.062), (0.045, 0.062)])
     for ob in letters:
-        me = ob.data; uvl = me.uv_layers.new(name='UVMap')
-        for poly in me.polygons:
-            for li in poly.loop_indices:
-                co = me.vertices[me.loops[li].vertex_index].co
-                uvl.data[li].uv = (co.y * 6.0, co.z * 6.0)
+        me = ob.data
+        uvl = me.uv_layers.new(name='UVMap')
+        for li, loop in enumerate(me.loops):
+            co = me.vertices[loop.vertex_index].co
+            uvl.data[li].uv = (co.y * 15, co.z * 15)
     out['letters'] = letters
     housing = rrect(-0.030, 0.030, 0.975, 1.028, 0.009)
     out['camera'] = outline_panel('RaptorR_Front_Grille_CameraHousing', housing, FS(0.002),
-                                  h=0.009, bnd=0.003, hem=0.014, roll=0.003,
-                                  mat='Mat_Grille_Charcoal_Black', collection=col)
+                                  h=0.009, bnd=0.003, hem=0.023, roll=0.003, mat=face_mat, collection=col)
     camera_lens = [(0.010 * np.cos(a), 1.003 + 0.010 * np.sin(a))
                    for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)]
     out['camera_lens'] = outline_panel('RaptorR_Front_Grille_CameraLens', camera_lens, FS(0.006),
-                                       h=0.004, bnd=0.002, hem=0.003,
+                                       h=0.004, bnd=0.002, hem=0.005,
                                        mat='Mat_Gloss_Black_Pillar', collection=col)
-    # amber marker lamps on the grille top
-    mk_ = []
-    for yc in (-0.255, 0.0, 0.255):
-        P = rrect(yc - 0.046, yc + 0.046, 1.256, 1.281, 0.008)
-        mk_.append(outline_panel('RaptorR_Front_AmberMarker', sy(P), FS(0.004), h=0.02, hem=0.012, roll=0.003, mat='Mat_Amber_LED_DRL', collection=col))
-    out['markers'] = mk_
-    # R badge
-    rb = [(0.445, 0.968), (0.462, 0.968), (0.462, 0.985), (0.486, 0.968), (0.506, 0.968), (0.478, 0.988), (0.500, 0.996),
-          (0.500, 1.010), (0.490, 1.018), (0.445, 1.018)]
-    out['rbadge'] = outline_panel('RaptorR_Front_Grille_RBadge', sy(rb), FS(-0.006), h=0.01, bnd=0.003, hem=0.008, roll=0.002,
+    markers = []
+    for yc in (-0.252, 0.0, 0.252):
+        P = rrect(yc - 0.052, yc + 0.052, 1.268, 1.286, 0.005)
+        markers.append(outline_panel('RaptorR_Front_AmberMarker', P, FS(0.003), h=0.012, bnd=0.003,
+                                     hem=0.011, roll=0.003, mat='Mat_Amber_LED_DRL', collection=col))
+    out['markers'] = markers
+    rb = [(0.451, 0.982), (0.462, 0.982), (0.462, 0.991), (0.475, 0.991), (0.492, 0.976),
+          (0.508, 0.975), (0.491, 0.992), (0.501, 0.996), (0.501, 1.004), (0.495, 1.009),
+          (0.451, 1.009)]
+    out['rbadge'] = outline_panel('RaptorR_Front_Grille_RBadge', rb, FS(-0.006),
+                                  holes=[rrect(0.462, 0.489, 0.998, 1.003, 0.001)],
+                                  h=0.005, bnd=0.0015, hem=0.012, roll=0.001,
                                   mat='Mat_Code_Orange_Accent', collection=col)
     return out
+
 
 def headlamps(col):
     out = {}
@@ -173,65 +184,114 @@ def upper_cover(col):
 
 def bumper(col):
     out = {}
+    steel = 'Mat_Bumper_Steel_Charcoal'
+    shade = 'Mat_Eng_Crinkle_Black'
+    trim = 'Mat_Grille_Charcoal_Black'
+    # Front and three-quarter views show the bolt-on centre bar standing
+    # proud of the end caps. Keep the beam back from the recovery loops.
+    # The 40° and 50° silhouettes put the beam shoulders behind the
+    # centre bar. Draw the fog recesses and upper pad back with the face.
+    def setback(ay):
+        inner = np.clip((ay - .32) / .40, 0, 1)
+        outer = np.clip((.974 - ay) / .222, 0, 1)
+        return .040 * inner**2 * (3 - 2*inner) * outer**2 * (3 - 2*outer)
+
     def XB(y, z):
         ay = np.abs(y)
-        return (2.792 - 0.120 * (ay / 0.85) ** 3.5 - 0.220 * np.clip((ay - 0.80) / 0.20, 0, 1) ** 2
-                - 0.050 * np.clip((z - 0.78) / 0.09, 0, 1) - 0.048 * np.clip((0.70 - z) / 0.12, 0, 1) ** 1.3)
-    BS = Surf('front', XB)
-    face = [(-1.000, 0.700), (-0.900, 0.595), (-0.640, 0.546), (-0.526, 0.546),
-            (-0.522, 0.586), (-0.513, 0.597), (-0.351, 0.597), (-0.343, 0.585), (-0.340, 0.546),
-            (0.340, 0.546), (0.343, 0.585), (0.351, 0.597), (0.513, 0.597), (0.522, 0.586),
-            (0.526, 0.546), (0.640, 0.546), (0.900, 0.595), (1.000, 0.700), (1.005, 0.862),
-            (-1.005, 0.862)]
-    fogL = rrect(0.680, 0.960, 0.742, 0.828, 0.02); fogR = [(-y, z) for (y, z) in fogL][::-1]
-    center = [(-0.430, 0.640), (0.430, 0.640), (0.470, 0.700), (0.440, 0.790), (-0.440, 0.790), (-0.470, 0.700)]
-    out['face'] = outline_panel('RaptorR_Front_Bumper', face, BS, holes=[sy(fogL), sy(fogR), sy(center)], h=0.03, hem=0.04, roll=0.01,
-                                mat='Mat_Bumper_Steel_Charcoal', collection=col)
-    out['recess'] = outline_panel('RaptorR_Front_Bumper_Recess', [(-0.47, 0.63), (0.47, 0.63), (0.47, 0.80), (-0.47, 0.80)],
-                                  Surf('front', lambda y, z: XB(y, z) - 0.050), h=0.04, hem=0.0, hem_outer=False, mat='Mat_Trim_Matte_Black', collection=col)
-    slats = []
-    for yc in (-0.15, 0.15):
-        P = [(yc - 0.012, 0.645), (yc + 0.012, 0.645), (yc + 0.012, 0.785), (yc - 0.012, 0.785)]
-        slats.append(outline_panel('RaptorR_Front_Bumper_Slat', sy(P), Surf('front', lambda y, z: XB(y, z) - 0.015), h=0.02, hem=0.035,
-                                   roll=0.006, mat='Mat_Bumper_Steel_Charcoal', collection=col))
-    out['slats'] = slats
+        return (2.758 - setback(ay) - 0.184 * (ay / 0.85) ** 3.5 - 0.043 * np.clip((ay - 0.80) / 0.20, 0, 1) ** 2
+                - 0.030 * np.clip((z - 0.78) / 0.09, 0, 1) - 0.035 * np.clip((0.70 - z) / 0.13, 0, 1) ** 1.3)
+
+    def skin(offset):
+        return Surf('front', lambda y, z: XB(y, z) + offset)
+
+    def panel(name, outline, offset, mat, hem, roll, holes=(), bnd=0.005):
+        return outline_panel('RaptorR_Front_Bumper_' + name, outline, skin(offset),
+                             h=0.016, bnd=bnd, hem=hem, roll=roll, holes=holes, mat=mat, collection=col)
+
+    face = _both_sides([
+        (0.336, 0.559), (0.338, 0.608), (0.352, 0.620), (0.508, 0.620),
+        (0.521, 0.608), (0.524, 0.559), (0.637, 0.565), (0.674, 0.592),
+        (0.757, 0.609), (0.786, 0.670), (0.957, 0.715), (1.002, 0.738),
+        (1.006, 0.858), (0.608, 0.859), (0.575, 0.849)])
+    fogL = [(0.662, 0.802), (0.700, 0.748), (0.715, 0.741), (0.938, 0.763),
+            (0.954, 0.773), (0.962, 0.824), (0.954, 0.835), (0.672, 0.819)]
+    fogR = [(-y, z) for y, z in fogL][::-1]
+    center = _both_sides([(0.236, 0.672), (0.245, 0.677), (0.270, 0.782), (0.266, 0.787)])
+    out['face'] = outline_panel('RaptorR_Front_Bumper', face, skin(0), holes=[fogL, fogR, center], h=0.015,
+                                bnd=0.005, hem=0.040, roll=0.006, mat=steel, collection=col)
+    panel('HookLiner', rrect(-0.531, 0.531, 0.544, 0.629, 0.012), -0.061, shade, 0, 0)
+    out['recess'] = panel('Recess', rrect(-0.283, 0.283, 0.653, 0.80, 0.021), -0.040, shade, 0, 0)
+    out['slats'] = [panel('Slat', rrect(y - 0.015, y + 0.015, 0.670, 0.788, 0.005),
+                          -0.008, trim, 0.032, 0.005) for y in (-0.105, 0.105)]
+
+    # Two distinct stampings. The taller one returns down each side, while
+    # the bottom section bridges the space between the tow hook pockets.
+    brow = [(0.572, 0.572), (0.631, 0.572), (0.656, 0.591), (0.656, 0.717),
+            (0.652, 0.739), (0.553, 0.823), (0.516, 0.838),
+            (-0.516, 0.838), (-0.553, 0.823), (-0.652, 0.739),
+            (-0.656, 0.717), (-0.656, 0.591), (-0.631, 0.572), (-0.572, 0.572),
+            (-0.546, 0.587), (-0.542, 0.714), (-0.477, 0.780), (-0.450, 0.792),
+            (0.450, 0.792), (0.477, 0.780), (0.542, 0.714), (0.546, 0.587)]
+    panel('CenterBar', brow, 0.033, steel, 0.038, 0.011)
+    bridge = _both_sides([(0.316, 0.566), (0.329, 0.578), (0.328, 0.639),
+                          (0.304, 0.660), (0.293, 0.664)])
+    panel('LowerBridge', bridge, 0.029, trim, 0.033, 0.008)
+    pad = [(0.320, 0.640), (0.496, 0.640), (0.512, 0.652), (0.512, 0.696),
+           (0.466, 0.750), (0.452, 0.755), (0.359, 0.755), (0.348, 0.743)]
+    for sign in (-1, 1):
+        panel('EndPad', [(sign * y, z) for y, z in pad], 0.011, steel, 0.015, 0.007)
+        for yc, zc, radius, depth in ((0.284, 0.637, 0.011, 0.036),
+                                       (0.405, 0.814, 0.007, 0.039),
+                                       (0.455, 0.814, 0.007, 0.039)):
+            bolt = [(sign * yc + radius * np.cos(t), zc + radius * np.sin(t))
+                    for t in np.linspace(0, 2 * np.pi, 6, endpoint=False)]
+            panel('Fastener', bolt, depth, 'Mat_Frame_Black_Steel', 0.008, 0.002, bnd=0.002)
+
+    # The unlit outboard module has two small reflector cups. The inboard
+    # position is capped and the parking sensor sits on the central rib.
     fogs = []
-    for P, nm in ((fogL, 'L'), (fogR, 'R')):
-        fogs.append(outline_panel(f'RaptorR_Front_FogPocket_{nm}', sy(P), Surf('front', lambda y, z: XB(y, z) - 0.035), h=0.02, hem=0.0,
-                                  hem_outer=False, mat='Mat_Trim_Matte_Black', collection=col))
-        sgn = 1 if nm == 'L' else -1
-        for k, (a, b) in enumerate(((0.694, 0.772), (0.868, 0.946))):
-            # Rigid LED fog modules: black housing with a lit lens inset (BaT 012)
-            hs = rrect(min(sgn * a, sgn * b), max(sgn * a, sgn * b), 0.756, 0.814, 0.008)
-            fogs.append(outline_panel(f'RaptorR_Front_FogHousing_{nm}{k}', sy(hs), Surf('front', lambda y, z: XB(y, z) - 0.024), h=0.01,
-                                      bnd=0.004, hem=0.012, roll=0.004, mat='Mat_Gloss_Black_Pillar', collection=col))
-            a2, b2 = a + 0.012, b - 0.012
-            led = rrect(min(sgn * a2, sgn * b2), max(sgn * a2, sgn * b2), 0.768, 0.802, 0.005)
-            fogs.append(outline_panel(f'RaptorR_Front_FogLights_{nm}{k}', sy(led), Surf('front', lambda y, z: XB(y, z) - 0.021), h=0.01,
-                                      bnd=0.003, hem=0.004, roll=0.002, mat='Mat_LED_Headlight_White', collection=col))
-        sen = [(sgn * 0.820 + 0.011 * np.cos(t), 0.785 + 0.011 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 16, endpoint=False)]
-        fogs.append(outline_panel(f'RaptorR_Front_ParkSensor_{nm}', sy(sen), Surf('front', lambda y, z: XB(y, z) - 0.030), h=0.01,
-                                  bnd=0.003, hem=0.004, roll=0.002, mat='Mat_Grille_Charcoal_Black', collection=col))
+    for P, nm, sign in ((fogL, 'L', 1), (fogR, 'R', -1)):
+        fogs.append(panel('FogPocket_' + nm, P, -0.035, shade, 0, 0))
+        def module(a, b, low, high, r):
+            return [(sign * y, z) for y, z in rrect(a, b, low, high, r)]
+        fogs.append(panel('FogHousing_' + nm + '0', module(0.698, 0.778, 0.756, 0.810, 0.010),
+                          -0.020, trim, 0.017, 0.005, bnd=0.003))
+        fogs.append(panel('FogHousing_' + nm + '1', module(0.870, 0.938, 0.769, 0.821, 0.010),
+                          -0.018, 'Mat_Gloss_Black_Pillar', 0.019, 0.004, bnd=0.003))
+        for i, yc in enumerate((0.890, 0.918)):
+            lens = module(yc - 0.010, yc + 0.010, 0.785, 0.804, 0.006)
+            fogs.append(panel(f'FogLights_{nm}{i}', lens, -0.013, 'Mat_Headlight_DarkChrome',
+                              0.006, 0.003, bnd=0.002))
+        panel('SensorMount_' + nm, module(0.783, 0.860, 0.753, 0.824, 0.004), -0.020, steel, 0.017, 0.003)
+        sen = [(sign * 0.821 + 0.010 * np.cos(t), 0.790 + 0.010 * np.sin(t))
+               for t in np.linspace(0, 2 * np.pi, 18, endpoint=False)]
+        fogs.append(panel('ParkSensor_' + nm, sen, -0.014, trim, 0.008, 0.002, bnd=0.002))
     out['fogs'] = fogs
-    # top shelf of the bumper (horizontal, under the painted cover)
-    xs = np.linspace(-1.0, 1.0, 41)
     rows = []
-    for y in xs:
-        x0 = XB(np.array([y]), np.array([0.862]))[0]
-        rows.append([(x0, y, 0.862), (x0 - 0.10, y, 0.865), (x0 - 0.20, y, 0.866)])
-    out['top'] = grid_obj('RaptorR_Front_Bumper_TopPad', np.array(rows), mat='Mat_Trim_Matte_Black', collection=col)
-    # lower lip / skid plate
-    skid = []
-    # Ford side render (frame 13, back-projected): skid lower edge (2.84, 0.50) -> (2.69, 0.457) -> (2.49, 0.417);
-    # front render: skid bottom 0.437 at x 2.55. Official 33.1 deg approach angle is then met by the skid's front edge.
-    rows = []
-    for y in np.linspace(-0.62, 0.62, 97):
+    for y in np.linspace(-1.0, 1.0, 121):
+        x0 = XB(y, 0.859)
+        rows.append([(x0, y, 0.859), (x0 - 0.05, y, 0.863), (x0 - 0.205, y, 0.863)])
+    out['top'] = grid_obj('RaptorR_Front_Bumper_TopPad', np.array(rows), mat='Mat_Trim_Matte_Black',
+                          collection=col, outward=(0, 0, 1))
+
+    # A dark leading guard in the low frontal views, with the exposed
+    # silver undertray and broad, shallow ribs visible from underneath.
+    guard, plate = [], []
+    for y in np.linspace(-0.62, 0.62, 125):
         k = (y / 0.62) ** 2
-        rib = max(0.0, 1.0 - abs((y + 0.050) % 0.103 - 0.052) / 0.028)
-        rows.append([(2.742 - 0.050 * k, y, 0.548 + 0.009 * rib), (2.762 - 0.050 * k, y, 0.512 + 0.006 * rib),
-                     (2.700 - 0.040 * k, y, 0.470 + 0.006 * rib), (2.550, y, 0.437),
-                     (2.300, y, 0.425), (2.000, y, 0.422)])
-    out['skid'] = grid_obj('RaptorR_Front_SkidPlate', np.array(rows), mat='Mat_Skid_Plate_Silver', collection=col, outward=(0.3, 0, -1))
+        rib = np.exp(-((abs(y) - 0.170) / 0.027) ** 4) + np.exp(-((abs(y) - 0.485) / 0.027) ** 4)
+        edge = (2.575, y, 0.442)
+        inset = float(setback(abs(y)))
+        guard.append([(2.720 - 0.050 * k - inset, y, 0.568), (2.758 - 0.050 * k - inset, y, 0.523),
+                      (2.762 - 0.050 * k - inset, y, 0.512), (2.753 - 0.050 * k - inset, y, 0.501),
+                      (2.700 - 0.040 * k - 0.6 * inset, y, 0.470), edge])
+        plate.append([edge, (2.550, y, 0.437), (2.515, y, 0.435 + 0.008 * rib),
+                      (2.30, y, 0.425 + 0.008 * rib), (2.220, y, 0.424), (2.000, y, 0.422)])
+    grid_obj('RaptorR_Front_SkidPlate_Guard', np.array(guard), mat='Mat_Underbody_Skid_Black',
+             collection=col, outward=(0.3, 0, -1))
+    out['skid'] = grid_obj('RaptorR_Front_SkidPlate', np.array(plate), mat='Mat_Skid_Plate_Silver',
+                           collection=col, outward=(0, 0, -1))
+
     # Flat, U-shaped frame-mounted recovery loops. Seen head-on the coloured
     # nose reads as a horizontal bar; the opening is visible from above.
     hooks = []

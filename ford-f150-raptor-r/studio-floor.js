@@ -28,7 +28,7 @@ export function createStudioFloor(scene, renderer, backgroundColor) {
       void main() {
         if (height < -0.02) discard;
         // Raptor R has 0.333 m ground clearance; tune contact/middle/broad heights in meters.
-        vec3 visibility = exp(-max(height, 0.0) / vec3(0.08, 0.55, 1.35));
+        vec3 visibility = exp(-max(height, 0.0) / vec3(0.085, 0.80, 1.80));
         gl_FragColor = vec4(visibility, 1.0);
       }`,
   });
@@ -62,9 +62,9 @@ export function createStudioFloor(scene, renderer, backgroundColor) {
       float edge = max(abs(uvGround.x - .5), abs(uvGround.y - .5));
       if (edge < .5) {
         float contact = blurredFootprint(uvGround, 0.045).r;
-        float middle = blurredFootprint(uvGround, 0.16).g;
+        float middle = blurredFootprint(uvGround, 0.13).g;
         float broad = blurredFootprint(uvGround, 0.45).b;
-        float shade = min(.94, .28 * contact + .56 * middle + .32 * broad);
+        float shade = min(.975, .32 * contact + .77 * middle + .56 * broad);
         shade *= 1.0 - smoothstep(.46, .5, edge);
         outgoingLight *= 1.0 - shade;
       }

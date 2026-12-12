@@ -9,6 +9,9 @@ import json
 import math
 from pathlib import Path
 import sys
+import shutil
+import subprocess
+import tempfile
 
 import bpy
 from mathutils.bvhtree import BVHTree
@@ -202,7 +205,19 @@ def radio_antenna_fit(meshes, vertices, contact):
 
 def measure(path, front_only=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=str(path.resolve()))
+    # Use the site's decoder when available so this also works with Blender
+    # builds without libdraco. Keep the digest of the original served bytes.
+    decoder = Path(__file__).resolve().parents[1] / "model" / "decode_model.cjs"
+    data = path.read_bytes()
+    end = 20 + int.from_bytes(data[12:16], "little")
+    compressed = "KHR_draco_mesh_compression" in json.loads(data[20:end]).get("extensionsUsed", [])
+    if compressed and decoder.is_file() and shutil.which("node"):
+        with tempfile.TemporaryDirectory() as directory:
+            decoded = Path(directory) / "decoded.glb"
+            subprocess.run(["node", decoder, path.resolve(), decoded], check=True)
+            bpy.ops.import_scene.gltf(filepath=str(decoded))
+    else:
+        bpy.ops.import_scene.gltf(filepath=str(path.resolve()))
     bpy.context.view_layer.update()
     meshes = {o.name: o for o in bpy.context.scene.objects if o.type == "MESH"}
     vertices = {}
@@ -212,7 +227,7 @@ def measure(path, front_only=False):
         transform = np.asarray(obj.matrix_world)
         vertices[name] = coords.reshape(-1, 3) @ transform[:3, :3].T + transform[:3, 3]
 
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    digest = hashlib.sha256(data).hexdigest()
     front = front_panel_fit(meshes, vertices)
     if front_only:
         return {"sha256": digest, "front_panel_fit": front}

@@ -132,6 +132,13 @@ def main():
     door_trim.apply()
     def fit_engine(W):
         x, y, z = W[:, 0], W[:, 1], W[:, 2]
+        # Follow the rounded nose with the radiator support, intake ducts
+        # and reservoir tray. A shared longitudinal taper preserves the
+        # order of the layers behind the grille and projector housings.
+        stop = D.X_HOOD_LIP(y) - .088
+        start = 2.080
+        span = np.maximum(0., 2.638 - stop)
+        x = x - span * np.clip((x-start)/(2.638-start), 0, 1)
         inside = (x > D.HOOD_REAR_X) & (x < 2.64) & (np.abs(y) < 0.84)
         zl = D.Z_HOOD(np.clip(x, 1.27, 2.64), np.clip(y, -0.84, 0.84)) - 0.040
         z2 = np.where(inside & (z > zl - 0.03), np.minimum(z, zl - 0.03 + 0.03 * np.tanh((z - zl + 0.03) / 0.03)), z)
@@ -217,11 +224,12 @@ def main():
         'height': round(1000 * body_without_mirrors_or_whip[:, 2].max(), 1), 'height_with_radio_mast': round(1000 * body[:, 2].max(), 1),
         'wheelbase': round(1000 * wb, 1)}
     report['doorcard_bbox'] = bbox('RaptorR_DoorCard_'); report['interior_bbox'] = bbox('RaptorR_Int_'); report['engine_bbox'] = bbox('RaptorR_Eng_')
-    letter_material = bpy.data.materials.get('Mat_FORD_Letter_Face')
-    if letter_material and letter_material.use_nodes:
-        for node in letter_material.node_tree.nodes:
-            if node.type == 'NORMAL_MAP':
-                node.inputs['Strength'].default_value = 0.15
+    import finish, wheel_finish
+    wheel_finish.apply()
+    finish.finishes()
+    bpy.context.view_layer.update()
+    if '--draft' not in argv:
+        report['exterior_shading_meshes'] = finish.exterior_visibility(bpy.data.objects)
     # ---- export
     out.parent.mkdir(parents=True, exist_ok=True)
     if blend: bpy.ops.wm.save_as_mainfile(filepath=str(blend))

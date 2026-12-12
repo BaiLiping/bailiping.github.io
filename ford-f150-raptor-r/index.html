@@ -15,7 +15,7 @@
       document.documentElement.classList.add('show-photos');
     }
     const overrideModel = initParams.get('model');
-    const modelFile = overrideModel || './ford_f150_raptor_r.glb?v=2e8e4f2450';
+    const modelFile = overrideModel || './ford_f150_raptor_r.glb?v=90a702f692';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -26,8 +26,8 @@
   <link rel="icon" href="/favicon.ico" />
   <title>2024 Ford F-150 Raptor R — Rapid Red Metallic</title>
   <meta property="og:title" content="2024 Ford F-150 Raptor R in Rapid Red Metallic">
-  <meta property="og:image" content="https://bailiping.com/ford-f150-raptor-r/og-preview.jpg?v=ccd07793">
-  <meta property="og:image:alt" content="Rear three-quarter view of the Rapid Red Raptor R with the flat bed cover closed">
+  <meta property="og:image" content="https://bailiping.com/ford-f150-raptor-r/og-preview.jpg?v=7a943a0bef">
+  <meta property="og:image:alt" content="Front three-quarter view of the rebuilt Rapid Red Raptor R with the bed cover closed">
   <link rel="stylesheet" href="./studio.css?v=photo-r10">
   <script type="module" src="./studio.js?v=photo-r10"></script>
 </head>
@@ -114,8 +114,8 @@
               <p>Ford’s 36 studio renders show a Ruby Red truck from the 2027 configurator with an uncovered bed. The cabin and engine photographs show a Shelter Green 2024 Raptor R with a panoramic roof. The internal gears, hoses and wiring are illustrative.</p>
               <p><a href="https://www.ford.com/trucks/f150/#360viewer">Ford studio views</a> · <a href="https://bringatrailer.com/listing/2024-ford-f-150-raptor-r-18/">2024 Raptor R photographs by 710HP</a> · <a href="https://www.performanceparts.ford.com/part/M-6007-M52SCA">Ford Racing engine photographs</a></p>
               <p><a href="https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2024/specs/2024-Ford-Raptor-and-Raptor-R-Tech-Specs.pdf">Ford specifications</a> · <a href="./frame-by-frame/#schematics">Cab and pickup-box drawings</a> · <a href="./frame-by-frame/#geometry-audit">Measured model dimensions</a></p>
-              <p><a href="./frame-by-frame/#frame-review">50-frame review</a> · <a href="./inventory.json">Reference inventory</a> · <a href="./exterior-photo-cameras.json">Camera poses</a></p>
-              <p><a href="./model/ford_f150_raptor_r.blend" download>Editable Blender model</a> · <a href="./ford_f150_raptor_r.glb" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/ford-f150-raptor-r/model">Model build scripts</a></p>
+              <p><a href="./frame-by-frame/#outline">36-view outline comparison</a> · <a href="./frame-by-frame/#frame-review">Earlier 50-frame review</a> · <a href="./inventory.json">Reference inventory</a> · <a href="./exterior-photo-cameras.json">Camera poses</a></p>
+              <p><button id="download-master" type="button" style="border:0;padding:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:.2em">Editable Blender model</button><span id="download-status" role="status"></span> · <a href="./ford_f150_raptor_r.glb?v=90a702f692" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/ford-f150-raptor-r/model">Model build scripts</a></p>
             </div></details>
           </div>
         </section>
@@ -124,8 +124,45 @@
     </div>
   </div>
   <script type="module">
+    // Join the two parts only on request, independently of WebGL startup.
+    const button = document.getElementById('download-master');
+    const status = document.getElementById('download-status');
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      status.textContent = ' Preparing Blender file…';
+      try {
+        const name = 'ford_f150_raptor_r.blend';
+        const digest = 'eec2e2bbf44a3bdc2bf695261984f4586349de8428c211477ae27c16528fbb9a';
+        const parts = await Promise.all(['001', '002'].map(async part => {
+          const response = await fetch(`./model/${name}.${part}?v=${digest.slice(0, 10)}`);
+          if (!response.ok) throw new Error('Part unavailable');
+          return response.arrayBuffer();
+        }));
+        const file = new Blob(parts, { type: 'application/octet-stream' });
+        if (file.size !== 22196560) throw new Error('Incomplete file');
+        if (globalThis.crypto?.subtle) {
+          const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+          const actual = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+          if (actual !== digest) throw new Error('File checksum mismatch');
+        }
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(file);
+        link.download = name;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+        status.textContent = '';
+      } catch {
+        status.textContent = ' Could not load the Blender file. Please retry or use the build instructions.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+  <script type="module">
     import * as THREE from './vendor/three-r170.js';
-    import { createStudioFloor } from './studio-floor.js?v=11';
+    import { createStudioFloor } from './studio-floor.js?v=12';
     import { applyStudioVisibility } from './studio-visibility.js';
     import { createPlanarMirror } from './mirror-reflection.js';
 
@@ -204,26 +241,38 @@
     scene.background = new THREE.Color(BG_HEX);
     scene.fog = new THREE.FogExp2(BG_HEX, studioFogDensity);
 
-    // Luminous horizontal side light banks read cleanly across Rapid Red Metallic panels.
+    // Broad softboxes model the long graduated reflections in the Ford
+    // orbit. A darker horizon separates the hood, side crease and sill.
     const pmrem = new THREE.PMREMGenerator(renderer);
     const panorama = document.createElement('canvas');
-    panorama.width = 256;
-    panorama.height = 128;
+    panorama.width = 1024;
+    panorama.height = 512;
     const context = panorama.getContext('2d');
     const pixels = context.createImageData(panorama.width, panorama.height);
     const radiance = pixels.data;
+    const smooth = THREE.MathUtils.smoothstep;
+    const directions = Array.from({ length: panorama.width }, (_, x) => {
+      const azimuth = ((x + 0.5) / panorama.width - 0.5) * Math.PI * 2;
+      return {
+        side: Math.sin(azimuth + 0.08) ** 2,
+        corner: Math.sin(2 * azimuth - 0.39) ** 6,
+      };
+    });
     for (let y = 0; y < panorama.height; y++) {
       const elevation = (0.5 - (y + 0.5) / panorama.height) * Math.PI;
-      const band = THREE.MathUtils.smoothstep(elevation, 0.14, 0.42)
-        * (1 - THREE.MathUtils.smoothstep(elevation, 0.60, 1.12));
-      const floor = 0.72 * THREE.MathUtils.smoothstep(-elevation, 0.20, 0.65);
+      const bank = smooth(elevation, 0.07, 0.47) * (1 - smooth(elevation, 0.52, 0.87));
+      const strip = smooth(elevation, 0.39, 0.425) * (1 - smooth(elevation, 0.438, 0.49));
+      const rim = smooth(elevation, -0.16, 0.02) * (1 - smooth(elevation, 0.52, 1.10));
+      const bounce = 0.105 * smooth(-elevation, 0.25, 0.91);
+      const roof = 0.44 * smooth(elevation, 0.77, 1.3);
       for (let x = 0; x < panorama.width; x++) {
-        const azimuth = ((x + 0.5) / panorama.width - 0.5) * Math.PI * 2;
-        const sides = 0.5 - 0.5 * Math.cos(2 * (azimuth + 0.18));
-        const bank = 0.45 + 3.6 * sides + 0.90 * Math.max(0, Math.cos(azimuth - 0.48));
-        const luminance = 0.16 + floor + bank * band;
+        const { side, corner } = directions[x];
+        const value = 0.026 + bounce + roof + (0.24 + 0.56 * side) * bank
+          + 0.16 * side * strip + 0.29 * corner * rim;
         const offset = 4 * (y * panorama.width + x);
-        radiance[offset] = radiance[offset + 1] = radiance[offset + 2] = Math.min(255, Math.round(255 * luminance / 4));
+        radiance[offset] = Math.round(252 * value);
+        radiance[offset + 1] = Math.round(253 * value);
+        radiance[offset + 2] = Math.round(255 * value);
         radiance[offset + 3] = 255;
       }
     }
@@ -237,8 +286,8 @@
     // Camera in real-world meters (near 0.05 m, far 160 m)
     const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.05, 160);
 
-    const studioFill = new THREE.HemisphereLight(0xf6f8fb, 0xb8b5b2, 0.98);
-    const keyLight = new THREE.DirectionalLight(0xfffefa, 0.55);
+    const studioFill = new THREE.HemisphereLight(0xf6f8fb, 0x84807e, 0.84);
+    const keyLight = new THREE.DirectionalLight(0xfffefa, 0.71);
     keyLight.position.set(6.0, 11.0, -3.0);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
@@ -250,7 +299,7 @@
     keyLight.shadow.camera.top = sc;
     keyLight.shadow.camera.bottom = -sc;
     keyLight.shadow.bias = -0.0004;
-    keyLight.shadow.intensity = 0.42;
+    keyLight.shadow.intensity = 0.72;
     keyLight.shadow.radius = 3.2;
     const rimLight = new THREE.DirectionalLight(0xe0e7f3, 0.34);
     rimLight.position.set(-4.0, 8.0, 8.0);
@@ -1108,7 +1157,7 @@
                 : /Windshield/i.test(obj.name) ? 'GW'
                 : /Door/i.test(pivName) ? 'GD' : '';
               const enclosure = !obj.geometry.hasAttribute('_studio_visibility') ? ''
-                : /Interior_Cabin|Pivot_Door_/.test(pivName) ? 'cabin'
+                : /Interior_Cabin/.test(pivName) || (!isExterior && /^Pivot_Door_/.test(pivName)) ? 'cabin'
                 : /^Pivot_Engine_/.test(pivName) ? 'engine' : 'exterior';
               const matKey = `${obj.material.uuid}|${isExterior ? (isGlass ? 'EG' : 'E') : 'I'}|${glassKind}${isHeader ? 'H' : 'S'}|${enclosure}`;
               let shared = sharedMaterials.get(matKey);
@@ -1129,14 +1178,14 @@
                   shared.envMapIntensity = shared.name.startsWith('Mat_Wheel_Machined') ? 2.4 : 1.85;
                 }
                 if (shared.name === 'Mat_Rapid_Red_Paint' || shared.name === 'Mat_Shelter_Green_Paint') {
-                  shared.color.setRGB(0.46, 0.010, 0.016);
-                  shared.metalness = 0.48;
-                  shared.roughness = 0.14;
+                  shared.color.setRGB(0.396, 0.008, 0.023);
+                  shared.metalness = 0.43;
+                  shared.roughness = 0.215;
                   shared.clearcoat = 1.0;
-                  shared.clearcoatRoughness = 0.028;
+                  shared.clearcoatRoughness = 0.087;
                   shared.specularIntensity = 0.85;
                   shared.envMap = scene.environment;
-                  shared.envMapIntensity = 2.0;
+                  shared.envMapIntensity = 2.12;
                 }
                 if (shared.name === 'Mat_Gear_Machined_Steel') {
                   shared.envMap = scene.environment;
@@ -1168,7 +1217,7 @@
                 if (shared.name === 'Mat_Taillight_Red_Lens') {
                   shared.color.setRGB(0.38, 0.004, 0.004);
                   shared.emissive.setRGB(0.75, 0.008, 0.004);
-                  shared.emissiveIntensity = 0.95;
+                  shared.emissiveIntensity = 0.62;
                 }
                 if (shared.name === 'Mat_Taillight_Clear_Accent') {
                   shared.color.setRGB(0.42, 0.44, 0.48);
@@ -1178,7 +1227,7 @@
                   shared.roughness = 0.26;
                 }
                 if (shared.name === 'Mat_FORD_Letter_Face') {
-                  shared.color.setRGB(0.115, 0.122, 0.130);
+                  shared.color.setRGB(0.041, 0.043, 0.046);
                   shared.metalness = 0.25;
                   shared.roughness = 0.34;
                   shared.envMap = scene.environment;
@@ -1202,15 +1251,15 @@
                   const isPrivacy = shared.name === 'Mat_Privacy_Glass';
                   shared.transparent = true;
                   shared.depthWrite = false;
-                  shared.opacity = isPrivacy ? 0.62 : glassKind === 'GD' ? 0.30 : 0.38;
+                  shared.opacity = isPrivacy ? 0.76 : glassKind === 'GD' ? 0.46 : 0.44;
                   shared.userData.cabinOpacity = isPrivacy ? 0.22 : 0.14;
                   shared.color.setRGB(0.015, 0.026, 0.024);
-                  shared.roughness = 0.06;
+                  shared.roughness = 0.105;
                   shared.clearcoat = 0.72;
                   shared.clearcoatRoughness = 0.04;
                   shared.specularIntensity = 0.88;
                   shared.envMap = scene.environment;
-                  shared.envMapIntensity = 1.05;
+                  shared.envMapIntensity = 1.55;
                   shared.customProgramCacheKey = () => 'raptor-window-fresnel';
                   shared.onBeforeCompile = shader => {
                     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
@@ -2370,6 +2419,8 @@
       const cabinOpen = Math.min(1, (state.doorFL + state.doorFR + state.doorRL + state.doorRR) * 0.35);
       cabinEnclosure.value.set(1 - cabinOpen, cabinOpen).multiplyScalar(enclosed * (1 - cabinPull));
       engineEnclosure.value.set(1 - state.hood, state.hood).multiplyScalar(enclosed * (1 - enginePull));
+      const raised = Math.max(state.hood, state.tailgate, state.tonneau, state.fuel, cabinOpen);
+      trimEnclosure.value.set(1 - raised, raised).multiplyScalar(enclosed * (1 - Math.max(cabinPull, enginePull)));
     }
 
     // -----------------------------------------------------------------------

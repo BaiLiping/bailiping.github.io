@@ -21,12 +21,16 @@ YP = pchip(*zip(*_YP))
 # vertical insets (relative to plan) by zone
 # Lower bodyside stamping in both Ford profiles and the auction three-quarters.
 # The face turns back in above the sill and rises through a short angled shelf.
-I_DOOR = pchip(*zip(*[(0.50, -0.053), (0.556, -0.039), (0.582, -0.023),
-                      (0.605, -0.014), (0.642, -0.009), (0.704, -0.005),
-                      (0.740, -0.003), (0.775, -0.020), (0.803, -0.028),
-                      (0.840, -0.026), (0.98, -0.018), (1.160, -0.004),
-                      (1.277, 0.002), (1.304, 0.001), (1.333, -0.009),
-                      (1.40, -0.015), (1.445, -0.0235), (1.47, -0.031)]))
+# In the side views the bright lower shelf spans about 90 mm in height.
+# Its leading end fades down toward the front flare. A smaller crease returns
+# the skin into the rocker, below the shelf.
+I_DOOR = pchip(*zip(*[(0.50, -0.053), (0.556, -0.039), (0.579, -0.028),
+                      (0.602, -0.021), (0.617, -0.013), (0.632, -0.012),
+                      (0.681, -0.008), (0.739, -0.003), (0.751, -0.002),
+                      (0.769, -0.006), (0.822, -0.023), (0.839, -0.027),
+                      (0.864, -0.027), (0.98, -0.021), (1.160, -0.006),
+                      (1.235, 0.000), (1.261, 0.001), (1.281, -0.001),
+                      (1.335, -0.010), (1.40, -0.015), (1.445, -0.0235)]))
 I_BED = pchip(*zip(*[(0.55, -0.036), (0.62, -0.029), (0.70, -0.019), (0.765, -0.0125), (0.785, -0.0075), (0.86, -0.0035),
                      (1.00, -0.0008), (1.15, 0.0), (1.30, -0.0035), (1.38, -0.0110), (1.42, -0.0215), (1.445, -0.034)]))
 I_FEN = pchip(*zip(*[(0.55, -0.030), (0.78, -0.009), (0.95, -0.0025), (1.10, 0.0), (1.22, -0.0020), (1.29, -0.0060),
@@ -34,34 +38,74 @@ I_FEN = pchip(*zip(*[(0.55, -0.030), (0.78, -0.009), (0.95, -0.0025), (1.10, 0.0
 def zone_w(x):
     """weights (bed, door, fender) blending smoothly across the panel gaps"""
     x = np.asarray(x, float)
-    s = lambda a, w: 1 / (1 + np.exp(-(x - a) / w))
+    s = lambda a, w: 0.5 + 0.5 * np.tanh((x - a) / (2 * w))
     wf = s(1.19, 0.004); wb = 1 - s(-1.165, 0.004); wd = 1 - wf - wb
     return wb, wd, wf
 def Y_SIDE(x, z):
     wb, wd, wf = zone_w(x)
-    return YP(x) + wb * I_BED(z) + wd * I_DOOR(z) + wf * I_FEN(z)
+    # Ford 13 / 31: the lower pressing turns down at the front fender,
+    # then continues across the box joint before disappearing into the flare.
+    t = np.clip((x - 0.912) / 0.27, 0, 1)
+    zd = z + 0.054 * t*t*(3-2*t) * np.exp(-((z - 0.81) / 0.090) ** 2)
+    side = I_DOOR(zd)
+    bed = I_BED(z)
+    a = np.clip((x + 1.350) / .16, 0, 1) * np.clip((0.99-z)/.105, 0, 1)
+    bed += a * a * (3 - 2*a) * (side - bed)
+    # Broad shoulder and shallow return just below the rail. The return
+    # swings down at the front of the box and disappears ahead of the lamp.
+    crease = 1.384 - .118 * np.exp(-((x + 1.172) / .145) ** 2)
+    fade = np.clip((x + 2.935) / .235, 0, 1)
+    bed += .009 * fade * np.exp(-((z - crease) / .043) ** 2)
+    # The upper fender pinches in above the flare, before the lens wraps
+    # onto the side of the truck. Keep the lower wheel opening unchanged.
+    d = np.clip((z - 1.058) / .234, 0, 1)
+    shoulder = np.clip((x - 2.118) / .256, 0, 1)
+    inset = .055 * shoulder ** 2 * d*d*(3-2*d)
+    # Round off the lower lamp pocket into the upper bumper edge in
+    # the 30–50 degree views. End before the wheel arch and side marker.
+    corner = np.clip((x - 2.348) / .084, 0, 1)
+    inset += .023 * corner**2
+    return YP(x) + wb * bed + wd * side + wf * I_FEN(z) - inset
 
 # ---------------- fender deck / hood gap ----------------
 # z of the fender top at the hood gap line, and the gap line's half-width
-Z_DECK = pchip([1.20, 1.45, 1.65, 1.85, 2.00, 2.15, 2.30, 2.42, 2.50, 2.56, 2.60],
-               [1.460, 1.459, 1.455, 1.447, 1.436, 1.423, 1.408, 1.397, 1.382, 1.356, 1.322])
-Y_GAP = pchip([1.20, 1.60, 2.20, 2.45, 2.60], [0.840, 0.843, 0.848, 0.850, 0.848])
-Z_SHOULDER = lambda x: Z_DECK(x) - 0.072   # where the fender side surface rolls over into the deck
+# Common plan contour of the lamp brow and hood lip, measured from the
+# far-side silhouette in the 20, 30, 40, 50 and 60 degree Ford views.
+_lip = pchip([0, .04, .20, .38, .50, .55, .60, .65, .70, .75, .80, .845, .895, .92],
+             [2.710, 2.7096, 2.701, 2.675, 2.642, 2.625, 2.606, 2.584,
+              2.560, 2.527, 2.483, 2.430, 2.355, 2.310])
+def X_HOOD_LIP(y):
+    return _lip(np.abs(y))
+
+def X_HOOD_EDGE(y):
+    return X_HOOD_LIP(y) - .056
+
+Z_DECK = pchip([1.20, 1.45, 1.65, 1.85, 2.00, 2.10, 2.18, 2.27, 2.33, 2.374, 2.43],
+               [1.460, 1.459, 1.455, 1.447, 1.436, 1.424, 1.405, 1.381, 1.364, 1.349, 1.317])
+Y_GAP = pchip([1.20, 1.60, 2.20, 2.374], [.840, .843, .847, .848])
+def Z_SHOULDER(x):
+    fall = np.clip((x - 2.20) / .174, 0, 1)
+    return Z_DECK(x) - .072 + .027 * fall**2
 
 # ---------------- doors / cab side (side view outlines, x,z) ----------------
+# The upper door skins and the rolled sill return share one edge.
+FRONT_SILL = [(-.034,1.411), (.295,1.411), (.355,1.405), (.408,1.392),
+              (.535,1.346), (.592,1.332), (.652,1.327), (1.079,1.327),
+              (1.118,1.332), (1.155,1.348), (1.175,1.371)]
+REAR_SILL = [(-1.007,1.414), (-.046,1.411)]
 FRONT_DOOR = [(1.160, 0.600), (1.148, 0.572), (1.124, 0.561), (1.00, 0.559), (0.10, 0.559), (-0.012, 0.561),
-              (-0.033, 0.572), (-0.040, 0.600), (-0.037, 1.000), (-0.034, 1.443), (0.25, 1.444), (0.35, 1.422),
-              (0.45, 1.381), (0.55, 1.349), (0.65, 1.334), (0.80, 1.330), (1.05, 1.330), (1.12, 1.338),
-              (1.160, 1.362), (1.181, 1.398), (1.176, 1.000)]
+              (-0.033, 0.572), (-0.040, 0.600), (-0.037, 1.000)] + FRONT_SILL + [(1.181, 1.398), (1.176, 1.000)]
 REAR_DOOR = [(-0.046, 0.600), (-0.052, 0.572), (-0.075, 0.561), (-0.20, 0.559), (-0.95, 0.559), (-0.982, 0.566),
-             (-1.000, 0.590), (-1.004, 1.000), (-1.007, 1.446), (-0.046, 1.446)]
-CAB_QUARTER = [(-1.012, 0.565), (-1.012, 1.446), (-1.146, 1.446), (-1.148, 0.600), (-1.140, 0.574), (-1.12, 0.565)]
-# window openings (DLO) - outer black frames sit around these
-FRONT_DLO = [(-0.030, 1.448), (0.25, 1.449), (0.35, 1.427), (0.45, 1.386), (0.55, 1.354), (0.65, 1.339), (0.80, 1.335),
-             (1.07, 1.335), (1.128, 1.37), (1.118, 1.52), (1.026, 1.60), (0.878, 1.72), (0.728, 1.82), (0.578, 1.88),
-             (0.37, 1.906), (0.10, 1.922), (-0.030, 1.925)]
-REAR_DLO = [(-0.050, 1.448), (-0.940, 1.448), (-0.975, 1.465), (-0.985, 1.50), (-0.985, 1.86), (-0.972, 1.900),
-            (-0.940, 1.922), (-0.050, 1.925)]
+             (-1.000, 0.590), (-1.004, 1.000)] + REAR_SILL
+CAB_QUARTER = [(-1.012, 0.565), (-1.012, 1.414), (-1.146, 1.414), (-1.148, 0.600), (-1.140, 0.574), (-1.12, 0.565)]
+# Visible glass edges. The glossy pillar is split at the two moving door frames.
+FRONT_DLO = [(.080,1.435), (.298,1.435), (.366,1.427), (.427,1.408), (.545,1.366),
+             (.598,1.353), (.671,1.350), (1.080,1.350), (1.106,1.364), (1.104,1.436),
+             (1.078,1.499), (1.032,1.554), (.858,1.682), (.675,1.804), (.586,1.852),
+             (.518,1.873), (.396,1.890), (.205,1.898), (.075,1.898)]
+REAR_DLO = [(-.182,1.435), (-.728,1.438), (-.799,1.444), (-.860,1.464),
+            (-.909,1.493), (-.913,1.559), (-.907,1.807), (-.898,1.850),
+            (-.881,1.880), (-.840,1.895), (-.734,1.899), (-.176,1.899)]
 
 # ---------------- greenhouse sections ----------------
 Z_BELT = 1.448
@@ -69,8 +113,6 @@ Z_DRIP = 1.957
 Y_BELT = pchip([-1.16, -1.0, -0.5, 0.0, 0.5, 0.85, 1.05, 1.20], [0.938, 0.943, 0.946, 0.945, 0.932, 0.915, 0.900, 0.888])   # glass outer at belt
 P_TUMBLE = pchip([-1.2, -0.5, 0.3, 0.9, 1.2], [2.0, 1.9, 1.6, 1.35, 1.3])   # tumblehome exponent (front: straight raked glass)
 Y_DRIP = pchip([-1.16, -1.0, -0.5, 0.0, 0.4, 0.60], [0.716, 0.730, 0.742, 0.738, 0.714, 0.694])
-Z_ROOF_C = pchip([0.42, 0.50, 0.60, 0.80, 0.30 + 0.0, -0.20, -0.60, -0.90, -1.02, -1.10],
-                 [1.958, 1.975, 1.990, 2.000, 1.997, 2.012, 2.030, 2.037, 2.030, 2.000]) if False else None
 ROOF_FRONT_X = 0.556  # header (windshield top) at centre
 ROOF_REAR_X = -1.092
 def Z_ROOF(x, y):
@@ -82,11 +124,13 @@ def Z_ROOF(x, y):
     pw = np.interp(x, [-1.1, -0.6, 0.0, 0.5], [3.2, 3.8, 3.5, 2.8])
     return zc - (zc - zd) * t ** pw
 # windshield
-WS_BASE_X = pchip([0.0, 0.5, 0.84], [1.272, 1.270, 1.260])    # x of glass bottom edge vs |y|
-WS_BASE_Z = pchip([0.0, 0.5, 0.84], [1.505, 1.502, 1.493])
-WS_TOP_X = pchip([0.0, 0.4, 0.68], [0.562, 0.572, 0.604])
-WS_TOP_Z = pchip([0.0, 0.4, 0.68], [1.978, 1.975, 1.966])
-WS_HALF_BASE, WS_HALF_TOP = 0.832, 0.662
+WS_BASE_X = pchip([0.0, 0.5, 0.84], [1.222, 1.222, 1.222])    # x of glass bottom edge vs |y|
+WS_BASE_Z = pchip([0.0, 0.5, 0.84], [1.516, 1.511, 1.501])
+# In frame 04 the glass top meets the red header at row 210, and
+# rolls down to 215 at the A-pillars. The edge follows the cantrail.
+WS_TOP_X = pchip([0.0, 0.4, 0.70], [0.628, 0.644, 0.680])
+WS_TOP_Z = pchip([0.0, 0.4, 0.70], [1.932, 1.933, 1.917])
+WS_HALF_BASE, WS_HALF_TOP = 0.832, float(Y_DRIP(ROOF_FRONT_X))
 
 # ---------------- hood ----------------
 HOOD_REAR_X = 1.272
@@ -98,7 +142,13 @@ def Z_HOOD(x, y):
     amp = pchip([1.25, 1.45, 1.60, 1.72, 1.95, 2.10, 2.25, 2.42, 2.55], [0.004, 0.018, 0.036, 0.058, 0.046, 0.031, 0.019, 0.006, 0.0])(x)
     wy = 0.5 * (1 - np.tanh((np.abs(y) - 0.43) / 0.035))
     dome = amp * wy
-    return base + crown + dome
+    # Bring the outer skin down to the shared lamp brow. The broad center
+    # of the Power Dome and its extractor retain their original height.
+    edge = X_HOOD_EDGE(y)
+    t = np.clip((x - 2.005) / (edge - 2.005), 0, 1)
+    taper = np.clip((np.abs(y) - .355) / .490, 0, 1)
+    drop = .049 * taper*taper*(3-2*taper) * t*t*(3-2*t)
+    return base + crown + dome - drop
 
 # ---------------- flares (outer and inner edges, side view x,z) ----------------
 FLARE_F_OUT = [(1.166, 0.505), (1.170, 0.800), (1.200, 0.920), (1.250, 1.020), (1.320, 1.100), (1.400, 1.160),

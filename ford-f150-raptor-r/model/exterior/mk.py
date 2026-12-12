@@ -64,11 +64,20 @@ def outline_panel(name, outer, surf, holes=(), h=0.025, bnd=0.008, hem=0.012, ro
     faces_in = []; off = 0
     for L in allloops:
         faces_in.append(list(range(off, off + len(L)))); off += len(L)
-    res = delaunay_2d_cdt([mathutils.Vector(p) for p in pts], [], faces_in, 3, 1e-7)
-    V2 = np.array([tuple(v) for v in res[0]]); F = [list(f) for f in res[2]]
+    # Request triangles explicitly. The constraints-only output on Blender
+    # 4.x dissolves the sample lattice, flattening curved panels and decals.
+    # Filter by centroid after constraining all edges so cutouts stay open.
+    res = delaunay_2d_cdt([mathutils.Vector(p) for p in pts], [], faces_in, 1, 1e-7, False)
+    V2 = np.asarray(res[0], float)
+    triangles = np.asarray(res[2], int)
+    centers = V2[triangles].mean(axis=1)
+    keep = inside(loops[0], centers)
+    for hole in hole_loops:
+        keep &= ~inside(hole, centers)
+    F = triangles[keep].tolist()
     P3 = surf.pos(V2[:, 0], V2[:, 1]); N3 = surf.nrm(V2[:, 0], V2[:, 1])
     if offset: P3 = P3 + N3 * offset
-    verts = [P3]; faces = [f if True else f for f in F]; normals = [N3]
+    verts = [P3]; faces = list(F); normals = [N3]
     nv = len(P3)
     # map boundary loops to output vertex indices (nearest)
     from mathutils.kdtree import KDTree
@@ -89,14 +98,26 @@ def outline_panel(name, outer, surf, holes=(), h=0.025, bnd=0.008, hem=0.012, ro
             c = p.mean(0); sgn = np.sign(np.sum((p - c) * out))
             if li > 0: sgn = -sgn
             out *= sgn if sgn != 0 else 1
-            a = p + out * roll * 0.35 - n * roll * 0.6
-            b = p + out * roll * 0.55 - n * hem
-            ia = nv + np.arange(len(p)); ib = ia + len(p); nv += 2 * len(p)
-            verts += [a, b]; normals += [out * 0.7 - n * 0.3, out]
+            # A quarter-round shoulder meets the recessed flange tangentially.
+            # Its normals turn from the skin towards the edge, never inwards.
+            radius = min(roll * 0.55, hem * 0.85)
+            prev = idx
             m = len(p)
-            for k in range(m):
-                k2 = (k + 1) % m
-                faces.append([idx[k], idx[k2], ia[k2], ia[k]]); faces.append([ia[k], ia[k2], ib[k2], ib[k]])
+            steps = 4 if mat == 'Mat_Rapid_Red_Paint' else 2
+            for angle in np.linspace(0, np.pi / 2, steps + 1)[1:].tolist() + [None]:
+                if angle is None:
+                    verts.append(p + radius * out - hem * n)
+                    normals.append(out)
+                else:
+                    c, s = np.cos(angle), np.sin(angle)
+                    verts.append(p + radius * (s * out - (1 - c) * n))
+                    normals.append(c * n + s * out)
+                ring = nv + np.arange(m)
+                nv += m
+                for k in range(m):
+                    k2 = (k + 1) % m
+                    faces.append([prev[k], prev[k2], ring[k2], ring[k]])
+                prev = ring
     Vall = np.vstack(verts); Nall = np.vstack(normals)
     return make_obj(name, Vall, faces, mat=mat, normals=Nall, collection=collection, thickness=thickness)
 
@@ -108,15 +129,19 @@ def make_obj(name, V, F, mat=None, normals=None, collection=None, thickness=0.0,
     V = np.asarray(V, float)
     if normals is not None and len(normals) == len(V):
         # orient each face so its winding agrees with the analytic outward normal
-        N = np.asarray(normals, float); F2 = []
-        for f in F:
-            f = [int(i) for i in f]
-            p = V[f]; g = np.zeros(3)
-            for k in range(len(f)):
-                g += np.cross(p[k], p[(k + 1) % len(f)])
-            if np.dot(g, N[f].sum(0)) < 0: f = f[::-1]
-            F2.append(f)
-        F = F2
+        N = np.asarray(normals, float)
+        N = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
+        normals = N
+        F = list(F)
+        sizes = np.fromiter(map(len, F), int)
+        for size in np.unique(sizes):
+            idx = np.flatnonzero(sizes == size)
+            ids = np.array([F[i] for i in idx], int)
+            points = V[ids]
+            area = np.cross(points, np.roll(points, -1, axis=1)).sum(axis=1)
+            reverse = np.einsum('ij,ij->i', area, N[ids].sum(axis=1)) < 0
+            for i in idx[reverse]:
+                F[i] = F[i][::-1]
     me.from_pydata([tuple(v) for v in V], [], [tuple(int(i) for i in f) for f in F])
     me.validate(clean_customdata=False)
     if recalc:
@@ -129,10 +154,7 @@ def make_obj(name, V, F, mat=None, normals=None, collection=None, thickness=0.0,
     if mat is not None:
         me.materials.append(mat if not isinstance(mat, str) else bpy.data.materials.get(mat))
     if normals is not None and len(me.vertices) == len(normals):
-        try:
-            me.normals_split_custom_set_from_vertices([tuple(n) for n in normals])
-        except Exception:
-            pass
+        me.normals_split_custom_set_from_vertices([tuple(n) for n in normals])
     if thickness:
         mod = ob.modifiers.new('solid', 'SOLIDIFY'); mod.thickness = thickness; mod.offset = -1
     return ob

@@ -69,55 +69,86 @@ def fuel_pocket(col):
     return pocket, nk
 
 def plate(col):
-    P = [(-0.1525, 0.610), (0.1525, 0.610), (0.1525, 0.762), (-0.1525, 0.762)]
-    ob = outline_panel('RaptorR_Rear_LicensePlate', P, Surf('front', lambda y, z: -3.012 + 0 * y, sign=-1.0), h=0.05, hem=0.0, hem_outer=False,
-                       mat='Mat_License_Plate_MN', collection=col)
-    me = ob.data; uvl = me.uv_layers.new(name='UVMap')
-    for poly in me.polygons:
-        for li in poly.loop_indices:
-            co = me.vertices[me.loops[li].vertex_index].co
-            uvl.data[li].uv = ((0.1525 - co.y) / 0.305, (co.z - 0.610) / 0.152)   # reads correctly from behind
+    # The 305 x 152 mm plate sits on spacers in front of the pocket back.
+    P = rrect(-.1525, .1525, .601, .753, .006)
+    ob = outline_panel('RaptorR_Rear_LicensePlate', P,
+                       Surf('front',lambda y,z:-3.012 + 0*y,sign=-1),h=.03,bnd=.003,
+                       hem=0,mat='Mat_License_Plate_MN',collection=col)
+    me = ob.data
+    uvl = me.uv_layers.new(name='UVMap')
+    for loop in me.loops:
+        co = me.vertices[loop.vertex_index].co
+        uvl.data[loop.index].uv = ((.1525-co.y)/.305,(co.z-.601)/.152)
+    extrude_profile('RaptorR_Rear_Bumper_PlateFrame',rrect(-.157,.157,.597,.757,.008),
+                    'x',.014,origin=(-3.011,0,0),mat='Mat_Frame_Black_Steel',bevel=.002,collection=col)
     return ob
 
 def badges(col):
+    """Raised F-150 and RAPTOR badges with a separate orange R. Coordinates
+    in the wordmarks run left to right as seen from behind the truck."""
+    from parts_rear import TS
     out = []
-    # tailgate: F-150 on the left end (vehicle left, +y), RAPTOR R on the right end
-    TS = Surf('front', lambda y, z: -2.968 + 0.010 * (np.abs(y) / 0.82) ** 2 - 0.016, sign=-1.0)
-    out.append(outline_panel('RaptorR_Tailgate_Badge_F150', rrect(0.585, 0.745, 1.008, 1.030, 0.006), TS, h=0.01, hem=0.004, roll=0.002,
-                             mat='Mat_Chrome_Hardware', collection=col))
-    out.append(outline_panel('RaptorR_Tailgate_Badge_RAPTOR', rrect(-0.760, -0.600, 1.008, 1.030, 0.006), TS, h=0.01, hem=0.004, roll=0.002,
-                             mat='Mat_Chrome_Hardware', collection=col))
-    rb = [(-0.592, 1.004), (-0.578, 1.004), (-0.578, 1.016), (-0.560, 1.004), (-0.545, 1.004), (-0.566, 1.019), (-0.548, 1.025),
-          (-0.548, 1.034), (-0.556, 1.040), (-0.592, 1.040)]
-    out.append(outline_panel('RaptorR_Tailgate_Badge_CodeOrangeR', rb, TS, h=0.008, hem=0.004, roll=0.002, mat='Mat_Code_Orange_Accent', collection=col))
-    # front corner side markers (amber) and rear bedside reflectors (red)
-    for s, n in ((1, 'L'), (-1, 'R')):
-        S = Surf('side', lambda x, z: D.Y_SIDE(x, z) + 0.004)
-        m = outline_panel(f'RaptorR_Front_SideMarker_{n}', rrect(2.336, 2.374, 0.884, 0.966, 0.008), S, h=0.01, hem=0.008, roll=0.003,
-                          mat='Mat_Amber_Side_Reflector', collection=col)
-        if s < 0:
-            for v in m.data.vertices: v.co.y = -v.co.y
-            m.data.flip_normals()
-        out.append(m)
+    # Outline and counters in local letter coordinates.
+    glyphs = {
+        'F': ([(0,0),(3,0),(3,4),(9,4),(9,6.5),(3,6.5),(3,7.5),(10,7.5),(10,10),(0,10)], []),
+        '-': ([(0,4),(8,4),(8,6),(0,6)], []),
+        '1': ([(1,7),(4,7),(4,0),(8,0),(8,10),(4,10),(1,9)], []),
+        '5': ([(0,0),(8,0),(10,2),(10,5),(8,6.5),(3,6.5),(3,7.5),(10,7.5),
+               (10,10),(0,10),(0,4),(7,4),(7,2.4),(0,2.4)], []),
+        '0': ([(0,2),(2,0),(8,0),(10,2),(10,8),(8,10),(2,10),(0,8)],
+              [[(3,2.5),(7,2.5),(7,7.5),(3,7.5)]]),
+        'R': ([(0,0),(3,0),(3,3.8),(5,3.8),(11,-2),(8,4),(10,5.5),(10,8.5),
+               (8.5,10),(0,10)], [[(3,6),(7,6),(7,8),(3,8)]]),
+        'A': ([(0,0),(2.8,0),(3.5,2),(6.5,2),(7.2,0),(10,0),(6.6,10),(3.4,10)],
+              [[(4,4),(6,4),(5,7.5)]]),
+        'P': ([(0,0),(3,0),(3,3.8),(8,3.8),(10,5.5),(10,8.5),(8.5,10),(0,10)],
+              [[(3,6),(7,6),(7,8),(3,8)]]),
+        'T': ([(0,7.5),(3.5,7.5),(3.5,0),(6.5,0),(6.5,7.5),(10,7.5),(10,10),(0,10)], [])
+    }
+    glyphs['O'] = glyphs['0']
+    for word, label, y0, width, height in (('F-150','F150',.759,.167,.022),
+                                            ('RAPTOR','RAPTOR',-.535,.177,.024),
+                                            ('R','CodeOrangeR',-.721,.046,.032)):
+        mat = 'Mat_Code_Orange_Accent' if word=='R' else 'Mat_Gloss_Black_Pillar'
+        letters = []
+        for i, char in enumerate(word):
+            def points(poly):
+                return [(y0 - width*(i*11.4+u)/(len(word)*11.4-1.4), 1.016+height*(v-5)/10)
+                        for u,v in poly]
+            outline, holes = glyphs[char]
+            letters.append(outline_panel('RaptorR_Tailgate_Badge_'+label,points(outline),
+                                          TS(.016),holes=[points(h) for h in holes],h=.004,
+                                          bnd=.0012,hem=.007,roll=.0008,mat=mat,collection=col))
+        # One selectable mesh for each complete badge.
+        if len(letters)>1:
+            with bpy.context.temp_override(active_object=letters[0],object=letters[0],
+                                           selected_editable_objects=letters):
+                bpy.ops.object.join()
+        out.append(letters[0])
     return out
 
 def rear_bumper_wings(col):
-    """black bumper end caps wrapping forward under the tapered bedsides to the rear flares"""
+    """Roll the bumper corners onto the chamfered side caps below the lamps."""
     out = []
-    for s, n in ((1, 'L'), (-1, 'R')):
+    for s, n in ((1,'L'),(-1,'R')):
         rows = []
-        for x in np.linspace(-2.950, -2.500, 16):
-            yb = D.Y_SIDE(np.array([x]), np.array([0.75]))[0] + 0.012
-            t = np.clip((x + 2.95) / 0.45, 0, 1)
-            z0 = 0.645 + 0.060 * t ** 1.5
-            z1 = 0.846 - 0.040 * t ** 2
-            rows.append([(x, s * (yb - 0.035), z0 - 0.012), (x, s * yb, z0 + 0.008), (x, s * (yb + 0.004), (z0 + z1) / 2),
-                         (x, s * yb, z1 - 0.006), (x, s * (yb - 0.030), z1)])
-        out.append(grid_obj(f'RaptorR_Rear_Bumper_Wing_{n}', np.array(rows), mat='Mat_Bumper_Steel_Charcoal', collection=col))
+        for x in np.linspace(-2.968,-2.500,38):
+            t = (x+2.968)/.468
+            yb = D.Y_SIDE(x,.750)+.014 + .005*np.clip(1-t/.22,0,1)**2
+            z0 = .644+.048*t**1.5
+            z1 = .847-.039*np.clip((t-.725)/.275,0,1)**2 - .023*np.clip(1-t/.08,0,1)**2
+            section = [(yb-.036,z0-.010),(yb-.024,z0-.007),(yb-.014,z0-.002),
+                       (yb-.006,z0+.010),(yb-.003,z0+.022),(yb,z0+.033),
+                       (yb+.003,z1-.048),(yb+.002,z1-.038),(yb-.002,z1-.028),
+                       (yb-.003,z1-.010),(yb-.005,z1-.002),(yb-.058,z1)]
+            rows.append([(x,s*y,z) for y,z in section])
+        out.append(grid_obj('RaptorR_Rear_Bumper_Wing_'+n,np.array(rows),
+                            mat='Mat_Bumper_Steel_Charcoal',collection=col,outward=(0,s,0)))
     return out
 
 def hood_underside(col):
     HS = Surf('top', lambda x, y: D.Z_HOOD(x, y) - 0.028, sign=-1.0)
-    xs = np.linspace(D.HOOD_REAR_X + 0.06, 2.56, 40)
-    outline = [(x, -D.Y_GAP(x) + 0.06) for x in xs] + [(x, D.Y_GAP(x) - 0.06) for x in xs[::-1]]
+    xs = np.linspace(D.HOOD_REAR_X + .06, D.X_HOOD_EDGE(.78) - .03, 40)
+    front = [(D.X_HOOD_EDGE(y) - .03, y) for y in np.linspace(-.78, .78, 64)]
+    outline = [(x, -.78) for x in xs[:-1]] + front + [(x, .78) for x in xs[-2::-1]]
     return outline_panel('RaptorR_Hood_InsulatorPad', outline, HS, h=0.06, hem=0.0, hem_outer=False, mat='Mat_Eng_Battery_Blanket', collection=col)

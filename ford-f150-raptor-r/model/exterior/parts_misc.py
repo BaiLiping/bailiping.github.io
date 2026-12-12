@@ -7,88 +7,165 @@ import design as D
 
 PAINT = 'Mat_Rapid_Red_Paint'
 
+# The sheet metal cutouts (D.FLARE_*) sit behind the wide black moldings.
+# Back-project the visible shoulders and lip edges independently in Ford
+# frames 13/31. The three-quarter views constrain the rolled cross section.
+FRONT_OUTER = [(1.175, .505), (1.182, .650), (1.214, .786), (1.276, .948), (1.342, 1.041),
+               (1.430, 1.122), (1.554, 1.188), (1.699, 1.229), (1.839, 1.240), (1.975, 1.231),
+               (2.072, 1.207), (2.158, 1.170), (2.229, 1.120), (2.290, 1.051),
+               (2.322, .985), (2.379, .852)]
+FRONT_INNER = [(1.291, .505), (1.310, .702), (1.339, .786), (1.374, .859), (1.433, .932),
+               (1.507, .993), (1.600, 1.051), (1.701, 1.086), (1.824, 1.101),
+               (1.935, 1.093), (2.036, 1.065), (2.128, 1.017), (2.202, .946), (2.264, .852)]
+REAR_OUTER = [(-1.236, .560), (-1.250, .713), (-1.282, .830), (-1.339, .958), (-1.411, 1.057),
+              (-1.506, 1.129), (-1.619, 1.190), (-1.741, 1.230), (-1.868, 1.246),
+              (-2.015, 1.229), (-2.136, 1.192), (-2.243, 1.130), (-2.336, 1.051),
+              (-2.411, .936), (-2.465, .813), (-2.491, .705)]
+REAR_INNER = [(-1.354, .560), (-1.374, .717), (-1.416, .830), (-1.482, .928), (-1.566, 1.007),
+              (-1.673, 1.058), (-1.760, 1.085), (-1.859, 1.095), (-1.968, 1.080),
+              (-2.060, 1.052), (-2.159, 1.000), (-2.242, .937), (-2.300, .849), (-2.351, .705)]
+
+
+def _flare_marker(col, front, surface):
+    """Nest a bordered, smoked side lamp on the curved shoulder of each flare."""
+    label = 'Front' if front else 'Rear'
+    base = f'RaptorR_{label}_SideMarker'
+    z0, z1 = (.861, .984) if front else (.818, .938)
+
+    def lens(name, bounds, offset, mat):
+        u0, u1, bottom, top = bounds
+        # Intersect each rail of the sweep with the two horizontal lamp edges.
+        # Following the actual molded surface keeps the lens tight at oblique angles.
+        rails = []
+        for u in np.linspace(u0, u1, 13):
+            p = surface(u)[::-1]
+            p = p[:1 + np.argmax(p[:, 2])]
+            z = np.linspace(bottom, top, 12)
+            x = np.interp(z, p[:, 2], p[:, 0])
+            y = np.interp(z, p[:, 2], p[:, 1])
+            rails.append(np.stack([x, y + offset, z], 1))
+        ob = grid_obj(name + '_L', np.array(rails), mat=mat, collection=col, outward=(0, 1, 0))
+        mirror_y(ob, name + '_R')
+
+    lens(base + '_Socket', (.038, .502, z0, z1), .002, 'Mat_Eng_Smooth_BlackPlastic')
+    lens(base + '_Rim', (.085, .458, z0+.010, z1-.010), .003, 'Mat_Exhaust_Tip_SatinBlack')
+    lens(base, (.117, .421, z0+.014, z1-.014), .004,
+         'Mat_Taillight_Clear_Accent' if front else 'Mat_Gloss_Black_Pillar')
+    if not front:
+        lens(base + '_Guide', (.157, .205, z0+.022, z1-.022), .005, 'Mat_Taillight_Clear_Accent')
+
+
 def flare(col, name, outer, inner, hub_x, yout=D.FLARE_Y_OUT, yout_fn=None):
-    """Sweep the flare between the body-side outer edge and the wheel-opening inner edge."""
-    n = 90
-    O = spline(outer, n); I = spline(inner, n)
-    rows = []
-    for k in range(n):
-        xo, zo = O[k]; xi, zi = I[k]
-        yb = D.Y_SIDE(np.array([xo]), np.array([zo]))[0] + 0.002
-        # radial direction away from the wheel centre (for the return flange)
-        cz = D.HUB_Z + 0.068
-        rx, rz = xi - hub_x, zi - cz; rl = np.hypot(rx, rz) + 1e-9; rx /= rl; rz /= rl
-        yo = yout if yout_fn is None else float(yout_fn(xi))
-        sec = []
-        for t in np.linspace(0, 1, 9):
-            x = xo + (xi - xo) * t; z = zo + (zi - zo) * t
-            bulge = yb + (yo - yb) * np.sin(min(1.0, t / 0.62) * np.pi / 2) ** 0.45
-            sec.append((x, bulge, z))
-        # lip roll and return into the wheel well
-        sec.append((xi - rx * 0.006, yo - 0.012, zi - rz * 0.006))
-        sec.append((xi - rx * 0.010, yo - 0.045, zi - rz * 0.010))
-        sec.append((xi + rx * 0.010, yo - 0.110, zi + rz * 0.010))
-        rows.append(sec)
-    P = np.array(rows)
-    ob = grid_obj(name + '_L', P, mat='Mat_Fender_Flare_Satin', collection=col)
+    """Molded arch with a shoulder, a crisp continuous highlight and a rolled return."""
+    front = hub_x > 0
+    satin = bpy.data.materials.get('Mat_Fender_Flare_Satin')
+    if satin and satin.use_nodes:
+        bs = satin.node_tree.nodes.get('Principled BSDF')
+        bs.inputs['Base Color'].default_value = (.014, .015, .016, 1)
+        bs.inputs['Roughness'].default_value = .445
+        bs.inputs['Specular IOR Level'].default_value = .26
+    outer, inner = (FRONT_OUTER, FRONT_INNER) if front else (REAR_OUTER, REAR_INNER)
+    O, I = spline(outer, 152), spline(inner, 152)
+    yb = D.Y_SIDE(O[:, 0], O[:, 1]) - .001
+    yo = np.full(len(I), yout) if yout_fn is None else yout_fn(I[:, 0])
+    # Begin the return behind the sheet, then bring the shoulder up to the
+    # published 87-inch width. Ford's bright line is a break in curvature.
+    section = pchip([0, .020, .07, .19, .39, .50, .535, .55, .565, .62, .85, .97, 1],
+                    [0, .087, .228, .468, .800, .960, .996, 1, .999, .992, .947, .901, .840])
+
+    def surface(t):
+        edge = O + (I - O) * t
+        return np.stack([edge[:, 0], yb + (yo - yb) * section(t), edge[:, 1]], 1)
+
+    rings = [surface(t) for t in (0, .008, .02, .04, .07, .12, .19, .29, .39, .46, .50,
+                                  .525, .535, .55, .565, .582, .62, .74, .85, .92, .97, .99, 1)]
+    radial = I - [hub_x, D.HUB_Z + .068]
+    radial /= np.linalg.norm(radial, axis=1, keepdims=True)
+    for distance, depth in ((-.001, .004), (.001, .012), (.012, .050), (.030, .129)):
+        xz = I + radial * distance
+        rings.append(np.stack([xz[:, 0], yb + .84*(yo-yb) - depth, xz[:, 1]], 1))
+    ob = grid_obj(name + '_L', np.stack(rings, 1), mat='Mat_Fender_Flare_Satin',
+                  collection=col, outward=(0, 1, 0))
+    _flare_marker(col, front, surface)
     return ob, mirror_y(ob, name + '_R')
 
 def liner(col, name, inner, hub_x, y0=0.40, y1=1.06):
-    n = 60; I = spline(inner, n)
+    I = spline(FRONT_INNER if hub_x > 0 else REAR_INNER, 112)
     cz = D.HUB_Z + 0.068
     rows = []
     for (xi, zi) in I:
         rx, rz = xi - hub_x, zi - cz; rl = np.hypot(rx, rz); rx /= rl; rz /= rl
-        rows.append([(xi + rx * 0.02, y, zi + rz * 0.02) for y in np.linspace(y1, y0, 8)])
+        rows.append([(xi + rx * 0.02, y, zi + rz * 0.02) for y in np.linspace(min(y1, 1.018), y0, 8)])
     ob = grid_obj(name + '_L', np.array(rows), mat='Mat_Trim_Matte_Black', collection=col,
                   outward=lambda p: np.stack([hub_x - p[:, 0], np.zeros(len(p)), D.HUB_Z + 0.068 - p[:, 2]], 1))
     return ob, mirror_y(ob, name + '_R')
 
 def mirrors(col):
-    """Door mirror (left): painted cap, black housing, glass, turn lamp, sail."""
-    out = {}
-    # head as a lofted superellipse box: x (fore-aft) 0.935..1.105, y 1.005..1.218, z 1.362..1.562
-    def head(x0, x1, y0, y1, z0, z1, nx=10, nc=40, pw=5.0):
-        ang = np.linspace(0, 2 * np.pi, nc, endpoint=False)
-        rows = []
-        for t in np.linspace(0, 1, nx):
-            x = x0 + (x1 - x0) * t
-            sh = 1 - 0.20 * (t ** 2)        # taper toward the front
-            cy, cz = (y0 + y1) / 2, (z0 + z1) / 2; ry, rz = (y1 - y0) / 2 * sh, (z1 - z0) / 2 * (0.94 + 0.06 * sh)
-            ring = []
-            for a in ang:
-                c, s = np.cos(a), np.sin(a)
-                ring.append((x, cy + ry * np.sign(c) * abs(c) ** (2 / pw), cz + rz * np.sign(s) * abs(s) ** (2 / pw)))
-            rows.append(ring)
-        return np.array(rows)
-    P = head(0.938, 1.105, 1.010, 1.218, 1.362, 1.562)
-    # split ring into cap (upper/front) and housing (lower) by assigning materials later; build two pieces
-    upper = P[:, :21, :]; lower = np.concatenate([P[:, 20:, :], P[:, :1, :]], axis=1)
-    cap = grid_obj('RaptorR_Mirror_Cap_FL', upper, mat=PAINT, collection=col)
-    hous = grid_obj('RaptorR_Mirror_HousingLower_FL', lower, mat='Mat_Trim_Matte_Black', collection=col)
-    # front closing cap (nose) and rear glass
-    nose = P[-1]; cen = nose.mean(0) + np.array([0.012, 0, 0])
-    V = np.vstack([nose, cen]); F = [(i, (i + 1) % len(nose), len(nose)) for i in range(len(nose))]
-    nose_ob = make_obj('RaptorR_Mirror_Nose_FL', V, F, mat=PAINT, collection=col)
-    back = P[0]; c2 = back.mean(0)
-    gl = np.array([c2 + (p - c2) * 0.86 for p in back]) - np.array([0.004, 0, 0])
-    V = np.vstack([back, gl]); m = len(back)
-    F = [(i, (i + 1) % m, m + (i + 1) % m, m + i) for i in range(m)]
-    bez = make_obj('RaptorR_Mirror_GlassBezel_FL', V, F, mat='Mat_Trim_Matte_Black', collection=col)
-    V = np.vstack([gl, gl.mean(0)[None]]); F = [(i, (i + 1) % m, m) for i in range(m)]
-    glass = make_obj('RaptorR_Mirror_Glass_FL', V, F, mat='Mat_Mirror_Chrome_Glass', collection=col)
-    # turn signal strip on the outboard face, puddle/zone lamp under
-    ts = extrude_profile('RaptorR_Mirror_TurnSignal_FL', [(0.95, 1.40), (1.07, 1.43), (1.07, 1.46), (0.95, 1.44)], 'y', 0.006,
-                         origin=(0, 1.214, 0), mat='Mat_Taillight_Clear_Accent', collection=col)
-    # sail / arm to the door
-    sail = extrude_profile('RaptorR_Mirror_Sail_FL', [(1.040, 1.330), (1.165, 1.340), (1.175, 1.400), (1.120, 1.470), (1.040, 1.455)],
-                           'y', 0.085, origin=(0, 0.935, 0), mat='Mat_Trim_Matte_Black', bevel=0.006, collection=col)
-    arm = extrude_profile('RaptorR_Mirror_Arm_FL', [(0.985, 1.375), (1.090, 1.380), (1.090, 1.430), (0.985, 1.425)], 'y', 0.10,
-                          origin=(0, 0.995, 0), mat='Mat_Trim_Matte_Black', bevel=0.008, collection=col)
-    parts = [cap, hous, nose_ob, bez, glass, ts, sail, arm]
-    out['L'] = parts
-    out['R'] = [mirror_y(p, p.name.replace('_FL', '_FR')) for p in parts]
-    return out
+    """Trapezoid glass, swept painted shell and two-piece arm, Ford frames 04, 07, 13 and 19."""
+    parts = []
+    black, rubber = 'Mat_Grille_Charcoal_Black', 'Mat_Eng_Smooth_BlackPlastic'
+    angles = np.linspace(0, 2*np.pi, 96, endpoint=False)
+    # Rounded glass with a clipped inboard bottom corner. The glass normal
+    # points aft and inboard. The painted nose gradually loses this rake.
+    c, s = np.cos(angles), np.sin(angles)
+    u = np.sign(c) * abs(c)**.44
+    v = np.sign(s) * abs(s)**.44
+    inset = .059 * ((1-v)*.5)**1.5 * ((1-u)*.5)**2
+
+    def ring(x, width, height, yaw, dz=0):
+        y = 1.090 + (u * .125 + inset) * width
+        z = 1.451 + v * .095 * height + dz
+        return np.stack([x - yaw*(y-1.090), y, z], 1)
+
+    def shell(name, rings, mat, flip):
+        parts.append(grid_obj('RaptorR_Mirror_' + name + '_FL', np.array(rings), mat=mat,
+                              collection=col, closed_v=True, outward=None, flip=flip))
+
+    rear = ring(.897, 1, 1, .406)
+    glass = ring(.899, .880, .821, .406)
+    shell('GlassBezel', [rear, ring(.892, .997, .997, .406), ring(.889, .973, .973, .406),
+                         ring(.889, .913, .865, .406), ring(.891, .888, .830, .406), glass], black, False)
+    center = glass.mean(0)
+    n = len(angles)
+    parts.append(make_obj('RaptorR_Mirror_Glass_FL', np.vstack([glass, center]),
+                          [(i, n, (i+1) % n) for i in range(n)], mat='Mat_Mirror_Chrome_Glass', collection=col))
+    lip = ring(.904, 1.001, 1, .400)
+    shell('HousingLower', [rear, lip], rubber, True)
+    painted = [lip, ring(.908, 1.009, 1.003, .398), ring(.922, 1.012, 1, .384),
+               ring(.944, 1.005, .989, .335), ring(.964, .988, .978, .264),
+               ring(.985, .954, .967, .196), ring(1.002, .901, .950, .136)]
+    shell('Cap', painted, PAINT, True)
+    nose = [painted[-1], ring(1.018, .838, .914, .084), ring(1.028, .763, .854, .060),
+            ring(1.035, .670, .734, .042), ring(1.038, .516, .544, .030),
+            ring(1.040, .30, .32, .020), ring(1.041, 0, 0, 0)]
+    shell('Nose', nose, PAINT, True)
+
+    # The signal is vertical, wrapping around the outboard corner next to
+    # the glass. Interpolate through the actual shell for each horizontal rib.
+    def strip(name, rings, lo, hi, offset, mat):
+        p = []
+        for r in rings:
+            outer = np.vstack([r[-24:], r[:25]])
+            z = np.linspace(lo, hi, 16)
+            x = np.interp(z, outer[:, 2], outer[:, 0])
+            y = np.interp(z, outer[:, 2], outer[:, 1])
+            p.append(np.stack([x, y+offset, z], 1))
+        parts.append(grid_obj('RaptorR_Mirror_' + name + '_FL', np.array(p), mat=mat,
+                              collection=col, outward=(0, 1, 0)))
+    strip('TurnSignal', painted[:4], 1.375, 1.463, .0025, 'Mat_Taillight_Clear_Accent')
+    for i, z in enumerate(np.linspace(1.390, 1.451, 5)):
+        strip(f'SignalRib{i}', painted[1:4], z-.0025, z+.0025, .0035, 'Mat_Exhaust_Tip_SatinBlack')
+
+    def bracket(name, shape, y, depth, bevel, mat=black):
+        parts.append(extrude_profile('RaptorR_Mirror_' + name + '_FL', shape, 'y', depth,
+                                     origin=(0, y, 0), mat=mat, bevel=bevel, segments=4, collection=col))
+    bracket('Sail', [(.987, 1.337), (1.139, 1.348), (1.148, 1.412), (1.080, 1.503),
+                     (1.027, 1.529), (.987, 1.500)], .905, .067, .009)
+    bracket('Arm', [(.983, 1.373), (1.066, 1.383), (1.077, 1.464), (.985, 1.466)], .951, .145, .009)
+    bracket('ArmJoint', rrect(.971, 1.072, 1.383, 1.464, .009), 1.096, .056, .005)
+    bracket('PuddleLamp', rrect(.903, .990, 1.344, 1.381, .014), 1.110, .057, .010, rubber)
+    bracket('SpotLens', rrect(.928, .964, 1.342, 1.349, .003), 1.124, .027, .002, 'Mat_Taillight_Clear_Accent')
+    return {'L': parts, 'R': [mirror_y(p, p.name.replace('_FL', '_FR')) for p in parts]}
 
 def running_boards(col):
     out = []
@@ -108,20 +185,40 @@ def running_boards(col):
     return out
 
 def handles(col):
+    """Body-color pulls, recessed thumb wells, key cylinder and entry sensors."""
     out = []
-    for nm, (x0, x1) in (('F', (0.060, 0.270)), ('R', (-0.965, -0.760))):
+    pocket = bpy.data.materials.get(PAINT)
+    if pocket:
+        pocket = pocket.copy()
+        pocket.name = 'Mat_Handle_Recess'
+        bs = pocket.node_tree.nodes.get('Principled BSDF')
+        bs.inputs['Base Color'].default_value = (.102, .002, .004, 1)
+        bs.inputs['Roughness'].default_value = .38
+        bs.inputs['Coat Weight'].default_value = .16
+
+    for nm, (x0, x1) in (('F', (.026, .292)), ('R', (-.973, -.709))):
         mid = (x0 + x1) / 2
-        def handle_surface(x, z):
-            bow = np.clip(1 - ((x - mid) / ((x1 - x0) / 2)) ** 4, 0, 1)
-            return D.Y_SIDE(x, z) + 0.009 + 0.022 * bow
-        P = rrect(x0, x1, 1.240, 1.277, 0.013)
-        ob = outline_panel(f'RaptorR_Door_Handle_{nm}', P, Surf('side', handle_surface),
-                           h=0.008, hem=0.012, roll=0.005, mat=PAINT, collection=col)
-        cup = outline_panel(f'RaptorR_Door_HandleCup_{nm}', rrect(x0 + 0.014, x1 - 0.020, 1.219, 1.263, 0.020),
-                            Surf('side', lambda x, z: D.Y_SIDE(x, z) + 0.0015), h=0.008, hem=0.002,
-                            mat='Mat_Trim_Matte_Black', collection=col)
-        out.append((ob, mirror_y(ob, ob.name + '_R'))); out.append((cup, mirror_y(cup, cup.name + '_R')))
-        ob.name += '_L'; cup.name += '_L'
+        half = (x1 - x0) / 2
+        def pull(x, z):
+            bow = np.clip(1 - ((x - mid) / half) ** 4, 0, 1)
+            crown = np.clip(1 - ((z - 1.233) / .025) ** 2, 0, 1)
+            return D.Y_SIDE(x, z) + .008 + .028 * bow + .004 * crown
+        handle = outline_panel(f'RaptorR_Door_Handle_{nm}_L', rrect(x0, x1, 1.210, 1.256, .010),
+                               Surf('side', pull), h=.006, bnd=.003, hem=.017, roll=.008,
+                               mat=PAINT, collection=col)
+        cup = outline_panel(f'RaptorR_Door_HandleCup_{nm}_L', rrect(mid-.063, mid+.063, 1.183, 1.282, .029),
+                            Surf('side', lambda x, z: D.Y_SIDE(x, z)+.002), h=.007, bnd=.003,
+                            hem=.003, roll=.003, mat=pocket, collection=col)
+        for part in (handle, cup):
+            out.append((part, mirror_y(part, part.name[:-1] + 'R')))
+        if nm == 'F':
+            key = [(x0+.035+.009*np.cos(t), 1.233+.009*np.sin(t)) for t in np.linspace(0, 2*np.pi, 28, endpoint=False)]
+            outline_panel('RaptorR_Door_Handle_F_L_Lock', key, Surf('side', pull), offset=.001,
+                          h=.003, bnd=.0015, hem=.002, roll=.001, mat='Mat_Chrome_Hardware', collection=col)
+            sensor = outline_panel('RaptorR_Door_Handle_F_L_Sensor', rrect(x1-.062, x1-.044, 1.228, 1.238, .003),
+                                   Surf('side', pull), offset=.001, h=.003, bnd=.0015, hem=.001,
+                                   roll=.001, mat='Mat_Grille_Charcoal_Black', collection=col)
+            mirror_y(sensor, 'RaptorR_Door_Handle_F_R_Sensor')
     return out
 
 def fuel_door(col):
@@ -131,16 +228,32 @@ def fuel_door(col):
     return outline_panel('RaptorR_Fuel_Door', P, S, h=0.015, hem=0.010, roll=0.003, mat=PAINT, collection=col)
 
 def fender_vents(col):
-    out = []
-    bez = [(1.212, 1.292), (1.290, 1.300), (1.400, 1.335), (1.478, 1.372), (1.470, 1.390), (1.380, 1.385), (1.300, 1.360), (1.215, 1.312)]
-    S = Surf('side', lambda x, z: D.Y_SIDE(x, z) + 0.006)
-    b = outline_panel('RaptorR_Fender_Vent_Bezel', bez, S, h=0.01, hem=0.010, roll=0.004, mat='Mat_Fender_Flare_Satin', collection=col)
-    th = [(1.228, 1.300), (1.300, 1.310), (1.400, 1.342), (1.455, 1.372), (1.380, 1.376), (1.300, 1.352), (1.230, 1.310)]
-    t = outline_panel('RaptorR_Fender_Vent_Throat', th, Surf('side', lambda x, z: D.Y_SIDE(x, z) - 0.010), h=0.01, hem=0.0, hem_outer=False,
-                      mat='Mat_Grille_Charcoal_Black', collection=col)
-    out = [(b, mirror_y(b, 'RaptorR_Fender_Vent_Bezel_R')), (t, mirror_y(t, 'RaptorR_Fender_Vent_Throat_R'))]
-    b.name = 'RaptorR_Fender_Vent_Bezel_L'; t.name = 'RaptorR_Fender_Vent_Throat_L'
-    return out
+    """Rear-facing extractor with a raised leading blade and a recessed, louvered throat."""
+    parts = []
+    def layer(label, path, height, mat, roll=.003):
+        # The lip overlaps the roll at the top of the fender.
+        def base(x, z):
+            t = np.clip((z-D.Z_SHOULDER(x))/.060, 0, 1)
+            return D.Y_SIDE(x, z) - .060*(1-np.sqrt(1-t*t)) + height
+        ob = outline_panel('RaptorR_Fender_Vent_' + label + '_L', path, Surf('side', base),
+                           h=.006, bnd=.0025, hem=height+.002, roll=roll, mat=mat, collection=col)
+        parts.append((ob, mirror_y(ob, ob.name[:-1] + 'R')))
+
+    bezel = [(1.224, 1.284), (1.317, 1.285), (1.345, 1.292), (1.454, 1.355),
+             (1.481, 1.364), (1.574, 1.370), (1.618, 1.399), (1.607, 1.407),
+             (1.386, 1.407), (1.351, 1.403), (1.328, 1.392), (1.216, 1.295)]
+    layer('Bezel', bezel, .009, 'Mat_Grille_Charcoal_Black')
+    layer('Throat', [(1.259, 1.297), (1.305, 1.299), (1.416, 1.393), (1.366, 1.393)],
+          .010, 'Mat_Eng_Smooth_BlackPlastic')
+    layer('Blade', [(1.312, 1.295), (1.341, 1.301), (1.456, 1.366), (1.568, 1.377),
+                    (1.600, 1.398), (1.430, 1.398), (1.412, 1.389)], .022, 'Mat_Fender_Flare_Satin')
+    layer('TrailingLip', [(1.228, 1.296), (1.258, 1.296), (1.365, 1.394), (1.338, 1.389)],
+          .018, 'Mat_Fender_Flare_Satin')
+    for i, z in enumerate(np.linspace(1.307, 1.382, 5)):
+        x = 1.259 + 1.13*(z-1.297)
+        layer(f'Louver{i}', [(x, z), (x+.055, z), (x+.060, z+.004), (x+.005, z+.004)],
+              .014, 'Mat_Trim_Matte_Black', .001)
+    return parts
 
 def hood_extractor(col):
     """Raptor R power-dome heat extractor: four vented pods at the rear of the dome."""
@@ -166,9 +279,12 @@ def hood_extractor(col):
 def cowl_and_wipers(col):
     out = []
     rows = []
-    for y in np.linspace(-0.86, 0.86, 35):
+    # Recess the water channel beneath the rear hem of the hood. A flat
+    # bridge to the glass crosses the swept path as the hood opens.
+    for y in np.linspace(-.842, .842, 71):
         xb = D.WS_BASE_X(abs(y)); zb = D.WS_BASE_Z(abs(y))
-        rows.append([(D.HOOD_REAR_X - 0.004, y, D.Z_HOOD(np.array([D.HOOD_REAR_X]), np.array([y]))[0] - 0.006), (xb + 0.004, y, zb - 0.004)])
+        rows.append([(D.HOOD_REAR_X - .002, y, 1.438), (1.239, y, 1.438),
+                     (xb + .005, y, 1.441), (xb, y, 1.449), (xb, y, zb)])
     out.append(grid_obj('RaptorR_Cowl_Grille', np.array(rows), mat='Mat_Trim_Matte_Black', collection=col))
     for (y0, y1) in ((-0.80, -0.05), (0.02, 0.62)):
         pts = []
@@ -179,38 +295,77 @@ def cowl_and_wipers(col):
         out.append(grid_obj('RaptorR_Cowl_WiperBlade', P, mat='Mat_Trim_Matte_Black', collection=col))
     return out
 
-def decal(col, name, mat, x0, x1, z0, z1, side, u_of, v_of, clip=None, h=0.02):
-    """UV-mapped decal patch floating 1.5 mm off the body side; `clip` = flare outer edge (x,z) to stay above."""
-    sgn = 1 if side == 'L' else -1
-    S = Surf('side', lambda x, z: D.Y_SIDE(x, z) + 0.0015)
-    P = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
-    if clip is not None:
-        C = np.array(sorted(clip)); zf = lambda x: float(np.interp(x, C[:, 0], C[:, 1])) + 0.006
-        xs = np.linspace(x0, x1, 40)
-        lower = [(x, max(z0, min(zf(x), z1 - 0.004))) for x in xs]
-        P = lower + [(x1, z1), (x0, z1)]
-    ob = outline_panel(name, P, S, h=h, hem=0.0, hem_outer=False, mat=mat, collection=col)
+def _vinyl(mat):
+    """Match the charcoal print and muted orange under the studio's lights."""
+    material = bpy.data.materials.get(mat)
+    if not material or not material.use_nodes:
+        return
+    tree = material.node_tree
+    bs = next(n for n in tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    tex = next(n for n in tree.nodes if n.type == 'TEX_IMAGE')
+    tint = tree.nodes.new('ShaderNodeMix')
+    tint.data_type = 'RGBA'
+    tint.location = (-270, 340)
+    tint.blend_type = 'MULTIPLY'
+    tint.inputs[0].default_value = 1
+    tint.inputs[7].default_value = (.26, .25, .26, 1)
+    tree.links.new(tex.outputs['Color'], tint.inputs[6])
+    tree.links.new(tint.outputs[2], bs.inputs['Base Color'])
+    alpha = tree.nodes.new('ShaderNodeMath')
+    alpha.location = (-270, 100)
+    alpha.operation = 'MULTIPLY'
+    alpha.inputs[1].default_value = .83
+    tree.links.new(tex.outputs['Alpha'], alpha.inputs[0])
+    tree.links.new(alpha.outputs[0], bs.inputs['Alpha'])
+    bs.inputs['Specular IOR Level'].default_value = .18
+
+
+def decal(col, name, mat, outline, side, uv):
+    """Wrap the film to the body curvature with a paint reveal around lamps."""
+    s = 1 if side == 'L' else -1
+    surface = Surf('side', lambda x, z: s * (D.Y_SIDE(x, z) + .0013), sign=s)
+    ob = outline_panel(name, outline, surface, h=.014, hem=0, mat=mat, collection=col)
     me = ob.data
-    if side == 'R':
-        for v in me.vertices: v.co.y = -v.co.y
-        me.flip_normals()
     uvl = me.uv_layers.new(name='UVMap')
-    for poly in me.polygons:
-        for li in poly.loop_indices:
-            co = me.vertices[me.loops[li].vertex_index].co
-            uvl.data[li].uv = (u_of(co.x, co.z), v_of(co.x, co.z))
+    for loop in me.loops:
+        co = me.vertices[loop.vertex_index].co
+        uvl.data[loop.index].uv = uv(co.x, co.z)
     return ob
 
+
 def decals(col):
+    # The upper script is almost upright. Use separate horizontal scales for
+    # script and striped R, with the transition inside the unprinted gutter.
+    def bedside(x, z):
+        top = min(1., max(0., (z - 1.250) / .012))
+        script = (-x - 1.707) / 1.091
+        stripe = (-x - 1.781) / 1.123
+        u = stripe + (script - stripe)*top
+        if side == 'R':
+            u = 1 - u
+        u += .255*(z-1.324)*top + .155*(z-1.110)*(1-top)
+        v = float(np.interp(z, [.844, 1.245, 1.265, 1.392], [.015, .761, .790, .997]))
+        return min(.992, max(.008, u)), v
+
+    # Trim the film before the angled lamp recess and along the full crown
+    # of each arch. The passenger-side lettering stays readable from outside.
+    bed = [(-1.760, 1.392), (-2.650, 1.392), (-2.650, 1.203), (-2.663, 1.161),
+           (-2.713, 1.084), (-2.794, .985), (-2.841, .941), (-2.898, .923),
+           (-2.938, .923), (-2.938, .851), (-2.449, .851)]
+    rear = spline(REAR_OUTER, 200)
+    bed.extend((x, z) for x, z in rear[::-1] if -2.449 < x < -1.760)
+    front = spline(FRONT_OUTER, 200)
+    fender = [(1.203, .790), (1.199, 1.241), (1.798, 1.241)]
+    fender.extend((x, z) for x, z in front[::-1] if x < 1.798 and z > .790)
+
     out = []
-    out.append(decal(col, 'RaptorR_Graphic_Bedside_L', 'Mat_Graphic_Bedside_R_L', -2.972, -1.660, 0.858, 1.400, 'L',
-                     lambda x, z: -0.762 * x - 1.265, lambda x, z: 1.792 * z - 1.537, clip=D.FLARE_R_OUT))
-    out.append(decal(col, 'RaptorR_Graphic_Bedside_R', 'Mat_Graphic_Bedside_R_R', -2.972, -1.660, 0.858, 1.400, 'R',
-                     lambda x, z: 0.762 * x + 2.265, lambda x, z: 1.792 * z - 1.537, clip=D.FLARE_R_OUT))
+    _vinyl('Mat_Graphic_Fender_Dash')
     for side in ('L', 'R'):
-        out.append(decal(col, f'RaptorR_Graphic_Fender_F{side}', 'Mat_Graphic_Fender_Dash', 1.200, 1.640, 0.740, 1.250, side,
-                         lambda x, z: -1.996 * x + 3.304, lambda x, z: 1.919 * z - 0.030 * x - 0.157 * 1.0 - 1.175,
-                         clip=[p for p in D.FLARE_F_OUT if p[0] < 1.85]))
+        mat = f'Mat_Graphic_Bedside_R_{side}'
+        _vinyl(mat)
+        out.append(decal(col, f'RaptorR_Graphic_Bedside_{side}', mat, bed, side, bedside))
+        out.append(decal(col, f'RaptorR_Graphic_Fender_F{side}', 'Mat_Graphic_Fender_Dash',
+                         fender, side, lambda x, z: (.975 - 1.59*(x-1.199), .024 + 2.12*(z-.790))))
     return out
 
 def hood_decal(col):
