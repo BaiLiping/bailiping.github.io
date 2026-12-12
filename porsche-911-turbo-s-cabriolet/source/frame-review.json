@@ -1,6 +1,6 @@
 {
-  "vehicle": "2026 Porsche 911 Turbo S Cabriolet (992.2), Gentian Blue Metallic, black textile roof",
-  "revision": "8822f066436f",
+  "vehicle": "Porsche 911 Turbo S Cabriolet (992.2) · Gentian Blue Metallic",
+  "revision": "a7ceb936dab8",
   "frames": [
     {
       "id": "view-00",
@@ -10,9 +10,18 @@
       "photo": "porsche-views/view-00.webp",
       "render": "comparisons/current/view-00.webp",
       "camera": "source/cameras.json#view-00",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Looking back along the left sill, the painted quarter now extends from the door seam to the wheel arch. The Turbo intake ends in a recessed dark pocket. A small highlight remains low beside the door. Checked the lid shut line and crest, fender crowns and lamp bezels, the bumper shelf crease, outer intakes with their vertical flaps and the central intake, the front wheel and the door's curved front shut line. The bumper's lower outer corners read slightly narrow and the headlamp interior lighter than in the photograph. The silhouette overlap is 97.1%. The median boundary distance is 6.0 px and the 95th percentile is 26.8 px at 3840 px width."
+      "note": "The near intake follows the bumper opening closely. A wider strip of grille shows beside the innermost vane.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 15.0 px.",
+      "render_sha256": "b189316b69e594b51bf701adefe3ef53e58b0e5a35ec9792718fa530e4963965",
+      "outline": "comparisons/outline/view-00.png",
+      "outer_envelope": {
+        "median_px": 3.0,
+        "p95_px": 15.0,
+        "span_px": 2388,
+        "cutoff_y": 1390,
+        "samples": 6001
+      }
     },
     {
       "id": "view-01",
@@ -22,9 +31,18 @@
       "photo": "porsche-views/view-01.webp",
       "render": "comparisons/current/view-01.webp",
       "camera": "source/cameras.json#view-01",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the lid shut line and crest, fender crowns and lamp bezels, the bumper shelf crease, outer intakes with their vertical flaps and the central intake, the front wheel and the door's curved front shut line. The bumper's lower outer corners read slightly narrow and the headlamp interior lighter than in the photograph. The silhouette overlap is 97.0%. The median boundary distance is 6.4 px and the 95th percentile is 24.0 px at 3840 px width."
+      "note": "The left headlight follows the angle of the fender, with its lower tip slightly below the photo.\nSampled outer edge at 3840 × 2160 · median 5.0 px · 95th percentile 24.0 px.",
+      "render_sha256": "4b17b7cbf0738d59b6ae06a803f0ceab8b9de20f28bff7fa6d73bfab38ba42cf",
+      "outline": "comparisons/outline/view-01.png",
+      "outer_envelope": {
+        "median_px": 5.0,
+        "p95_px": 24.0,
+        "span_px": 2764,
+        "cutoff_y": 1390,
+        "samples": 6762
+      }
     },
     {
       "id": "view-02",
@@ -34,9 +52,18 @@
       "photo": "porsche-views/view-02.webp",
       "render": "comparisons/current/view-02.webp",
       "camera": "source/cameras.json#view-02",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the lid shut line and crest, fender crowns and lamp bezels, the bumper shelf crease, outer intakes with their vertical flaps and the central intake, the front wheel and the door's curved front shut line. The bumper's lower outer corners read slightly narrow and the headlamp interior lighter than in the photograph. The silhouette overlap is 97.5%. The median boundary distance is 5.6 px and the 95th percentile is 24.4 px at 3840 px width."
+      "note": "The left intake narrows toward the wheel as in the photo. Its outer edge ends slightly farther forward.\nSampled outer edge at 3840 × 2160 · median 3.6 px · 95th percentile 33.1 px.",
+      "render_sha256": "99f434546c6c71a2edeba473265b17a2699c7c61aa2adc3734afcaf243707f54",
+      "outline": "comparisons/outline/view-02.png",
+      "outer_envelope": {
+        "median_px": 3.61,
+        "p95_px": 33.13,
+        "span_px": 3184,
+        "cutoff_y": 1390,
+        "samples": 7508
+      }
     },
     {
       "id": "view-03",
@@ -46,9 +73,18 @@
       "photo": "porsche-views/view-03.webp",
       "render": "comparisons/current/view-03.webp",
       "camera": "source/cameras.json#view-03",
-      "revision": "8822f066436f",
-      "status": "verified",
-      "note": "Checked both wheel centres and arches, the door outline (curved front and rear shut lines triangulated from 15 frames), the fair door skin, the teardrop mirror, sill and skirt, the side-window line and quarter-glass tip, the fastback soft-top profile and the Turbo side intake. The side cameras and the front/rear cameras disagree by about 1-2 cm at the nose and tail, so those ends sit between the two. The silhouette overlap is 97.6%. The median boundary distance is 4.0 px and the 95th percentile is 25.6 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "fix",
+      "note": "The left side marker starts at the right height but its housing stops short of the wheel arch.\nSampled outer edge at 3840 × 2160 · median 4.2 px · 95th percentile 28.2 px.",
+      "render_sha256": "b2c2f2d80c83536c8b724a0b3d61072202630915cbfcfb6ade3ae0d884f1d113",
+      "outline": "comparisons/outline/view-03.png",
+      "outer_envelope": {
+        "median_px": 4.24,
+        "p95_px": 28.18,
+        "span_px": 3376,
+        "cutoff_y": 1390,
+        "samples": 7869
+      }
     },
     {
       "id": "view-04",
@@ -58,9 +94,18 @@
       "photo": "porsche-views/view-04.webp",
       "render": "comparisons/current/view-04.webp",
       "camera": "source/cameras.json#view-04",
-      "revision": "8822f066436f",
-      "status": "verified",
-      "note": "In profile the left rocker reaches the rear wheel opening. The liner sits behind the rolled arch, and the corner outlet behind the tire has a dark interior. Checked both wheel centres and arches, the door outline (curved front and rear shut lines triangulated from 15 frames), the fair door skin, the teardrop mirror, sill and skirt, the side-window line and quarter-glass tip, the fastback soft-top profile and the Turbo side intake. The side cameras and the front/rear cameras disagree by about 1-2 cm at the nose and tail, so those ends sit between the two. The silhouette overlap is 97.9%. The median boundary distance is 4.0 px and the 95th percentile is 23.6 px at 3840 px width. The rear brake disc cover obscures the bright damper reflection above the disc in the gaps between the upper spokes."
+      "revision": "a7ceb936dab8",
+      "status": "fix",
+      "note": "The front lip meets the wheel opening at the right height, but the underside drops too steeply below the intake.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 22.8 px.",
+      "render_sha256": "44b0af3560a7cbdd471a67f7fc9c93891f6417c641b83857e04636c3fffb84b4",
+      "outline": "comparisons/outline/view-04.png",
+      "outer_envelope": {
+        "median_px": 3.0,
+        "p95_px": 22.8,
+        "span_px": 3366,
+        "cutoff_y": 1390,
+        "samples": 7904
+      }
     },
     {
       "id": "view-05",
@@ -70,9 +115,18 @@
       "photo": "porsche-views/view-05.webp",
       "render": "comparisons/current/view-05.webp",
       "camera": "source/cameras.json#view-05",
-      "revision": "8822f066436f",
-      "status": "verified",
-      "note": "Checked both wheel centres and arches, the door outline (curved front and rear shut lines triangulated from 15 frames), the fair door skin, the teardrop mirror, sill and skirt, the side-window line and quarter-glass tip, the fastback soft-top profile and the Turbo side intake. The side cameras and the front/rear cameras disagree by about 1-2 cm at the nose and tail, so those ends sit between the two. The silhouette overlap is 98.0%. The median boundary distance is 4.0 px and the 95th percentile is 22.3 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "fix",
+      "note": "The outer wing tip sits lower and projects farther back than in the photo.\nSampled outer edge at 3840 × 2160 · median 6.0 px · 95th percentile 35.2 px.",
+      "render_sha256": "3250b35ee43745cd288528143358a9c221ac39ff299e1987c2ea3c2d186b8dbe",
+      "outline": "comparisons/outline/view-05.png",
+      "outer_envelope": {
+        "median_px": 6.0,
+        "p95_px": 35.17,
+        "span_px": 3260,
+        "cutoff_y": 1390,
+        "samples": 7765
+      }
     },
     {
       "id": "view-06",
@@ -82,9 +136,18 @@
       "photo": "porsche-views/view-06.webp",
       "render": "comparisons/current/view-06.webp",
       "camera": "source/cameras.json#view-06",
-      "revision": "8822f066436f",
-      "status": "verified",
-      "note": "The left rear bumper outlet has a continuous painted outer edge and a recessed black lining. Checked the rear wheel and arch, the haunch and quarter skin (one fair surface from the door gap round the tail), the soft-top fastback and rear window, the light band with its lettering, the deck at the soft-top hem, the rebuilt lower tail (valance, diffuser, exhaust surrounds, reflectors, plate recess, corner ducts) and the exhaust outlets. The silhouette overlap is 98.1%. The median boundary distance is 4.0 px and the 95th percentile is 19.6 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "fix",
+      "note": "The left exhaust trim sits low and the dark recess extends too far toward the wheel.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 22.0 px.",
+      "render_sha256": "b4165f4af21fef36188c1330031ce024e8d3dff02bbc0c2302e72d6d340c36ec",
+      "outline": "comparisons/outline/view-06.png",
+      "outer_envelope": {
+        "median_px": 3.0,
+        "p95_px": 22.02,
+        "span_px": 2974,
+        "cutoff_y": 1390,
+        "samples": 7183
+      }
     },
     {
       "id": "view-07",
@@ -94,9 +157,18 @@
       "photo": "porsche-views/view-07.webp",
       "render": "comparisons/current/view-07.webp",
       "camera": "source/cameras.json#view-07",
-      "revision": "8822f066436f",
-      "status": "verified",
-      "note": "Checked the rear wheel and arch, the haunch and quarter skin (one fair surface from the door gap round the tail), the soft-top fastback and rear window, the light band with its lettering, the deck at the soft-top hem, the rebuilt lower tail (valance, diffuser, exhaust surrounds, reflectors, plate recess, corner ducts) and the exhaust outlets. The silhouette overlap is 97.6%. The median boundary distance is 6.0 px and the 95th percentile is 20.0 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "fix",
+      "note": "The far end of the spoiler blends into its support and loses the thin overhang in the photo.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 27.0 px.",
+      "render_sha256": "b9318e072cc514c64e4628a710eda2eb8f645025ad86e7935b8e7a95dd502891",
+      "outline": "comparisons/outline/view-07.png",
+      "outer_envelope": {
+        "median_px": 3.0,
+        "p95_px": 27.02,
+        "span_px": 2631,
+        "cutoff_y": 1390,
+        "samples": 6487
+      }
     },
     {
       "id": "view-08",
@@ -106,9 +178,18 @@
       "photo": "porsche-views/view-08.webp",
       "render": "comparisons/current/view-08.webp",
       "camera": "source/cameras.json#view-08",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the rear wheel and arch, the haunch and quarter skin (one fair surface from the door gap round the tail), the soft-top fastback and rear window, the light band with its lettering, the deck at the soft-top hem, the rebuilt lower tail (valance, diffuser, exhaust surrounds, reflectors, plate recess, corner ducts) and the exhaust outlets. The silhouette overlap is 97.6%. The median boundary distance is 6.0 px and the 95th percentile is 22.0 px at 3840 px width."
+      "note": "The twin exhaust surround follows the photographed angle and pinched center. The inner pipes are more visible.\nSampled outer edge at 3840 × 2160 · median 2.2 px · 95th percentile 26.2 px.",
+      "render_sha256": "4ff2671232f6305fb29749603c853f0ec0491200aa6be1b3fc7c263f9c39fd59",
+      "outline": "comparisons/outline/view-08.png",
+      "outer_envelope": {
+        "median_px": 2.24,
+        "p95_px": 26.25,
+        "span_px": 2400,
+        "cutoff_y": 1390,
+        "samples": 6056
+      }
     },
     {
       "id": "view-09",
@@ -118,9 +199,18 @@
       "photo": "porsche-views/view-09.webp",
       "render": "comparisons/current/view-09.webp",
       "camera": "source/cameras.json#view-09",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the rear wheel and arch, the haunch and quarter skin (one fair surface from the door gap round the tail), the soft-top fastback and rear window, the light band with its lettering, the deck at the soft-top hem, the rebuilt lower tail (valance, diffuser, exhaust surrounds, reflectors, plate recess, corner ducts) and the exhaust outlets. The silhouette overlap is 97.8%. The median boundary distance is 5.6 px and the 95th percentile is 18.0 px at 3840 px width."
+      "note": "The parking sensor and inner end of the left reflector line up with the photo.\nSampled outer edge at 3840 × 2160 · median 2.8 px · 95th percentile 17.0 px.",
+      "render_sha256": "5ab5a3d1d91bb645eeaff91a34945f382628ae208f83ce76ae35de29c7ce89ae",
+      "outline": "comparisons/outline/view-09.png",
+      "outer_envelope": {
+        "median_px": 2.83,
+        "p95_px": 16.97,
+        "span_px": 2077,
+        "cutoff_y": 1390,
+        "samples": 5533
+      }
     },
     {
       "id": "view-10",
@@ -130,9 +220,18 @@
       "photo": "porsche-views/view-10.webp",
       "render": "comparisons/current/view-10.webp",
       "camera": "source/cameras.json#view-10",
-      "revision": "8822f066436f",
-      "status": "verified",
-      "note": "Checked the rear wheel and arch, the haunch and quarter skin (one fair surface from the door gap round the tail), the soft-top fastback and rear window, the light band with its lettering, the deck at the soft-top hem, the rebuilt lower tail (valance, diffuser, exhaust surrounds, reflectors, plate recess, corner ducts) and the exhaust outlets. The silhouette overlap is 97.9%. The median boundary distance is 4.0 px and the 95th percentile is 17.2 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "fix",
+      "note": "The left taillight housing reaches too far toward the wheel arch and its clear strip starts too far left.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 18.0 px.",
+      "render_sha256": "765945db346a7ee17d6e42e440fa62c9bb7c506211ab97895241112dc09bd292",
+      "outline": "comparisons/outline/view-10.png",
+      "outer_envelope": {
+        "median_px": 3.0,
+        "p95_px": 18.03,
+        "span_px": 1878,
+        "cutoff_y": 1390,
+        "samples": 5354
+      }
     },
     {
       "id": "view-11",
@@ -142,9 +241,18 @@
       "photo": "porsche-views/view-11.webp",
       "render": "comparisons/current/view-11.webp",
       "camera": "source/cameras.json#view-11",
-      "revision": "8822f066436f",
-      "status": "fix",
-      "note": "The rear was rebuilt (quarters, bumper, light band, deck and lower tail). Still different: the valance and lower blade edge end about 1 cm above the photographed outline and the lower outer corners are slightly narrow; the wing, deck grille and plinth are the earlier parts. The silhouette overlap is 97.4%. The median boundary distance is 8.0 px and the 95th percentile is 18.0 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "verified",
+      "note": "The Turbo S badge sits above the rear camera at the photographed height, with heavier lettering.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 18.8 px.",
+      "render_sha256": "59cec0dd9554bf8889017daddbbc89184c47edd5157c6345187fd10108cb6bfb",
+      "outline": "comparisons/outline/view-11.png",
+      "outer_envelope": {
+        "median_px": 3.0,
+        "p95_px": 18.75,
+        "span_px": 1699,
+        "cutoff_y": 1390,
+        "samples": 5269
+      }
     },
     {
       "id": "view-12",
@@ -154,9 +262,18 @@
       "photo": "porsche-views/view-12.webp",
       "render": "comparisons/current/view-12.webp",
       "camera": "source/cameras.json#view-12",
-      "revision": "8822f066436f",
-      "status": "fix",
-      "note": "The rear plate and its inscription sit fully in front of the mounting recess. The rear was rebuilt (quarters, bumper, light band, deck and lower tail). Still different: the valance and lower blade edge end about 1 cm above the photographed outline and the lower outer corners are slightly narrow; the wing, deck grille and plinth are the earlier parts. The silhouette overlap is 97.0%. The median boundary distance is 8.0 px and the 95th percentile is 18.0 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "verified",
+      "note": "The light bar and Porsche lettering line up across the center. The grille behind the wing sits slightly high.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 19.1 px.",
+      "render_sha256": "cb21d5c7a8e75cb3a42a527ce06ff2e1494951b9314db0150822cf918aa0e1f4",
+      "outline": "comparisons/outline/view-12.png",
+      "outer_envelope": {
+        "median_px": 4.0,
+        "p95_px": 19.1,
+        "span_px": 1692,
+        "cutoff_y": 1390,
+        "samples": 5237
+      }
     },
     {
       "id": "view-13",
@@ -166,9 +283,18 @@
       "photo": "porsche-views/view-13.webp",
       "render": "comparisons/current/view-13.webp",
       "camera": "source/cameras.json#view-13",
-      "revision": "8822f066436f",
-      "status": "fix",
-      "note": "The rear was rebuilt (quarters, bumper, light band, deck and lower tail). Still different: the valance and lower blade edge end about 1 cm above the photographed outline and the lower outer corners are slightly narrow; the wing, deck grille and plinth are the earlier parts. The silhouette overlap is 97.4%. The median boundary distance is 6.0 px and the 95th percentile is 18.0 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "verified",
+      "note": "The diffuser follows the lower bumper contour. The right mirror sits slightly below the photographed mirror.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 19.4 px.",
+      "render_sha256": "3bac2c633c7dcd9ebfb1c8523a0a676c51116dd6d221d0b5ba6b1d9a4882194c",
+      "outline": "comparisons/outline/view-13.png",
+      "outer_envelope": {
+        "median_px": 4.0,
+        "p95_px": 19.42,
+        "span_px": 1704,
+        "cutoff_y": 1390,
+        "samples": 5283
+      }
     },
     {
       "id": "view-14",
@@ -178,9 +304,18 @@
       "photo": "porsche-views/view-14.webp",
       "render": "comparisons/current/view-14.webp",
       "camera": "source/cameras.json#view-14",
-      "revision": "8822f066436f",
-      "status": "fix",
-      "note": "The rear was rebuilt (quarters, bumper, light band, deck and lower tail). Still different: the valance and lower blade edge end about 1 cm above the photographed outline and the lower outer corners are slightly narrow; the wing, deck grille and plinth are the earlier parts. The silhouette overlap is 97.1%. The median boundary distance is 6.0 px and the 95th percentile is 20.4 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "verified",
+      "note": "The left shoulder follows the outline above the wing. The right taillight has a rounder outer corner.\nSampled outer edge at 3840 × 2160 · median 4.5 px · 95th percentile 21.2 px.",
+      "render_sha256": "5d9f76e2bfd6d0fb619088648b2b9d3dc34911fe2273acebd5dced69faaddb8a",
+      "outline": "comparisons/outline/view-14.png",
+      "outer_envelope": {
+        "median_px": 4.47,
+        "p95_px": 21.19,
+        "span_px": 1703,
+        "cutoff_y": 1390,
+        "samples": 5290
+      }
     },
     {
       "id": "view-15",
@@ -190,9 +325,18 @@
       "photo": "porsche-views/view-15.webp",
       "render": "comparisons/current/view-15.webp",
       "camera": "source/cameras.json#view-15",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the rear wheel and arch, the haunch and quarter skin (one fair surface from the door gap round the tail), the soft-top fastback and rear window, the light band with its lettering, the deck at the soft-top hem, the rebuilt lower tail (valance, diffuser, exhaust surrounds, reflectors, plate recess, corner ducts) and the exhaust outlets. The silhouette overlap is 97.8%. The median boundary distance is 4.4 px and the 95th percentile is 18.0 px at 3840 px width."
+      "note": "The seam alongside the right wing tip meets the rear fender near the photographed junction.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 17.3 px.",
+      "render_sha256": "5f4c373d59b6819a65cf50982bf8856e1a4853974f9ad0ec4edd37d4989436ae",
+      "outline": "comparisons/outline/view-15.png",
+      "outer_envelope": {
+        "median_px": 3.0,
+        "p95_px": 17.34,
+        "span_px": 1813,
+        "cutoff_y": 1390,
+        "samples": 5313
+      }
     },
     {
       "id": "view-16",
@@ -202,9 +346,18 @@
       "photo": "porsche-views/view-16.webp",
       "render": "comparisons/current/view-16.webp",
       "camera": "source/cameras.json#view-16",
-      "revision": "8822f066436f",
-      "status": "verified",
-      "note": "Checked the rear wheel and arch, the haunch and quarter skin (one fair surface from the door gap round the tail), the soft-top fastback and rear window, the light band with its lettering, the deck at the soft-top hem, the rebuilt lower tail (valance, diffuser, exhaust surrounds, reflectors, plate recess, corner ducts) and the exhaust outlets. The silhouette overlap is 97.9%. The median boundary distance is 4.0 px and the 95th percentile is 20.0 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "fix",
+      "note": "The lower lip forms a flat ledge below the right bumper vents and misses the upward curve around the corner.\nSampled outer edge at 3840 × 2160 · median 2.8 px · 95th percentile 19.9 px.",
+      "render_sha256": "e24cda78cf01020646d4102934a248fada35d0cd2196926b121bb27979817c95",
+      "outline": "comparisons/outline/view-16.png",
+      "outer_envelope": {
+        "median_px": 2.83,
+        "p95_px": 19.94,
+        "span_px": 1964,
+        "cutoff_y": 1390,
+        "samples": 5498
+      }
     },
     {
       "id": "view-17",
@@ -214,9 +367,18 @@
       "photo": "porsche-views/view-17.webp",
       "render": "comparisons/current/view-17.webp",
       "camera": "source/cameras.json#view-17",
-      "revision": "8822f066436f",
-      "status": "verified",
-      "note": "Checked the rear wheel and arch, the haunch and quarter skin (one fair surface from the door gap round the tail), the soft-top fastback and rear window, the light band with its lettering, the deck at the soft-top hem, the rebuilt lower tail (valance, diffuser, exhaust surrounds, reflectors, plate recess, corner ducts) and the exhaust outlets. The silhouette overlap is 97.9%. The median boundary distance is 4.4 px and the 95th percentile is 19.2 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "fix",
+      "note": "The vent beside the right reflector has a wide black opening and lacks the narrow curved upper lip.\nSampled outer edge at 3840 × 2160 · median 2.2 px · 95th percentile 16.0 px.",
+      "render_sha256": "9d6bcc68ed9e67f3530a0cf435788cf27666e07fa73fcbcb6f85aef996e5f4e1",
+      "outline": "comparisons/outline/view-17.png",
+      "outer_envelope": {
+        "median_px": 2.24,
+        "p95_px": 16.0,
+        "span_px": 2252,
+        "cutoff_y": 1390,
+        "samples": 5895
+      }
     },
     {
       "id": "view-18",
@@ -226,9 +388,18 @@
       "photo": "porsche-views/view-18.webp",
       "render": "comparisons/current/view-18.webp",
       "camera": "source/cameras.json#view-18",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the rear wheel and arch, the haunch and quarter skin (one fair surface from the door gap round the tail), the soft-top fastback and rear window, the light band with its lettering, the deck at the soft-top hem, the rebuilt lower tail (valance, diffuser, exhaust surrounds, reflectors, plate recess, corner ducts) and the exhaust outlets. The silhouette overlap is 97.9%. The median boundary distance is 4.4 px and the 95th percentile is 18.4 px at 3840 px width."
+      "note": "The grille fins follow the angle seen above the wing, though the horizontal supports show more clearly.\nSampled outer edge at 3840 × 2160 · median 4.5 px · 95th percentile 25.3 px.",
+      "render_sha256": "d2adb2e67fa933e2570042fac636d4326f0299f4f80edefc0c8bcde2015580fb",
+      "outline": "comparisons/outline/view-18.png",
+      "outer_envelope": {
+        "median_px": 4.47,
+        "p95_px": 25.32,
+        "span_px": 2557,
+        "cutoff_y": 1390,
+        "samples": 6477
+      }
     },
     {
       "id": "view-19",
@@ -238,9 +409,18 @@
       "photo": "porsche-views/view-19.webp",
       "render": "comparisons/current/view-19.webp",
       "camera": "source/cameras.json#view-19",
-      "revision": "8822f066436f",
-      "status": "verified",
-      "note": "The right rear bumper wraps around the lined corner outlet. The painted quarter meets the arch on the door side of the tire. Checked the rear wheel and arch, the haunch and quarter skin (one fair surface from the door gap round the tail), the soft-top fastback and rear window, the light band with its lettering, the deck at the soft-top hem, the rebuilt lower tail (valance, diffuser, exhaust surrounds, reflectors, plate recess, corner ducts) and the exhaust outlets. The silhouette overlap is 97.9%. The median boundary distance is 4.0 px and the 95th percentile is 17.6 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "fix",
+      "note": "The blue trim on the lower bumper stops abruptly behind the rear wheel. The photo shows a continuous taper.\nSampled outer edge at 3840 × 2160 · median 3.6 px · 95th percentile 27.1 px.",
+      "render_sha256": "03b9c232d68f59f2feaa991882b30d2fb3f84d710b0e0a341d2f990b07d17ea7",
+      "outline": "comparisons/outline/view-19.png",
+      "outer_envelope": {
+        "median_px": 3.61,
+        "p95_px": 27.15,
+        "span_px": 2841,
+        "cutoff_y": 1390,
+        "samples": 7006
+      }
     },
     {
       "id": "view-20",
@@ -250,9 +430,18 @@
       "photo": "porsche-views/view-20.webp",
       "render": "comparisons/current/view-20.webp",
       "camera": "source/cameras.json#view-20",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the rear wheel and arch, the haunch and quarter skin (one fair surface from the door gap round the tail), the soft-top fastback and rear window, the light band with its lettering, the deck at the soft-top hem, the rebuilt lower tail (valance, diffuser, exhaust surrounds, reflectors, plate recess, corner ducts) and the exhaust outlets. The silhouette overlap is 98.0%. The median boundary distance is 4.0 px and the 95th percentile is 20.0 px at 3840 px width."
+      "note": "The right intake ends beside the door seam at the photographed height, with a rounder lower tip.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 21.9 px.",
+      "render_sha256": "1a3842f1f3d6aff81b671f976614be0a3d0e3f282faf7f759c29ee4486d138c5",
+      "outline": "comparisons/outline/view-20.png",
+      "outer_envelope": {
+        "median_px": 4.0,
+        "p95_px": 21.93,
+        "span_px": 2983,
+        "cutoff_y": 1390,
+        "samples": 7274
+      }
     },
     {
       "id": "view-21",
@@ -262,9 +451,18 @@
       "photo": "porsche-views/view-21.webp",
       "render": "comparisons/current/view-21.webp",
       "camera": "source/cameras.json#view-21",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the rear wheel and arch, the haunch and quarter skin (one fair surface from the door gap round the tail), the soft-top fastback and rear window, the light band with its lettering, the deck at the soft-top hem, the rebuilt lower tail (valance, diffuser, exhaust surrounds, reflectors, plate recess, corner ducts) and the exhaust outlets. The silhouette overlap is 97.9%. The median boundary distance is 4.0 px and the 95th percentile is 20.4 px at 3840 px width."
+      "note": "The rear center lock and spoke pattern line up closely, though the yellow caliper has less surface detail.\nSampled outer edge at 3840 × 2160 · median 3.2 px · 95th percentile 21.0 px.",
+      "render_sha256": "94eaae353155298d76e99e1b865f93ac9c42c487c2e38b0e3a71a74ed51c897a",
+      "outline": "comparisons/outline/view-21.png",
+      "outer_envelope": {
+        "median_px": 3.16,
+        "p95_px": 21.0,
+        "span_px": 3060,
+        "cutoff_y": 1390,
+        "samples": 7429
+      }
     },
     {
       "id": "view-22",
@@ -274,9 +472,18 @@
       "photo": "porsche-views/view-22.webp",
       "render": "comparisons/current/view-22.webp",
       "camera": "source/cameras.json#view-22",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the rear wheel and arch, the haunch and quarter skin (one fair surface from the door gap round the tail), the soft-top fastback and rear window, the light band with its lettering, the deck at the soft-top hem, the rebuilt lower tail (valance, diffuser, exhaust surrounds, reflectors, plate recess, corner ducts) and the exhaust outlets. The silhouette overlap is 97.9%. The median boundary distance is 4.0 px and the 95th percentile is 22.0 px at 3840 px width."
+      "note": "The rear wheel hub and yellow caliper sit close to their positions in the photo. The spokes look darker.\nSampled outer edge at 3840 × 2160 · median 3.2 px · 95th percentile 19.6 px.",
+      "render_sha256": "8be63c3f16d21abe21492c34e5a7b2759f46b0c83206eb157562416e263dd0a9",
+      "outline": "comparisons/outline/view-22.png",
+      "outer_envelope": {
+        "median_px": 3.16,
+        "p95_px": 19.65,
+        "span_px": 3139,
+        "cutoff_y": 1390,
+        "samples": 7594
+      }
     },
     {
       "id": "view-23",
@@ -286,9 +493,18 @@
       "photo": "porsche-views/view-23.webp",
       "render": "comparisons/current/view-23.webp",
       "camera": "source/cameras.json#view-23",
-      "revision": "8822f066436f",
-      "status": "verified",
-      "note": "Checked the rear wheel and arch, the haunch and quarter skin (one fair surface from the door gap round the tail), the soft-top fastback and rear window, the light band with its lettering, the deck at the soft-top hem, the rebuilt lower tail (valance, diffuser, exhaust surrounds, reflectors, plate recess, corner ducts) and the exhaust outlets. The silhouette overlap is 97.9%. The median boundary distance is 4.0 px and the 95th percentile is 22.0 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "fix",
+      "note": "The right intake has a black gap through the lower vane where the photo shows a continuous surface.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 19.9 px.",
+      "render_sha256": "4dcf5c2c5d7b8932dc7c643ba8fba12e427d21797f61eb3d941a5fd16aa58cc9",
+      "outline": "comparisons/outline/view-23.png",
+      "outer_envelope": {
+        "median_px": 3.0,
+        "p95_px": 19.92,
+        "span_px": 3234,
+        "cutoff_y": 1390,
+        "samples": 7731
+      }
     },
     {
       "id": "view-24",
@@ -298,9 +514,18 @@
       "photo": "porsche-views/view-24.webp",
       "render": "comparisons/current/view-24.webp",
       "camera": "source/cameras.json#view-24",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked both wheel centres and arches, the door outline (curved front and rear shut lines triangulated from 15 frames), the fair door skin, the teardrop mirror, sill and skirt, the side-window line and quarter-glass tip, the fastback soft-top profile and the Turbo side intake. The side cameras and the front/rear cameras disagree by about 1-2 cm at the nose and tail, so those ends sit between the two. The silhouette overlap is 98.1%. The median boundary distance is 2.8 px and the 95th percentile is 22.0 px at 3840 px width."
+      "note": "The right mirror housing and base line up with the door, though the indicator projects farther out.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 22.1 px.",
+      "render_sha256": "77276cca26196d23501ca4fd9679256dcdd3e81934c6e42f326ebd5825e45c36",
+      "outline": "comparisons/outline/view-24.png",
+      "outer_envelope": {
+        "median_px": 3.0,
+        "p95_px": 22.14,
+        "span_px": 3293,
+        "cutoff_y": 1390,
+        "samples": 7860
+      }
     },
     {
       "id": "view-25",
@@ -310,9 +535,18 @@
       "photo": "porsche-views/view-25.webp",
       "render": "comparisons/current/view-25.webp",
       "camera": "source/cameras.json#view-25",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "The right rocker meets the wheel opening at both ends. The rear intake has a continuous rim around its vane. Checked both wheel centres and arches, the door outline (curved front and rear shut lines triangulated from 15 frames), the fair door skin, the teardrop mirror, sill and skirt, the side-window line and quarter-glass tip, the fastback soft-top profile and the Turbo side intake. The side cameras and the front/rear cameras disagree by about 1-2 cm at the nose and tail, so those ends sit between the two. The silhouette overlap is 98.0%. The median boundary distance is 2.8 px and the 95th percentile is 23.2 px at 3840 px width. The rear brake disc cover obscures the bright damper reflection above the disc in the gaps between the upper spokes."
+      "note": "The fuel door matches the oval outline above the wheel arch. Its seam is fainter in the model.\nSampled outer edge at 3840 × 2160 · median 3.6 px · 95th percentile 25.0 px.",
+      "render_sha256": "bdccc3e689e8ba289d64b644c954382bfc417e24a6d13e03fc9ea4cab7cac04f",
+      "outline": "comparisons/outline/view-25.png",
+      "outer_envelope": {
+        "median_px": 3.61,
+        "p95_px": 25.0,
+        "span_px": 3371,
+        "cutoff_y": 1390,
+        "samples": 7925
+      }
     },
     {
       "id": "view-26",
@@ -322,9 +556,18 @@
       "photo": "porsche-views/view-26.webp",
       "render": "comparisons/current/view-26.webp",
       "camera": "source/cameras.json#view-26",
-      "revision": "8822f066436f",
-      "status": "verified",
-      "note": "Checked the lid shut line and crest, fender crowns and lamp bezels, the bumper shelf crease, outer intakes with their vertical flaps and the central intake, the front wheel and the door's curved front shut line. The bumper's lower outer corners read slightly narrow and the headlamp interior lighter than in the photograph. The silhouette overlap is 97.3%. The median boundary distance is 4.4 px and the 95th percentile is 25.6 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "fix",
+      "note": "The rear edge of the right side marker leaves a strip of blue paint where the trim should meet the wheel arch.\nSampled outer edge at 3840 × 2160 · median 4.1 px · 95th percentile 27.0 px.",
+      "render_sha256": "6ee13a780163e5996555214a401df470c6faa387f5ef9ac7469e4a1242bacb86",
+      "outline": "comparisons/outline/view-26.png",
+      "outer_envelope": {
+        "median_px": 4.12,
+        "p95_px": 27.0,
+        "span_px": 3345,
+        "cutoff_y": 1390,
+        "samples": 7808
+      }
     },
     {
       "id": "view-27",
@@ -334,9 +577,18 @@
       "photo": "porsche-views/view-27.webp",
       "render": "comparisons/current/view-27.webp",
       "camera": "source/cameras.json#view-27",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the lid shut line and crest, fender crowns and lamp bezels, the bumper shelf crease, outer intakes with their vertical flaps and the central intake, the front wheel and the door's curved front shut line. The bumper's lower outer corners read slightly narrow and the headlamp interior lighter than in the photograph. The silhouette overlap is 97.5%. The median boundary distance is 4.4 px and the 95th percentile is 25.2 px at 3840 px width."
+      "note": "The fuel door follows the oval above the right wheel arch, though the seam is much fainter.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 22.2 px.",
+      "render_sha256": "e362b25bfd3db37119a012605de54be4060ee8bb25642f578ab0c7258a8953a3",
+      "outline": "comparisons/outline/view-27.png",
+      "outer_envelope": {
+        "median_px": 3.0,
+        "p95_px": 22.2,
+        "span_px": 3214,
+        "cutoff_y": 1390,
+        "samples": 7559
+      }
     },
     {
       "id": "view-28",
@@ -346,9 +598,18 @@
       "photo": "porsche-views/view-28.webp",
       "render": "comparisons/current/view-28.webp",
       "camera": "source/cameras.json#view-28",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the lid shut line and crest, fender crowns and lamp bezels, the bumper shelf crease, outer intakes with their vertical flaps and the central intake, the front wheel and the door's curved front shut line. The bumper's lower outer corners read slightly narrow and the headlamp interior lighter than in the photograph. The silhouette overlap is 97.6%. The median boundary distance is 4.4 px and the 95th percentile is 25.2 px at 3840 px width."
+      "note": "The right headlight spans the same stretch of fender, with its lower edge slightly below the reference.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 20.6 px.",
+      "render_sha256": "cc95faf9fcfeb707ada2bedb648b94a8f358fffa80bafb7e1e12147ec5fdd3eb",
+      "outline": "comparisons/outline/view-28.png",
+      "outer_envelope": {
+        "median_px": 3.0,
+        "p95_px": 20.62,
+        "span_px": 3088,
+        "cutoff_y": 1390,
+        "samples": 7328
+      }
     },
     {
       "id": "view-29",
@@ -358,9 +619,18 @@
       "photo": "porsche-views/view-29.webp",
       "render": "comparisons/current/view-29.webp",
       "camera": "source/cameras.json#view-29",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the lid shut line and crest, fender crowns and lamp bezels, the bumper shelf crease, outer intakes with their vertical flaps and the central intake, the front wheel and the door's curved front shut line. The bumper's lower outer corners read slightly narrow and the headlamp interior lighter than in the photograph. The silhouette overlap is 97.6%. The median boundary distance is 4.4 px and the 95th percentile is 27.2 px at 3840 px width."
+      "note": "The right intake vanes overlap at this angle. The small round insert above the outer vane is missing.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 26.2 px.",
+      "render_sha256": "0a15ef9e91d83c347b0229790701a95b5cd5dea33200693c42a112bc7a9476db",
+      "outline": "comparisons/outline/view-29.png",
+      "outer_envelope": {
+        "median_px": 3.0,
+        "p95_px": 26.17,
+        "span_px": 2892,
+        "cutoff_y": 1390,
+        "samples": 7043
+      }
     },
     {
       "id": "view-30",
@@ -370,9 +640,18 @@
       "photo": "porsche-views/view-30.webp",
       "render": "comparisons/current/view-30.webp",
       "camera": "source/cameras.json#view-30",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "The front liner sits behind the right bumper corner and the right rear arch has a continuous painted edge. Checked the lid shut line and crest, fender crowns and lamp bezels, the bumper shelf crease, outer intakes with their vertical flaps and the central intake, the front wheel and the door's curved front shut line. The bumper's lower outer corners read slightly narrow and the headlamp interior lighter than in the photograph. The silhouette overlap is 97.3%. The median boundary distance is 5.6 px and the 95th percentile is 29.6 px at 3840 px width."
+      "note": "The outside edge and bottom corner of the right intake line up. The vanes have rounder faces.\nSampled outer edge at 3840 × 2160 · median 3.2 px · 95th percentile 24.0 px.",
+      "render_sha256": "f561c308b1188d63c0cbab5e1f0f94a8dbad97c39226deded108ce6eda05902f",
+      "outline": "comparisons/outline/view-30.png",
+      "outer_envelope": {
+        "median_px": 3.16,
+        "p95_px": 24.02,
+        "span_px": 2687,
+        "cutoff_y": 1390,
+        "samples": 6651
+      }
     },
     {
       "id": "view-31",
@@ -382,9 +661,18 @@
       "photo": "porsche-views/view-31.webp",
       "render": "comparisons/current/view-31.webp",
       "camera": "source/cameras.json#view-31",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the lid shut line and crest, fender crowns and lamp bezels, the bumper shelf crease, outer intakes with their vertical flaps and the central intake, the front wheel and the door's curved front shut line. The bumper's lower outer corners read slightly narrow and the headlamp interior lighter than in the photograph. The silhouette overlap is 96.8%. The median boundary distance is 7.2 px and the 95th percentile is 31.6 px at 3840 px width."
+      "note": "The side intake ends just ahead of the rear wheel at the same angle. The trim around its lower tip is darker.\nSampled outer edge at 3840 × 2160 · median 5.0 px · 95th percentile 20.1 px.",
+      "render_sha256": "7ebbf485238bf0f9ed3c555d3879b3a415351d15059091f3f2baf8a32717b86b",
+      "outline": "comparisons/outline/view-31.png",
+      "outer_envelope": {
+        "median_px": 5.0,
+        "p95_px": 20.12,
+        "span_px": 2524,
+        "cutoff_y": 1390,
+        "samples": 6330
+      }
     },
     {
       "id": "view-32",
@@ -394,9 +682,18 @@
       "photo": "porsche-views/view-32.webp",
       "render": "comparisons/current/view-32.webp",
       "camera": "source/cameras.json#view-32",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the lid shut line and crest, fender crowns and lamp bezels, the bumper shelf crease, outer intakes with their vertical flaps and the central intake, the front wheel and the door's curved front shut line. The bumper's lower outer corners read slightly narrow and the headlamp interior lighter than in the photograph. The silhouette overlap is 97.3%. The median boundary distance is 5.6 px and the 95th percentile is 28.8 px at 3840 px width."
+      "note": "The hood crest sits at a similar distance above the front seam. Both appear slightly lower in the frame.\nSampled outer edge at 3840 × 2160 · median 2.0 px · 95th percentile 18.0 px.",
+      "render_sha256": "88b0819f592f889a96dad7dba9e720e82f759d7525aaf3525877939b5c387b3a",
+      "outline": "comparisons/outline/view-32.png",
+      "outer_envelope": {
+        "median_px": 2.0,
+        "p95_px": 18.03,
+        "span_px": 2298,
+        "cutoff_y": 1390,
+        "samples": 5874
+      }
     },
     {
       "id": "view-33",
@@ -406,9 +703,18 @@
       "photo": "porsche-views/view-33.webp",
       "render": "comparisons/current/view-33.webp",
       "camera": "source/cameras.json#view-33",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the lid shut line and crest, fender crowns and lamp bezels, the bumper shelf crease, outer intakes with their vertical flaps and the central intake, the front wheel and the door's curved front shut line. The bumper's lower outer corners read slightly narrow and the headlamp interior lighter than in the photograph. The silhouette overlap is 97.4%. The median boundary distance is 4.0 px and the 95th percentile is 30.0 px at 3840 px width."
+      "note": "The near intake follows the sloping upper edge in the photo, with more grille exposed between the inner vanes.\nSampled outer edge at 3840 × 2160 · median 2.0 px · 95th percentile 17.0 px.",
+      "render_sha256": "5f4eb9754221f8d1a86b29702fe401221fe760da4a84fe925178683d02ea6c2f",
+      "outline": "comparisons/outline/view-33.png",
+      "outer_envelope": {
+        "median_px": 2.0,
+        "p95_px": 17.03,
+        "span_px": 2045,
+        "cutoff_y": 1390,
+        "samples": 5471
+      }
     },
     {
       "id": "view-34",
@@ -418,9 +724,18 @@
       "photo": "porsche-views/view-34.webp",
       "render": "comparisons/current/view-34.webp",
       "camera": "source/cameras.json#view-34",
-      "revision": "8822f066436f",
-      "status": "fix",
-      "note": "The front was rebuilt: the lid is a fair surface on its measured shut line, the fenders flow into slim lamp bezels, and the bumper has one straight shelf crease above larger outer intakes. Still different: the bumper's lower edge and lip sit about 1-1.5 cm high and the lower outer corners are slightly narrow, the outer corner edges are softer than the photograph, and the headlamp interior reads lighter than Porsche's smoked lens. The silhouette overlap is 97.3%. The median boundary distance is 4.4 px and the 95th percentile is 31.2 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "verified",
+      "note": "The light strips sit at the expected heights in the right headlight. The top pair slopes more sharply toward the center.\nSampled outer edge at 3840 × 2160 · median 3.2 px · 95th percentile 13.9 px.",
+      "render_sha256": "265579066840fccd41713edb2077d166f9a87752abb6d6e6de56ae275234a5c4",
+      "outline": "comparisons/outline/view-34.png",
+      "outer_envelope": {
+        "median_px": 3.16,
+        "p95_px": 13.93,
+        "span_px": 1741,
+        "cutoff_y": 1390,
+        "samples": 5280
+      }
     },
     {
       "id": "view-35",
@@ -430,9 +745,18 @@
       "photo": "porsche-views/view-35.webp",
       "render": "comparisons/current/view-35.webp",
       "camera": "source/cameras.json#view-35",
-      "revision": "8822f066436f",
-      "status": "fix",
-      "note": "The front was rebuilt: the lid is a fair surface on its measured shut line, the fenders flow into slim lamp bezels, and the bumper has one straight shelf crease above larger outer intakes. Still different: the bumper's lower edge and lip sit about 1-1.5 cm high and the lower outer corners are slightly narrow, the outer corner edges are softer than the photograph, and the headlamp interior reads lighter than Porsche's smoked lens. The silhouette overlap is 97.4%. The median boundary distance is 6.0 px and the 95th percentile is 17.6 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "verified",
+      "note": "The center grille sits at the same height as the reference. Its horizontal bars stand out more against the darker mesh. The three openings measure approximately 323, 666 and 314 px from left to right. Porsche’s reference measures about 322, 669 and 314 px. The hood crest center is about 5 px from the reference, down from 13 px.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 12.1 px.",
+      "render_sha256": "bc7720a01a642d50c4fac31cd04ad8a429de90f2c5bc6076bf2c05ca6485f271",
+      "outline": "comparisons/outline/view-35.png",
+      "outer_envelope": {
+        "median_px": 3.0,
+        "p95_px": 12.08,
+        "span_px": 1625,
+        "cutoff_y": 1390,
+        "samples": 5263
+      }
     },
     {
       "id": "view-36",
@@ -442,9 +766,18 @@
       "photo": "porsche-views/view-36.webp",
       "render": "comparisons/current/view-36.webp",
       "camera": "source/cameras.json#view-36",
-      "revision": "8822f066436f",
-      "status": "fix",
-      "note": "The front was rebuilt: the lid is a fair surface on its measured shut line, the fenders flow into slim lamp bezels, and the bumper has one straight shelf crease above larger outer intakes. Still different: the bumper's lower edge and lip sit about 1-1.5 cm high and the lower outer corners are slightly narrow, the outer corner edges are softer than the photograph, and the headlamp interior reads lighter than Porsche's smoked lens. The silhouette overlap is 97.4%. The median boundary distance is 6.0 px and the 95th percentile is 24.0 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "verified",
+      "note": "The near intake rises toward the fender at the same angle. The vanes leave more of the grille exposed at the inboard edge.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 16.5 px.",
+      "render_sha256": "cec85fc1371f77b349a0101fbf1c4b1e50e7abd3938c4ad00cacdf046e83f902",
+      "outline": "comparisons/outline/view-36.png",
+      "outer_envelope": {
+        "median_px": 4.0,
+        "p95_px": 16.49,
+        "span_px": 1698,
+        "cutoff_y": 1390,
+        "samples": 5315
+      }
     },
     {
       "id": "view-37",
@@ -454,9 +787,18 @@
       "photo": "porsche-views/view-37.webp",
       "render": "comparisons/current/view-37.webp",
       "camera": "source/cameras.json#view-37",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the lid shut line and crest, fender crowns and lamp bezels, the bumper shelf crease, outer intakes with their vertical flaps and the central intake, the front wheel and the door's curved front shut line. The bumper's lower outer corners read slightly narrow and the headlamp interior lighter than in the photograph. The silhouette overlap is 97.3%. The median boundary distance is 4.4 px and the 95th percentile is 31.2 px at 3840 px width."
+      "note": "The paired light strips line up across the left headlight. The blue rim is broader along its outer edge.\nSampled outer edge at 3840 × 2160 · median 3.0 px · 95th percentile 18.9 px.",
+      "render_sha256": "bb5c33f53234f69f44a3281b480803a94d6ed08012849934710257acc2b497f2",
+      "outline": "comparisons/outline/view-37.png",
+      "outer_envelope": {
+        "median_px": 3.0,
+        "p95_px": 18.87,
+        "span_px": 1848,
+        "cutoff_y": 1390,
+        "samples": 5299
+      }
     },
     {
       "id": "view-38",
@@ -466,9 +808,18 @@
       "photo": "porsche-views/view-38.webp",
       "render": "comparisons/current/view-38.webp",
       "camera": "source/cameras.json#view-38",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the lid shut line and crest, fender crowns and lamp bezels, the bumper shelf crease, outer intakes with their vertical flaps and the central intake, the front wheel and the door's curved front shut line. The bumper's lower outer corners read slightly narrow and the headlamp interior lighter than in the photograph. The silhouette overlap is 97.4%. The median boundary distance is 4.0 px and the 95th percentile is 30.8 px at 3840 px width."
+      "note": "The left intake follows the lower bumper curve. The outer vane extends higher into the corner than in the photo.\nSampled outer edge at 3840 × 2160 · median 2.0 px · 95th percentile 18.8 px.",
+      "render_sha256": "4e8fe2e7d47f2f53693fd78f851e82303039f8cd7785f96c84c95ce0ee0827d0",
+      "outline": "comparisons/outline/view-38.png",
+      "outer_envelope": {
+        "median_px": 2.0,
+        "p95_px": 18.82,
+        "span_px": 2161,
+        "cutoff_y": 1390,
+        "samples": 5692
+      }
     },
     {
       "id": "view-39",
@@ -478,9 +829,18 @@
       "photo": "porsche-views/view-39.webp",
       "render": "comparisons/current/view-39.webp",
       "camera": "source/cameras.json#view-39",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Checked the plan of the front lid and fenders, the screen header and A-pillars, the soft top and rear window, the door shoulders and mirror positions, and the haunch width. The silhouette overlap is 98.4%. The median boundary distance is 4.0 px and the 95th percentile is 23.2 px at 3840 px width."
+      "note": "The closed fuel door sits above the right front wheel arch in both views, though its seam is fainter in the model.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 16.8 px.",
+      "render_sha256": "0fed40dd2451b986bfd62e268d5b8ef5c425eacdc8f2e3069eb3c27c460dcd00",
+      "outline": "comparisons/outline/view-39.png",
+      "outer_envelope": {
+        "median_px": 4.0,
+        "p95_px": 16.76,
+        "span_px": 3268,
+        "cutoff_y": 1530,
+        "samples": 8624
+      }
     },
     {
       "id": "view-40",
@@ -490,9 +850,18 @@
       "photo": "porsche-views/view-40.webp",
       "render": "comparisons/current/view-40.webp",
       "camera": "source/cameras.json#view-40",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "The black cabin trim sits inside the right quarter panel. Checked the plan of the front lid and fenders, the screen header and A-pillars, the soft top and rear window, the door shoulders and mirror positions, and the haunch width. The silhouette overlap is 98.2%. The median boundary distance is 6.0 px and the 95th percentile is 20.8 px at 3840 px width."
+      "note": "The intake follows the same diagonal behind the right door, with a rounder lower tip in the model.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 18.2 px.",
+      "render_sha256": "c8703bc2f24c501d0297cdffab68277a487f4e7f53380b5e45c143287395e920",
+      "outline": "comparisons/outline/view-40.png",
+      "outer_envelope": {
+        "median_px": 4.0,
+        "p95_px": 18.25,
+        "span_px": 3276,
+        "cutoff_y": 1530,
+        "samples": 8899
+      }
     },
     {
       "id": "view-41",
@@ -502,9 +871,18 @@
       "photo": "porsche-views/view-41.webp",
       "render": "comparisons/current/view-41.webp",
       "camera": "source/cameras.json#view-41",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Both rear quarters remain clear of the cabin trim and the raised roof’s well lining. Checked the plan of the front lid and fenders, the screen header and A-pillars, the soft top and rear window, the door shoulders and mirror positions, and the haunch width. The silhouette overlap is 98.3%. The median boundary distance is 5.6 px and the 95th percentile is 19.2 px at 3840 px width."
+      "note": "The left mirror follows the reference outline, with a slightly squarer outer corner.\nSampled outer edge at 3840 × 2160 · median 5.0 px · 95th percentile 18.0 px.",
+      "render_sha256": "b6760e48818a2701b652cf95d2348daa6f7cbeaafa0ad34c98f972fccfaea7be",
+      "outline": "comparisons/outline/view-41.png",
+      "outer_envelope": {
+        "median_px": 5.0,
+        "p95_px": 18.0,
+        "span_px": 3225,
+        "cutoff_y": 2160,
+        "samples": 15914
+      }
     },
     {
       "id": "view-42",
@@ -514,9 +892,18 @@
       "photo": "porsche-views/view-42.webp",
       "render": "comparisons/current/view-42.webp",
       "camera": "source/cameras.json#view-42",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "The rear seat tub and the B-post trim stay inside the painted body on both sides. Checked the plan of the front lid and fenders, the screen header and A-pillars, the soft top and rear window, the door shoulders and mirror positions, and the haunch width. The silhouette overlap is 98.6%. The median boundary distance is 4.0 px and the 95th percentile is 16.0 px at 3840 px width."
+      "note": "The hood crest sits near the center of the nose in both views. The model’s headlight lenses look darker.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 15.7 px.",
+      "render_sha256": "ceff3b261e07f787d23e10a84fa4195cbe82c9f16ea24a788df735d9bef9775f",
+      "outline": "comparisons/outline/view-42.png",
+      "outer_envelope": {
+        "median_px": 4.0,
+        "p95_px": 15.65,
+        "span_px": 3225,
+        "cutoff_y": 2160,
+        "samples": 15912
+      }
     },
     {
       "id": "view-43",
@@ -526,9 +913,18 @@
       "photo": "porsche-views/view-43.webp",
       "render": "comparisons/current/view-43.webp",
       "camera": "source/cameras.json#view-43",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Looking back with the roof stowed, the left quarter meets the sill in front of the rear tire. Roof down: checked the windscreen frame and header, the stowed cover and tonneau, the belt line of the doors and quarters, and the body around them. The roof-down cameras agree less well with each other than the roof-up set. The silhouette overlap is 96.2%. The median boundary distance is 8.8 px and the 95th percentile is 26.0 px at 3840 px width."
+      "note": "The vertical vanes fill the left bumper opening, but the small round inset above the outer vane is missing.\nSampled outer edge at 3840 × 2160 · median 7.1 px · 95th percentile 20.0 px.",
+      "render_sha256": "5a70032caa598b38f4295e91bca29d46ba7482ba7e3d995412dfb5c8328c0070",
+      "outline": "comparisons/outline/view-43.png",
+      "outer_envelope": {
+        "median_px": 7.07,
+        "p95_px": 20.01,
+        "span_px": 2388,
+        "cutoff_y": 1390,
+        "samples": 6113
+      }
     },
     {
       "id": "view-44",
@@ -538,9 +934,18 @@
       "photo": "porsche-views/view-44.webp",
       "render": "comparisons/current/view-44.webp",
       "camera": "source/cameras.json#view-44",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "The left sill and arches remain continuous with the roof stowed. Roof down: checked the windscreen frame and header, the stowed cover and tonneau, the belt line of the doors and quarters, and the body around them. The roof-down cameras agree less well with each other than the roof-up set. The silhouette overlap is 96.6%. The median boundary distance is 4.4 px and the 95th percentile is 22.0 px at 3840 px width."
+      "note": "The left intake lines up ahead of the wheel arch. The front headrest sits higher and tilts farther back in the model.\nSampled outer edge at 3840 × 2160 · median 6.0 px · 95th percentile 22.6 px.",
+      "render_sha256": "7a7addd2ac12690867198410fc791d9e69d37edde4963678ee42af46047573d8",
+      "outline": "comparisons/outline/view-44.png",
+      "outer_envelope": {
+        "median_px": 6.0,
+        "p95_px": 22.56,
+        "span_px": 3128,
+        "cutoff_y": 1390,
+        "samples": 7569
+      }
     },
     {
       "id": "view-45",
@@ -550,9 +955,18 @@
       "photo": "porsche-views/view-45.webp",
       "render": "comparisons/current/view-45.webp",
       "camera": "source/cameras.json#view-45",
-      "revision": "8822f066436f",
-      "status": "verified",
-      "note": "Roof down: checked the windscreen frame and header, the stowed cover and tonneau, the belt line of the doors and quarters, and the body around them. The roof-down cameras agree less well with each other than the roof-up set. The silhouette overlap is 94.5%. The median boundary distance is 8.4 px and the 95th percentile is 23.2 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "fix",
+      "note": "The near wing tip is too thick and rounded. The far tip falls short of the photographed overhang.\nSampled outer edge at 3840 × 2160 · median 12.0 px · 95th percentile 25.0 px.",
+      "render_sha256": "cb4c8a434e40b0209ab1ecb006b060104295d5c32697f47e465646d927334c7c",
+      "outline": "comparisons/outline/view-45.png",
+      "outer_envelope": {
+        "median_px": 12.0,
+        "p95_px": 25.0,
+        "span_px": 2354,
+        "cutoff_y": 1390,
+        "samples": 6202
+      }
     },
     {
       "id": "view-46",
@@ -562,9 +976,18 @@
       "photo": "porsche-views/view-46.webp",
       "render": "comparisons/current/view-46.webp",
       "camera": "source/cameras.json#view-46",
-      "revision": "8822f066436f",
-      "status": "fix",
-      "note": "The rear plate face and four corners are visible in the recess with the roof stowed. Roof down, rear. The rear was rebuilt (quarters, bumper, light band, deck and lower tail). Still different: the valance and lower blade edge end about 1 cm above the photographed outline and the lower outer corners are slightly narrow; the wing, deck grille and plinth are the earlier parts. The silhouette overlap is 96.5%. The median boundary distance is 10.4 px and the 95th percentile is 20.0 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "verified",
+      "note": "With the roof down, the right fender follows the photo around the taillight and the clear lens lines up.\nSampled outer edge at 3840 × 2160 · median 14.0 px · 95th percentile 20.5 px.",
+      "render_sha256": "63ff5e109fd7bd2981c559cbc8c5404dd9a03574163a89418e4ead25e0628ef3",
+      "outline": "comparisons/outline/view-46.png",
+      "outer_envelope": {
+        "median_px": 14.04,
+        "p95_px": 20.54,
+        "span_px": 1937,
+        "cutoff_y": 1390,
+        "samples": 5516
+      }
     },
     {
       "id": "view-47",
@@ -574,9 +997,18 @@
       "photo": "porsche-views/view-47.webp",
       "render": "comparisons/current/view-47.webp",
       "camera": "source/cameras.json#view-47",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "The right lower quarter leads into the wheel opening with the roof stowed. Roof down: checked the windscreen frame and header, the stowed cover and tonneau, the belt line of the doors and quarters, and the body around them. The roof-down cameras agree less well with each other than the roof-up set. The silhouette overlap is 96.6%. The median boundary distance is 6.0 px and the 95th percentile is 24.0 px at 3840 px width."
+      "note": "The right mirror sits at the windshield base in both views. Its black mounting foot is taller in the model.\nSampled outer edge at 3840 × 2160 · median 7.0 px · 95th percentile 22.0 px.",
+      "render_sha256": "a229b76fc7cb674c9e94a8093d0dfbd8864df695e113c145582d104f73771590",
+      "outline": "comparisons/outline/view-47.png",
+      "outer_envelope": {
+        "median_px": 7.0,
+        "p95_px": 22.0,
+        "span_px": 3369,
+        "cutoff_y": 1390,
+        "samples": 7964
+      }
     },
     {
       "id": "view-48",
@@ -586,9 +1018,18 @@
       "photo": "porsche-views/view-48.webp",
       "render": "comparisons/current/view-48.webp",
       "camera": "source/cameras.json#view-48",
-      "revision": "8822f066436f",
-      "status": "fix",
-      "note": "Roof down, front. The front was rebuilt: the lid is a fair surface on its measured shut line, the fenders flow into slim lamp bezels, and the bumper has one straight shelf crease above larger outer intakes. Still different: the bumper's lower edge and lip sit about 1-1.5 cm high and the lower outer corners are slightly narrow, the outer corner edges are softer than the photograph, and the headlamp interior reads lighter than Porsche's smoked lens. The silhouette overlap is 96.6%. The median boundary distance is 10.8 px and the 95th percentile is 23.6 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "verified",
+      "note": "With the roof down, the windshield follows the reference arc. The rearview mirror sits higher and has squarer corners.\nSampled outer edge at 3840 × 2160 · median 11.0 px · 95th percentile 22.3 px.",
+      "render_sha256": "631cd71b6d18926ed99609e1221ea427def4054352300eb51c0cd34192eabd0a",
+      "outline": "comparisons/outline/view-48.png",
+      "outer_envelope": {
+        "median_px": 11.0,
+        "p95_px": 22.27,
+        "span_px": 2174,
+        "cutoff_y": 1390,
+        "samples": 6393
+      }
     },
     {
       "id": "view-49",
@@ -598,9 +1039,18 @@
       "photo": "porsche-views/view-49.webp",
       "render": "comparisons/current/view-49.webp",
       "camera": "source/cameras.json#view-49",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Roof down: checked the windscreen frame and header, the stowed cover and tonneau, the belt line of the doors and quarters, and the body around them. The roof-down cameras agree less well with each other than the roof-up set. The silhouette overlap is 97.5%. The median boundary distance is 8.0 px and the 95th percentile is 29.2 px at 3840 px width."
+      "note": "The rear belt runs diagonally from the cabin rim, but the strap appears narrower and farther forward in the model.\nSampled outer edge at 3840 × 2160 · median 6.1 px · 95th percentile 25.5 px.",
+      "render_sha256": "a60f4ce01e5c1099a32e6bf0e36ee2c37d47c02a518eef8ddc4874a830b84cdc",
+      "outline": "comparisons/outline/view-49.png",
+      "outer_envelope": {
+        "median_px": 6.08,
+        "p95_px": 25.5,
+        "span_px": 3240,
+        "cutoff_y": 1530,
+        "samples": 8586
+      }
     },
     {
       "id": "view-50",
@@ -610,9 +1060,18 @@
       "photo": "porsche-views/view-50.webp",
       "render": "comparisons/current/view-50.webp",
       "camera": "source/cameras.json#view-50",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "Roof down: checked the windscreen frame and header, the stowed cover and tonneau, the belt line of the doors and quarters, and the body around them. The roof-down cameras agree less well with each other than the roof-up set. The silhouette overlap is 97.5%. The median boundary distance is 6.4 px and the 95th percentile is 19.6 px at 3840 px width."
+      "note": "The grille follows the curve of the rear deck. The model exposes more of the crossbars beneath the slats.\nSampled outer edge at 3840 × 2160 · median 8.2 px · 95th percentile 30.4 px.",
+      "render_sha256": "f7387969e8931965a654a70904ee852b18d469d26f3ef4973b3f3c3a41c4e1f3",
+      "outline": "comparisons/outline/view-50.png",
+      "outer_envelope": {
+        "median_px": 8.25,
+        "p95_px": 30.4,
+        "span_px": 2528,
+        "cutoff_y": 1530,
+        "samples": 7148
+      }
     },
     {
       "id": "view-51",
@@ -622,9 +1081,18 @@
       "photo": "porsche-views/view-51.webp",
       "render": "comparisons/current/view-51.webp",
       "camera": "source/cameras.json#view-51",
-      "revision": "8822f066436f",
-      "status": "verified",
-      "note": "The stowed roof exposes the cockpit trim inside the rear quarters. Roof down: checked the windscreen frame and header, the stowed cover and tonneau, the belt line of the doors and quarters, and the body around them. The roof-down cameras agree less well with each other than the roof-up set. The silhouette overlap is 98.6%. The median boundary distance is 4.0 px and the 95th percentile is 16.0 px at 3840 px width."
+      "revision": "a7ceb936dab8",
+      "status": "fix",
+      "note": "The rear belts look too narrow from above, and the red buckle buttons between the rear seats are missing.\nSampled outer edge at 3840 × 2160 · median 4.0 px · 95th percentile 15.2 px.",
+      "render_sha256": "8ac052d7a856851d5a5168091c8c06b02410d96533d6c8f773fd6e4a10ebf451",
+      "outline": "comparisons/outline/view-51.png",
+      "outer_envelope": {
+        "median_px": 4.0,
+        "p95_px": 15.23,
+        "span_px": 3224,
+        "cutoff_y": 2160,
+        "samples": 15921
+      }
     },
     {
       "id": "detail-fuel-flap-open",
@@ -634,9 +1102,10 @@
       "photo": "porsche-views/detail-fuel-flap-open.webp",
       "render": "comparisons/current/detail-fuel-flap-open.webp",
       "camera": "source/cameras.json#detail-fuel-flap-open",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "The rebuilt fuel door is cut into the right fender on its measured outline and opens outward about its forward edge onto the dark bowl, seal and cap."
+      "note": "The bright grip now crosses the dark cap and the tether curves toward the hinge. The bowl appears darker and the open flap sits slightly farther back than in the reference.",
+      "render_sha256": "81b49be879bafd173b1f600b8b004dd11d335ccaa6989ad4545ff2abc2b53c6d"
     },
     {
       "id": "detail-wheel-pccb-fl",
@@ -646,9 +1115,10 @@
       "photo": "porsche-views/detail-wheel-pccb-fl.webp",
       "render": "comparisons/current/detail-wheel-pccb-fl.webp",
       "camera": "source/cameras.json#detail-wheel-pccb-fl",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "verified",
-      "note": "The wheel was rebuilt from the studio frames: five trunks, each splitting into a slim twin pair with outer branches, a concave face, a thin bright lip, small Pirelli lettering, drilled light-grey ceramic discs and the yellow 10-piston caliper. The calipers are smoother than the real ones."
+      "note": "The center lock and split spokes align closely. The brake caliper lettering is more widely spaced, and the door script sits lower. The median distance to an image edge on the fitted wheel landmarks fell from 8.4 to 6.5 px. The 95th percentile fell from 29.5 to 22.4 px.",
+      "render_sha256": "0f9f272b30ac73fc94e2125a3095f3366cb75f6adb3c55fd233d1648764a7565"
     },
     {
       "id": "detail-mech-engine-rear",
@@ -658,9 +1128,10 @@
       "photo": "porsche-views/detail-mech-engine-rear.webp",
       "render": "comparisons/current/detail-mech-engine-rear.webp",
       "camera": "source/cameras.json#detail-mech-engine-rear",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "limited",
-      "note": "Unchanged in this revision. Earlier review: engine, PDK and chassis units follow Porsche's illustrations; backs of castings, hose runs and internal tooth profiles are inferred."
+      "note": "Both compressor openings and the paired cylinder banks are visible. The upper mount and throttle supports differ in height. A single rear illustration leaves the pipe depths and hidden connections uncertain.",
+      "render_sha256": "708b439d1d79d8bf2e4ade1b881d9eb2ef3f00c462ccceb9155b2b3d83cd090d"
     },
     {
       "id": "detail-mech-engine-3q",
@@ -670,9 +1141,10 @@
       "photo": "porsche-views/detail-mech-engine-3q.webp",
       "render": "comparisons/current/detail-mech-engine-3q.webp",
       "camera": "source/cameras.json#detail-mech-engine-3q",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "limited",
-      "note": "Unchanged in this revision. Earlier review: engine, PDK and chassis units follow Porsche's illustrations; backs of castings, hose runs and internal tooth profiles are inferred."
+      "note": "The silencer spans the lower casing and turns up at each side. The end shields have a simpler profile. The illustration partly conceals the joint between the turbine and catalyst.",
+      "render_sha256": "fbf5000640b36258e42b5b05676237073be46dbd1d3196633a6b9dc034b4c07c"
     },
     {
       "id": "detail-mech-pdk-emotor",
@@ -682,9 +1154,10 @@
       "photo": "porsche-views/detail-mech-pdk-emotor.webp",
       "render": "comparisons/current/detail-mech-pdk-emotor.webp",
       "camera": "source/cameras.json#detail-mech-pdk-emotor",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "limited",
-      "note": "Unchanged in this revision. Earlier review: engine, PDK and chassis units follow Porsche's illustrations; backs of castings, hose runs and internal tooth profiles are inferred."
+      "note": "The motor separates from the gearbox along its shaft, exposing the windings and center hub. The visible motor face is narrower than in the illustration. The cut plane and spline profile are inferred.",
+      "render_sha256": "05382c9549a14e6cbe683c1a171583a2c10e92de302870692ff4cf8d11c1a3b2"
     },
     {
       "id": "detail-mech-chassis-front",
@@ -694,9 +1167,10 @@
       "photo": "porsche-views/detail-mech-chassis-front.webp",
       "render": "comparisons/current/detail-mech-chassis-front.webp",
       "camera": "source/cameras.json#detail-mech-chassis-front",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "limited",
-      "note": "Unchanged in this revision. Earlier review: engine, PDK and chassis units follow Porsche's illustrations; backs of castings, hose runs and internal tooth profiles are inferred."
+      "note": "The battery, front driveshafts and long orange cable follow the illustrated layout. The strut tops and steering joints lack some small fittings. The front drive unit obscures the cable connections.",
+      "render_sha256": "5ced586d7df6a27d046014ca68cd12f04d7c11bda5e0f07546291545488e3648"
     },
     {
       "id": "detail-mech-chassis-rear",
@@ -706,9 +1180,10 @@
       "photo": "porsche-views/detail-mech-chassis-rear.webp",
       "render": "comparisons/current/detail-mech-chassis-rear.webp",
       "camera": "source/cameras.json#detail-mech-chassis-rear",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "limited",
-      "note": "Unchanged in this revision. Earlier review: engine, PDK and chassis units follow Porsche's illustrations; backs of castings, hose runs and internal tooth profiles are inferred."
+      "note": "The engine, rear suspension and longitudinal cable run are visible. The electronic housings are simplified. Most branches of the harness disappear behind the engine in this illustration.",
+      "render_sha256": "ec6d4d8790a0b6490ba75e05948c5820a4abb3f83eeb2ba92d56491734649ac7"
     },
     {
       "id": "detail-cabin-dash",
@@ -718,9 +1193,10 @@
       "photo": "porsche-views/detail-cabin-dash.webp",
       "render": "comparisons/current/detail-cabin-dash.webp",
       "camera": "source/cameras.json#detail-cabin-dash",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "limited",
-      "note": "The upper side trim and rear tub fit inside the cockpit boundary. Cabin trim and seat proportions are approximate."
+      "note": "The wheel center, dash clock and screen register together. The windshield header is more exposed and the console is wider toward the armrest. The cabin lens and exact seat position are unknown.",
+      "render_sha256": "188084c56ae8ed232a7539a93d9062f46315952037ad697ecc9a003ff5975c69"
     },
     {
       "id": "detail-cabin-seats-front",
@@ -730,9 +1206,10 @@
       "photo": "porsche-views/detail-cabin-seats-front.webp",
       "render": "comparisons/current/detail-cabin-seats-front.webp",
       "camera": "source/cameras.json#detail-cabin-seats-front",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "limited",
-      "note": "The upper side trim and rear tub fit inside the cockpit boundary. Cabin trim and seat proportions are approximate."
+      "note": "The headrests now reach the upper edge of the rear deck in the expected positions. The nearer side bolster is flatter and the rear belt is less visible. The two seat adjustments are unknown.",
+      "render_sha256": "dc80e07ac6efcaa1b60f8e5323a516a3edb83ccb59eb7fef5c3cc7bd0926f53d"
     },
     {
       "id": "detail-cabin-seats-rear",
@@ -742,9 +1219,10 @@
       "photo": "porsche-views/detail-cabin-seats-rear.webp",
       "render": "comparisons/current/detail-cabin-seats-rear.webp",
       "camera": "source/cameras.json#detail-cabin-seats-rear",
-      "revision": "8822f066436f",
+      "revision": "a7ceb936dab8",
       "status": "limited",
-      "note": "The upper side trim and rear tub fit inside the cockpit boundary. Cabin trim and seat proportions are approximate."
+      "note": "The complete steering wheel, shoulder belt and seatback are visible together. The belt lies flatter across the rear seat, and the seatback is thinner than in the reference. The foreground cushion hides the lower anchor.",
+      "render_sha256": "667eff61a40341a3e6cbec63da2129f40c04a50ac22c1362fefe8fc006056106"
     },
     {
       "id": "studio-57-dup",
@@ -800,7 +1278,7 @@
       "source": "https://www.porsche.com/usa/models/911/911-turbo-models/911-turbo-s-cabriolet/",
       "credit": "Porsche AG (official 992652 side profile render)",
       "status": "limited",
-      "note": "Factory side profile in alternative trim. With both hubs held fixed, the perspective-fit outline overlap is 95.4%. The windscreen header and outer bumper corners give the largest visible discrepancies."
+      "note": "The factory side elevation uses a different wheel and trim specification. It constrains the axle spacing and roof-down proportions. Its orthographic projection does not correspond to a gallery camera."
     }
   ],
   "summary": {
@@ -1071,5 +1549,12 @@
       "p95": 16.0
     }
   },
-  "silhouette_revision": "8822f066436f"
+  "silhouette_revision": "8822f066436f",
+  "measurement_notes": {
+    "glb_sha256": "a7ceb936dab862e318714ed2dc70d06c54ce4ccfd725909bda632174167f8196",
+    "previous_glb": "8822f066436f",
+    "outer_envelope": "Bidirectional nearest boundary distances between the projected Blender mesh and a color-thresholded foreground outline. Samples use the upper and lateral envelope above cutoff_y, and both top and bottom in overhead frames. Ground shadows, reflections and glass can affect the mask. This metric does not test interior features or materials. See tools/contour.py in the rebuild archive.",
+    "view-35": "Median aperture spans in mesh projection at rows 1585–1615 for the outer ducts and rows 1665–1695 for the center grille. Reference boundaries use the blue paint to dark trim transition. Typical reference edge uncertainty is 2–3 px.",
+    "detail-wheel-pccb-fl": "Edge proximity measured on fitted rim, center lock and spoke features. See calibration.edge_test in cameras.json."
+  }
 }

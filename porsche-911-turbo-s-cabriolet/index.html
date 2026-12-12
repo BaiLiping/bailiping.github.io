@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#porsche-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './porsche.glb?v=glb-8822f066';
+    const modelFile = overrideModel || './porsche.glb?v=glb-a7ceb936dab8';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -15,14 +15,14 @@
     preload.href = modelFile;
     document.head.append(preload);
   </script>
-  <meta name="description" content="Explore the Gentian Blue Metallic 2026 Porsche 911 Turbo S Cabriolet in 3D. Assemble the car and compare its exterior, cabin, engine and PDK with 62 Porsche reference views.">
+  <meta name="description" content="Explore the Gentian Blue Metallic 2027 Porsche 911 Turbo S Cabriolet in 3D. Assemble the car and compare its exterior, cabin, engine and PDK with 62 Porsche reference views.">
   <meta property="og:title" content="2027 Porsche 911 Turbo S Cabriolet · Gentian Blue Metallic">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/poster.webp">
   <link rel="canonical" href="https://bailiping.com/porsche-911-turbo-s-cabriolet/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2027 Porsche 911 Turbo S Cabriolet (992.2 T-Hybrid) — Gentian Blue Metallic</title>
-  <link rel="stylesheet" href="./studio.css?v=27ea04d2">
+  <link rel="stylesheet" href="./studio.css?v=1916c9af8a">
   <script type="module" src="./studio.js?v=aa67dcc9"></script>
 </head>
 <body>
@@ -69,7 +69,7 @@
       <option value="#running-gear">Axles, battery and driveline</option>
     </select>
   </section>
-  <canvas id="stage" tabindex="0" aria-label="Interactive 3D model of a 2026 Porsche 911 Turbo S Cabriolet"></canvas>
+  <canvas id="stage" tabindex="0" aria-label="Interactive 3D model of a 2027 Porsche 911 Turbo S Cabriolet"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader">
     <span id="load-status" role="status">Preparing interactive model…</span>
@@ -92,7 +92,7 @@
             <button type="button" data-panel="roof" class="full-span" aria-pressed="false" disabled>Lower soft top</button>
           </div>
           <a class="top-view" href="#top">View from directly above</a>
-          <p id="info">2026 Porsche 911 Turbo S Cabriolet · 992.2 T-Hybrid · Gentian Blue Metallic</p>
+          <p id="info">2027 Porsche 911 Turbo S Cabriolet · 992.2 T-Hybrid · Gentian Blue Metallic</p>
           <details class="notes"><summary>Gestures and shortcuts</summary>
             <p>Tap a door, lid or flap to open it. Drag an assembly to detach it. Alt-drag moves a single part. On touchscreens, hold the part before dragging. Double-click a part for x-ray.</p>
             <p><a href="#assembly">Play the assembly sequence</a></p>
@@ -100,10 +100,10 @@
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · H hide controls · + − 0 zoom</p>
           </details>
           <details class="notes"><summary>Model references</summary><div class="sources">
-            <p>Photo-based 992.2 Porsche 911 Turbo S Cabriolet (992652) reconstruction matched against official Porsche 4K 360° studio views, factory technical data (MY T 10/2025), and official Porsche powertrain illustrations. The internal PDK gears use earlier 992.1 diagrams as a guide. The engine castings, wiring and seat contours are approximate.</p>
-            <a href="./source/turbo-s-cabriolet.blend" download>Editable Blender model</a> · <a href="./porsche.glb" download>GLB</a> · <a href="./source/rebuild.zip" download>Rebuild source</a> · <a href="./review.html">Frame-by-frame review</a> · <a href="./source/frame-review.json">Measurements</a><br>
-            <a href="#rear">Rear three-quarter view</a> · <a href="./source/rear-rebuild.webp">Rear detail comparison</a> · <a href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Compare on Porsche’s configurator</a><br>
-            <a href="https://newsroom.porsche.com/en/press-kits/pfv-porsche-911-turbo-s.html">2026 911 Turbo S Press Kit &amp; Powertrain Illustrations · Porsche Newsroom</a><br>
+            <p>The 992.2 Turbo S Cabriolet (992652) is reconstructed from Porsche’s 4K configurator views and powertrain illustrations. The dimensions follow the October 2025 EU technical sheet. Trim and model years vary by market. The internal PDK gears use earlier 992.1 diagrams as a guide. The engine castings, wiring, concealed brake parts and seat contours are approximate.</p>
+            <a href="./source/turbo-s-cabriolet.blend?v=a7ceb936dab8" download>Editable Blender model</a> · <a href="./porsche.glb?v=glb-a7ceb936dab8" download>GLB</a> · <a href="./source/rebuild.zip?v=a7ceb936dab8" download>Rebuild source</a> · <a href="./review.html">Frame-by-frame review</a> · <a href="./source/frame-review.json?v=a7ceb936dab8">Measurements</a><br>
+            <a href="#rear">Rear three-quarter view</a> · <a href="./source/rear-rebuild.webp?v=a7ceb936dab8">Rear detail comparison</a> · <a href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Compare on Porsche’s configurator</a><br>
+            <a href="https://newsroom.porsche.com/en/press-kits/pfv-porsche-911-turbo-s.html">911 Turbo S Press Kit &amp; Powertrain Illustrations · Porsche Newsroom</a><br>
             <a href="https://newsroom.porsche.com/dam/jcr%3Aba520cc9-70d6-4b3b-91f0-514c4b1aa3c7/pag-911-turbo-s-cabriolet-en.pdf">911 Turbo S Cabriolet Technical Data · Porsche AG (PDF)</a><br>
             <a href="https://files.porsche.com/f/332100/2f9f99467e/porsche-rescue-data-sheet-t-hybrid.pdf">911 T-Hybrid Convertible Rescue Data Sheet · Porsche AG (PDF)</a>
           </div></details>
@@ -156,7 +156,7 @@
     renderer.toneMappingExposure = 0.98;
 
     const scene = new THREE.Scene();
-    const BG_HEX = 0xf8f9fb;
+    const BG_HEX = 0xfefefe;
     const studioFogDensity = 0.00014;
     scene.background = new THREE.Color(BG_HEX);
     scene.fog = new THREE.FogExp2(BG_HEX, studioFogDensity);
@@ -195,14 +195,14 @@
 
     // Gentian Blue gets its own studio environment: a white cyclorama with a soft
     // overhead panel, a bright horizon wall and side softboxes. Parameters were
-    // fitted to 20 Porsche studio frames (tools/fit_paint.py in the rebuild archive); the base
+    // tuned against the registered Porsche studio frames. The base
     // level and colour were then deepened by eye toward the studio frames' contrast.
     const PAINT_LOOK = {
-      color: [0.0205, 0.044, 0.145], metalness: 0.6, roughness: 0.332, clearcoat: 1.0,
-      clearcoatRoughness: 0.035, specular: 0.5, gain: 2.703, base: 0.28, floor: 0.279, floorLo: 0.1,
-      floorHi: 0.6, wall: 1.027, wallLo: -0.06, wallMid: 0.1, wallHi: 0.161, ceiling: 0.0, ceilLo: 0.7,
-      ceilHi: 1.3, box: 2.643, boxLo: 0.12, boxHi: 0.75, boxSides: 0.862, boxPhase: 0.18, key: 0.5,
-      keyAz: 0.5, envFollow: 0, envYaw: 0.065, ccF90: 0.35, baseF90: 0.55
+      color: [0.0235, 0.049, 0.153], metalness: 0.6, roughness: 0.339, clearcoat: 1.0,
+      clearcoatRoughness: 0.078, specular: 0.5, gain: 2.703, base: 0.235, floor: 0.310, floorLo: 0.1,
+      floorHi: 0.6, wall: .82, wallLo: -0.10, wallMid: 0.1, wallHi: 0.24, ceiling: 0.43, ceilLo: 0.7,
+      ceilHi: 1.3, box: 2.42, boxLo: 0.05, boxHi: 0.85, boxSides: 0.775, boxPhase: 0.18, key: 0.5,
+      keyAz: 0.5, envFollow: 0, envYaw: 0.065, ccF90: 0.35, baseF90: 0.59
     };
     try {
       const override = new URLSearchParams(location.search).get('paintenv');
@@ -290,7 +290,7 @@
       c.width = c.height = 1024;
       const ctx = c.getContext('2d');
       ctx.scale(0.5, 0.5);
-      ctx.fillStyle = '#eceff2';
+      ctx.fillStyle = '#fbfcff';
       ctx.fillRect(0, 0, 2048, 2048);
 
       function contactShadow(cx, cy, rx, ry, opacity) {
@@ -305,13 +305,18 @@
         ctx.fillRect(-1, -1, 2, 2);
         ctx.restore();
       }
-      contactShadow(1004, 988, 149, 79, 0.38);
-      contactShadow(1020, 1029, 152, 70, 0.66);
+      contactShadow(1010, 1002, 152, 74, 0.27);
+      contactShadow(1020, 1029, 143, 67, 0.45);
+      contactShadow(1108, 1024, 53, 49, 0.80);
+      contactShadow(940, 1024, 55, 53, 0.84);
       contactShadow(1024, 1024, 127, 52, 0.88);
       contactShadow(1024, 1024, 94, 43, 0.72);
       // 992.2 Turbo S wheelbase 2450 mm (+/-68.1 units -> +/-58 px), wide Turbo track (~1583 F / 1600 R -> +/-38 px)
       for (const axle of [-58, 58]) {
-        for (const side of [-38, 38]) contactShadow(1024 + axle, 1024 + side, 15, 8.5, 0.94);
+        for (const side of [-38, 38]) {
+          contactShadow(1024 + axle, 1024 + side, 19, 10.5, 0.78);
+          contactShadow(1024 + axle, 1024 + side, 8, 6, 0.96);
+        }
       }
 
       const tex = new THREE.CanvasTexture(c);
@@ -334,7 +339,8 @@
           `float distanceFade = smoothstep(155.0,1500.0,length(vGround));
            vec2 grainCell = floor(vGround*3.4);
            float grain = fract(52.9829 * fract(dot(grainCell,vec2(.06711056,.00583715))))-.5;
-           float grainStrength = .032/(1.0+length(fwidth(vGround))*1.5);
+           float grainStrength = .048/(1.0+length(fwidth(vGround))*1.5);
+           gl_FragColor.rgb = min(vec3(1.), gl_FragColor.rgb * vec3(1.047,1.046,1.049));
            gl_FragColor.rgb = mix(gl_FragColor.rgb+grain*grainStrength,fogColor,distanceFade);`
         );
       };
@@ -661,7 +667,7 @@
           }
           if (obj.isMesh) {
             if (obj.material?.name === 'Mat_Cabin_Rearview') rearMirror = obj;
-            const isExterior = EXTERIOR_RE.test(obj.name);
+            const isExterior = EXTERIOR_RE.test(obj.name) || EXTERIOR_RE.test(obj.parent?.name ?? "");
             const isGlass = /Glass_(Windshield|Door|Quarter|Rear)|Headlight_Lens|Headlight_Clear/.test(obj.name) || obj.material?.name === 'Mat_Headlight_Clear_Lens';
             const isHeadlightLens = obj.material?.name === 'Mat_Headlight_Clear_Lens';
             const isCaster = SHADOW_CASTER_RE.test(obj.name) || /Fuel_Flap|Fuel_Cap/.test(obj.name);
@@ -681,7 +687,9 @@
 
             if (obj.material) {
               const doorPane = /Glass_Door/.test(obj.name);
-              const trimRole = /^TSC_(Rim_|CenterLockHub_|Wheel)/.test(obj.name) ? 'WH'
+              const trimRole = /^TSC_Front_(Bumper|Tow|Sensor)/.test(obj.name) ? 'FB'
+                : /^TSC_Mirror_Stalk/.test(obj.name) ? 'MS'
+                : /^TSC_(Rim_|CenterLockHub_|Wheel)/.test(obj.name) ? 'WH'
                 : /^TSC_Active_Flap_/.test(obj.name) ? 'AF'
                 : /^TSC_Exhaust_Bezel_/.test(obj.name) ? 'EB'
                 : /^TSC_(Rear_TurboSBadge|THybrid_Badge_)/.test(obj.name) ? 'TB'
@@ -718,9 +726,9 @@
                   // Gentian Blue Metallic: dark blue flake base under a clear lacquer.
                   shared.color.setRGB(...PAINT_LOOK.color);
                   shared.metalness = PAINT_LOOK.metalness;
-                  shared.roughness = PAINT_LOOK.roughness;
-                  shared.clearcoat = PAINT_LOOK.clearcoat;
-                  shared.clearcoatRoughness = PAINT_LOOK.clearcoatRoughness;
+                  shared.roughness = trimRole === 'FB' ? .42 : PAINT_LOOK.roughness;
+                  shared.clearcoat = trimRole === 'FB' ? .68 : PAINT_LOOK.clearcoat;
+                  shared.clearcoatRoughness = trimRole === 'FB' ? .24 : PAINT_LOOK.clearcoatRoughness;
                   shared.specularIntensity = PAINT_LOOK.specular;
                   shared.envMap = paintEnvironment;
                   shared.envMapIntensity = PAINT_LOOK.gain;
@@ -740,10 +748,41 @@
                       reflectedLight.directSpecular *= 0.25;
                       #ifdef USE_CLEARCOAT
                         clearcoatSpecularDirect *= 0.0;
+                        vec3 worldN = inverseTransformDirection(normal, viewMatrix);
+                        vec3 R = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix);
+                        float nv = saturate(dot(normal,geometryViewDir));
+                        float hood = smoothstep(.55,.98,worldN.y);
+                        float bank = smoothstep(-.075,.23,R.y) * (1.-smoothstep(.26,.64,R.y));
+                        float strip = smoothstep(.01,.13,R.y) * (1.-smoothstep(.16,.33,R.y));
+                        float edge = pow(1.-nv,3.);
+                        float topBox = (1.-smoothstep(.015,.39,abs(R.y-.125))) * hood;
+                        clearcoatSpecularIndirect += vec3(.79,.875,1.) * (
+                          smoothstep(.27,.75,worldN.y)*((.006+.042*edge)*bank + .015*strip*(1.-hood))
+                          + (.03+.63*edge)*topBox );
                       #endif`);
                   };
                   paintMaterials.push(shared);
                 }
+                if (trimRole === 'MS') {
+                  shared.color.setRGB(.003,.004,.006);
+                  shared.roughness = .22;
+                  shared.clearcoat = .24;
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = .5;
+                }
+                if (/^Mat_Wheel_Turbonite_/.test(shared.name)) {
+                  shared.color.multiplyScalar(.84);
+                }
+                if (shared.name === 'Mat_PCCB_Caliper_Yellow_TS') {
+                  shared.color.setRGB(.86,.43,.002);
+                  shared.clearcoat = .35;
+                  shared.roughness = .26;
+                }
+                if (/^Mat_Cabin_(Leather_Black|Leather_Dark|Seatback_Shell|Trim_Dark|Seat_Insert|Headrest_TurboS)$/.test(shared.name)) {
+                  shared.color.multiply(new THREE.Color(1.61,1.55,1.43));
+                }
+                if (shared.name === 'Mat_Cabin_Stitch_Turbonite') shared.color.multiplyScalar(.34);
+                if (shared.name === 'Mat_Cabin_Seatbelt_Turbonite') shared.color.multiplyScalar(.80);
                 if (shared.name === 'Mat_Turbonite_Alloy') {
                   if (trimRole === 'EB') {
                     shared.color.setRGB(0.46, 0.455, 0.445);
@@ -756,7 +795,7 @@
                     shared.metalness = 0.70;
                     shared.roughness = 0.23;
                     shared.clearcoat = 0.25;
-                    shared.envMapIntensity = 1.45;
+                    shared.envMapIntensity = 1.02;
                   } else if (trimRole === 'WH') {
                     // Satin Turbonite forged wheels: mid titanium grey in the close-up frame.
                     shared.color.setRGB(0.165, 0.160, 0.150);
@@ -771,11 +810,12 @@
                   }
                 }
                 if (/^Mat_Deck_Grille_(Satin|Edge)$/.test(shared.name)) {
-                  // Rear-lid cooling grille: near-black satin slats in the rear frames (12, 19, 41).
-                  shared.color.setRGB(0.018, 0.019, 0.022);
-                  shared.metalness = 0.15;
-                  shared.roughness = 0.55;
-                  shared.envMapIntensity = 0.45;
+                  // Bring out the slat edges through the stowed wing in the rear views.
+                  shared.color.setRGB(.060, .062, .068);
+                  shared.metalness = .30;
+                  shared.roughness = .38;
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = .90;
                 }
                 if (shared.name === 'PCCB carbon ceramic friction surface') {
                   // The ceramic discs read light grey behind the spokes in every wheel frame.
@@ -786,7 +826,7 @@
                   shared.color.setRGB(0.74, 0.76, 0.80);
                   shared.metalness = 0.74;
                   shared.roughness = 0.20;
-                  shared.envMapIntensity = 1.50;
+                  shared.envMapIntensity = 1.05;
                 }
                 if (shared.name === 'Mat_SoftTop_Fabric') {
                   shared.color.setRGB(0.020, 0.021, 0.025);
@@ -812,7 +852,8 @@
                   shared.envMapIntensity = 0.62;
                 }
                 if (shared.name === 'Mat_Taillight_Red_LED') {
-                  shared.color.setRGB(.102,.005,.007);
+                  shared.color.setRGB(.13,.008,.01);
+                  shared.clearcoat = .28;
                   shared.emissive.setRGB(.055,.001,.003);
                   shared.emissiveIntensity=.16;
                   shared.roughness=.24;
@@ -836,8 +877,8 @@
                   const quarter = /Quarter/.test(shared.name);
                   shared.transparent = true;
                   shared.depthWrite = false;
-                  shared.color.setRGB(0.024, 0.039, 0.043);
-                  shared.opacity = backlight ? 0.30 : quarter ? 0.30 : doorPane ? 0.27 : 0.36;
+                  shared.color.setRGB(0.016, 0.034, 0.040);
+                  shared.opacity = backlight ? 0.34 : quarter ? 0.38 : doorPane ? 0.30 : 0.47;
                   shared.roughness = backlight ? 0.077 : 0.09;
                   shared.clearcoat = 0.58;
                   shared.clearcoatRoughness = 0.045;
@@ -858,17 +899,33 @@
                         // long axis runs across the car, with a softer falloff to the sides.
                         vec3 reflected = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
                         float overhead = smoothstep(-0.08, 0.70, reflected.y);
-                        float panel = exp(-3.2 * pow(reflected.x + 0.45, 2.0) - 0.55 * reflected.z * reflected.z);
+                        float panel = exp(-3.2 * (reflected.x + 0.45)*(reflected.x + 0.45) - 0.55 * reflected.z * reflected.z);
                         float sidePanel = overhead * smoothstep(0.60,0.86,abs(reflected.z));
                         reflection += vec3(0.09, 0.14, 0.19) * overhead * (0.30 + panel + 2.2*sidePanel);
                         paneAlpha += (1.0-paneAlpha)*0.46*sidePanel*smoothstep(0.06,0.17,diffuseColor.a);
-                      ` : ''}
+                      ` : `
+                        // The windscreen reflects the long white canopy above the studio.
+                        vec3 panelRay = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+                        vec3 glazingN = inverseTransformDirection(geometryNormal,viewMatrix);
+                        float canopy = smoothstep(.20,.91,panelRay.y);
+                        float windscreen = smoothstep(.15,.55,abs(glazingN.x));
+                        float screen = exp(-8.*(panelRay.z+.18)*(panelRay.z+.18));
+                        float scatter = .003 + .013*canopy + windscreen*canopy*(.006+.028*screen);
+                        reflection *= 1.-.32*windscreen;
+                        reflection += vec3(.75,.87,1.) * scatter * smoothstep(.21,.39,diffuseColor.a);
+                      `}
                       vec3 transmittedTint = totalDiffuse * diffuseColor.a;
                       gl_FragColor = vec4((transmittedTint + reflection * smoothstep(0.045,${backlight ? '0.17' : '0.30'},diffuseColor.a)) /
                         max(paneAlpha, 0.05), paneAlpha);
                     `);
                   };
                   shared.forceSinglePass = true;
+                }
+                if (/^Mat_Headlight_(DarkChrome|Smoked_Bowl)$/.test(shared.name)) {
+                  shared.color.multiplyScalar(.45);
+                  shared.roughness = .43;
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = .60;
                 }
                 if (shared.name === 'HD Matrix reflector') {
                   shared.color.setScalar(0.65);
@@ -881,8 +938,8 @@
                   shared.depthWrite = false;
                   shared.side = 0;
                   shared.forceSinglePass = true;
-                  shared.color.setRGB(0.02, 0.035, 0.05);
-                  shared.opacity = 0.08;
+                  shared.color.setRGB(.012, .023, .034);
+                  shared.opacity = 0.235;
                   shared.roughness = 0.022;
                   shared.metalness = 0.0;
                   shared.clearcoat = 1.0;
@@ -901,9 +958,9 @@
                       float lensFresnel = pow( 1.0 - lensNdotV, 3.4 );
                       vec3 lensSpec = totalSpecular + clearcoatSpecularDirect + clearcoatSpecularIndirect;
                       float specLuma = max( max( lensSpec.r, lensSpec.g ), lensSpec.b );
-                      float xrayScale = smoothstep( 0.0, 0.08, diffuseColor.a );
+                      float xrayScale = smoothstep( 0.0, 0.235, diffuseColor.a );
                       float coverAlpha = clamp( diffuseColor.a + ( 0.28 * lensFresnel + 0.56 * specLuma ) * xrayScale, diffuseColor.a, 0.82 );
-                      vec3 coverColor = ( totalDiffuse * diffuseColor.a + ( lensSpec * 0.78 + vec3( 0.70, 0.78, 0.88 ) * ( 0.14 * lensFresnel ) ) * xrayScale ) / max( coverAlpha, 0.06 );
+                      vec3 coverColor = ( totalDiffuse * diffuseColor.a + ( lensSpec * 0.47 + vec3( 0.67, 0.80, 1.0 ) * ( 0.027 + 0.12 * lensFresnel ) ) * xrayScale ) / max( coverAlpha, 0.06 );
                       gl_FragColor = vec4( coverColor, coverAlpha );`
                     );
                   };
@@ -1606,7 +1663,7 @@
       const detached = [...pullOffsets.values()].filter(part => part.parked).length;
       if (detached) tags.push(`${detached} detached`);
       if (tags.length === 0) tags.push('assembled');
-      infoEl.textContent = `2026 Porsche 911 Turbo S Cabriolet · 992.2 T-Hybrid · ${tags.join(' · ')}`;
+      infoEl.textContent = `2027 Porsche 911 Turbo S Cabriolet · 992.2 T-Hybrid · ${tags.join(' · ')}`;
     }
 
     // -----------------------------------------------------------------------
@@ -1682,13 +1739,13 @@
       ["Roof open · High rear-left three-quarter (36° el)", { theta: -2.113561, phi: 0.954268, radius: 374.9044, fov: 20.5260, center: new THREE.Vector3(-8.2657, 39.2912, -1.6712), roof: "down", wing: "stowed_cradle" }],
       ["Roof open · Overhead reference (80° el)", { theta: 1.564418, phi: 0.171524, radius: 309.5496, fov: 18.7417, center: new THREE.Vector3(3.4759, 36.2411, 0.6481), roof: "down", wing: "stowed_cradle" }],
       ["Right side profile · Fuel filler flap open", { theta: 1.646741, phi: 1.509574, radius: 309.4909, fov: 20.5260, center: new THREE.Vector3(3.8900, 37.0943, 0.7047), roof: "up", wing: "stowed_cradle", fuelFlap: "open", panels: {"fuel": 1} }],
-      ["Front-left wheel, yellow PCCB brake & t-hybrid badge", { theta: -2.236158, phi: 1.466077, radius: 86.6611, fov: 20.5260, center: new THREE.Vector3(67.6938, 19.2914, -50.0000), roof: "down", wing: "stowed_cradle" }],
-      ["Cabin · Dashboard, curved digital cluster & console", { theta: -2.892593, phi: 1.389658, radius: 111.9298, fov: 55.8190, center: new THREE.Vector3(17.9422, 43.9670, -10.8383), group: "Interior", roof: "down", wing: "stowed_cradle", hide: "Seat_Front|Seatbelt|SeatBelt" }],
-      ["Cabin · Front 18-way Sport Seats Plus & rear 2+2 seats", { theta: 0.274589, phi: 1.177030, radius: 118.1158, fov: 80.0000, center: new THREE.Vector3(-19.0436, 42.2923, -4.5466), group: "Interior", roof: "down", wing: "stowed_cradle" }],
-      ["Cabin · Rear seats & cockpit from right-rear", { theta: 1.911162, phi: 1.030751, radius: 104.7366, fov: 62.2800, center: new THREE.Vector3(-27.2463, 32.3752, -22.9793), group: "Interior", roof: "down", wing: "stowed_cradle" }],
+      ["Front-left wheel, yellow PCCB brake & t-hybrid badge", { theta: -2.28767958, phi: 1.51753962, radius: 86.18798956, fov: 15.45688817, center: new THREE.Vector3(67.38279105, 19.08046611, -50.0), roof: "down", wing: "stowed_cradle" }],
+      ["Cabin · Dashboard, curved digital cluster & console", { theta: -2.89249879, phi: 1.28353576, radius: 114.73551404, fov: 55.819, center: new THREE.Vector3(17.94444444, 43.0, -10.83333333), group: "Interior", roof: "down", wing: "stowed_cradle", hide: "Seat_Front|Seatbelt|SeatBelt" }],
+      ["Cabin · Front 18-way Sport Seats Plus & rear 2+2 seats", { theta: 0.3392350373982264, phi: 1.0932736569884385, radius: 128.32958491694708, fov: 80, center: new THREE.Vector3(-19.043333333333333, 40.22222222222222, -4.388888888888889), group: "Interior", roof: "down", wing: "stowed_cradle" }],
+      ["Cabin · Rear seats & cockpit from right-rear", { theta: 1.9255926982104687, phi: 0.9923105180410805, radius: 113.92646936286172, fov: 62, center: new THREE.Vector3(-20.055555555555557, 31.111111111111118, -27.77777777777778), group: "Interior", roof: "down", wing: "stowed_cradle" }],
       ["Powertrain · 3.6L twin-eTurbo flat-6 engine (rear view)", { theta: 3.129773, phi: 0.988415, radius: 85.6774, fov: 26.0000, center: new THREE.Vector3(-96.2813, 21.1449, -0.2546), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "FanShroud|Intercooler|ChargePipe", isolate: "Pivot_Flat6_Engine", background: "#eeeeed" }],
       ["Powertrain · 3.6L twin-eTurbo engine & titanium exhaust (rear 3/4)", { theta: 2.623566, phi: 1.089653, radius: 88.8987, fov: 27.0000, center: new THREE.Vector3(-100.1308, 19.5203, 0.6297), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "FanShroud|Intercooler|ChargePipe|Exhaust_Tip", isolate: "Pivot_Flat6_Engine|Pivot_Exhaust_System", background: "#eeeeed" }],
-      ["Powertrain · 8-speed hybrid PDK (CDU.50) & 60 kW PMSM electric motor", { theta: -2.153840, phi: 1.184387, radius: 70.9020, fov: 27.0000, center: new THREE.Vector3(-61.3426, 15.5738, 3.7781), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "", isolate: "PDK_(Case|EMotor)", background: "#eeeeed", motorOffset: -13.88888888888889 }],
+      ["Powertrain · 8-speed hybrid PDK (CDU.50) & 60 kW PMSM electric motor", { theta: -2.153840, phi: 1.184387, radius: 70.9020, fov: 27.0000, center: new THREE.Vector3(-61.3426, 15.5738, 3.7781), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "", isolate: "PDK_(Case|EMotor)", background: "#eeeeed", motorOffset: -12.38888888888889 }],
       ["Powertrain · Rolling chassis, AWD & 400V HV routing (front-left 3/4)", { theta: -0.775997, phi: 0.973513, radius: 277.9793, fov: 30.0069, center: new THREE.Vector3(6.9497, 13.3504, -6.2624), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "Chassis_Floor|Chassis_FrunkTub|FuelTank|Radiator|Undertray|FanShroud", isolate: "Pivot_Drivetrain_Chassis|Pivot_Flat6_Engine|Pivot_Exhaust_System|Pivot_Corner_|Pivot_WheelSpin_", background: "#eeeeed" }],
       ["Powertrain · Rolling chassis, AWD & 400V HV routing (rear-left 3/4)", { theta: -2.344059, phi: 0.917707, radius: 292.0691, fov: 27.5540, center: new THREE.Vector3(-22.2465, 2.0447, 12.6847), group: "Powertrain", roof: "up", wing: "stowed_cradle", hide: "Chassis_Floor|Chassis_FrunkTub|FuelTank|Radiator|Undertray|FanShroud", isolate: "Pivot_Drivetrain_Chassis|Pivot_Flat6_Engine|Pivot_Exhaust_System|Pivot_Corner_|Pivot_WheelSpin_", background: "#eeeeed" }],
     ]);
@@ -1995,9 +2052,11 @@
       const active = presenting || needsRender || opticsMoving || camDelta > 2e-4 || focusDelta > 1e-3 || xrayDelta > 5e-4 || geoMoving;
 
       const ratio = geoMoving || opticsMoving || camDelta > 2e-4 || focusDelta > 1e-3 ? motionRatio : stillRatio();
-      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+      const resolutionChanged = renderer.getPixelRatio() !== ratio;
+      if (resolutionChanged) renderer.setPixelRatio(ratio);
       if (!active) {
         wasMoving = false;
+        if (!shadowDirty && !resolutionChanged) return;
         if (shadowDirty) renderer.shadowMap.needsUpdate = true;
         orientPaintEnvironment();
         renderer.render(scene, camera);
@@ -2040,8 +2099,8 @@
       const inCabinLight = Math.max(state.cabinBlend, photoPose?.group === 'Interior' ? 1 : 0);
       rimLight.intensity = THREE.MathUtils.lerp(exteriorRimGain, 1.79, inCabinLight);
       keyLight.intensity = THREE.MathUtils.lerp(exteriorKeyGain, 1.42, inCabinLight);
-      scene.environmentIntensity = exteriorEnvironmentGain + 0.08 * inCabinLight;
-      renderer.toneMappingExposure = 0.98 + 0.12 * inCabinLight;
+      scene.environmentIntensity = exteriorEnvironmentGain + 0.28 * inCabinLight;
+      renderer.toneMappingExposure = 0.98 + 0.22 * inCabinLight;
 
       state.frontLens = state.frontLens + (frontLensTarget() - state.frontLens) * cameraDamp;
       state.rearLens += (Number(selectedView === 'rear') - state.rearLens) * cameraDamp;
@@ -2056,7 +2115,7 @@
       const availableHeight = assemblyView.availableHeight || 1;
       const rearScale = Math.max(1, 1.66 / camera.aspect, 0.76 / availableHeight);
       const portraitMargin = THREE.MathUtils.clamp(1.5 - camera.aspect, 0, 1);
-      const minimumAspect = 1.60 + 0.05 * portraitMargin;
+      const minimumAspect = 1.60 + 0.21 * portraitMargin;
       const exteriorScale = THREE.MathUtils.lerp(Math.max(1, minimumAspect / camera.aspect, 0.76 / availableHeight), rearScale, state.rearLens);
       scene.fog.density = studioFogDensity / THREE.MathUtils.lerp(1, dolly, Math.min(1, state.frontLens + state.rearLens));
 
