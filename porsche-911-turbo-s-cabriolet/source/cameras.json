@@ -2659,45 +2659,85 @@
     "wing": "stowed_cradle",
     "solved": {
       "position": [
-        -11.0446,
-        32.6968,
-        -150.3379
+        -44.26730621,
+        28.13891008,
+        -178.1024754
       ],
       "target": [
-        67.6938,
-        19.2914,
+        67.38279105,
+        19.08046611,
         -50.0
       ],
-      "fy": 5964.747,
+      "fy": 7958.09581,
       "cx": 1920.0,
       "cy": 1080.0,
       "width": 3840,
       "height": 2160
     },
     "viewer": {
-      "theta": -2.236158,
-      "phi": 1.466077,
-      "radius": 86.6611,
-      "fov": 20.526,
+      "theta": -2.28767958,
+      "phi": 1.51753962,
+      "radius": 86.18798956,
+      "fov": 15.45688817,
       "center": [
-        67.6938,
-        19.2914,
+        67.38279105,
+        19.08046611,
         -50.0
       ]
     },
     "blender_m": {
       "position": [
-        -0.1988,
-        2.70608,
-        0.58854
+        -0.79681151,
+        3.20584456,
+        0.50650038
       ],
       "target": [
-        1.21849,
+        1.21289024,
         0.9,
-        0.34725
+        0.34344839
       ],
-      "fov_deg": 20.526,
+      "fov_deg": 15.45688817,
       "roll_deg": 0.0
+    },
+    "calibration": {
+      "revision": "wheel-edge-fit-2",
+      "previous_pose": {
+        "theta": -2.236158,
+        "phi": 1.466077,
+        "radius": 86.6611,
+        "fov": 20.526
+      },
+      "previous_center": [
+        67.6938,
+        19.2914,
+        -50
+      ],
+      "method": "Multiscale image gradient fit at 3840 × 2160 with a centered perspective camera and a fixed axle pose.",
+      "anchors": [
+        "outer wheel lip",
+        "center lock and nut contours",
+        "20 pairs of spoke edges"
+      ],
+      "checks": [
+        "yellow caliper, partially obscured by spoke webs",
+        "leading door seam"
+      ],
+      "edge_test": {
+        "description": "Nearest local gradient maximum after 2 px Gaussian smoothing (gradient above 5 grayscale levels per pixel). Evaluated at 540 circular and 720 spoke-edge samples. This measures edge proximity on fitted features. Some edges are hidden or lie near other contours.",
+        "units": "px",
+        "percentiles": [
+          50,
+          95
+        ],
+        "previous": [
+          8.36,
+          29.5
+        ],
+        "revised": [
+          6.51,
+          22.42
+        ]
+      }
     }
   },
   "detail-cabin-dash": {
@@ -2709,46 +2749,66 @@
     "wing": "stowed_cradle",
     "solved": {
       "position": [
-        -36.0351,
-        54.1673,
-        -24.5635
+        -36.0,
+        59.44444444,
+        -24.55555556
       ],
       "target": [
-        17.9422,
-        43.967,
-        -10.8383
+        17.94444444,
+        43.0,
+        -10.83333333
       ],
-      "fy": 2038.947,
+      "fy": 2038.947474,
       "cx": 1920,
       "cy": 1080,
       "width": 3840,
       "height": 2160
     },
     "viewer": {
-      "theta": -2.892593,
-      "phi": 1.389658,
-      "radius": 111.9298,
+      "theta": -2.89249879,
+      "phi": 1.28353576,
+      "radius": 114.73551404,
       "fov": 55.819,
       "center": [
-        17.9422,
-        43.967,
-        -10.8383
+        17.94444444,
+        43.0,
+        -10.83333333
       ],
       "hide": "Seat_Front|Seatbelt|SeatBelt"
     },
     "blender_m": {
       "position": [
-        -0.64863,
-        0.44214,
-        0.97501
+        -0.648,
+        0.442,
+        1.07
       ],
       "target": [
-        0.32296,
-        0.19509,
-        0.79141
+        0.323,
+        0.195,
+        0.774
       ],
       "fov_deg": 55.819,
       "roll_deg": -0.0
+    },
+    "calibration": {
+      "previous_pose": {
+        "theta": -2.892593,
+        "phi": 1.389658,
+        "radius": 111.9298,
+        "fov": 55.819,
+        "center": [
+          17.9422,
+          43.967,
+          -10.8383
+        ],
+        "hide": "Seat_Front|Seatbelt|SeatBelt"
+      },
+      "anchors": [
+        "steering wheel center",
+        "center screen",
+        "Sport Chrono dial"
+      ],
+      "method": "Perspective fit to the visible cabin landmarks. The field of view is approximate."
     }
   },
   "detail-cabin-seats-front": {
@@ -2760,45 +2820,64 @@
     "wing": "stowed_cradle",
     "solved": {
       "position": [
-        14.4829,
-        56.7635,
-        4.8979
+        15.27777777777778,
+        59.05555555555556,
+        7.722222222222223
       ],
       "target": [
-        -19.0436,
-        42.2923,
-        -4.5466
+        -19.043333333333333,
+        40.22222222222222,
+        -4.388888888888889
       ],
-      "fy": 1287.094,
+      "fy": 1287.0938800017468,
       "cx": 1920,
       "cy": 1080,
       "width": 3840,
       "height": 2160
     },
     "viewer": {
-      "theta": 0.274589,
-      "phi": 1.17703,
-      "radius": 118.1158,
-      "fov": 80.0,
+      "theta": 0.3392350373982264,
+      "phi": 1.0932736569884385,
+      "radius": 128.32958491694708,
+      "fov": 80,
       "center": [
-        -19.0436,
-        42.2923,
-        -4.5466
+        -19.043333333333333,
+        40.22222222222222,
+        -4.388888888888889
       ]
     },
     "blender_m": {
       "position": [
-        0.26069,
-        -0.08816,
-        1.02174
+        0.275,
+        -0.139,
+        1.063
       ],
       "target": [
         -0.34278,
-        0.08184,
-        0.76126
+        0.079,
+        0.724
       ],
-      "fov_deg": 80.0,
+      "fov_deg": 80,
       "roll_deg": 0.0
+    },
+    "calibration": {
+      "previous_pose": {
+        "theta": 0.274589,
+        "phi": 1.17703,
+        "radius": 118.1158,
+        "fov": 80.0,
+        "center": [
+          -19.0436,
+          42.2923,
+          -4.5466
+        ]
+      },
+      "anchors": [
+        "headrests",
+        "center armrest",
+        "rear seat tops"
+      ],
+      "method": "Perspective fit to the visible cabin landmarks. The field of view is approximate."
     }
   },
   "detail-cabin-seats-rear": {
@@ -2810,45 +2889,64 @@
     "wing": "stowed_cradle",
     "solved": {
       "position": [
-        -40.5457,
-        56.2581,
-        14.5739
+        -34.833333333333336,
+        58.88888888888889,
+        12.111111111111112
       ],
       "target": [
-        -27.2463,
-        32.3752,
-        -22.9793
+        -20.055555555555557,
+        31.111111111111118,
+        -27.77777777777778
       ],
-      "fy": 1787.514,
+      "fy": 1797.4218409385594,
       "cx": 1920,
       "cy": 1080,
       "width": 3840,
       "height": 2160
     },
     "viewer": {
-      "theta": 1.911162,
-      "phi": 1.030751,
-      "radius": 104.7366,
-      "fov": 62.28,
+      "theta": 1.9255926982104687,
+      "phi": 0.9923105180410805,
+      "radius": 113.92646936286172,
+      "fov": 62,
       "center": [
-        -27.2463,
-        32.3752,
-        -22.9793
+        -20.055555555555557,
+        31.111111111111118,
+        -27.77777777777778
       ]
     },
     "blender_m": {
       "position": [
-        -0.72982,
-        -0.26233,
-        1.01265
+        -0.627,
+        -0.218,
+        1.06
       ],
       "target": [
-        -0.49043,
-        0.41363,
-        0.58275
+        -0.361,
+        0.5,
+        0.56
       ],
-      "fov_deg": 62.28,
+      "fov_deg": 62,
       "roll_deg": -0.0
+    },
+    "calibration": {
+      "previous_pose": {
+        "theta": 1.911162,
+        "phi": 1.030751,
+        "radius": 104.7366,
+        "fov": 62.28,
+        "center": [
+          -27.2463,
+          32.3752,
+          -22.9793
+        ]
+      },
+      "anchors": [
+        "near shoulder belt",
+        "opposite rear speaker",
+        "front seat back"
+      ],
+      "method": "Perspective fit to the visible cabin landmarks. The field of view is approximate."
     }
   },
   "detail-mech-engine-rear": {
@@ -2994,7 +3092,7 @@
       "isolate": "PDK_(Case|EMotor)",
       "hide": "",
       "background": "#eeeeed",
-      "motorOffset": -13.88888888888889
+      "motorOffset": -12.38888888888889
     },
     "blender_m": {
       "position": [
