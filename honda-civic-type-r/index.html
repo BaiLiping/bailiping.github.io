@@ -10,7 +10,7 @@
     // ?hud=0 starts with the header and toolbar hidden, as the H key does (for captures).
     if (pageQuery.get('hud') === '0') document.documentElement.classList.add('hide-hud');
     const overrideModel = pageQuery.get('model');
-    const modelFile = overrideModel || './honda_civic_type_r.glb?v=cde019cfe9';
+    const modelFile = overrideModel || './honda_civic_type_r.glb?v=dce13de8c3';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -129,7 +129,7 @@
   <script type="module">
     import * as THREE from './vendor/three-r170.js?v=655c60e5';
     import { createPlanarMirror } from './mirror-reflection.js?v=a806e09fc7';
-    import { createPaintEnvironment } from './paint-studio.js?v=c7567331f0';
+    import { createPaintEnvironment } from './paint-studio.js?v=82dae1c2f2';
     const { GLTFLoader, DRACOLoader } = THREE;
 
     // -----------------------------------------------------------------------
@@ -273,12 +273,16 @@
         ctx.fillRect(-1, -1, 2, 2);
         ctx.restore();
       }
-      contactShadow(1024, 1024, 150, 60, .62);
-      contactShadow(1024, 1024, 128, 46, .80);
-      contactShadow(1024, 1024, 100, 38, .66);
+      contactShadow(1024, 1024, 144, 79, .29);
+      contactShadow(1024, 1024, 128, 57, .70);
+      contactShadow(1024, 1024, 103, 46, .78);
+      for (const end of [-58, 58]) contactShadow(1024 + end, 1024, 55, 42, .61);
       // Axles at ±75 units (2700 mm wheelbase); tracks 1600 / 1593 mm.
       for (const axle of [-64, 64]) {
-        for (const side of [-38, 38]) contactShadow(1024 + axle, 1024 + side, 16, 8, 0.94);
+        for (const side of [-38, 38]) {
+          contactShadow(1024 + axle, 1024 + side, 21, 12, .66);
+          contactShadow(1024 + axle, 1024 + side, 10, 7, .98);
+        }
       }
 
       const tex = new THREE.CanvasTexture(c);
@@ -840,7 +844,10 @@
           if (obj.isMesh) {
             const name = partName(obj);
             const pivot = pivotOf(obj);
-            const matName = obj.material?.name || '';
+            // Blender adds .001, .002, ... to materials from linked assemblies.
+            // Classify all copies by finish, but keep their separate PBR settings.
+            const sourceName = obj.material?.name || '';
+            const matName = sourceName.replace(/\.\d{3}$/, '');
             if (matName === 'Mat_Cabin_Rearview') rearMirror = obj;
             const onBody = pivot && BODY_PIVOT_RE.test(pivot.name);
             const isExterior = onBody || XRAY_EXTRA_RE.test(name);
@@ -862,11 +869,13 @@
             // Share materials across parts with the same highlighting and x-ray behaviour.
             if (obj.material) {
               const doorPane = /Glass_Door/.test(name);
+              const brightwork = /Exhaust_Tip/.test(name) ? 'tip' : /Badge|Emblem/.test(name) ? 'badge' : '';
               const overlay = OVERLAY_RE.test(name);
-              const matKey = `${matName || obj.material.uuid}|${isExterior ? (isGlass ? 'EG' : 'E') : 'I'}|${doorPane ? 'D' : ''}|${overlay ? 'O' : ''}`;
+              const matKey = `${sourceName || obj.material.uuid}|${!!obj.geometry.attributes.color}|${isExterior ? (isGlass ? 'EG' : 'E') : 'I'}|${brightwork}|${doorPane ? 'D' : ''}|${overlay ? 'O' : ''}`;
               let shared = sharedMaterials.get(matKey);
               if (!shared) {
                 shared = obj.material.clone();
+                shared.name = matName;
                 if (/Mat_(Cabin|Interior|TypeR_Red)/.test(shared.name)) {
                   const filtering = Math.min(8, renderer.capabilities.getMaxAnisotropy());
                   for (const texture of [shared.map, shared.normalMap, shared.emissiveMap]) {
@@ -875,11 +884,51 @@
                 }
                 if (shared.metalness > 0.3) shared.envMapIntensity = 1.25;
                 // Parts deep in the arches see only a fraction of the studio.
-                if (/^Mat_(FK8_Grille_Graphite|Black_Duct|Wheelhouse_Liner)$/.test(shared.name)) {
+                if (/^Mat_(Black_Duct|Wheelhouse_Liner)$/.test(matName)) {
                   shared.envMap = scene.environment;
-                  shared.envMapIntensity = .30;
+                  shared.envMapIntensity = .19;
                 }
-                if (PAINT_RE.test(shared.name)) stylePaint(shared);
+                if (/^Mat_FK8_(Headlamp_Reflector|Optical)_Aluminum$/.test(shared.name)) {
+                  shared.envMap = paintEnvironment.texture;
+                  shared.envMapIntensity = paintEnvironment.scale *
+                    (matName.includes('Headlamp') ? .49 : .84);
+                }
+                if (matName === 'Mat_FK8_Headlamp_Reflector_Aluminum') {
+                  shared.color.multiplyScalar(.81);
+                  shared.roughness = .128;
+                  shared.metalness = .96;
+                }
+                if (matName === 'Mat_FK8_Lightguide_Opal') shared.color.multiplyScalar(.68);
+                if (matName === 'Mat_Gloss_Black_Trim') {
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = .78;
+                  shared.roughness = Math.max(.18, shared.roughness);
+                }
+                // The satin spokes, milled faces and the recess behind the mesh
+                // see different amounts of the studio even at the same angle.
+                if (/^Mat_(Wheel_Matte_Black|Tire_Rubber|FK8_(Brushed_Rotor|Rotor_Machining|Lug_Nickel)|Brake_Rotor_Iron)$/.test(matName)) {
+                  shared.envMap = paintEnvironment.texture;
+                  shared.envMapIntensity = paintEnvironment.scale * (matName.includes('Rotor') ? 1.46 : 1.15);
+                  if (matName === 'Mat_Tire_Rubber') {
+                    shared.color.multiplyScalar(1.44);
+                    shared.roughness = .51;
+                  }
+                  if (matName === 'Mat_Wheel_Matte_Black') shared.clearcoat = .29;
+                }
+                if (/^Mat_(Exhaust_Chrome|Mirror_Chrome)$/.test(matName) && brightwork) {
+                  shared.envMap = paintEnvironment.texture;
+                  shared.envMapIntensity = paintEnvironment.scale * (brightwork === 'tip' ? .85 : 1.48);
+                  shared.roughness = Math.max(.18, shared.roughness);
+                }
+                if (matName === 'Mat_FK8_Grille_Graphite') {
+                  shared.color.setRGB(.055, .056, .058);
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = 1.41;
+                }
+                if (matName === 'Mat_FK8_Fog_Satin') shared.color.setRGB(.052, .052, .055);
+                if (matName === 'Mat_Side_Marker_Amber') shared.color.setRGB(.77, .098, .007);
+                if (matName === 'Mat_Carbon_Fiber' && isExterior) styleWeave(shared);
+                if (PAINT_RE.test(matName)) stylePaint(shared);
                 if (overlay) {
                   shared.polygonOffset = true;
                   shared.polygonOffsetFactor = -1;
@@ -907,7 +956,9 @@
                       float grazing = pow(1.0 - facing, 5.0);
                       float paneAlpha = mix(diffuseColor.a, 1.0, grazing * smoothstep(0.1,0.4,diffuseColor.a));
                       vec3 reflection = totalSpecular + clearcoatSpecularDirect + clearcoatSpecularIndirect;
-                      vec3 transmittedTint = totalDiffuse * diffuseColor.a;
+                      // Soft light from the studio ceiling in the laminated glass.
+                      float skylight = smoothstep(0.31, 0.60, diffuseColor.a);
+                      vec3 transmittedTint = (totalDiffuse + vec3(.072,.081,.079)*skylight) * diffuseColor.a;
                       gl_FragColor = vec4((transmittedTint + reflection * smoothstep(0.05,0.30,diffuseColor.a)) /
                         max(paneAlpha, 0.05), paneAlpha);
                     `);
@@ -1033,18 +1084,19 @@
     // A deep blue pearl: a saturated base with coloured metallic flake under a glossy clear coat,
     // fitted to American Honda's renders through the views tab's Compare split.
     const PAINT = {
-      color: [0.0, 0.34, 1.0], metalness: 0.95, roughness: 0.30,
-      clearcoat: 0.45, clearcoatRoughness: 0.03, specularIntensity: 0.6, envGain: 0.95,
+      color: [0.0, 0.338, 1.0], metalness: 0.96, roughness: 0.205,
+      clearcoat: 0.16, clearcoatRoughness: 0.06, specularIntensity: 0.6, envGain: 0.995,
     };
     // Window glass: a faint green-grey tint and the studio reflection Honda's renders show.
-    const GLASS = { opacity: .44, door: .36, privacy: .62, envGain: .64, tint: [.84, 1.0, .92], color: [.03, .05, .044] };
+    const GLASS = { opacity: .63, door: .62, privacy: .67, envGain: .32, tint: [.84, 1.0, .92], color: [.091, .124, .113] };
     function styleGlass(shared) {
       const { privacy, doorPane } = shared.userData;
       shared.transparent = true;
       shared.depthWrite = false;
       shared.color.setRGB(...GLASS.color);
+      if (privacy) shared.color.multiplyScalar(.72);
       shared.opacity = privacy ? GLASS.privacy : doorPane ? GLASS.door : GLASS.opacity;
-      shared.roughness = .07;
+      shared.roughness = .115;
       shared.metalness = 0;
       shared.clearcoat = .58;
       shared.clearcoatRoughness = .045;
@@ -1058,6 +1110,37 @@
       shared.userData.cabinEnv = .3;
       shared.userData.origOpacity = shared.opacity;
     }
+    // A diagonal two-over-two weave on the splitter, side skirts and diffuser.
+    // Use part coordinates so that it travels with the removable trim. Fade the
+    // fibers below pixel scale instead of letting them shimmer during the orbit.
+    function styleWeave(material) {
+      material.roughness = .39;
+      material.color.setRGB(.055, .056, .059);
+      material.envMap = paintEnvironment.texture;
+      material.envMapIntensity = paintEnvironment.scale * .62;
+      material.customProgramCacheKey = () => 'civic-twill';
+      material.onBeforeCompile = shader => {
+        shader.vertexShader = 'varying vec3 vTrim;\n' + shader.vertexShader.replace(
+          '#include <begin_vertex>', '#include <begin_vertex>\n vTrim = position * 18.0;'
+        );
+        shader.fragmentShader = 'varying vec3 vTrim;\n' + shader.fragmentShader.replace(
+          '#include <color_fragment>', `
+            #include <color_fragment>
+            vec3 weights = abs(inverseTransformDirection(normalize(vNormal), viewMatrix));
+            vec2 uv = weights.y > max(weights.x, weights.z) ? vTrim.xz :
+                      (weights.z > weights.x ? vTrim.xy : vTrim.zy);
+            vec2 fiber = uv * .25;
+            float amount = 1.0 - smoothstep(.3, 1.25, length(fwidth(fiber)));
+            float twill = mod(floor(fiber.x) - floor(fiber.y), 4.0);
+            float across = twill < 2.0 ? fiber.x : fiber.y;
+            float grain = cos(6.2831853 * across);
+            float lobe = twill < 2.0 ? 1.28 : .72;
+            diffuseColor.rgb *= mix(1.0, lobe * (1.0 - .20 * grain), amount);
+          `
+        );
+      };
+    }
+
     function stylePaint(material) {
       const inner = material.name !== 'Mat_Boost_Blue_B637P';
       material.color.setRGB(...PAINT.color);
@@ -1142,7 +1225,10 @@
         }
         hoveredMesh = mesh;
         if (mesh && mesh.userData.baseMat) {
-          hoverCloneMat = mesh.userData.baseMat.clone();
+          const base = mesh.userData.baseMat;
+          hoverCloneMat = base.clone();
+          hoverCloneMat.onBeforeCompile = base.onBeforeCompile;
+          hoverCloneMat.customProgramCacheKey = base.customProgramCacheKey;
           if (hoverCloneMat.emissive) {
             hoverCloneMat.emissive.setHex(0x1f5ad6);
             hoverCloneMat.emissiveIntensity = 0.28;

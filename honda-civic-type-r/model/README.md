@@ -2,7 +2,47 @@
 
 The live model is `../honda_civic_type_r.glb`, in 1:18-scale millimetres (one unit = 18 mm) with the GT3 page's rig names: `Pivot_Body_Assembly` { doors, `Pivot_Hood`, `Pivot_Hatch` { `Pivot_Rear_Wing` }, `Pivot_Fuel_Flap` }, `Pivot_Drivetrain_Chassis` { `Pivot_Transaxle_6MT` }, `Pivot_K20C1_Engine`, `Pivot_Exhaust_System`, `Pivot_Interior_Cabin` and `Pivot_Corner_*` { `Pivot_WheelSpin_*` }.
 
-## December 2026 refinement
+## December 12, 2026 exterior refit
+
+This version keeps the v3 assembly, movable panels, and 36 calibrated cameras. It uses American Honda’s Boost Blue Pearl studio views for the exterior. The images constrain the visible shape and finish. The depths of the recesses, hidden brackets, and the reverse sides of the panels remain estimates.
+
+- The hood, fenders, and front bumper follow revised cross sections. The air ducts have open slots, the grille sits behind the badge, and the headlamps have separate concave reflectors. The engine bay clears the headlamps.
+- The doors have recessed seals and narrower gaps. The roof crown, side glass, mirrors, lower door crease, and wheel openings follow the corresponding side and three-quarter views. The door and fender normals preserve the sharp shoulder while smoothing the reflections across the wider panels.
+- The taillights, spoiler, lower hatch glass, bumper corners, and three exhaust outlets have revised positions and contours. The plate has raised letters.
+- The wheels have dished spokes, a narrow rim stripe, visible brakes, and modeled tread. Liners close the gaps behind the tires.
+- The viewer applies the same paint and glass settings to numbered copies of each finish. The studio lighting in `../paint-studio.js` was fitted to reflections in 15 views. It stays fixed as the camera moves. The GLB carries local contact shading as vertex colors, sampled with 48 rays per vertex on selected surfaces.
+
+![Previous and updated 3D models at the same front three-quarter, side, and rear three-quarter angles](refit-comparison.webp)
+
+### Checking the fit
+
+The same camera and mask procedure is applied to both compressed assemblies at 1920 × 1080. The comparison uses the largest outer contour in each frame. It scores points above row 680 to exclude the floor shadow baked into the reference images. The mean is taken over all 36 views. The lower edges of the wheels and skirts, interior panel lines, and surface reflections require a separate visual check.
+
+| Measure | v3 | Refit |
+| --- | ---: | ---: |
+| Mean distance between outlines in both directions | 1.512 px | 0.976 px |
+| Mean of the 95th percentile distances | 4.69 px | 2.84 px |
+| Mean silhouette intersection over union | 0.98845 | 0.99258 |
+
+As a separate appearance check, the two versions were rendered with their respective Three.js materials and lights at each fixed camera. The mean absolute RGB difference from Honda’s blue regions fell from 35.31 to 21.25 channel levels out of 255. This is an image comparison, sensitive to illumination and alignment. It does not measure paint color under controlled physical lighting.
+
+The blue mask uses reference pixels within columns 435–1484 and rows 368–771, with B > R + 22, B > G + 9, G > R + 15, and B > 68. Four iterations of binary erosion remove most mixed edge pixels. Each frame has the same weight. Earlier results below use different masks and are included for historical context.
+
+### Reproducing the refit
+
+Run these commands from `honda-civic-type-r` with the original commit available locally. Use the v3 input once. Applying the same deformations to the published refit would move the panels a second time.
+
+```sh
+git show ff5bf68160d428c80ff107ef798deacc15bb144f:honda-civic-type-r/honda_civic_type_r.glb > /tmp/fk8-v3.glb
+python3 -m pip install numpy scipy DracoPy==2.2.0 embreex==4.4.0.post1 opencv-python-headless
+OPENBLAS_NUM_THREADS=1 python3 model/refit/build.py /tmp/fk8-v3.glb /tmp/fk8.glb --samples 48
+python3 model/refit/score.py /tmp/fk8-v3.glb --out /tmp/fk8-before
+python3 model/refit/score.py /tmp/fk8.glb --out /tmp/fk8-after
+```
+
+The build was tested with Python 3.12 on Linux. The outline check uses OpenCV and a C99 compiler. Magenta marks areas only in Honda’s image, green marks areas only in the model, and cyan shows the unscored lower contour.
+
+## Early December 2026 build (v3, history)
 
 The November model matched Honda's silhouettes, but close up its panels were lumpy and its paint/black edges ragged: it came from a visual-hull signed-distance field cut by drawing labels. In December the front, the sides and greenhouse, and the upper rear were rebuilt as modelled surfaces made from explicit curves:
 - **Sides and greenhouse:** doors with crisp shoulder, kick-up and lower creases, 3.75 mm shut lines with rolled edges, shut faces and inner panels; handles and pockets, mirrors, pillars and frames, glass, windshield with frit and wipers, roof and shark fin, rear quarters with the fuel flap, sills and skirts. The widths follow the P24 plan lines.
@@ -76,7 +116,7 @@ The build scripts are in `rebuild/`. Honda's drawing and renders are not include
 
 Rebuilding the panel edges requires the body field and Honda drawing masks used by `cutpanels.py`. The compressed assembly passed to the final refinement must already contain those panel cuts.
 
-The earlier viewer darkened enclosed surfaces with a baked per-vertex visibility file (`rebuild/bake_visibility.py`). The current viewer does not use it, because the values belong to one exact GLB.
+The November viewer used an external per-vertex visibility file (`rebuild/bake_visibility.py`). The December refit stores its own shading in the GLB.
 
 ## Viewer rig
 
