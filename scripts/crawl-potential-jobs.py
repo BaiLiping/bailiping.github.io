@@ -2244,6 +2244,32 @@ def _careers_url(source):
     return ""
 
 
+def manual_closure(seed, now):
+    """Return a closure note for a saved reference, or an empty string.
+
+    A reviewed closure ("closed_reason") always wins. Otherwise a stated
+    application deadline ("deadline", YYYY-MM-DD, Stockholm calendar date)
+    closes the reference from the following day, so expired postdocs leave the
+    default view without being deleted.
+    """
+    if not isinstance(seed, dict):
+        return ""
+    reason = clean_text(seed.get("closed_reason", ""), 300)
+    if reason:
+        return reason
+    deadline = seed.get("deadline")
+    if isinstance(deadline, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", deadline):
+        try:
+            from zoneinfo import ZoneInfo
+            today = datetime.fromisoformat(now.replace("Z", "+00:00")).astimezone(
+                ZoneInfo("Europe/Stockholm")).date().isoformat()
+        except (ValueError, KeyError):
+            return ""
+        if today > deadline:
+            return f"Application deadline ({deadline}) has passed."
+    return ""
+
+
 def merge_results(previous, results, config, now):
     sources = {s["id"]: s for s in config["sources"]}
     manual_hosts = {urlsplit(j["url"]).hostname for j in config.get("manual_jobs", [])}
@@ -2390,6 +2416,10 @@ def merge_results(previous, results, config, now):
                     job["last_seen"] = now
                 job["check_status"] = "error" if result.status == "error" else "partial"
                 job["last_check_error"] = clean_text(result.error or "Not individually reconfirmed in this bounded check", 220)
+    manual_seeds = {
+        stable_job_id("manual", seed.get("requisition_id") or seed.get("id"), seed["url"]): seed
+        for seed in config.get("manual_jobs", [])
+    }
     for job in jobs.values():
         if job["source_id"] == "manual":
             job.update(status="saved", check_status="manual", pinned=True)
@@ -2397,6 +2427,9 @@ def merge_results(previous, results, config, now):
             job["match_reasons"] = ["User-saved reference; automatic verification is unavailable"]
             job["requirements"] = []
             job.pop("last_verified", None)
+            closure = manual_closure(manual_seeds.get(job["id"], {}), now)
+            if closure:
+                job.update(status="closed", summary=closure)
     # Reviews are explicit configuration, never inferred from an employer's
     # sponsorship history. Applying one does not change availability dates.
     for configured in config.get("eligibility_reviews", []):

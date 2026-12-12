@@ -47,6 +47,31 @@ The workflow summary and the page's source-status panel show what happened.
 | `career/potential-jobs/jobs.css` | Job-watch styles, extending the existing Career design |
 | `tests/test_job_crawler.py`, `tests/test_job_page.py` | Network-failure, matching, status, and rendering regressions |
 
+## Page layout (12 December 2026)
+
+At the user's request the page was reorganized to be much cleaner. The top shows
+only the title, a one-line summary of the latest refresh, and four main filters
+(search, focus, role type, location). Availability, sponsorship, application
+requirements, date range and sort sit under a folded **More filters** control,
+which shows how many of them are active. Each listing is one compact row:
+company, title, location and type, a **View posting** button, and three short
+tags (focus, availability, application outlook). Everything else (match
+evidence, requirements, the application panel, fit and pay notes, check dates)
+is inside a folded **Details** control on that row. The explanatory guides, the
+NVIDIA Stockholm lead, the Canadian postdoc leads and the tracked-employer status
+are folded under **Notes and research leads** at the bottom. Keep this layout.
+
+Saved manual references can carry `deadline` (YYYY-MM-DD, Stockholm date) or a
+reviewed `closed_reason` in `career/job-sources.json`. The crawler then marks
+the reference **Closed** (kept, but hidden from the default view) instead of
+showing it as a current saved link. 12 December 2026 review: TU Dortmund
+(deadline 11 Nov), Luleå 5204/5206/5207-2026 (15 Nov), Oxford 189560 (23 Nov)
+and Klagenfurt 26/NES/582 (9 Dec) are past their deadlines; ORNL req 16867's
+page says the posting has closed; the Virginia Tech jobRxiv listing has expired;
+NVIDIA JR2011026 no longer accepts applications. TU Ilmenau 58/2026 closes
+automatically after 16 Dec. Ohio State (Ekici), Princeton SWAN, NIST CTL and the
+American University of Sharjah references were still posted.
+
 ## Postdoctoral discovery
 
 The weekly postdoctoral search prioritizes **integrated sensing and communication

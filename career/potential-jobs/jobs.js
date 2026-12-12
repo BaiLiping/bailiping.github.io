@@ -63,6 +63,15 @@
       previousSort = order;
     }
     count.textContent = `${visible} of ${cards.length} ${cards.length === 1 ? 'listing' : 'listings'}`;
+    // Keep the advanced filters tucked away, but say when any of them is active.
+    const more = typeof form.querySelector === 'function' ? form.querySelector('.more-filters') : null;
+    if (more) {
+      const active = [status?.value !== 'current', sponsorship && sponsorship.value !== 'all',
+        access && access.value !== 'all', Boolean(from), Boolean(through), order !== 'recommended'].filter(Boolean).length;
+      const label = more.querySelector('summary');
+      if (label) label.textContent = active ? `More filters (${active} active)` : 'More filters';
+      if (invalidRange) more.open = true;
+    }
     empty.hidden = invalidRange || visible !== 0;
   }
 

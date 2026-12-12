@@ -94,6 +94,26 @@ def application_group(job: dict) -> tuple[str, str]:
     return "potential", "Potential target — confirm sponsorship"
 
 
+OUTLOOK_TAGS = {
+    "restricted": "Access restricted",
+    "work_authorization": "Needs work permit",
+    "export_review": "Export review",
+    "unknown": "Requirements unverified",
+}
+
+
+def outlook_tag(job: dict) -> str:
+    group, _ = application_group(job)
+    if group != "potential":
+        return OUTLOOK_TAGS[group]
+    sponsorship = eligibility_values(job)["sponsorship"]
+    if sponsorship == "offered":
+        return "Sponsorship offered"
+    if sponsorship == "case_by_case":
+        return "Sponsorship case-by-case"
+    return "No restriction stated"
+
+
 def render_eligibility(job: dict) -> str:
     value = eligibility_values(job)
     group, outlook = application_group(job)
@@ -167,6 +187,18 @@ def public_wording(value: object) -> str:
     text = re.sub(rf"{term}\s*(?:/|&|\band\b)\s*", "", text, flags=re.IGNORECASE)
     text = re.sub(rf"\s*(?:/|&)\s*{term}", "", text, flags=re.IGNORECASE)
     return " ".join(re.sub(rf"{term}\s*", "", text, flags=re.IGNORECASE).split())
+
+
+def tidy_location(value: object) -> str:
+    """Display-only tidy-up: "Stockholm,Stockholm,Sweden" reads "Stockholm, Sweden"."""
+    text = str(value or "").strip()
+    if "," not in text or ";" in text or "(" in text:
+        return text
+    parts = []
+    for part in (piece.strip() for piece in text.split(",")):
+        if part and part.casefold() not in {seen.casefold() for seen in parts}:
+            parts.append(part)
+    return ", ".join(parts)
 
 
 def is_sweden_location(value: object) -> bool:
@@ -333,7 +365,7 @@ def render_card(job: dict) -> str:
     title_html = escape(job["title"])
     if not job.get("posting_unavailable"):
         title_html = f'<a href="{url}">{title_html}</a>'
-    metadata = [job.get("location") or "Location not specified"]
+    metadata = [tidy_location(job.get("location")) or "Location not specified"]
     if kind != "Unknown":
         metadata.append(kind)
     if job.get("requisition_id"):
@@ -379,14 +411,20 @@ def render_card(job: dict) -> str:
     added_note = (f'Added to list <time datetime="{escape(added_at)}">{escape(added_label)}</time>'
                   if added_at else "Date added not recorded")
     hidden = " hidden" if status == "closed" else ""
+    group_tag = f'<span class="tag outlook-{application}">{escape(outlook_tag(job))}</span>'
+    details = (f'{summary}{evidence}{requirements}{application_html}{language_html}{career_notes}'
+               f'<p class="checked-date">{escape(date_note)}</p>')
     return f'''<article class="{classes}" data-job="{escape(job['id'])}" data-category="{category}" data-type="{escape(kind)}" data-region="{escape(region)}" data-regions="{escape(regions)}" data-sweden="{sweden}" data-status="{status}" data-sponsorship="{eligibility['sponsorship']}" data-application="{application}" data-added-date="{escape(added_date)}" data-added-at="{escape(added_at)}" data-search="{escape(search.lower())}" aria-labelledby="{title_id}"{hidden}>
-  <div class="card-top"><p class="company">{escape(job['company'])}</p>{saved}</div>
-  <h3 id="{title_id}">{title_html}</h3>
-  <p class="job-meta">{escape(' · '.join(metadata))}</p>
-  <div class="job-tags"><span class="tag">{escape(CATEGORIES[category])}</span><span class="tag status-{status}">{STATUS_LABELS[status]}</span></div>
-  {summary}{evidence}{requirements}
-  {application_html}{language_html}{career_notes}
-  <div class="job-card-bottom"><a class="job-link" href="{url}">{link_label}</a><p class="added-date">{added_note}</p><p class="checked-date">{escape(date_note)}</p></div>
+  <div class="job-row">
+    <div class="job-main">
+      <div class="card-top"><p class="company">{escape(job['company'])}</p>{saved}</div>
+      <h3 id="{title_id}">{title_html}</h3>
+      <p class="job-meta">{escape(' · '.join(metadata))}</p>
+    </div>
+    <div class="job-side"><a class="job-link" href="{url}">{link_label}</a><p class="added-date">{added_note}</p></div>
+  </div>
+  <div class="job-tags"><span class="tag">{escape(CATEGORIES[category])}</span><span class="tag status-{status}">{STATUS_LABELS[status]}</span>{group_tag}</div>
+  <details class="job-details"><summary>Details</summary>{details}</details>
 </article>'''
 
 
@@ -397,8 +435,8 @@ def render_snapshot(data: dict) -> str:
     internships = sum(j.get("employment_type") == "Internship" and effective_status(j) not in {"closed", "saved"} for j in data["jobs"])
     stamp = escape(data["generated_at"])
     return f'''<section class="snapshot-panel" aria-label="Latest refresh">
-  <div><p><strong>{confirmed} confirmed open</strong> · {internships} internship listings</p><p class="snapshot-note">{healthy} of {len(sources)} employer sources refreshed successfully</p></div>
-  <div><p>Updated <time datetime="{stamp}" data-snapshot-time="{stamp}">{escape(display_time(data['generated_at']))}</time></p><p class="snapshot-note">Weekly refresh · Mondays around 09:17, Stockholm time</p></div>
+  <p><strong>{confirmed} confirmed open</strong> · {internships} internship listings · {healthy} of {len(sources)} employer sources refreshed</p>
+  <p class="snapshot-note">Updated <time datetime="{stamp}" data-snapshot-time="{stamp}">{escape(display_time(data['generated_at']))}</time> · refreshed weekly on Mondays</p>
 </section>'''
 
 
@@ -414,7 +452,7 @@ def render_sources(data: dict) -> str:
         noun = "match" if matched == 1 else "matches"
         count_note = f'<span>{matched} {noun} in this check</span>' if isinstance(matched, int) and matched >= 0 else ""
         items.append(f'<li><strong>{name}</strong><span>{escape(label)}</span>{count_note}<span>{escape(display_time(source.get("checked_at")))}</span></li>')
-    return '''<details class="source-details"><summary>Employers being tracked and update status</summary>
+    return '''<details class="note source-details"><summary>Employers being tracked and update status</summary>
 <p>Official employer feeds and career pages are checked weekly. New matching roles are added automatically. Each employer remains on this watchlist even when no current role matches the filters. Follow its careers link to browse all openings.</p>
 <p>Focus labels describe keyword evidence, not a guarantee of suitability or work authorization. The original employer posting is the source of truth.</p>
 <p>A failed or incomplete check keeps the previous listing and marks it for rechecking. Roles close only after explicit closure or repeated absence from a successfully read complete job board. Closed roles remain available through the availability filter. Saved reference links may be unverified.</p>
