@@ -32,11 +32,11 @@ class Cassette:
         self.s = np.linspace(0.0, self.end - 0.001, 194)
         self.limit = PchipInterpolator(p[:63, 1], q[:63, 0] / L)
         self.gloss = car.mats["Gloss_Black_Trim"]
-        self.trim = car.coat("Tail_Anthracite", [0.021, 0.022, 0.026], 0.18, 0.34)
+        self.trim = car.coat("Tail_Anthracite", [0.043, 0.044, 0.048], 0.21, 0.36)
         self.chrome = car.coat("Tail_Black_Chrome", [0.035, 0.037, 0.044], 0.67, 0.29)
         self.recess = car.coat("Tail_Letter_Recess", [0.003, 0.0035, 0.004], 0.065, 0.47)
         self.mat = car.mats["Rear_Graphite"]
-        self.smoke = car.coat("Tail_Smoke", [0.062, 0.065, 0.074], 0.24, 0.23)
+        self.smoke = car.coat("Tail_Smoke", [0.073, 0.075, 0.082], 0.23, 0.26)
 
     def form(self, s, h, d=0.0):
         """Station, fractional height down from the lid, depth toward observer."""
@@ -64,8 +64,8 @@ class Cassette:
             car,
             self.recess,
             [
-                [-0.05, -6.0],
-                [0.0, -0.8],
+                [-0.05, -10.0],
+                [0.0, -5.0],
                 [0.040, -0.5],
                 [0.13, -13.0],
                 [0.45, -19.0],
@@ -218,7 +218,12 @@ class Cassette:
         )
 
         def blade(h, d, u):
-            s = u * (0.751 - 0.026 * ease(h, 0.072, 0.426) - 0.013 * (1.0 - ease(h, 0.04, 0.17)))
+            s = u * (
+                0.751
+                - 0.025 * ease(h, 0.078, 0.40)
+                - 0.022 * (1.0 - ease(h, 0.058, 0.18))
+                - 0.005 * ease(h, 0.32, 0.415)
+            )
             return self.form(s, h, d - 8.0 * ease(s, 0.44, 0.74))
 
         def layer(mat, q):
@@ -251,13 +256,13 @@ class Cassette:
         # Recessed smoked trapezoids over the outer end of each reversing lamp.
         for mat, size, depth in [(self.recess, 0.0, 0.0), (self.smoke, 0.005, 2.2)]:
             v = np.linspace(0.0, 1.0, 14)[:, None]
-            a = 0.754 - 0.030 * ease(v, 0.0, 1.0) + size
-            b = 0.839 - 0.040 * v - 0.008 * v**4 - size
-            h = 0.108 + size * 10.0 + (0.28 - 18.0 * size) * v
+            a = 0.754 - 0.030 * v + size
+            b = 0.837 - 0.023 * v - 0.028 * v**3 - size
+            h = 0.106 + size * 6.0 + (0.31 - 13.0 * size) * v
             w = np.linspace(0.0, 1.0, 20)
             car.grid(
                 mat,
-                self.form(a + (b - a) * w, h, 2.0 + depth + 1.6 * np.sin(np.pi * w)),
+                self.form(a + (b - a) * w, h, 3.0 + depth + 2.4 * np.sin(np.pi * w)),
                 mirror=True,
             )
 
@@ -270,7 +275,7 @@ class Cassette:
 
         def pane(h, d, t):
             a = 0.256 - 0.0061 * (h - 0.613) / 0.24
-            b = 0.764 - 0.024 * ease(h, 0.595, 0.885)
+            b = 0.769 - 0.021 * ease(h, 0.595, 0.885)
             return self.form(a + (b - a) * t, h, d)
 
         t = np.linspace(0, 1, 118)

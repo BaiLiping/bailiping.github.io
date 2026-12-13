@@ -15,10 +15,16 @@ _Z = [805.0, 800.6, 790.8, 784.0, 766.0, 747.0]
 _lamp = CubicSpline(_Y, np.c_[_X, _Z], bc_type=((1, [0.0, 0.0]), (1, [3.8, -0.25])))
 
 
+# The last 208 mm of the seam extends toward the wheel. Both ends of
+# this correction have zero slope so the center and wheel tangents stay fixed.
+_corner = CubicSpline([703.0, 810.0, 911.0], [0.0, 1.0, 0.0], bc_type="clamped")
+
+
 def lamp_edge(y):
     """Top of the lamp surround, y in mm measured from the car center."""
     y = np.asarray(y, float)
     coords = _lamp(np.abs(y))
+    coords += _corner(np.maximum(np.abs(y), 703.0))[..., None] * [24.0, -1.5]
     return vec(coords[..., 0], y, coords[..., 1])
 
 

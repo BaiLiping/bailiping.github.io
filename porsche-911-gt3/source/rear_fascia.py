@@ -40,10 +40,26 @@ def _d(s, p):
 
 def _low(s):
     # Outer chamfer rolls into the upturned corner of the insert.
+    tip = _parting(0.0)
+    end = station(tip)[0]
     return CubicSpline(
-        [0.0, 0.18, 0.38, 0.53, 0.68, 0.75, 0.78, 0.798, 0.814, 0.834, 0.856, 0.881],
-        [722.5, 722.1, 719.7, 716.0, 710.5, 706.7, 705.2, 705.5, 708.0, 715.0, 732.0, 763.0],
-        bc_type=((1, 0.0), (1, 1380.0)),
+        [0.0, 0.18, 0.38, 0.53, 0.66, 0.75, 0.782, 0.801, 0.819, 0.838, 0.861, 0.883, end],
+        [
+            721.5,
+            719.5,
+            714.4,
+            710.2,
+            705.7,
+            703.6,
+            703.0,
+            703.9,
+            707.7,
+            715.3,
+            729.4,
+            746.6,
+            tip[2],
+        ],
+        bc_type=((1, 0.0), (1, 1060.0)),
     )(s)
 
 
@@ -115,13 +131,13 @@ class Fascia:
                 [0.12, 0.78, 0.826],
                 [0.25, 0.913, 0.989],
                 [0.40, 1.075, 1.114],
-                [0.53, 1.146, 1.196],
-                [0.64, 1.227, 1.295],
-                [0.71, 1.256, 1.399],
-                [0.755, 1.271, 1.43],
-                [0.797, 1.243, 1.355],
-                [0.836, 1.065, 1.10],
-                [0.88, 0.767, 0.74],
+                [0.53, 1.15, 1.20],
+                [0.64, 1.30, 1.38],
+                [0.71, 1.45, 1.60],
+                [0.755, 1.58, 1.73],
+                [0.797, 1.58, 1.69],
+                [0.836, 1.32, 1.33],
+                [0.88, 0.91, 0.89],
                 [0.935, 0.506, 0.578],
                 [0.974, 0.296, 0.452],
                 [1.0, 0.04, 0.345],
@@ -136,6 +152,8 @@ class Fascia:
             constrain(s, h + s * 0, values, 3.8)
         meet(rear_run(np.linspace(648.1, 747.0, 35)), 0.64)
         meet(_parting(arc(35)), 0.48)
+        # Bring the returning corner to the outer point of the smoked optic.
+        meet(_parting(np.array([0.0])), 5.0)
         # Bring the shoulder around to the tangent of the rear wing as
         # well as its edge. No isolated bulge above the bumper release.
         seam = _parting(arc(29))
@@ -184,7 +202,11 @@ class Fascia:
         side[-1] = _at(rear_run(np.array([744.65])))[0]
         wheel[-1] = side[-1]
         opening = _opening()
-        side[0] = opening[-1]
+        # End the painted return at the lower side of the panel gap.
+        # The last few mm of the pointed light continue within the seam.
+        a, b = opening[-2:].copy()
+        cut = (side[0, 1] - a[1]) / (b[1] - a[1])
+        opening[-1] = side[0] = a + cut * (b - a)
         center = np.linspace(opening[0], shoulder_q[0], 16)
         trim = np.vstack(
             [shoulder_q[:-1], wheel[:-1], side[::-1][:-1], opening[::-1][:-1], center[:-1]]

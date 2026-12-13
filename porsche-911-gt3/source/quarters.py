@@ -9,7 +9,7 @@ import numpy as np
 from scipy.interpolate import CubicSpline, BSpline
 from scipy.sparse import csr_matrix, diags, kron, vstack
 from scipy.sparse.linalg import spsolve
-from surface import SHELL, X, Y, Z, vec, unit, ease, split_groups, triangulate
+from surface import SHELL, Y, Z, vec, unit, ease, split_groups, triangulate
 from tail_curves import clip, lamp_edge, deck_edge
 from valance import arch
 from aft_wing import lid_edge
@@ -102,8 +102,30 @@ def surround(t):
     return p + np.asarray(t)[..., None] * 0 + 1.5 * Y
 
 
+# Offset the top of the rolled edge from the deck pressing. The stations
+# start at the outer edge of the service cover and land on the lamp gap.
+# The opening narrows at its lower end and the return radius fades there.
+_JOINT_Y = 705.5
+_ridge = CubicSpline(
+    [0.0, 0.21, 0.43, 0.66, 0.82, 0.92, 1.0],
+    [
+        [2.78, 1.50, 0.80],
+        [2.90, 0.49, 0.90],
+        [2.89, 0.72, 0.58],
+        [2.64, 1.60, 0.03],
+        [2.56, 2.15, -0.46],
+        [3.27, 2.33, -0.64],
+        lamp_edge(_JOINT_Y) - deck_edge(1.0),
+    ],
+)
+
+
+def quarter_edge(t):
+    return deck_edge(t) + _ridge(t)
+
+
 def wheel_part(t):
-    return lamp_edge(703.0 + 208.0 * np.asarray(t))
+    return lamp_edge(_JOINT_Y + (911.0 - _JOINT_Y) * np.asarray(t))
 
 
 def _basis(grid, x, order=0):
@@ -162,25 +184,30 @@ class Skin:
         b = vstack(self.terms, format="csr")
         self.controls = spsolve((b.T @ b).tocsc(), b.T @ np.concatenate(self.goals))
 
-        # Final fairing of the shoulder. The reflection of the side glass
-        # sweeps over the arch in Porsche views 03–06 and 11–16. Fit both
-        # sides with one correction to the spline control net. The stations
-        # run from X = -1420 to -835 and from K = -95 to +94 millimetres.
+        # Final fairing of the shoulder. Both visible outlines in the rear
+        # view and the far shoulders in views 07 and 09 constrain the roll
+        # above the wheels. Keep the reflection of the side glass fair in
+        # views 03–06 and 11–16. Each row moves a transverse set of cubic
+        # controls, in mm, from K = -122 to 121. X runs from -1680 to -835.
         adjustment = np.array(
             [
-                [0.378, -0.586, -0.969, -0.318, -0.046, 0.049, 0.014, -0.005],
-                [-0.263, -1.935, -2.358, -0.231, 0.315, 0.217, 0.020, -0.015],
-                [-0.014, -1.236, -3.148, -0.554, 1.278, 0.671, 0.019, -0.130],
-                [0.031, -0.628, -2.369, -1.615, 2.459, 1.987, -0.151, -0.798],
-                [-1.122, -1.429, -1.399, -1.894, 2.582, 4.623, 0.013, -1.832],
-                [-1.188, -3.092, -1.787, -1.839, 0.665, 5.792, 1.472, -1.566],
-                [1.189, -3.561, -4.428, -3.608, -2.399, 2.247, 1.789, -0.182],
-                [1.255, -1.423, -3.706, -4.996, -5.373, -2.862, -0.189, 0.105],
-                [0.197, -0.776, -1.360, -2.059, -2.804, -2.478, -0.911, -0.210],
-                [-0.110, -1.309, -0.932, -0.304, -0.473, -0.520, -0.202, -0.160],
+                [-0.003, 0.007, -0.041, -0.064, -0.051, -0.001, 0.182, 0.307, 0.098, -0.005],
+                [-0.037, -0.057, -0.282, -0.464, -0.500, -0.378, 0.237, 0.790, 0.283, 0.008],
+                [0.167, -0.167, -1.027, -1.658, -1.878, -1.750, -0.468, 1.133, 0.482, 0.065],
+                [0.477, -0.362, -2.278, -3.825, -4.453, -4.437, -2.446, 0.889, 0.656, 0.223],
+                [0.391, -0.504, -4.050, -6.933, -7.885, -7.952, -5.367, -0.281, 0.926, 0.593],
+                [-0.350, -1.682, -6.123, -9.558, -10.529, -10.826, -7.915, -1.433, 1.835, 1.280],
+                [-1.131, -1.537, -6.062, -10.344, -11.464, -11.801, -8.975, -1.439, 3.248, 2.103],
+                [-1.294, -1.214, -5.240, -9.399, -10.893, -10.557, -8.209, -1.081, 3.570, 2.596],
+                [-0.705, -1.694, -4.714, -7.759, -9.299, -7.693, -5.493, -0.990, 2.162, 2.438],
+                [0.065, -1.250, -4.279, -6.035, -7.521, -5.540, -2.963, -0.638, 0.926, 1.689],
+                [0.208, 1.108, -3.618, -5.366, -6.487, -5.515, -3.532, -1.293, 0.621, 0.756],
+                [0.066, 1.276, -1.729, -3.684, -5.234, -5.741, -5.296, -2.821, -0.115, 0.107],
+                [-0.086, 0.456, -0.999, -1.719, -2.231, -2.986, -3.771, -2.435, -0.646, -0.113],
+                [-0.167, 0.282, -1.694, -1.763, -0.803, -0.749, -1.059, -0.714, -0.388, -0.077],
             ]
         )
-        self.controls.reshape(nx, nk)[10:20, 13:21] += adjustment
+        self.controls.reshape(nx, nk)[6:20, 12:22] += adjustment
 
         # Roll the metal into the lower quarter-light seal over a broad
         # radius. Keep the high glass edge and outer wheel arch unchanged.
@@ -240,7 +267,7 @@ class Skin:
         self.guide(rear_side(np.linspace(0, 1, 64)), 3.7)
         self.guide(reveal(np.linspace(0, 1, 86)), 1.65)
         self.guide(surround(np.linspace(0, 1, 26)), 4.5)
-        self.guide(deck_edge(np.linspace(0, 1, 31)) + 1.5 * Y, 5.0)
+        self.guide(quarter_edge(np.linspace(0, 1, 49)), 8.0)
         self.guide(wheel_part(np.linspace(0, 1, 45)), 6.5)
         self.guide(lip_curve(np.linspace(0, A, 73)), 4.3)
         self.guide(front_run(np.linspace(130.0, CZ, 24)), 4.0)
@@ -534,7 +561,8 @@ def panel(car, skin, join):
     rail = roof_edge(arc(32))
     glass = rear_side(np.r_[np.linspace(0, 0.1, 18)[:-1], np.linspace(0.1, 1, 86)])
     lid = surround(arc(36))
-    deck = deck_edge(arc(53)) + Y * 1.5 + X * 1.5 * np.sin(np.pi * arc(53) ** 0.7)[:, None]
+    deck = quarter_edge(arc(68))
+    lid[-1] = deck[0]
     split = wheel_part(arc(82))
     arcpts = lip_curve(A * arc(124))[::-1]
     straight = front_run(np.linspace(CZ, 130.0, 32))
@@ -576,7 +604,6 @@ def panel(car, skin, join):
         (reveal_pts, 14.0),
         (glass, 10.0),
         (lid, 30.0),
-        (deck, 25.0),
         (split, 8.0),
         (rail, 6.0),
         (sill, 6.0),
@@ -588,8 +615,20 @@ def panel(car, skin, join):
         car.grid(car.paint, [b, b - 2.0 * l, b - depth * l], mirror=True, flip=True)
         if path is sill:
             car.grid(car.paint, [b, b - 345 * Y], mirror=True)
+    # The upper crown rolls into the edge of the deck opening. Keep
+    # a real gap and a small radius when viewed from the rear or overhead.
+    b, l = skin.fit(deck)
+    along = unit(np.gradient(b, axis=0))
+    inward = unit(np.cross(along, l))
+    radius = 1.15 * (1.0 - 0.88 * ease(arc(len(b) - 1), 0.974, 1.0))[:, None]
+    angle = np.linspace(0.0, np.pi * 0.5, 6)[:, None, None]
+    n = np.cos(angle) * l - np.sin(angle) * inward
+    fold = b + radius * (n - l)
+    car.grid(car.paint, fold, n=n, mirror=True)
+    foot = fold[-1]
+    car.grid(car.seal, [foot, foot - 5.5 * l, foot - 25.0 * l], mirror=True)
     # The narrow shadow behind the painted reveal is visible in exploded view.
-    path = np.vstack([glass[:-1], lid[:-1], deck])
+    path = np.vstack([glass[:-1], lid])
     b, l = skin.fit(path)
     car.grid(car.seal, [b - 2 * l, b - 4 * l - 8 * Y, b - 14 * l - 18 * Y], mirror=True)
 

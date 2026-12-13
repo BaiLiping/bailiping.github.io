@@ -144,7 +144,10 @@ def _lining_bow(p):
     reach = step(x, -1760.0, -1632.0) * step(x, -763.0, -910.0) * step(np.abs(y), 590.0, 518.0)
     limit = _screen_z(np.clip(x, -1660.0, -909.0), np.abs(y).clip(0, 535.0)) - 14.0
     tuck = 0.86 * np.logaddexp(0.0, 0.37 * (hz - limit)) / 0.37
-    return vec(x, y, hz - reach * tuck)
+    # Seat the tip of the headliner behind the quarter window reveal.
+    sill = step(x, -1175.0, -978.0) * step(x, -596.0, -794.0)
+    sill *= step(np.abs(y), 578.0, 647.0) * step(z, 851.0, 895.0) * step(z, 1045.0, 960.0)
+    return vec(x, y - 11.0 * sill * np.sign(y), hz - reach * tuck)
 
 
 def dashboard(p):

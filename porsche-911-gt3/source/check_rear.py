@@ -82,8 +82,34 @@ def check(path):
     print(f"Quarter height at the axle, 770 mm off center: {crest:.2f} mm")
     print(f"Maximum side difference: {difference:.3f} mm")
     print(f"Maximum change of rise over successive 10 mm samples: {bend:.3f} mm")
-    if difference > 0.20 or bend > 0.33 or not 880 < crest < 891:
+    if difference > 0.20 or bend > 0.33 or not 875 < crest < 882:
         raise ValueError("Check the shape of the rear fenders and their join to the pillars")
+
+    # The former almost-flat crown ended in a tight corner above each
+    # wheel. A single height at the axle would not detect that shape.
+    stations = np.array([-1440.0, -1360.0, -1228.5, -1080.0])[:, None]
+    span = np.arange(760.0, 901.0, 10.0)
+    cross = paint(stations, span)
+    drop = cross[:, 1] - cross[:, 11]
+    print(f"Shoulder drop between Y = 770 and 870 mm: {drop.round(2)} mm")
+    if np.max(np.abs(drop - [69.2, 55.9, 49.3, 50.2])) > 2.5:
+        raise ValueError("Check the radius of the outer shoulders")
+    if np.max(np.diff(cross, axis=1)) >= 0 or np.max(np.diff(cross, n=2, axis=1)) > 0.08:
+        raise ValueError("A hollow or ridge interrupts the outward roll of the fender")
+    if np.max(np.abs(cross - paint(stations, -span))) > 0.25:
+        raise ValueError("The two shoulders do not match")
+
+    # Probe the painted overhang from the top. On a truncated lip the last
+    # two rays miss the crest or land on the low sill above the lamp.
+    deck, deck_mesh = upper_surface(model, "GT3_GT3_Rear_Ducktail_Lip_Lugano_Blue_Q5G")
+    edge_x = np.array([-2187.0, -2154.0, -2117.0, -2060.0])
+    edge_y = np.array([35.0, 305.0, 450.0, 520.0])
+    top = deck(edge_x, edge_y)
+    print(f"Upper lip heights from center to shoulder: {top.round(2)} mm")
+    if np.max(abs(top - [910.1, 903.1, 890.4, 876.5])) > 2.5:
+        raise ValueError("Check the sweep and reach of the deck lip")
+    if np.max(abs(top - deck(edge_x, -edge_y))) > 0.25:
+        raise ValueError("Deck lip symmetry has changed")
 
     model.part(BODY, "GT3_Taillight_LED_Tail_Red")
     led, _, _ = model.read("GT3_Taillight_LED_Tail_Red")

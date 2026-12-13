@@ -126,11 +126,11 @@ const paint = `
   // This is a geometric proxy in millimetres. It stays fixed to the car as
   // the camera moves, and has no inputs from a particular reference view.
   vec3 body = p*4572.;
-  vec3 radii = vec3(1420.4,645.0,682.3);
-  vec3 start = body-vec3(-462.6,766.9,0.);
-  start.y -= .04285*start.x;
+  vec3 radii = vec3(1473.3,702.3,663.0);
+  vec3 start = body-vec3(-458.1,755.5,0.);
+  start.y -= 0.01978*start.x;
   start /= radii;
-  vec3 direction = normalize(vec3(ray.x,ray.y-.04285*ray.x,ray.z)/radii);
+  vec3 direction = normalize(vec3(ray.x,ray.y-0.01978*ray.x,ray.z)/radii);
   vec3 hit = start + direction*max(.0,-dot(start,direction));
   float inward = -sign(p.z)*ray.z;
   float haunch = gt3Panels.x * smoothstep(.094,.153,abs(p.z))*(1.-smoothstep(-.228,-.159,p.x));
@@ -230,6 +230,26 @@ const paint = `
   // the lower bevel next to the deep outlet.
   illumination *= 1.-.889*low*smoothstep(.82,.98,-toEye.x)*smoothstep(.23,.64,abs(n.z));
   illumination *= 1.-.13*outer*smoothstep(.34,.80,abs(n.z))*smoothstep(.18,.48,n.y);
+  // The return of the long light at the front of the studio crosses
+  // both shoulders. Filter the cutoff over a pixel at grazing incidence.
+  float endLight = smoothstep(.62,.85,ray.x)*smoothstep(.11,.47,n.y);
+  endLight *= smoothstep(-.045,.096,ray.y)*(1.-smoothstep(.29,.52,ray.y));
+  endLight *= smoothstep(626.,776.,body.y)*(1.-smoothstep(925.,1077.,body.y));
+  endLight *= (1.-smoothstep(-1370.,-796.,body.x))*smoothstep(420.,652.,abs(body.z));
+  endLight *= smoothstep(.73,.975,-toEye.x)*(1.-smoothstep(.175,.40,facing));
+  float lampSide = smoothstep(-.33,.33,wall.z)-.5;
+  float turn = smoothstep(-.052,.17,toEye.z*sign(p.z));
+  float lipCut = .23*(facing-.15)+.10*(ray.x-.905)+.242*(n.y-.78)-1.65*(p.x+.337);
+  lipCut += (.072+.19*(.83-n.y))*lampSide+.015*(wall.y-.50)+.014;
+  float margin = .009+.025*(1.-smoothstep(.72,.93,ray.x))+min(.021,.6*fwidth(lipCut));
+  lipCut += turn*(.78*(facing-.17)+1.55*(p.x+.337)+.31*(ray.x-.82));
+  float endPanel = smoothstep(-margin-.073*turn,margin+.073*turn,lipCut);
+  float direct = ( .323+.714*smoothstep(0.,.52,n.y) )*(1.-.07*smoothstep(.13,.74,ray.y));
+  direct *= clamp(1.-.21*lampSide+.275*(wall.y-.43),.52,1.53);
+  direct *= 1.-.634*smoothstep(.14,.46,facing);
+  float outside = (.284+.090*(ray.x-.91)+.040*lampSide)*(1.-.77*smoothstep(.04,.25,facing));
+  illumination = mix(illumination,max(.045,mix(outside,direct,endPanel)),.927*endLight*(1.-.33*turn));
+
   float paneFlash = smoothstep(.64,.99,ray.x);
   float reflection = (.006+.008*smoothstep(.25,.65,inward)) + .175*paneFlash*paneFlash*sky;
   reflection *= .50+.50*smoothstep(.025,.16,abs(1.-shadowDistance));
@@ -262,8 +282,48 @@ const paint = `
   float saddle = smoothstep(-9.,9.,min(q-1773.,2078.-q))*smoothstep(1098.,1117.,z);
   float post = max(saddle,web)*(1.-smoothstep(1146.,1165.,z));
   post *= gt3Panels.x * smoothstep(488.,506.,abs(body.z))*smoothstep(.043,.142,inward);
+  // Exclude rays below the foot before the quadratic outline flares outward.
+  post *= smoothstep(885.,920.,z) * (1.-smoothstep(2100.,2160.,q));
   illumination = mix(illumination,.012+.006*sky,max(.916*wing,post));
   reflectedLight.indirectDiffuse *= 1.-.196*max(wing,post);
+
+  // Light inside the recessed duct bounces off painted blue surfaces.
+  // Limit that fill to the footprint of the lip above the rear light.
+  float span = abs(body.z) / 600.;
+  float r2 = span * span;
+  float sillHeight = body.y - (805.2-r2*(11.1+3.*r2));
+  float sillDepth = body.x + 2174.5-r2*(98.5+70.8*r2);
+  float mouth = (1.-smoothstep(.897,1.044,span))*(1.-smoothstep(37.,52.,sillDepth));
+  mouth *= smoothstep(0.,13.,sillHeight)*(1.-smoothstep(52.,84.,sillHeight));
+  mouth *= gt3Panels.x;
+  float underside = mouth * smoothstep(.015,.40,-n.y);
+  reflectedLight.indirectDiffuse += material.diffuseColor*(.179*underside);
+  illumination *= 1.-.66*underside;
+
+  // Occlude the sky when the ray from the sill hits the crest above.
+  float overhang = max(0.,98.-sillHeight-r2*(3.+45.*r2));
+  vec2 lipHit = body.xz + ray.xz*overhang/max(.21,ray.y);
+  float reach2 = min(1.13,abs(lipHit.y)/600.);
+  reach2 *= reach2;
+  float lipX = -2193.6+reach2*(93.6+reach2*(-37.4+170.8*reach2));
+  float shadeLip = smoothstep(-34.,8.,lipHit.x-lipX);
+  shadeLip *= 1.-smoothstep(.88,1.06,reach2);
+  shadeLip = max(shadeLip, .96*smoothstep(12.,28.,sillDepth));
+  shadeLip *= 1.-.12*smoothstep(.64,.93,abs(ray.z))*smoothstep(.14,.72,span);
+  shadeLip *= mouth * smoothstep(-.02,.37,n.y) * (1.-smoothstep(21.,41.,sillHeight));
+  float glint = (1.-smoothstep(.6,5.,sillDepth)) * (1.-smoothstep(.38,.66,facing));
+  shadeLip *= 1.-1.0*glint*sky;
+  illumination *= 1.-.987*shadeLip;
+  reflectedLight.indirectDiffuse *= 1.-.43*shadeLip;
+  reflectedLight.directDiffuse *= 1.-.43*shadeLip;
+
+  // The grazing reflection of the side bank sweeps across the crown.
+  float crown = (1.-smoothstep(.90,1.08,span))*smoothstep(31.,69.,sillHeight);
+  crown *= (1.-smoothstep(120.,260.,sillDepth)) * (1.-smoothstep(935.,983.,body.y));
+  float softEdge = smoothstep(.13,.21,ray.y)*(1.-smoothstep(.31,.53,ray.y));
+  float white = .84*smoothstep(.90,.975,n.y) * (1.-smoothstep(.18,.37,facing));
+  float rim = .027*smoothstep(.025,.11,n.y)*(1.-smoothstep(.21,.41,n.y));
+  illumination += gt3Panels.x * crown * softEdge * (white+rim) * (1.-max(wing,post));
 
   // Reflection of the outboard mirror housing.
   float closed = gt3Panels.x * (p.z < 0. ? gt3Panels.y : gt3Panels.z);
@@ -281,11 +341,14 @@ const paint = `
   float shadow = closed * (1.-smoothstep(.2,1.36,dot(under,under)));
   reflectedLight.indirectDiffuse *= 1.-shadow*.47;
   illumination *= 1.-shadow*.63;
-  reflectedLight.indirectSpecular = .04*reflectedLight.indirectSpecular
+  // Suppress hairline glints from the environment map along the broad
+  // shoulder. The studio banks supply the clear reflection in this area.
+  float micro = 1.-.94*(1.-smoothstep(-.25,-.13,p.x))*smoothstep(.15,.177,p.y);
+  reflectedLight.indirectSpecular = .04*micro*reflectedLight.indirectSpecular
      + vec3(.965,1.,1.009)*illumination;
-  reflectedLight.directSpecular *= .08;
-  clearcoatSpecularDirect *= .05;
-  clearcoatSpecularIndirect *= .055;
+  reflectedLight.directSpecular *= .08*micro;
+  clearcoatSpecularDirect *= .05*micro;
+  clearcoatSpecularIndirect *= .055*micro;
 }
 `;
 
@@ -328,6 +391,12 @@ function pane(quarter, doorPane, rear) {
       strength *= .52+.48*shade;
       strength *= mix(.035,1.,through);
       extraAlpha *= mix(.47,1.08,smoothstep(-.04,.17,ray.y))*through;
+      // A raking view along the outside of the side panes sees the
+      // rear of the studio even when the eye is inside their lateral span.
+      float backWall = smoothstep(.78,.97,-toEye.x)*(1.-smoothstep(.12,.48,facing));
+      float grazingLight = .53 + .26 * smoothstep(-.19,.25,ray.y);
+      strength = mix(strength,grazingLight,backWall);
+      extraAlpha += .48*backWall;
       float above = smoothstep(.80,.96,toEye.y);
       strength += ${quarter ? ".034" : ".105"}*above;
       extraAlpha += .202*above;

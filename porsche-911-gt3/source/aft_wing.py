@@ -495,78 +495,88 @@ _REAR_LID_X = PchipInterpolator(
 _DECK_T = np.linspace(0.0, 1.0, 201)
 _DECK_T = CubicSpline(deck_edge(_DECK_T)[:, 1], _DECK_T)
 
-# XYZ stations on the raised edge, triangulated across the studio orbit.
+# The transverse crest sweeps back around the shoulders. The last three
+# stations extend the curve behind the fade into the quarter panel.
 _CREST = _even_curve(
-    [0.0, 180.0, 300.0, 400.0, 460.0, 520.0, 560.0, 600.0, 630.0, 660.0],
+    [0.0, 180.0, 300.0, 400.0, 460.0, 520.0, 560.0, 595.0, 630.0, 660.0],
     [
-        [-2193.0, 914.0],
-        [-2183.0, 912.0],
-        [-2165.0, 909.0],
-        [-2134.0, 901.0],
-        [-2102.0, 893.0],
-        [-2055.0, 881.0],
-        [-2018.0, 869.0],
-        [-1975.0, 854.0],
-        [-1935.0, 838.0],
-        [-1900.0, 818.0],
+        [-2193.0, 910.9],
+        [-2186.0, 907.8],
+        [-2165.7, 904.6],
+        [-2144.1, 898.4],
+        [-2118.0, 889.3],
+        [-2069.0, 877.5],
+        [-2034.0, 868.2],
+        [-2004.0, 859.5],
+        [-1967.0, 849.0],
+        [-1932.0, 832.0],
     ],
 )
 
-# X, Z and slope at the front of the upper skin. This is a fairing datum,
-# independent of the actual trim line next to the top of the engine grille.
+# A fair datum for the meridians. Trim to the actual opening afterwards,
+# keeping the corner of the service-cover cutout out of the paint highlights.
 _BOW = CubicSpline(
     [0.0, 160.0, 300.0, 380.0, 423.0, 450.0, 465.0, 479.0],
     [-1959.0, -1953.0, -1932.0, -1913.0, -1887.0, -1857.0, -1838.0, -1832.0],
     bc_type=((1, 0.0), (1, 0.072)),
 )
+_DECK_SLOPE = _even_curve(
+    [0.0, 200.0, 350.0, 420.0, 479.0, 530.0, 580.0, 620.0, 655.0, 685.0, 702.0],
+    [0.187, 0.19, 0.203, 0.241, 0.288, 0.241, 0.178, 0.161, 0.20, 0.323, 0.497],
+)
 _ROLL = CubicSpline(
-    [0.0, 16.0, 21.0, 24.0, 26.0, 28.0, 30.0, 32.0, 34.0],
+    [0.0, 12.0, 17.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0, 32.0, 34.0],
     [
-        [28.0, -6.0],
-        [12.0, -1.96],
-        [7.0, -0.66],
-        [4.8, -0.25],
-        [2.95, -0.61],
-        [1.73, -1.62],
-        [0.83, -3.19],
-        [0.2, -4.96],
-        [0.0, -6.8],
+        [28.0, -5.4],
+        [16.0, -2.56],
+        [11.0, -1.40],
+        [8.0, -0.78],
+        [6.0, -0.58],
+        [4.4, -0.92],
+        [2.98, -2.05],
+        [1.84, -3.59],
+        [0.91, -5.39],
+        [0.25, -7.38],
+        [0.0, -9.4],
     ],
     bc_type=((1, [-1.0, 0.24]), (1, [0.0, -1.0])),
 )
 _COVE = CubicSpline(
-    [0.0, 0.14, 0.3, 0.50, 0.7, 0.835, 0.925, 1.0],
+    [0.0, 0.14, 0.3, 0.50, 0.7, 0.835, 0.925, 0.963, 1.0],
     [
         [0.0, 0.0],
-        [0.074, 0.147],
-        [0.28, 0.33],
-        [0.59, 0.53],
-        [0.89, 0.735],
-        [1.052, 0.871],
-        [1.088, 0.955],
+        [0.041, 0.14],
+        [0.155, 0.303],
+        [0.400, 0.504],
+        [0.736, 0.700],
+        [0.969, 0.835],
+        [1.078, 0.934],
+        [1.063, 0.979],
         [1.0, 1.0],
     ],
-    bc_type=((1, [0.0, 1.0]), (1, [-2.0, 0.0])),
+    bc_type=((1, [0.0, 1.0]), (1, [-1.8, 0.0])),
 )
-_TIP = CubicSpline(
-    [0.0, 100.0, 134.0, 225.0, 249.0, 277.0],
-    [0.0, 0.475, 0.545, 0.664, 0.745, 1.0],
-    bc_type=((1, 0.006), (1, 0.0135)),
+_APERTURE = CubicSpline(
+    [0.0, 0.14, 0.3, 0.50, 0.7, 0.835, 0.925, 0.963, 1.0],
+    [0.0, 0.079, 0.301, 0.681, 0.947, 1.064, 1.092, 1.061, 1.0],
+    bc_type=((1, 0.0), (1, -1.8)),
 )
 _SILL = CubicSpline(
-    [0.0, 9.0, 18.0, 23.0, 28.0, 32.0, 36.0, 40.0, 43.0],
+    [0.0, 9.0, 18.0, 22.0, 25.0, 27.5, 30.5, 34.5, 38.5, 41.0, 43.0],
     [
-        [28.0, 21.8],
-        [19.0, 21.65],
-        [10.0, 20.5],
-        [5.4, 18.9],
-        [1.7, 16.0],
-        [-0.2, 12.5],
-        [-0.8, 8.5],
-        [-0.8, 4.4],
+        [27.0, 18.6],
+        [18.0, 18.34],
+        [9.0, 17.78],
+        [5.0, 17.25],
+        [2.0, 16.3],
+        [0.0, 14.84],
+        [-1.29, 12.4],
+        [-1.60, 8.2],
+        [-1.59, 4.10],
+        [-1.34, 1.65],
         [0.0, 0.0],
     ],
-    bc_type=((1, [-1.0, 0.0]), (1, [0.22, -1.0])),
+    bc_type=((1, [-1.0, 0.0]), (1, [0.95, -0.72])),
 )
 
 
@@ -584,6 +594,16 @@ def _hermite(x, a, b, za, zb, ma, mb):
     )
 
 
+def _finish_rate(t, rate):
+    """Unit span with a specified final speed and zero acceleration at both ends."""
+    return t + (1.0 - rate) * t**3 * (1.0 - t) * (4.0 - 3.0 * t)
+
+
+def _fade(t):
+    t = np.clip(t, 0.0, 1.0)
+    return t**3 * (10.0 - 15.0 * t + 6.0 * t * t)
+
+
 def _lip(y, s):
     """Meridians. s = 0 at the lid, 134 at the crown, 234 at the vent sill."""
     y, s = np.broadcast_arrays(y, s)
@@ -592,56 +612,107 @@ def _lip(y, s):
     xf = _trim_x(ay)
     ze = deck_edge(_DECK_T(np.maximum(479.0, ay)))[..., 2]
     xp, zp = np.moveaxis(_CREST(np.minimum(ay, 662.0)), -1, 0)
-    # Keep a finite roll through the undercut as it fades into the shoulder.
-    # This stops even the very last visible cove sections folding backwards.
-    d = xp - xl - 12.0
-    xp = xp - 0.5 * (d + np.sqrt(d * d + 6.0**2))
     a = np.where(ay < 479.0, _BOW(ay) - 1.5, xf)
     b = np.where(ay < 479.0, _cover_z(a + 1.5, ay), ze)
-    m = 0.16 + 0.039 * ease(ay, 120.0, 479.0) + 0.135 * ease(ay, 479.0, 640.0)
+    m = _DECK_SLOPE(ay)
 
     # Gentle hollow above the lid, followed by a much smaller return radius.
-    xp = np.minimum(xp, a - 36.0)
     # Match the speed as well as the tangent at every section junction.
     # This keeps the changing outer blend from imprinting a parting line.
     t = np.clip(s / 100.0, 0.0, 1.0)
     rate = np.minimum(2.0, 100.0 / (xf - xp - 28.0))
-    xt = xf + (xp + 28.0 - xf) * (t + (1.0 - rate) * t * t * (1.0 - t))
-    zt = _hermite(xt, a, xp + 28.0, b, zp - 6.0, m, -0.24)
+    xt = xf + (xp + 28.0 - xf) * _finish_rate(t, rate)
+    zt = _hermite(xt, a, xp + 28.0, b, zp - 5.4, m, -0.24)
     t = np.clip((s - 100.0) / 34.0, 0.0, 1.0)
-    rate = (zp - zl - 28.6) / 100.0
-    xr, zr = np.moveaxis(_ROLL(34.0 * (t + (1.0 - rate) * t * t * (1.0 - t))), -1, 0)
+    lift = -2.25 + 5.15 * ease(ay, 329.0, 492.0)
+    upper_rate = (zp - zl - 28.0 - lift) / 100.0
+    roll = 34.0 * _finish_rate(t, upper_rate)
+    xr, zr = np.moveaxis(_ROLL(roll), -1, 0)
     x = np.where(s < 100.0, xt, xp + xr)
     z = np.where(s < 100.0, zt, zp + zr)
 
     # Undercut, vent and the second, much lower radius over the light bar.
-    xc, zc = np.moveaxis(_COVE(np.clip((s - 134.0) / 100.0, 0.0, 1.0)), -1, 0)
-    x = np.where(s < 134.0, x, xp + (xl + 28.0 - xp) * xc)
-    z = np.where(s < 134.0, z, zp - 6.8 + (zl + 28.6 - zp) * zc)
+    t = np.clip((s - 134.0) / 100.0, 0.0, 1.0)
+    xc, zc = np.moveaxis(_COVE(t), -1, 0)
+    xc = xc + (_APERTURE(t) - xc) * (1.0 - ease(ay, 281.0, 459.0))
+    x = np.where(s < 134.0, x, xp + (xl + 27.0 - xp) * xc)
+    z = np.where(s < 134.0, z, zp - 9.4 + (zl + 28.0 + lift - zp) * zc)
     t = np.clip((s - 234.0) / 43.0, 0.0, 1.0)
-    rate = (xl + 28.0 - xp) / 50.0
-    xb, zb = np.moveaxis(_SILL(43.0 * (t + (rate - 1.0) * t * (1.0 - t) ** 2)), -1, 0)
+    lower_rate = 1.8 * (xl + 27.0 - xp) / 100.0
+    sill = 43.0 * (1.0 - _finish_rate(1.0 - t, lower_rate))
+    xb, zb = np.moveaxis(_SILL(sill), -1, 0)
     x = np.where(s < 234.0, x, xl + xb)
-    z = np.where(s < 234.0, z, zl + zb)
+    z = np.where(s < 234.0, z, zl + zb * (1.0 + lift / 18.6))
 
     # Roll both ridges away into one continuous curved outer shoulder.
-    taper = np.clip((ay - 550.0) / 103.0, 0.0, 1.0)
-    w = taper**3 * (10.0 - 15.0 * taper + 6.0 * taper * taper)
-    u = _TIP(s)
+    w = _fade((ay - 540.0) / 110.0)
+
+    # Carry the roll and sill speeds through the runout so the grazing
+    # reflection narrows continuously at the tip.
+    speed = 0.00225
+    u0 = 0.561
+    u1 = u0 + 34.0 * speed
+    u2 = 0.748
+    u = _hermite(s, 0.0, 100.0, 0.0, u0, 0.006, speed)
+    u = np.where(s < 100.0, u, u0 + speed * roll)
+    mid = _hermite(s, 134.0, 234.0, u1, u2, speed * upper_rate, speed * lower_rate)
+    u = np.where(s < 134.0, u, mid)
+    u = np.where(s < 234.0, u, _hermite(sill, 0.0, 43.0, u2, 1.0, speed, 0.0059))
+    # Redistribute the last few columns by distance as the plain strip
+    # narrows to a point at the lamp, without changing its surface.
+    u = u + (s / 277.0 - u) * _fade((ay - 650.0) / 18.0)
     x_plain = xf + (xl - xf) * u
-    z_plain = ze + (zl - ze) * u * (0.67 + 0.33 * u)
+    dz = m * (xl - xf)
+    z_plain = ze + dz * u + (zl - ze - dz) * u**3 * (0.75 + 0.25 * u)
     return vec(x + w * (x_plain - x), y, z + w * (z_plain - z))
 
 
 def _lip_normal(y, s):
-    return unit(
-        np.cross(_lip(y + 0.015, s) - _lip(y - 0.015, s), _lip(y, s + 0.01) - _lip(y, s - 0.01))
-    )
+    across = _lip(y + 0.015, s) - _lip(y - 0.015, s)
+    along = _lip(y, np.minimum(277.0, s + 0.01)) - _lip(y, np.maximum(0.0, s - 0.01))
+    return unit(np.cross(across, along))
 
 
 def _lip_grid(car, y, s):
+    from surface import grid_faces
+
     Y, S = np.meshgrid(y, s)
-    car.grid(car.paint, _lip(Y, S), n=_lip_normal(Y, S))
+    p, n = _lip(Y, S), _lip_normal(Y, S)
+
+    # Collapse adjacent rows in stages as the panel reaches its pointed
+    # ends. Keep the two shared boundaries of every patch unchanged.
+    rows = len(s)
+    row = np.arange(rows)
+    indices = np.broadcast_to(row[:, None], Y.shape).copy()
+    for stop, stride in [(675.0, 2), (692.0, 4), (698.0, 8), (701.5, 16), (702.5, 32)]:
+        end = np.abs(y) >= stop
+        count = max(2, round((rows - 1) / stride) + 1)
+        keep = np.linspace(0, rows - 1, count).round().astype(int)
+        indices[:, end] = keep[np.abs(row[:, None] - keep).argmin(1)][:, None]
+    if s[0] == 0:
+        # Roll the perimeter into the shut line. Scale the radius down at
+        # the very ends where the crest, lamp and shoulder meet.
+        along = unit(np.gradient(p[0], axis=0))
+        out = unit(np.cross(along, n[0]))
+        next_row = np.argmax(indices > 0, axis=0)
+        first = p[indices[next_row, np.arange(len(y))], np.arange(len(y))]
+        width = np.sum((p[0] - first) * out, axis=-1)
+        radius = np.minimum(0.90, 0.48 * width)[:, None]
+        center = p[0] - radius * (out + n[0])
+        arc = np.linspace(0.0, np.pi * 0.5, 5)[:, None, None]
+        normal = np.cos(arc) * out + np.sin(arc) * n[0]
+        wall = np.array([9.0, 3.0])[:, None, None]
+        p = np.concatenate((p[0] - wall * n[0], center + radius * normal, p[1:]))
+        n = np.concatenate(([out, out], normal, n[1:]))
+        edge = np.broadcast_to(np.arange(6)[:, None], (6, len(y))).copy()
+        edge[[3, 5]] -= (radius[:, 0] < 0.21).astype(int)
+        indices = np.vstack((edge, indices + 6))
+
+    indexed = indices * len(y) + np.arange(len(y))
+    f = indexed.ravel()[grid_faces(*p.shape[:2])]
+    f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+    used, remap = np.unique(f, return_inverse=True)
+    car.layer(car.paint, p.reshape(-1, 3)[used], remap.reshape(-1, 3), n=n.reshape(-1, 3)[used])
 
 
 def _deck(car):
@@ -686,7 +757,8 @@ def _deck(car):
             266.0,
             268.0,
             271.0,
-            274.0,
+            273.0,
+            275.0,
             276.0,
             277.0,
         ],
@@ -702,38 +774,38 @@ def _deck(car):
     )
     arch = _loop_symmetric(
         [
-            (0.0, 156.0),
-            (130.0, 156.0),
-            (230.0, 155.8),
-            (295.0, 155.4),
-            (312.0, 156.1),
-            (327.0, 159.0),
-            (340.0, 165.0),
-            (352.0, 176.0),
-            (362.0, 191.0),
-            (370.0, 206.0),
-            (375.0, 218.0),
-            (375.4, 222.0),
-            (373.0, 225.0),
-            (366.0, 225.5),
-            (329.0, 225.5),
-            (270.0, 225.5),
-            (180.0, 225.5),
-            (0.0, 225.5),
+            (0.0, 157.0),
+            (130.0, 157.0),
+            (230.0, 156.5),
+            (295.0, 156.1),
+            (312.0, 156.9),
+            (328.0, 160.2),
+            (341.0, 166.5),
+            (354.0, 177.0),
+            (363.0, 190.0),
+            (371.5, 205.0),
+            (378.5, 221.0),
+            (379.0, 227.0),
+            (375.0, 230.0),
+            (365.0, 230.3),
+            (329.0, 230.3),
+            (270.0, 230.3),
+            (180.0, 230.3),
+            (0.0, 230.3),
         ],
         4.4,
     )
-    qs, f, rings = triangulate(edge, [arch], 5.7, [vec(mid[1:-1], 231.0)])
+    qs, f, rings = triangulate(edge, [arch], 5.7, [vec(mid[1:-1], 232.3)])
     car.layer(car.paint, _lip(*qs.T), f, _lip_normal(*qs.T))
     _vent_returns(car, rings[1])
 
-    # The first edge returns under the lid and the painted side shoulders.
+    # A continuous dark seal under both the lid and the painted shoulders.
     p = _lip(y, 0.0)
-    car.grid(
-        car.paint, [p, p + [0.6, 0.0, -0.9], p + [0.7, 0.0, -3.0], p + [0.7, 0.0, -9.0]], flip=True
-    )
+    n = _lip_normal(y, 0.0)
+    out = unit(np.cross(np.gradient(p, axis=0), n))
+    foot = p - 5.5 * n
     car.use("GT3_Rear_Deck_Vent_Aero_Matte_Black")
-    car.grid(car.seal, [p + [-1.0, 0.0, -5.5], p + [7.0, 0.0, -5.5]])
+    car.grid(car.seal, [foot - out, foot + 7.0 * out])
     _screen(car)
 
 
@@ -745,16 +817,16 @@ def _loop_symmetric(half, spacing):
 def _vent_returns(car, ring):
     y, s = ring.T
     p = _lip(y, s)
-    depth = lamp_edge(y)[:, 0] + 45.0 - p[:, 0]
-    z = p[:, 2] - 18.5 * (1.0 - ease(s, 155.0, 225.5))
-    # A painted tunnel under the lip, with the grille set into its rim.
-    end = vec(p[:, 0] + depth, y * 0.998, z)
-    end[:, 2] -= 2.0 * ease(s, 200.0, 225.0)
-    car.grid(car.paint, [p, p + (end - p) * 0.10], loop=True)
-    tunnel = car.coat("Deck_Cove", [0.002, 0.035, 0.135], metal=0.03, rough=0.47)
-    car.grid(tunnel, [p + (end - p) * 0.10, end], loop=True)
+    depth = lamp_edge(y)[:, 0] + 35.0 - p[:, 0]
+    # In the low rear press photograph, the painted ceiling of the tunnel
+    # spans 27 px above 46 px of mesh. The 22 mm drop preserves that step.
+    fall = 0.9 + 21.3 * (1.0 - ease(s, 157.0, 230.3))
+    end = vec(p[:, 0] + depth, y * 0.998, p[:, 2] - fall)
+    car.grid(car.paint, [p, p + (end - p) * 0.13], loop=True)
+    tunnel = car.coat("Deck_Cove", [0.003, 0.025, 0.118], metal=0.58, rough=0.61)
+    car.grid(tunnel, [p + (end - p) * 0.13, end], loop=True)
     car.use("GT3_Rear_Deck_Vent_Aero_Matte_Black")
-    car.grid(car.black, [end, end + [21.0, 0.0, 0.0]], loop=True)
+    car.grid(car.black, [end, end + [19.0, 0.0, 0.0]], loop=True)
     car.use("GT3_GT3_Rear_Ducktail_Lip_Lugano_Blue_Q5G")
 
 
@@ -765,7 +837,7 @@ def _screen(car):
     # and a dark return. The holes remain open into the black duct.
     car.use("GT3_Rear_Deck_Vent_Rear_Deck_Honeyc")
     pitch = 9.45
-    i, j = np.meshgrid(np.arange(-41, 42), np.arange(-1, 7))
+    i, j = np.meshgrid(np.arange(-41, 42), np.arange(0, 6))
     y = pitch * (i + (j % 2) * 0.5)
     z = lamp_edge(y)[..., 2] + 21.0 + j * pitch * np.sqrt(0.75)
     y, z = y.ravel()[:, None], z.ravel()[:, None]
@@ -775,21 +847,26 @@ def _screen(car):
         radius = width / np.sqrt(3.0)
         a = y + np.cos(r) * radius
         b = z + np.sin(r) * radius
-        return vec(lamp_edge(a)[..., 0] + 46.0 + inset, a, b)
+        return vec(lamp_edge(a)[..., 0] + 36.0 + inset, a, b)
 
-    def cells(mat, rows):
-        p = np.stack(rows, axis=1)
+    def cells(mat, rows, which=slice(None)):
+        p = np.stack(rows, axis=1)[which]
         f = grid_faces(*p.shape[1:3], loop=True)
-        f = f[None, :, :] + np.arange(len(y))[:, None, None] * (6 * len(rows))
+        f = f[None, :, :] + np.arange(len(p))[:, None, None] * (6 * len(rows))
         car.layer(mat, p, f, flip=True)
 
-    alloy = car.coat("Deck_Screen", [0.22, 0.23, 0.25], metal=0.28, rough=0.39)
-    cells(alloy, [ring(pitch, 0.0), ring(pitch - 1.18, 0.0)])
-    cells(car.black, [ring(pitch - 1.18, 0.0), ring(pitch - 1.24, 3.0)])
+    alloy = car.coat("Deck_Screen", [0.288, 0.284, 0.276], metal=0.28, rough=0.42)
+    shade = car.coat("Deck_Screen_Shadow", [0.056, 0.094, 0.230], metal=0.15, rough=0.52)
+    opening = pitch - 1.18
+    face = [ring(pitch, 0.0), ring(opening, 0.0)]
+    shaded = j.ravel() >= 4
+    cells(alloy, face, ~shaded)
+    cells(shade, face, shaded)
+    cells(car.black, [ring(opening, 0.0), ring(opening - 0.08, 3.0)])
     car.use("GT3_Rear_Deck_Vent_Black_Duct")
     y = np.linspace(-400.0, 400.0, 81)
     p = lamp_edge(y)
-    car.grid(car.seal, [p + [65.0, 0.0, 11.0], p + [65.0, 0.0, 81.0]], flip=True)
+    car.grid(car.seal, [p + [55.0, 0.0, 11.0], p + [55.0, 0.0, 82.0]], flip=True)
 
 
 def _stop_lamp(car):

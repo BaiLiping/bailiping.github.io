@@ -267,7 +267,8 @@ def _upper_channel(car):
     ]:
         q = vec(x, y + w + width * slope * d, z - width * d)
         rows.append(reshape(q, np.tile(Y, (len(q), 1)))[0])
-    car.grid(car.black, rows, mirror=True)
+    inset = ease(-x, 113.0, 389.0) * (1.0 - ease(-x, 590.0, 706.0))
+    car.grid(car.black, np.asarray(rows) - 4.2 * inset[:, None] * Y, mirror=True)
 
 
 def fixed(car):
@@ -347,6 +348,8 @@ def fixed(car):
         v, n, f, np.minimum(v[:, 0] + 619.0, v[:, 2] - 906.0 + np.maximum(0.0, v[:, 0] + 562.0))
     )
     v, n = reshape(v, n)
+    tuck = ease(-v[:, 0], 84.0, 331.0) * ease(v[:, 2], 1100.0, 1188.0)
+    v[:, 1] -= 5.2 * np.sign(v[:, 1]) * tuck
     car.layer(m, v, f, n)
     _upper_channel(car)
     name = "GT3_BPillar_Trim_Gloss_Black_Trim"
