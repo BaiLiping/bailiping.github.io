@@ -266,6 +266,8 @@ h3 { font-size: clamp(23px, 1.92vw, 30px); margin: 1.23em 0 .73em; }
 .entry > a:hover span { text-decoration-thickness: 2px; }
 .badge {
   display: inline-block;
+  white-space: nowrap;
+  flex-shrink: 0;
   align-self: center;
   justify-self: start;
   min-width: 2.5em;

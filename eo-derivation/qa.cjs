@@ -35,6 +35,14 @@ async function check(browser, width, height) {
   await at('grbp');
   assert.equal(await page.locator('mjx-merror').count(), 0);
   assert.equal(await page.locator('.directory .entry').count(), 5);
+  const wrapped = await page.locator('.badge').evaluateAll(labels => {
+    const text = document.createRange();
+    return labels.filter(label => {
+      text.selectNodeContents(label);
+      return text.getClientRects().length !== 1;
+    }).map(label => label.textContent);
+  });
+  assert.deepEqual(wrapped, [], 'Model names should stay on one line');
   const broken = await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')]
     .map(a => a.hash.slice(1)).filter(id => !document.getElementById(id)));
   assert.deepEqual(broken, []);
