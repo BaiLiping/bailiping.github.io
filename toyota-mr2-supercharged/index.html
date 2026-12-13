@@ -14,7 +14,7 @@
     window.addEventListener('hashchange', resolveOverheadBookmark);
     if (location.hash === '#mr2-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './toyota_mr2_aw11_sc.glb?v=41e8c57c5b38';
+    const modelFile = overrideModel || './toyota_mr2_aw11_sc.glb?v=20467a9d7de3';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -38,7 +38,7 @@
   <link rel="canonical" href="https://bailiping.com/toyota-mr2-supercharged/" />
   <link rel="icon" href="/favicon.ico" />
   <title>1988 Toyota MR2 Supercharged (AW11) — Twincharged 4A-GZE</title>
-  <link rel="stylesheet" href="./studio.css?v=9bcb48b0b51e">
+  <link rel="stylesheet" href="./studio.css?v=82f80c9d6fea">
   <link rel="stylesheet" href="/assets/car-studio/photo-split.css?v=1">
   <link rel="stylesheet" href="/assets/car-studio/viewer-nav.css?v=2">
   <noscript>
@@ -97,7 +97,10 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 1988 Toyota MR2 Supercharged"></canvas>
   <div id="air-guide" hidden>
     <svg id="air-graphic" role="img"></svg>
-    <p id="air-note" role="status"></p>
+    <div id="air-explanation">
+      <div id="air-steps" role="group" aria-label="Highlight part of the airflow path"></div>
+      <p id="air-note" role="status"></p>
+    </div>
   </div>
   <div id="linkage-labels" hidden>
     <span data-part="ShiftControl_ShiftCable">Gearshift cables</span>
@@ -122,7 +125,7 @@
               <button type="button" data-engine="twin" aria-pressed="true">Twincharged</button>
               <button type="button" data-engine="sc" aria-pressed="false">SC12 only</button>
             </div>
-            <p id="engine-note">The HKS-style conversion adds a turbo ahead of the SC12. The pipe routing and turbo size are estimates.</p>
+            <p id="engine-note">The turbo feeds the SC12 through the throttle. One intercooler cools the air after both stages. The pipe routing is an estimate.</p>
           </div>
           <h2>Body panels</h2>
           <div class="panel-buttons">
@@ -167,9 +170,10 @@
             <p>Select Turbo internals and press Spin shaft to turn the compressor and turbine together at inspection speed.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · Space rev · M sound · H hide controls</p>
           </details>
-          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./toyota_mr2_aw11_sc.glb?v=41e8c57c5b38" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail/aw11">Model refinement scripts</a></p>
-            <p>The owner described a twincharged 4A-GZE. This model adds a turbo in front of the belt-driven SC12. The layout draws on <a href="https://toysport.com/projects.html">Toysport’s HKS twincharged MR2</a>, an <a href="https://cartune.co.jp/notes/pS75rewKcO">AW11 with an HKS plenum elbow</a> and <a href="https://usedcarnews.jp/archives/200358">a low-mounted turbo installation</a>. The turbo, cooler, bypass hardware and hidden pipe routes are interpretations.</p>
-            <p><a href="#airflow">Trace air through both chargers</a> or <a href="#bypass">follow the bypass</a>. The two paths illustrate the <a href="https://dsportmag.com/the-cars/twincharged-power-on-a-carbon-fiber-widebody-exige/">principle of the HKS system</a>. The model does not specify boost pressure, changeover speed or power.</p>
+          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./toyota_mr2_aw11_sc.glb?v=20467a9d7de3" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail/aw11">Model refinement scripts</a></p>
+            <p>The owner described a turbo compressor feeding the SC12. In this reconstruction, the turbo outlet feeds the SC12 through the throttle. The SC12 outlet feeds a single intercooler, and the cooled air enters the intake plenum. The <a href="#bypass">bypass valve</a> lets the air skip the SC12 while still passing through the cooler.</p>
+            <p>The <a href="https://global.toyota/en/detail/7786631">belt-driven SC12</a> responds at low rpm while the turbo builds boost. When <a href="#airflow">both stages compress the air</a>, their <a href="https://www.garrettmotion.com/knowledge-center-category/racing-and-performance/turbo-tech-compound-turbo-systems-multiplying-boost-for-racing-applications/">absolute pressure ratios multiply</a> before flow losses. Both stages heat the air. <a href="https://www.garrettmotion.com/news/newsroom/article/garrett-intercooler-core-technology/">Cooling the charge</a> increases its density at a given pressure. More oxygen per cylinder lets the engine burn more fuel and produce more torque.</p>
+            <p>The model draws on <a href="https://toysport.com/projects.html">Toysport’s twincharged MR2</a>, an <a href="https://cartune.co.jp/notes/pS75rewKcO">AW11 with an HKS plenum elbow</a>, <a href="https://usedcarnews.jp/archives/200358">a low-mounted turbo installation</a> and <a href="https://dsportmag.com/the-cars/twincharged-power-on-a-carbon-fiber-widebody-exige/">DSPORT’s account of the HKS bypass</a>. These examples differ. The exact turbo, cooler, bypass hardware and hidden pipe routes are estimates. The model makes no prediction of boost, changeover speed or power.</p>
             <p>The photo views show the SC12-only reference. This 1988 AW11 in Toyota Super Red (3E5) has a painted fixed roof. The photographed five-speed has removable T-bar panels and a TRD exhaust header. Its open and closed lid photos guided the louvers, duct and support rod. The transmission follows Toyota’s E51 drawings. Concealed dimensions, cables and gear profiles are approximate.</p>
             <a href="https://bringatrailer.com/listing/1988-toyota-mr2-supercharged-31/">38k-mile 1988 MR2 Supercharged (Super Red) · Bring a Trailer</a> · <a href="https://xr793.com/wp-content/uploads/2024/12/1988-Toyota-MR2.pdf#page=6">1988 Toyota brochure, equipment specifications</a><br>
             <a href="#photo-supercharged-engine-lid">Supercharged engine lid</a> · <a href="#photo-overhead-supercharged">Overhead view</a> · <a href="#rear">Rear three-quarter view</a> · <a href="#mr2-views">Compare with reference photos</a><br>
@@ -190,7 +194,7 @@
     </div>
   </div>
   <script type="module">
-    import {engineViews, describeEngine, mountVariants, airGuide, turboRotor} from './powertrain.js?v=275212fbad7c';
+    import {engineViews, describeEngine, mountVariants, airGuide, turboRotor} from './powertrain.js?v=2187d72942f5';
     import {finishEngine, inspectionShadow} from './engine-finish.js?v=5a0d641460b7';
     import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
     import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
@@ -226,7 +230,9 @@
 
     function showAlternatives(message) {
       const still = document.createElement('a');
-      still.href = './renders/' + location.hash;
+      function syncStill() { still.href = './renders/' + location.hash; }
+      syncStill();
+      window.addEventListener('hashchange', syncStill);
       still.textContent = 'View 4K engine renders';
       const photos = document.createElement('a');
       photos.href = '#mr2-views';
@@ -475,7 +481,7 @@
     // -----------------------------------------------------------------------
     function describePart(meshName) {
       const n = meshName || 'Component';
-      const mechanical = describeEngine(n, visibleEngine);
+      const mechanical = describeEngine(n, visibleEngine, selectedView);
       if (mechanical) return mechanical;
       const ignition = n.match(/Eng_Ignition_(Lead|Boot)([1-4])/);
       if (ignition) {
@@ -748,6 +754,8 @@
     const engineTools = document.getElementById('engine-tools');
     const engineCamera = document.getElementById('engine-camera');
     const engineChoice = document.getElementById('engine-choice');
+    const engineNote = document.getElementById('engine-note');
+    const twinNote = engineNote.textContent;
     const airLink = document.getElementById('air-link');
     const flowSwap = document.getElementById('flow-swap');
     const stillLink = document.getElementById('still-link');
@@ -772,8 +780,8 @@
       const flow = pose?.flow;
       engineChoice.hidden = false;
       for (const b of engineButtons) b.setAttribute('aria-pressed',String(b.dataset.engine === visibleEngine));
-      document.getElementById('engine-note').textContent = twin
-        ? 'The HKS-style conversion adds a turbo ahead of the SC12. The pipe routing and turbo size are estimates.'
+      engineNote.textContent = twin
+        ? twinNote
         : 'The SC12-only model follows the reference photos. Choose Twincharged to inspect the conversion.';
       quickEngine.hidden = !!detail || state.interiorView;
       quickEngine.querySelector('span').textContent = twin ? 'Twincharged 4A-GZE' : '4A-GZE · SC12 only';
@@ -789,7 +797,7 @@
       flowSwap.hidden = !flow;
       flowSwap.textContent = flow === 'bypass' ? 'Use SC12' : 'Open bypass';
       flowSwap.href = flow === 'bypass' ? '#airflow' : '#bypass';
-      stillLink.hidden = !twin || !stills.has(detail);
+      stillLink.hidden = !twin || (!flow && !stills.has(detail));
       if (!stillLink.hidden) {
         stillLink.href = './renders/#' + detail;
         stillLink.setAttribute('aria-label','Open 4K render of ' + pose.label);
@@ -2334,7 +2342,8 @@
       // need more horizontal room, especially on a portrait phone.
       const wideDetail = ['engine', 'wiring', 'transmission', 'gearset', 'seats', 'door', 'linkage'].includes(selectedView);
       const minimumAspect = photoPose?.fitAspect ?? (wideDetail ? 1.47 : closeUp ? 1.02 : 1.52 + .06 * portraitMargin);
-      const exteriorScale = THREE.MathUtils.lerp(Math.max(1, minimumAspect / camera.aspect, .76 / availableHeight), rearScale, state.rearLens);
+      const flowLayout = photoPose?.flow ? guide.fit() : null;
+      const exteriorScale = flowLayout?.scale ?? THREE.MathUtils.lerp(Math.max(1, minimumAspect / camera.aspect, .76 / availableHeight), rearScale, state.rearLens);
       scene.fog.density = studioFogDensity / THREE.MathUtils.lerp(1, dolly * exteriorScale, Math.min(1, state.frontLens + state.rearLens));
       const assembledRadius = THREE.MathUtils.lerp(state.radius * exteriorScale * dolly, cabinRadius, state.cabinBlend);
       const explodedRadius = state.radius / exteriorView.radius * (assemblyView.distance || 400 * exteriorScale) * dolly;
@@ -2347,7 +2356,7 @@
       // Compose the physical camera into the same onscreen rectangle as the
       // original photograph. Letterboxing changes the projection, never the lens position.
       const match = photoPose?.photo ? (1 - state.cabinBlend) * (1 - state.explode) : 0;
-      let offsetX = 0, offsetY = 0;
+      let offsetX = 0, offsetY = flowLayout?.offsetY ?? 0;
       if (match > 0 && galleryRect.height && galleryRect.width) {
         const imageHeight = Math.min(galleryRect.height, galleryRect.width / photoPose.aspect);
         const screenTan = Math.tan(photoPose.fov * Math.PI / 360) * innerHeight / imageHeight;
@@ -2371,7 +2380,7 @@
       }
       const cameraExplosion = assemblyFramed ? 0 : state.explode;
       const effX = state.targetCenter.x + cameraExplosion * (assemblyView.center.x - FOCUS_EXTERIOR.x);
-      const compactLift = assemblyFramed ? 0 : effRadius * lensTangent * assemblyView.compactInset * (1 - state.explode) * (1 - state.cabinBlend);
+      const compactLift = assemblyFramed || flowLayout ? 0 : effRadius * lensTangent * assemblyView.compactInset * (1 - state.explode) * (1 - state.cabinBlend);
       const effY = state.targetCenter.y + cameraExplosion * (assemblyView.center.y - FOCUS_EXTERIOR.y) - compactLift * (1 - match);
       const effZ = state.targetCenter.z + cameraExplosion * (assemblyView.center.z - FOCUS_EXTERIOR.z);
       camera.position.set(
@@ -2543,7 +2552,7 @@
       updateCabinMirror(geoMoving);
       renderer.render(scene, camera);
       positionLinkageLabels();
-      if (photoPose?.flow) guide.project(camera, [...pullOffsets.values()].some(ps=>ps.cur.lengthSq() > .001));
+      if (photoPose?.flow) guide.project(camera, [...pullOffsets.values()].some(ps=>ps.cur.lengthSq() > .001), flowLayout);
       if (!loaderEl.classList.contains('done')) {
         if (intro) intro.previous = performance.now();
         loaderEl.classList.add('done');

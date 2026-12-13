@@ -14,14 +14,16 @@ export function engineViews(THREE) {
   }
   const twin = { twin:true };
   const raised = { panels:{ engineLid:1 } };
-  const pipes = frame('Twincharger system',.747,.895,121,1.185,32,[-57.1,30.4,0],induction,twin);
+  const pipes = frame('Twincharger system',-2.47,1.816,119,1.14,32,[-57.1,33.6,0],induction,twin);
+  const trace = { ...pipes, theta:-2.455, phi:1.54, radius:107, fitAspect:1.14,
+    center:new THREE.Vector3(-57.1,32.9,0) };
   return [
     ['engine', frame('Engine bay',3.08,.43,82,1.47,32,[-60.9,40.1,0],null,
       { ...raised, reference:'photo-4a-gze-supercharged-engine' })],
     ['powertrain', frame('Twincharged 4A-GZE',-.774,1.241,106,1.21,32,[-56.61,29.3,-.6],assembled,twin)],
     ['twincharger', pipes],
-    ['airflow', { ...pipes, radius:130, fitAspect:1.04, label:'Through SC12', flow:'compound' }],
-    ['bypass', { ...pipes, radius:130, fitAspect:1.04, label:'SC12 bypass', flow:'bypass' }],
+    ['airflow', { ...trace, label:'Two stages', flow:'compound' }],
+    ['bypass', { ...trace, label:'SC12 bypass', flow:'bypass' }],
     ['turbo', frame('Turbocharger',-2.05346,1.3495,35.8,.93,29,[-44.1,21.75,3.2],turbo,twin)],
     ['rotor', frame('Turbo internals',-2.78,1.27,16.,1.38,29,[-44.33,22.78,3.8],
       /^MR2_Eng_Turbo_(?:Cartridge|Impeller|TurbineWheel)/,twin)],
@@ -72,19 +74,19 @@ const components = [
   [/Eng_Turbo_Cartridge/, 'Turbo bearing housing', 'An oil feed above the shaft and a drain below it'],
   [/Eng_Turbo_Wastegate/, 'Wastegate actuator', 'The diaphragm moves a linkage on the turbine housing'],
   [/Eng_Turbo_Turbine/, 'Turbine housing', 'Routes exhaust from the four runners through the turbine'],
-  [/Eng_Turbo_/, 'Turbo compressor', 'First compression stage upstream of the intercooler'],
+  [/Eng_Turbo_/, 'Turbo compressor', 'Stage 1 sends pressurized air through the throttle to the SC12'],
   [/Eng_Twin_.*Clamp/, 'Hose clamp', 'Slotted stainless band and worm screw'],
   [/Eng_Twin_IntercoolerMount/, 'Intercooler bracket', 'Rubber isolator on a folded mounting shelf'],
   [/Eng_Twin_IntercoolerBeads/, 'Intercooler weld', 'Aluminum seam along the tapered end tank'],
-  [/Eng_Twin_IntercoolerCore/, 'Intercooler core', 'Thin folded fins between the flat charge tubes'],
-  [/Eng_Twin_Intercooler/, 'Intercooler end tank', 'Distributes the turbo discharge across the tube stack'],
-  [/Eng_Twin_HotPipe/, 'Turbo discharge', 'The first pipe runs up to the underside of the intercooler'],
-  [/Eng_Twin_ColdPipe/, 'Intercooler outlet', 'Cooled charge enters the throttle through the red coupler'],
-  [/Eng_Twin_Crossover/, 'Supercharger discharge', 'The SC12 feeds the plenum through this crossover'],
-  [/Eng_Twin_PlenumBend/, 'HKS-style cast elbow', 'Directs the charge into the 4A-GZE intake plenum'],
-  [/Eng_Twin_BypassReturn/, 'Bypass pipe', 'A route around the SC12 when the bypass opens'],
+  [/Eng_Twin_IntercoolerCore/, 'Intercooler core', 'Removes heat after compression so denser air reaches the engine'],
+  [/Eng_Twin_Intercooler/, 'Intercooler end tanks', 'The SC12 and bypass share the inlet tank. The opposite tank feeds the plenum.'],
+  [/Eng_Twin_HotPipe/, 'Turbo discharge', 'Connects the compressor outlet directly to the red coupler at the throttle'],
+  [/Eng_Twin_ColdPipe/, 'Intercooler outlet', 'Cooled air flows through the blue coupler to the plenum elbow'],
+  [/Eng_Twin_Crossover/, 'Supercharger discharge', 'Carries the twice-compressed air up into the intercooler'],
+  [/Eng_Twin_PlenumBend/, 'HKS-style cast elbow', 'Delivers cooled air from the intercooler to the intake plenum'],
+  [/Eng_Twin_BypassReturn/, 'Bypass pipe', 'Connects the throttle outlet to the bypass valve beside the intercooler'],
   [/Eng_Twin_Bypass_abvSignal/, 'Pressure signal hose', 'Connects the diaphragm to the plenum neck'],
-  [/Eng_Twin_Bypass/, 'Supercharger bypass valve', 'Can route turbo boost around the SC12'],
+  [/Eng_Twin_Bypass/, 'Supercharger bypass valve', 'Routes air around the SC12 and into the same intercooler'],
   [/Eng_Twin_InletPod/, 'Air filter', 'Domed foam element beneath a formed metal screen'],
   [/Eng_Twin_InletSupport/, 'Air meter support', 'Isolated bracket over the transaxle'],
   [/Eng_Twin_InletVaneMeter/, 'Vane air flow meter', 'Measures incoming air before the turbo compressor'],
@@ -99,14 +101,32 @@ const components = [
   [/Eng_Clutch_Cover_Diaphragm|Eng_Clutch_Cover_Fingers/, 'Diaphragm spring', 'The release bearing pushes against the inner fingers'],
 ];
 
-export function describeEngine(name, mode) {
+export function describeEngine(name, mode, view) {
   if (!/^MR2_(?:Eng_|Exh_Turbo_)/.test(name)) return;
   if (mode === 'twin') {
-    if (name.includes('Supercharger_SC12_Outlet')) {
-      return { title:'SC12 outlet', spec:'The crossover leads from this port to the intake plenum' };
+    if (view === 'bypass') {
+      if (name.includes('Eng_Turbo_Compressor')) {
+        return { title:'Turbo compressor', spec:'The turbo supplies the boost while the bypass valve is open' };
+      }
+      if (name.includes('Supercharger_SC12')) {
+        return { title:'SC12 supercharger', spec:'The open valve routes air around the SC12 and into the intercooler' };
+      }
+      if (name.includes('Twin_Crossover') && !name.includes('Clamp')) {
+        return { title:'Supercharger discharge', spec:'In bypass mode, air enters the cooler through a separate port' };
+      }
     }
-    if (name.includes('Intake_ThrottleElbow')) {
-      return { title:'Throttle inlet', spec:'The intercooler supplies cooled air through this elbow' };
+    if (name.includes('Supercharger_SC12_Outlet')) {
+      return { title:'SC12 outlet', spec:'The discharge pipe rises from this port to the intercooler inlet' };
+    }
+    if (name.includes('Supercharger_SC12')) {
+      return { title:'SC12 supercharger', spec:'Stage 2 raises the pressure of the air supplied by the turbo' };
+    }
+    if (name.includes('Intake_Throttle')) {
+      return { title:name.includes('Elbow') ? 'Throttle inlet' : 'Throttle body',
+        spec:'The throttle meters air from the turbo compressor into the SC12 or its bypass' };
+    }
+    if (name.includes('IntakePlenum_CastRunners')) {
+      return { title:'Intake plenum', spec:'Distributes cooled air to the four cylinders' };
     }
     if (name.includes('Harness_AirMeter')) {
       return { title:'Air meter loom', spec:'The branch runs down to the meter ahead of the turbo' };
@@ -157,25 +177,54 @@ export function turboRotor(THREE, wake) {
 
 // The CAD centre lines travel in the GLB with the pipes. Project them only
 // when the camera or model moves. SVG animates the dashes while WebGL sleeps.
-const flowColors = ['#006b88','#b2431d','#006b88','#006b88','#a94a19','#743bb0','#a94a19'];
-const flowNames = ['filter','charge','throttle','supercharger','discharge','bypass','manifold'];
+// Keep the physical path names with the matching colours. Both routes
+// join at the intercooler inlet and share the entire cooled return.
+const flowColors = {
+  filter:'#415669', charge:'#b85407', throttle:'#b85407', supercharger:'#b85407',
+  discharge:'#b02128', bypass:'#743bb0', intercooler:'#007586', manifold:'#0069a6',
+};
 const flowLabels = [
-  ['Filter',[-798,380,410],0],
-  ['Turbo',[-798,-33,410],1],
-  ['Intercooler',[-1150,265,771],2],
-  ['Throttle',[-1244,-165,622],2],
-  ['SC12',[-1222,-275,516],4],
-  ['Plenum',[-1190,-78,634],6],
+  ['Filter',[-798,380,410],'filter'],
+  ['Turbo',[-798,-33,410],'charge'],
+  ['Throttle',[-1244,-165,622],'throttle'],
+  ['SC12',[-1222,-275,516],'discharge'],
+  ['Intercooler',[-1150,265,771],'intercooler'],
+  ['Plenum',[-1190,-78,634],'manifold'],
 ];
-const bypassLabel = ['Bypass',[-1064,55,788],5];
+const bypassLabel = ['Bypass',[-1110,64,753],'bypass'];
+const steps = {
+  Turbo: {
+    paths:['filter','charge','throttle'],
+    text:'Exhaust drives the turbo. Its compressor sends pressurized air straight to the throttle.',
+  },
+  SC12: {
+    paths:['supercharger','discharge'],
+    text:'The belt-driven SC12 responds at low rpm. As the turbo builds boost, the SC12 raises the pressure again.',
+  },
+  Bypass: {
+    paths:['bypass'],
+    text:'The open valve sends air from the throttle directly to the intercooler inlet, around the SC12.',
+  },
+  Intercooler: {
+    paths:['intercooler'],
+    text:'Air loses heat as it crosses the core. At the same pressure, cooler air carries more oxygen per litre.',
+  },
+  Plenum: {
+    paths:['manifold'],
+    text:'The plenum feeds all four cylinders. More oxygen lets the engine burn more fuel and make more torque.',
+  },
+};
 
 export function airGuide(THREE) {
   const panel = document.getElementById('air-guide');
   const svg = document.getElementById('air-graphic');
   const note = document.getElementById('air-note');
+  const controls = document.getElementById('air-steps');
+  const explanation = document.getElementById('air-explanation');
+  const tools = document.getElementById('photo-tools-3d');
   const v = new THREE.Vector3();
   const modelPoint = ([x,y,z]) => new THREE.Vector3(x/18,z/18,-y/18);
-  let frame, paths, active = '';
+  let frame, active = '', selected = '';
   const badges = [], lines = [];
   function element(tag, attributes, owner = svg) {
     const node = document.createElementNS(svg.namespaceURI,tag);
@@ -185,19 +234,19 @@ export function airGuide(THREE) {
   }
   function attach(car) {
     const waypoints = car.userData.airflow;
-    if (!waypoints) return;
+    if (!waypoints || !Object.keys(flowColors).every(name => waypoints[name]?.length)) return;
     car.traverse(o => {
       if (!frame && o.isMesh && o.name.startsWith('MR2_Eng_Turbo_Compressor_')) frame = o;
     });
-    paths = flowNames.map((name,i) => {
+    for (const [name,color] of Object.entries(flowColors)) {
       const layer = element('g', { 'data-path':name });
       const base = element('path',{class:'air-rim'},layer);
-      const route = element('path',{class:'air-track',stroke:flowColors[i]},layer);
+      const route = element('path',{class:'air-track',stroke:color},layer);
       const dash = element('path',{class:'air-dash'},layer);
-      const arrow = element('path',{fill:flowColors[i],stroke:'white','stroke-width':1.4},layer);
-      lines.push({layer,base,route,dash,arrow});
-      return waypoints[name].map(modelPoint);
-    });
+      const arrow = element('path',{stroke:'white','stroke-width':1.4},layer);
+      arrow.style.fill=color;
+      lines.push({name,layer,base,route,dash,arrow,points:waypoints[name].map(modelPoint)});
+    }
     for (let i=0;i<flowLabels.length;i++) {
       const line = element('path',{class:'air-leader'});
       const dot = element('circle',{r:3.6,stroke:'#fff','stroke-width':1.4});
@@ -209,21 +258,50 @@ export function airGuide(THREE) {
       const title = element('text',{x:28,y:4,class:'air-name'},group);
       badges.push({line,dot,group,box,index,title});
     }
+    for (const name of Object.keys(steps)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.dataset.step = name;
+      button.setAttribute('aria-controls','air-graphic air-note');
+      button.style.setProperty('--step-color',flowColors[steps[name].paths.at(-1)]);
+      button.addEventListener('click', () => highlight(selected === name ? '' : name));
+      controls.append(button);
+    }
+  }
+  function highlight(name) {
+    selected = name;
+    const step = steps[name];
+    for (const button of controls.children) {
+      button.setAttribute('aria-pressed',String(button.dataset.step === name));
+    }
+    for (const line of lines) {
+      line.layer.classList.toggle('air-muted',!!step && !step.paths.includes(line.name));
+    }
+    for (const b of badges) {
+      b.group.classList.toggle('air-selected',!!step && step.paths.includes(b.path));
+    }
+    note.textContent = step?.text ?? (active === 'compound'
+      ? 'The turbo compresses the air first. The SC12 supercharger compresses it again. The intercooler comes after both stages.'
+      : 'The bypass skips the SC12. Air from the turbo still passes through the intercooler before reaching the plenum.');
   }
   function select(kind) {
-    if (!paths || active === kind) return;
+    if (!frame || active === kind) return;
     active = kind;
     panel.hidden = !kind;
+    panel.style.visibility = '';
     if (!kind) return;
     const through = kind === 'compound';
-    for (const [i,{layer}] of lines.entries()) {
-      const visible = through ? i !== 5 : i !== 3 && i !== 4;
-      layer.setAttribute('display',visible ? 'inline' : 'none');
+    const skip = through ? 'Bypass' : 'SC12';
+    for (const button of controls.children) button.hidden = button.dataset.step === skip;
+    for (const {name,layer} of lines) {
+      layer.setAttribute('display',steps[skip].paths.includes(name) ? 'none' : 'inline');
     }
     const names = [];
     for (const [i,b] of badges.entries()) {
-      const [text,xyz,n] = i === 4 && !through ? bypassLabel : flowLabels[i];
+      const [text,xyz,n] = !through && flowLabels[i][0] === 'SC12' ? bypassLabel : flowLabels[i];
       names.push(text);
+      b.path = n;
       b.target = modelPoint(xyz);
       b.index.setAttribute('fill',flowColors[n]);
       b.dot.setAttribute('fill',flowColors[n]);
@@ -232,29 +310,41 @@ export function airGuide(THREE) {
       b.box.setAttribute('width',b.width);
     }
     svg.setAttribute('aria-label',names.join(' → '));
-    note.textContent = through
-      ? 'The turbo feeds the intercooler. The SC12 compresses the cooled air again.'
-      : 'With the bypass open, turbo boost can reach the plenum around the SC12.';
+    highlight('');
   }
-  function project(camera, displaced) {
+  // Fit the isolated assembly between the toolbar and the explanation. Keep
+  // room for the label rows on phones and for two columns on wider screens.
+  function fit() {
+    if (!active || !frame) return null;
+    const w=innerWidth, h=innerHeight;
+    const top=tools.getBoundingClientRect().bottom+6;
+    const bottom=explanation.getBoundingClientRect().top-6;
+    if (bottom<=top) return null;
+    const rows=w<880 && h>w;
+    const width=Math.max(150,w-(rows ? 32 : 254));
+    const height=Math.max(82,bottom-top-(rows ? 88 : 0));
+    const scale=Math.max(.92,1.05*h/width,.55*h/height);
+    return { top, bottom, rows, scale, offsetY:(top+bottom)/h-1 };
+  }
+  function project(camera, displaced, layout) {
     if (!active || !frame) return;
     // Keep an independently moved pipe from being mistaken for a connection.
-    panel.hidden = displaced;
-    if (displaced) return;
+    panel.style.visibility = displaced ? 'hidden' : '';
+    if (displaced || !layout) return;
     const w=innerWidth, h=innerHeight;
-    const header = document.getElementById('photo-tools-3d').getBoundingClientRect().bottom + 18;
-    const foot = note.getBoundingClientRect().top - 18;
+    const header = layout.top + 13;
+    const foot = layout.bottom - 13;
     const short = h<540;
     const bounds = [header, Math.max(foot,header+26)];
     function point(p) {
       v.copy(p).applyMatrix4(frame.matrixWorld).project(camera);
       return [(v.x+1)*w*.5,(1-v.y)*h*.5,v.z];
     }
-    for (const [i,{layer,base,route,dash,arrow}] of lines.entries()) {
+    for (const {layer,base,route,dash,arrow,points} of lines) {
       if (layer.getAttribute('display')==='none') continue;
       let d='',pen='M',length=0;
       const drawn=[];
-      for (const p of paths[i]) {
+      for (const p of points) {
         const [x,y,z] = point(p);
         if (z>1 || z< -1 || Math.abs(x)>w*4 || Math.abs(y)>h*4) { pen='M'; continue; }
         d+=pen+x.toFixed(1)+' '+y.toFixed(1);
@@ -281,7 +371,6 @@ export function airGuide(THREE) {
         }
       }
       arrow.setAttribute('d',head);
-      arrow.style.fill=flowColors[i];
     }
     // Place labels on the perimeter with short leaders. Keep the two columns
     // disjoint and sort each by screen Y so leaders do not exchange places.
@@ -298,7 +387,7 @@ export function airGuide(THREE) {
     }
     // On phones, use two rows outside the parts instead of covering the
     // filter or a charger with a label. Leaders move with the actual parts.
-    if (w < 700 && h > w) {
+    if (layout.rows) {
       visible.sort((a,b)=>a.p[1]-b.p[1]);
       const split=Math.ceil(visible.length/2);
       for (const [i,row] of [visible.slice(0,split),visible.slice(split)].entries()) {
@@ -319,15 +408,16 @@ export function airGuide(THREE) {
     }
     visible.sort((a,b)=>a.p[0]-b.p[0]);
     const split=Math.ceil(visible.length/2);
-    const gap=Math.min(short ? 32 : 46,(bounds[1]-bounds[0])/3);
+    const gap=Math.min(short ? 32 : 46,(bounds[1]-bounds[0])/Math.max(1,split-1));
     for (const [i,list] of [visible.slice(0,split),visible.slice(split)].entries()) {
       if (!list.length) continue;
       const side=i ? 1 : -1;
       const edge=side>0 ? Math.max(...list.map(t=>t.p[0])) : Math.min(...list.map(t=>t.p[0]));
       const maxWidth=Math.max(...list.map(t=>t.b.width));
-      const aim=edge+side*(w<650 ? 43 : short ? 67 : 115);
-      const x=side>0 ? Math.min(w-maxWidth-7,Math.max(aim,w*.53))
-                     : Math.max(maxWidth+7,Math.min(aim,w*.47));
+      const margin=w*.5+side*(.515*h/layout.scale+12);
+      const aim=edge+side*(short ? 56 : 95);
+      const x=side>0 ? Math.min(w-maxWidth-7,Math.max(aim,margin))
+                     : Math.max(maxWidth+7,Math.min(aim,margin));
       list.sort((a,b)=>a.p[1]-b.p[1]);
       let prev=bounds[0]-gap;
       for (const [j,{b,p}] of list.entries()) {
@@ -338,5 +428,5 @@ export function airGuide(THREE) {
       }
     }
   }
-  return {attach,select,project};
+  return {attach,select,fit,project};
 }

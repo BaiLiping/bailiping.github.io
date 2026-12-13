@@ -29,7 +29,8 @@ VIEWS={
     'control': ((-1.24283, -0.30431, 0.30187), (-0.7937, -0.06627, 0.39889), 53, 20, 1.29),
     'system': ((.345,1.397,1.168),(-1.020,.022,.509),61,13.,1.43),
     'assembly': ((-2.485,-1.409,1.389),(-1.025,-.087,.512),56,14.,1.44),
-    'airpath': ((.0913,-1.0704,1.7779),(-1.0577,-.0134,.5809),55,16.,1.44),
+    # Look up at the two distinct pipes on the inboard side of the cooler.
+    'airpath': ((-3.38881,1.32604,-.09455),(-1.027,0,.615),80,18.,1.58),
     'turbo': ((-.041,.37,.617),(-.812,-.121,.47),53,15.,1.40),
     'loom-detail': ((-1.076,-.049,1.168),(-1.018,-.22,.731),50,15.,1.63),
     'connector': ((-.9665,.139,.5524),(-.866,.231,.455),44,22.,1.62),
@@ -222,7 +223,7 @@ def scene_setup(args):
             ob.empty_display_size=.023/SCALE
     bpy.context.view_layer.update()
     sc['glb_sha256']=hashlib.sha256(args.model.read_bytes()).hexdigest()
-    sc['reference_notes']='Owner-described twincharged 4A-GZE. HKS-inspired interpretation. Turbo specification, controls and hidden plumbing are estimates. Switch the two hardware collections for the SC12-only reference.'
+    sc['reference_notes']='Owner-described twincharged 4A-GZE. Turbo compressor to throttle to SC12 to intercooler to plenum. The bypass rejoins at the cooler inlet. Turbo specification, controls and hidden plumbing are estimates. Switch the two hardware collections for the SC12-only reference.'
     sc.name='AW11 • 4A-GZE'
     sc['meter_per_glb_unit']=SCALE
     sc['camera_notes']='Studio cameras are composed for individual assemblies. Reference cameras retain their image sizes and panel/visibility settings in custom properties.'
@@ -303,8 +304,8 @@ def scene_setup(args):
     return sc
 
 
-def turbo_backdrop(sc,name):
-    """Sweep up into the backdrop behind the small isolated castings."""
+def component_backdrop(sc,name):
+    """Keep the horizon out of the low-angle induction and turbo views."""
     floor=bpy.data.objects['Studio floor']
     floor.hide_render=True
     if 'Studio sweep' in bpy.data.objects:
@@ -317,6 +318,11 @@ def turbo_backdrop(sc,name):
     profile=[(-2.9,0)]
     profile += [(.27+.236*math.sin(math.pi*i/96),.236*(1.-math.cos(math.pi*i/96))) for i in range(49)]
     profile += [(.506,3.8)]
+    if name=='airpath':
+        # The camera is below the induction system. Extend the sweep down
+        # past the camera and far enough back to clear both chargers.
+        target.z=-.85
+        profile=[(u*3.1,z*5.7) for u,z in profile]
     v=[target-d*u+r*k*2.7+Vector((0,0,z)) for u,z in profile for k in (-1,1)]
     f=[(j,j+1,j+3,j+2) for j in range(0,len(v)-2,2)]
     surf=bpy.data.meshes.new('Paper')
@@ -372,7 +378,7 @@ def frame(sc,name,width):
     bpy.data.objects['Studio floor'].hide_render=isolated
     bpy.data.objects['Studio floor'].location.z=.159 if loose else .185 if detached else -.0022
     bpy.data.objects['Axial fill'].hide_render=not isolated
-    if isolated:turbo_backdrop(sc,name)
+    if isolated or name=='airpath':component_backdrop(sc,name)
     set_lid(0. if detached else 1.)
     sc['active_configuration']='isolated components' if loose else 'engine on plinth' if detached else 'installed with lid raised'
     bpy.data.objects['White bounce'].hide_render=detached

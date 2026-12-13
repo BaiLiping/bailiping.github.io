@@ -222,12 +222,33 @@ a { color: inherit; text-underline-offset: .2em; }
 #engine-choice h2 { margin-bottom: 8px; }
 #air-guide, #air-graphic { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #air-guide { z-index: 4; }
-.hide-hud #air-guide, .show-photos #air-guide { display: none; }
-#air-note {
+/* Keep the same camera framing and projected paths when H hides the labels. */
+.hide-hud #air-guide, .show-photos #air-guide { visibility: hidden; }
+#air-explanation {
   position: absolute; left: 50%; transform: translateX(-50%); bottom: max(116px, calc(env(safe-area-inset-bottom) + 99px));
-  width: max-content; max-width: min(91%, 610px); text-align: center; font-size: 14px; line-height: 1.36;
-  font-weight: 500; color: #243641; background: #fffffff2; padding: 7px 12px; border-radius: 6px;
+  width: min(94%, 548px); text-align: center; font-size: 14px; line-height: 1.36;
+  color: #243641; background: #fffffff5; padding: 9px 14px 11px; border-radius: 10px;
+  border: 1px solid #ced5db;
 }
+#air-note { margin: 7px auto 0; min-height: 2.72em; text-wrap: balance; }
+#air-steps {
+  --step-gap: 28px;
+  display: flex; justify-content: center; align-items: center; gap: var(--step-gap);
+}
+#air-steps button {
+  position: relative; pointer-events: auto; padding: 6px 12px; min-height: 34px;
+  font-weight: 650; font-size: 13px; border-radius: 6px; border: 1px solid #cdd6dc;
+  color: var(--step-color); background: white;
+}
+#air-steps button:not(:first-child)::before {
+  content: '→'; position: absolute; top: 50%; right: 100%; transform: translateY(-50%);
+  width: var(--step-gap); color: #5c6e7c; font-weight: 500; pointer-events: none;
+}
+#air-steps button:hover { border-color: var(--step-color); }
+#air-steps button[aria-pressed=true] { color: white; background: var(--step-color); border-color: var(--step-color); }
+#air-graphic .air-muted { opacity: .16; }
+#air-graphic .air-muted .air-dash { animation-play-state: paused; }
+#air-graphic .air-selected rect { stroke: #243641; stroke-width: 1.8px; }
 #air-graphic path { stroke-linecap: round; stroke-linejoin: round; fill: none; }
 .air-rim { stroke: #ffffffda; stroke-width: 7px; }
 .air-track { stroke-width: 4.4px; }
@@ -245,15 +266,32 @@ a { color: inherit; text-underline-offset: .2em; }
   #engine-camera, #photo-tools-3d #spin-turbo, #photo-tools-3d #engine-tools a, #photo-tools-3d #open-engine { font-size: 12px; min-height: 34px; padding: 6px 8px; }
   #engine-camera { min-width: 0; width: 159px; }
   #photo-tools-3d:has(#engine-tools:not([hidden])) { max-width: calc(100vw - 20px); }
-  #air-note { bottom: max(99px, calc(env(safe-area-inset-bottom) + 87px)); font-size: 12px; }
+  #air-explanation { bottom: max(99px, calc(env(safe-area-inset-bottom) + 87px)); font-size: 12px; padding: 6px 5px 8px; }
+  #air-steps { --step-gap: clamp(14px, 5vw, 22px); }
+  #air-steps button { padding: 5px clamp(4px, 1.8vw, 9px); font-size: 12px; }
   .air-rim { stroke-width: 5.2px; }
   .air-track { stroke-width: 3.5px; }
   .air-dash { stroke-width: 1.9px; }
 }
+@media (max-width: 430px) {
+  #air-note { min-height: 4.08em; }
+}
+@media (max-width: 359px) {
+  #photo-tools-3d #engine-tools:has(#flow-swap:not([hidden])) :is(#engine-camera, a) { padding-inline: 5px; }
+}
 @media (orientation: landscape) and (max-height: 540px) {
-  #air-note { bottom: 69px; padding: 3px 6px; }
+  #air-explanation { bottom: max(64px, calc(env(safe-area-inset-bottom) + 59px)); padding: 4px 6px; width: min(98%, 830px); }
+  #air-steps button { min-height: 28px; padding-block: 3px; }
+  #air-note { margin-top: 3px; min-height: 1.36em; }
   #photo-tools-3d { top: calc(var(--header-height) + 6px); left: 12px; }
   #engine-camera, #photo-tools-3d #spin-turbo, #photo-tools-3d #engine-tools a { min-height: 29px; padding-block: 4px; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 710px) {
+  #air-note { min-height: 2.72em; }
+}
+@media (orientation: landscape) and (max-height: 375px) {
+  body:has(#air-guide:not([hidden])) :is(#tools > button, #more > summary) { min-height: 34px; }
+  #air-explanation { bottom: max(54px, calc(env(safe-area-inset-bottom) + 49px)); }
 }
 
 html[data-engine] body:has(#engine-tools:not([hidden])) #drag-hint {

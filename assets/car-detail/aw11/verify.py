@@ -35,6 +35,37 @@ def decode(blob, primitive, views, accessors):
         check(np.isfinite(attr['data']).all(), 'Non-finite attribute')
 
 
+def check_airflow(flow):
+    """Check physical ports in car-space millimetres, independent of the builder."""
+    for middle in [('supercharger', 'discharge'), ('bypass',)]:
+        keys = ['filter', 'charge', 'throttle', *middle, 'intercooler', 'manifold']
+        for key in keys:
+            segment = flow.get(key, [])
+            check(len(segment) > 1 and all(len(p) == 3 and all(map(math.isfinite, p)) for p in segment),
+                  'Invalid centerline ' + key)
+        for left, right in zip(keys, keys[1:]):
+            check(flow[left][-1] == flow[right][0], 'Discontinuity between ' + left + ' and ' + right)
+
+    # Continuity alone would also accept the old turbo -> cooler -> SC12 route.
+    outlets = dict(filter=[-798, -22, 410], charge=[-1262, -43, 702], throttle=[-1242, -164, 563],
+                   supercharger=[-1218, -294, 516], discharge=[-1150, 146, 733],
+                   intercooler=[-1026, 410, 730], manifold=[-1136, -75, 613])
+    for key, port in outlets.items():
+        check(flow[key][-1] == port, 'Incorrect outlet for ' + key)
+    check([-1285, -96, 516] in flow['discharge'], 'Missed the SC12 outlet')
+    check([-1244, 129, 694] in flow['discharge'], 'Missed the intercooler inlet')
+    # This port is on a sampled bend, between two waypoints.
+    check(any(math.dist(p, [-1051, 138, 751.5]) < 2 for p in flow['bypass']),
+          'Missed the bypass port on the inlet tank')
+    for key, segment in flow.items():
+        core = [y for x, y, z in segment if -1278 <= x <= -1022 and 165 <= y <= 375 and 687 <= z <= 779]
+        if key == 'intercooler':
+            check(core and core[0] < 180 and core[-1] > 360 and core == sorted(core),
+                  'Air must traverse the core from the shared inlet to the cold tank')
+        else:
+            check(not core, 'Unexpected intercooler crossing in ' + key)
+
+
 def verify(path, decoded=False):
     data = path.read_bytes()
     sig, version, total, length, kind = struct.unpack_from('<4sIII4s', data)
@@ -100,16 +131,7 @@ def verify(path, decoded=False):
         for prefix in prefixes:
             check(any(k.startswith('MR2_' + prefix) for k in buckets[variant]), 'Missing ' + prefix)
 
-    flow = primary['extras']['airflow']
-    for segments in [('supercharger', 'discharge'), ('bypass',)]:
-        path_keys = ['filter', 'charge', 'throttle', *segments, 'manifold']
-        for left, right in zip(path_keys, path_keys[1:]):
-            check(flow[left][-1] == flow[right][0], 'Discontinuity between ' + left + ' and ' + right)
-        for key in path_keys:
-            segment = flow[key]
-            check(len(segment) > 1 and all(len(p) == 3 and all(map(math.isfinite, p)) for p in segment),
-                  'Invalid centerline ' + key)
-    check(flow['filter'][-1] == [-798, -22, 410], 'Check the turbine axis in powertrain.js')
+    check_airflow(primary['extras']['airflow'])
     return dict(sha256=hashlib.sha256(data).hexdigest(), bytes=len(data), batches=dict(counts),
                 triangles=dict(triangles), decoded=decoded, embedded_images=len(doc['images']))
 

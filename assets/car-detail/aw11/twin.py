@@ -1,4 +1,4 @@
-"""Intercooled, twincharged AW11 interpretation.
+"""AW11 with a turbo feeding the SC12 and a single cooler after both stages.
 
 The owner's description establishes the turbo feeding the supercharger.
 Period HKS installations inform the casting, bypass, exposed tube stack,
@@ -14,41 +14,54 @@ from shapely.geometry import LineString, Polygon, Point, box as rect
 PREFIX = 'MR2_Eng_Twin_'
 HX, BOOST, AIR, CROSS = [PREFIX+k for k in ('Intercooler','HotPipe','ColdPipe','Crossover')]
 ELBOW, ABV = PREFIX+'PlenumBend', PREFIX+'Bypass'
-# Keep each end tangent to its port. The slight dip in HOT clears two
-# separate loom branches beneath the raised part of the crossover.
-HOT = [(-751,-22,514),(-751,-22,563),(-753.74,-10.83,595.05),(-766.52,16.02,618.53),
-       (-796.55,56.72,641.49),(-832.54,86.06,651.82),(-875.71,100.49,660.46),
-       (-916.77,120.81,668.48),(-948.21,155.17,665.37),(-964.91,182.45,639.54),
-       (-957.51,236.36,622.28),(-941.44,264.17,586.99),(-945.28,301.89,578.98),
-       (-962.46,347.16,620.81),(-998.27,403.67,625.01),(-1042.42,410.42,630.35),
-       (-1060.78,416.56,649.5),(-1068,415,670),(-1068,415,699)]
-RISE = [(-1285,-96,516),(-1285,-46,516),(-1285,18,516),(-1284,103,526),
-        (-1262,178.5,560),(-1218,216,594),(-1153,247,612),(-1096,278,618),
-        (-1048,287,622),(-1002,290,629),(-970,290,655),(-966,287,711),
-        (-964,272,746),(-963,238,771),(-964,205,776),(-964,171,777),(-965,147,777.5)]
-BRANCH = [(-1242,-164,563),(-1242,-132,563),(-1242,-103,568),(-1242,-76,569),
-          (-1241,-33,572),(-1240,7,577),(-1228,40,599),(-1202,54,625),(-1170,56,644),
-          (-1110,49.41,672.04),(-1078,51.1,693),(-1064,55,722),(-1064,55,764)]
+COMPRESSOR = (-798,-22,410)
 THROAT = np.array([-1262.,-43.,702.])
 THROAT_AXIS = unit([.31425,1,-.11212])
-COLD = [THROAT+THROAT_AXIS*42,THROAT+THROAT_AXIS*63,(-1235,52,707),
-        (-1231,78,720),(-1231,113,722)]
-START, END = np.array(RISE[-1],float), np.array([-976.,85.,787.])
+# The first stage feeds the throttle directly. Its outlet runs alongside
+# the inboard tank, clear of the meter loom and the bypass return.
+HOT = [(-751,-22,514),(-751,-22,563),(-753.74,-10.83,595.05),(-772.59,6.05,624.24),
+       (-802.3,22.28,644.18),(-837.21,37.4,657.8),(-874.82,51.87,667.79),
+       (-914.67,66.38,675.64),(-957.92,81.05,681.61),(-1005.62,94.25,684.82),
+       (-1055.56,102.39,685.37),(-1103.74,100.04,685.11),(-1147.96,89.23,685.78),
+       (-1187.41,72.72,687.68),(-1220.84,49.38,691.04),THROAT+THROAT_AXIS*63,
+       THROAT+THROAT_AXIS*42]
+# The SC12 outlet rises into the inboard tank from below. A second port on
+# this same tank accepts bypass air. Neither route can bypass the core.
+RISE = [(-1285,-96,516),(-1285,-60,516),(-1286.12,-.54,516.37),(-1284.2,55.58,525.09),
+        (-1273.32,99.97,552.89),(-1259.59,124.16,594.94),(-1250.74,131.16,635.45),
+        (-1244,129,670),(-1244,129,694)]
+VALVE = np.array([-1031.,67.,751.])
+VALVE_AXIS = unit([-1.,-.04,.025])
+VALVE_OUT = VALVE + VALVE_AXIS*20
+BYPASS_PORT = np.array([-1051.,138.,751.5])
+BRANCH = [(-1242,-164,563),(-1242,-132,563),(-1242.65,-108.62,570.72),
+          (-1243.27,-74.38,570.19),(-1243.4,-33.35,571.61),(-1239.38,5.22,580.57),
+          (-1225.15,36.34,599.84),(-1199.19,52.7,623.09),(-1164.12,56.41,643.76),
+          (-1114.01,52.4,665.3),(-1081,52.2,680.2),(-1058,58,704),(-1052,65,735)]
+# The outboard tank feeds the blue coupling on the cast plenum elbow.
+COLD = [(-1026,410,730),(-996,410,730),(-971.37,395.26,732.77),(-957.64,361.96,740.02),
+        (-958.39,311.79,753.35),(-962.07,254.72,767.51),(-964,197,776),(-965,147,777.5)]
+START, END = np.array(COLD[-1],float), np.array([-976.,85.,787.])
 TOP = [END-17*unit(END-START),END,(-991.,37.,797.),(-1003,4,802),(-1019,-30,803),(-1042,-57,804),
        (-1066,-70,803),(-1095,-74,802),(-1117,-75,800),(-1137,-75,794),
        (-1153,-75,780),(-1163,-75,761),(-1170,-75,742)]
 NECK = [(-1188,-75,693),(-1193,-75,677),(-1195,-75,661),(-1195,-75,639)]
 
 
-def wall(path,rad,thickness=2.1,samples=6,n=40):
+def wall(path,rad,thickness=2.1,samples=6,n=40,flare=None):
     """Fold back the full lip on both ends of a drawn aluminium pipe."""
     p,t,u=sample_path(path,samples)
     e,f=frames(t)
     a=np.linspace(0,math.tau,n,endpoint=False)
     circles=e[:,None]*np.cos(a)[None,:,None]+f[:,None]*np.sin(a)[None,:,None]
-    outside = p[:,None]+rad*circles
+    radius = np.full(len(p),rad)
+    if flare:
+        exit_radius, length, land = flare
+        x = np.clip((u-u[-1]+length+land)/length,0,1)
+        radius += (exit_radius-rad)*x*x*(3-2*x)
+    outside = p[:,None]+radius[:,None,None]*circles
     ix=np.unique(np.r_[np.arange(0,len(p),2),len(p)-1])[::-1]
-    inside = p[ix,None]+(rad-thickness)*circles[ix]
+    inside = p[ix,None]+(radius[ix,None,None]-thickness)*circles[ix]
     return loft(np.concatenate((outside,inside)),closed=True)
 
 
@@ -130,12 +143,17 @@ def cooler(g):
         g.part(HX+'Core','hxTube',box((x,270,779.6),(3.8,204.,1.7),.73,2))
     for y,sgn in [(y0,-1),(y1,1)]:
         g.part(HX+'Head','hxAlloy',box((-1150,y,733),(264,6.,95.),2.3))
-        # Wide outlet end is aft on one side and forward on the other.
+        # The wide inlet is aft. The opposite tank exits toward the cabin.
         a=np.array([-1150+sgn*130,y+sgn*2,733.])
         along=-X*sgn
         across=Y*sgn
         span=np.array([0,2,6,12,25,48,73,125,179,232,248,255,259,260])
         width=np.array([53,60,65,69,70,70,67,56,43,29,25,22,17,12])
+        if sgn>0:
+            width[:4]=[66,68,69,70]
+        else:
+            # Taper from the large SC12 spigot towards the bypass port.
+            width[6:10]=[66,41,32,25]
         def section(v,w,z,bevel):
             pts=[]
             for x,h,theta in [(w-bevel,z-bevel,0),(bevel,z-bevel,1),
@@ -164,33 +182,33 @@ def cooler(g):
             p=frame+along*x+across*h+Z*1.1
             g.part(HX+'Head','alloy',lathe(p,Z,[(5.6,-.05),(5.4,.51),(4.9,1.13),(3.8,1.15)],24))
             g.part(HX+'Head','iron',cylinder(p+Z,p+Z*1.24,2.32,6))
-    # Drawn bosses where the two pipes enter the two end tanks.
-    for p,d,r in [(np.array([-1068,415,688]),-Z,24.),(np.array([-1231,98,722]),-Y,30.)]:
+    # Spigots at the SC12 riser and cold return. The smaller side port
+    # follows the local slope of the inlet tank's tapered wall.
+    for p,d,r in [(np.array(RISE[-1])-Z*7,-Z,26.8),(np.array(COLD[0])+X*6,X,26.8)]:
         g.part(HX+'Tank','hxTube',lathe(p,d,[(r+3,-6),(r+3,1),(r+1,4),(r+1,11),
                          (r,12),(r-2,12),(r-2,-6),(r+3,-6)],48))
         g.part(HX+'Beads','tig',ring(p+d*.3,d,r+3.1,1.6,56,8))
+    g.part(HX+'Beads','tig',ring(BYPASS_PORT,unit([-.13,1,0]),19.1,1.8,48,8))
 
 
 def pipes(g):
-    g.part(BOOST,'chargeAl',wall(HOT,24.))
-    for j in (3,6,9,13,15):
+    g.part(BOOST,'chargeAl',wall(HOT,24.,samples=9,n=48,flare=(30.,43.,21.)))
+    for j in (3,6,9,12):
         weld(g,BOOST,HOT,j,24.)
     sleeve(g,BOOST,[-751.,-22.,493.],[-751.,-22.,549.],28.65,'blueBoot',-X,-X+.55*Y,23.91)
-    # From the hot side of the cooler to the throttle-body elbow.
     p,d=THROAT,THROAT_AXIS
-    g.part(AIR,'chargeAl',wall(COLD,30.,n=52))
-    g.part(AIR,'orangeBoot',lathe(p,d,[(29.9,13),(29.9,44),(27.5,44),(27.5,13),(29.9,13)],52))
-    sleeve(g,AIR,p-d*4,p+d*63,35.35,'orangeBoot',unit([.43,0,.91]),unit([.29,0,.95]),29.81)
-    # The tube exits the SC12 under the throttle and loops underneath the
-    # core before returning across the front of the head, above the loom.
+    g.part(BOOST,'orangeBoot',lathe(p,d,[(29.9,13),(29.9,44),(27.5,44),(27.5,13),(29.9,13)],52))
+    sleeve(g,BOOST,p-d*4,p+d*63,35.35,'orangeBoot',unit([.43,0,.91]),unit([.29,0,.95]),29.81)
     g.part(CROSS,'chargeAl',wall(RISE,26.8,n=42))
     coupling(g,CROSS,(-1285,-114,516),(-1285,-47,516),31.5,-X,-X,bore=26.6)
-    for j in (3,5,8,11,14):weld(g,CROSS,RISE,j,26.8)
+    for j in (3,6):weld(g,CROSS,RISE,j,26.8)
+    g.part(AIR,'chargeAl',wall(COLD,26.8,n=52))
+    for j in (3,5):weld(g,AIR,COLD,j,26.8)
     n=unit(END-START)
-    g.part(CROSS,'blueBoot',lathe(START,n,[(26.64,20),(26.64,49),(25.44,49),(25.44,20),(26.64,20)],48))
-    g.part(CROSS,'chargeAl',lathe(START,n,[(26.65,-14),(26.87,-9),(26.8,13),(27.83,15),
+    g.part(AIR,'blueBoot',lathe(START,n,[(26.64,20),(26.64,49),(25.44,49),(25.44,20),(26.64,20)],48))
+    g.part(AIR,'chargeAl',lathe(START,n,[(26.65,-14),(26.87,-9),(26.8,13),(27.83,15),
             (27.83,17),(26.8,19),(26.8,22),(24.5,22),(24.5,-14),(26.65,-14)],52))
-    sleeve(g,CROSS,START,END,32.2,'blueBoot',-X-.2*Z,-X+.12*Z,26.57)
+    sleeve(g,AIR,START,END,32.2,'blueBoot',-X-.2*Z,-X+.12*Z,26.57)
 
 
 def plaque(g):
@@ -222,8 +240,7 @@ def plaque(g):
 
 
 def elbow(g):
-    # The cast part has a flange for the bypass body and a small blind lug
-    # on the timing-belt end. The raised top is just below the lid ribs.
+    # Small blind lug on the timing-belt end, raised top below the lid ribs.
     p,t,u=sample_path(TOP,7)
     g.part(ELBOW,'airCast',wall(TOP,28.46,3.55,n=54))
     normal=trimesh.unitize(Z-t*t[:,2,None])
@@ -250,14 +267,13 @@ def elbow(g):
 
 
 def bypass(g):
-    # Pressure-operated bypass from the blower inlet to the plenum. The
-    # bell of the diaphragm housing faces the luggage compartment.
-    p=np.array([-991.,44.,795.])
-    d=unit([-1.,.134,-.171])
+    # The diaphragm valve taps the blower inlet just below the throttle.
+    # Its delivery stub enters the hot tank, separate from the cold elbow.
+    p,d=VALVE,VALVE_AXIS
     r=unit(np.cross(d,Z))
     s=np.cross(r,d)
     def turn(mat,profile,n=48):g.part(ABV,mat,lathe(p,d,profile,n))
-    turn('airCast',[(17,2),(22.6,6),(22.6,27),(22,43),(23,52),(25,57),(25,66),
+    turn('airCast',[(11,0),(17,2),(22.6,6),(22.6,27),(22,43),(23,52),(25,57),(25,66),
                       (26.25,67),(26.25,71),(27,75)])
     for h in [35.,71.]:
         turn('abv',[(25,h-2),(26,h-.6),(26,h+1.4),(25,h+2.2)])
@@ -280,9 +296,10 @@ def bypass(g):
             g.part(ABV,'airCast',cylinder(o-4*d,o+3.8*d,5.7,20))
             bolt(g,ABV,o+3.63*d,d,3.77,material='steel')
     g.part(ABV+'Return','airCast',wall(BRANCH,17.5,2.3,n=32))
-    g.part(ABV,'cast',lathe(BRANCH[-1],Z,[(19.8,-20),(19.8,-14),(18,-12),(18,21),(20,25)],40))
-    coupling(g,ABV+'Return',(-1242,-115,566),(-1242,-59,569),21.25,-X,-X,bore=17.31)
-    coupling(g,ABV+'Return',(-1067,54,707),(-1064,55,747),21.2,X,-X,bore=17.23)
+    g.part(ABV,'cast',lathe(BRANCH[-1],Z,[(19.8,-24),(19.8,-20),(18,-18),(18,0),(20,5)],40))
+    g.part(ABV,'airCast',lathe(VALVE_OUT,Y,[(18.5,6),(18.5,26),(19.1,29),
+                              (19.1,33),(18.7,34),(18.7,77),(16,77),(16,6),(18.5,6)],40))
+    coupling(g,ABV+'Return',(-1242.6,-115,569),(-1243.4,-59,571),21.25,-X,-X,bore=17.31)
     for j in (5,8):weld(g,ABV+'Return',BRANCH,j,17.5)
     # A small red signal line curls above the diaphragm into a takeoff at
     # the manifold neck. Keep the two stubs, crush washers and clips visible.
@@ -294,8 +311,8 @@ def bypass(g):
                       (3.4,7),(3.4,15),(3.87,16),(3.87,18),(3.1,20)],22))
         g.part(ABV,'gold',lathe(base,direction,[(5.9,4),(6.,4.4),(6.,8.5),(5.3,9.)],6))
         clip(g,ABV,base+direction*14.,direction,4.41,across=-X,w=3.6)
-    path=[a+s*10,a+s*20,(-1068,73.6,831.53),(-1081,88.8,815),(-1109,80,797),
-          (-1130,69,781),(-1144.5,57,750),(-1177,48,734),(-1198.55,20,718),
+    path=[a+s*10,a+s*20,(-1102,65,812),(-1123,67,817),(-1143,66,796),
+          (-1162,56,762),(-1177,48,734),(-1198.55,20,718),
           (-1197,-3.73,710),b+h*23,b+h*10]
     g.part(ABV,'abvSignal',tube(path,4.43,14,7))
 
@@ -370,20 +387,37 @@ def airflow():
     These are the projected path of a representative stream through each
     component, not a bypass controller model or a flow simulation.
     """
-    compressor=(-798,-22,410)
-    filter_run=[(-798,405,410),(-798,304,410),(-798,175,410),(-798,37,410),compressor]
-    charge=[compressor,(-765,-22,426),(-751,-22,458)]+HOT+[(-1068,415,729)]
-    core=[charge[-1],(-1102,402,733),(-1150,381,733),(-1150,280,733),
-          (-1150,163,733),(-1197,137,731),(-1231,120,723)]
-    throttle=core+list(reversed(COLD))+[THROAT,(-1262,-106,703),(-1252,-147,699),
-             (-1244,-165,677),(-1244,-165,625),BRANCH[0]]
+    filter_run=[(-798,405,410),(-798,304,410),(-798,175,410),(-798,37,410),COMPRESSOR]
+    volute=[COMPRESSOR,(-765,-22,426),(-751,-22,458),HOT[0]]
+    throttle=[THROAT,(-1262,-106,703),(-1252,-147,699),(-1244,-165,677),
+              (-1244,-165,625),BRANCH[0]]
     inlet=[BRANCH[0],(-1225,-143,530),(-1186,-134,520),(-1162,-145,516),
            (-1157,-197,520),(-1157,-274,518),(-1218,-294,516)]
-    discharge=[inlet[-1],(-1270,-300,516),(-1292,-298,516),(-1292,-172,516)]+RISE+TOP[:3]
-    bypass=BRANCH+[(-1064,55,783),(-1024,48,789),discharge[-1]]
-    manifold=TOP[2:-1]+NECK+[(-1185,-75,610),(-1136,-75,613)]
-    # Round in millimetres and keep 3-vectors as plain JSON for glTF extras.
-    def path(line):return np.round(sample_path(line,5)[0],2).tolist()
-    return {key:path(line) for key,line in [('filter',filter_run),('charge',charge),
-             ('throttle',throttle),('supercharger',inlet),('discharge',discharge),
-             ('bypass',bypass),('manifold',manifold)]}
+    outlet=[inlet[-1],(-1270,-300,516),(-1292,-282,516),(-1296,-220,516),
+            (-1285,-137,516),RISE[0]]
+    # Both modes enter the same hot tank. Follow one flat tube across the
+    # fin pack, then the outboard tank and the blue-coupled return.
+    merge=(-1150,146,733)
+    hot_tank=[RISE[-1],(-1244,129,719),(-1228,133,733),(-1183,138,733),merge]
+    valve=[BRANCH[-1],VALVE_OUT,(-1051,100,752),BYPASS_PORT,
+           (-1059,148,745),(-1091,150,733),merge]
+    core=[merge,(-1150,165,733),(-1150,270,733),(-1150,375,733)]
+    cold_tank=[core[-1],(-1148,386,733),(-1138,394,733),(-1080,410,732),COLD[0]]
+    plenum=TOP[1:]+NECK+[(-1185,-75,610),(-1136,-75,613)]
+
+    def path(*runs):
+        # Sample each physical tube with its own spline, including both
+        # endpoints, so adjacent internal passages cannot warp its bends.
+        points=[]
+        for line in runs:
+            pts=np.round(sample_path(line,7)[0],2).tolist()
+            if points:
+                assert points[-1]==pts[0]
+                pts=pts[1:]
+            points.extend(pts)
+        return points
+    return dict(filter=path(filter_run),
+                charge=path(volute,HOT,[HOT[-1],THROAT]),
+                throttle=path(throttle), supercharger=path(inlet),
+                discharge=path(outlet,RISE,hot_tank), bypass=path(BRANCH,valve),
+                intercooler=path(core,cold_tank), manifold=path(COLD,[START,END],plenum))

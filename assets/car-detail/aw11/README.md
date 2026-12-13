@@ -4,7 +4,14 @@
 
 The owner describes a 4A-GZE with a turbo feeding the original supercharger. This reconstruction retains the fixed roof, Super Red finish and E51 five-speed of the existing model. It uses a single transverse engine, a low-mounted turbo, a top-mounted intercooler, an SC12 and a bypass. No photograph or parts list establishes the exact kit installed on this car. The turbo size, filter, pipe runs, control hardware, wire colors and concealed mounts are interpretations.
 
-The [normal air path](https://bailiping.com/toyota-mr2-supercharged/#airflow) illustrates both chargers working in series. The [bypass](https://bailiping.com/toyota-mr2-supercharged/#bypass) lets turbo boost reach the intake plenum around the SC12. The two paths explain the mechanism. They do not predict boost, power or changeover speed. In [Turbo internals](https://bailiping.com/toyota-mr2-supercharged/#rotor), **Spin shaft** turns both wheels together slowly for inspection.
+| Airflow view | Route through the model |
+|---|---|
+| [Two stages](https://bailiping.com/toyota-mr2-supercharged/#airflow) | Filter and meter → turbo compressor → throttle → SC12 supercharger → intercooler → intake plenum |
+| [SC12 bypass](https://bailiping.com/toyota-mr2-supercharged/#bypass) | Filter and meter → turbo compressor → throttle → open bypass valve → intercooler → intake plenum |
+
+The [belt-driven SC12](https://global.toyota/en/detail/7786631) responds at low engine speed. Once the turbo builds boost, the SC12 can raise the pressure of that air again. When both stages contribute, their [absolute pressure ratios multiply](https://www.garrettmotion.com/knowledge-center-category/racing-and-performance/turbo-tech-compound-turbo-systems-multiplying-boost-for-racing-applications/) before losses. Both stages heat the air. A single [intercooler](https://www.garrettmotion.com/news/newsroom/article/garrett-intercooler-core-technology/) removes heat after the SC12 so the cylinders can receive more oxygen at the same pressure. The bypass rejoins at the inlet tank, so the air still crosses the core.
+
+Select a stage below the 3D assembly to follow its pipes. Select it again to see the entire path. These views illustrate the connections without predicting boost, power or changeover speed. In [Turbo internals](https://bailiping.com/toyota-mr2-supercharged/#rotor), **Spin shaft** turns both wheels together slowly for inspection.
 
 Choose **Controls → SC12 only** for the [reference installation](https://bailiping.com/toyota-mr2-supercharged/?engine=sc#engine). The photo gallery uses that version automatically. Opening a turbo-specific view selects the conversion again. All configurations use the same car and moving lid.
 
@@ -39,7 +46,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4
 "$work/venv/bin/python" "$tools/verify.py" "$work/aw11.glb" --decode
 ```
 
-Use `--rays 16` for a quick preview or add `--reference` to export only the SC12 study. The verifier expects the combined file. It checks both component sets, the mounting pivots, ignition leads, support movement and continuity of both air paths. With `--decode` it also checks the compressed mesh attributes, bounds and triangle indices. Use the Khronos glTF Validator for general file conformance.
+Use `--rays 16` for a quick preview or add `--reference` to export only the SC12 study. The verifier expects the combined file. It checks both component sets, mounting pivots, ignition leads and support movement. It traces both routes through their ports and checks that only the shared segment crosses the cooler core. With `--decode` it also checks the compressed mesh attributes, bounds and triangle indices. Use the Khronos glTF Validator for general file conformance.
 
 ## Render in Blender
 
