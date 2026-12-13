@@ -104,7 +104,15 @@
   }
 
   // Track the reading position without rewriting links in the browser's history.
+  let readingWidth;
+  let bookmark;
+  function stepBounds(start, end) {
+    const top = start.getBoundingClientRect().top;
+    const bottom = end ? end.getBoundingClientRect().top : document.documentElement.scrollHeight - scrollY;
+    return { top: top - parseFloat(getComputedStyle(start).scrollMarginTop), height: Math.max(1, bottom - top) };
+  }
   function updatePosition() {
+    if (readingWidth && innerWidth !== readingWidth) return;
     const line = (mobile.matches ? toggle.parentElement.offsetHeight : 0) + 60;
     const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
     let active = entries[0];
@@ -117,6 +125,12 @@
       active = selected && selected.node.getBoundingClientRect().top >= 0 ? selected : entries.at(-1);
     }
     mark(active);
+    // Keep progress within the visible step, even when the last clicked
+    // link is several pages above the text that is currently being read.
+    const start = active.node;
+    const end = entries[entries.indexOf(active) + 1]?.node;
+    const { top, height } = stepBounds(start, end);
+    bookmark = scrollY > 0 ? { start, end, fraction: Math.max(0, -top / height) } : null;
   }
   let frame;
   function track() {
@@ -222,14 +236,16 @@
         f.style.setProperty('--math-size', Math.max(.9, (width - 3) / content * 1.05) + 'em');
       }
     });
-    const sizes = formulas.map(f => [f.clientWidth, f.scrollWidth]);
+    // Measure the whole group before changing its styles. Reading scrollLeft
+    // between changes can force a new layout for every equation.
+    const sizes = formulas.map(f => [f.clientWidth, f.scrollWidth, f.scrollLeft]);
     formulas.forEach((f, index) => {
-      const [width, content] = sizes[index];
+      const [width, content, left] = sizes[index];
       const wide = content > width + 1;
       f.classList.toggle('wide', wide);
       if (!wide) return;
       f.style.setProperty('--thumb', 100 * width / content + '%');
-      f.style.setProperty('--position', 100 * f.scrollLeft / (content - width) + '%');
+      f.style.setProperty('--position', 100 * left / (content - width) + '%');
     });
   }
   document.addEventListener('scroll', event => {
@@ -260,7 +276,10 @@
     });
   });
   let followHash = true;
-  const release = () => { followHash = false; };
+  const release = () => {
+    followHash = false;
+    if (innerWidth !== readingWidth) bookmark = null;
+  };
   addEventListener('wheel', release, { passive: true });
   addEventListener('touchmove', release, { passive: true });
   addEventListener('keydown', event => {
@@ -268,6 +287,7 @@
   });
   addEventListener('hashchange', () => {
     followHash = true;
+    bookmark = null;
     reveal(byHash(location.hash));
     track();
   });
@@ -282,10 +302,20 @@
     }
     await document.fonts.ready;
     sizeEquations();
+    readingWidth = innerWidth;
     let timer;
     addEventListener('resize', () => {
       clearTimeout(timer);
-      timer = setTimeout(() => { sizeEquations(); track(); }, 90);
+      if (readingWidth === innerWidth) return;
+      timer = setTimeout(() => {
+        sizeEquations();
+        if (bookmark) {
+          const { top, height } = stepBounds(bookmark.start, bookmark.end);
+          scrollBy(0, top + height * bookmark.fraction);
+        }
+        readingWidth = innerWidth;
+        track();
+      }, 90);
     });
     requestAnimationFrame(() => {
       if (followHash) byHash(location.hash)?.scrollIntoView({ block: 'start' });

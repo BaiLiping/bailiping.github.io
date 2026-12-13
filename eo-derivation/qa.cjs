@@ -12,7 +12,7 @@ async function check(browser, width, height) {
   page.on('pageerror', error => errors.push(error.message));
   const find = page.locator('#find');
 
-  async function at(id) {
+  async function at(id, expectedWidth = width) {
     await page.waitForFunction(id => {
       const top = document.getElementById(id).getBoundingClientRect().top;
       const bar = document.querySelector('.mobile-bar').offsetHeight;
@@ -20,7 +20,7 @@ async function check(browser, width, height) {
         document.querySelector('.toc a[aria-current]')?.hash === location.hash &&
         !document.querySelector('.guide.open');
     }, id);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), expectedWidth);
   }
   async function search(query) {
     if (phone) await page.locator('.search-button').tap();
@@ -57,6 +57,12 @@ async function check(browser, width, height) {
   await page.waitForURL(article + '#grbp-result');
   await page.evaluate(() => MathJax.startup.promise.then(() => document.fonts.ready));
   await at('grbp-result');
+  if (phone) {
+    await page.setViewportSize({width:height, height:width});
+    await at('grbp-result', height);
+    await page.setViewportSize({width,height});
+    await at('grbp-result');
+  }
   assert.equal(page.context().pages().length, 1);
   assert.deepEqual(errors, []);
   await page.close();
