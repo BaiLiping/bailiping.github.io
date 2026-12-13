@@ -8,6 +8,18 @@ from scipy.interpolate import BSpline, CubicSpline
 from surface import X, Y, Z, ease, unit, vec, triangulate, normal_uv
 
 
+def _arch_flare(z):
+    # The return is almost vertical just behind the rear tire. The extra
+    # width dies out at the top shut line and tapers toward the sill.
+    u = np.maximum(0.0, (638.0 - np.asarray(z)) / 380.0)
+    return (14.2 - 3.95 * u**2) * (1.0 - np.exp(-4.5 * u)) ** 2
+
+
+def _inset(z):
+    # The outer lip opens out as it meets the curved reflector housing.
+    return 3.80 * (1.0 - ease(z, 368.0, 629.0))
+
+
 def arch(z):
     """Rearward outside edge of the painted wheel arch, plus its lower runout."""
     dz = np.asarray(z) - 361.2
@@ -15,7 +27,7 @@ def arch(z):
     x -= 9.5 * (np.minimum(0.0, dz) / 103.2) ** 2
     y = 893.0 + 0.024 * dz + 0.0000865 * np.maximum(0.0, dz) ** 2
     y -= 3.5 * (np.minimum(0.0, dz) / 103.2) ** 2
-    return vec(x, y, z)
+    return vec(x, y + _arch_flare(z), z)
 
 
 # Full-width horizontal sweep, fitted to the visible painted cap from both
@@ -128,6 +140,7 @@ def _inboard(s, z, bevel=True):
         top
         + _recede(t) * distance[..., None]
         - h[..., None] * Z
+        - (_inset(z) * ease(s, 595.0, 931.0))[..., None] * Y
         + bevel
         * (facet[..., None] * vec(offset[..., 0], offset[..., 1], 0.0) + rise[..., None] * Y)
     )
@@ -185,6 +198,11 @@ def _outboard(s, z):
     a, b, c = np.moveaxis(_BOW(s), -1, 0)
     bow = a + (b + c * u) * u + (tangent - a) * np.exp(-h / 25.0)
     y = arch(z)[..., 1] + start + distance * u * (1.125 - 0.125 * u) + bow * h * (1 - u) ** 2
+    # Carry the flare from the opening into the rear wall of the wheel
+    # arch, matching the tangent of the wheel lip at the join.
+    reach = (_LENGTH - s) / (_LENGTH - _outer(z))
+    lip = _inset(z) + 0.30 * (1.0 - ease(z, 423.0, 523.0))
+    y -= (_arch_flare(z) + lip) * reach**2
     return vec(x, y, z)
 
 
@@ -396,8 +414,8 @@ def _duct_boundary():
         _curve([591.8, 548.9], [573, 572], n=5),
         _curve([573, 572], [565, 580.4], [572, 581.2], [583, 580.8], n=8),
         _curve([583, 580.8], [666, 577.5], [758, 575.0], [821, 570.9], n=40),
-        _curve([821, 570.9], [862, 568.25], [900.5, 561.2], [922.1, 547.9], n=25),
-        _curve([922.1, 547.9], [933.3, 541.0], [937.9, 534.8], [_outer(524), 524], n=12),
+        _curve([821, 570.9], [862, 568.25], [900.8, 561.9], [922.3, 548.55], n=25),
+        _curve([922.3, 548.55], [933.5, 541.6], [937.9, 534.8], [_outer(524), 524], n=12),
         _sample(lambda z: vec(_outer(z), z), 524, _FOOT, 3.2),
     )
 
@@ -811,8 +829,8 @@ def _lens_position(s, z):
     height = (z - 559.9 + 0.051 * (s - 580.0)) / 17.0
     rise = (z - 536.0 + 0.046 * (s - 610.0)) / 43.0
     reach = (2.1 + 10.1 * ease(s, 570.0, 852.0)) * rise
-    crown = 4.80 * ease(s, 568.0, 690.0) * (1.0 - ease(s, 798.0, 898.0))
-    inset = 7.5 * ease(s, 850.0, 918.0) * (1.0 - rise)
+    crown = 4.80 * ease(s, 568.0, 690.0) * (1.0 - ease(s, 768.0, 897.0))
+    inset = 1.8 * ease(s, 850.0, 918.0) * (1.0 - rise)
     depth = 2.90 + 0.85 * height**2 + inset - reach - crown
     return p + _recede(s / _LENGTH) * depth[..., None]
 
@@ -917,7 +935,7 @@ def _reflector_housing(car, seal, trim):
 
 def reflectors(car):
     car.use("GT3_Reflector_Gloss_Black_Trim")
-    trim = car.coat("Rear_Reflector_Bezel", [0.039, 0.041, 0.048], 0.08, 0.37)
+    trim = car.coat("Rear_Reflector_Bezel", [0.095, 0.099, 0.109], 0.12, 0.32)
     seal = car.coat("Rear_Reflector_Gasket", [0.023, 0.024, 0.030], 0.04, 0.53)
     _reflector_housing(car, seal, trim)
 
@@ -975,7 +993,12 @@ def reflectors(car):
         (3.82, 2.12),
         (3.85, 6.4),
     ]
-    car.grid(trim, [p + w * out - h * n for w, h in profile], mirror=True, loop=True, flip=True)
+    # The cap presents a broader rolled black rim at the outer corner.
+    # It faces back where the red insert turns to face the wheel.
+    rim = ease(q[:count, 0], 812.0, 883.0) * ease(out[:, 2], -0.84, 0.45)
+    rim = rim[:, None] * Y
+    rows = [p + w * out - h * n + 4.5 * ease(w, 1.45, 3.8) * rim for w, h in profile]
+    car.grid(trim, rows, mirror=True, loop=True, flip=True)
 
 
 def build(car):

@@ -90,13 +90,21 @@ def _mix(a, b, t):
 
 def _flange(car, s, step):
     inner, outer = v.lower_line()
+    # The shelf and the painted arch share the same outward sweep at the sill.
+    flare = v._arch_flare(258.0)
     seat = CubicSpline(
         np.r_[inner[:, 0], outer[:, 0], 1358.0],
-        np.vstack([_seat(inner, 3.8), _seat(outer, 2.1), [-1640, 889, 255]]),
+        np.vstack([_seat(inner, 3.8), _seat(outer, 2.1), [-1640, 889 + flare, 255]]),
     )(s)
     # The marked rise over both pipes is a continuous piece of the lip.
     lift = (22.8 * (1 - ease(s, 90, 163)) + 1.65 * (1.0 - ease(s, 510, 645)))[:, None] * Z
     c, r = _crease(s) + lift, _root(s) + lift
+    turn = (
+        flare * ease(s, 997.0, 1342.0)
+        - 3.1 * ease(s, 672.0, 908.0) * (1.0 - ease(s, 997.0, 1165.0))
+    )[:, None] * Y
+    c += turn
+    r += turn
     # The ridge of the small side deflector steps down to the near-
     # horizontal blade under the wheel arch at the foot of the outlet.
     arc = _mix(r, vec(r[:, 0], r[:, 1], 253.5), ease(s, 928.0, 1007.0))
@@ -215,7 +223,7 @@ def _ramp(car, s, edge, reach, down):
             [-1964, 723, 196],
             [-1884, 795, 189],
             [-1778, 839, 176],
-            [-1640, 862, 162],
+            [-1640, 868, 162],
         ],
     )(s)
     # The mouth rolls forward fast enough to expose the full height of

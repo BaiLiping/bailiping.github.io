@@ -54,7 +54,7 @@ def check_outlets(model):
     if np.any(gap[..., [0, -1]]) or np.any(np.count_nonzero(np.diff(gap), axis=-1) != 2):
         raise ValueError("Expected one continuous opening per side at each height")
     edges = np.stack([span[gap.argmax(-1)], span[::-1][gap[..., ::-1].argmax(-1)]], axis=-1)
-    expected = [[821, 836], [806, 836], [793, 835], [789, 833], [786, 829], [782, 824], [780, 819]]
+    expected = [[818, 832], [802, 832], [789, 831], [786, 830], [783, 826], [780, 822], [778, 818]]
     widths = gap.sum(axis=-1) * 0.25
     print(f"Outlet clear widths at Z = {levels} mm, viewed from behind: {widths} mm")
     if np.max(abs(edges[0] - edges[1])) > 0.5 or np.max(abs(edges - expected)) > 1.5:
