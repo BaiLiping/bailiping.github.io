@@ -1,6 +1,6 @@
 # Lugano Blue 911 GT3 · 992.2 six-speed manual
 
-The detail pass starts from the calibrated viewer model at Git commit `d7c3cb9a1f23d2a6575cad346c59892f359b42e7`. This preserves the existing rig, camera registration, paint, glazing, interior graphics, manual transmission and alternate finishes.
+The detail pass starts from the calibrated viewer model at Git commit `d7c3cb9a1f23d2a6575cad346c59892f359b42e7`. The stages preserve the original rig, Lugano Blue paint, interior graphics, manual transmission and alternate finishes. The viewer stores calibrated camera positions separately from the GLB.
 
 ## Rebuild
 
@@ -15,12 +15,14 @@ python3 ../assets/car-detail/porsche-cabin/restraints.py panels.glb cabin.glb
 python3 ../assets/car-detail/porsche-openings/openings.py cabin.glb openings.glb
 python3 ../assets/car-detail/porsche-openings/gt3_front.py openings.glb upper.glb
 python3 ../assets/car-detail/porsche-openings/nose.py upper.glb nose.glb
-python3 source/surface.py nose.glb pre-contact.glb
+python3 source/surface.py nose.glb front.glb
+python3 source/coachwork.py front.glb pre-contact.glb
 python3 ../assets/car-detail/bake-contact.py pre-contact.glb porsche_911_gt3_992_2.glb
 python3 source/check_front.py porsche_911_gt3_992_2.glb
+python3 source/check_rear.py porsche_911_gt3_992_2.glb
 ```
 
-The Blender step checks the input digest, writes the full editable scene to `detail.blend`, exports the replacement meshes to `detail.parts.glb` and merges them into `detail.glb`. The Python steps smooth the paint and glass, refine both seat belts and their guides, refit the fenders and opening panels, then add per-vertex shading. The cabin step can also take the exact GLB from d3f2288 as input. Keep the unshaded export when editing and run the postprocessing once per export.
+The Blender step checks the input digest, writes the full editable scene to `detail.blend`, exports the replacement meshes to `detail.parts.glb` and merges them into `detail.glb`. The Python steps smooth the paint and glass, refine both seat belts and their guides, refit the fenders and opening panels, rebuild the rear body, glass, aero parts and wheels, then add per-vertex shading. The cabin step can also take the exact GLB from d3f2288 as input. Keep the unshaded export when editing and run the postprocessing once per export.
 
 ## Editing the details
 
@@ -49,7 +51,7 @@ The fender curvature and filler outline were fitted against Porsche views 16, 18
 
 ## Front bodywork
 
-The first two stages, `gt3_front.py` and `nose.py`, establish the opening lid, its fittings, the lamps and the cooling pack. Keep the adjacent `american-cabin/mesh.py` with the other website build tools. The final geometry stage, `surface.py`, expects that exact unshaded export. Its input and output digests are recorded in [build.json](build.json).
+The first two stages, `gt3_front.py` and `nose.py`, establish the opening lid, its fittings, the lamps and the cooling pack. Keep the adjacent `american-cabin/mesh.py` with the other website build tools. The front surface stage, `surface.py`, expects that exact unshaded export. Its input and output digests are recorded in [build.json](build.json).
 
 - [bonnet.py](bonnet.py) fits a smooth centerline and two outer edges. A single quartic section joins them across the lid, following the curvature of the [992.2 Turbo S Cabriolet](https://bailiping.com/porsche-911-turbo-s-cabriolet/) with the GT3's own heights, twin air outlets and leading edge. The crest, stripe, vent screens and inner liner travel with the lid.
 - [wings.py](wings.py) fits the two raised fenders to the lid, lamp rims, wheel openings and retained bodywork. The original filler door and hinge stay in place.
@@ -58,3 +60,19 @@ The first two stages, `gt3_front.py` and `nose.py`, establish the opening lid, i
 The [first studio view](https://bailiping.com/porsche-911-gt3/?frame=0&compare=1#porsche-views) sets the main three-quarter check. Its camera was recalibrated against the visible wheel rims. Check the [opposite side](https://bailiping.com/porsche-911-gt3/?frame=18&compare=1#porsche-views), [front](https://bailiping.com/porsche-911-gt3/?frame=21&compare=1#porsche-views) and [overhead](https://bailiping.com/porsche-911-gt3/?frame=26&compare=1#porsche-views) for the lamp shape and spacing of the outlets. Use **Match in 3D**, then **C** to hide the custom stripe. The model retains the black wheels and yellow calipers. Porsche's studio images show silver wheels and red calipers.
 
 [check_front.py](check_front.py) measures the exported mesh. At X = 1500 mm the center of the preceding hood sat 47.5 mm below the two points at Y = ±450 mm. The new center sits 3.7 mm above those points and 19.6 mm below the tops of the fenders at the same station. These are measurements of the reconstruction. The exact curvature between photographed edges and the hidden duct profiles are estimates.
+
+## Rear bodywork and side profile
+
+[coachwork.py](coachwork.py) reads the unshaded `front.glb` and checks its SHA-256 digest. It works in millimeters, with X forward, Y left and Z up. It writes replacement surfaces in the local coordinates of the original pivots. To edit this pass alone, keep `front.glb` and rerun the last four commands.
+
+- [quarters.py](quarters.py) fits a smooth cubic spline across each rear fender. The window sill, door cut, wheel opening and lamp sweep share this surface. [fastback.py](fastback.py) adjusts the roof rails, rear glass rise and plan view. [glazing.py](glazing.py) follows the opening with the panes, black surround and heater wires.
+- [flanks.py](flanks.py), [flanks_profile.py](flanks_profile.py), [flanks_glass.py](flanks_glass.py) and [flanks_mirrors.py](flanks_mirrors.py) fit the doors, sills, windshield, side glass, handles and mirrors.
+- [tail_curves.py](tail_curves.py) defines the common boundaries for the painted tail, deck lip and lamp aperture. [rear_fascia.py](rear_fascia.py) joins the shoulders to the bumper. [lightbar.py](lightbar.py) builds the lenses, blade, wordmark and badge in the recess.
+- [aft_wing.py](aft_wing.py) builds the rear grille, center stop lamp, lip, wing and its two supports. The service flap opens between the supports. [valance.py](valance.py) and [valance_diffuser.py](valance_diffuser.py) shape the corner vents, reflectors, number plate pocket, lower edges, exhaust outlets and diffuser.
+- [wheels.py](wheels.py) and [tyres.py](tyres.py) build the black wheels and tire profiles around the steering and spin pivots. The yellow calipers stay on the uprights.
+
+Compare the [rear three-quarter](https://bailiping.com/porsche-911-gt3/?frame=5&compare=1#porsche-views), [rear](https://bailiping.com/porsche-911-gt3/?frame=8&compare=1#porsche-views), [opposite rear quarter](https://bailiping.com/porsche-911-gt3/?frame=14&compare=1#porsche-views) and [side](https://bailiping.com/porsche-911-gt3/?frame=16&compare=1#porsche-views) to inspect the slope of the rear glass and the roll of the fenders. The 28 [Porsche configurator views](https://configurator.porsche.com/sv-SE/mode/model/992812?options=O1.1NX.1LQ.G0W&viz-mode=3d) set the principal contours. [Porsche’s design photographs](https://newsroom.porsche.com/en/press-kits/911-GT3/Aerodynamics-and-design.html) provide additional detail around the wing and diffuser.
+
+[check_rear.py](check_rear.py) probes the compressed, shaded GLB. The glass rises continuously from X = −1590 to −950 mm on five measured lines. At the rear axle, 770 mm off center, the painted fender now measures 885.4 mm high, down from 910.4 mm. The probe limits catch regressions in this reconstruction. They are independent of Porsche’s manufacturing tolerances.
+
+The viewer uses [finishes.js](../finishes.js) to shade the paint, glass, reflectors and wheels as the camera moves. The studio reflections are approximations. The exact highlights and shadow density vary with the renderer, and the concealed profiles behind the grille and duct mouths are inferred from the visible edges.

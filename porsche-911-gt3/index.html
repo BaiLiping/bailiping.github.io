@@ -9,7 +9,7 @@
     if (location.hash === '#porsche-views') document.documentElement.classList.add('show-photos');
     if (labTab) document.documentElement.classList.add('show-lab');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './porsche_911_gt3_992_2.glb?v=55049ca104cb';
+    const modelFile = overrideModel || './porsche_911_gt3_992_2.glb?v=5303731a76c6';
     // A page opened on a lab tab fetches the car when the 3D model is first shown.
     if (!labTab) {
       const preload = document.createElement('link');
@@ -23,14 +23,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2025 Porsche 911 GT3 (992.2)">
   <meta property="og:url" content="https://bailiping.com/porsche-911-gt3/">
-  <meta property="og:image" content="https://bailiping.com/porsche-911-gt3/preview.jpg?v=31af5b2f30">
+  <meta property="og:image" content="https://bailiping.com/porsche-911-gt3/preview.jpg?v=c278df49c2">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2025 Porsche 911 GT3 (992.2) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2025 Porsche 911 GT3 (992.2)">
-  <meta name="twitter:image" content="https://bailiping.com/porsche-911-gt3/preview.jpg?v=31af5b2f30">
+  <meta name="twitter:image" content="https://bailiping.com/porsche-911-gt3/preview.jpg?v=c278df49c2">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2025 Porsche 911 GT3 (992.2) 3D model">
   <link rel="canonical" href="https://bailiping.com/porsche-911-gt3/" />
   <link rel="icon" href="/favicon.ico" />
@@ -83,7 +83,7 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 911 GT3"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=31af5b2f30" width="1200" height="630" alt="Front three-quarter view of the 2025 Porsche 911 GT3 (992.2) 3D model" decoding="async">
+    <img src="./preview.jpg?v=c278df49c2" width="1200" height="630" alt="Front three-quarter view of the 2025 Porsche 911 GT3 (992.2) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <dialog id="transmission" aria-labelledby="mt-title">
@@ -148,7 +148,7 @@
         <a href="https://www.porsche.com/international/models/911/911-gt3-models/911-gt3/">Rear photographs · Porsche</a><br>
         <a href="https://www.carpaints.co/uploads/detail/lugano-blue-porsche-911-gt3-992-2">Lugano Blue GT3 photos · Porsche Boston</a><br>
         <a href="https://newsroom.porsche.com/dam/jcr%3A07bedb19-4e20-474e-905c-9cbcb2f9d940/2025%20Porsche_911_GT3%20U.S.%20press%20kit.pdf">2025 GT3 press kit · Porsche (PDF)</a><br>
-        <a href="./porsche_911_gt3_992_2.glb?v=55049ca104cb" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/porsche-911-gt3/source">Mechanical detail scripts</a>
+        <a href="./porsche_911_gt3_992_2.glb?v=5303731a76c6" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/porsche-911-gt3/source">Mechanical detail scripts</a>
           </div></details>
         </section>
       </details>
@@ -156,8 +156,9 @@
     </div>
   </div>
   <script type="module">
-    import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
-    import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
+    import {studioFinish} from './finishes.js?v=f4472b7777b6';
+    import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=28b5aec0e950';
+    import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=d824f3cd3de0';
     import { bindOpenings } from '../assets/car-detail/porsche-openings/articulation.js?v=505bf9b02eee';
     import * as THREE from '/honda-civic-type-r/vendor/three-r170.js?v=655c60e5';
     import { createPlanarMirror } from './mirror-reflection.js?v=studio-1';
@@ -275,7 +276,8 @@
     // 3. Studio floor
     // -----------------------------------------------------------------------
     studioLights(keyLight, rimLight);
-    const groundShadows = createStudioFloor(THREE, scene, renderer, 1000 / 18);
+    const groundShadows = createStudioFloor(THREE, scene, renderer, 1000 / 18, { denseShadow: !overrideModel });
+    const finish = overrideModel ? null : studioFinish(THREE, scene.environment);
 
     // -----------------------------------------------------------------------
     // 4. Procedural Mechanical & Flat-6 Web Audio Synthesizer (muted until 'm')
@@ -356,6 +358,7 @@
         [/Rear_GT3Badge|Dash_GT3Badge|Splitter_Badge|DoorSill_Text/, '3D Extruded GT3 Emblem', 'precision 992.2 GT3 badging'],
         [/PlenumText/, '4.0L Naturally Aspirated Badge', 'carbon-fiber resonance plenum 4.0 emblem'],
         [/Body_Shell_Forward_Fenders/, 'Front fenders', 'raised shoulders around the headlamps'],
+        [/Body_Shell_Rear_Apron/, 'Rear bumper', 'wraparound cover above the diffuser'],
         [/Body_Shell_Front_Apron/, 'Front bumper', 'painted apron above the cooling inlets'],
         [/Hood_Outlet_Liner/, 'Hood outlet liner', 'black trim inside the air outlet'],
         [/Front_Grille_Upper_Bead/, 'Grille trim', 'upper edge of the cooling grille'],
@@ -366,6 +369,7 @@
         [/Rear_Plate_Camera/, 'Rear-view camera', 'camera above the number plate'],
         [/Rear_License|License_Plate/, 'Rear number plate', 'Lugano Blue 911 display plate in the bumper recess'],
         [/Front_AirCurtain/, '992.2 Front Wheel Air Curtain', 'vertical high-velocity wheel-arch aero duct'],
+        [/YSpoke_Valve/, 'Tire valve', 'recessed valve stem in the wheel rim'],
         [/YStem|YSpoke|Rim.*Barrel/, 'Forged 992.2 5-Y Lattice Center-Lock Wheel', '20" F / 21" R forged satin black motorsport alloy'],
         [/CenterCrestCap/, 'Center-lock cap', 'central wheel fastening assembly'],
         [/BrassButterfly/, 'ITB Brass Butterfly Throttle', 'individual precision throttle body valve'],
@@ -394,8 +398,9 @@
         [/Wing_EndplateBolt/, 'Wing endplate bolt', 'fastener at the end of the wing'],
         [/Wing_Endplate/, 'Rear wing endplate', 'body-colour endplate at the tip of the fixed wing'],
         [/SwanNeck_Pylon/, 'Swan-Neck Wing Upright', 'supports the wing from above'],
-        [/Wing_SaddleBolt|Wing_BaseBolt/, 'Swan-Neck Mounting Bolt', 'fastens the wing to its supports'],
+        [/Wing_Saddle_?Bolt|Wing_BaseBolt/, 'Swan-Neck Mounting Bolt', 'fastens the wing to its supports'],
         [/Wing_Saddle|Wing_BaseFlange/, 'Swan-Neck Mount Bracket', 'top-surface aero clamping saddle'],
+        [/EngineLid_Center_Stop_Lamp/, 'Center brake light', 'mounted below the rear window'],
         [/EngineLid_Intake/, 'Engine lid intake', 'finned grille over the engine air intake'],
         [/EngineLid/, 'Rear engine lid', 'fixed cover between the rear glass and the spoiler'],
         [/Front_Splitter|Splitter_EndFence/, 'GT3 Front Chin Splitter', 'matte aero lip · underbody downforce'],
@@ -671,7 +676,7 @@
       },
     });
 
-    const EXTERIOR_RE = /MT_Case_|FrontLid|Front_Lid|FrunkLid|ServiceFlap|Service_Flap|Fuel_Flap|Fuel_Filler_Well|Rear_Deck_Vent|Rear_Ducktail|Rear_License|Rear_Bumper_Cover|Rear_Plate_Camera|EngineLid|Body_Shell|Door_Shell|Fender_Lip|Front_Splitter|Splitter_EndFence|Splitter_Badge|Front_Intake|Front_Grille|Front_Radiator|Front_AirCurtain|Hood_Nostril|Hood_FrontSeam|Weissach_CenterStripe|Side_Skirt|Rear_Diffuser|Diffuser_Strake|Rear_AirCurtain|Rear_Porsche|Rear_GT3Badge|Mirror|Door_Handle|Wiper|Glass|BPillar|Headlight|Taillight|SideMarker|Reflector|Nose_Crest|Exhaust_Bezel/;
+    const EXTERIOR_RE = /MT_Case_|FrontLid|Front_Lid|FrunkLid|ServiceFlap|Service_Flap|Fuel_Flap|Fuel_Filler_Well|Rear_Deck_Vent|Rear_Ducktail|Rear_License|Rear_Bumper_Cover|Rear_Plate_Camera|EngineLid|SwanNeck|Wing_|Body_Shell|Door_Shell|Fender_Lip|Front_Splitter|Splitter_EndFence|Splitter_Badge|Front_Intake|Front_Grille|Front_Radiator|Front_AirCurtain|Hood_Nostril|Hood_FrontSeam|Weissach_CenterStripe|Side_Skirt|Rear_Diffuser|Diffuser_Strake|Rear_AirCurtain|Rear_Porsche|Rear_GT3Badge|Mirror|Door_Handle|Wiper|Glass|BPillar|Headlight|Taillight|SideMarker|Reflector|Nose_Crest|Exhaust_Bezel/;
     const SHADOW_CASTER_RE = /FrontLid|Front_Lid|FrunkLid|ServiceFlap|Service_Flap|Body_Shell|Door_Shell|Wing_Mainplane|Wing_Endplate|SwanNeck_Pylon|Tire|Front_Splitter|Rear_Diffuser|Mirror|Eng_Crankcase|Exh_Header|Undertray/;
 
     const loadModel = () => loader.load(
@@ -816,6 +821,7 @@
                     );
                   };
                 }
+                finish?.apply(shared, doorPane);
                 shared.userData.origOpacity = shared.opacity ?? 1.0;
                 shared.userData.origTransparent = !!shared.transparent;
                 shared.userData.origDepthWrite = shared.depthWrite !== false;
@@ -841,7 +847,7 @@
           panelByNode.Pivot_Engine_Decklid = 'lid';
           document.querySelector('[data-panel="lid"]').textContent = 'Rear decklid';
         }
-        if (!overrideModel) finishSurfaces(rootCar, 254, 1.03, 0.82);
+        if (!overrideModel) finishSurfaces(rootCar, 254, null, null);
         dracoLoader.dispose();
         articulatePanels = bindOpenings(THREE, pivots, restPos);
         const cap = pivots.Pivot_Fuel_Cap;
@@ -988,6 +994,9 @@
         hoveredMesh = mesh;
         if (mesh && mesh.userData.baseMat) {
           hoverCloneMat = mesh.userData.baseMat.clone();
+          // Three.js does not copy shader hooks with a material clone.
+          hoverCloneMat.onBeforeCompile = mesh.userData.baseMat.onBeforeCompile;
+          hoverCloneMat.customProgramCacheKey = mesh.userData.baseMat.customProgramCacheKey;
           if (hoverCloneMat.emissive) {
             hoverCloneMat.emissive.setHex(0x1f5ad6);
             hoverCloneMat.emissiveIntensity = 0.28;
@@ -1511,34 +1520,34 @@
     // for each lens so zoom and drag continue from the selected composition.
     const referenceViews = new Map([
       // Camera poses calibrated against all 28 local 992.2 studio views (24-frame 360° orbit + 4 high/overhead views).
-      ['Front three-quarter',       { theta: -0.7429, phi: 1.4571, radius: 311.35, fov: 21.977, center: new THREE.Vector3( 5.69, 36.97, -0.50) }],
-      ['Front-left 45°',            { theta: -0.8564, phi: 1.4613, radius: 307.96, fov: 21.074, center: new THREE.Vector3( 5.46, 36.84, -1.97) }],
-      ['Front-left 65°',            { theta: -1.1333, phi: 1.4574, radius: 309.56, fov: 21.009, center: new THREE.Vector3( 3.67, 36.78, -0.73) }],
-      ['Left side profile',         { theta: -1.5259, phi: 1.4839, radius: 311.71, fov: 20.920, center: new THREE.Vector3( 3.13, 37.70,  0.03) }],
-      ['Rear-left 115°',            { theta: -1.9954, phi: 1.4810, radius: 309.89, fov: 20.705, center: new THREE.Vector3( 3.31, 36.80, -0.41) }],
-      ['Rear three-quarter',        { theta: -2.4776, phi: 1.5016, radius: 307.71, fov: 21.012, center: new THREE.Vector3( 4.00, 36.96,  0.97) }],
-      ['Rear-left 155°',            { theta: -2.6885, phi: 1.5005, radius: 315.65, fov: 23.840, center: new THREE.Vector3( 2.30, 36.93,  1.23) }],
-      ['Rear-left 170°',            { theta: -2.9261, phi: 1.5045, radius: 314.85, fov: 21.749, center: new THREE.Vector3( 3.47, 36.89,  0.92) }],
-      ['Rear',                      { theta:  3.1001, phi: 1.5059, radius: 314.73, fov: 22.977, center: new THREE.Vector3( 2.93, 36.42,  0.99) }],
-      ['Rear-right 165°',           { theta:  2.9250, phi: 1.5086, radius: 319.80, fov: 22.063, center: new THREE.Vector3( 8.27, 36.41, -0.71) }],
-      ['Rear-right 160°',           { theta:  2.8007, phi: 1.5062, radius: 315.19, fov: 22.846, center: new THREE.Vector3( 4.77, 36.81, -0.67) }],
-      ['Rear-right three-quarter',  { theta:  2.5147, phi: 1.5138, radius: 319.75, fov: 23.214, center: new THREE.Vector3( 10.27, 36.59, -5.97) }],
-      ['Rear-right 135°',           { theta:  2.3893, phi: 1.4972, radius: 312.71, fov: 22.918, center: new THREE.Vector3( 3.73, 36.89, -0.56) }],
-      ['Rear-right 130°',           { theta:  2.2846, phi: 1.4985, radius: 308.93, fov: 20.246, center: new THREE.Vector3( 4.49, 36.86,  0.14) }],
-      ['Rear-right 120°',           { theta:  2.0924, phi: 1.4937, radius: 310.52, fov: 20.698, center: new THREE.Vector3( 4.28, 36.58,  0.47) }],
-      ['Rear-right 110°',           { theta:  1.8705, phi: 1.4805, radius: 311.66, fov: 20.785, center: new THREE.Vector3( 4.20, 36.78,  0.12) }],
-      ['Right side profile',        { theta:  1.5280, phi: 1.4752, radius: 311.85, fov: 20.935, center: new THREE.Vector3( 3.21, 36.61,  0.04) }],
-      ['Front-right 65°',           { theta:  1.1470, phi: 1.4752, radius: 310.00, fov: 21.043, center: new THREE.Vector3( 3.04, 36.62,  0.71) }],
-      ['Front-right three-quarter', { theta:  0.9148, phi: 1.4627, radius: 310.55, fov: 21.140, center: new THREE.Vector3( 4.17, 36.61,  1.35) }],
-      ['Front-right 30°',           { theta:  0.5383, phi: 1.4703, radius: 306.65, fov: 21.487, center: new THREE.Vector3( 5.22, 36.86,  1.42) }],
-      ['Front-right 15°',           { theta:  0.2583, phi: 1.4713, radius: 308.62, fov: 20.886, center: new THREE.Vector3( 4.56, 37.33,  1.05) }],
-      ['Front',                     { theta:  0.0043, phi: 1.4690, radius: 321.73, fov: 21.872, center: new THREE.Vector3(-8.10, 35.65,  0.65) }],
-      ['Front-left 15°',            { theta: -0.2014, phi: 1.4675, radius: 308.15, fov: 20.987, center: new THREE.Vector3( 1.29, 37.29,  1.14) }],
-      ['Front-left 30°',            { theta: -0.4462, phi: 1.4612, radius: 308.45, fov: 20.942, center: new THREE.Vector3( 5.63, 37.47, -0.78) }],
-      ['High right 23°',            { theta:  1.4802, phi: 1.1802, radius: 309.37, fov: 23.153, center: new THREE.Vector3( 3.56, 35.30, -1.65) }],
-      ['High right 34°',                  { theta:  1.5017, phi: 0.9957, radius: 308.84, fov: 21.947, center: new THREE.Vector3( 3.21, 34.60, -2.73) }],
-      ['Near-overhead 80°',                  { theta:  1.6573, phi: 0.1820, radius: 305.13, fov: 19.075, center: new THREE.Vector3( 3.31, 37.10,  0.74) }],
-      ['Overhead reference 79°',                  { theta:  1.5153, phi: 0.1888, radius: 305.09, fov: 18.678, center: new THREE.Vector3( 3.43, 37.07,  0.71) }],
+      ['Front three-quarter',       { theta: -0.74028, phi: 1.45648, radius: 309.540, fov: 21.926, center: new THREE.Vector3( 5.5938,  36.6821, -0.6534) }],
+      ['Front-left 45°',            { theta: -0.85811, phi: 1.46169, radius: 308.202, fov: 21.125, center: new THREE.Vector3( 5.5811,  36.9282, -1.8522) }],
+      ['Front-left 65°',            { theta: -1.13487, phi: 1.45667, radius: 309.392, fov: 20.878, center: new THREE.Vector3( 3.7728,  36.8103, -0.6781) }],
+      ['Left side profile',         { theta: -1.52563, phi: 1.46423, radius: 310.533, fov: 20.493, center: new THREE.Vector3( 3.1682,  36.7621, -0.0501) }],
+      ['Rear-left 115°',            { theta: -1.99165, phi: 1.47768, radius: 310.258, fov: 20.659, center: new THREE.Vector3( 3.2193,  36.7051, -0.3784) }],
+      ['Rear three-quarter',        { theta: -2.47243, phi: 1.49720, radius: 309.973, fov: 20.817, center: new THREE.Vector3( 4.0620,  36.5503,  0.8447) }],
+      ['Rear-left 155°',            { theta: -2.68821, phi: 1.49797, radius: 314.830, fov: 23.033, center: new THREE.Vector3( 2.3090,  36.2784,  1.1067) }],
+      ['Rear-left 170°',            { theta: -2.92627, phi: 1.49978, radius: 312.887, fov: 21.712, center: new THREE.Vector3( 3.4148,  36.4101,  1.0230) }],
+      ['Rear',                      { theta:  3.10011, phi: 1.50646, radius: 314.578, fov: 22.792, center: new THREE.Vector3( 2.9201,  36.2906,  0.9538) }],
+      ['Rear-right 165°',           { theta:  2.92516, phi: 1.50421, radius: 317.742, fov: 21.964, center: new THREE.Vector3( 8.2264,  35.9864, -0.7852) }],
+      ['Rear-right 160°',           { theta:  2.80133, phi: 1.50412, radius: 314.779, fov: 22.349, center: new THREE.Vector3( 4.8152,  36.2834, -0.4407) }],
+      ['Rear-right three-quarter',  { theta:  2.51710, phi: 1.51281, radius: 319.686, fov: 22.267, center: new THREE.Vector3( 10.6734,  36.1052, -5.3659) }],
+      ['Rear-right 135°',           { theta:  2.39097, phi: 1.49888, radius: 312.690, fov: 21.846, center: new THREE.Vector3( 4.0197,  36.5120, -0.2097) }],
+      ['Rear-right 130°',           { theta:  2.28204, phi: 1.49562, radius: 310.697, fov: 20.556, center: new THREE.Vector3( 4.4233,  36.5100,  0.1158) }],
+      ['Rear-right 120°',           { theta:  2.08817, phi: 1.49173, radius: 311.179, fov: 20.722, center: new THREE.Vector3( 4.0342,  36.5428,  0.3321) }],
+      ['Rear-right 110°',           { theta:  1.86715, phi: 1.47492, radius: 311.488, fov: 20.651, center: new THREE.Vector3( 3.9835,  36.5311,  0.0767) }],
+      ['Right side profile',        { theta:  1.53034, phi: 1.47525, radius: 311.792, fov: 20.672, center: new THREE.Vector3( 3.2799,  36.4364,  0.0537) }],
+      ['Front-right 65°',           { theta:  1.15099, phi: 1.47353, radius: 310.263, fov: 20.872, center: new THREE.Vector3( 3.0817,  36.6318,  0.6900) }],
+      ['Front-right three-quarter', { theta:  0.91481, phi: 1.46409, radius: 310.357, fov: 21.206, center: new THREE.Vector3( 4.0777,  36.6564,  1.4147) }],
+      ['Front-right 30°',           { theta:  0.54356, phi: 1.47020, radius: 307.775, fov: 21.323, center: new THREE.Vector3( 5.1046,  36.7510,  1.6346) }],
+      ['Front-right 15°',           { theta:  0.25866, phi: 1.46848, radius: 307.894, fov: 20.738, center: new THREE.Vector3( 4.6970,  36.7074,  0.7746) }],
+      ['Front',                     { theta:  0.00390, phi: 1.46030, radius: 320.337, fov: 21.740, center: new THREE.Vector3(-8.0479,  35.1383,  0.6885) }],
+      ['Front-left 15°',            { theta: -0.20140, phi: 1.46363, radius: 308.270, fov: 20.923, center: new THREE.Vector3( 1.4402,  36.5594,  1.4973) }],
+      ['Front-left 30°',            { theta: -0.44769, phi: 1.46000, radius: 307.740, fov: 20.988, center: new THREE.Vector3( 5.8090,  36.9449, -0.5397) }],
+      ['High right 23°',            { theta:  1.47925, phi: 1.18628, radius: 309.498, fov: 22.784, center: new THREE.Vector3( 3.4950,  35.2025, -1.6038) }],
+      ['High right 34°',                  { theta:  1.49684, phi: 0.99615, radius: 308.649, fov: 21.534, center: new THREE.Vector3( 3.2603,  34.3569, -2.5755) }],
+      ['Near-overhead 80°',                  { theta:  1.65814, phi: 0.17904, radius: 304.703, fov: 21.125, center: new THREE.Vector3( 3.1541,  37.0529,  0.9831) }],
+      ['Overhead reference 79°',                  { theta:  1.51354, phi: 0.17752, radius: 304.693, fov: 20.928, center: new THREE.Vector3( 3.2599,  37.0271,  0.9443) }],
     ]);
     const FOCUS_INTERIOR = new THREE.Vector3(12, 41, -4.5);
     const cabinRadius = 47;
@@ -1583,7 +1592,11 @@
 
     function partOffset(mesh) {
       const name = mesh.name;
-      const parent = mesh.parent.name;
+      // A multi-material glTF part has a group between its meshes and
+      // the pivot. Keep all of its finishes together when it separates.
+      let assembly = mesh.parent;
+      while (assembly && !assembly.name.startsWith('Pivot_')) assembly = assembly.parent;
+      const parent = assembly?.name || '';
       const offset = new THREE.Vector3();
       if (parent.startsWith('Pivot_WheelSpin')) {
         const side = parent.endsWith('L') ? -1 : 1;
@@ -1603,7 +1616,7 @@
         else if (/Butterfly|ITB|FuelRail/.test(name)) offset.y = 10;
       } else if (parent === 'Pivot_Body_Assembly') {
         if (/Headlight|Front_Grille|Front_Intake|Front_Air|Front_Expanded/.test(name)) offset.x = 23;
-        else if (/Taillight|Rear_Diffuser|Diffuser_Strake/.test(name)) offset.x = -22;
+        else if (/Taillight|Rear_PorscheWordmark|Rear_PorscheLetter|Rear_Diffuser|Diffuser_Strake/.test(name)) offset.x = -22;
         else if (/Glass_Windshield|Glass_Rear|Wiper/.test(name)) offset.y = 16;
       } else if (parent.startsWith('Pivot_Door_') && /Glass_Door/.test(name)) {
         offset.y = 16;
@@ -1828,6 +1841,7 @@
 
       // Preserve horizontal framing on portrait screens.
       state.cabinBlend += (Number(state.interiorView) - state.cabinBlend) * cameraDamp;
+      finish?.update(state, pullOffsets);
       // A side-window fill reveals the grain on surfaces facing away from the windscreen.
       rimLight.intensity = THREE.MathUtils.lerp(exteriorRimGain, 1.79, state.cabinBlend);
       keyLight.intensity = THREE.MathUtils.lerp(exteriorKeyGain, 1.42, state.cabinBlend);

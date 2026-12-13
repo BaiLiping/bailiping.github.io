@@ -13,7 +13,7 @@ export function studioLights(key, rim, forward = 1) {
 
 // A capture from beneath the floor locates the actual tires and chassis (1:1 metric meters).
 // Each channel records occlusion at a different height above the ground plane (Y = 0).
-export function createStudioFloor(THREE, scene, renderer, units = 1) {
+export function createStudioFloor(THREE, scene, renderer, units = 1, { denseShadow = false } = {}) {
   const size = 512;
   const target = new THREE.WebGLRenderTarget(size, size, {
     generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter,
@@ -50,6 +50,12 @@ export function createStudioFloor(THREE, scene, renderer, units = 1) {
   const material = new THREE.MeshBasicMaterial({
     color: studioFloorColor, toneMapped: false, fog: false,
   });
+  // A low car on a pale sweep has a darker penumbra, with the tire patch
+  // still visible in the center. All three radii follow the actual footprint.
+  const shade = denseShadow
+    ? '1. - exp(-1.47*contact*contact - .8*contact - 1.17*middle*middle - 1.05*middle - 1.23*broad)'
+    : 'min(.97, .35 * contact + .78 * middle + .37 * broad)';
+  material.customProgramCacheKey = () => 'studio-floor-' + denseShadow;
   material.onBeforeCompile = shader => {
     shader.uniforms.footprintMap = { value: target.texture };
     shader.uniforms.footprintSpan = span;
@@ -75,10 +81,10 @@ export function createStudioFloor(THREE, scene, renderer, units = 1) {
       vec2 uvGround = floorPosition / footprintSpan + .5;
       float edge = max(abs(uvGround.x - .5), abs(uvGround.y - .5));
       if (edge < .5) {
-        float contact = blurredFootprint(uvGround, 0.025).r;
+        float contact = blurredFootprint(uvGround, ${denseShadow ? "0.017" : "0.025"}).r;
         float middle = blurredFootprint(uvGround, 0.10).g;
         float broad = blurredFootprint(uvGround, 0.31).b;
-        float shade = min(.97, .35 * contact + .78 * middle + .37 * broad);
+        float shade = ${shade};
         shade *= 1.0 - smoothstep(.47, .5, edge);
         outgoingLight *= 1.0 - shade;
       }

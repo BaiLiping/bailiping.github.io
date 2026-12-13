@@ -97,6 +97,9 @@ export function finishSurfaces(model, length, paintGain, windowGain) {
     }
     const glass = glazing.test(m.name);
     if (!glass && !paint.test(m.name)) return;
+    // A null gain preserves authored normals and a model-specific reflection
+    // shader. Contact light and upholstery grain still apply to the model.
+    if ((glass ? windowGain : paintGain) === null) return;
     if (!geometries.has(o.geometry)) {
       geometries.add(o.geometry);
       fairNormals(o.geometry);
