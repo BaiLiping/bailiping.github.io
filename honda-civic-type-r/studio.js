@@ -51,7 +51,7 @@ function showAngle() {
   if (!option) return;
   error.hidden = true;
   photo.hidden = false;
-  photo.alt = 'Boost Blue Pearl Honda Civic Type R, ' + option.label.toLowerCase() + ' view';
+  photo.alt = 'Boost Blue Honda Civic Type R, ' + option.label.toLowerCase() + ' view';
   photo.src = option.value;
   preloaded.add(option.value);
   if (!comparison.hidden) matchAngle();
