@@ -1,5 +1,20 @@
 import fs from 'node:fs';
 export const sources={repo:'https://github.com/BaiLiping/RFS_Filters',evaluation:'https://github.com/nutonomy/nuscenes-devkit/blob/master/python-sdk/nuscenes/eval/tracking/README.md'};
+// Pin sources behind the historical results to the revision reviewed for this page.
+// Runnable examples and the maintained Python modules follow the default branch.
+const reviewed = '7d7b9bce1846a67c7fe48d9e10236a8b30d7a9c5';
+export const code = {
+  simulation: `${sources.repo}/tree/master/rfs_filters/simulation`,
+  runner: `${sources.repo}/blob/master/rfs_filters/nuscenes/tracking.py`,
+  filters: `${sources.repo}/tree/master/rfs_filters/filters`,
+  examples: `${sources.repo}/blob/master/docs/nuscenes.md`,
+  procedure: `${sources.repo}/blob/${reviewed}/nuScenes/trackers/PMBMGNN/README.md`,
+  evaluation: `${sources.repo}/tree/${reviewed}/nuScenes/evaluate`,
+  visualization: `${sources.repo}/blob/${reviewed}/nuScenes/visualize_tracking_result.py`,
+  archivedReadme: `${sources.repo}/blob/${reviewed}/README.md`,
+  archivedSimulation: `${sources.repo}/tree/${reviewed}/simulation`,
+  archivedTrackers: `${sources.repo}/tree/${reviewed}/nuScenes/trackers`,
+};
 export const figures=JSON.parse(fs.readFileSync(new URL('./assets/figures.json',import.meta.url),'utf8'));
 const log=fs.readFileSync(new URL('./assets/validation-results.txt',import.meta.url),'utf8');
 const classNames={bicycle:'Bicycle',bus:'Bus',car:'Car',motorcy:'Motorcycle',pedestr:'Pedestrian',trailer:'Trailer',truck:'Truck'};
