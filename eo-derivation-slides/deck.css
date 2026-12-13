@@ -48,6 +48,14 @@
 .deck-controls button,.deck-controls a { background:transparent; }
 .deck-controls button:disabled { opacity:.35; cursor:default; }
 .deck-controls a { display:inline-flex; align-items:center; }
+.deck-controls [data-article] { display:none; }
+/* Contain the unscaled canvas so it cannot expand the mobile layout viewport. */
+@media screen {
+  body.deck { position:fixed; inset:0; }
+}
+@media screen and (max-width:1000px), screen and (pointer:coarse) {
+  .deck-controls [data-article] { display:inline-flex; font-weight:700; color:#175e40; }
+}
 dialog { color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:26px; width:min(1100px,calc(100% - 36px)); max-height:calc(100% - 48px); overflow:auto; }
 dialog::backdrop { background:#172d2a88; }
 .dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:20px; }
@@ -87,3 +95,49 @@ dialog::backdrop { background:#172d2a88; }
 #references .callout { font-size:18px; padding:14px 18px; }
 #grbp-graph .source-figure img { width:1080px; max-height:340px; }
 #grbp-graph .source-figure figcaption { max-width:960px; font-size:15px; line-height:1.5; }
+
+/* Fit each slide into a scrollable reading column on portrait phones. */
+@media screen and (max-width:700px) and (orientation:portrait) {
+  .deck-controls :is([data-prev],[data-next]) { min-width:38px; font-size:16px; }
+  .deck .stage {
+    inset:0 0 var(--controls-space,110px) !important;
+    width:auto;
+    height:auto;
+    transform:none !important;
+  }
+  .deck .slide { width:100%; height:100%; padding:19px 16px; overflow:auto; }
+  .deck .slide-top { height:auto; }
+  .deck .slide-top .mark { display:none; }
+  .deck .slide-top .kicker { font-size:11px; }
+  .deck .slide h1 { font-size:27px; margin:12px 0 16px; }
+  .deck .slide .slide-content { display:flex; flex-direction:column; height:auto; gap:16px; }
+  .deck .slide .panel { font-size:16px; padding:14px; border-radius:11px; }
+  .deck .slide .panel.left { padding:0; border:none; background:none; }
+  .deck .slide .panel p { display:block; margin:0 0 .65em; }
+  .deck .slide .panel p:last-child { margin:0; }
+  .deck .slide .panel.right:has(.eq) { padding-inline:8px; }
+  .deck .slide .eq {
+    font-size:clamp(13px,3.35vw,16px) !important;
+    background:
+      linear-gradient(to left,#fafbf8 70%,transparent) right / 28px 100% no-repeat local,
+      linear-gradient(to right,#fafbf8 70%,transparent) left / 28px 100% no-repeat local,
+      linear-gradient(to left,#8ca59880,transparent) right / 11px 100% no-repeat scroll,
+      linear-gradient(to right,#8ca59880,transparent) left / 11px 100% no-repeat scroll #fafbf8;
+    padding:10px 6px;
+    overflow-x:auto;
+    overscroll-behavior-x:contain;
+    scrollbar-color:#8ca598 transparent;
+  }
+  .deck .slide .display-math { width:max-content; min-width:100%; }
+  .deck .slide .display-math > svg { max-width:none; }
+  .deck .slide .small, .deck .slide .callout { font-size:15px; }
+  .deck .slide .source-figure img { max-width:100%; width:auto; height:auto; }
+  .deck .slide .slide-footer { position:static; margin-top:18px; gap:8px; }
+  .deck .slide .slide-footer a { padding-block:6px; margin:0; font-size:14px; }
+  .scenario-grid { gap:8px; }
+  .scenario-grid div { font-size:15px; padding:10px; }
+  .scenario-grid b { font-size:24px; margin-bottom:3px; }
+  .grouping-pipeline>div { padding:9px; font-size:17px; }
+  .deck .slide .case-table { font-size:14px; }
+  .deck .slide .case-table :is(td,th) { font-size:14px; padding:8px 4px; }
+}

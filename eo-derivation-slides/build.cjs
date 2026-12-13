@@ -16,7 +16,7 @@ const content = require('./content.cjs');
 const articlePath = path.resolve(__dirname, '../eo-derivation/index.html');
 const article = fs.readFileSync(articlePath);
 const sourceHash = crypto.createHash('sha256').update(article).digest('hex');
-const expectedSourceHash = 'ecd4386cd6e1cf94ff0e9054cf410209f5aa2e13549ee611331a2092674a8588';
+const expectedSourceHash = '7a59e91443dee3fc4df148a1d2c95c8bec044eddeee742dd3701a582a133ca49';
 if (sourceHash !== expectedSourceHash) {
   throw new Error('The restored article has changed. Review content.cjs against it and update expectedSourceHash before rebuilding.');
 }
@@ -66,6 +66,23 @@ function refs(keys) {
     return '<a href="' + esc(ref.url) + '" title="' + esc(ref.title) + '">' + key + '</a>';
   }).join('');
 }
+// The first slide of each model returns to its introduction. Later slides
+// can share a more specific step when the article groups several equations.
+const articleSteps = {
+  cover:'overview', roadmap:'overview', notation:'assumptions', references:'references',
+  's1-likelihood':'s1-factorization', 's1-counts':'s1-factorization', 's1-factors':'s1-result',
+  's2-counts':'s2-factorization', 's2-birth':'s2-factorization', 's2-result':'s2-result',
+  's3-counts':'s3-factorization', 's3-factors':'s3-factorization', 's3-result':'s3-result',
+  's4-counts':'s4-expansion', 's4-auxiliary':'s4-expansion', 's4-cancellation':'s4-association',
+  's4-prior':'s4-prior', 's4-unaries':'s4-potentials', 's4-legacy-edge':'s4-potentials',
+  's4-anchor-edge':'s4-potentials', 's4-later-edge':'s4-potentials', 's4-result':'s4-result',
+  'grbp-notation':'grbp-notation', 'grbp-association':'grbp-notation', 'grbp-counts':'grbp-notation',
+  'grbp-chain':'grbp-joint', 'grbp-poisson':'grbp-counts', 'grbp-cancel':'grbp-counts',
+  'grbp-allocation':'grbp-counts', 'grbp-group-likelihood':'grbp-likelihoods',
+  'grbp-likelihood':'grbp-likelihoods', 'grbp-clutter':'grbp-constant', 'grbp-constant':'grbp-constant',
+  'grbp-legacy':'grbp-legacy', 'grbp-newborn':'grbp-newborn', 'grbp-final':'grbp-result',
+  'grbp-boundary':'grbp-assumptions'
+};
 const ids = new Set();
 const slides = content.slides.map((s, i) => {
   if (ids.has(s.id)) throw new Error('Duplicate slide ID: ' + s.id);
@@ -73,11 +90,13 @@ const slides = content.slides.map((s, i) => {
   if (!s.notes.trim()) throw new Error('Missing speaker notes: ' + s.id);
   const scenario = /^S([1-4])/.exec(s.chapter);
   const colorClass = s.section === 'grbp' ? ' scenario-grbp' : scenario ? ' scenario-' + scenario[1] : '';
+  const destination = s.id.endsWith('-graph') ? s.section + '-factor-graph' : articleSteps[s.id] || s.section;
+  if (!article.includes('id="' + destination + '"')) throw new Error('Missing article destination: ' + destination);
   return '<section class="slide ' + esc(s.kind) + colorClass + (i ? '' : ' active') + '" id="' + esc(s.id) + '" aria-label="Slide ' + (i+1) + ': ' + esc(s.title) + '">' +
     '<div class="slide-top"><span class="kicker">' + esc(s.chapter) + '</span><span class="mark">JOINT PDF FACTORIZATION</span></div>' +
     '<h1>' + esc(s.title) + '</h1><div class="slide-content"><div class="panel left">' + render(s.left) + '</div>' +
     '<div class="panel right">' + s.equations.map(equation).join('') + render(s.right) + figure(s) + '</div></div>' +
-    '<footer class="slide-footer"><span><a href="../eo-derivation/#' + esc(s.section) + '">Corresponding derivation</a>' + (s.refs.length ? ' · ' + refs(s.refs) : '') + '</span>' +
+    '<footer class="slide-footer"><span><a href="../eo-derivation/#' + esc(destination) + '">Corresponding derivation</a>' + (s.refs.length ? ' · ' + refs(s.refs) : '') + '</span>' +
     '<span class="page-num">' + String(i+1).padStart(2,'0') + ' / ' + content.slides.length + '</span></footer>' +
     '<aside class="speaker-notes">' + esc(s.notes) + '</aside></section>';
 }).join('\n');
@@ -88,7 +107,7 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
   '<link rel="canonical" href="https://bailiping.com/eo-derivation-slides/"><meta name="eo-source-sha256" content="' + sourceHash + '"><link rel="icon" href="data:,"><title>' + esc(content.title) + '</title><style>' + css + '</style></head>' +
   '<body class="deck"><main class="stage" aria-label="Presentation">' + slides + '</main>' +
   '<nav class="deck-controls" aria-label="Presentation controls"><button data-prev aria-label="Previous slide">←</button><span class="counter" aria-live="polite"></span>' +
-  '<button data-next aria-label="Next slide">→</button><button data-overview>Overview · O</button><button data-notes>Notes · N</button>' +
+  '<button data-next aria-label="Next slide">→</button><a data-article href="../eo-derivation/">Derivation</a><button data-overview>Overview · O</button><button data-notes>Notes · N</button>' +
   '<button data-full>Full screen · F</button><a href="slides.pdf">PDF</a><button data-print>Print</button></nav>' +
   '<dialog class="notes-dialog"><div class="dialog-heading"><h2>Speaker notes</h2><button data-close-notes aria-label="Close speaker notes">Close · Esc</button></div><p></p></dialog>' +
   '<dialog class="overview-dialog"><div class="dialog-heading"><h2>Scenarios and GrBP</h2><button data-close-overview aria-label="Close overview">Close · Esc</button></div><div class="overview-grid"></div></dialog>' +

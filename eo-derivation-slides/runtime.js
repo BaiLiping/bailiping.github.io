@@ -12,18 +12,23 @@
   let returnFocus = null;
 
   function fit() {
-    const availableHeight = Math.max(120, innerHeight - controls.offsetHeight - 30);
+    const viewport = document.documentElement;
+    const availableHeight = Math.max(120, viewport.clientHeight - controls.offsetHeight - 30);
+    stage.style.setProperty('--controls-space', controls.offsetHeight + 15 + 'px');
     stage.style.top = availableHeight / 2 + 8 + 'px';
-    stage.style.transform = 'translate(-50%,-50%) scale(' + Math.min((innerWidth-16)/1280, availableHeight/720) + ')';
+    stage.style.transform = 'translate(-50%,-50%) scale(' + Math.min((viewport.clientWidth-16)/1280, availableHeight/720) + ')';
   }
   function show(index, updateHash=true) {
+    const last = current;
     current = Math.min(slides.length-1, Math.max(0,index));
     slides.forEach((slide,i) => {
       slide.classList.toggle('active', i===current);
       slide.setAttribute('aria-hidden', String(i!==current));
       slide.inert = i!==current;
     });
+    if (current !== last) slides[current].scrollTop=0;
     document.querySelector('.counter').textContent = (current+1) + ' / ' + slides.length;
+    controls.querySelector('[data-article]').href = slides[current].querySelector('.slide-footer a').href;
     notes.querySelector('p').textContent = slides[current].querySelector('.speaker-notes').textContent;
     previous.disabled = current===0;
     next.disabled = current===slides.length-1;

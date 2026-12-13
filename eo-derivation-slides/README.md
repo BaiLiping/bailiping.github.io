@@ -12,6 +12,13 @@ teaching slides and handwritten source figures are preserved.
 
 The article is <https://bailiping.com/eo-derivation/#grbp>.
 
+The footer on each slide links back to the corresponding article step.
+For example, [slide 45](https://bailiping.com/eo-derivation-slides/#grbp-final)
+returns to [Eq. (A.9)](https://bailiping.com/eo-derivation/#grbp-result).
+On phones, **Derivation** in the control bar provides the same link. Portrait
+phones show a single reading column. Landscape, desktop and PDF retain the
+wide presentation layout.
+
 ## Build and review
 
 ```sh
@@ -21,7 +28,7 @@ npm run build
 ```
 
 `content.cjs` authors the original scenarios and overview; `appendix.cjs` authors
-the GrBP addition. `build.cjs` verifies the article hash, renders
+the GrBP addition. `build.cjs` verifies the article hash and return links, renders
 all LaTeX as SVG, and embeds the five figures. The existing presentation runtime,
 notes, overview, direct links, and print support are retained. The builder never
 modifies the article. The deck and its matching `slides.pdf` work offline.
@@ -35,7 +42,7 @@ CHROME_BIN=/path/to/chrome node eo-derivation-slides/qa.cjs --pdf
 If Playwright is installed outside Node's search path, set `PLAYWRIGHT_MODULE`
 to its package directory. `EO_QA_DIR` controls screenshots and
 `EO_QA_SCREENSHOTS=all` captures every slide. QA checks layout, rendered math,
-images, scenario links, keyboard controls, notes, overview, mobile width, and
+images, scenario links, keyboard controls, notes, overview, phone layouts and return links, and
 absence of external runtime requests. Reports are `build.json`, `qa-results.json`,
 and `pdf-results.json`.
 

@@ -75,13 +75,40 @@ fs.mkdirSync(out,{recursive:true});
     assert(await page.locator('[data-overview]').evaluate(e=>e===document.activeElement));
     await page.keyboard.press('End');assert.equal(await page.evaluate(()=>EOSlides.current),content.slides.length-1);
     await page.keyboard.press('Home');assert.equal(await page.evaluate(()=>EOSlides.current),0);
-    await page.setViewportSize({width:390,height:844});
-    await page.screenshot({path:path.join(out,'mobile.png')});
-    assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1));
-    await page.locator('[data-overview]').click();
-    assert(await page.evaluate(()=>{const d=document.querySelector('.overview-dialog');return d.scrollWidth<=d.clientWidth+2;}));
-    await page.keyboard.press('Escape');
-    await page.setViewportSize({width:1440,height:900});
+    // A mobile viewport can expand around the unscaled stage even when a
+    // desktop browser resized to the same width appears to fit.
+    const phone=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    phone.on('pageerror',e=>errors.push(e.message));
+    phone.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
+    await phone.goto(pathToFileURL(path.join(__dirname,'index.html')).href);
+    await phone.screenshot({path:path.join(out,'mobile.png')});
+    await phone.locator('[data-overview]').tap();
+    assert(await phone.evaluate(()=>{const d=document.querySelector('.overview-dialog');return d.scrollWidth<=d.clientWidth+2;}));
+    await phone.keyboard.press('Escape');
+    for (const viewport of [{width:390,height:844},{width:320,height:680},{width:844,height:390}]) {
+      await phone.setViewportSize(viewport);
+      await phone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const failures=await phone.evaluate(width=>{
+        const found=[];
+        const controls=document.querySelector('.deck-controls');
+        const back=controls.querySelector('[data-article]');
+        if (document.documentElement.scrollWidth>width+1 || !back.offsetWidth) found.push('mobile viewport');
+        for(let i=0;i<EOSlides.count;i++) {
+          EOSlides.show(i,false);
+          const slide=document.querySelector('.slide.active');
+          const rect=slide.getBoundingClientRect();
+          const bar=controls.getBoundingClientRect();
+          if (rect.left<-.5 || rect.right>width+.5 || rect.top<-.5 || rect.bottom>bar.top+.5 ||
+              bar.left<-.5 || bar.right>width+.5 || bar.bottom>innerHeight+.5 ||
+              slide.scrollWidth>slide.clientWidth+1 || back.href!==slide.querySelector('.slide-footer a').href) {
+            found.push(slide.id);
+          }
+        }
+        return found;
+      },viewport.width);
+      assert.deepEqual(failures,[], 'Mobile layout or return link at '+viewport.width+'px: '+failures);
+    }
+    await phone.close();
     if(process.argv.includes('--pdf')) {
       // PDF links must resolve on the public site, not on the build machine.
       await page.evaluate(() => document.querySelectorAll('.slide a[href]').forEach(a => {
@@ -91,7 +118,7 @@ fs.mkdirSync(out,{recursive:true});
     }
     const report={slidesChecked:content.slides.length,articleSHA256:manifest.articleSHA256,embeddedGraphs:manifest.embeddedFigures.length,
       slideLayoutIssues:issues,javascriptErrors:errors,externalRuntimeRequests:requests,
-      navigation:true,sectionLinks:true,notes:true,overview:true,focusReturn:true,mobileWidth:true,
+      navigation:true,sectionLinks:true,notes:true,overview:true,focusReturn:true,mobileWidth:true,mobileArticleLinks:true,
       pdfExported:process.argv.includes('--pdf'),success:!issues.length&&!errors.length&&!requests.length};
     fs.writeFileSync(path.join(__dirname,'qa-results.json'),JSON.stringify(report,null,2)+'\n');
     console.log(JSON.stringify(report,null,2));console.log('Screenshots: '+out);
