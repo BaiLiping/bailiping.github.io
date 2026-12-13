@@ -12,7 +12,7 @@
   },
   "monthly_search_budget": 240,
   "last_run": {
-    "checked_at": "2026-12-13T06:31:29.585Z",
+    "checked_at": "2026-12-13T18:24:44.951Z",
     "state": "no_match",
     "message": "Google Flights did not list a price for all six flights."
   },
@@ -75,6 +75,15 @@
       "date": "2026-12-13",
       "slot": "morning",
       "checked_at": "2026-12-13T06:31:29.585Z",
+      "status": "no_match",
+      "price": null,
+      "searches": 1,
+      "provider": "google_flights"
+    },
+    {
+      "date": "2026-12-13",
+      "slot": "evening",
+      "checked_at": "2026-12-13T18:24:44.951Z",
       "status": "no_match",
       "price": null,
       "searches": 1,
