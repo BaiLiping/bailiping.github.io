@@ -12,8 +12,9 @@ The existing [weekly workflow](../../.github/workflows/update-potential-jobs.yml
 starts on Mondays around 09:17 Europe/Stockholm. The paper stage runs after the
 employer check, even when that check fails. For an independent refresh, choose
 **Actions → Update potential jobs and Radio SLAM papers → Run workflow → papers**.
-The workflow publishes only `papers.json` and `index.html` for this stage. It
-requests a GitHub Pages build after the commit.
+The workflow publishes only `papers.json` and `index.html` for this stage. A final
+step requests a single GitHub Pages build if needed and checks that the live
+HTML matches the refreshed pages.
 
 ## Discovery
 

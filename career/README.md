@@ -27,8 +27,9 @@ still run if employer discovery fails.
 
 The job stage tests matching, fetches public employer sources, reviews changed
 postings, renders the page and checks site discovery. It commits only `jobs.json`
-and the generated `index.html`. The workflow requests a GitHub Pages build after
-each changed snapshot. It uses `contents: write` and `pages: write` permissions.
+and the generated `index.html`. When the searches finish the workflow requests one
+GitHub Pages build if needed and verifies the SHA-256 digest of each changed
+page on bailiping.com. It uses `contents: write` and `pages: write` permissions.
 
 Set the repository Actions secret `OPENAI_API_KEY` for optional AI notes. Only
 the review step receives it. Missing credentials, limits and rejected answers

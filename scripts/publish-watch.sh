@@ -18,7 +18,6 @@ esac
 inputs+=(scripts/watch_api.py scripts/publish-watch.sh .github/workflows/update-potential-jobs.yml)
 git add -- "${outputs[@]}"
 if git diff --cached --quiet; then
-  echo "changed=false" >> "$GITHUB_OUTPUT"
   exit 0
 fi
 git config user.name 'github-actions[bot]'
@@ -26,7 +25,7 @@ git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 git commit -m "$message" -- "${outputs[@]}"
 for attempt in 1 2 3; do
   if git push origin HEAD:main; then
-    echo "changed=true" >> "$GITHUB_OUTPUT"
+    echo "digest=$(sha256sum "${outputs[1]}" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
     exit 0
   fi
   # Only replay onto unrelated changes. Never overwrite another refresh.
