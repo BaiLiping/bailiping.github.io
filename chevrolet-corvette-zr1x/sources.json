@@ -110,7 +110,7 @@
     "author": "Ddiaz Design",
     "source": "https://sketchfab.com/3d-models/2025-chevrolet-corvette-zr1-9df7e489a49c4820b09d3fdde7271e78",
     "license": "CC-BY-NC-SA-4.0",
-    "use": "reference-only (benchmark proportions/surfaces against high-res photos; do not copy divergences)",
+    "use": "shape and shading reference for the painted body panels where Chevrolet’s photographs agree; initial camera-calibration proxy; the divergences below are not copied",
     "scale_factor_to_meters": 100.0,
     "divergences_vs_2027_zr1x": [
       "Old 2025 C8 2-screen 'wall of buttons' interior vs 2027 3-screen curved dash",
@@ -122,7 +122,8 @@
       "Black carbon mirror caps vs Torch Red upper mirror caps w/ black base",
       "4 protruding black underbody aero strakes below sill (absent from 2027 360° street profile)"
     ],
-    "usage": "Initial camera-calibration proxy and visual reference. The exported ZR1X body uses the project’s Chevrolet-photo reconstruction."
+    "usage": "Initial camera-calibration proxy. Since December 2026 the painted body panels of the exported ZR1X also take their shape and shading normals from this mesh wherever Chevrolet’s photographs agree with it better than with the photo-only reconstruction (decided place by place; see step 9 in exterior-source.zip). The mesh is not redistributed and no vertex or triangle of it is copied. The exported GLB is an adaptation of it and is shared under CC-BY-NC-SA-4.0.",
+    "credit": "This work is based on \"2025 Chevrolet Corvette ZR1\" (https://sketchfab.com/3d-models/2025-chevrolet-corvette-zr1-9df7e489a49c4820b09d3fdde7271e78) by Ddiaz Design (https://sketchfab.com/ddiaz-design) licensed under CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)"
   },
   "factory_documents": [
     {
