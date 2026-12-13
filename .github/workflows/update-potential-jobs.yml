@@ -1,16 +1,25 @@
-name: Update potential jobs
+name: Update potential jobs and Radio SLAM papers
 
 on:
   schedule:
     - cron: '17 9 * * 1'
       timezone: Europe/Stockholm
   workflow_dispatch:
+    inputs:
+      project:
+        description: Refresh
+        type: choice
+        options: [both, jobs, papers]
+        default: both
   push:
     branches: [main]
     paths:
       - .github/workflows/update-potential-jobs.yml
       - scripts/crawl-potential-jobs.py
       - scripts/render-potential-jobs.py
+      - scripts/review_jobs.py
+      - scripts/watch_api.py
+      - scripts/publish-watch.sh
       - career/job-sources.json
       - career/potential-jobs/template.html
       - tests/test_job_*.py
@@ -26,9 +35,10 @@ concurrency:
 
 jobs:
   refresh:
-    if: github.repository == 'BaiLiping/bailiping.github.io' && github.ref == 'refs/heads/main'
+    name: Employer checks and role notes
+    if: github.repository == 'BaiLiping/bailiping.github.io' && github.ref == 'refs/heads/main' && inputs.project != 'papers'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,63 +62,105 @@ jobs:
       - name: Test matching, source failures, and page rendering
         run: python3 -m unittest discover -s tests -p 'test_job_*.py'
       - name: Find and recheck jobs on official employer sources
-        run: python3 scripts/crawl-potential-jobs.py
+        run: python3 scripts/crawl-potential-jobs.py --review-input "$RUNNER_TEMP/role-input.json"
+      - name: Review new or changed postings
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python3 scripts/review_jobs.py --input "$RUNNER_TEMP/role-input.json"
+      - name: Remove temporary posting text
+        if: always()
+        run: python3 -c 'from pathlib import Path; import os; (Path(os.environ["RUNNER_TEMP"]) / "role-input.json").unlink(missing_ok=True)'
       - name: Render the job page and validate site discovery
         run: |
           python3 scripts/render-potential-jobs.py
           python3 scripts/render-potential-jobs.py --check
+          node --check career/potential-jobs/jobs.js
           python3 scripts/build-search-index.py --check
           git diff --check
       - name: Publish only the refreshed job snapshot and page
         id: publish
-        run: |
-          set -euo pipefail
-          git add -- career/potential-jobs/jobs.json career/potential-jobs/index.html
-          if git diff --cached --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh potential jobs from official employer sources'
-          for attempt in 1 2 3; do
-            if git push origin HEAD:main; then
-              echo "changed=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            # Preserve concurrent edits. A rebase conflict fails the run; never force-push.
-            git fetch origin main
-            if ! git diff --quiet HEAD...origin/main -- scripts/crawl-potential-jobs.py scripts/render-potential-jobs.py career/job-sources.json career/potential-jobs/template.html; then
-              echo 'Refresh inputs changed during this run; leave the newer configuration for the next run.'
-              exit 1
-            fi
-            git rebase origin/main
-            python3 scripts/render-potential-jobs.py --check
-            python3 -m unittest discover -s tests -p 'test_job_*.py'
-            python3 scripts/build-search-index.py --check
-          done
-          exit 1
+        run: bash scripts/publish-watch.sh jobs
       - name: Request publication through the existing GitHub Pages setup
         if: steps.publish.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          # GITHUB_TOKEN commits do not trigger a Pages build automatically.
-          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+        run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
       - name: Record refresh summary
         if: always()
         run: |
-          python3 - <<'PY'
-          import json, os
-          from pathlib import Path
-          path = Path('career/potential-jobs/jobs.json')
-          if path.exists():
-              data = json.loads(path.read_text())
-              sources = data.get('sources', [])
-              jobs = data.get('jobs', [])
-              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
-                  summary.write('## Potential jobs\n')
-                  summary.write(f"Snapshot: {data.get('generated_at', 'unknown')}\n\n")
-                  summary.write(f"{len(jobs)} retained listings; {sum(s.get('status') == 'ok' for s in sources)} of {len(sources)} sources checked successfully.\n\n")
-                  summary.write('[Open Potential Jobs](https://bailiping.com/career/potential-jobs/)\n')
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          data = json.loads(pathlib.Path("career/potential-jobs/jobs.json").read_text())
+          jobs, sources = data["jobs"], data["sources"]
+          checked = [j for j in jobs if j.get("last_verified") == data["generated_at"]
+                     and j.get("check_status") == "ok" and j.get("status") in ("open", "listed")]
+          print("## [Potential Jobs](https://bailiping.com/career/potential-jobs/)")
+          print(data["generated_at"], "·", len(jobs), "retained listings.")
+          print(sum(s["status"] == "ok" for s in sources), "of", len(sources), "sources completed.")
+          print(sum(bool(j.get("role_review")) for j in checked), "of", len(checked), "rechecked roles have reading notes.")
+          PY
+
+  papers:
+    name: Radio SLAM discovery and reading notes
+    # Serialize the two pushes. A failed employer refresh must not block paper discovery.
+    needs: refresh
+    if: >-
+      !cancelled() && github.repository == 'BaiLiping/bailiping.github.io' &&
+      github.ref == 'refs/heads/main' && inputs.project != 'jobs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            *.html
+            /scripts/
+            /tests/
+            /work/papers/
+            /site-map/
+            /sitemap.xml
+            /CNAME
+            /README.md
+            /AGENTS.md
+            /.github/workflows/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test metadata, deduplication, and evidence checks
+        run: python3 -m unittest discover -s tests -p 'test_paper*.py'
+      - name: Check scholarly indexes and review changed records
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python3 scripts/update_papers.py
+      - name: Render papers and verify site discovery
+        run: |
+          python3 scripts/render_papers.py
+          python3 scripts/render_papers.py --check
+          node --check work/papers/papers.js
+          python3 scripts/build-search-index.py --check
+          git diff --check
+      - name: Publish only the paper archive and page
+        id: publish
+        run: bash scripts/publish-watch.sh papers
+      - name: Request GitHub Pages build
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+      - name: Record paper refresh summary
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          data = json.loads(pathlib.Path("work/papers/papers.json").read_text())
+          papers = data["papers"]
+          print("## [Radio SLAM Paper Finder](https://bailiping.com/work/papers/)")
+          print(data["generated_at"], "·", len(papers), "papers.")
+          print(sum("review" in row for row in papers), "abstract reviews,",
+                sum("deep_review" in row for row in papers), "with section links.")
+          for name, state in data["sources"].items():
+              print(f"- {name} · {state['completed']}/{state['queries']} searches completed")
           PY

@@ -83,6 +83,15 @@ After verifying `https://bailiping.com/` in Google Search Console, submit
 `https://bailiping.com/sitemap.xml` in **Sitemaps**. Submission helps discovery;
 Google decides which pages to index and when.
 
+## Radio SLAM Paper Finder
+
+The first link in **Work → Toolkit** opens [Radio SLAM Paper Finder](/work/papers/).
+It combines arXiv, Crossref and OpenAlex results. Readers can distinguish direct
+research matches, supporting methods and adjacent work, compare assumptions,
+save papers in the browser and export BibTeX. The
+[paper finder guide](work/papers/README.md) covers the weekly search,
+model reviews, verification, source failures and cost limits.
+
 ## Career
 
 The homepage **Career** tab opens `/career/`. Its **Potential Jobs** page at
@@ -95,11 +104,12 @@ The **Sweden** location filter is available alongside **Europe**, which continue
 to include Swedish roles. The watch is civilian-only: military, defence, and
 explicitly dual-use roles are excluded.
 
-The **Update potential jobs** GitHub Actions workflow refreshes configured
-official employer feeds on Mondays around **09:17 Europe/Stockholm** and publishes
-the generated page. It can also be run from the Actions tab. Each listing shows
-its check status; failed requests retain previous results. Search and filters
-run in the browser, while the listings themselves are static HTML.
+The **Update potential jobs and Radio SLAM papers** workflow starts on Mondays
+around **09:17 Europe/Stockholm**. Run either project or both from the Actions tab.
+The public job page uses official employer data for availability. Its optional
+AI notes describe duties and qualifications for verified postings. Use **More
+filters → Main responsibility** to compare research, development, software,
+systems and testing roles. The static listings remain readable offline.
 
 See [the job watch documentation](career/README.md) for sources, local commands,
 status rules, and maintenance. The homepage also links directly to Potential

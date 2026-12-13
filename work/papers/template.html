@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Radio SLAM Paper Finder | Bai Liping</title>
+    <meta name="description" content="Search weekly research on radio SLAM, multipath, virtual anchors, belief propagation, ISAC and RF Gaussian splatting. Compare assumptions and methods with links to the original papers.">
+    <link rel="canonical" href="https://bailiping.com/work/papers/">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="preload" href="/assets/fonts/source-serif-4-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/home.css?v=category-routes-3">
+    <link rel="stylesheet" href="/work/papers/papers.css?v=1">
+    <script defer src="/work/papers/papers.js?v=1"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="name" href="/">Bai Liping</a>
+      <nav aria-label="Main navigation"><a href="/">Home</a><a href="/work/" aria-current="location">Work</a></nav>
+    </header>
+    <main>
+      <h1>Radio SLAM Paper Finder</h1>
+      <div class="meta">
+        <p>Updated <time datetime="<!-- UTC -->" id="updated"><!-- UPDATED --></time> <span>·</span> Weekly on Mondays</p>
+        <details id="sources">
+          <summary><!-- SOURCE_LABEL --> <!-- CHEVRON --></summary>
+          <div class="source-body">
+            <ul><!-- SOURCES --></ul>
+            <p>Weekly searches cover radio and multipath SLAM, supporting estimation methods and RF Gaussian splatting. When a search fails, earlier results stay in the archive. Coverage is selective.</p>
+            <p>Best match favors recent work on joint pose and map estimation, newly detected changes and papers with section links. AI reviews use the abstract or selected article sections. Topic filters also include methods mentioned for comparison. Check assumptions and reported results in the linked paper.</p>
+            <p>Dates show first submission or publication. New and revised refer to changes detected in the past week. Saved papers stay in this browser.</p>
+            <a href="/work/papers/papers.json">Download paper metadata</a>
+          </div>
+        </details>
+      </div>
+      <p class="notice" hidden id="stale">This snapshot is over nine days old. Check the original sources for later revisions.</p>
+      <form hidden role="search" aria-label="Find papers" id="filters">
+        <label class="search">Search
+          <span>
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="6.1"/><path d="m13 13 5 5"/></svg>
+            <input id="query" name="q" type="search" placeholder="Title, author, method or DOI" autocomplete="off">
+          </span>
+        </label>
+        <label>Topic
+          <select id="topic" name="topic">
+            <option value="">All topics</option>
+            <!-- TOPICS -->
+          </select>
+        </label>
+        <label>Review
+          <select id="level" name="review">
+            <option value="">All papers</option>
+            <optgroup label="Review basis">
+              <option value="full">Full-text sections</option>
+              <option value="abstract">Abstract only</option>
+              <option value="metadata">Metadata only</option>
+            </optgroup>
+            <optgroup label="Research relevance">
+              <option value="Direct">Direct matches</option>
+              <option value="Supporting">Supporting work</option>
+              <option value="Adjacent">Adjacent work</option>
+            </optgroup>
+            <optgroup label="This week">
+              <option value="New">New this week</option>
+              <option value="Revised">Revised this week</option>
+            </optgroup>
+          </select>
+        </label>
+        <label>Sort
+          <select id="sort" name="sort">
+            <option value="">Best match</option>
+            <option value="latest">Newest first</option>
+            <option value="changed">Recently updated</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </label>
+      </form>
+      <div class="toolbar">
+        <p role="status" id="count" tabindex="-1"><!-- TOTAL --> papers</p>
+        <button hidden type="button" id="saved" aria-pressed="false"><!-- BOOKMARK --> Saved</button>
+        <button hidden type="button" id="reset">Reset</button>
+      </div>
+      <p class="notice" hidden id="storage-error" role="status">Browser storage is unavailable. Saved papers will last until this page is closed.</p>
+      <p id="empty" hidden>No matches. Try another term or reset the filters.</p>
+      <noscript>All papers and notes are listed below. Enable JavaScript for filters and saved papers.</noscript>
+      <section id="papers" aria-label="Papers"><!-- PAPERS --></section>
+      <nav id="pages" aria-label="Result pages" hidden>
+        <button type="button" id="prev">Previous</button>
+        <span id="page" aria-live="polite"></span>
+        <button type="button" id="next">Next</button>
+      </nav>
+    </main>
+  </body>
+</html>

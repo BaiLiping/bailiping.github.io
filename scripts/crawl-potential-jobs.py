@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
+from email.utils import parsedate_to_datetime
 import hashlib
 from html import unescape
 from html.parser import HTMLParser
@@ -183,11 +184,26 @@ class RunBudget:
     def __init__(self, seconds=600, requests=240):
         self.deadline = time.monotonic() + min(max(seconds, 10), 600)
         self.remaining = min(max(requests, 1), 240)
+        # Some employers have several configured boards on the same host.
+        self.next_request = {}
+        self.paused = set()
 
     def consume(self):
         if self.remaining <= 0 or time.monotonic() >= self.deadline:
             raise FetchError("Run request/time budget exhausted")
         self.remaining -= 1
+
+
+def retry_delay(header):
+    """Retry-After can be a number of seconds or an HTTP date."""
+    value = str(header or "").strip()
+    if value.isascii() and value.isdigit():
+        return int(value) if len(value) < 10 else 86400
+    try:
+        at = parsedate_to_datetime(value)
+        return max(0, (at - datetime.now(timezone.utc)).total_seconds())
+    except (ValueError, TypeError, OverflowError):
+        return 3
 
 
 class HttpClient:
@@ -203,14 +219,38 @@ class HttpClient:
 
     def _read(self, url, payload=None):
         safe_url(url, self.allowed_hosts)
-        if self.requests >= self.max_requests:
-            raise FetchError("Source request budget exhausted")
-        self.budget.consume()
-        wait = self.delay - (time.monotonic() - self.last_request)
-        if wait > 0:
-            time.sleep(wait)
-        self.requests += 1
-        self.last_request = time.monotonic()
+        host = urlsplit(url).hostname
+        if host in self.budget.paused:
+            raise FetchError("Employer host paused after rate limit or service outage")
+        for attempt in range(2):
+            if self.requests >= self.max_requests:
+                raise FetchError("Source request budget exhausted")
+            now = time.monotonic()
+            due = max(self.last_request + self.delay, self.budget.next_request.get(host, 0))
+            if due >= self.budget.deadline:
+                raise FetchError("Run time budget exhausted before next permitted request")
+            self.budget.consume()
+            if due > now:
+                time.sleep(due - now)
+            self.requests += 1
+            self.last_request = time.monotonic()
+            self.budget.next_request[host] = self.last_request + self.delay
+            try:
+                return self._send(url, payload)
+            except HTTPError as exc:
+                # Only read-only listing queries are sent here (including Workday POST).
+                if exc.code not in (429, 503):
+                    raise
+                wait = max(1, retry_delay((exc.headers or {}).get("Retry-After")))
+                exc.close()
+                due = time.monotonic() + wait
+                if (attempt or wait > 20 or due >= self.budget.deadline
+                        or self.requests >= self.max_requests or not self.budget.remaining):
+                    self.budget.paused.add(host)
+                    raise
+                self.budget.next_request[host] = max(due, self.budget.next_request[host])
+
+    def _send(self, url, payload):
         headers = {"User-Agent": "BaiLiping-CareerDiscovery/1.0 (public employer postings)",
                    "Accept": "application/json,text/html;q=0.9"}
         data = None
@@ -963,6 +1003,11 @@ def make_job(source, native_id, title, url, location="", description="", employm
         job["requisition_id"] = clean_text(requisition_id, 100)
     if posted_at and re.match(r"^\d{4}-\d{2}-\d{2}", str(posted_at)):
         job["posted_at"] = str(posted_at)[:25]
+    if description and "_review_text" in source:
+        # Send only eligible, parsed civilian postings to the separate review step.
+        # Never put full descriptions, contact details or model credentials in the archive.
+        body = re.sub(r"(?i)https?://\S+|[\w.+-]+@[\w.-]+", " ", clean_text(description, 30000))
+        source["_review_text"][job["id"]] = " ".join(body.split())
     return job
 
 
@@ -995,12 +1040,15 @@ def _workday(source, client):
         candidates[path] = (0, "")
     for job in source.get("_known_jobs", []):
         path = urlsplit(job.get("url", "")).path
-        if "/job/" in path and urlsplit(job.get("url", "")).hostname == urlsplit(source["base_url"]).hostname:
+        # Some employers have moved their public Workday site. Resolve the old
+        # role path on the current configured endpoint without changing its ID.
+        if "/job/" in path and urlsplit(job.get("url", "")).hostname in source["allowed_hosts"]:
             path = path[path.index("/job/"):]
             candidates.setdefault(path, (1, job.get("title", "")))
             known_order[path] = job.get("last_detail_attempt") or job.get("last_verified") or job.get("last_seen", "")
     for query in queries:
         offset, expected, query_complete = 0, None, False
+        query_paths = set()
         for _page in range(source.get("max_pages_per_query", 2)):
             try:
                 data = client.post_json(source["search_url"], {"appliedFacets": source.get("applied_facets", {}), "limit": page_size,
@@ -1008,15 +1056,22 @@ def _workday(source, client):
                 if not isinstance(data, dict) or not isinstance(data.get("jobPostings"), list) or not isinstance(data.get("total"), int):
                     raise FetchError("Workday search shape changed")
                 total, entries = data["total"], data["jobPostings"]
+                # Workday can report the total only on page one. For example,
+                # a 22-result search returns total=0 with two rows at offset 20.
+                if offset and total == 0 and entries:
+                    total = expected
                 if expected is not None and total != expected:
                     raise FetchError("Workday results changed during pagination")
                 expected = total
-                if not entries and offset < total:
+                if (not entries and offset < total) or offset + len(entries) > total:
                     raise FetchError("Workday pagination returned an incomplete page")
                 for entry in entries:
                     path, title = entry.get("externalPath", ""), entry.get("title", "")
                     if not isinstance(path, str) or not path.startswith("/job/") or not title:
                         raise FetchError("Workday job entry shape changed")
+                    if path in query_paths:
+                        raise FetchError("Workday pagination repeated a posting")
+                    query_paths.add(path)
                     safe_url(detail_root + path, source["allowed_hosts"])
                     req = requisition_from_url(path)
                     if req:
@@ -2488,8 +2543,12 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, default=ROOT / "career/potential-jobs/jobs.json")
     parser.add_argument("--now", help="UTC ISO timestamp for deterministic runs/tests")
     parser.add_argument("--source", action="append", help="Check only this source; may be repeated")
+    parser.add_argument("--review-input", type=Path, help="Temporary review input outside the site tree")
     args = parser.parse_args(argv)
     try:
+        if args.review_input and (args.review_input.resolve().is_relative_to(ROOT)
+                                  or args.review_input.resolve() == args.output.resolve()):
+            raise ValueError("Keep temporary review input outside the website")
         config = validate_config(json.loads(args.config.read_text(encoding="utf-8")))
         now_dt = datetime.fromisoformat(args.now.replace("Z", "+00:00")) if args.now else datetime.now(timezone.utc)
         if now_dt.tzinfo is None:
@@ -2505,16 +2564,21 @@ def main(argv=None):
         print(f"Configuration/state error: {brief_error(exc)}", file=sys.stderr)
         return 2
     results = []
+    review_text = {}
     budget = RunBudget(seconds=600, requests=240)
     for original in config["sources"]:
         if not original.get("enabled", True) or (chosen and original["id"] not in chosen):
             continue
         source = dict(original)
+        # A local refresh without a review step still needs the digest to
+        # preserve unchanged notes and invalidate changed ones.
+        source["_review_text"] = review_text
         source["_now"] = now
         source["_pinned_jobs"] = [j for j in config.get("pinned_jobs", []) if j["source_id"] == source["id"]]
         source["_known_jobs"] = [j for j in previous.get("jobs", []) if j.get("source_id") == source["id"] and j.get("status") != "closed"]
+        default_delay = 1.0 if source["type"] == "workday" else 0.15
         client = HttpClient(source["allowed_hosts"], source.get("max_requests", 30),
-                            budget=budget, delay=source.get("delay_seconds", 0.15))
+                            budget=budget, delay=source.get("delay_seconds", default_delay))
         result = fetch_source(source, client)
         result.checked_at = now
         results.append(result)
@@ -2525,6 +2589,28 @@ def main(argv=None):
         return 1
     try:
         merged = merge_results(previous, results, config, now)
+        previous_by_id = {j["id"]: j for j in previous.get("jobs", [])}
+        pending = {}
+        for job in merged["jobs"]:
+            old = previous_by_id.get(job["id"], {})
+            text = review_text.get(job["id"], "")
+            if text and job["check_status"] == "ok" and job["status"] in ("listed", "open"):
+                digest = hashlib.sha256((job["title"] + "\n" + text).encode()).hexdigest()
+                job["posting_digest"] = digest
+                if old.get("posting_digest") and old["posting_digest"] != digest:
+                    job["posting_changed"] = now
+                elif old.get("posting_changed"):
+                    job["posting_changed"] = old["posting_changed"]
+                if old.get("posting_digest") == digest and old.get("role_review"):
+                    job["role_review"] = old["role_review"]
+                else:
+                    pending[job["id"]] = text
+            elif job["status"] != "closed" and (job["check_status"] != "ok" or job.get("last_verified") != now):
+                for key in ("posting_digest", "posting_changed", "role_review"):
+                    if key in old:
+                        job[key] = old[key]
+        if args.review_input:
+            atomic_write_json(args.review_input, {"generated_at": now, "descriptions": pending})
         atomic_write_json(args.output, merged)
     except (ValueError, TypeError, OSError, KeyError) as exc:
         print(f"Output not replaced: {brief_error(exc)}", file=sys.stderr)

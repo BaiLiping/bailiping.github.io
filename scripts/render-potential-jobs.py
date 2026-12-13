@@ -326,6 +326,15 @@ def validate_snapshot(data: dict) -> None:
             if not isinstance(job.get(field, []), list) or not all(isinstance(x, str) for x in job.get(field, [])):
                 raise ValueError(f"Invalid {field}")
         effective_status(job)
+        if "role_review" in job:
+            review = job["role_review"]
+            if (not isinstance(review, dict)
+                    or not re.fullmatch(r"[a-f0-9]{64}", job.get("posting_digest", ""))
+                    or set(review) != {"focus", "duty", "qualification", "evidence", "model", "reviewed_at"}
+                    or any(not isinstance(value, str) or not value or len(value) > 280 for value in review.values())
+                    or not 4 <= len(review["evidence"].split()) <= 18
+                    or display_time(review["reviewed_at"]) == "not recorded"):
+                raise ValueError("Invalid posting review")
         value = eligibility_values(job)
         for field, labels in (("sponsorship", SPONSORSHIP_LABELS), ("access", ACCESS_LABELS),
                               ("work_authorization", WORK_AUTH_LABELS)):
@@ -387,6 +396,21 @@ def render_card(job: dict) -> str:
     classes = "job-card" + (" is-pinned" if job.get("pinned") else "") + (" is-closed" if status == "closed" else "")
     saved = '<span class="saved-label">Saved</span>' if job.get("pinned") else ""
     summary = f'<p class="job-summary">{escape(job.get("summary", ""))}</p>' if job.get("summary") else ""
+    review = job.get("role_review") if (
+        status in ("open", "listed") and job.get("check_status") == "ok" and not job.get("posting_unavailable")
+    ) else None
+    focus = ""
+    if review:
+        focus, duty, qualification = (public_wording(review[key]) for key in ("focus", "duty", "qualification"))
+        search += " " + " ".join((focus, duty, qualification))
+        summary = (f'<p class="job-summary"><strong>{escape(focus)}</strong> · {escape(duty)}</p>')
+        if qualification and qualification != "Unspecified":
+            summary += f'<p class="career-note">{escape(qualification)}</p>'
+        note = f'AI summary · {escape(display_time(review["reviewed_at"]))}'
+        # A quotation must stay verbatim, even when the display vocabulary differs.
+        if public_wording(review["evidence"]) == review["evidence"]:
+            note += f' · Posting excerpt “{escape(review["evidence"])}”'
+        summary += f'<p class="checked-date">{note}</p>'
     reasons = job.get("match_reasons", [])[:3]
     evidence = '<ul class="job-evidence">' + "".join(f"<li>{escape(reason)}</li>" for reason in reasons) + "</ul>" if reasons else ""
     # Keep eligibility and seniority cues visible even when a role lists many
@@ -414,7 +438,7 @@ def render_card(job: dict) -> str:
     group_tag = f'<span class="tag outlook-{application}">{escape(outlook_tag(job))}</span>'
     details = (f'{summary}{evidence}{requirements}{application_html}{language_html}{career_notes}'
                f'<p class="checked-date">{escape(date_note)}</p>')
-    return f'''<article class="{classes}" data-job="{escape(job['id'])}" data-category="{category}" data-type="{escape(kind)}" data-region="{escape(region)}" data-regions="{escape(regions)}" data-sweden="{sweden}" data-status="{status}" data-sponsorship="{eligibility['sponsorship']}" data-application="{application}" data-added-date="{escape(added_date)}" data-added-at="{escape(added_at)}" data-search="{escape(search.lower())}" aria-labelledby="{title_id}"{hidden}>
+    return f'''<article class="{classes}" data-job="{escape(job['id'])}" data-focus="{escape(focus)}" data-category="{category}" data-type="{escape(kind)}" data-region="{escape(region)}" data-regions="{escape(regions)}" data-sweden="{sweden}" data-status="{status}" data-sponsorship="{eligibility['sponsorship']}" data-application="{application}" data-added-date="{escape(added_date)}" data-added-at="{escape(added_at)}" data-search="{escape(search.lower())}" aria-labelledby="{title_id}"{hidden}>
   <div class="job-row">
     <div class="job-main">
       <div class="card-top"><p class="company">{escape(job['company'])}</p>{saved}</div>

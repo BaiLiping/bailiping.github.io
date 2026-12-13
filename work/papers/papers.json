@@ -1,0 +1,3769 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-13T10:13:36Z",
+  "sources": {
+    "arXiv": {
+      "queries": 3,
+      "completed": 3,
+      "records": 140,
+      "errors": [],
+      "last_success": "2026-12-13T10:13:36Z"
+    },
+    "Crossref": {
+      "queries": 3,
+      "completed": 3,
+      "records": 178,
+      "errors": [],
+      "last_success": "2026-12-13T10:13:36Z"
+    },
+    "OpenAlex": {
+      "queries": 1,
+      "completed": 0,
+      "records": 0,
+      "errors": [
+        "HTTP 429"
+      ],
+      "last_success": "2026-12-13T10:00:56Z"
+    }
+  },
+  "papers": [
+    {
+      "id": "04cac005183c9e6991",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Joint Beam Management and SLAM for mmWave Communication Systems",
+      "authors": [
+        "Hang Que",
+        "Jie Yang",
+        "Chao-Kai Wen",
+        "Shuqiang Xia",
+        "Xiao Li",
+        "Shi Jin"
+      ],
+      "arxiv": "2307.07936",
+      "version": 1,
+      "submitted": "2023-07-16",
+      "updated": "2023-07-16",
+      "doi": "10.1109/tcomm.2023.3294954",
+      "topic": "Radio SLAM",
+      "tags": [
+        "ISAC"
+      ],
+      "match": 79,
+      "abstract_hash": "16d52ef73e2e11eb4fc5672bdc4bad2a2d9c739c796821a0955e359555a22562",
+      "review": {
+        "summary": "Joint beam management and angle-based SLAM use a radio map, multipath angles, and IMU information for localization and mapping.",
+        "method": "Hierarchical sweeping estimates path angles, followed by feature-aided tracking and switching between the two modes.",
+        "assumptions": "The method uses an IMU and multipath angle estimates. Other known quantities, clock assumptions, and motion priors are not stated.",
+        "limitations": "The abstract describes simulations and does not specify delay-based estimation, virtual anchors, or the inference framework.",
+        "relevance": "Compare its angle-and-IMU SLAM and switching design with joint delay-and-angle estimation using virtual anchors and belief propagation or graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "05b80cf48d8faf8bc3",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Bayesian Framework for Multi-User Cooperative Radio SLAM",
+      "authors": [
+        "Hang Que",
+        "Jie Yang",
+        "Tao Du",
+        "Shuqiang Xia",
+        "Chao-Kai Wen",
+        "Shi Jin"
+      ],
+      "doi": "10.1109/pimrc59610.2024.10817192",
+      "issued": "2024-09-02",
+      "venue": "2024 IEEE 35th International Symposium on Personal, Indoor and Mobile Radio Communications (PIMRC)",
+      "kind": "proceedings-article",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76
+    },
+    {
+      "id": "09fe06df59ded79812",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Point-Cloud-Assistant Localized Statistical Channel Prediction by Tangent Gaussian Splatting",
+      "authors": [
+        "Ye Xue",
+        "Yiheng Wang",
+        "Xinhua Shao",
+        "Qi Yan",
+        "Shutao Zhang",
+        "Tsung-Hui Chang"
+      ],
+      "arxiv": "2606.18734",
+      "version": 2,
+      "submitted": "2026-06-17",
+      "updated": "2026-08-14",
+      "doi": "10.1109/twc.2026.3696997",
+      "topic": "RF splatting",
+      "tags": [],
+      "match": 55,
+      "abstract_hash": "1eb320e41cbc88fd5a568f7d0808eb61b1e141e4f89133d237c1b943e9da35d6",
+      "review": {
+        "summary": "Introduces point-cloud-assisted tangent Gaussian splatting to extrapolate multipath angular power spectra from sparse radio measurements and LiDAR geometry.",
+        "method": "Represents scatterers as anisotropic 3D Gaussians, projects them into angular space, and aggregates contributions through depth-aware electromagnetic splatting.",
+        "assumptions": "Combines sparse radio measurements with dense LiDAR geometry. Other known quantities and motion priors are not stated.",
+        "limitations": "Targets APS and RSRP prediction at unmeasured outdoor grids, not joint pose-and-environment estimation.",
+        "relevance": "Compare its geometry-based RF Gaussian representation with jointly estimated radio maps and virtual anchors from multipath delays and angles.",
+        "priority": "Supporting",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "0e3a73fe66e7296a62",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "OpenAlex",
+        "arXiv"
+      ],
+      "title": "Improving Radio SLAM via Information Sharing: Collaborative Performance Bounds",
+      "authors": [
+        "Radovan Juran",
+        "Ossi Kaltiokallio",
+        "Julia Equi",
+        "Jukka Talvitie",
+        "Elena Simona Lohan",
+        "Mikko Valkama"
+      ],
+      "arxiv": "2611.20925",
+      "version": 1,
+      "submitted": "2026-11-16",
+      "updated": "2026-11-16",
+      "doi": "10.1109/vtc2026-spring68026.2026.11757797",
+      "issued": "2026-06",
+      "venue": "2026 IEEE 103rd Vehicular Technology Conference (VTC2026-Spring)",
+      "kind": "proceedings-article",
+      "openalex": "W7226039732",
+      "topic": "Theory",
+      "tags": [
+        "ISAC"
+      ],
+      "match": 73,
+      "abstract_hash": "9c5a028ae85db2dd24a786cff7ae5b7ec1f6e4922b6e14e8c87629846db40b58",
+      "review": {
+        "summary": "Derives estimator-independent performance bounds for collaborative cellular radio SLAM with multiple users jointly estimating local states and environment landmarks.",
+        "method": "Derives a posterior Cramér-Rao bound incorporating user count, geometry, and differing landmark observability, with numerical validation in a vehicular context.",
+        "assumptions": "Multiple UEs have unknown local states and jointly estimate unknown landmarks or targets from cellular radio measurements.",
+        "limitations": "The abstract presents performance bounds and numerical results, not a specific estimator or multipath delay-and-angle implementation.",
+        "relevance": "Compare the bound’s state and landmark formulation with joint delay-and-angle mapping using virtual anchors, belief propagation, PMBM, or graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      },
+      "deep_review": {
+        "fields": {
+          "method": {
+            "note": "The study uses local linearization to calculate posterior bounds for collaborative vehicle and landmark estimation rather than evaluating a specific estimator.",
+            "section": "S3.SS2",
+            "heading": "III-B PCRB of Collaborative Radio SLAM"
+          },
+          "assumptions": {
+            "note": "The simulation initializes vehicle states from ground truth while treating the initial map as unknown.",
+            "section": "S4.SS1",
+            "heading": "IV-A Evaluation Scenario and Setup"
+          },
+          "limitations": {
+            "note": "The bounds cover centralized processing with all information available, not partial information sharing.",
+            "section": "S3",
+            "heading": "III Lower Bounds for Collaborative Radio SLAM"
+          },
+          "relevance": {
+            "note": "Compare joint pose and environment estimators against these bounds under varied trajectories, since randomized trajectories yielded lower position error bounds.",
+            "section": "S4.SS2",
+            "heading": "IV-B Results"
+          }
+        },
+        "model": "gpt-6.1-terra",
+        "version": 1,
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "12a60d5338749485cc",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Soft-Coherent Direct Multipath SLAM",
+      "authors": [
+        "Benjamin J. B. Deutschmann",
+        "Klaus Witrisal",
+        "Erik Leitinger"
+      ],
+      "arxiv": "2604.19723",
+      "version": 3,
+      "submitted": "2026-04-21",
+      "updated": "2026-06-03",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Belief propagation",
+        "Factor graphs"
+      ],
+      "match": 88,
+      "abstract_hash": "a9391b1a0ef538748c161649bce0bc9b7a38f0e6595c86e3f2384d9836e9187e",
+      "review": {
+        "summary": "Presents Bayesian direct multipath SLAM that jointly estimates the environment and localization from raw signals, preserving phase coherence across distributed arrays.",
+        "method": "Uses a nonzero-mean Type-II likelihood, surface model, and particle-message sum-product belief propagation on a factor graph.",
+        "assumptions": "Phase coherence across distributed arrays is maintained. Other known quantities, clock assumptions, and motion priors are not stated.",
+        "limitations": "Evaluation is described through simulations. The abstract does not state validation on measured data.",
+        "relevance": "Compare its joint estimation, delay-angle use, virtual-anchor modeling, and belief propagation with the proposed research focus.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "12b259c016b1f000be",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "GSpaRC: Gaussian Splatting for Real-time Reconstruction of RF Channels",
+      "authors": [
+        "Bhavya Sai Nukapotula",
+        "Rishabh Tripathi",
+        "Seth Pregler",
+        "Dileep Kalathil",
+        "Srinivas Shakkottai",
+        "Theodore S. Rappaport"
+      ],
+      "arxiv": "2511.22793",
+      "version": 3,
+      "submitted": "2025-11-27",
+      "updated": "2026-04-27",
+      "topic": "RF splatting",
+      "tags": [],
+      "match": 55,
+      "abstract_hash": "9a7ec9ce43ee53a15b9d49e0146b406d2c6e6293c625681f056d8a0bbc151e79",
+      "review": {
+        "summary": "GSpaRC represents RF environments with Gaussian primitives to reconstruct channels from spatiotemporal measurements, targeting low-latency inference and reduced pilot overhead.",
+        "method": "Gaussian primitives with lightweight neural models and physics-informed features render receiver-centered directional RF measurements.",
+        "assumptions": "Uses spatiotemporal RF measurements such as signal strength and direction-of-arrival. Other known quantities and motion assumptions are not stated.",
+        "limitations": "Focuses on channel reconstruction, not joint pose and environment estimation from multipath delays and angles.",
+        "relevance": "Compare its receiver-centered RF representation and reconstruction with joint localization and mapping methods using delay, angle, virtual-anchor, or graph-based estimates.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "136ca6386c96efa35d",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Millimeter Wave Wireless Communication Assisted Three-Dimensional Simultaneous Localization and Mapping",
+      "authors": [
+        "Zhiyu Mou",
+        "Feifei Gao"
+      ],
+      "arxiv": "2303.02617",
+      "version": 1,
+      "submitted": "2023-03-05",
+      "updated": "2023-03-05",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "d6aef458350964ffe50d5f6da386ce128e768edb58b42698d82a07ae121b608a",
+      "review": {
+        "summary": "A communication-based SLAM framework maps first-order NLOS reflection points and combines this map with IMU- and beam-squint-assisted localization.",
+        "method": "A neural network classifies first-order NLOS links, computes reflection-point coordinates, and combines the map with localization.",
+        "assumptions": "The method uses an IMU and beam-squint-assisted localization. The abstract states no prior environmental knowledge is required.",
+        "limitations": "Validation is described as simulation. The abstract does not specify delay-and-angle inference, virtual anchors, or clocks.",
+        "relevance": "Compare reflection-point mapping and localization with joint multipath delay-and-angle estimation using virtual anchors and belief propagation or graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "1bd65b5c0d6136f70d",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Collaborative Radio SLAM for Multiple Robots based on WiFi Fingerprint Similarity",
+      "authors": [
+        "Ran Liu",
+        "Zhenghong Qin",
+        "Hua Zhang",
+        "Billy Pik Lik Lau",
+        "Khairuldanial Ismail",
+        "Achala Athukorala",
+        "Chau Yuen",
+        "Yong Liang Guan",
+        "U-Xuan Tan"
+      ],
+      "arxiv": "2110.06541",
+      "version": 2,
+      "submitted": "2021-10-13",
+      "updated": "2021-10-20",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "e41d70877e3b2eaba348fa53ece0517f922e1b9f28523cb4c397da2b72a2739f",
+      "review": {
+        "summary": "Presents centralized multi-robot trajectory optimization using odometry and WiFi fingerprints, with a similarity model combining RSS and access-point detection likelihood.",
+        "method": "Optimizes trajectories from multiple robots using odometry and radio fingerprints, with a combined RSS and access-point detection-likelihood similarity model.",
+        "assumptions": "Uses WiFi signals and data collected by multiple robots. Clock, motion-prior, and known-quantity assumptions are not stated.",
+        "limitations": "Uses fingerprint similarity rather than stated multipath delay-and-angle or virtual-anchor estimation. The abstract does not specify environment-map estimation.",
+        "relevance": "Compare its fingerprint-based collaborative trajectory optimization with multipath-based joint mapping, while distinguishing it from visual SLAM over a wireless link.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "1c0917234d9f91fbfb",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Multipath-Based SLAM With DOA Ambiguity",
+      "authors": [
+        "Shiyu Zhai",
+        "Jiancun Fan",
+        "Jiawei Gao",
+        "Kai Xie"
+      ],
+      "doi": "10.1109/tvt.2025.3560800",
+      "issued": "2025-09",
+      "venue": "IEEE Transactions on Vehicular Technology",
+      "kind": "journal-article",
+      "topic": "Multipath SLAM",
+      "tags": [],
+      "match": 82
+    },
+    {
+      "id": "218540de0ef4af0a00",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Joint Localization and Mapping through Millimeter Wave MIMO in 5G Systems - Extended Version",
+      "authors": [
+        "Rico Mendrzik",
+        "Henk Wymeersch",
+        "Gerhard Bauch"
+      ],
+      "arxiv": "1804.04417",
+      "version": 2,
+      "submitted": "2018-04-12",
+      "updated": "2018-08-02",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "64ea3c66c47ab7ad63284d21c8964cba7fbfedf9c7f34f5d35b4d5cc91bb4f57",
+      "review": {
+        "summary": "Introduces a message-passing estimator that jointly estimates mobile-terminal position and orientation and reflector or scatterer locations, without requiring a line-of-sight path or prior parameter knowledge.",
+        "method": "Uses a message-passing-based estimator for joint mobile-terminal pose and radio-environment mapping.",
+        "assumptions": "Considers millimeter-wave MIMO systems. The abstract states no prior knowledge of estimated parameters is required.",
+        "limitations": "Evidence described consists of numerical examples and comparison with a state-of-the-art estimator; other validation details are not stated.",
+        "relevance": "Compare its joint pose and reflector estimation with delay-angle virtual-anchor models, belief propagation, PMBM, graph optimization, and RF Gaussian splatting.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "223d1688d2b2eb0abb",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Dirichlet process approach for radio-based simultaneous localization and mapping",
+      "authors": [
+        "Jaebok Lee",
+        "Hyowon Kim",
+        "Henk Wymeersch",
+        "Sunwoo Kim"
+      ],
+      "arxiv": "2107.00864",
+      "version": 1,
+      "submitted": "2021-07-02",
+      "updated": "2021-07-02",
+      "doi": "10.1109/jcs57290.2023.10107464",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "52d1808f99f528ce2ec11b7d5544752e4b63293d5379700536b4b3308f36bd49",
+      "review": {
+        "summary": "A Dirichlet process clusters mmWave measurement birth points over time to identify reflectors and map landmarks, handling false alarms and changing measurement cardinality.",
+        "method": "Generates birth points from vehicle mmWave measurements and applies Dirichlet process clustering to classify objects over time.",
+        "assumptions": "The setting uses vehicle-received 5G mmWave signals reflected from objects. Other known quantities, clocks, and motion priors are not stated.",
+        "limitations": "Evaluation is by simulation and comparison with Rao-Blackwellized probability hypothesis density SLAM. Other validation scope is not stated.",
+        "relevance": "Compare reflector clustering with virtual-anchor association and joint pose-map inference using belief propagation, PMBM, graph optimization, or RF Gaussian splatting.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "22cd0bc8682d1cf63b",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "RxGS: Receiver-Generalizable 3D Gaussian Splatting for Radio-Frequency Data Synthesis",
+      "authors": [
+        "Kang Yang",
+        "Mani Srivastava"
+      ],
+      "arxiv": "2605.24290",
+      "version": 2,
+      "submitted": "2026-05-22",
+      "updated": "2026-11-02",
+      "topic": "RF splatting",
+      "tags": [],
+      "match": 55,
+      "abstract_hash": "e11ede202d50357b13ac9509f16e7fbd68c74a8554eb90e2d8748f188f8e62b3",
+      "review": {
+        "summary": "RxGS shares Gaussian geometry across receivers and models receiver-conditioned radio radiance to synthesize signals at held-out receiver positions.",
+        "method": "It learns receiver-independent geometry, freezes it, then applies global and local receiver-conditioned radiance branches.",
+        "assumptions": "The scene is surveyed, and evaluation concerns receiver positions excluded from training within that scene.",
+        "limitations": "The abstract describes RF synthesis, not joint estimation of pose and environment.",
+        "relevance": "Compare receiver-conditioned synthesis with joint estimation using delay-angle observations, especially whether geometry is inferred or supplied by a surveyed scene.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "25f4d04ff82f95a34a",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Radio SLAM for 6G Systems at THz Frequencies: Design and Experimental Validation",
+      "authors": [
+        "Marina Lotti",
+        "Gianni Pasolini",
+        "Anna Guerra",
+        "Francesco Guidi",
+        "Raffaele D'Errico",
+        "Davide Dardari"
+      ],
+      "arxiv": "2212.12388",
+      "version": 1,
+      "submitted": "2022-12-23",
+      "updated": "2022-12-23",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Measurements"
+      ],
+      "match": 79,
+      "abstract_hash": "d49834681ca450d823c5bd17bde986daa1ee783007a137212c5630b927cc2157",
+      "review": {
+        "summary": "Presents radio SLAM algorithms that map indoor environments and locate a mobile device using measurements from a THz radar, with experimental assessment.",
+        "method": "Characterizes indoor THz backscattering and applies image-processing-derived SLAM algorithms to real-world radar measurements.",
+        "assumptions": "Uses a mobile THz radar that steers a narrow antenna beam and collects echoes from objects and walls.",
+        "limitations": "The abstract describes a radar-echo setting, not estimation from multipath delay and angles in a communication link.",
+        "relevance": "Compare radar-based echo mapping and trajectory estimation with multipath measurement models, virtual anchors, or belief-propagation radio SLAM.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "277574708c9720aec2",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "arXiv"
+      ],
+      "title": "Direct Multipath-Based SLAM",
+      "authors": [
+        "Mingchao Liang",
+        "Erik Leitinger",
+        "Florian Meyer"
+      ],
+      "arxiv": "2409.20552",
+      "version": 1,
+      "submitted": "2024-09-30",
+      "updated": "2024-09-30",
+      "doi": "10.1109/tsp.2025.3552747",
+      "issued": "2025",
+      "venue": "IEEE Transactions on Signal Processing",
+      "kind": "journal-article",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Belief propagation",
+        "Factor graphs",
+        "Measurements"
+      ],
+      "match": 91,
+      "abstract_hash": "38bf138e2adee54ca422ce4ba1c7398e85c59f9b4ecf25e66a9cc1659d367702",
+      "review": {
+        "summary": "Presents multipath-based SLAM that processes received radio signals directly, using a factor-graph statistical model and belief propagation to estimate agent positions and reflecting features.",
+        "method": "Builds a factor graph from a statistical model of received signals and develops an efficient belief-propagation method without channel-estimator preprocessing.",
+        "assumptions": "Evaluates single-input, single-output scenarios using synthetic and real data.",
+        "limitations": "Scope is multipath-based SLAM from received signals. The abstract does not specify joint estimation of clocks or motion priors.",
+        "relevance": "Compare direct signal processing and belief propagation with delay-and-angle measurements, virtual-anchor mapping, and graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "2896b489dd24c25373",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Robust and Efficient Bayesian Approach for Snapshot Radio Slam",
+      "authors": [
+        "Xi Zhang",
+        "Ossi Kaltiokallio",
+        "Yu Ge",
+        "Henk Wymeersch",
+        "Mikko Valkama"
+      ],
+      "doi": "10.1109/icl-gnss65520.2025.11046111",
+      "issued": "2025-06-10",
+      "venue": "2025 International Conference on Localization and GNSS (ICL-GNSS)",
+      "kind": "proceedings-article",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Snapshot"
+      ],
+      "match": 79
+    },
+    {
+      "id": "29e851e6784cb190fc",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "OpenAlex"
+      ],
+      "title": "Low-Complexity Snapshot Radio SLAM for UAV-RIS-Assisted ISAC Systems via Tensor Analysis",
+      "authors": [
+        "Xin Luo",
+        "Jianhe Du",
+        "Yuanzhi Chen",
+        "Yalin Guan",
+        "Xingwang Li",
+        "Arumugam Nallanathan"
+      ],
+      "doi": "10.1109/tvt.2026.3697225",
+      "issued": "2026-10",
+      "venue": "IEEE Transactions on Vehicular Technology",
+      "kind": "journal-article",
+      "openalex": "W7162414260",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Snapshot",
+        "ISAC"
+      ],
+      "match": 82,
+      "abstract_hash": "6b8fa8121b19d2ef8609c62924ed54d279bbd6a77a9f7cae919bd7b27caba3f9",
+      "review": {
+        "summary": "Proposes snapshot radio SLAM for UAV-RIS-assisted ISAC, using tensor decomposition for channel estimation and geometry-constrained robust estimation.",
+        "method": "Uses hierarchical nested PARAFAC decomposition, followed by two-stage robust SLAM based on extracted geometric parameters.",
+        "assumptions": "The setting is a UAV-mounted RIS-assisted ISAC system. The abstract identifies RSS distortion as an amplitude-model mismatch source.",
+        "limitations": "The stated scope is a snapshot UAV-RIS-assisted ISAC framework, not general multipath pose and environment estimation.",
+        "relevance": "Compare its tensor-extracted geometric parameters and robust SLAM with delay-and-angle-based pose and environment estimation, including the role of amplitude information.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "2b99a9a0bac3212b61",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Cooperative mmWave PHD-SLAM with Moving Scatterers",
+      "authors": [
+        "Hyowon Kim",
+        "Jaebok Lee",
+        "Yu Ge",
+        "Fan Jiang",
+        "Sunwoo Kim",
+        "Henk Wymeersch"
+      ],
+      "arxiv": "2106.11515",
+      "version": 2,
+      "submitted": "2021-06-22",
+      "updated": "2021-06-23",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "384e9f04a76e4ffaea3cf1c5e82e5e74e2bae1e805212d450b429552d6b65991",
+      "review": {
+        "summary": "A cooperative mmWave multiple-model PHD-SLAM filter addresses moving vehicle scatterers through local map-PHD updates and base-station fusion, with simulation comparisons.",
+        "method": "Updates vehicle-state correction using local vehicle-scatterer map PHDs and fuses uploaded map PHDs using arithmetic averaging.",
+        "assumptions": "The scenario uses multiple vehicles and a base station. Other known quantities, clock assumptions, and motion priors are not stated.",
+        "limitations": "The abstract evaluates the method in simulation and focuses on moving vehicle scatterers in vehicular scenarios.",
+        "relevance": "Compare its cooperative PHD map fusion with joint pose-and-environment methods using multipath delay and angles, virtual anchors, PMBM, or graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "2f00020d4695c6cefd",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Multi-agent Radio SLAM: A Point Cloud-based Approach",
+      "authors": [
+        "Seyeon Lee",
+        "Kyeong-Ju Cha",
+        "Hyunwoo Park",
+        "Sunwoo Kim"
+      ],
+      "doi": "10.1109/ictc66702.2025.11388302",
+      "issued": "2025-10-14",
+      "venue": "2025 16th International Conference on Information and Communication Technology Convergence (ICTC)",
+      "kind": "proceedings-article",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76
+    },
+    {
+      "id": "319aceab6f92a2bfb9",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Multipath-Based SLAM Exploiting Extended Object Estimation and Classification",
+      "authors": [
+        "Shiyu Zhai",
+        "Jiancun Fan",
+        "Jiawei Gao",
+        "Gang Dai"
+      ],
+      "doi": "10.1109/twc.2025.3557580",
+      "issued": "2025-08",
+      "venue": "IEEE Transactions on Wireless Communications",
+      "kind": "journal-article",
+      "topic": "Multipath SLAM",
+      "tags": [],
+      "match": 82
+    },
+    {
+      "id": "35aaf41deec52d5abd",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "End-to-end Radio SLAM for Autonomous Systems",
+      "authors": [
+        "Kyeong-Ju Cha",
+        "Hyunwoo Park",
+        "Wankyu Choe",
+        "Soonmin Hwang",
+        "Sunwoo Kim"
+      ],
+      "doi": "10.1109/sips66314.2025.11261314",
+      "issued": "2025-11-01",
+      "venue": "2025 IEEE Workshop on Signal Processing Systems (SiPS)",
+      "kind": "proceedings-article",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76
+    },
+    {
+      "id": "41e68b259d4c672f0d",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Ror-Slam: Uwb Radar-Based Object Recognition for Feature-Based Slam",
+      "authors": [
+        "Charith Premachandra",
+        "Achala Athukorala",
+        "Chau Yuen",
+        "U-Xuan Tan"
+      ],
+      "doi": "10.2139/ssrn.5147698",
+      "issued": "2025",
+      "kind": "posted-content",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76
+    },
+    {
+      "id": "42e6ebc67bfbb52c23",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "arXiv"
+      ],
+      "title": "Exploiting Double-Bounce Paths in Snapshot Radio SLAM: Bounds, Algorithms and Experiments",
+      "authors": [
+        "Xi Zhang",
+        "Yu Ge",
+        "Ossi Kaltiokallio",
+        "Musa Furkan Keskin",
+        "Henk Wymeersch",
+        "Mikko Valkama"
+      ],
+      "arxiv": "2603.02832",
+      "version": 1,
+      "submitted": "2026-03-03",
+      "updated": "2026-03-03",
+      "doi": "10.1109/twc.2026.3713594",
+      "issued": "2026",
+      "venue": "IEEE Transactions on Wireless Communications",
+      "kind": "journal-article",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Snapshot",
+        "Multi-bounce"
+      ],
+      "match": 88,
+      "abstract_hash": "ce08c97fc3a67cd48a6d3c3bf93f0d6cb0789cc071e71f157291b168750cb6f3",
+      "review": {
+        "summary": "Derives bounds and proposes an algorithm for joint UE-state and landmark estimation using double-bounce paths in snapshot radio SLAM.",
+        "method": "Derives a CRB and identifies double-bounce paths for joint UE and landmark estimation.",
+        "assumptions": "Studies bistatic snapshot radio SLAM with LoS, single-bounce and double-bounce paths.",
+        "limitations": "Focuses on double-bounce paths and snapshot estimation, not the specified belief-propagation, PMBM, graph-optimization or RF-splatting methods.",
+        "relevance": "Compare its multipath path model, joint estimates and validation with approaches using delays, angles, virtual anchors and other inference frameworks.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "43799bbf2efbae7c88",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Beyond Optical Models: Wave-Aware Gaussian Splatting with Two-Bounce Transport for RF Relighting",
+      "authors": [
+        "Hailiang Lu",
+        "Hongyu Mu",
+        "Wei Xu",
+        "Jie Liu",
+        "Yao Yao",
+        "Xun Cao",
+        "Jianhua Zhang"
+      ],
+      "arxiv": "2611.38587",
+      "version": 1,
+      "submitted": "2026-11-28",
+      "updated": "2026-11-28",
+      "topic": "RF splatting",
+      "tags": [
+        "Multi-bounce"
+      ],
+      "match": 58,
+      "abstract_hash": "5537c2158ddb931d7f7f9a83b60abbd50fca549c3ae5c043d8191eb3ffc7f68b",
+      "review": {
+        "summary": "Introduces RF Gaussian splatting for field relighting, modeling surface scattering with an electromagnetic BRDF and using two-bounce transport to enrich direction pairs.",
+        "method": "Combines an SPM-derived differentiable electromagnetic BRDF with a 2DGS two-bounce framework.",
+        "assumptions": "Addresses fixed base-station deployments with limited transmitter-position data and uses a point-source assumption in the described setting.",
+        "limitations": "Focuses on received angular power spectra for unseen transmitter positions, not joint localization and mapping.",
+        "relevance": "Compare its wave-aware two-bounce field model with RF Gaussian splatting methods that jointly estimate pose and environment from multipath delays and angles.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "482ff1f55fdb95638e",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Neural Representation for Wireless Radiation Field Reconstruction: A 3D Gaussian Splatting Approach",
+      "authors": [
+        "Chaozheng Wen",
+        "Jingwen Tong",
+        "Yingdong Hu",
+        "Zehong Lin",
+        "Jun Zhang"
+      ],
+      "arxiv": "2412.04832",
+      "version": 4,
+      "submitted": "2024-12-06",
+      "updated": "2025-03-24",
+      "topic": "RF splatting",
+      "tags": [],
+      "match": 55,
+      "abstract_hash": "f38e76aa794d8301f7f7d1e3cbc2007a740385b703f3e94f2364f32f0d454bd5",
+      "review": {
+        "summary": "Introduces Gaussian-splatting frameworks for wireless radiation-field reconstruction, with an enhanced version incorporating electromagnetic wave physics to model signal variations.",
+        "method": "Uses 3D Gaussian primitives and neural networks, then deformable Gaussians and electromagnetic wave physics, to reconstruct fields and synthesize spatial spectra.",
+        "assumptions": "Not stated in the abstract.",
+        "limitations": "The initial framework has difficulty capturing high-frequency signal variations caused by complex multipath effects.",
+        "relevance": "Compare its field reconstruction and spatial-spectrum outputs with joint estimation of pose, environment, and multipath delay and angles.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "4a134cfc92afed43a6",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Leveraging mmWave Imaging and Communications for Simultaneous Localization and Mapping",
+      "authors": [
+        "Mohammed Aladsani",
+        "Ahmed Alkhateeb",
+        "Georgios C. Trichopoulos"
+      ],
+      "arxiv": "1811.07097",
+      "version": 1,
+      "submitted": "2018-11-17",
+      "updated": "2018-11-17",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "b352c52379c917c34667fc2bbe1e458ce78f8328b292363737be5054c968380f",
+      "review": {
+        "summary": "Combines mmWave imaging with pilot-derived path angles and delays to localize users and map objects from a single antenna array, including users reached through multiple reflections.",
+        "method": "Projects estimated angle-of-arrival and time-of-arrival onto a high-resolution three-dimensional mmWave image.",
+        "assumptions": "Uses one antenna array, uplink pilot signaling, and mmWave images; prior environment knowledge and a user-side antenna array are not required.",
+        "limitations": "Scope is image-assisted localization and mapping; virtual anchors, belief propagation, PMBM, graph optimization, and RF Gaussian splatting are not stated.",
+        "relevance": "Compare image-projected path angles and delays with joint radio pose and environment estimation using virtual anchors and probabilistic or graph-based methods.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "4a64dc108ceadcbf01",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Reconfigurable Holographic Surface Aided Wireless Simultaneous Localization and Mapping",
+      "authors": [
+        "Haobo Zhang",
+        "Ziang Yang",
+        "Hongliang Zhang",
+        "Boya Di",
+        "Lingyang Song"
+      ],
+      "arxiv": "2401.03453",
+      "version": 2,
+      "submitted": "2024-01-07",
+      "updated": "2024-01-16",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "8f74775cb09aa417e085e09fdd132273964e65fb4e136e091362639fc2dec90c",
+      "review": {
+        "summary": "Proposes wireless SLAM aided by a reconfigurable holographic surface, with a tailored beam-steering method and corresponding SLAM algorithm.",
+        "method": "Uses an RHS-specific radiation model, beam steering for environmental sensing, and a corresponding SLAM algorithm.",
+        "assumptions": "The RHS uses amplitude-controlled radiation elements series-fed by surface waves, unlike phased arrays.",
+        "limitations": "Results are from simulation and focus on RHS-aided beam steering and localization accuracy.",
+        "relevance": "Compare its sensing and SLAM formulation with multipath delay-angle mapping, virtual anchors, and joint environment estimation.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "4b1d84e8485da2392f",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "arXiv"
+      ],
+      "title": "Adaptive Multipath-Based SLAM for Distributed MIMO Systems",
+      "authors": [
+        "Xuhong Li",
+        "Benjamin J. B. Deutschmann",
+        "Erik Leitinger",
+        "Florian Meyer"
+      ],
+      "arxiv": "2506.21798",
+      "version": 2,
+      "submitted": "2025-06-26",
+      "updated": "2026-03-27",
+      "doi": "10.1109/twc.2026.3679142",
+      "issued": "2026",
+      "venue": "IEEE Transactions on Wireless Communications",
+      "kind": "journal-article",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Factor graphs",
+        "Multi-bounce"
+      ],
+      "match": 88,
+      "abstract_hash": "ca976bae1bec30ed812813ae724b2c1456ed559bae35c9919f07fa0911d55e1b",
+      "review": {
+        "summary": "A Bayesian multipath SLAM method jointly estimates agent state and map features, using adaptive detection and message passing to fuse path information in nonconvex RF environments.",
+        "method": "A factor graph and sum-product message passing estimate map features and agent state, with amplitude-based adaptive detection and soft ray tracing.",
+        "assumptions": "Models dependencies between map features and propagation paths. Clock, motion-prior, and radio assumptions are not stated.",
+        "limitations": "Focuses on distributed MIMO and reflective-surface mapping. Validation is limited to synthetic and real RF measurements in described scenarios.",
+        "relevance": "Compare its joint Bayesian estimator and path-fusion strategy with delay-angle SLAM using virtual anchors, PMBM, graph optimization, or RF Gaussian splatting.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "4ebadbda24b9c63103",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Iterated Posterior Linearization PMB Filter for 5G SLAM",
+      "authors": [
+        "Yu Ge",
+        "Yibo Wu",
+        "Fan Jiang",
+        "Ossi Kaltiokallio",
+        "Jukka Talvitie",
+        "Mikko Valkama",
+        "Lennart Svensson",
+        "Henk Wymeersch"
+      ],
+      "arxiv": "2112.02575",
+      "version": 1,
+      "submitted": "2021-12-05",
+      "updated": "2021-12-05",
+      "topic": "Radio SLAM",
+      "tags": [
+        "PMBM / RFS"
+      ],
+      "match": 79,
+      "abstract_hash": "2c826ec0c10fb475a2441e55b06cb1f1c46e19708137c75ca68b7e1807bffeee",
+      "review": {
+        "summary": "Introduces posterior-based measurement linearization within a Poisson multi-Bernoulli SLAM filter and reports simulation-based accuracy and precision improvements.",
+        "method": "Implements iterated posterior linearization in a Poisson multi-Bernoulli SLAM filter to address nonlinear measurement models.",
+        "assumptions": "The abstract describes 5G mmWave SLAM and simulation results. Known quantities, clock assumptions, and motion priors are not stated.",
+        "limitations": "Focuses on measurement linearization within a PMB filter. Joint pose and environment estimation details and validation beyond simulation are not stated.",
+        "relevance": "Compare its posterior linearization within PMB inference with delay-and-angle models, virtual anchors, belief propagation, graph optimization, and RF Gaussian splatting.",
+        "priority": "Supporting",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "4ec56a0db783e99ab4",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "OpenAlex",
+        "arXiv"
+      ],
+      "title": "Double-Bounce Multi-Type Landmarks Batch Radio SLAM via MCMC and Graph-Based Optimization",
+      "authors": [
+        "Zhibo Duan",
+        "Jiancun Fan",
+        "Yulin Fu",
+        "Shiyu Zhai",
+        "Jie Luo"
+      ],
+      "arxiv": "2611.38662",
+      "version": 1,
+      "submitted": "2026-11-28",
+      "updated": "2026-11-28",
+      "openalex": "W7241978098",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "PMBM / RFS",
+        "Factor graphs",
+        "Snapshot",
+        "Data association",
+        "Multi-bounce",
+        "Measurements"
+      ],
+      "match": 94,
+      "abstract_hash": "34a8b6b76d07027df3b6f32cfee0653a9fb1fb12002a97543218d34111e8a214",
+      "review": {
+        "summary": "Develops batch radio SLAM using double-bounce multipath, multi-type landmarks, MCMC association and type inference, and graph optimization of trajectory and map.",
+        "method": "Combines a random finite set posterior, a two-stage MCMC sampler, conditional GraphSLAM, and cross-sample marginalization to produce a PMB map.",
+        "assumptions": "Models double-bounce paths involving planar walls and point scatterers, with cross-scan data association and landmark-type uncertainty.",
+        "limitations": "Scope is batch SLAM with double-bounce paths and the stated reflector types, including occluded-landmark identifiability issues.",
+        "relevance": "Compare its multipath observation model, PMB map, and graph optimization with delay-angle estimation and virtual-anchor belief propagation.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      },
+      "deep_review": {
+        "fields": {
+          "method": {
+            "note": "The batch method alternates association sampling and graph optimization, then fuses trajectory and landmark map samples.",
+            "section": "S3.SS2",
+            "heading": "III-B Overall Alternating Batch Framework"
+          },
+          "assumptions": {
+            "note": "The model assumes a known base station pose, synchronized clocks, and an odometry-driven motion model.",
+            "section": "S2.SS1",
+            "heading": "II-A System Configuration and Sensor Motion Model"
+          },
+          "limitations": {
+            "note": "In the hallway experiment, path categories were inferred offline because ray-interaction and landmark ground truth were unavailable.",
+            "section": "S6.SS4",
+            "heading": "VI-D Real-World 60 GHz Experimental Validation"
+          },
+          "relevance": {
+            "note": "Compare batch graph optimization with belief propagation for joint pose and map estimation under occlusion, focusing on missed landmarks.",
+            "section": "S6.SS2",
+            "heading": "VI-B Ray-Tracing Results: Localization, Mapping, and Bounds"
+          }
+        },
+        "model": "gpt-6.1-terra",
+        "version": 1,
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "5b69669af0f3b4a24a",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "GSRF: Complex-Valued 3D Gaussian Splatting for Efficient Radio-Frequency Data Synthesis",
+      "authors": [
+        "Kang Yang",
+        "Gaofeng Dong",
+        "Sijie Ji",
+        "Wan Du",
+        "Mani Srivastava"
+      ],
+      "arxiv": "2502.01826",
+      "version": 3,
+      "submitted": "2025-02-03",
+      "updated": "2025-11-06",
+      "topic": "RF splatting",
+      "tags": [],
+      "match": 55,
+      "abstract_hash": "75bc934cbcad612b2b4cfc6527683860a7eed30abfb737d5742488bbc179cb70",
+      "review": {
+        "summary": "GSRF adapts complex-valued 3D Gaussian splatting to synthesize RF data from transmitter and receiver positions, modeling directional and phase-dependent propagation.",
+        "method": "Uses complex-valued Gaussians, a hybrid Fourier-Legendre basis, orthographic splatting, and wavefront-based complex ray tracing.",
+        "assumptions": "Transmitter and receiver positions are given for RF data synthesis.",
+        "limitations": "Scope is RF data synthesis, not joint pose and environment estimation.",
+        "relevance": "Compare its propagation representation with joint estimation methods using multipath delays and angles, virtual anchors, or graph optimization.",
+        "priority": "Supporting",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "5bcad3027c40eec44c",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "3D Gaussian Splatting: A New Paradigm for Wireless Environment Representation",
+      "authors": [
+        "Jinya Zhang",
+        "Jiajia Guo",
+        "Chao-Kai Wen",
+        "Shi Jin"
+      ],
+      "arxiv": "2611.01122",
+      "version": 1,
+      "submitted": "2026-10-31",
+      "updated": "2026-10-31",
+      "topic": "RF splatting",
+      "tags": [
+        "Measurements"
+      ],
+      "match": 58,
+      "abstract_hash": "b8fcf609f020c04e5001b80cb48e58785b609a981f215ebedb7aeeb064179016",
+      "review": {
+        "summary": "This article presents a framework and research perspective on 3D Gaussian splatting for wireless environment representation and communication or sensing tasks.",
+        "method": "It formulates a unified representation framework, surveys task applicability and deployment considerations, and identifies emerging directions.",
+        "assumptions": "Not stated in the abstract.",
+        "limitations": "The abstract gives a systematic perspective rather than a specific joint pose-and-environment estimation method.",
+        "relevance": "Compare its representation framework with virtual-anchor maps estimated through delay-angle data and belief propagation, PMBM, or graph optimization.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "5eed673150d2e8dd8f",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Multipath Identification, User Localization, and Environment Mapping in Radio SLAM",
+      "authors": [
+        "Boyang Hu",
+        "Hui Tian",
+        "Wei Ni",
+        "Shaoshuai Fan",
+        "Wanli Ni",
+        "Ekram Hossain"
+      ],
+      "doi": "10.1109/tcomm.2024.3393977",
+      "issued": "2024-10",
+      "venue": "IEEE Transactions on Communications",
+      "kind": "journal-article",
+      "topic": "Multipath SLAM",
+      "tags": [],
+      "match": 82
+    },
+    {
+      "id": "60d820684f1f63b682",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Clock and Orientation-Robust Simultaneous Radio Localization and Mapping at Millimeter Wave Bands",
+      "authors": [
+        "Felipe Gómez-Cuba",
+        "Gonzalo Feijoo-Rodríguez",
+        "Nuria González-Prelcic"
+      ],
+      "arxiv": "2212.13477",
+      "version": 1,
+      "submitted": "2022-12-27",
+      "updated": "2022-12-27",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "79078eb4eedada6050cf0d2a8527632618e49122412c77b05259f6de2601865b",
+      "review": {
+        "summary": "Proposes millimeter-wave radio SLAM using sparse multipath angle and delay estimates to jointly estimate receiver state, clock offset, orientation, and map.",
+        "method": "Uses high-resolution AoA, TDoA, and AoD estimates with compressed sensing to estimate receiver state and clock offset.",
+        "assumptions": "Operates without clock synchronization, known receiver orientation, multiple anchors, or two-way protocols.",
+        "limitations": "Evaluated in a realistic typical channel simulation, as stated in the abstract.",
+        "relevance": "Compare its delay-and-angle radio-SLAM formulation and clock handling with joint pose and environment estimation using virtual anchors or graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "64ad5ba0afef0b136e",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Exploiting Diffuse Multipath in 5G SLAM",
+      "authors": [
+        "Yu Ge",
+        "Hyowon Kim",
+        "Fuxi Wen",
+        "Lennart Svensson",
+        "Sunwoo Kim",
+        "Henk Wymeersch"
+      ],
+      "arxiv": "2006.15603",
+      "version": 1,
+      "submitted": "2020-06-28",
+      "updated": "2020-06-28",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "PMBM / RFS"
+      ],
+      "match": 85,
+      "abstract_hash": "8e74504f39387a84e21b22ec1dad2494349f1aa139461f75779a44bcceb7e9c6",
+      "review": {
+        "summary": "Uses both specular and diffuse multipath for landmark mapping in a 5G SLAM formulation based on a Poisson multi-Bernoulli mixture.",
+        "method": "Incorporates all available multipath signals from each landmark into a Poisson multi-Bernoulli mixture for 5G SLAM.",
+        "assumptions": "The setting uses 5G mmWave signals and measurements containing specular and diffuse multipath components.",
+        "limitations": "Evidence is limited to simulation results; further implementation details are not stated in the abstract.",
+        "relevance": "Compare diffuse-multipath treatment and PMBM mapping with joint pose and environment estimation from delays, angles, and virtual anchors.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "658b274948917f30e4",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "OpenAlex"
+      ],
+      "title": "Radio SLAM-Based Tightly-Coupled 5G RSS/GNSS/INS Fusion Positioning Framework for GNSS-Degraded Scenarios",
+      "authors": [
+        "Hanming Zhang",
+        "Jialun Li",
+        "Sun Chao",
+        "Guanyu Xu",
+        "Yilin Sun",
+        "Tuoyuan Wang",
+        "Wei Niu",
+        "Wenquan Feng",
+        "Lu Bai"
+      ],
+      "doi": "10.33012/2026.20851",
+      "openalex": "W7220861978",
+      "issued": "2026-10-07",
+      "venue": "Proceedings of the Satellite Division's International Technical Meeting (Online)/Proceedings of the Satellite Division's International Technical Meeting (CD-ROM)",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "f23c95188b3bdc1e507022f011046ffa86e4644c6e272f40f21088b4d7d7b529",
+      "review": {
+        "summary": "Presents radio SLAM that estimates base-station coordinates and radio-power parameters while fusing RSS, GNSS, and inertial navigation.",
+        "method": "Uses a log-distance path-loss model and Levenberg-Marquardt estimation to build a radio map, with adaptive ESKF fusion.",
+        "assumptions": "During calibration, GNSS is available. The model uses a log-distance path-loss model.",
+        "limitations": "The framework uses RSS with GNSS and inertial fusion, rather than multipath delay-and-angle measurements.",
+        "relevance": "Compare its joint radio-map and navigation estimation with multipath-based joint pose and environment estimation, including the different measurement models.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "65d1fada80dbabc6fd",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Simultaneous Localization and Mapping Using Active mmWave Sensing in 5G NR",
+      "authors": [
+        "Tao Du",
+        "Jie Yang",
+        "Fan Liu",
+        "Jiaxiang Guo",
+        "Shuqiang Xia",
+        "Chao-Kai Wen",
+        "Shi Jin"
+      ],
+      "arxiv": "2507.04662",
+      "version": 1,
+      "submitted": "2025-07-07",
+      "updated": "2025-07-07",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "ec35770ac927f8ea4a444be956e98a090c44594418e382df6eed44d9a943e1dd",
+      "review": {
+        "summary": "Uses active mmWave 5G NR sensing to generate point clouds, register terminal poses, and reconstruct a radio map through loop closure and pose graph optimization.",
+        "method": "Extracts point clouds from power delay profiles across beam directions, calibrates hardware delays, then applies registration, loop closure, and pose graph optimization.",
+        "assumptions": "Hardware delays are calibrated using predefined target points. Pose estimation uses point clouds from continuous trajectory viewpoints.",
+        "limitations": "Uses active point-cloud sensing rather than passive multipath-based estimation with virtual anchors.",
+        "relevance": "Compare active point-cloud mapping and pose-graph optimization with joint delay-and-angle virtual-anchor SLAM, distinguishing their sensing representations.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "65d79aae948756e3ff",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "arXiv"
+      ],
+      "title": "Robust Snapshot Radio SLAM",
+      "authors": [
+        "Ossi Kaltiokallio",
+        "Elizaveta Rastorgueva-Foi",
+        "Jukka Talvitie",
+        "Yu Ge",
+        "Henk Wymeersch",
+        "Mikko Valkama"
+      ],
+      "arxiv": "2404.10291",
+      "version": 1,
+      "submitted": "2024-04-16",
+      "updated": "2024-04-16",
+      "doi": "10.1109/tvt.2024.3524118",
+      "issued": "2025-05",
+      "venue": "IEEE Transactions on Vehicular Technology",
+      "kind": "journal-article",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Snapshot",
+        "Measurements"
+      ],
+      "match": 82,
+      "abstract_hash": "fa2e6cb989083a03c5ba2e18b3f21d8540ce96d7411e81469eafca234222ad44",
+      "review": {
+        "summary": "Proposes robust snapshot radio SLAM that estimates UE state, environment map, and LoS presence while detecting outliers in mixed LoS and NLoS conditions.",
+        "method": "Uses a robust snapshot estimation approach to identify outliers and the LoS path while estimating UE state and the map.",
+        "assumptions": "Considers mixed LoS and NLoS environments. Motion priors, clock assumptions, and radio configuration are not stated.",
+        "limitations": "Scope is snapshot radio SLAM with LoS detection and outlier robustness.",
+        "relevance": "Compare its snapshot robustness and LoS modeling with joint delay-angle virtual-anchor estimation, belief propagation, and graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "67067fa26c0daa3563",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Neural RF SLAM for unsupervised positioning and mapping with channel state information",
+      "authors": [
+        "Shreya Kadambi",
+        "Arash Behboodi",
+        "Joseph B. Soriaga",
+        "Max Welling",
+        "Roohollah Amiri",
+        "Srinivas Yerramalli",
+        "Taesang Yoo"
+      ],
+      "arxiv": "2203.08264",
+      "version": 1,
+      "submitted": "2022-03-15",
+      "updated": "2022-03-15",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Virtual anchors"
+      ],
+      "match": 79,
+      "abstract_hash": "c6ae81b9c2ae858d9f32d18c950d943ba00cf32ec36e6c0df0b722dc401d193c",
+      "review": {
+        "summary": "Introduces unsupervised neural RF-SLAM that infers user locations and virtual-anchor maps from CSI-derived time of flights, with isometric ambiguity.",
+        "method": "Trains an encoder-decoder end-to-end to predict user locations and reconstruct time of flights using a virtual-anchor propagation model.",
+        "assumptions": "The input is CSI with no location labels. The setting uses a single-anchor SISO setup and mapping is recovered up to isometry.",
+        "limitations": "Reported validation uses synthetic ray-tracing datasets and focuses on time-of-flight reconstruction rather than joint delay-and-angle estimation.",
+        "relevance": "Compare its learned virtual-anchor representation and identifiability with explicit multipath delay-and-angle estimation, belief propagation, and graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "6b880e8aaf90f7491a",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "OpenAlex"
+      ],
+      "title": "Radio-Based Simultaneous Localization and Mapping Exploiting Low-Complexity Angular Information",
+      "authors": [
+        "Benedikt J. Müller",
+        "Armin Dammann",
+        "Martin Schmidhammer",
+        "Michael Walter",
+        "Siwei Zhang",
+        "Christian Gentner"
+      ],
+      "doi": "10.1109/vtc2026-fall68024.2026.11758084",
+      "openalex": "W7172070834",
+      "issued": "2026-09-01",
+      "venue": "IEEE Vehicular Technology Conference",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Snapshot",
+        "Virtual anchors"
+      ],
+      "match": 82,
+      "abstract_hash": "6f63a0690badd3460601d0adb078c33cdd02afbb145c7a927ab39880259c7a47",
+      "review": {
+        "summary": "Compares PDoA and Doppler angular information for jointly estimating a moving receiver and environmental reflection points using multipath measurements.",
+        "method": "Combines distance with PDoA, Doppler, or both, using initialization, multi-hypothesis tracking, and self-localization.",
+        "assumptions": "Uses a two-antenna receiver array and a simple ranging protocol. Other known quantities and priors are not stated.",
+        "limitations": "The reported evidence is from simulations. The abstract does not specify delay-based measurements, belief propagation, PMBM, or graph optimization.",
+        "relevance": "Compare direct reflection-point tracking and angular measurements with joint pose-and-map estimation using multipath delay and angles.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "6c11e4600f45dd3587",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "OpenAlex"
+      ],
+      "title": "Observability Analysis for Resolving Global Ambiguities in Map-assisted Radio SLAM",
+      "authors": [
+        "Zhen Lyu",
+        "Guohao Zhang"
+      ],
+      "doi": "10.1109/ipin72673.2026.11772540",
+      "issued": "2026-10",
+      "venue": "2026 International Conference on Indoor Positioning and Indoor Navigation (IPIN)",
+      "kind": "proceedings-article",
+      "openalex": "W7225911935",
+      "topic": "Theory",
+      "tags": [],
+      "match": 70,
+      "abstract_hash": "a67f1685796f4689bedc69b18c13198b234fbbabe4c3fb12a2ae7bed0af1b5ef",
+      "review": {
+        "summary": "Analyzes observability in map-assisted radio SLAM and reports that floorplan priors resolve global translation and rotation ambiguities.",
+        "method": "Constructs a CIR measurement model and compares map-assisted and mapless models using observability analysis and filter simulations.",
+        "assumptions": "The map-assisted model incorporates floorplan priors. The abstract does not state clock or motion assumptions.",
+        "limitations": "The work focuses on observability with floorplan priors, not virtual anchors, belief propagation, PMBM, or graph optimization.",
+        "relevance": "Compare its use of CIR and map priors with joint pose and environment estimation from multipath delay and angles, especially global ambiguity resolution.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "6d7f110f8e201e5987",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Team Channel-SLAM: A Cooperative Mapping Approach to Vehicle Localization",
+      "authors": [
+        "Xinghe Chu",
+        "Zhaoming Lu",
+        "Luhan Wang",
+        "Xiangming Wen",
+        "David Gesbert"
+      ],
+      "arxiv": "2004.08078",
+      "version": 1,
+      "submitted": "2020-04-17",
+      "updated": "2020-04-17",
+      "topic": "Multipath SLAM",
+      "tags": [],
+      "match": 82,
+      "abstract_hash": "36ad586ea94e4642360d49aeedc541ffd4d777fe0f24eda09501d91229fdeb86",
+      "review": {
+        "summary": "Cooperative Channel-SLAM combines multipath reflector correlations across vehicles with affinity propagation clustering and a cooperative particle filter for vehicle positioning.",
+        "method": "Uses affinity propagation clustering and a cooperative particle filter to exploit shared reflector correlations among neighboring vehicles.",
+        "assumptions": "Reflecting objects are stationary, and neighboring vehicles have correlated reflectors. Other known quantities and clock assumptions are not stated.",
+        "limitations": "Scope is cooperative vehicle positioning using multipath, rather than an explicit joint estimate of vehicle poses and reflector-map geometry.",
+        "relevance": "Compare its cooperative particle-filter representation of shared reflectors with joint pose and environment estimation using multipath delays, angles, virtual anchors, or graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "73f4ae18aa95d978a2",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Vehicle Localization via Cooperative Channel Mapping",
+      "authors": [
+        "Xinghe Chu",
+        "Zhaoming Lu",
+        "David Gesbert",
+        "Luhan Wang",
+        "Xiangming Wen"
+      ],
+      "arxiv": "2102.04852",
+      "version": 1,
+      "submitted": "2021-02-09",
+      "updated": "2021-02-09",
+      "topic": "Signal processing",
+      "tags": [],
+      "match": 56,
+      "abstract_hash": "df7bfb539d3ba8c90be2530a7c44ce75b8c9777c2cfd97c8206ec6740adda074",
+      "review": {
+        "summary": "Introduces cooperative Channel-SLAM for simultaneous positioning of multiple vehicles by selecting and estimating shared reflectors.",
+        "method": "Combines reflector selection and estimation with a team particle filter, exploiting correlations among reflectors around neighboring vehicles.",
+        "assumptions": "Many reflectors are stationary, and multiple neighboring vehicles participate in cooperative mapping.",
+        "limitations": "Focuses on cooperative vehicle positioning and reflector mapping, not broader environment reconstruction.",
+        "relevance": "Compare cooperative reflector estimation and particle filtering with joint pose-environment inference using multipath delays, angles, and virtual anchors.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "764867885b2d889c2d",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Wireless Indoor Simultaneous Localization and Mapping Using Reconfigurable Intelligent Surface",
+      "authors": [
+        "Ziang Yang",
+        "Haobo Zhang",
+        "Boya Di",
+        "Hongliang Zhang",
+        "Kaigui Bian",
+        "Lingyang Song"
+      ],
+      "arxiv": "2107.01582",
+      "version": 1,
+      "submitted": "2021-07-04",
+      "updated": "2021-07-04",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "958285d5df6397ee5bf5d8d7a68a0363f7098947cc0b540b153d0c4a0dfbd759",
+      "review": {
+        "summary": "An RIS-assisted indoor wireless SLAM system optimizes surface phase shifts to improve received signal strength and minimize localization error, evaluated in simulations.",
+        "method": "Formulates an RIS-assisted indoor SLAM optimization problem and designs an error minimization algorithm for phase-shift selection.",
+        "assumptions": "The RIS phase shifts can be configured. Other known quantities and clock or motion assumptions are not stated.",
+        "limitations": "The abstract reports simulations and does not specify propagation measurements, map representation, or validation outside simulation.",
+        "relevance": "Compare active RIS phase control with joint pose-and-environment estimation from multipath delay and angles, including virtual anchors and RF Gaussian splatting.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "76bbd8fa35538f5e82",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Integrated Multipath-Based SLAM: Unifying Multipath Components Extraction and State Estimation via Hybrid Message Passing",
+      "authors": [
+        "Shiyu Zhai",
+        "Jiancun Fan",
+        "Jiawei Gao",
+        "Jie Luo",
+        "Teng Sun"
+      ],
+      "doi": "10.1109/twc.2026.3653991",
+      "issued": "2026",
+      "venue": "IEEE Transactions on Wireless Communications",
+      "kind": "journal-article",
+      "topic": "Multipath SLAM",
+      "tags": [],
+      "match": 82
+    },
+    {
+      "id": "77b1df7dc23741bd36",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "A Belief Propagation Algorithm for Multipath-Based SLAM",
+      "authors": [
+        "Erik Leitinger",
+        "Florian Meyer",
+        "Franz Hlawatsch",
+        "Klaus Witrisal",
+        "Fredrik Tufvesson",
+        "Moe Z. Win"
+      ],
+      "arxiv": "1801.04463",
+      "version": 4,
+      "submitted": "2018-01-13",
+      "updated": "2019-08-29",
+      "doi": "10.1109/twc.2019.2937781",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Belief propagation",
+        "Factor graphs",
+        "Virtual anchors"
+      ],
+      "match": 91,
+      "abstract_hash": "920a1fb32b958a714aa537ea169acded7f665241ce3ca7a4a74afd3585de09a5",
+      "review": {
+        "summary": "A factor-graph Bayesian SLAM method uses belief propagation to associate specular multipath components with virtual anchors and jointly estimate agent and anchor positions.",
+        "method": "Builds a Bayesian factor graph and uses belief propagation to marginalize the joint posterior and detect virtual-anchor associations.",
+        "assumptions": "Models specular reflections from flat surfaces as virtual anchors. Physical-anchor positions may be unknown. Other clock and motion-prior assumptions are not stated.",
+        "limitations": "Scope is specular multipath and virtual-anchor SLAM; RF Gaussian splatting, PMBM, and graph-optimization alternatives are not described.",
+        "relevance": "Compare its joint agent and anchor estimation, association handling, and belief propagation with delay-and-angle estimation, PMBM, graph optimization, or RF Gaussian splatting.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "79cb5366b9394ea41f",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "A Computationally Efficient EK-PMBM Filter for Bistatic mmWave Radio SLAM",
+      "authors": [
+        "Yu Ge",
+        "Ossi Kaltiokallio",
+        "Hyowon Kim",
+        "Fan Jiang",
+        "Jukka Talvitie",
+        "Mikko Valkama",
+        "Lennart Svensson",
+        "Sunwoo Kim",
+        "Henk Wymeersch"
+      ],
+      "arxiv": "2109.03561",
+      "version": 1,
+      "submitted": "2021-09-08",
+      "updated": "2021-09-08",
+      "topic": "Radio SLAM",
+      "tags": [
+        "PMBM / RFS",
+        "Data association"
+      ],
+      "match": 82,
+      "abstract_hash": "6e84883cbfd555604787b4955508f807d650dbb6c9f00d771f1e5b6b8e78b263",
+      "review": {
+        "summary": "A low-complexity EK-PMBM filter for bistatic mmWave radio SLAM handles multiple landmark types and data-association hypotheses.",
+        "method": "Uses an extended Kalman Gaussian approximation and TOMB/P to approximate the PMBM as a PMB.",
+        "assumptions": "Not stated in the abstract.",
+        "limitations": "Evaluation is limited to simulation results.",
+        "relevance": "Compare its joint mapping and user-state estimation with delay-and-angle SLAM using virtual anchors, belief propagation, or graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "7b2d04dcd7676663ef",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "PMBM-based SLAM Filters in 5G mmWave Vehicular Networks",
+      "authors": [
+        "Hyowon Kim",
+        "Karl Granström",
+        "Lennart Svensson",
+        "Sunwoo Kim",
+        "Henk Wymeersch"
+      ],
+      "arxiv": "2205.02502",
+      "version": 1,
+      "submitted": "2022-05-05",
+      "updated": "2022-05-05",
+      "topic": "Radio SLAM",
+      "tags": [
+        "PMBM / RFS",
+        "Data association"
+      ],
+      "match": 82,
+      "abstract_hash": "adf1e97dea430fe58c089095f7221e7aa30b339763d6e6f083a871397e180ac1",
+      "review": {
+        "summary": "Presents three PMBM-family radio SLAM filters for vehicular networks, with progressively reduced complexity through nuisance-parameter marginalization and alternative implementations.",
+        "method": "Develops PMBM, PMB, and marginalized PMB SLAM filters, using a Rao-Blackwellized particle filter or cubature Kalman filter.",
+        "assumptions": "The setting is 5G mmWave vehicular networks. The abstract does not state clock, motion-prior, or radio calibration assumptions.",
+        "limitations": "Evaluation is scoped to comparisons with a PHD SLAM filter in 5G mmWave vehicular networks.",
+        "relevance": "Compare PMBM data-association and marginalization choices with multipath delay-and-angle mapping, virtual anchors, and graph-based estimation.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "7db81d2b3d39b52dc1",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Message Passing Based Wireless Multipath SLAM With Continuous Measurements Correction",
+      "authors": [
+        "Jiawei Gao",
+        "Jiancun Fan",
+        "Shiyu Zhai",
+        "Gang Dai"
+      ],
+      "doi": "10.1109/tsp.2024.3376083",
+      "issued": "2024",
+      "venue": "IEEE Transactions on Signal Processing",
+      "kind": "journal-article",
+      "topic": "Multipath SLAM",
+      "tags": [],
+      "match": 82
+    },
+    {
+      "id": "7f1b1a5184b03aac4e",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Planar Gaussian Splatting with Bilinear Spatial Transformer for Wireless Radiance Field Reconstruction",
+      "authors": [
+        "Jinghan Zhang",
+        "Xitao Gong",
+        "Qi Wang",
+        "Richard A. Stirling-Gallacher",
+        "Giuseppe Caire"
+      ],
+      "arxiv": "2604.25945",
+      "version": 1,
+      "submitted": "2026-04-17",
+      "updated": "2026-04-17",
+      "topic": "RF splatting",
+      "tags": [],
+      "match": 55,
+      "abstract_hash": "a67c62a373c07027b3c0d7772e8fb77f9d4a0247310522baa8415f5c006fc93a",
+      "review": {
+        "summary": "BiSplat-WRF uses planar Gaussian splatting and an attention-based spatial transformer to model electromagnetic interactions for wireless spatial-spectrum prediction.",
+        "method": "Planar Gaussians render angular-domain spectra, while a bilinear spatial transformer aggregates inter-primitive relations through attention.",
+        "assumptions": "Predicts spatial power spectrum at a receiver given transmitter position. Other known quantities and motion assumptions are not stated.",
+        "limitations": "Addresses spectrum prediction rather than joint pose and environment estimation from multipath measurements.",
+        "relevance": "Compare its angular-domain field representation and interaction modeling with joint estimation methods that infer maps and pose from delays and angles.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "7fa43d4033c7c63e7d",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Downlink Single-Snapshot Localization and Mapping with a Single-Antenna Receiver",
+      "authors": [
+        "Alessio Fascista",
+        "Angelo Coluccia",
+        "Henk Wymeersch",
+        "Gonzalo Seco-Granados"
+      ],
+      "arxiv": "2007.14679",
+      "version": 1,
+      "submitted": "2020-07-29",
+      "updated": "2020-07-29",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Snapshot"
+      ],
+      "match": 79,
+      "abstract_hash": "596207c33bd7ca783386582b8ee3a9989e66196c7a0cf5cbfe7b13b2781b857e",
+      "review": {
+        "summary": "Derives joint single-snapshot localization and mapping for a single-antenna receiver in a mmWave MISO setup.",
+        "method": "Formulates joint maximum-likelihood estimation, derives its solution, and proposes a sparsity-based approximation with Cramér-Rao bounds.",
+        "assumptions": "The base station has a large antenna array and the user has a single antenna; estimation uses one snapshot.",
+        "limitations": "Scope is single-snapshot downlink localization and mapping in a MISO setup.",
+        "relevance": "Compare joint likelihood estimation and bounds with delay-angle SLAM using virtual anchors, belief propagation, or graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "7fccd49b4a0d79b07f",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Incrementally Smoothed Radio SLAM: A Factor Graph Approach to Opportunistic Radio Navigation",
+      "authors": [
+        "Matthew Boler",
+        "Connor Brashar",
+        "Scott Martin"
+      ],
+      "doi": "10.33012/2024.19691",
+      "issued": "2024-10-09",
+      "venue": "ION GNSS+, The International Technical Meeting of the Satellite Division of The Institute of Navigation",
+      "kind": "proceedings-article",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Factor graphs"
+      ],
+      "match": 79
+    },
+    {
+      "id": "8236c38eb5c356cd7f",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "6D Channel Knowledge Map Construction via Bidirectional Wireless Gaussian Splatting",
+      "authors": [
+        "Juncong Zhou",
+        "Chao Hu",
+        "Guanlin Wu",
+        "Zixiang Ren",
+        "Han Hu",
+        "Juyong Zhang",
+        "Rui Zhang",
+        "Jie Xu"
+      ],
+      "arxiv": "2510.26166",
+      "version": 1,
+      "submitted": "2025-10-30",
+      "updated": "2025-10-30",
+      "topic": "RF splatting",
+      "tags": [
+        "Measurements"
+      ],
+      "match": 58,
+      "abstract_hash": "037d42e5003a52b0a38d7e6edb39dca0666bad67d24ba646ed6296b70119def0",
+      "review": {
+        "summary": "BiWGS constructs a six-dimensional channel knowledge map from sparse measurements, representing scatterer clusters and obstacles with Gaussian ellipsoids.",
+        "method": "Learns bidirectional scattering patterns and complex attenuation profiles to model channels across three-dimensional transmitter and receiver positions.",
+        "assumptions": "Uses sparse channel measurements and models varying transmitter and receiver positions in three-dimensional space.",
+        "limitations": "The stated task is channel-map construction and prediction, not joint pose and environment estimation.",
+        "relevance": "Compare its learned virtual-scatterer representation and sparse-measurement map construction with joint multipath estimation and virtual-anchor methods.",
+        "priority": "Supporting",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "83060d04019be6478a",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Reconfigurable Holographic Surface-Assisted Radio Simultaneous Localization and Mapping (SLAM) With Leakage Power Constraints",
+      "authors": [
+        "Ziang Yang",
+        "Xu Liu",
+        "Hongliang Zhang",
+        "Boya Di",
+        "Lingyang Song"
+      ],
+      "doi": "10.1109/tcomm.2026.3658358",
+      "issued": "2026",
+      "venue": "IEEE Transactions on Communications",
+      "kind": "journal-article",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76
+    },
+    {
+      "id": "8555efc73aed6eb420",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "OpenAlex",
+        "arXiv"
+      ],
+      "title": "Amplitude-Independent Robust Snapshot 6-D Radio SLAM via a Uniffed Angle-Delay Formulation",
+      "authors": [
+        "Shengqiang Shen",
+        "Aoyun Hao",
+        "Weihao Geng",
+        "Lei Yang",
+        "Shiyin Li",
+        "Henk Wymeersch"
+      ],
+      "arxiv": "2607.04847",
+      "version": 2,
+      "submitted": "2026-07-06",
+      "updated": "2026-07-07",
+      "openalex": "W7167631662",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Snapshot"
+      ],
+      "match": 79,
+      "abstract_hash": "741894e0618038b1a3d7127d61fc13ecc8acfb75b7d721c81d7980ba5dd725c9",
+      "review": {
+        "summary": "Estimates unknown user pose, clock bias, and scattering points from one multipath snapshot using robust angle-delay radio SLAM.",
+        "method": "Selects geometrically consistent angle-delay inliers, initializes general 3-D pose, then uses reweighted least squares and model comparison to refine state and landmarks.",
+        "assumptions": "Considers a bistatic snapshot, unknown user pose and clock bias, and LoS or single-bounce NLoS inlier paths. General 3-D pose uses twist-swing initialization.",
+        "limitations": "Scope is snapshot estimation of user state and scattering points, with simulations; belief propagation, PMBM, virtual anchors, and graph optimization are not stated.",
+        "relevance": "Compare its angle-delay inlier selection and joint state-landmark refinement with virtual-anchor, belief-propagation, PMBM, or graph-optimization approaches.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "888bfe6b0711d5a345",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "RF-3DGS: Wireless Channel Modeling with Radio Radiance Field and 3D Gaussian Splatting",
+      "authors": [
+        "Lihao Zhang",
+        "Haijian Sun",
+        "Samuel Berweger",
+        "Camillo Gentile",
+        "Rose Qingyang Hu"
+      ],
+      "arxiv": "2411.19420",
+      "version": 3,
+      "submitted": "2024-11-29",
+      "updated": "2025-07-06",
+      "topic": "RF splatting",
+      "tags": [
+        "ISAC"
+      ],
+      "match": 58,
+      "abstract_hash": "9dec001ed372e73694a5df906313c289a71524c61b2958ae3548e1e87408c86c",
+      "review": {
+        "summary": "Presents RF-3DGS for reconstructing radio radiance fields from sparse samples and rendering spatial spectra with path-level channel information.",
+        "method": "Applies 3D Gaussian Splatting to reconstruct radio radiance fields and provide spatial channel information for dominant paths.",
+        "assumptions": "Uses sparse samples. Measurement setup, clock assumptions, and motion priors are not stated.",
+        "limitations": "Focuses on channel-field reconstruction, not joint pose and environment estimation.",
+        "relevance": "Compare RF field representations and delay-angle outputs with virtual-anchor maps and joint estimation, while separating field prediction from SLAM.",
+        "priority": "Supporting",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "8d327c9ef92796193a",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "OpenAlex"
+      ],
+      "title": "Rapid Radio Map Construction via Vehicle-Based SLAM in GNSS-Denied Environments",
+      "authors": [
+        "Beomju Shin",
+        "Taehun Kim",
+        "Taikjin Lee"
+      ],
+      "doi": "10.3390/s26165049",
+      "issued": "2026-08-09",
+      "venue": "Sensors",
+      "kind": "journal-article",
+      "openalex": "W7202070274",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "f9949a11458075d6c9f218c6159f7b6e0b1bfbf30c82556766b339e4672a7086",
+      "review": {
+        "summary": "Builds a BLE fingerprinting radio map by combining vehicle-based SLAM trajectories with signal measurements in a GNSS-denied environment.",
+        "method": "Uses inertial and BLE data, heading correction, and graph-based loop closures to optimize trajectories before integrating measurements into maps.",
+        "assumptions": "Uses onboard smartphones and an OBD2 interface. Android and iOS devices produce platform-specific maps.",
+        "limitations": "Scope is BLE fingerprinting map construction with vehicle-based SLAM, not joint multipath delay-and-angle estimation or virtual-anchor mapping.",
+        "relevance": "Compare its graph-based trajectory and radio-map construction with joint delay-angle SLAM, focusing on how each represents landmarks and uses radio observations.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "8da6ed08764a6c4847",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "arXiv"
+      ],
+      "title": "Sensing with Mobile Devices through Radio SLAM: Models, Methods, Opportunities, and Challenges",
+      "authors": [
+        "Yu Ge",
+        "Ossi Kaltiokallio",
+        "Elizaveta Rastorgueva-Foi",
+        "Musa Furkan Keskin",
+        "Hui Chen",
+        "Guillaume Jornod",
+        "Jukka Talvitie",
+        "Mikko Valkama",
+        "Frank Hofmann",
+        "Henk Wymeersch"
+      ],
+      "arxiv": "2509.07775",
+      "version": 1,
+      "submitted": "2025-09-09",
+      "updated": "2025-09-09",
+      "doi": "10.1109/mcom.001.2500060",
+      "issued": "2025-12",
+      "venue": "IEEE Communications Magazine",
+      "kind": "journal-article",
+      "topic": "Radio SLAM",
+      "tags": [
+        "ISAC"
+      ],
+      "match": 79,
+      "abstract_hash": "e4abe0eb086e0be1601befd3ca7b88d743c809e256a616bc0d48cc53c5ed8414",
+      "review": {
+        "summary": "Surveys radio SLAM across frequency bands and discusses trade-offs, integration opportunities and challenges for sensing, positioning and cooperative networks.",
+        "method": "Analyzes radio SLAM models and methods across frequency bands.",
+        "assumptions": "Not stated in the abstract.",
+        "limitations": "The abstract gives a broad overview and does not specify a particular joint-estimation algorithm or validation.",
+        "relevance": "Use its stated frequency-band trade-offs as context when comparing multipath, virtual-anchor, inference and RF-field approaches.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "8dd9d60e99da69cbce",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "arXiv"
+      ],
+      "title": "MIMO Multipath-based SLAM for Non-Ideal Reflective Surfaces",
+      "authors": [
+        "Lukas Wielandner",
+        "Alexander Venus",
+        "Thomas Wilding",
+        "Klaus Witrisal",
+        "Erik Leitinger"
+      ],
+      "arxiv": "2404.15375",
+      "version": 1,
+      "submitted": "2024-04-22",
+      "updated": "2024-04-22",
+      "doi": "10.23919/fusion59988.2024.10706374",
+      "issued": "2024-07-08",
+      "venue": "2024 27th International Conference on Information Fusion (FUSION)",
+      "kind": "proceedings-article",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Virtual anchors",
+        "Data association"
+      ],
+      "match": 88,
+      "abstract_hash": "cfbf3847824ad705ad257de9d8fd3f87bc171b522c197e148a13b9765ca38090",
+      "review": {
+        "summary": "Introduces particle-based Bayesian SLAM that models dispersion from non-ideal reflective surfaces and jointly estimates surfaces and dispersion extents.",
+        "method": "Uses a particle-based sum-product algorithm with delay-angle dispersion models and multiple-measurement-to-feature data association.",
+        "assumptions": "Conventional virtual anchors represent specular reflections from smooth, flat surfaces. Non-ideal surfaces can associate multiple components with one anchor.",
+        "limitations": "Demonstration uses numerical simulation and focuses on ideal and non-ideal reflective surfaces.",
+        "relevance": "Compare its virtual-anchor dispersion model and Bayesian inference with joint pose-environment estimation using delay and angle observations.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "91b0ec6a5ba09f39f4",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Vision Transformer-based High Precision Semantic Segmentation for Radio SLAM",
+      "authors": [
+        "Seungwoo Baek",
+        "Nakyung Lee",
+        "Sunwoo Kim"
+      ],
+      "doi": "10.1109/ictc66702.2025.11388147",
+      "issued": "2025-10-14",
+      "venue": "2025 16th International Conference on Information and Communication Technology Convergence (ICTC)",
+      "kind": "proceedings-article",
+      "topic": "Signal processing",
+      "tags": [],
+      "match": 69
+    },
+    {
+      "id": "93a05c477549cb69f5",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Joint Vehicular Localization and Reflective Mapping Based on Team Channel-SLAM",
+      "authors": [
+        "Xinghe Chu",
+        "Zhaoming Lu",
+        "David Gesbert",
+        "Luhan Wang",
+        "Xiangming Wen",
+        "Muqing Wu",
+        "Meiling Li"
+      ],
+      "arxiv": "2201.12726",
+      "version": 1,
+      "submitted": "2022-01-30",
+      "updated": "2022-01-30",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Virtual anchors"
+      ],
+      "match": 85,
+      "abstract_hash": "d505cb03a98e9c44328910537f3a29e4ce8d64a33fe2836ab2d9056c2ba6da3f",
+      "review": {
+        "summary": "Proposes cooperative vehicle localization and reflective-surface mapping by jointly modeling virtual transmitters, surface shapes, and radio propagation paths.",
+        "method": "Team Channel-SLAM Evolution jointly uses vehicle positions, virtual transmitters, reflecting-surface shapes, and propagation-ray paths.",
+        "assumptions": "Uses initial vehicle-position information and shared reflectors among neighboring vehicles. Clock, motion-prior, and radio assumptions are not stated.",
+        "limitations": "Scope is cooperative vehicle localization and reflective mapping in a mobile-networking framework. Validation data are not stated in the abstract.",
+        "relevance": "Compare its virtual-transmitter and surface representation with multipath delay-and-angle mapping, belief propagation, PMBM, graph optimization, and RF Gaussian splatting.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "946ab30dbb3f04ec0f",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Radio SLAM-based 5G RSS Ranging in GNSS-Constrained Environments",
+      "authors": [
+        "Jialun Li",
+        "Shuai Zhang",
+        "Chao Sun",
+        "Bo Zhang",
+        "Yingzhe He"
+      ],
+      "doi": "10.33012/2026.20533",
+      "issued": "2026-02-24",
+      "venue": "The International Technical Meeting of the The Institute of Navigation",
+      "kind": "proceedings-article",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76
+    },
+    {
+      "id": "965190a957cd35a5f4",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Construction and Dynamic Update of Channel Gain Maps via 3D Gaussian Splatting",
+      "authors": [
+        "Yilong Chen",
+        "Yuan Guo",
+        "Juncong Zhou",
+        "Jie Xu",
+        "Rui Zhang"
+      ],
+      "arxiv": "2607.21099",
+      "version": 1,
+      "submitted": "2026-07-23",
+      "updated": "2026-07-23",
+      "topic": "RF splatting",
+      "tags": [],
+      "match": 55,
+      "abstract_hash": "52398aebe14409701b2c8fa0640543cf2fdd2825349d7a854daae9a2f787ebc5",
+      "review": {
+        "summary": "Models and dynamically updates grid-based channel gain maps using physics-informed Gaussian splatting and sparse measurements.",
+        "method": "Represents propagation factors with Gaussian primitives and renders grid-level channel gains differentiably, adding tunable Gaussians for local updates.",
+        "assumptions": "Defines each map entry as locally averaged channel gain over a receiver grid. Dynamic updates use sparse measurements.",
+        "limitations": "Scope is channel gain map construction and updating, not pose estimation or mapping from multipath delay and angle observations.",
+        "relevance": "Compare its physics-informed Gaussian representation and sparse dynamic updates with RF Gaussian splatting embedded in joint pose-and-environment estimation.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "9a9ad3204b3589722f",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "OpenAlex"
+      ],
+      "title": "Simultaneous Source Separation, Synchronization, Localization and Mapping for 6G Systems",
+      "authors": [
+        "Alexander Venus",
+        "Erik Leitinger",
+        "Klaus Witrisal"
+      ],
+      "doi": "10.1109/icc59461.2026.11587856",
+      "openalex": "W7168258455",
+      "issued": "2026-05-24",
+      "venue": "International Conference on Communications",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Factor graphs",
+        "Data association"
+      ],
+      "match": 82,
+      "abstract_hash": "4ebd5413a83c16c2416609e797f22ab2cf772f055d724668ed76ea5dad5d46ee",
+      "review": {
+        "summary": "Develops a cooperative Bayesian MP-SLAM method that jointly addresses source separation, synchronization, and mapping without assuming orthogonal transmissions or synchronized base stations.",
+        "method": "Uses a base-station-dependent data association and synchronization bias model, inferred by sum-product belief propagation on a factor graph.",
+        "assumptions": "The work concerns cooperative MP-SLAM with multiple mobile terminals and base stations. Perfect synchronization and orthogonal sequences are relaxed.",
+        "limitations": "The abstract reports statistical analysis under various configurations. It does not state validation on measured data.",
+        "relevance": "Compare its explicit synchronization and source-separation model with clock assumptions and joint pose-environment estimation in the research focus.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "9e57b9fea7881786b8",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Integrated Snapshot and Filtering-based Bistatic Radio SLAM in mmWave Networks",
+      "authors": [
+        "Ossi Kaltiokallio",
+        "Jukka Talvitie",
+        "Elizaveta Rastorgueva-Foi",
+        "Henk Wymeersch",
+        "Mikko Valkama"
+      ],
+      "doi": "10.1109/spawc60668.2024.10694114",
+      "issued": "2024-09-10",
+      "venue": "2024 IEEE 25th International Workshop on Signal Processing Advances in Wireless Communications (SPAWC)",
+      "kind": "proceedings-article",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Snapshot"
+      ],
+      "match": 79
+    },
+    {
+      "id": "9e9fcc91057527f532",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Rasterizing Wireless Radiance Field via Deformable 2D Gaussian Splatting",
+      "authors": [
+        "Mufan Liu",
+        "Cixiao Zhang",
+        "Qi Yang",
+        "Yujie Cao",
+        "Yiling Xu",
+        "Yin Xu",
+        "Shu Sun",
+        "Mingzeng Dai",
+        "Yunfeng Guan"
+      ],
+      "arxiv": "2506.12787",
+      "version": 3,
+      "submitted": "2025-06-15",
+      "updated": "2026-01-22",
+      "topic": "RF splatting",
+      "tags": [],
+      "match": 55,
+      "abstract_hash": "244c734b9f7b742711713e97f7659d3e4b72f6635a920d1140443238f4555045",
+      "review": {
+        "summary": "Presents deformable 2D Gaussian splatting for wireless radiance field spectra at arbitrary positions under single-sided transceiver mobility.",
+        "method": "Uses CUDA-accelerated rasterization and an MLP to deform 2D Gaussians and synthesize spectra.",
+        "assumptions": "Models single-sided transceiver mobility and evaluates real-world and synthetic indoor scenes.",
+        "limitations": "Synthesizes wireless fields and predicts AoA and RSSI, rather than jointly estimating pose and environment.",
+        "relevance": "Compare its field-synthesis representation with joint radio SLAM, separating known-scene prediction from simultaneous pose and map recovery.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "9ea91806ee0a87f9f2",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "CORF-GS: Real-Time Wireless Radiance Field Reconstruction via Coupled Optical-RF Gaussian Splatting",
+      "authors": [
+        "Jinya Zhang",
+        "Jiajia Guo",
+        "Chao-Kai Wen",
+        "Shi Jin"
+      ],
+      "arxiv": "2607.25569",
+      "version": 2,
+      "submitted": "2026-07-28",
+      "updated": "2026-08-05",
+      "topic": "RF splatting",
+      "tags": [],
+      "match": 55,
+      "abstract_hash": "a4af8158c95fcbe206079568be2d649ccd5c4ebbd659ff977cd1cf0f0abdd667",
+      "review": {
+        "summary": "Reconstructs wireless radiance fields in real time using coupled optical-RF Gaussian splatting with shared geometry and modality-specific appearance.",
+        "method": "Processes sequential optical and RF keyframes, densifies under-represented regions, and jointly optimizes shared Gaussians using optical and RF data.",
+        "assumptions": "Uses sequential optical and RF keyframes. Optical images provide structural priors, while optical and RF share Gaussian geometry.",
+        "limitations": "Focuses on radiance-field reconstruction and RF spectrum synthesis, not joint pose estimation from multipath delay and angles.",
+        "relevance": "Compare its coupled optical-RF Gaussian representation with RF Gaussian splatting in joint localization and mapping, especially how geometry and radio evidence are jointly updated.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "9fd25aa8bb07375ecf",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Wi-Loop SLAM: Loop Closures With Wireless Sensing in Multipath SLAM",
+      "authors": [
+        "Jiawei Gao",
+        "Jiancun Fan",
+        "Shiyu Zhai",
+        "Gang Dai"
+      ],
+      "doi": "10.1109/twc.2024.3426544",
+      "issued": "2024-10",
+      "venue": "IEEE Transactions on Wireless Communications",
+      "kind": "journal-article",
+      "topic": "Multipath SLAM",
+      "tags": [],
+      "match": 82
+    },
+    {
+      "id": "a215daf6656c7ed19b",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Cooperative Mapping, Localization, and Beam Management via Multi-Modal SLAM in ISAC Systems",
+      "authors": [
+        "Hang Que",
+        "Jie Yang",
+        "Tao Du",
+        "Shuqiang Xia",
+        "Chao-Kai Wen",
+        "Shi Jin"
+      ],
+      "arxiv": "2507.05718",
+      "version": 1,
+      "submitted": "2025-07-08",
+      "updated": "2025-07-08",
+      "topic": "Radio SLAM",
+      "tags": [
+        "ISAC"
+      ],
+      "match": 79,
+      "abstract_hash": "a158c1e39079c01f909bb60b9cbce3c2737d78fd4c18d20eafac158dc6e20537",
+      "review": {
+        "summary": "A cooperative multimodal SLAM framework builds radio maps and localizes users, combining radio, camera tracking, and inertial data, with sensing-aided beam management.",
+        "method": "Develops Bayesian cooperative multi-user SLAM, a two-stage radio-map algorithm, and error-aware fusion with camera tracking and IMU data.",
+        "assumptions": "Uses camera-based multi-object tracking and IMU data alongside radio sensing. Other prior assumptions are not stated in the abstract.",
+        "limitations": "The abstract does not specify use of multipath delays and angles, virtual anchors, belief propagation, PMBM, or graph optimization.",
+        "relevance": "Compare its cooperative Bayesian mapping and localization formulation with joint estimation from multipath delay-angle observations and explicit virtual anchors.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "a285f7dc8a52d2527a",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "A Survey of Simultaneous Localization and Mapping with an Envision in 6G Wireless Networks",
+      "authors": [
+        "Baichuan Huang",
+        "Jun Zhao",
+        "Jingbin Liu"
+      ],
+      "arxiv": "1909.05214",
+      "version": 4,
+      "submitted": "2019-08-24",
+      "updated": "2020-02-14",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "06578c30bd0435e2daeefbeb5d2853d04087a19a759456f468ee2747e8fcb544",
+      "review": {
+        "summary": "The survey reviews lidar, visual, and fused SLAM methods, with discussion of sensors, systems, challenges, and an outlook toward 6G wireless networks.",
+        "method": "Provides an overview of lidar, visual, visual-inertial, and lidar-visual SLAM and their fusion.",
+        "assumptions": "Not stated in the abstract.",
+        "limitations": "Focuses on lidar and visual SLAM and does not describe a wireless multipath localization or mapping method.",
+        "relevance": "Use as contextual contrast with radio-based joint pose and environment estimation, distinguishing conventional sensing from multipath, virtual-anchor, or RF mapping approaches.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "a3161454041eb9ae5c",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "SLAM for Multiple Extended Targets using 5G Signal",
+      "authors": [
+        "Wangjun Jiang",
+        "Zhiqing Wei",
+        "Zhiyong Feng"
+      ],
+      "arxiv": "2308.05754",
+      "version": 3,
+      "submitted": "2023-08-04",
+      "updated": "2023-12-01",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "4b7e1619c45e124c9da41c4be3be8babdd664fb1c6ee2deb9609385664244d89",
+      "review": {
+        "summary": "Analyzes mapping performance for multiple extended targets using 5G sensing and proposes an error metric that accounts for target matching.",
+        "method": "Proposes ET-GOPSA and uses simulation to analyze 5G signal sensing mapping error.",
+        "assumptions": "The abstract specifies a carrier frequency, bandwidth, antenna size, and SNR condition for the reported simulation.",
+        "limitations": "Focuses on mapping performance for extended targets, not joint radio pose and environment estimation.",
+        "relevance": "Compare its extended-target mapping metric with evaluation criteria for joint pose and environment estimation from multipath delays and angles.",
+        "priority": "Supporting",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "a5343bbe5ed13d7e3e",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Self-localizing Radio Mapping via Spatially Regularized Bayesian Trajectory Inference",
+      "authors": [
+        "Zheng Xing",
+        "Junting Chen"
+      ],
+      "arxiv": "2512.13701",
+      "version": 2,
+      "submitted": "2025-12-04",
+      "updated": "2026-12-05",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Measurements"
+      ],
+      "match": 79,
+      "abstract_hash": "9e8af2e232c3cebe3b5e668c0b74001ac8a8b4f0de59a14add4fc782f1492375",
+      "review": {
+        "summary": "Introduces a self-localizing radio mapping framework that jointly estimates channel features, LOS/NLOS conditions, and user trajectories from MIMO-OFDM measurements without location labels.",
+        "method": "Uses CSI spatial continuity, a CSI-distance metric, and spatially regularized Bayesian trajectory inference.",
+        "assumptions": "Uses a quasi-specular environmental model and considers rectilinear trajectories in Poisson-distributed AP deployments for the stated bound.",
+        "limitations": "Scope is indoor MIMO-OFDM radio mapping and trajectory recovery, with experiments on a ray-tracing dataset.",
+        "relevance": "Compare its trajectory and channel-feature inference with joint delay-angle mapping, virtual-anchor, belief-propagation, PMBM, and graph-optimization methods.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      },
+      "deep_review": {
+        "fields": {
+          "method": {
+            "note": "The method alternates trajectory and parameter estimation, using CSI-distance regularization for nearby measurements inferred to be NLOS rather than estimating propagation patches directly.",
+            "section": "S4",
+            "heading": "IV Algorithm Design"
+          },
+          "assumptions": {
+            "note": "The model learns parameters from unlabeled measurements while assuming known access point positions and array orientations.",
+            "section": "S4.SS2.SSS2",
+            "heading": "IV-B2 Spatially Regularized Likelihood Formulation"
+          },
+          "limitations": {
+            "note": "Nearby NLOS measurements may cross a path visibility boundary, so proximity does not establish that they share a propagation patch.",
+            "section": "S4.SS2.SSS1",
+            "heading": "IV-B1 Gaussian Mixture Model"
+          },
+          "relevance": {
+            "note": "Compare trajectory and radio map inference with joint pose and environment estimation using multipath delay and angles, particularly where spatial regularization suppresses NLOS errors.",
+            "section": "S5.SS3",
+            "heading": "V-C Trajectory Inference Performance"
+          }
+        },
+        "model": "gpt-6.1-terra",
+        "version": 2,
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "a937e1fe94ff5ef348",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Collaborative SLAM based on Wifi Fingerprint Similarity and Motion Information",
+      "authors": [
+        "Ran Liu",
+        "Sumudu Hasala Marakkalage",
+        "Madhushanka Padmal",
+        "Thiruketheeswaran Shaganan",
+        "Chau Yuen",
+        "Yong Liang Guan",
+        "U-Xuan Tan"
+      ],
+      "arxiv": "2001.02759",
+      "version": 1,
+      "submitted": "2019-11-30",
+      "updated": "2019-11-30",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "423ca9623c8c4fe6657a4c2d7579cee02f2649c6a145239c61171914be564e99",
+      "review": {
+        "summary": "Collaborative SLAM maps Wi-Fi radio fingerprints and estimates multiple pedestrian tracks using RSS, pedestrian dead reckoning, fingerprint-similarity loop closures, and turning information.",
+        "method": "Combines Wi-Fi RSS fingerprints, phone-based pedestrian dead reckoning, fingerprint-similarity loop closure, and turning-motion information.",
+        "assumptions": "Uses existing Wi-Fi access points without prior map or access-point distribution knowledge. Clock assumptions are not stated.",
+        "limitations": "Maps RSS fingerprints rather than multipath delays, angles, or virtual-anchor geometry. Reported scope is collaborative indoor pedestrian tracking.",
+        "relevance": "Compare fingerprint-based collaborative mapping and loop closure with geometric multipath mapping that jointly estimates poses and virtual anchors from delay and angle measurements.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "a974a414eca3958ea6",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Doppler Exploitation in Bistatic mmWave Radio SLAM",
+      "authors": [
+        "Yu Ge",
+        "Ossi Kaltiokallio",
+        "Hui Chen",
+        "Fan Jiang",
+        "Jukka Talvitie",
+        "Mikko Valkama",
+        "Lennart Svensson",
+        "Henk Wymeersch"
+      ],
+      "arxiv": "2208.10204",
+      "version": 1,
+      "submitted": "2022-08-22",
+      "updated": "2022-08-22",
+      "topic": "Radio SLAM",
+      "tags": [
+        "PMBM / RFS"
+      ],
+      "match": 79,
+      "abstract_hash": "772be1699d893c3f363e97d4cae92325f9a1c5ff84d296a945e8023bfe29dada",
+      "review": {
+        "summary": "Studies Doppler contributions to bistatic millimeter-wave radio SLAM through posterior bounds and an extended Kalman-Poisson multi-Bernoulli filter.",
+        "method": "Derives posterior Cramér-Rao bounds and incorporates Doppler measurements into an extended Kalman-Poisson multi-Bernoulli sequential filter.",
+        "assumptions": "The formulation concerns bistatic mmWave radio SLAM and treats Doppler as an available measurement alongside existing approaches based mainly on delays and angles.",
+        "limitations": "The abstract reports theoretical analysis and simulations, without specifying validation on measured data.",
+        "relevance": "Compare Doppler-augmented PMBM estimation and posterior bounds with joint pose and environment estimation based on multipath delay and angles.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "ad6d825ab3226a0d84",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Towards Semantic Radio SLAM with Landmark Feature Extraction in mmWave Networks",
+      "authors": [
+        "Aki Karttunen",
+        "Jukka Talvitie",
+        "Ossi Kaltiokallio",
+        "Elizaveta Rastorgueva-Foi",
+        "Mikko Valkama"
+      ],
+      "doi": "10.1109/jcs64661.2025.10880651",
+      "issued": "2025-01-28",
+      "venue": "2025 IEEE 5th International Symposium on Joint Communications &amp; Sensing (JC&amp;S)",
+      "kind": "proceedings-article",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76
+    },
+    {
+      "id": "ad9134ea1556fbc2ba",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Demonstration of Radio SLAM with Terrestrial Signals of Opportunity in a GPS-Denied Environment",
+      "authors": [
+        "Artun Sel",
+        "Zaher M. Kassas"
+      ],
+      "doi": "10.1109/vtc2025-spring65109.2025.11174336",
+      "issued": "2025-06-17",
+      "venue": "2025 IEEE 101st Vehicular Technology Conference (VTC2025-Spring)",
+      "kind": "proceedings-article",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76
+    },
+    {
+      "id": "adb9d2d2ae6e0949a3",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Multipath-based SLAM for Non-Ideal Reflective Surfaces Exploiting Multiple-Measurement Data Association",
+      "authors": [
+        "Lukas Wielandner",
+        "Alexander Venus",
+        "Thomas Wilding",
+        "Erik Leitinger"
+      ],
+      "arxiv": "2304.05680",
+      "version": 4,
+      "submitted": "2023-04-12",
+      "updated": "2024-01-11",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Virtual anchors",
+        "Data association"
+      ],
+      "match": 88,
+      "abstract_hash": "1adbaf3edbe545ef82de74c220ab30408f8e0caf2ea12fcfda478a5767fe4bc5",
+      "review": {
+        "summary": "Introduces particle-based sum-product SLAM and a radio-related measurement model that handles multiple multipath measurements associated with one virtual anchor.",
+        "method": "Bayesian particle-based sum-product algorithm with a statistical likelihood model including dispersion parameters for additional MPC-related measurements.",
+        "assumptions": "Models specular reflections using virtual anchors as mirror images of physical anchors. Allows multiple MPCs to associate with one virtual anchor.",
+        "limitations": "Demonstration is based on numerical simulations.",
+        "relevance": "Compare how its multi-measurement association model handles delay and angle observations against joint pose and environment estimation methods.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "ade1bfcca51ad23e1e",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "OpenAlex",
+        "arXiv"
+      ],
+      "title": "Probabilistic Occupancy Grid for Radio-Based SLAM",
+      "authors": [
+        "Xuhong Li",
+        "Erik Leitinger",
+        "Fredrik Tufvesson",
+        "Florian Meyer"
+      ],
+      "arxiv": "2603.03559",
+      "version": 2,
+      "submitted": "2026-03-03",
+      "updated": "2026-05-18",
+      "doi": "10.23919/fusion67272.2026.11726753",
+      "issued": "2026-06",
+      "venue": "2026 29th International Conference on Information Fusion (FUSION)",
+      "kind": "proceedings-article",
+      "openalex": "W7133978722",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "1cf0076bcb3142c2cb0fc522905c8c444879fea107345b1aa021355e8f751c5d",
+      "review": {
+        "summary": "Introduces an occupancy-grid representation for multipath radio SLAM that jointly reconstructs geometry and RF properties while localizing a mobile agent.",
+        "method": "Integrates grid cell states and reflection coefficients with a surface model for candidate reflection paths in multipath SLAM.",
+        "assumptions": "The abstract states that prior occupancy maps may come from other radio devices or complementary sensors. Other assumptions are not stated.",
+        "limitations": "The abstract describes a proof-of-concept framework and simulation results. It does not state measured-data validation.",
+        "relevance": "Compare its grid-based environment representation and joint localization with virtual anchors, delay-angle measurements, and graph-based estimation.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "afb6ca8ae84cddecb4",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Data Fusion for Multipath-Based SLAM: Combining Information from Multiple Propagation Paths",
+      "authors": [
+        "Erik Leitinger",
+        "Alexander Venus",
+        "Bryan Teague",
+        "Florian Meyer"
+      ],
+      "arxiv": "2211.09241",
+      "version": 4,
+      "submitted": "2022-11-16",
+      "updated": "2023-08-28",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Virtual anchors",
+        "Data association",
+        "Multi-bounce",
+        "Measurements"
+      ],
+      "match": 94,
+      "abstract_hash": "85da5023eabff13457257bff09505a29ce0187268e96c02188234072fceac817",
+      "review": {
+        "summary": "Represents each reflective surface with a master virtual anchor and develops probabilistic fusion across propagation paths and base stations for multipath SLAM.",
+        "method": "Uses a particle-based sum-product algorithm for probabilistic data association and marginal posteriors, with ray-launching checks for path availability.",
+        "assumptions": "Uses master virtual anchors for surfaces and models single-bounce and double-bounce path availability through ray-launching and detection probabilities.",
+        "limitations": "The abstract describes simulated and real data but does not specify the real-data setup or radio configuration.",
+        "relevance": "Compare master-anchor fusion and path-availability modeling with joint delay-and-angle pose and environment estimation, including graph optimization or PMBM approaches.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "b475f1e56fed221254",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "OpenAlex",
+        "arXiv"
+      ],
+      "title": "CFAR Detection on Non-Coherently Integrated Angular Maps for mmWave Radio SLAM",
+      "authors": [
+        "Paolo Tosi",
+        "Ossi Kaltiokallio",
+        "Marcus Henninger",
+        "Silvio Mandelli",
+        "Mikko Valkama"
+      ],
+      "arxiv": "2611.14250",
+      "version": 1,
+      "submitted": "2026-11-10",
+      "updated": "2026-11-10",
+      "openalex": "W7225775835",
+      "topic": "Signal processing",
+      "tags": [
+        "Snapshot",
+        "ISAC",
+        "Measurements"
+      ],
+      "match": 78,
+      "abstract_hash": "2b417a2680b40c19d553d5b5e9f354c8fe1dad41628720774a4003a476d7f907",
+      "review": {
+        "summary": "Develops CFAR multipath detectors for non-coherently integrated angular maps and evaluates their use with snapshot radio SLAM on indoor measurements.",
+        "method": "Modifies CFAR for integrated angular power maps and introduces multi-cell testing with a plus-shaped training window; evaluates against an SVD-based detector.",
+        "assumptions": "Uses beam-swept bistatic ISAC and experimental 60 GHz indoor measurements with a snapshot-SLAM estimator.",
+        "limitations": "Focuses on multipath detection and snapshot positioning, not joint environment and pose estimation over motion.",
+        "relevance": "Compare detected angular-map paths with delay-and-angle observations used by joint SLAM, including virtual-anchor, belief-propagation, PMBM, or graph methods.",
+        "priority": "Supporting",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "b531f661e12021fdd1",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "mmWave Simultaneous Localization and Mapping Using a Computationally Efficient EK-PHD Filter",
+      "authors": [
+        "Ossi Kaltiokallio",
+        "Yu Ge",
+        "Jukka Talvitie",
+        "Henk Wymeersch",
+        "Mikko Valkama"
+      ],
+      "arxiv": "2108.01645",
+      "version": 1,
+      "submitted": "2021-08-03",
+      "updated": "2021-08-03",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "d29a1b99a6ef27d0a8fee3f1e1d2a657c68132a72814ce2b5a52f8629660d593",
+      "review": {
+        "summary": "An extended Kalman probability hypothesis density filter uses a first-order Gaussian approximation for computationally efficient mmWave SLAM, with accuracy reported near the position error bound.",
+        "method": "Applies a first-order Taylor-series Gaussian approximation in an extended Kalman probability hypothesis density filter.",
+        "assumptions": "Not stated in the abstract.",
+        "limitations": "The abstract does not specify measurement models, clock assumptions, motion priors, or validation beyond the stated results.",
+        "relevance": "Compare its joint radio pose-and-map filtering with multipath delay-and-angle estimation, virtual-anchor methods, belief propagation, PMBM, graph optimization, and RF Gaussian splatting.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "b6fa53ce5f3dffcd20",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "arXiv"
+      ],
+      "title": "Multipath-based SLAM with Cooperation and Map Fusion in MIMO Systems",
+      "authors": [
+        "Erik Leitinger",
+        "Lukas Wielandner",
+        "Alexander Venus",
+        "Klaus Witrisal"
+      ],
+      "arxiv": "2405.02126",
+      "version": 2,
+      "submitted": "2024-05-03",
+      "updated": "2024-05-14",
+      "doi": "10.1109/ieeeconf60004.2024.10942778",
+      "issued": "2024-10-27",
+      "venue": "2024 58th Asilomar Conference on Signals, Systems, and Computers",
+      "kind": "proceedings-article",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Virtual anchors"
+      ],
+      "match": 85,
+      "abstract_hash": "6e9be5ea8ce87c6ee2eb4dea11b6d5e7cc1c18e59d02e4baa1a88713cecd448a",
+      "review": {
+        "summary": "Describes cooperative multipath SLAM in MIMO systems, where multiple mobile terminals share observations of virtual anchors to support data fusion and cooperative localization.",
+        "method": "Models specular reflections from flat surfaces as virtual anchors and uses information exchange between mobile terminals for observation fusion and cooperative localization.",
+        "assumptions": "Considers MIMO systems, multiple mobile terminals, and specular reflections from flat surfaces.",
+        "limitations": "The abstract describes the approach and intended benefits but does not state a specific estimator or validation results.",
+        "relevance": "Compare cooperative virtual-anchor map fusion with joint pose and environment estimation from multipath delays and angles using belief propagation or graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "b907c1dbf8c1237933",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "OpenAlex",
+        "arXiv"
+      ],
+      "title": "Spectral-Convolutional Factorized Transformer for Joint Multipath Parameter Estimation: Applications to mmWave Positioning and Radio SLAM",
+      "authors": [
+        "Yaya Etiabi",
+        "Wessam Ajib",
+        "Halima Elbiaze"
+      ],
+      "arxiv": "2611.01491",
+      "version": 2,
+      "submitted": "2026-11-01",
+      "updated": "2026-11-10",
+      "openalex": "W7225173153",
+      "topic": "Signal processing",
+      "tags": [
+        "Snapshot"
+      ],
+      "match": 72,
+      "abstract_hash": "bde43ab73ef523105e9ad95d448da1183bd75adfa009f93d34b5d1da98e71d39",
+      "review": {
+        "summary": "Proposes a transformer to estimate multipath delays and angles from channel estimates and beam descriptors, then demonstrates downstream positioning and radio-SLAM applications.",
+        "method": "Combines spectral convolution, permutation-equivariant beam-set attention, and a query-based decoder to detect, classify, and estimate multipath parameters.",
+        "assumptions": "Inputs are noisy complex channel estimates and physical beam-pair descriptors. Evaluation uses realistic ray-tracing data.",
+        "limitations": "The abstract does not specify joint estimation of pose and environment states or state clock and motion assumptions.",
+        "relevance": "Compare its learned multipath parameter estimates with joint delay-and-angle SLAM pipelines using virtual anchors, belief propagation, PMBM, or graph optimization.",
+        "priority": "Supporting",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "b95a2df418ebd5c4ce",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Short Paper: Rendering the Field, Obeying the Physics: Scene-Aware 3D Gaussian Splatting for Wireless Radiation Fields",
+      "authors": [
+        "Jingzhou Shen",
+        "Xuyu Wang"
+      ],
+      "arxiv": "2611.40706",
+      "version": 2,
+      "submitted": "2026-11-30",
+      "updated": "2026-12-01",
+      "topic": "RF splatting",
+      "tags": [],
+      "match": 55,
+      "abstract_hash": "0b7022356c80921f9f06087a255356a855e9f31be6ff47548dc87147571fddc6",
+      "review": {
+        "summary": "Presents scene-aware Gaussian splatting that learns wireless fields and propagation structure jointly, applying physical constraints selectively in free space and relaxing them near obstacles.",
+        "method": "Integrates scene-aware propagation constraints into a 3D Gaussian Splatting rendering pipeline.",
+        "assumptions": "Uses physical constraints in free-space regions and relaxes them near obstacles, without explicit geometry or manual scene labels.",
+        "limitations": "Focuses on field reconstruction rather than joint radio localization and mapping.",
+        "relevance": "Compare its learned propagation representation with RF Gaussian splatting approaches that also estimate poses, maps, or multipath geometry.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "b9e35145c0e94e6ee6",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Angle-based SLAM on 5G mmWave Systems: Design, Implementation, and Measurement",
+      "authors": [
+        "Jie Yang",
+        "Chao-Kai Wen",
+        "Jing Xu",
+        "Hang Que",
+        "Haikun Wei",
+        "Shi Jin"
+      ],
+      "arxiv": "2305.12669",
+      "version": 1,
+      "submitted": "2023-05-22",
+      "updated": "2023-05-22",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "7195eaf56e696ee1b799f7596bdbb1bf021f909e63d5ef31517c1f0ceb668c89",
+      "review": {
+        "summary": "An implemented 5G mmWave system extracts arrival and departure angles and uses angle-only SLAM for UE tracking and radio-environment mapping.",
+        "method": "Successive cancellation extracts angles from reference-signal received power measurements, which feed an angle-only SLAM algorithm.",
+        "assumptions": "The system uses 5G NR at 28 GHz and a single base station. It does not require strict time synchronization.",
+        "limitations": "The SLAM algorithm uses angles only. The abstract does not specify delay-based mapping, virtual anchors, or an inference framework.",
+        "relevance": "Compare angle-only SLAM with joint delay-and-angle estimation, including clock assumptions and the use of virtual anchors or graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "be1b830f48b7194656",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "OpenAlex"
+      ],
+      "title": "Ultra-wideband radio measurements across different environments for channel characterization and parameter estimation, localization, and multipath-based SLAM",
+      "authors": [
+        "Paul Meissner",
+        "Stefan Grebien",
+        "Josef Kulmer",
+        "Erik Leitinger",
+        "Klaus Witrisal"
+      ],
+      "doi": "10.5281/zenodo.24589315",
+      "openalex": "W7240241327",
+      "issued": "2026-11-27",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+      "topic": "Signal processing",
+      "tags": [
+        "Measurements"
+      ],
+      "match": 72,
+      "abstract_hash": "c68d8f939225db130dc82262e89671a1abac0a1002bbd94d6375c9b971bfeb4e",
+      "review": {
+        "summary": "Describes UWB measurement campaigns and a dataset intended to evaluate channel estimation, localization, tracking, and multipath SLAM across realistic environments.",
+        "method": "Measures radio channels between a moving agent and fixed anchors along trajectories, with floor plans and reference coordinates.",
+        "assumptions": "Measurements use fixed anchors and trajectories modeling agent motion. Clock and motion-prior details are not stated.",
+        "limitations": "The abstract describes a measurement resource, not a particular joint estimation algorithm or its results.",
+        "relevance": "Compare its measurements and reference geometry with joint delay-and-angle mapping methods, including virtual-anchor, belief-propagation, PMBM, or graph-optimization approaches.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "c0099f818b40e2dc94",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "When Simultaneous Localization and Mapping Meets Wireless Communications: A Survey",
+      "authors": [
+        "Konstantinos Gounis",
+        "Sotiris A. Tegos",
+        "Dimitrios Tyrovolas",
+        "Panagiotis D. Diamantoulakis",
+        "George K. Karagiannidis"
+      ],
+      "arxiv": "2602.06995",
+      "version": 2,
+      "submitted": "2026-01-28",
+      "updated": "2026-05-21",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "98378dae1a066c14bb8ba82f35dba2c5cd74301d377aa24d8e21b8bff5dc3725",
+      "review": {
+        "summary": "Surveys interactions between SLAM and wireless communications, emphasizing visual SLAM integration, RF localization, sensing, and prospective joint systems.",
+        "method": "Reviews Bayesian filters, feature-based pose estimation, motion control, signal processing methods, and visual and RF integration.",
+        "assumptions": "Not stated in the abstract.",
+        "limitations": "The survey spans SLAM and wireless communications broadly and does not present a specific joint radio localization-and-mapping method.",
+        "relevance": "Use as context, while distinguishing its visual SLAM over wireless links from joint RF multipath pose and environment estimation.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "c0faa8d873650d975c",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Posterior Cramér-Rao Bounds on Localization and Mapping Errors in Distributed MIMO SLAM",
+      "authors": [
+        "Benjamin J. B. Deutschmann",
+        "Xuhong Li",
+        "Florian Meyer",
+        "Erik Leitinger"
+      ],
+      "arxiv": "2506.19957",
+      "version": 4,
+      "submitted": "2025-06-24",
+      "updated": "2026-10-07",
+      "doi": "10.1109/ieeeconf67917.2025.11443670",
+      "topic": "Theory",
+      "tags": [
+        "Multi-bounce"
+      ],
+      "match": 73,
+      "abstract_hash": "a00b69368af004a5a354a0786b0e05fec5dcedf0b2c03352fc1cd5a0424d7478",
+      "review": {
+        "summary": "Derives posterior Cramér-Rao bounds for specular-surface position and orientation in distributed MIMO RF-SLAM with single- and double-bounce reflections.",
+        "method": "Derives a mapping error bound and numerically assesses an RF-SLAM algorithm's convergence to it.",
+        "assumptions": "The scenario includes distributed anchors and single- and double-bounce reflections.",
+        "limitations": "The contribution is a performance bound, not a proposed joint pose-and-map estimation algorithm.",
+        "relevance": "Compare its mapping and localization bounds with bounds or uncertainty estimates for pose and environment recovery from multipath delays and angles.",
+        "priority": "Supporting",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "c33fd0b08a9b7a09d2",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Frugal Radio SLAM: Coherent Imaging with One Subcarrier and One Snapshot in Distributed MIMO",
+      "authors": [
+        "Yu Ge",
+        "Xin Tong",
+        "Nenad Vukmirović",
+        "Musa Furkan Keskin",
+        "Miljko Erić",
+        "Petar Djurić",
+        "Henk Wymeersch"
+      ],
+      "arxiv": "2604.13807",
+      "version": 3,
+      "submitted": "2026-04-15",
+      "updated": "2026-08-28",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Snapshot"
+      ],
+      "match": 79,
+      "abstract_hash": "80173a3b721afee1dd2e4b474afe9512735ac5c2de3545d6166d080f9ffcf03f",
+      "review": {
+        "summary": "Formulates coherent matched-filter imaging for radio SLAM from single-pilot, single-snapshot observations in a pre-calibrated distributed MIMO system.",
+        "method": "Uses spatial-grid matched-filter imaging and greedy detect-and-cancel to separate the user, virtual users, and point scatterers.",
+        "assumptions": "The distributed MIMO system is pre-calibrated and phase-coherent. One narrowband pilot and single-antenna access points are specified.",
+        "limitations": "The study uses simulations at a considered noise level. The abstract does not state motion estimation or explicit delay-and-angle inference.",
+        "relevance": "Compare equivalent-source imaging with joint pose and environment estimation using multipath delays, angles, and virtual anchors.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "c3f49e7b756231b9f9",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "A Belief Propagation Approach for Direct Multipath-Based SLAM",
+      "authors": [
+        "Mingchao Liang",
+        "Erik Leitinger",
+        "Florian Meyer"
+      ],
+      "arxiv": "2312.15564",
+      "version": 1,
+      "submitted": "2023-12-24",
+      "updated": "2023-12-24",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Belief propagation",
+        "Factor graphs"
+      ],
+      "match": 88,
+      "abstract_hash": "8ae319ae3df3a83832164b3e588c786b3d92fc14aee512a57f9162047a3cdd8e",
+      "review": {
+        "summary": "Presents belief-propagation multipath SLAM that uses received radio signals directly, avoiding channel-estimator preprocessing that may discard information.",
+        "method": "Builds a received-signal data-generation model as a factor graph and develops an efficient belief-propagation SLAM method.",
+        "assumptions": "Simulation uses a realistic scenario with a single-input single-output channel.",
+        "limitations": "Evaluation is simulation-based. The abstract does not specify delay and angle observations, virtual-anchor mapping, or measured data.",
+        "relevance": "Compare direct signal inference with delay-and-angle feature-based joint pose and environment estimation, including its factor-graph formulation.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "ca174768a934decce2",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Wideband RF Radiance Field Modeling Using Frequency-embedded 3D Gaussian Splatting",
+      "authors": [
+        "Zechen Li",
+        "Lanqing Yang",
+        "Yiheng Bian",
+        "Hao Pan",
+        "Yongjian Fu",
+        "Yezhou Wang",
+        "Zhuxi Chen",
+        "Yi-Chao Chen",
+        "Guangtao Xue"
+      ],
+      "arxiv": "2505.20714",
+      "version": 3,
+      "submitted": "2025-05-27",
+      "updated": "2026-03-25",
+      "topic": "RF splatting",
+      "tags": [],
+      "match": 55,
+      "abstract_hash": "375319f0aef75748480c68a36ac3cea402d65825732e56fc854afc2a068c1302",
+      "review": {
+        "summary": "Introduces frequency-embedded 3D Gaussian splatting to reconstruct wireless radiance fields across arbitrary frequencies from sparse frequency samples.",
+        "method": "Learns frequency-dependent transmission characteristics with 3D Gaussian spheres and evaluates power angular spectrum reconstruction.",
+        "assumptions": "Uses sparse frequency samples from a specific 3D environment.",
+        "limitations": "Addresses field reconstruction, not joint pose and environment estimation.",
+        "relevance": "Compare its field representation with joint estimation methods, distinguishing prediction at a given environment from jointly recovering pose and map.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "ced51bc506c190ea3f",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Aircraft Navigation in GNSS-Denied Environments via Radio SLAM With Terrestrial Signals of Opportunity",
+      "authors": [
+        "Zaher M. Kassas",
+        "Nadim Khairallah",
+        "Joe J. Khalife",
+        "Chiawei Lee",
+        "Juan Jurado",
+        "Steven Wachtel",
+        "Jacob Duede",
+        "Zachary Hoeffner",
+        "Thomas Hulsey",
+        "Rachel Quirarte",
+        "RunXuan Tay"
+      ],
+      "doi": "10.1109/tits.2024.3405908",
+      "issued": "2024-10",
+      "venue": "IEEE Transactions on Intelligent Transportation Systems",
+      "kind": "journal-article",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76
+    },
+    {
+      "id": "cee545c42e7ef7291d",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Data Fusion for Radio Frequency SLAM with Robust Sampling",
+      "authors": [
+        "Erik Leitinger",
+        "Bryan Teague",
+        "Wenyu Zhang",
+        "Mingchao Liang",
+        "Florian Meyer"
+      ],
+      "arxiv": "2206.09746",
+      "version": 1,
+      "submitted": "2022-06-20",
+      "updated": "2022-06-20",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Virtual anchors"
+      ],
+      "match": 79,
+      "abstract_hash": "8a77b7e735335dbf78e2accc3abb45dcbb57e7fa460157939e25798cd71a0261",
+      "review": {
+        "summary": "Improves sampling for virtual-anchor RF-SLAM, jointly estimating moving-agent locations and static reflecting surfaces under a nonlinear measurement model.",
+        "method": "Replaces bootstrap sampling with an improved sampling technique for master virtual anchor RF-SLAM.",
+        "assumptions": "The approach represents each surface with a master virtual anchor and estimates time-varying agent locations and static surface locations.",
+        "limitations": "The abstract reports simulation results and focuses on sampling behavior in challenging scenarios.",
+        "relevance": "Compare its sampling strategy and virtual-anchor representation with joint delay-and-angle estimation, belief propagation, and graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "cf92831d0b37a01d3f",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "OpenAlex"
+      ],
+      "title": "Extended Derivations for Soft-Coherent Direct Multipath SLAM: Data Fusion Across Propagation Paths",
+      "authors": [
+        "Benjamin J. B. Deutschmann",
+        "Klaus Witrisal",
+        "Erik Leitinger"
+      ],
+      "doi": "10.5281/zenodo.22667562",
+      "openalex": "W7223749783",
+      "issued": "2026-09-09",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Belief propagation"
+      ],
+      "match": 85,
+      "abstract_hash": "ce97dddf789be898259ece87aec891c8e7473eebfd2579ad9c86b955b7d21b73",
+      "review": {
+        "summary": "Provides derivations and particle-based implementations of belief-propagation update messages for a soft-coherent direct multipath SLAM method.",
+        "method": "Derives BP update messages and gives particle-based implementations for the referenced method.",
+        "assumptions": "Not stated in the abstract.",
+        "limitations": "Scope is derivations and implementations of an existing method. Broader evaluation is not stated in the abstract.",
+        "relevance": "Compare its BP messages and particle implementation with joint pose-and-environment estimation from multipath delays and angles.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "cfff0fe851f67fec0d",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "RF-PGS: Fully-structured Spatial Wireless Channel Representation with Planar Gaussian Splatting",
+      "authors": [
+        "Lihao Zhang",
+        "Zongtan Li",
+        "Haijian Sun"
+      ],
+      "arxiv": "2508.16849",
+      "version": 1,
+      "submitted": "2025-08-23",
+      "updated": "2025-08-23",
+      "topic": "RF splatting",
+      "tags": [],
+      "match": 55,
+      "abstract_hash": "b70c42b1a62f8c4cb20f5082811e5e79247d3299d3e3107e12af89ff8ca35089",
+      "review": {
+        "summary": "RF-PGS reconstructs radio propagation paths from sparse path-loss spectra using planar Gaussian geometry and structured radio radiance.",
+        "method": "Trains surface-aligned planar Gaussian geometry, then fits radio propagation behavior with structured radiance and a multi-view loss.",
+        "assumptions": "Uses sparse path-loss spectra as input supervision.",
+        "limitations": "Scope is channel and path reconstruction, not joint radio localization and mapping.",
+        "relevance": "Compare its geometry and radio-field representation with methods jointly estimating poses and environments from multipath delays and angles.",
+        "priority": "Supporting",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "d1bf02179def90d870",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Exploiting Radio Fingerprints for Simultaneous Localization and Mapping",
+      "authors": [
+        "Ran Liu",
+        "Billy Pik Lik Lau",
+        "Khairuldanial Ismail",
+        "Achala Chathuranga",
+        "Chau Yuen",
+        "Simon X. Yang",
+        "Yong Liang Guan",
+        "Shiwen Mao",
+        "U-Xuan Tan"
+      ],
+      "arxiv": "2305.13635",
+      "version": 1,
+      "submitted": "2023-05-23",
+      "updated": "2023-05-23",
+      "doi": "10.1109/mprv.2023.3274770",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "e1cb1b3420866e46d995d8b33102e5576b17f9ca55157916154d446e6d446b3b",
+      "review": {
+        "summary": "The work proposes radio-fingerprint SLAM and radio-assisted LiDAR SLAM for vehicle localization and mapping.",
+        "method": "Radio SLAM builds a radio fingerprint map, while Radio+LiDAR SLAM uses fingerprints to assist LiDAR mapping.",
+        "assumptions": "The approach uses available WiFi or LTE radio features. Other known quantities, clocks, and motion priors are not stated.",
+        "limitations": "The abstract does not specify multipath delay or angle estimation, virtual anchors, or joint radio pose and environment inference.",
+        "relevance": "Compare its radio fingerprint mapping and radio-assisted LiDAR design with multipath-based joint radio mapping, while distinguishing occupancy maps from radio maps.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "db7c252413832b41cc",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Spatial MIMO Channel Rendering: A 3D Gaussian Splatting Approach",
+      "authors": [
+        "Juntaek Han",
+        "Geonha Kim",
+        "Chaozheng Wen",
+        "Ahmed Alkhateeb",
+        "Jun Zhang",
+        "Jeonghun Park"
+      ],
+      "arxiv": "2610.36880",
+      "version": 1,
+      "submitted": "2026-10-27",
+      "updated": "2026-10-27",
+      "topic": "RF splatting",
+      "tags": [],
+      "match": 55,
+      "abstract_hash": "213cdd880342700ffe3f735c8d4692e8e7e4249edaaf9e277dfc6397c29aa23e",
+      "review": {
+        "summary": "MIMO-GS learns a latent beamspace channel scene from sparse observations and renders long-term beam-pair power maps at unobserved user locations.",
+        "method": "It represents the scene with paired receive and transmit Gaussians projected into beam domains, then accumulates beam associations.",
+        "assumptions": "The abstract specifies sparse observations and unobserved user locations, but does not state clock or motion assumptions.",
+        "limitations": "The task is beamspace channel rendering rather than joint radio localization and environment estimation.",
+        "relevance": "Compare beam-pair map rendering with delay-angle multipath mapping, testing whether either supports joint pose and virtual-anchor estimation.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "de1b7c92aeb04f4296",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Global SLAM Using 5G ToA Integration: Performance Analysis with Unknown Base Stations and Loop Closure Alternatives",
+      "authors": [
+        "Meisam Kabiri",
+        "Holger Voos"
+      ],
+      "arxiv": "2412.12406",
+      "version": 5,
+      "submitted": "2024-12-16",
+      "updated": "2025-03-21",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76,
+      "abstract_hash": "bf4188e9688dcd7fe80640d60d77f5cae67aa093a40b40b3cff45981d4aefd33",
+      "review": {
+        "summary": "Integrates 5G time-of-arrival measurements into visual-inertial SLAM to provide global localization, estimate biases, resolve monocular scale ambiguity, and examine unknown base stations.",
+        "method": "Extends ORB-SLAM3 optimization to jointly process visual, inertial, and 5G ToA measurements, including scenarios with unknown base-station positions.",
+        "assumptions": "Uses RGB-D datasets and simulated 5G ToA measurements. Unknown base-station positions are examined.",
+        "limitations": "The method combines wireless ToA with visual-inertial SLAM rather than estimating the radio propagation environment from multipath.",
+        "relevance": "Contrast visual-inertial SLAM over a wireless link with radio-only joint pose and environment estimation using multipath delays, angles, and virtual anchors.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "de6147ce316e942b75",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "arXiv"
+      ],
+      "title": "A Sigma Point-based Low Complexity Algorithm for Multipath-based SLAM in MIMO Systems",
+      "authors": [
+        "Anna Masiero",
+        "Alexander Venus",
+        "Erik Leitinger"
+      ],
+      "arxiv": "2503.15286",
+      "version": 2,
+      "submitted": "2025-03-19",
+      "updated": "2025-05-26",
+      "doi": "10.23919/fusion65864.2025.11124034",
+      "issued": "2025-07-07",
+      "venue": "2025 28th International Conference on Information Fusion (FUSION)",
+      "kind": "proceedings-article",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Virtual anchors",
+        "Data association",
+        "Measurements"
+      ],
+      "match": 91,
+      "abstract_hash": "409c823485812b4830d8a66f051e1e7796914c0cffe17bc2a6407dab1223a7ea",
+      "review": {
+        "summary": "Introduces sigma-point sum-product MP-SLAM, representing agent and virtual-anchor state messages as Gaussians and using moment matching for data-association mixtures.",
+        "method": "Applies sigma-point transformations to nonlinearities in Gaussian messages and moment-matches mixtures from probabilistic data association.",
+        "assumptions": "Models specular reflections at flat surfaces as virtual anchors that mirror base stations.",
+        "limitations": "Scope is MP-SLAM with Gaussian message approximations and single-Gaussian mixture matching.",
+        "relevance": "Compare joint pose and virtual-anchor mapping, Gaussian message approximations, and runtime against belief-propagation and graph-optimization methods.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "e395464b49cfc8d389",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "arXiv"
+      ],
+      "title": "A Belief Propagation Algorithm for Multipath-based SLAM with Multiple Map Features: A mmWave MIMO Application",
+      "authors": [
+        "Xuhong Li",
+        "Xuesong Cai",
+        "Erik Leitinger",
+        "Fredrik Tufvesson"
+      ],
+      "arxiv": "2403.10095",
+      "version": 1,
+      "submitted": "2024-03-15",
+      "updated": "2024-03-15",
+      "doi": "10.1109/iccworkshops59551.2024.10615625",
+      "issued": "2024-06-09",
+      "venue": "2024 IEEE International Conference on Communications Workshops (ICC Workshops)",
+      "kind": "proceedings-article",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Belief propagation",
+        "Factor graphs"
+      ],
+      "match": 88,
+      "abstract_hash": "f622f731ec4af43d053940c122140d56360d48e813388ce9a9ae8bbcd3473a68",
+      "review": {
+        "summary": "Presents factor-graph belief propagation for joint agent pose estimation and adaptive mapping of specular and point-scattered multipath features.",
+        "method": "Bayesian sequential detection and estimation of map-feature parameters, states, and agent pose using factor graphs and belief propagation.",
+        "assumptions": "Evaluated with real mmWave MIMO measurements in a single-base-station setup. Other known quantities, clock assumptions, and motion priors are not stated.",
+        "limitations": "Scope is specular reflections from flat surfaces and point-scattered multipath features in the described setup.",
+        "relevance": "Compare its joint pose and feature estimation, amplitude use, and factor-graph inference with delay-and-angle, virtual-anchor, graph-optimization, and RF Gaussian-splatting methods.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "e3f91eafc224b6af98",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "RIS-Enabled and Access-Point-Free Simultaneous Radio Localization and Mapping",
+      "authors": [
+        "Hyowon Kim",
+        "Hui Chen",
+        "Musa Furkan Keskin",
+        "Yu Ge",
+        "Kamran Keykhosravi",
+        "George C. Alexandropoulos",
+        "Sunwoo Kim",
+        "Henk Wymeersch"
+      ],
+      "arxiv": "2212.07141",
+      "version": 1,
+      "submitted": "2022-12-14",
+      "updated": "2022-12-14",
+      "topic": "Radio SLAM",
+      "tags": [
+        "PMBM / RFS"
+      ],
+      "match": 79,
+      "abstract_hash": "cd2320c476dce07ef362e980e962d3612e185ef45d3408d22c97b226ccaa8d15",
+      "review": {
+        "summary": "Proposes access-point-free RIS radio SLAM using a modified marginal Poisson multi-Bernoulli filter to estimate user state and landmarks.",
+        "method": "Designs RIS phase profiles using prior UE-location information, modifies a marginal Poisson multi-Bernoulli SLAM filter, and derives Cramér-Rao bounds.",
+        "assumptions": "RIS phase profiles use prior information about the UE; evaluation accounts for limited transmissions and channel coherence time.",
+        "limitations": "The abstract specifies an RIS and zero-AP scenario, without stating a virtual-anchor or graph-optimization formulation.",
+        "relevance": "Compare its PMBM-based state and landmark estimation, prior-informed RIS control, and channel-parameter bounds with joint multipath mapping methods.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "e69fae5f1364f2e7a1",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "XFreq-GS: Cross-Frequency Wireless Radiation Field Reconstruction with 3D Gaussian Splatting",
+      "authors": [
+        "Sheng Wang",
+        "Hengtao He",
+        "Chaozheng Wen",
+        "Jingwen Tong",
+        "Xinyu Li",
+        "Xiao Li",
+        "Jun Zhang",
+        "Shi Jin"
+      ],
+      "arxiv": "2605.11432",
+      "version": 1,
+      "submitted": "2026-05-12",
+      "updated": "2026-05-12",
+      "topic": "RF splatting",
+      "tags": [],
+      "match": 55,
+      "abstract_hash": "7ca7f4b72b8a3c2e829963d25b6fd71b64884914b411048b77fc1f8fdf009834",
+      "review": {
+        "summary": "XFreq-GS reconstructs cross-frequency wireless radiation fields using shared Gaussian geometry and frequency-adaptive RF attributes, then synthesizes power angular spectrum maps.",
+        "method": "3D Gaussian primitives share geometry and use frequency-adaptive RF attributes to reconstruct fields and synthesize spectrum maps.",
+        "assumptions": "Not stated in the abstract.",
+        "limitations": "Addresses field reconstruction and spectrum synthesis, not joint pose and environment estimation.",
+        "relevance": "Compare its shared-geometry cross-frequency field model with joint mapping methods that estimate pose and environment from multipath delays and angles.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "e91359482b7b3ed0d4",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Massive MIMO-based Localization and Mapping Exploiting Phase Information of Multipath Components",
+      "authors": [
+        "Xuhong Li",
+        "Erik Leitinger",
+        "Magnus Oskarsson",
+        "Kalle Åström",
+        "Fredrik Tufvesson"
+      ],
+      "arxiv": "1811.04494",
+      "version": 2,
+      "submitted": "2018-11-11",
+      "updated": "2019-06-12",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Measurements"
+      ],
+      "match": 85,
+      "abstract_hash": "6fe45bdedacbd7a1c5fe01a701191b405b2447bdd96c9da711a5f49a0bd3fe8c",
+      "review": {
+        "summary": "Presents multipath localization and mapping using phase-tracked specular paths and dense multipath estimates, followed by distance-based mapping without prior environment or base-station position knowledge.",
+        "method": "An extended Kalman filter tracks multipath and noise parameters; estimated path distances feed a distance-based localization and mapping algorithm.",
+        "assumptions": "Uses a massive MIMO base-station array and cellular signal measurements. Prior environment and base-station position knowledge are not required.",
+        "limitations": "Scope is specular and dense multipath estimation with a distance-based mapping stage; no belief propagation or PMBM is stated.",
+        "relevance": "Compare its phase-derived distances and EKF tracking with joint delay-angle estimation, virtual anchors, belief propagation, PMBM, graph optimization, and RF Gaussian splatting.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "eb627be0ffc4cef64e",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Multi-Modal Radio-Vision SLAM for ISAC: Prototype Design, Experimental Validation, and Beam-Management Applications",
+      "authors": [
+        "Hang Que",
+        "Jie Yang",
+        "Tao Du",
+        "Jiaxiang Guo",
+        "Shuqiang Xia",
+        "Chao-Kai Wen",
+        "Shi Jin"
+      ],
+      "doi": "10.1109/twc.2026.3728114",
+      "issued": "2026",
+      "venue": "IEEE Transactions on Wireless Communications",
+      "kind": "journal-article",
+      "topic": "Radio SLAM",
+      "tags": [
+        "ISAC",
+        "Measurements"
+      ],
+      "match": 82
+    },
+    {
+      "id": "ec34ffda43b5ba85d9",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Multipath Semantic BP-SLAM: Joint Localization, Mapping, and Virtual Target Discrimination",
+      "authors": [
+        "Pengqi Zhu",
+        "Yuning Yu",
+        "José Rodríguez-Piñeiro",
+        "Wilhelm Keusgen",
+        "Xuefeng Yin"
+      ],
+      "doi": "10.1109/twc.2026.3750231",
+      "issued": "2026",
+      "venue": "IEEE Transactions on Wireless Communications",
+      "kind": "journal-article",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Belief propagation"
+      ],
+      "match": 85
+    },
+    {
+      "id": "ee5f21c9468b1eaa97",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Hybrid Active and Passive Sensing for SLAM in Wireless Communication Systems",
+      "authors": [
+        "Jie Yang",
+        "Chao-Kai Wen",
+        "Shi Jin"
+      ],
+      "arxiv": "2203.10267",
+      "version": 1,
+      "submitted": "2022-03-19",
+      "updated": "2022-03-19",
+      "doi": "10.1109/jsac.2022.3156630.",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Data association"
+      ],
+      "match": 79,
+      "abstract_hash": "ac406fccc7451ad5dd4419b750d062a7479691a85da85e15dddc72d86ed6efe1",
+      "review": {
+        "summary": "Combines active beam-sweeping and passive channel-estimation sensing for SLAM, linking their observations through shared reflective-surface features.",
+        "method": "Uses a common reflective-surface feature for information fusion, initializes physical anchors, and extends probabilistic data association SLAM.",
+        "assumptions": "The described setting uses 5G New Radio uplink beam sweeping and downlink channel estimation. No floor plan, anchors, or agents are assumed known.",
+        "limitations": "The abstract describes numerical results and does not specify clock or motion-prior assumptions.",
+        "relevance": "Compare its active-passive fusion and anchor initialization with multipath delay-and-angle methods, virtual anchors, and belief propagation.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "ef1e6ce1d4a1e93e1f",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref",
+        "arXiv"
+      ],
+      "title": "Millimeter-wave Radio SLAM: End-to-End Processing Methods and Experimental Validation",
+      "authors": [
+        "Elizaveta Rastorgueva-Foi",
+        "Ossi Kaltiokallio",
+        "Yu Ge",
+        "Matias Turunen",
+        "Jukka Talvitie",
+        "Bo Tan",
+        "Musa Furkan Keskin",
+        "Henk Wymeersch",
+        "Mikko Valkama"
+      ],
+      "arxiv": "2312.13741",
+      "version": 2,
+      "submitted": "2023-12-21",
+      "updated": "2024-05-20",
+      "doi": "10.1109/jsac.2024.3413995",
+      "issued": "2024-09",
+      "venue": "IEEE Journal on Selected Areas in Communications",
+      "kind": "journal-article",
+      "topic": "Radio SLAM",
+      "tags": [
+        "Snapshot",
+        "Multi-bounce",
+        "Measurements"
+      ],
+      "match": 85,
+      "abstract_hash": "c26531311dc220a53f6013b106c7c0c336b9a363a0fb7d36b40954e311cd7455",
+      "review": {
+        "summary": "Presents end-to-end cellular bistatic radio SLAM, including multipath parameter estimation and snapshot algorithms, assessed with ray tracing and indoor measurements.",
+        "method": "Estimates channel parameters from beam reference signal received power, then applies snapshot SLAM without an a priori motion model.",
+        "assumptions": "The method avoids requiring true antenna beam patterns, beamforming weights, or an a priori motion model.",
+        "limitations": "Evaluation is at 60 GHz in an indoor environment, with realistic ray tracing and experimental measurements.",
+        "relevance": "Compare joint pose and landmark estimation, delay-angle processing, and validation against belief-propagation or graph-based approaches.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "f56d1d34b6ac399be9",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Bistatic Radio SLAM with Offline Shape Estimation",
+      "authors": [
+        "Peter Iwer Hoedt Karstensen",
+        "Ossi Kaltiokallio",
+        "Elizaveta Rastorgueva-Foi",
+        "Jukka Talvitie",
+        "Mikko Valkama"
+      ],
+      "doi": "10.23919/eucap63536.2025.11000082",
+      "issued": "2025-03-30",
+      "venue": "2025 19th European Conference on Antennas and Propagation (EuCAP)",
+      "kind": "proceedings-article",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76
+    },
+    {
+      "id": "f7c88b0eb1482a68fb",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Radio Slam with Hybrid Sensing for Mixed Reflection Type Environments",
+      "authors": [
+        "Jaebok Lee",
+        "Hyunwoo Park",
+        "Hyeonjin Chung",
+        "Sunwoo Kim"
+      ],
+      "doi": "10.1109/icassp48485.2024.10446179",
+      "issued": "2024-04-14",
+      "venue": "ICASSP 2024 - 2024 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)",
+      "kind": "proceedings-article",
+      "topic": "Radio SLAM",
+      "tags": [],
+      "match": 76
+    },
+    {
+      "id": "f9f66a78126c253b13",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Multipath-based SLAM using Belief Propagation with Interacting Multiple Dynamic Models",
+      "authors": [
+        "Erik Leitinger",
+        "Stefan Grebien",
+        "Klaus Witrisal"
+      ],
+      "arxiv": "2103.12809",
+      "version": 1,
+      "submitted": "2021-03-23",
+      "updated": "2021-03-23",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Belief propagation",
+        "Factor graphs"
+      ],
+      "match": 88,
+      "abstract_hash": "215358ce450bcca88a2cc741ac7f39bde88dcf3ed6a98369f34bd929c42a7939",
+      "review": {
+        "summary": "Proposes belief-propagation multipath SLAM that jointly estimates agent and map states with time-varying motion-model parameters.",
+        "method": "Factor graph and belief propagation incorporate Markov-evolving interacting multiple model parameters, inferred online with agent and map states.",
+        "assumptions": "Agent dynamics are represented by interacting multiple models whose parameters evolve according to a Markov chain.",
+        "limitations": "Evaluation is limited to a simulated scenario.",
+        "relevance": "Compare joint motion-model and map inference with multipath delay-and-angle estimation, virtual anchors, and graph optimization.",
+        "priority": "Direct",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "fa7bed15a01b0d676a",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Exploiting NLOS Multipath for mmWave SLAM: A Multi-Antenna Virtual Anchor Approach",
+      "authors": [
+        "Zengfeng Wang",
+        "Chengquan Wang"
+      ],
+      "doi": "10.1109/ecis69634.2026.11604339",
+      "issued": "2026-05-22",
+      "venue": "2026 IEEE 3rd International Conference on Electronics, Communications and Intelligent Science (ECIS)",
+      "kind": "proceedings-article",
+      "topic": "Multipath SLAM",
+      "tags": [
+        "Virtual anchors"
+      ],
+      "match": 85
+    },
+    {
+      "id": "fe1c33c55620821722",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "Crossref"
+      ],
+      "title": "Collaborative RF-SLAM for Multipath Channels",
+      "authors": [
+        "Robert M. Tenny",
+        "Todd E. Humphreys",
+        "Atieh Khamesi",
+        "Thomas Cheng",
+        "Stefan Adalbjörnsson"
+      ],
+      "doi": "10.33012/2025.20379",
+      "issued": "2025-10-01",
+      "venue": "ION GNSS+, The International Technical Meeting of the Satellite Division of The Institute of Navigation",
+      "kind": "proceedings-article",
+      "topic": "Multipath SLAM",
+      "tags": [],
+      "match": 82
+    },
+    {
+      "id": "fffaecc441ed8c1968",
+      "first_seen": "2026-12-13",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Octree-Context Gaussian Splatting with Multi-Order Propagation for Channel Knowledge Maps",
+      "authors": [
+        "Jinghan Zhang",
+        "Xitao Gong",
+        "Qi Wang",
+        "Richard A. Stirling-Gallacher",
+        "Giuseppe Caire"
+      ],
+      "arxiv": "2605.22961",
+      "version": 2,
+      "submitted": "2026-05-21",
+      "updated": "2026-11-02",
+      "topic": "RF splatting",
+      "tags": [
+        "Multi-bounce"
+      ],
+      "match": 58,
+      "abstract_hash": "82340404f189b5f39535605ab8e568166071d11fb3eba7024602c91d5e310c3d",
+      "review": {
+        "summary": "OctCGS represents multipath for channel knowledge maps using octree-anchored Gaussian scattering nodes and order-wise propagation contributions.",
+        "method": "It uses tree attention to predict node scattering by interaction order, then sums path powers with a line-of-sight term.",
+        "assumptions": "Not stated in the abstract.",
+        "limitations": "The reported evaluation uses indoor ray-tracing scenes and compares channel gain and spatial-spectrum predictions.",
+        "relevance": "Compare its fixed-scene channel representation with joint pose-and-map estimation from multipath delay and angles, including virtual anchors.",
+        "priority": "Adjacent",
+        "model": "gpt-6-luna",
+        "date": "2026-12-13"
+      }
+    }
+  ]
+}

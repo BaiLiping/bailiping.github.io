@@ -18,6 +18,12 @@ on:
       - career/potential-jobs/jobs.json
       - career/potential-jobs/template.html
       - tests/test_job_*.py
+      - career/potential-jobs/jobs.js
+      - scripts/review_jobs.py
+      - scripts/watch_api.py
+      - scripts/*paper*.py
+      - work/papers/**
+      - tests/test_paper*.py
       - .github/workflows/search-discovery.yml
   pull_request:
     paths:
@@ -35,6 +41,12 @@ on:
       - career/potential-jobs/jobs.json
       - career/potential-jobs/template.html
       - tests/test_job_*.py
+      - career/potential-jobs/jobs.js
+      - scripts/review_jobs.py
+      - scripts/watch_api.py
+      - scripts/*paper*.py
+      - work/papers/**
+      - tests/test_paper*.py
       - .github/workflows/search-discovery.yml
   workflow_dispatch:
 
@@ -61,3 +73,9 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -p 'test_job_*.py'
           python3 scripts/render-potential-jobs.py --check
+          node --check career/potential-jobs/jobs.js
+      - name: Validate Radio SLAM paper search and review notes
+        run: |
+          python3 -m unittest discover -s tests -p 'test_paper*.py'
+          python3 scripts/render_papers.py --check
+          node --check work/papers/papers.js

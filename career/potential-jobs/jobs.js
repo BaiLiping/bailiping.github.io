@@ -11,6 +11,7 @@
   const status = document.getElementById('job-status');
   const sponsorship = document.getElementById('job-sponsorship');
   const access = document.getElementById('job-access');
+  const focus = document.getElementById('job-focus');
   const addedFrom = document.getElementById('job-added-from');
   const addedThrough = document.getElementById('job-added-through');
   const sort = document.getElementById('job-sort');
@@ -43,6 +44,7 @@
         && locationMatches
         && (!sponsorship || sponsorship.value === 'all' || d.sponsorship === sponsorship.value)
         && (!access || access.value === 'all' || d.application === access.value)
+        && (!focus || focus.value === 'all' || (focus.value === 'reviewed' ? Boolean(d.focus) : d.focus === focus.value))
         && (status.value === 'all'
           || (status.value === 'current' ? d.status !== 'closed' : d.status === status.value));
       card.hidden = !matches;
@@ -67,7 +69,8 @@
     const more = typeof form.querySelector === 'function' ? form.querySelector('.more-filters') : null;
     if (more) {
       const active = [status?.value !== 'current', sponsorship && sponsorship.value !== 'all',
-        access && access.value !== 'all', Boolean(from), Boolean(through), order !== 'newest'].filter(Boolean).length;
+        access && access.value !== 'all', focus && focus.value !== 'all',
+        Boolean(from), Boolean(through), order !== 'newest'].filter(Boolean).length;
       const label = more.querySelector('summary');
       if (label) label.textContent = active ? `More filters (${active} active)` : 'More filters';
       if (invalidRange) more.open = true;
