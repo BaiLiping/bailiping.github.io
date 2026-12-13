@@ -86,6 +86,23 @@ def edge(t, offset_z):
     return _edge(t, offset_z) + (0.201 * dz)[..., None] * _recede(t)
 
 
+_CHEEK = CubicSpline(
+    [245, 274, 310, 343, 376, 410, 455, 490, 522, 560],
+    [
+        [13.8, -1.7],
+        [14.0, -0.75],
+        [15.4, 1.95],
+        [18.6, 3.8],
+        [21.5, 5.75],
+        [22.0, 5.4],
+        [20.0, 4.2],
+        [19.0, 2.2],
+        [18.0, 0.1],
+        [17.0, -1.7],
+    ],
+)
+
+
 def _inboard(s, z, bevel=True):
     """Convex cap. Its underside slopes under the lip, then turns back
     toward the viewer at the broad lower bevel just ahead of each duct."""
@@ -96,18 +113,23 @@ def _inboard(s, z, bevel=True):
     tangent = 0.17 - 0.12 * ease(t, 0.42, 0.78)
     tangent += _flare(t) * (0.23 - tangent)
     distance = slope * h - (tangent + slope) * 9 * (1 - np.exp(-h / 9))
-    turn = 391.0 - 0.086 * (s - 730.0)
-    depth = np.logaddexp(0.0, (turn - z) / 8.0) * 8.0
-    distance -= 0.47 * depth * ease(s, 570, 950)
+    turn = 371.1 - 0.011 * (s - 730.0)
+    depth = np.logaddexp(0.0, (turn - z) / 2.4) * 2.4
+    distance -= 0.427 * depth * ease(s, 523.0, 759.0)
     root = _inner(z) - s
-    facet = np.logaddexp(0.0, (50.0 - root) / 3.2) * 3.2 / 50.0
+    facet = np.logaddexp(0.0, (62.0 - root) / 5.2) * 5.2 / 62.0
     facet *= 1 - ease(z, 526, 556)
-    facet *= ease(z, 268, 384)
+    offset = _CHEEK(np.clip(z, 245, 560))
+    # Broad rolled bevel, losing its side tangent at the painted radius
+    # beneath the long narrow garnish. The curve is concave in plan here.
+    rise = 0.343 * root * np.exp(-np.maximum(root, -1.0) / 40.0)
+    rise *= (1.0 - ease(root, 110.0, 231.0)) * (1.0 - ease(z, 386.0, 528.0))
     return (
         top
         + _recede(t) * distance[..., None]
         - h[..., None] * Z
-        + bevel * facet[..., None] * vec(17.0, -2.0, 0.0)
+        + bevel
+        * (facet[..., None] * vec(offset[..., 0], offset[..., 1], 0.0) + rise[..., None] * Y)
     )
 
 
@@ -166,20 +188,26 @@ def _outboard(s, z):
     return vec(x, y, z)
 
 
+_FOOT = 274.0
+
+
 def _inner(z):
-    # Lower cheek bevel meets the narrowest end of the opening.
-    return 910 + 0.2 * (530 - z) + 1.92 * np.logaddexp(0.0, (390 - z) / 8.0)
+    # The edge under the reflector is nearly upright. A second slope
+    # follows the rise of the lower bevel into the side of the opening.
+    return 924.0 + 0.220 * (521.4 - z) + 1.29 * np.logaddexp(0.0, (388 - z) / 7.5)
 
 
 def _outer(z):
-    return 930 + 0.275 * (530 - z)
+    return 941.0 + 0.285 * (524.0 - z) + 6.5 * (1.0 - ease(z, 273.0, 439.0))
 
 
-# Correct the radius between the rear lamps and the wheel arch. The long
-# reflection in the studio views turns up toward the arch, passing just
-# below the red reflector. Rows follow the perimeter, columns go down
-# from the top of the bumper. The outer rows and columns are clamped
-# to zero displacement and slope to preserve the neighboring seams.
+# B-spline offsets normal to the plan curve, in millimeters. The control
+# net follows the bumper around the corner (rows) and down from the lamp
+# seam (columns). Fit the outlet, reflector and diffuser edges together,
+# fairing the intervening sections to keep the highlights continuous.
+# Drop two terms at each end to match position and tangent at the seams.
+
+
 def _blend(knots):
     t = np.r_[[knots[0]] * 3, knots, [knots[-1]] * 3]
     return BSpline(t, np.eye(len(t) - 4)[:, 2:-2], 3)
@@ -187,49 +215,73 @@ def _blend(knots):
 
 _AROUND = _blend(
     [
-        470.0,
-        557.0,
-        640.0,
-        717.0,
-        786.0,
-        855.0,
-        900.0,
-        943.0,
-        978.0,
-        1024.0,
-        1080.0,
-        1146.0,
-        1207.0,
-        1262.0,
-        1306.0,
+        470,
+        525,
+        575,
+        627,
+        680,
+        741,
+        790,
+        831,
+        862,
+        896,
+        938,
+        978,
+        1024,
+        1080,
+        1146,
+        1207,
+        1262,
+        1306,
         1342.4,
     ]
 )
-_DOWN = _blend([0.0, 12.0, 31.0, 56.0, 86.0, 106.0, 125.0, 145.0, 180.0, 232.0, 298.0, 372.0])
-_ROLL_MM = np.array(
-    [
-        [-1.238, -5.91, -4.978, -2.067, -0.633, -0.08, 0.081, 0.019, -0.004, 0.0],
-        [0.48, -1.343, -4.164, -2.834, -0.803, -0.152, 0.116, 0.025, -0.005, 0.001],
-        [0.098, -0.856, -0.695, -1.872, -0.365, 0.001, 0.166, 0.033, -0.002, 0.001],
-        [0.098, -1.221, -2.22, -2.49, -0.71, -0.232, 0.01, -0.025, -0.02, -0.005],
-        [0.16, -1.231, -2.452, -1.768, -0.25, -0.012, 0.055, 0.022, -0.028, -0.041],
-        [0.774, 0.697, 0.978, 2.9, 1.99, 0.885, 0.401, 0.296, 0.137, -0.067],
-        [0.82, -0.559, -0.552, 1.297, -0.153, 0.326, 0.465, 1.285, 0.692, -0.178],
-        [1.28, 0.334, -0.229, -0.792, -1.408, -1.713, -0.816, 1.032, 1.018, -0.289],
-        [-0.003, -0.179, -0.726, -0.933, -1.475, -1.338, -0.447, 1.012, 0.864, -0.308],
-        [0.095, 0.079, -0.065, -0.706, -1.226, -1.24, -0.511, 1.268, 0.796, -0.296],
-        [0.124, -0.09, -0.108, 0.204, -0.089, -0.01, 0.545, 1.397, 0.209, -0.117],
-        [0.365, 1.401, 1.16, -0.165, -0.369, -0.258, -0.006, 0.222, 0.071, -0.064],
-        [0.904, 0.396, 1.396, 1.706, 0.653, -0.191, -1.167, -0.621, 0.163, -0.084],
-        [-0.02, -0.047, -4.661, -7.507, -5.959, -4.316, -1.914, -0.41, 0.117, -0.05],
-    ]
-)
+_DOWN = _blend([0, 13, 31, 53, 70, 83, 94, 105, 124, 145, 172, 209, 249, 277, 309, 349, 390, 444])
+# fmt: off
+_ROLL_MM = np.array([
+    [0.2101, -0.4308, -0.8281, -0.7698, -0.6292, -0.3881, -0.2419, 0.0069, 0.3164, 0.4617, 0.0189, -1.2617, -0.4594, -9.2801, -13.0037, -13.7782],
+    [-0.7731, -2.7314, -3.7888, -3.5509, -2.7968, -2.203, -1.0148, 0.0322, 0.6609, 0.8187, -0.1502, -2.7076, -4.9818, -21.7906, -26.9626, -22.7394],
+    [-0.2433, -1.8843, -3.1613, -3.286, -2.5667, 0.4382, -0.9419, 0.0665, 0.9644, 1.5562, 1.1607, -0.2732, -2.5505, -21.0075, -31.9361, -25.3187],
+    [-0.1703, -1.1988, -2.0388, -2.3423, -2.2507, -1.3414, -0.1422, -0.3743, -0.3294, 0.1155, 0.7375, 0.4599, -0.1581, -12.3394, -15.5415, -6.1728],
+    [-0.124, -0.7267, -1.1184, -1.3611, -1.4229, -1.5416, 0.4805, -0.2562, -1.016, -1.6348, -1.7411, -1.596, -1.8556, -6.553, -7.1755, -5.3046],
+    [-0.406, -1.3869, -2.0313, -1.9253, -1.6175, -0.8558, 0.9405, -0.3821, -1.6778, -2.8467, -3.3, -3.5775, -3.8538, -4.8396, -4.8544, -2.5311],
+    [-0.6642, -1.6966, -2.1967, -1.7694, -1.1004, -0.1173, 1.2067, -0.4586, -1.6702, -2.3412, -2.7042, -2.9025, -3.3005, -3.5923, -3.7391, -2.1526],
+    [-0.6023, -0.9918, -0.7776, 0.11, 0.8076, 1.4655, 1.9386, 0.6816, -0.7992, -2.0285, -2.3431, -2.2742, -3.1227, -2.963, -3.5221, -2.283],
+    [-0.392, 0.1213, 0.9673, 1.9431, 2.3717, 2.5042, 1.9671, 0.5168, -0.6849, -1.8665, -3.5856, -4.1636, -3.9128, -3.9808, -4.2763, -3.3544],
+    [-0.3287, 0.1022, 0.5081, 0.6944, 0.5153, 0.2351, 0.0165, 0.1437, 0.6284, 1.458, 1.5656, 0.7435, -1.2226, -5.6556, -6.7952, -4.3742],
+    [-0.3464, -0.4306, -0.5547, -0.5854, -0.6417, -0.5744, -0.3684, 0.152, 1.0402, 2.2392, 2.7373, 2.2273, 1.3884, 0.7409, 0.2827, 0.016],
+    [-0.1475, 0.2921, 0.6682, 0.9227, 1.0683, 1.2152, 1.4598, 1.9356, 2.6031, 3.515, 4.3737, 4.3961, 3.1916, 1.4451, -1.1463, -0.4249],
+    [0.3702, 1.868, 2.9435, 3.3343, 3.4451, 3.4905, 3.5342, 3.6672, 3.8678, 4.3177, 5.2039, 5.9444, 5.1384, 2.8523, -1.3396, -3.5054],
+    [0.3978, 1.8373, 3.0044, 3.5693, 3.8142, 3.9243, 3.9764, 3.971, 3.8855, 3.9108, 4.2866, 4.7258, 3.9851, 1.7526, -1.8184, -3.619],
+    [0.2685, 0.7337, 1.2524, 1.7196, 2.0655, 2.3268, 2.5759, 2.7651, 2.747, 2.5365, 2.2668, 2.0219, 1.4397, 0.3, -1.7637, -2.6815],
+    [0.7099, 1.0883, 1.0776, 0.9854, 0.8634, 0.7222, 0.5539, 0.3989, 0.3363, 0.3829, 0.4096, 0.3926, 0.318, 0.1064, -0.753, -1.1374],
+    [-0.0461, -0.1962, -0.7857, -1.4898, -1.9342, -2.1726, -2.3025, -2.2356, -1.8489, -1.1128, -0.3956, -0.1397, -0.0649, 0.1205, 0.1839, 0.4144],
+])
+# fmt: on
 
 
 def _corner(s, h):
     a = _AROUND(np.clip(s, 470.0, _LENGTH))
     b = _DOWN(np.clip(h, 0.0, 372.0))
     return np.einsum("...i,ij,...j->...", a, _ROLL_MM, b)
+
+
+# The crease above the reflector swings down towards the vertical lip.
+# It continues past the cut and into the painted wheel return.
+_CREST = CubicSpline(
+    [470, 531, 584, 675, 758, 822, 866, 896, 924, 947, 1000, 1100, 1190],
+    [584.3, 582.9, 580.8, 577.5, 574.0, 570.9, 565.8, 559.2, 551.1, 544.6, 536.5, 535.0, 542.0],
+)
+
+
+def _crest(s, z):
+    dz = z - _CREST(np.clip(s, 470.0, 1190.0))
+    # Quarter round into the opening, pinching down towards the plate.
+    size = ease(s, 490.0, 598.0) * (1.0 - ease(s, 944.0, 1123.0))
+    grain = 1.0 - ease(s, 705.0, 875.0)
+    rise = 0.26 + 0.65 * ease(s, 765.0, 879.0)
+    rise *= np.exp(-(((dz - 4.1 - 3.1 * grain) / (8.8 + 3.1 * grain)) ** 2))
+    return rise * size
 
 
 def panel(s, z):
@@ -252,6 +304,14 @@ def panel(s, z):
     fall = -0.201 * h * np.exp(-h / 10.25)
     fall += 1.02 * ease(h, 2.0, 59.0) * (1.0 - ease(h, 59.0, 184.0)) * ease(w, 717.0, 852.0)
     p += _recede(w / _LENGTH) * (_round(w) * fall + _corner(w, h))[..., None]
+    # The outer elbow of the duct flares into the transition below the lamps.
+    side = ease(w, 679.0, 966.0) * (1.0 - ease(w, 966.0, 1330.0))
+    u = h / 389.0
+    shell = 6.75 * u * (1.0 - u) ** 2 * (1.0 - np.exp(-h / 22.0))
+    offset = vec(1.75, -3.95 + 1.28 * ease(z, 411.0, 566.0), 0.0)
+    flare = shell[..., None] * vec(-3.2, 16.0, 0.0) + ease(h, 0.0, 107.0)[..., None] * offset
+    p += (side * mix)[..., None] * flare
+    p -= _recede(w / _LENGTH) * _crest(w, z)[..., None]
     return p * vec(1, np.where(s < 0, -1, 1), 1)
 
 
@@ -317,29 +377,59 @@ def _return(car, material, a, direction, radius, depth, flip=False, mirror=False
 def lower_line():
     """Lower paint edge, from the rear centre to each side of the outlet."""
     inner = _chain(
-        _curve([0, 406], [326, 406], [480, 404], [545, 401], n=74),
-        _curve([545, 401], [565, 400], [577, 397], [596, 379], n=10),
-        _curve([596, 379], [683, 297], n=18),
-        _curve([683, 297], [696, 285], [705, 282], [726, 281], n=10),
-        _curve([726, 281], [850, 275], [_inner(268), 268], n=42),
+        _curve([0, 406], [326, 406], [499, 394.6], [568, 389.5], n=80),
+        _curve([568, 389.5], [599, 387.2], [610, 388.5], [626, 374.7], n=13),
+        _curve([626, 374.7], [706, 302.4], n=26),
+        _curve([706, 302.4], [717, 292.4], [730, 289.6], [761, 289.0], n=13),
+        _curve([761, 289.0], [874, 286.8], [_inner(_FOOT), _FOOT], n=55),
     )
-    outer = _curve([_outer(268), 268], [1130, 262], [1250, 259], [_LENGTH, 258], n=49)
+    outer = _curve([_outer(_FOOT), _FOOT], [1090, 266.7], [1244, 260.5], [_LENGTH, 258], n=49)
     return inner, outer
 
 
 def _duct_boundary():
     """A single cut, ending on the sill, for reflector and wheel-house vent."""
     return _chain(
-        _sample(lambda z: vec(_inner(z), z), 268, 521.4, 5),
-        _curve([_inner(521.4), 521.4], [881, 523.0], [744, 530.5], [612, 537], n=47),
-        _curve([612, 537], [601, 537.7], [597, 541], [591, 548], n=8),
-        _curve([591, 548], [573, 572], n=5),
+        _sample(lambda z: vec(_inner(z), z), _FOOT, 521.4, 3.2),
+        _curve([_inner(521.4), 521.4], [881, 523.5], [741, 529.05], [614, 537.7], n=69),
+        _curve([614, 537.7], [603.6, 538.4], [597.6, 542.3], [591.8, 548.9], n=8),
+        _curve([591.8, 548.9], [573, 572], n=5),
         _curve([573, 572], [565, 580.4], [572, 581.2], [583, 580.8], n=8),
-        _curve([583, 580.8], [666, 577.5], [758, 573], [821, 568.5], n=35),
-        _curve([821, 568.5], [872, 565], [893, 561], [914, 549], n=16),
-        _curve([914, 549], [925, 542], [928.9, 534], [_outer(524), 524], n=9),
-        _sample(lambda z: vec(_outer(z), z), 524, 268, 5),
+        _curve([583, 580.8], [666, 577.5], [758, 575.0], [821, 570.9], n=40),
+        _curve([821, 570.9], [862, 568.25], [900.5, 561.2], [922.1, 547.9], n=25),
+        _curve([922.1, 547.9], [933.3, 541.0], [937.9, 534.8], [_outer(524), 524], n=12),
+        _sample(lambda z: vec(_outer(z), z), 524, _FOOT, 3.2),
     )
+
+
+def _duct_roll():
+    # The outside edge continues over the elbow, thinning into the bezel.
+    q = _duct_boundary()
+    s, z = q.T
+    i = np.argmax(s < 880)
+    side = ease(s, 793.0, 925.0) * (np.arange(len(s)) > np.argmin(s))
+    lead = (1.0 - ease(z, 501.0, 521.4)) * (np.arange(len(s)) < i)
+    radius = 1.14 + 3.86 * side + 1.13 * lead
+    n = _face_normal(q)
+    p = _project(q)
+    t = unit(np.cross(n, np.gradient(p, axis=0)))
+    a = np.linspace(0.0, np.pi / 2, 8)[:, None, None]
+    normals = np.cos(a) * n + np.sin(a) * t
+    layers = p + radius[None, :, None] * (normals - n)
+    rim = layers[-1] - (4.8 + 0.1 * side)[:, None] * n
+    return layers, normals, rim
+
+
+def _duct_rails():
+    layers, _, rim = _duct_roll()
+    return layers[-1], rim
+
+
+def _painted_rim(car):
+    layers, normals, rim = _duct_roll()
+    layers = np.concatenate((layers, [rim]))
+    normals = np.concatenate((normals, normals[-1:]))
+    car.grid(car.paint, layers, n=normals, mirror=True)
 
 
 def _access(a):
@@ -396,19 +486,24 @@ def apron(car):
     cover = _access(np.arange(64) * (2 * np.pi / 64))
     extra = [crown + [0, -k] for k in (1.65, 3.4, 5.1, 6.9, 8.8, 11, 13.5, 16.4, 20, 24.7, 30.0)]
     extra.extend(
-        _sample(lambda s: vec(sign * s, 391 - 0.086 * (s - 730) + k), 660, 909, 7)
+        _sample(lambda s: vec(sign * s, 371.1 - 0.011 * (s - 730) + k), 660, 909, 7)
         for sign in (-1, 1)
-        for k in (-9, 0, 9)
+        for k in (-9, -4, -2, 0, 2, 4, 9)
     )
     for sign in (-1, 1):
-        for k in (-8, -4, 0, 4, 8):
-            extra.append(_sample(lambda z: vec(sign * (_inner(z) - 50 + k), z), 285, 508, 5))
+        for k in (-9, -5, -2.5, 0, 2.5, 5, 9):
+            extra.append(_sample(lambda z: vec(sign * (_inner(z) - 62 + k), z), 285, 508, 5))
+    extra.extend(
+        _sample(lambda s: vec(sign * s, _CREST(s) + k), 510, 1120, 5.25)
+        for k in (-9.0, -6.0, -3.0, 0.0, 3.0, 6.0, 9.0, 12.0, 15.0, 19.0)
+        for sign in (-1, 1)
+    )
     q, f, rings = triangulate(boundary, [plate, cover], 7.5, extra=extra)
     car.use("GT3_Body_Shell_Rear_Apron")
     car.layer(car.paint, _project(q), f, _face_normal(q), flip=True)
     _return(car, car.paint, a, 1, 3.8, 14, mirror=True)
     _return(car, car.paint, b, 1, 2.1, 11, mirror=True)
-    _return(car, car.paint, duct, 1, 0.64, 8, mirror=True)
+    _painted_rim(car)
     _recess(car, rings[1])
     _cover(car, rings[2])
 
@@ -526,155 +621,361 @@ def camera(car):
         car.box(car.mats["Rear_Graphite"], [-2238.0, sign * 161.0, 591.0], [13, 41, 1.2], 0.4)
 
 
-def outlets(car):
-    """Deep black returns with rear-facing, thin, bevelled guide vanes."""
-    z = np.linspace(268, 528, 54)
-    a = panel(_inner(z), z)
-    b = panel(_outer(z), z)
-    car.use("GT3_Rear_AirCurtain_Aero_Matte_Black")
-    inner = a + normal_uv(panel, _inner(z), z) * 4.0
-    outer = b + normal_uv(panel, _outer(z), z) * 4.0
-    left = [inner, a + X * 35 - Y * 6, a + X * 85 - Y * 10]
-    right = [outer, b + X * 47 - Y * 3, b + X * 85 - Y * 6]
-    car.grid(car.seal, left, mirror=True)
-    car.grid(car.seal, right, mirror=True, flip=True)
-    for k in (0, -1):
-        car.grid(
-            car.seal, [np.asarray(left)[:, k], np.asarray(right)[:, k]], mirror=True, flip=k == 0
-        )
+def _outlet_strip(car, trim, edge, lip, rim, outer):
+    """Continue the paint flange with a small rolled black bead and a duct wall."""
+    along = unit(np.gradient(lip, axis=0))
+    deep = unit(rim - lip)
+    across = unit(np.cross(deep, along)) * (1 if outer else -1)
+    if outer:
+        weight = (0.25 + 0.75 * ease(edge[:, 0], 846.0, 880.0))[:, None]
+        section = [
+            (0.0, 0.0),
+            (0.055, 0.67),
+            (0.095, 1.24),
+            (0.18, 1.85),
+            (0.31, 2.26),
+            (0.51, 2.39),
+            (0.74, 2.28),
+            (0.93, 1.95),
+            (1.04, 1.38),
+            (1.095, 0.58),
+        ]
+    else:
+        weight = 1.0
+        section = [(0.0, 0.0), (0.10, 0.5), (0.08, 1.15), (0.1, 1.85), (0.2, 2.8)]
+    bead = [lip + f * (rim - lip) + r * weight * across for f, r in section]
+    if not outer:
+        # Keep a clear opening where the channel converges into the sill.
+        foot = 1.0 - ease(edge[:, 1], _FOOT, _FOOT + 46)
+        bead = [bead[0]] + [r + foot[:, None] * (rim - lip) * 1.07 for r in bead[1:]]
+    car.grid(trim, bead, mirror=True, flip=outer)
+    return bead[-1]
+
+
+def _outlet_bay(car, liner, wall, lip, rim, left, right, cut):
+    """Continue the two rails up behind the reflector and into the wheel house."""
+    _, corner, start, span, _, arc = cut
+    shelf = rim[corner : start + 1] + 15.0 * X - 3.2 * Y
+    turn = _reflector_turn(arc)[::-1]
+    roof = np.vstack([left[-1], shelf, turn, right[-1]])
+
+    def back(p, shift):
+        depth = -1820.0 + 0.23 * (515.0 - p[:, 2]) - p[:, 0]
+        return p + depth[:, None] * (X - shift * Y)
+
+    # Indirect light fades as the panels run into the duct.
+    shade = []
+
+    def channel(p, q, flip=False):
+        a = np.linalg.norm(q - p, axis=1)
+        rows = [p + (k / a)[:, None] * (q - p) for k in (0.0, 8.0, 19.0, 36.0)] + [q]
+        levels = np.array([255, 250, 232, 90, 25], np.uint8)
+        shade.extend([np.repeat(levels, len(p))] * 2)
+        car.grid(wall, rows, mirror=True, flip=flip)
+
+    a = back(left, 0.050)
+    b = back(right, 0.018)
+    c = back(roof, 0.035)
+    c[0], c[-1] = a[-1], b[-1]
+    channel(left, a)
+    channel(right, b, True)
+    tint = np.concatenate(shade)
+    car.restore[car.name, wall] = {"color": np.stack([tint] * 3, axis=-1)}
+
+    # Dark end caps under the two ends of the curved reflector housing.
     car.use("GT3_Rear_AirCurtain_Black_Duct")
-    mat = car.coat("Rear_Outlet_Liner", [0.003, 0.0035, 0.0045], 0.0, 0.86)
-    car.grid(mat, [left[-1], right[-1]], mirror=True)
+    seat = _reflector_back(*arc.T)
+    for k, point, tip in [(0, right[-1], span.stop - 1), (-1, shelf[-1], start)]:
+        path = [lip[tip], rim[tip], point]
+        nose = seat[k]
+        strip = np.array([nose, nose + 2.6 * X - 1.2 * Y, turn[-1 - k]])
+        car.grid(liner, [path, strip], mirror=True, flip=k == 0)
+
+    # A horizontal transition strip between the housing and upright insert.
+    q = np.array([lip[corner], rim[corner], shelf[0]])
+    t = np.linspace(0, 1, 3)[:, None]
+    p = left[-1] + t * (14.0 * X - 0.70 * Y)
+    car.grid(liner, [q, p], mirror=True)
+
+    # Keep both horizontal limits closed. The lower edge continues eight
+    # millimetres below the paint and tucks into the black diffuser step.
+    creases = [0, 1, len(shelf), len(shelf) + 1, len(roof) - 2, len(roof) - 1]
+    for i, j in zip(creases, creases[1:]):
+        if i < j:
+            car.grid(liner, [roof[i : j + 1], c[i : j + 1]], mirror=True)
+    # Follow the lower painted return around the inside of the corner.
+    # This leaves room for the bottom roll before the black sill.
+    t = np.linspace(0.0, 1.0, 10)
+    floor = np.linspace(left[0], right[0], len(t))
+    floor[:, 0] = left[0, 0] + (right[0, 0] - left[0, 0]) * t**3
+    car.grid(liner, [floor, np.linspace(a[0], b[0], len(t))], mirror=True, flip=True)
+    car.grid(
+        liner, [floor, floor - 2.0 * Z + 1.4 * X, floor - 8.0 * Z + 11.0 * X - 2.8 * Y], mirror=True
+    )
+
+    boundary = np.vstack([a, c[1:-1], b[::-1]])
+    yz, f, _ = triangulate(boundary[:, 1:], [], 10.0)
+    y, z = yz.T
+    car.layer(liner, vec(-1820.0 + 0.23 * (515.0 - z), y, z), f, flip=True, mirror=True)
+
+
+def _outlet_blade(car, mat, inner, outer, h):
+    """The shallow airfoil has a rolled nose and a gentle rise into the channel."""
+    p = np.array(
+        [
+            [0.0, -1.32],
+            [0.03, 1.41],
+            [0.18, 2.25],
+            [0.58, 2.94],
+            [1.35, 3.36],
+            [2.67, 3.43],
+            [6.9, 3.63],
+            [17.0, 3.81],
+            [30.5, 3.91],
+            [31.5, 3.54],
+            [31.9, 2.95],
+            [31.9, -1.88],
+            [31.35, -2.52],
+            [30.0, -2.71],
+            [16.5, -3.2],
+            [5.0, -3.45],
+            [2.5, -3.35],
+            [1.15, -3.1],
+            [0.42, -2.74],
+            [0.09, -2.13],
+        ]
+    )
+    p[:, 1] *= 1.073
+    width = np.linspace(-0.006, 1.006, 10)[:, None]
+    z = h + p[:, 1] + 1.29 * (width - 0.5) + 0.52 * width * (1.0 - width)
+    distance = 3.8 + p[:, 0] + 1.2 * (width - 0.5) ** 2
+    a = inner(z) + distance[..., None] * (X - 0.050 * Y)
+    b = outer(z) + distance[..., None] * (X - 0.018 * Y)
+    car.grid(mat, a + width[..., None] * (b - a), loop=True, mirror=True)
+    # Light falls off across the upper face as it turns under the bumper.
+    factor = 1.0 - 0.95 * ease(p[:, 0], 0.6, 11.6)
+    factor = factor * (1.0 - 0.12 * ease(np.abs(width - 0.5), 0.26, 0.51))
+    return np.rint(factor[..., None] * [242, 250, 255]).astype(np.uint8).reshape(-1, 3)
+
+
+def outlets(car):
+    """Twin rear wheel-house outlets below the corner reflectors."""
+    car.use("GT3_Rear_AirCurtain_Aero_Matte_Black")
+    trim = car.coat("Rear_Outlet_Bead", [0.038, 0.041, 0.047], metal=0.07, rough=0.53)
+    wall = car.coat("Rear_Outlet_Wall", [0.040, 0.042, 0.047], metal=0.0, rough=0.79)
+    for m, level in [(trim, 0.48), (wall, 0.24)]:
+        car.g["materials"][m]["extensions"] = {"KHR_materials_specular": dict(specularFactor=level)}
+    mat = car.coat("Rear_Outlet_Liner", [0.012, 0.013, 0.016], 0.0, 0.91)
+    car.g["materials"][mat]["extensions"] = {"KHR_materials_specular": dict(specularFactor=0.025)}
+    cut = _reflector_cut()
+    edge, corner, _, span, _, _ = cut
+    lip, rim = _duct_rails()
+    a, b = slice(None, corner + 1), slice(None, span.stop - 2, -1)
+    left = _outlet_strip(car, trim, edge[a], lip[a], rim[a], False)
+    right = _outlet_strip(car, trim, edge[b], lip[b], rim[b], True)
+    _outlet_bay(car, mat, wall, lip, rim, left, right, cut)
     car.use("GT3_Rear_AirCurtain_Rear_Corner_Louv")
     blade = car.mats["Rear_Corner_Louvre_Satin"]
-    car.g["materials"][blade]["pbrMetallicRoughness"].update(
-        baseColorFactor=[0.022, 0.025, 0.028, 1], roughnessFactor=0.54
+    material = car.g["materials"][blade]
+    material["pbrMetallicRoughness"].update(
+        baseColorFactor=[0.081, 0.080, 0.079, 1], metallicFactor=0.0, roughnessFactor=0.65
     )
-    for z in (344, 401, 458, 515):
-        a, b = panel(_inner(z), z), panel(_outer(z), z)
-        t = np.linspace(-0.015, 1.015, 12)[:, None]
-        points = a + t * (b - a) + (18 + 1.5 * t) * X
-        section = np.array(
-            [
-                [0, -1.7],
-                [0, 1.8],
-                [0.45, 2.4],
-                [1.3, 2.8],
-                [33, 4.7],
-                [35.5, 4.3],
-                [36, 3.8],
-                [36, -1.7],
-                [35.2, -2.5],
-                [33, -2.7],
-                [2, -3],
-                [0.58, -2.6],
-            ]
-        )
-        rim = vec(section[:, 0], 0, section[:, 1])
-        car.grid(blade, points[:, None, :] + rim, loop=True, mirror=True)
+    material["extensions"] = {"KHR_materials_specular": dict(specularFactor=0.147)}
+    inner = CubicSpline(left[:, 2], left)
+    open_side = right[: np.argmax(right[:, 2] > 531.0)]
+    outer = CubicSpline(open_side[:, 2], open_side)
+    shades = []
+    for height in (338.5, 396.0, 453.5, 511.0):
+        colors = _outlet_blade(car, blade, inner, outer, height)
+        shades.extend([colors, colors])
+    car.restore[car.name, blade] = {"color": np.vstack(shades)}
 
 
 def _red():
-    # The upper inboard point is the highest point on the red insert.
-    # A shallow arch on both edges keeps them level in the rear view.
+    """Unrolled face of the unlit reflector, above the black lower rail."""
     return _chain(
-        _curve([576, 575.5], [662, 572.4], [757, 566.4], [822, 562], n=46),
-        _curve([822, 562], [848, 560], [863, 549], [876, 532], n=16),
-        _curve([876, 532], [877.6, 530], [877, 528.7], [872, 529], n=6),
-        _curve([872, 529], [803, 532.5], [687, 538.8], [617, 541.75], n=43),
-        _curve([617, 541.75], [601, 542], [599, 544], [591, 555], n=11),
-        _curve([591, 555], [574.8, 569.5], n=5),
-        _curve([574.8, 569.5], [571.5, 574.0], [572.1, 575.65], [576, 575.5], n=6),
+        _curve([590.0, 576.0], [670, 573.4], [750, 569.3], [799, 565.1], n=56),
+        _curve([799, 565.1], [838, 561.7], [874.5, 551.4], [899.8, 535.8], n=21),
+        _curve([899.8, 535.8], [902.4, 534.1], [902.3, 532.2], [898.0, 532.3], n=7),
+        _curve([898.0, 532.3], [818, 534.2], [693, 539.85], [635.2, 543.6], n=58),
+        _curve([635.2, 543.6], [618.8, 544.6], [607.8, 548.9], [601.8, 555.5], n=12),
+        _curve([601.8, 555.5], [587.6, 570.1], n=8),
+        _curve([587.6, 570.1], [584.8, 573.0], [585.8, 576.1], [590.0, 576.0], n=7),
     )[:-1]
 
 
 def _lens_position(s, z):
+    """The clear cover has a gentle crown over the recessed prisms."""
+    s, z = np.broadcast_arrays(s, z)
     p = _inboard(s, z, bevel=False)
-    depth = 3.2 + 1.55 * (1.0 - ease(s, 814, 908))
-    return (
-        p
-        + _recede(s / _LENGTH) * depth[..., None]
-        + ease(s, 650, 902)[..., None] * vec(1.9, -1.9, 0.0)
+    height = (z - 559.9 + 0.051 * (s - 580.0)) / 17.0
+    rise = (z - 536.0 + 0.046 * (s - 610.0)) / 43.0
+    reach = (2.1 + 10.1 * ease(s, 570.0, 852.0)) * rise
+    crown = 4.80 * ease(s, 568.0, 690.0) * (1.0 - ease(s, 798.0, 898.0))
+    inset = 7.5 * ease(s, 850.0, 918.0) * (1.0 - rise)
+    depth = 2.90 + 0.85 * height**2 + inset - reach - crown
+    return p + _recede(s / _LENGTH) * depth[..., None]
+
+
+def _reflector_cut():
+    # The vertical aperture continues above the upper vane and rolls into
+    # the top of the reflector. Keep its curved, wheel-side end open.
+    boundary = _duct_boundary()
+    turn = np.argmin(boundary[:, 0])
+    corner = np.argmin(np.linalg.norm(boundary - [_inner(521.4), 521.4], axis=1))
+    start = corner + np.argmin(np.abs(boundary[corner:turn, 0] - 901.0))
+    end = turn + np.argmin(np.abs(boundary[turn:, 0] - 851.0))
+    span = slice(start, end + 1)
+    rim = boundary[span]
+    a, b = rim[-1], rim[0]
+    lip = _curve(a, a + [26, -3.4], b + [6.8, 21.0], b, n=20)
+
+    return boundary, corner, start, span, rim, lip
+
+
+def _reflector_back(s, z):
+    return _lens_position(s, z) + _recede(s / _LENGTH) * 7.2
+
+
+def _reflector_turn(lip):
+    """Common inner edge of the housing return and the vent wall."""
+    return _reflector_back(*lip.T) + 25 * X - 8 * Y
+
+
+def _reflector_housing(car, seal, trim):
+    boundary, corner, start, span, rim, lip = _reflector_cut()
+    q, f, _ = triangulate(np.vstack([rim, lip[1:-1]]), [], 5.0)
+    car.layer(
+        trim, _reflector_back(*q.T), f, -normal_uv(_reflector_back, *q.T), flip=True, mirror=True
+    )
+    mouth, foot = _duct_rails()
+    contour = slice(corner, span.stop)
+    path = boundary[contour]
+    normal = _face_normal(path)
+    tangent = np.gradient(_project(path), axis=0)
+    offset = unit(np.cross(normal, tangent))
+    # The radius at the inboard turn is only 2.6 mm. Pinch the seal
+    # at its apex so the inner offsets remain monotone.
+    width = 0.245 + 0.755 * ease(path[:, 0], 570.0, 581.0)
+    offset *= width[:, None]
+    n, inward = normal[start - corner :], offset[start - corner :]
+    seat = _reflector_back(*rim.T)
+    # A thin elastomer edge on the painted return followed by a deep
+    # shadow gap. The seal follows the inner elbow without a hard corner.
+    edge = mouth[span]
+    car.grid(
+        seal,
+        [
+            edge - 2.5 * n - 0.4 * inward,
+            edge - 0.7 * n + 0.2 * inward,
+            edge - 0.45 * n + 0.9 * inward,
+            edge - 0.85 * n + 1.5 * inward,
+            edge - 1.9 * n + 1.85 * inward,
+            seat,
+        ],
+        mirror=True,
+    )
+    # A rounded lip along the bottom of the housing shades the painted
+    # edge of the opening. It winds around the inner corner of the insert.
+    rim, edge, n, inward = path, mouth[contour], normal, offset
+    belt = 1.0 - ease(rim[:, 0], 780.0, 842.0)
+    lower = 1.0 - ease(rim[:, 1], 546.0, 561.0)
+    mask = (belt + lower - belt * lower)[:, None]
+    runout = 1.0 - ease(rim[:, 0], 890.0, _inner(521.4))
+    mask *= (0.45 + 0.55 * runout)[:, None]
+    drop = (ease(rim[:, 0], 678.0, 819.0) * lower * runout)[:, None]
+    taper = 0.61 + 0.39 * ease(rim[:, 0], 644.0, 755.0)[:, None]
+    bead = [
+        (-1.28, -1.55),
+        (-1.33, 0.85),
+        (-1.25, 1.49),
+        (-0.82, 1.82),
+        (0.18, 2.07),
+        (1.21, 1.94),
+        (2.35, 1.30),
+        (2.90, 0.06),
+        (3.15, -1.25),
+        (3.0, -3.4),
+    ]
+    rows = [
+        edge + (w * taper - 2.25 * drop * (3.2 - w) / 4.6) * inward + (d - 4.0 * (1.0 - mask)) * n
+        for w, d in bead
+    ]
+    car.grid(seal, rows, mirror=True, flip=True)
+    # Wall between the curved end of the housing and the air duct.
+    outer = _reflector_back(*lip.T)
+    car.grid(trim, [outer, outer + 2.6 * X - 1.2 * Y, _reflector_turn(lip)], mirror=True)
+    run = slice(corner, start + 1)
+    n = normal[: start - corner + 1]
+    shelf = mouth[run]
+    car.grid(
+        seal,
+        [shelf - 0.9 * n, foot[run], foot[run] + 15.0 * X - 3.2 * Y],
+        mirror=True,
     )
 
 
 def reflectors(car):
     car.use("GT3_Reflector_Gloss_Black_Trim")
-    trim = car.mats["Gloss_Black_Trim"]
-    a = _duct_boundary()
-    top = a[(a[:, 1] >= 521.4)]
-    q, f, _ = triangulate(top, [], 7.0)
+    trim = car.coat("Rear_Reflector_Bezel", [0.039, 0.041, 0.048], 0.08, 0.37)
+    seal = car.coat("Rear_Reflector_Gasket", [0.023, 0.024, 0.030], 0.04, 0.53)
+    _reflector_housing(car, seal, trim)
 
-    def surround(s, z):
-        return _lens_position(s, z) + _recede(s / _LENGTH) * 4.5
-
-    p = surround(*q.T)
-    car.layer(trim, p, f, -normal_uv(surround, *q.T), flip=True, mirror=True)
-    foot = _project(top) - _face_normal(top) * 3.1
-    car.grid(trim, [foot, surround(*top.T)], mirror=True)
-    # The upper step on the inside of the vent is lined in black. Its
-    # edge continues into the gloss surround before the first louvre.
-    q = top[:60]
-    under = _project(q)
-    face = _face_normal(q)
-    step = unit(np.cross(face, np.gradient(under, axis=0)))
-    seal = car.coat("Rear_Reflector_Gasket", [0.012, 0.013, 0.016], 0.15, 0.42)
-    car.grid(
-        seal,
-        [
-            under - 1.35 * face + 1.8 * step,
-            under - 0.25 * face + 0.41 * step,
-            under + 0.31 * face + 0.57 * step,
-            under + 0.52 * face + 1.6 * step,
-            under - 0.15 * face + 2.8 * step,
-            under - 1.65 * face + 3.4 * step,
-        ],
-        mirror=True,
-    )
     car.use("GT3_Reflector_Rear_Reflector_R")
     ruby = car.mats["Rear_Reflector_Red"]
     mat = car.g["materials"][ruby]
-    mat["pbrMetallicRoughness"]["baseColorFactor"] = [0.765, 0.102, 0.018, 1.0]
-    mat["emissiveFactor"] = [0.104, 0.010, 0.001]
-    red = _red()
-    q, f, rings = triangulate(red, [], 2.6)
-    p = _lens_position(*q.T)
-    n = -normal_uv(_lens_position, *q.T)
-    # The fine corrugations behind the red lens modulate its reflected
-    # colour. Strength tapers off at the low, rounded outer point.
-    u, v = q.T
-    pattern = (np.cos(np.pi * (u + 1.50 * v) / 5.5) + 1) / 2.0
-    level = (1 - pattern * (0.245 - 0.185 * ease(u, 690, 846))) * (0.87 + 0.13 * ease(v, 531, 571))
-    level *= 0.92 - 0.26 * ease(u, 665, 846)
-    tint = np.rint(level[:, None] * [255, 233, 208]).astype(np.uint8)
-    side = np.tile(np.array([[114, 100, 92]], np.uint8), (len(rings[0]) * 4, 1))
-    car.restore[car.name, ruby] = {"color": np.vstack([tint, tint, side, side])}
-    car.layer(ruby, p, f, n, flip=True, mirror=True)
-    k = len(rings[0])
-    p, n = p[:k], n[:k]
+    mat["pbrMetallicRoughness"].update(
+        baseColorFactor=[0.545, 0.041, 0.016, 1.0], roughnessFactor=0.235, metallicFactor=0.07
+    )
+    mat["emissiveFactor"] = [0.023, 0.0015, 0.00065]
+    mat.setdefault("extensions", {}).setdefault("KHR_materials_clearcoat", {}).update(
+        clearcoatFactor=0.38, clearcoatRoughnessFactor=0.16
+    )
+    q, f, rings = triangulate(_red(), [], 3.0)
+    face = _lens_position(*q.T)
+    normal = -normal_uv(_lens_position, *q.T)
+    car.layer(ruby, face, f, normal, flip=True, mirror=True)
+
+    # Roll the transparent cap into its groove. Use the same normal at
+    # the first sample on the radius and at the edge of the clear face.
+    count = len(rings[0])
+    p, n = face[:count], normal[:count]
     d = unit(np.roll(p, -1, axis=0) - np.roll(p, 1, axis=0))
-    c = unit(np.cross(d, n))
-    car.grid(
-        ruby,
-        [p, p + 0.53 * c - 0.3 * n, p + 1.15 * c - 1.3 * n, p + c - 5.8 * n],
-        mirror=True,
-        loop=True,
-        flip=True,
-    )
+    out = unit(np.cross(d, n))
+    angle = np.linspace(0.0, np.pi * 0.5, 6)[:, None, None]
+    radial = np.cos(angle) * n + np.sin(angle) * out
+    edge = p + 1.2 * (radial - n)
+    edge = np.concatenate((edge, [p + 1.2 * out - 5.8 * n]))
+    car.grid(ruby, edge, n=np.concatenate((radial, [out])), loop=True, flip=True, mirror=True)
+
+    # UVs are attached to the part so that the prismatic pattern travels
+    # with the lamp during disassembly. The return darkens below its edge.
+    s, z = q.T
+    uv = np.c_[(s - 560.0) / 320.0, (z - 520.0 + 0.051 * (s - 720.0)) / 64.0]
+    brightness = 0.89 + 0.075 * np.cos((z - 551.0 + 0.051 * (s - 720.0)) * 0.16)
+    brightness *= 0.92 + 0.08 * np.cos((s + z * 1.60) * 0.72)
+    color = np.rint(brightness[:, None] * [255, 242, 238]).astype(np.uint8)
+    shade = np.array([1.0, 0.91, 0.72, 0.54, 0.32, 0.21, 0.11])
+    side = np.rint(shade[:, None, None] * color[:count]).astype(np.uint8).reshape(-1, 3)
+    side_uv = np.tile(uv[:count], (len(edge), 1))
+    car.restore[car.name, ruby] = {
+        "uv": np.vstack([uv, uv, side_uv, side_uv]),
+        "color": np.vstack([color, color, side, side]),
+    }
+
     car.use("GT3_Reflector_Gloss_Black_Trim")
-    car.grid(
-        trim,
-        [
-            p + c - 3.5 * n,
-            p + 1.2 * c - 1.1 * n,
-            p + 1.9 * c - 0.6 * n,
-            p + 2.7 * c - 0.8 * n,
-            p + 3.4 * c - 1.7 * n,
-            p + 3.6 * c - 5.4 * n,
-        ],
-        mirror=True,
-        loop=True,
-    )
+    profile = [
+        (1.16, 5.7),
+        (1.17, 2.1),
+        (1.40, 1.30),
+        (1.80, 0.85),
+        (2.40, 0.68),
+        (3.15, 0.82),
+        (3.56, 1.22),
+        (3.82, 2.12),
+        (3.85, 6.4),
+    ]
+    car.grid(trim, [p + w * out - h * n for w, h in profile], mirror=True, loop=True, flip=True)
 
 
 def build(car):

@@ -11,6 +11,7 @@ import sys
 import numpy as np
 from embreex.mesh_construction import TriangleMesh
 from embreex.rtcore_scene import EmbreeScene
+from scipy.spatial import cKDTree
 
 from surface import BODY, SHELL, MatModel
 
@@ -35,6 +36,50 @@ def upper_surface(model, name):
     return trace, geometry
 
 
+def check_outlets(model):
+    """Trace both painted cutouts, including the taper where they meet the diffuser."""
+    name = "GT3_Body_Shell_Rear_Apron"
+    model.part(BODY, name)
+    paint, _, faces = model.read(name)
+    scene = EmbreeScene()
+    geometry = TriangleMesh(scene, paint.astype("f"), faces.astype("i"))
+    span = np.arange(756.0, 856.0, 0.25)
+    levels = [300, 340, 380, 410, 455, 493, 517]
+    sign, z, y = np.meshgrid([-1, 1], levels, span, indexing="ij")
+    origins = np.stack([np.full_like(y, -2299.0), y * sign, z], axis=-1)
+    rays = np.array([[1.0, 0.0, 0.0]], dtype="f")
+    misses = scene.run(origins.reshape(-1, 3).astype("f"), rays) < 0
+    gap = misses.reshape(y.shape)
+    del geometry
+    if np.any(gap[..., [0, -1]]) or np.any(np.count_nonzero(np.diff(gap), axis=-1) != 2):
+        raise ValueError("Expected one continuous opening per side at each height")
+    edges = np.stack([span[gap.argmax(-1)], span[::-1][gap[..., ::-1].argmax(-1)]], axis=-1)
+    expected = [[821, 836], [806, 836], [793, 835], [789, 833], [786, 829], [782, 824], [780, 819]]
+    widths = gap.sum(axis=-1) * 0.25
+    print(f"Outlet clear widths at Z = {levels} mm, viewed from behind: {widths} mm")
+    if np.max(abs(edges[0] - edges[1])) > 0.5 or np.max(abs(edges - expected)) > 1.5:
+        raise ValueError("Check both edges of the rear bumper outlets")
+
+    # The bead shares a row of vertices with each upright of the painted return.
+    # Check the extent of the joint without depending on the vertex order in Draco.
+    bead, _, _ = model.read("GT3_Rear_AirCurtain_Aero_Matte_Black")
+    joined = bead[cKDTree(paint).query(bead)[0] < 0.1]
+    blades, _, _ = model.read("GT3_Rear_AirCurtain_Rear_Corner_Louv")
+    if cKDTree(blades).query(blades * [1, -1, 1])[0].max() > 0.1:
+        raise ValueError("The corner slats are not mirrored")
+    for side in (-1, 1):
+        rail = joined[joined[:, 1] * side > 0]
+        if len(rail) == 0 or np.ptp(rail[:, 2]) < 284:
+            raise ValueError("Detached trim along the rear outlet")
+        heights = np.sort(blades[blades[:, 1] * side > 0, 2])
+        rows = np.split(heights, np.flatnonzero(np.diff(heights) > 30) + 1)
+        if len(rows) != 4 or any(not 8 < np.ptp(row) < 11 for row in rows):
+            raise ValueError("Each rear outlet should have four rolled slats")
+        centers = np.array([row.mean() for row in rows])
+        if np.max(abs(centers - [339, 396, 454, 511])) > 1:
+            raise ValueError("Check the spacing of the rear outlet slats")
+
+
 def check(path):
     model = MatModel(path, 18, sha256(path.read_bytes()).hexdigest())
     parent = {
@@ -44,6 +89,12 @@ def check(path):
     }
     parts = {
         "GT3_Body_Shell_Rear_Apron": BODY,
+        "GT3_Rear_AirCurtain_Rear_Corner_Louv": BODY,
+        "GT3_Rear_AirCurtain_Aero_Matte_Black": BODY,
+        "GT3_Rear_AirCurtain_Black_Duct": BODY,
+        "GT3_Reflector_Rear_Reflector_R": BODY,
+        "GT3_Reflector_Gloss_Black_Trim": BODY,
+        "GT3_Rear_Diffuser_Rear_Diffuser_Sa": BODY,
         "GT3_Taillight_LED_Tail_Red": BODY,
         "GT3_Rear_PorscheWordmark_Rear_Graphite": BODY,
         "GT3_EngineLid_Center_Stop_Lamp": BODY,
@@ -56,6 +107,8 @@ def check(path):
     for name, pivot in parts.items():
         if parent.get(name) != pivot:
             raise ValueError(f"{name} must move with {pivot}")
+
+    check_outlets(model)
 
     # The outer backlight previously dipped as it came out of the lower seal.
     glass, glass_mesh = upper_surface(model, "GT3_Glass_RearFastback_Rear_Window_Smok")

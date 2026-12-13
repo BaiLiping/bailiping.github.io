@@ -39,16 +39,16 @@ _crease = CubicSpline(
         [-2230, 536, 336],
         [-2224, 551, 332],
         [-2216, 566, 321],
-        [-2188, 598, 273],
-        [-2172, 610, 254],
-        [-2160, 619, 246],
-        [-2147, 629, 243],
-        [-2127, 646, 242],
-        [-2072, 697, 241],
-        [-1990, 768, 240],
-        [-1912, 825, 239],
-        [-1866, 849, 237],
-        [-1766, 878, 228],
+        [-2188, 598, 275],
+        [-2172, 610, 263],
+        [-2160, 619, 257],
+        [-2145, 628, 254.5],
+        [-2126, 646, 253.4],
+        [-2079, 704, 250.0],
+        [-2004, 784, 243.5],
+        [-1918, 833, 236.5],
+        [-1867, 851, 233],
+        [-1766, 878, 227],
         [-1640, 890, 220],
     ],
     bc_type=((1, [0, 1, 0]), (1, [1, 0.04, -0.04])),
@@ -63,13 +63,13 @@ _root = CubicSpline(
         [-2167, 511, 348],
         [-2156, 528, 345],
         [-2140, 543, 328],
-        [-2090, 604, 265],
-        [-2078, 620, 259],
-        [-2067, 636, 257],
-        [-2031, 690, 255],
-        [-1967, 763, 251],
-        [-1904, 812, 248],
-        [-1865, 838, 246],
+        [-2090, 604, 275],
+        [-2078, 620, 269.8],
+        [-2067, 636, 268.2],
+        [-2033, 691, 266.4],
+        [-1968, 762, 262.2],
+        [-1902, 806, 256],
+        [-1860, 832, 246],
         [-1765, 864, 240],
         [-1640, 886, 232],
     ],
@@ -97,6 +97,14 @@ def _flange(car, s, step):
     # The marked rise over both pipes is a continuous piece of the lip.
     lift = (22.8 * (1 - ease(s, 90, 163)) + 1.65 * (1.0 - ease(s, 510, 645)))[:, None] * Z
     c, r = _crease(s) + lift, _root(s) + lift
+    # The ridge of the small side deflector steps down to the near-
+    # horizontal blade under the wheel arch at the foot of the outlet.
+    arc = _mix(r, vec(r[:, 0], r[:, 1], 253.5), ease(s, 928.0, 1007.0))
+    arc = _mix(arc, vec(r[:, 0], r[:, 1], c[:, 2] + 4.9), ease(s, 1018.0, 1037.0))
+    r = _mix(arc, r, ease(s, 1180.0, 1300.0))
+    cap = ease(s, 645.0, 683.0) * (1.0 - ease(s, 683.0, 701.0))
+    c += cap[:, None] * vec(6.0, -4.1, 1.3)
+    c -= 1.65 * (ease(s, 708.0, 851.0) * (1.0 - ease(s, 1063.0, 1185.0)))[:, None] * Z
     tangent = np.gradient(c, s, axis=0)
     tangent[0] = Y
     reach = unit(np.cross(Z, tangent))
@@ -121,53 +129,72 @@ def _flange(car, s, step):
         mirror=True,
     )
     car.use("GT3_Rear_Diffuser_Rear_Diffuser_Sa")
-    # Sharpen the line where the shelf turns down and form its rolled edge.
-    scale = (1 - 0.32 * ends)[:, None]
+    # Narrow lip on the outboard shelf. Below its edge the moulding
+    # rolls under. The double bead on the centre diffuser runs out under
+    # the corner before the return turns towards the rear wheel.
+    outside = ease(s, 683.0, 700.0)
+    scale = (1.0 - 0.455 * outside)[:, None]
     d, a = down * scale, reach * scale
     profile = [
         r + 1.7 * direction,
         _mix(r, c, 0.35),
         _mix(r, c, 0.72),
         c - 3.5 * direction,
-        c - 1.55 * direction + 0.44 * d,
-        c - 0.40 * direction + 1.28 * d,
+        c - 1.55 * scale * direction + 0.44 * d,
+        c - 0.40 * scale * direction + 1.28 * d,
         c + 2.55 * d,
     ]
-    transition = ease(s, 645, 715)
-    last = _mix(c + 9.7 * d - 2.7 * a, c + 6.6 * d - 0.35 * a, transition)
-    car.grid(
-        step,
-        [
-            *profile,
-            _mix(c + 7.7 * d, c + 4 * d, transition),
-            _mix(c + 8.8 * d - 0.33 * a, c + 4.9 * d - 0.04 * a, transition),
-            _mix(c + 9.4 * d - 1.3 * a, c + 5.7 * d - 0.16 * a, transition),
-            last,
-        ],
-        mirror=True,
-    )
-    end = _mix(c + 14.2 * d - 6.4 * a, c + 12 * d - 1.6 * a, transition)
+    # The outer edge of the venturi dives under the end of the blade,
+    # leaving a wide unbroken shoulder below it.
+    drop = ease(s, 624.0, 732.0) * (1.0 - ease(s, 787.0, 1208.0))
+    drop += 0.41 * ease(s, 1005.0, 1105.0)
+    arch = c + (15.0 + 16.5 * drop)[:, None] * down - (1.2 + 6.6 * drop)[:, None] * reach
+    step0 = c + 2.55 * d
+    last = _mix(c + 9.7 * d - 2.7 * a, arch, ease(s, 617.0, 717.0))
+    fillet = ease(s, 626.0, 706.0)
+    high = _mix(c + 7.7 * d, _mix(step0, last, 0.22) + 2.4 * a, fillet)
+    middle = _mix(c + 8.8 * d - 0.33 * a, _mix(step0, last, 0.52) + 3.7 * a, fillet)
+    low = _mix(c + 9.4 * d - 1.3 * a, _mix(step0, last, 0.82) + 1.55 * a, fillet)
+    car.grid(step, [*profile, high, middle, low, last], mirror=True)
+    # Bake the falloff from the rolled edge into the shaded underside.
+    colors = np.ones((11, len(s)))
+    colors[0] += 0.11 * ends
+    colors[1] += 0.02 * ends
+    colors[2] += 0.04 * ends
+    polish = outside * (1.0 - ease(s, 1084.0, 1228.0))
+    colors[3] += 0.18 * polish
+    colors[4] += 0.721 * polish
+    colors[5] += 0.542 * polish
+    colors[6] -= 0.07 * outside
+    colors[7] -= 0.112 * outside
+    colors[8] -= 0.23 * outside
+    colors[9] -= 0.38 * outside
+    colors[10] -= 0.52 * outside
+    colors = np.rint(colors.reshape(-1, 1) * [79, 79, 79]).astype(np.uint8)
+    car.restore[car.name, step] = {"color": np.vstack([colors, colors])}
     bead = car.coat("Diffuser_Rolled_Seam", [0.048, 0.051, 0.054], 0.32, 0.36)
-    car.g["materials"][bead]["emissiveFactor"] = [0.019, 0.020, 0.021]
-    car.grid(
-        bead,
-        [
-            last,
-            _mix(c + 10.7 * d - 2.7 * a, c + 7.3 * d - 0.46 * a, transition),
-            _mix(c + 11 * d - 1.4 * a, c + 8.6 * d - 0.67 * a, transition),
-            _mix(c + 11.7 * d - 0.5 * a, c + 9.9 * d - 0.97 * a, transition),
-            _mix(c + 12.6 * d - 0.62 * a, c + 10.7 * d - 1.2 * a, transition),
-            _mix(c + 13.8 * d - 2 * a, c + 11.35 * d - 1.4 * a, transition),
-            end,
-        ],
-        mirror=True,
-    )
-    return end, reach, down, np.vstack((seat[-1], r[-1], c[-1], end[-1]))
+    car.g["materials"][bead]["emissiveFactor"] = [0.018, 0.019, 0.020]
+    end = _mix(c + 14.2 * d - 6.4 * a, last + 2.2 * down - 1.4 * reach, fillet)
+    mid = [
+        c + 10.7 * d - 2.7 * a,
+        c + 11 * d - 1.4 * a,
+        c + 11.7 * d - 0.5 * a,
+        c + 12.6 * d - 0.62 * a,
+        c + 13.8 * d - 2 * a,
+    ]
+    bead_profile = [_mix(x, _mix(last, end, (j + 1.0) / 6.0), fillet) for j, x in enumerate(mid)]
+    endcap = np.stack([last, *bead_profile, end])
+    stop = np.searchsorted(s, 692.0)
+    car.grid(bead, endcap[:, : stop + 1], mirror=True)
+    wheel_end = np.vstack([seat[-1], r[-1], c[-1], end[-1]])
+    return endcap, reach, down, wheel_end
 
 
-def _ramp(car, s, lip, reach, down):
+def _ramp(car, s, edge, reach, down):
     """Rounded underside of the venturi, with a higher side return."""
-    t = ease(s, 640, 728)
+    lip = edge[-1]
+    stop = np.searchsorted(s, 692.0)
+    t = ease(s, 621, 710)
     shoulder = lip - 16 * reach + 6 * down + (19 - 6 * ease(s, 208, 460))[:, None] * X
     mouth = _mix(shoulder, lip + 2.7 * down, t)
     base = _mix(shoulder - 5 * reach + 5 * down, lip + vec(0.5, -3, -5), t)
@@ -208,7 +235,7 @@ def _ramp(car, s, lip, reach, down):
     )
     rows = np.concatenate([[lip, mouth], roll, tray[1:]])
     car.use("GT3_Rear_Diffuser_Black_Duct")
-    car.grid(car.seal, [lip, mouth], mirror=True)
+    car.grid(car.seal, [lip[: stop + 1], mouth[: stop + 1]], mirror=True)
     cheek = car.coat("Diffuser_Face_Roll", [0.082, 0.088, 0.094], 0.12, 0.52)
 
     def rolled(offset, depth):
@@ -224,7 +251,13 @@ def _ramp(car, s, lip, reach, down):
         rolled(17, 1.3),
         base,
     ]
-    car.grid(cheek, edging, mirror=True)
+    car.grid(cheek, np.array(edging)[:, : stop + 1], mirror=True)
+    # A single satin moulding replaces the seam underneath the side blade.
+    shoulder = car.coat("Diffuser_Corner_Return", [0.024, 0.026, 0.028], 0.01, 0.76)
+    car.g["materials"][shoulder]["extensions"] = {
+        "KHR_materials_specular": dict(specularFactor=0.16)
+    }
+    car.grid(shoulder, np.concatenate([edge, np.array(edging)])[:, stop:], mirror=True)
     # The downward-facing ramp darkens smoothly under the overhang.
     ramp_mat = car.coat("Diffuser_Lower_Ramp", [0.034, 0.037, 0.041], 0.03, 0.66)
     car.grid(ramp_mat, rows[2:], mirror=True)
@@ -487,14 +520,17 @@ def _fins(car, mat):
 def diffuser(car):
     step = car.mats["Rear_Diffuser_Satin_Step"]
     car.g["materials"][step]["pbrMetallicRoughness"].update(
-        baseColorFactor=[0.047, 0.049, 0.057, 1], roughnessFactor=0.57
+        baseColorFactor=[0.151, 0.158, 0.184, 1], roughnessFactor=0.57
     )
     car.g["materials"][step]["extensions"] = {"KHR_materials_specular": dict(specularFactor=0.32)}
-    s = np.r_[np.linspace(0, 132, 34), np.linspace(137, 1358, 244)]
-    lip, reach, down, seat = _flange(car, s, step)
-    ramp = _ramp(car, s[33:], lip[33:], reach[33:], down[33:])
+    # Both sections use the station at the outboard end of the heat shield.
+    shield = np.linspace(0, 132, 34)
+    s = np.concatenate((shield, np.linspace(137, 1358, 244)))
+    start = len(shield) - 1
+    edge, reach, down, seat = _flange(car, s, step)
+    ramp = _ramp(car, s[start:], edge[:, start:], reach[start:], down[start:])
     _well(car, seat, ramp, 123)
-    _shield(car, lip[:34], ramp)
+    _shield(car, edge[-1, : len(shield)], ramp)
     _pipes(car)
     fins = car.coat("Diffuser_Vane", [0.026, 0.028, 0.031], 0.06, 0.53)
     _fins(car, fins)

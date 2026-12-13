@@ -36,6 +36,7 @@ export function studioFinish(THREE, environment) {
         insert(material, 'color_fragment', spring);
         return;
       case 'Mat_Rear_Reflector_Red':
+        material.defines = { ...material.defines, USE_UV: '' };
         insert(material, 'aomap_fragment', reflector);
         return;
       case 'Mat_Rear_Display_Plate_Blue':
@@ -70,26 +71,75 @@ export function studioFinish(THREE, environment) {
 
 const spring = `diffuseColor.rgb *= mix(1., .053, gt3Panels.x);`;
 
-// The red corner reflectors return light towards its source. Give the
-// rear softbox a tight lobe along the car's longitudinal axis and keep
-// the ribs dark at the oblique angles where the lens wraps onto the side.
+// The two sections of the unlit corner lens have different prism angles.
+// The molded lattice travels with the cap when the bumper is pulled away.
 const reflector = `
+{
   vec3 eye = inverseTransformDirection(geometryViewDir,viewMatrix);
+  vec2 mm = vUv * vec2(320.,64.);
+  float s = saturate((mm.x - 20.) / 300.);
+  float facing = saturate(dot(geometryViewDir, geometryNormal));
   float heading = max(0.,-eye.x);
-  // The nearer corner sees the outer rim of the softbox first.
-  vec3 p = (cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz) / 254.;
-  float edge = smoothstep(.136,.172,abs(p.z));
-  float flash = pow(max(0.,-normalize(eye + vec3(0.,-.04,.57*p.z)).x), 22.);
-  float glint = pow(max(0.,-eye.x), 8.) * (edge + (1.-edge)*.055);
-  float side = 1.-smoothstep(.0,.365,heading);
-  reflectedLight.indirectDiffuse *= vec3(.67,.73,.68);
-  reflectedLight.directDiffuse *= vec3(.67,.73,.68);
-  reflectedLight.indirectSpecular *= .18;
-  reflectedLight.directSpecular *= .23;
-  reflectedLight.indirectDiffuse += vec3(.005,.007,.007);
-  reflectedLight.indirectDiffuse += flash * vec3(.486,.058,.013);
-  reflectedLight.indirectDiffuse += glint * vec3(.24,.062,.032);
-  reflectedLight.indirectDiffuse += side * vec3(.078,.033,.036);
+  vec3 world = cameraPosition - (vec4(vViewPosition,0.) * viewMatrix).xyz;
+  float azimuth = sign(world.z) * eye.z;
+  float pitch = eye.y;
+  // Stagger the small triangular cells and integrate distant rows.
+  vec2 cells = mm / vec2(2.42,2.1);
+  float footprint = max(fwidth(cells.x),fwidth(cells.y));
+  vec2 f = vec2(cells.x + .5 * mod(floor(cells.y),2.),cells.y);
+  float radial = length(fract(f) - .5);
+  float prism = (1. - smoothstep(.10,.36,radial) - .17)
+              * (1. - smoothstep(.35,1.08,footprint));
+  float ribs = cos(1.38 * mm.x + 1.16 * mm.y) * cos(1.41 * mm.y - .89 * mm.x);
+  ribs *= 1. - smoothstep(.65,1.38,footprint);
+  float joint = abs(mm.x - 184.);
+  float seam = 1. - smoothstep(.48,1.45,joint);
+
+  // The lens wraps around the bumper. The outboard prisms see the rear
+  // softbox first as the observer moves toward the back of the car.
+  float side = 1. - smoothstep(.02,.69,heading);
+  float bevel = smoothstep(.018,.28,facing);
+  float spot = 1. - smoothstep(.24,.79,abs(azimuth + .32 - .40 * s));
+  spot *= smoothstep(.61,.96,heading) * smoothstep(.0,.11,pitch);
+  float high = 1. - smoothstep(.135,.47,abs(azimuth + .21));
+  float inboard = 1. - smoothstep(.052,.51,s);
+  float outboard = smoothstep(.36,.93,s);
+  float glint = high * pow(heading,5.) * outboard;
+  float box = smoothstep(.030,.104,pitch) * (1.-smoothstep(.33,.9,pitch));
+  float body = .91 - .11 * outboard;
+  float section = smoothstep(183.5,184.5,mm.x);
+  float glare = .78 * side * (1.-smoothstep(-.30,.3,-eye.x));
+  vec3 returnLight = spot * mix(vec3(.09,.008,.001),vec3(.37,.024,.004),outboard);
+  returnLight += pow(heading,9.) * high * vec3(.44,.060,.014);
+  returnLight += glint * vec3(.019,.032,.066);
+  returnLight += side * mix(vec3(.016,.004,.004),vec3(.082,.043,.039),inboard);
+  returnLight += glare * mix(vec3(.094,.030,.030),vec3(.11,.10,.138),inboard);
+  returnLight += (.26 + .74 * smoothstep(-.8,.4,eye.z)) * (.44 + .56 * side)
+                 * (1.-spot) * inboard * vec3(.22,.026,.008);
+  float wrap = smoothstep(-.76,.66,eye.z) * (.44 + .56 * side);
+  float caustic = 1. - smoothstep(.03,.46,abs(s - .34));
+  returnLight += wrap * (.27 + .86 * caustic) * vec3(.122,.009,.001);
+  returnLight += side * smoothstep(.15,.43,pitch) * vec3(.22,.017,.007);
+  returnLight = returnLight * box + mix(vec3(.011,.002,.002),vec3(.071,.018,.005),box);
+  // Absorption in the rolled cap, and the narrow return from the
+  // vertical divider as the viewer drops below the studio lights.
+  float pattern = clamp(1. + 1.65 * prism + .395 * ribs - (.78 - .61 * box) * seam, .25, 2.);
+  float band = 1. - smoothstep(.3,13.8,joint);
+  float rim = 1. - smoothstep(.6,4.6,min(abs(mm.y - 48.5),abs(mm.y - 19.7)));
+  pattern *= (1. - .57 * rim) * (1. - .28 * inboard * spot);
+  returnLight += (1. - box) * vec3(.57,.011,.029) * band;
+  float shading = mix(.36 + .10 * azimuth, .76, box) * body * pattern;
+  reflectedLight.indirectDiffuse *= shading;
+  reflectedLight.directDiffuse *= shading;
+  float roll = 1. - smoothstep(.18,.50,facing);
+  vec3 sheen = vec3(.111,.096,.112) * roll * box * high * pow(heading,4.);
+  reflectedLight.indirectDiffuse += returnLight * pattern * bevel * (1.-.6 * roll) + sheen;
+  reflectedLight.indirectDiffuse += vec3(.27,.013,.002) * (.115 + prism)
+                                  * (1.-box) * (1.-.66 * section) * facing;
+  reflectedLight.indirectDiffuse += (1. - box) * vec3(.008,.002,.006);
+  reflectedLight.indirectSpecular *= .36;
+  reflectedLight.directSpecular *= .43;
+}
 `;
 
 const plate = `
@@ -324,6 +374,133 @@ const paint = `
   float white = .84*smoothstep(.90,.975,n.y) * (1.-smoothstep(.18,.37,facing));
   float rim = .027*smoothstep(.025,.11,n.y)*(1.-smoothstep(.21,.41,n.y));
   illumination += gt3Panels.x * crown * softEdge * (white+rim) * (1.-max(wing,post));
+
+  // Inside each wheel-house outlet the clear coat catches the image of
+  // the dark return. Its reach increases at grazing incidence. The rim
+  // bends forward above the lower bevel and recedes toward the wheel.
+  float apron = smoothstep(230.,264.,body.y)*(1.-smoothstep(516.,550.,body.y));
+  apron *= smoothstep(530.,652.,abs(body.z))*(1.-smoothstep(-1790.,-1630.,body.x))*gt3Panels.x;
+  float outerHeight = max(.0,body.y-332.)/190.;
+  float railY = 847.-16.*outerHeight*outerHeight;
+  float railX = -1917.+.249*(521.-body.y);
+  float insetMm = railX-body.x+16.;
+  float outRay = sign(body.z)*ray.z;
+  float cheek = apron*smoothstep(4.,14.,railY-abs(body.z));
+  float across = toEye.z*sign(body.z);
+  float hand = smoothstep(-.1,.1,p.z);
+  float facingOut = smoothstep(.1,.75,across);
+  float returnDepth = 89.-81.*across+25.*across*across;
+  returnDepth += 39.*(1.-smoothstep(-.4,.28,across));
+  returnDepth += 15.*(ray.x-.35)-5.8*hand*facingOut;
+  returnDepth += (6.-.057*(body.y-284.))*(1.-smoothstep(335.,400.,body.y));
+  returnDepth += 4.*smoothstep(372.,530.,body.y)*across;
+  float reachWall = insetMm-returnDepth;
+  float turnBlur = 1.9+min(5.,.66*fwidth(reachWall));
+  float dark = 1.-smoothstep(-turnBlur,turnBlur,reachWall);
+  float returnLight = smoothstep(.10,.24,ray.y)*(1.-smoothstep(.66,.93,ray.y));
+  // The inclined plane picks up a strip light along the far wall.
+  // Its outer edge recedes where the return rolls under the sill.
+  float spanBank = min(181.-39.*smoothstep(.936,.982,across),32.+244.*across);
+  float along = mix(spanBank,min(181.,114.-127.*ray.x),.041);
+  float rimDistance = along-insetMm-.028*(body.y-320.);
+  rimDistance -= 8.*smoothstep(347.,374.,body.y)*smoothstep(94.,186.,insetMm);
+  float rimBlur = 1.65+min(4.,.5*fwidth(rimDistance));
+  float lampEnd = smoothstep(-rimBlur,rimBlur,rimDistance);
+  float bank = (.122+.119*hand*(1.-.82*smoothstep(.591,.965,across)));
+  bank += .065*hand*(1.-smoothstep(.5,5.,abs(rimDistance-1.6)));
+  float heightBank = smoothstep(.149,.198,n.y)*smoothstep(.088,.169,ray.y);
+  float lowerPanel = lampEnd*heightBank*smoothstep(.23,.29,across);
+  float backGlow = 1.-smoothstep(-.04,.195,across);
+  backGlow *= smoothstep(.39,.73,abs(n.z))*(1.-smoothstep(130.,342.,insetMm));
+  float ambient = .024+.002*key+.006*smoothstep(.11,.38,n.y);
+  ambient += (.062-.026*hand)*backGlow;
+  float face = mix(ambient,bank,lowerPanel);
+  float upright = smoothstep(335.,389.,body.y);
+  float recess = .011+.003*key+.005*returnLight+.006*upright;
+  float rollIn = smoothstep(.16,.76,across)*upright;
+  float insideWall = (1.-smoothstep(69.,82.,insetMm));
+  float facet = dark+(1.-dark)*smoothstep(343.,380.,body.y)*hand*insideWall*smoothstep(.19,.58,across);
+  float shade = mix(face,recess,facet);
+  shade += .006*smoothstep(.16,.26,n.y)*(1.-lowerPanel)*(1.-facet);
+  illumination = mix(illumination,shade,cheek);
+  // Shallow grazing reflection as the lower edge rolls onto the shelf.
+  float ledge = smoothstep(473.,539.,abs(body.z))*(1.-smoothstep(628.,688.,abs(body.z)));
+  ledge *= 1.-smoothstep(401.,432.,body.y);
+  ledge *= smoothstep(-.86,-.57,n.y)*(1.-smoothstep(-.36,-.16,n.y));
+  ledge *= gt3Panels.x * (1.-smoothstep(-2070.,-2020.,body.x));
+  ledge *= smoothstep(288.,323.,body.y);
+  float lowerFill = 1.-smoothstep(.06,.76,across);
+  reflectedLight.indirectDiffuse += material.diffuseColor*ledge*(.18+.16*lowerFill);
+  illumination += ledge*(.004+.014*lowerFill);
+  float paintFactor = (1.-(.34-.094*rollIn)*facet)*(1.-.204*lowerPanel);
+  paintFactor *= 1.-.112*upright*smoothstep(385.,532.,body.y);
+  paintFactor *= 1.-.214*returnLight*(1.-lowerPanel);
+  reflectedLight.indirectDiffuse *= mix(1.,paintFactor,cheek);
+  reflectedLight.directDiffuse *= mix(1.,paintFactor,cheek);
+
+  // Crease over the rear reflector. Station is the local tangent-plane
+  // distance around the corner, starting at the centreline of the car.
+  float station = 940.+.82*(body.x+1920.)+.42*(abs(body.z)-828.);
+  float bezel = 582.-.045*(station-575.)-32.*smoothstep(841.,981.,station);
+  float relief = body.y-bezel;
+  float cornerMask = gt3Panels.x*smoothstep(463.,588.,station)*(1.-smoothstep(1130.,1295.,station));
+  float rimBlend = smoothstep(903.,959.,station);
+  rimBlend *= mix(smoothstep(-8.,1.,abs(body.z)-railY),1.,smoothstep(485.,522.,body.y));
+  cornerMask *= mix(smoothstep(-8.,3.,relief),smoothstep(235.,401.,body.y),rimBlend);
+  cornerMask *= smoothstep(431.,588.,abs(body.z))*(1.-smoothstep(-1590.,-1417.,body.x));
+  cornerMask *= (1.-smoothstep(640.,653.,body.y))*(1.-smoothstep(.22,.74,toEye.y));
+  cornerMask *= 1.-smoothstep(.22,.84,toEye.x);
+  float sideEye = smoothstep(.21,.56,across);
+  float grazing = 1.-smoothstep(-.11,.16,across);
+  float heightTrim = smoothstep(709.,893.,station);
+  float edgeHeight = 637.-.144*(station-616.)-46.*smoothstep(930.,1110.,station);
+  float farHeight = 638.-18.*smoothstep(975.,1225.,station);
+  edgeHeight = mix(farHeight,edgeHeight,sideEye);
+  float bankDepth = body.y-edgeHeight+14.*h;
+  float deltaBank = 1.1 + min(2.,.49*fwidth(bankDepth));
+  float curveEdge = smoothstep(-deltaBank,deltaBank,bankDepth);
+  float shelfLight = .12+.107*hand;
+  float lowBank = mix(.14,.258,hand)*(1.-.53*smoothstep(.064,.41,h));
+  shelfLight = mix(lowBank,shelfLight,.32);
+  float backing = .024+.006*hand+.009*(1.-sideEye)+.009*smoothstep(-.05,.30,ray.y);
+  float sideGleam = .311-.094*hand;
+  backing += grazing*sideGleam*(1.-smoothstep(.062,.65,facing));
+  float returnBank = mix(backing, shelfLight,curveEdge*smoothstep(.0,.06,n.y)*(.63+.37*sideEye));
+  float floorStart = body.y-527.-.064*max(0.,edgeHeight-574.)-.00137*pow(max(0.,station-1088.),2.);
+  float wrap = smoothstep(934.,1091.,station)*smoothstep(.313,.453,across);
+  float feather = 2.+15.*smoothstep(1000.,1150.,station);
+  float slopeEdge = smoothstep(-feather,feather,floorStart);
+  returnBank = mix(returnBank,shelfLight,wrap*slopeEdge);
+  returnBank = mix(returnBank,backing,(1.-slopeEdge)*smoothstep(915.,964.,station));
+  returnBank = mix(returnBank,illumination,smoothstep(1024.,1240.,station)*sideEye);
+
+  // Shorter, curved end of the bank reflected off the lip itself.
+  float reachLamp = station-854.+1.9*ray.x+2.6*outRay;
+  float widthLamp = 30.+307.*smoothstep(-.317,.605,across);
+  float tLamp = saturate(reachLamp/widthLamp);
+  float crownLamp = sqrt(max(0.,4.*tLamp*(1.-tLamp)))*(1.33-.56*tLamp-.40*tLamp*tLamp);
+  float centerLamp = 578.-.276*reachLamp+13.*smoothstep(29.,185.,reachLamp);
+  float creaseBank = body.y+mix(.5,6.,sideEye)*(ray.y-.13)-centerLamp;
+  float radiusLamp = 2.5+17.*smoothstep(23.,215.,widthLamp);
+  float glintTop = abs(creaseBank)-radiusLamp*crownLamp;
+  float lampHit = 1.-smoothstep(-1.25,1.25,glintTop);
+  lampHit *= smoothstep(-.21,-.055,n.y)*smoothstep(-1.,2.,reachLamp)*(1.-smoothstep(widthLamp-2.,widthLamp+3.,reachLamp));
+  float sparkleTop = (.205+.24*(1.-smoothstep(-.17,.145,across)))*(1.+.18*hand);
+  sparkleTop *= (1.-.33*smoothstep(.19,.42,across))*(.76+.6*smoothstep(-12.,12.,-creaseBank));
+  sparkleTop *= .90+.21*sky;
+  float edgeFlash = (1.-smoothstep(.1,2.2,abs(glintTop+1.6)));
+  float foldLight = mix(.024, .067+.008*hand, smoothstep(.5,14.,abs(creaseBank)));
+  foldLight += edgeFlash*(.052+.051*hand);
+  foldLight = mix(foldLight,shelfLight,smoothstep(.21,.63,tLamp));
+  float lampBrightness = mix(sparkleTop,foldLight,smoothstep(.33,.51,across));
+  float lampReturn = lampHit*smoothstep(-9.,4.,floorStart);
+  float topBankLight = mix(returnBank,lampBrightness,lampReturn);
+  topBankLight = mix(illumination,topBankLight,.96);
+  float creaseShade = (1.-smoothstep(.25,6.,abs(relief-1.6)))*(1.-heightTrim);
+  creaseShade *= smoothstep(528.,623.,station);
+  topBankLight *= 1.-.85*creaseShade;
+  reflectedLight.indirectDiffuse *= 1.-.65*creaseShade*cornerMask;
+  illumination = mix(illumination,topBankLight,cornerMask);
 
   // Reflection of the outboard mirror housing.
   float closed = gt3Panels.x * (p.z < 0. ? gt3Panels.y : gt3Panels.z);
