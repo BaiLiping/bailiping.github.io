@@ -19,7 +19,7 @@ function img(id,x,y,w,h,src,alt){return{id,type:'image',x,y,w,h,src,alt,fit:'con
 function add(id,section,title,subtitle,elements,notes,sources=[cite('Giacomini et al. · ICCV 2025')]){
  slides.push({id,background:C.bg,transition:'none',lessonTitle:title,lessonSubtitle:subtitle,notes:notes+'\n\nSources:\n'+sources.map(s=>s.label+' — '+s.url).join('\n'),elements:[
   text('section',64,27,850,25,section.toUpperCase(),{fontSize:13,fontFamily:mono,color:C.rust,fontWeight:700}),
-  text('home',1014,27,200,25,'RANDOM THOUGHTS',{fontSize:12,fontFamily:mono,align:'right',color:C.muted,link:'https://bailiping.com/'}),
+  text('home',1014,27,200,25,'SLAM',{fontSize:12,fontFamily:mono,align:'right',color:C.muted,link:'https://bailiping.com/slam/'}),
   box('rule',64,64,1152,1,C.line),text('heading',64,82,1152,57,title,{fontFamily:serif,fontSize:39,fontWeight:700,lineHeight:1.1}),
   text('subtitle',64,145,1152,36,subtitle,{fontSize:18,color:C.muted}),...elements,
   text('sources',64,680,820,24,sources[0].label,{fontSize:12,color:C.muted,link:sources[0].url}),

@@ -1,7 +1,7 @@
 # Radio Measurements → Radio Map
 
 Public presentation: <https://bailiping.com/mpc-detection-to-bounce-count-slides/>.
-The homepage links to it under **Random thoughts**.
+The homepage links to it under **SLAM**.
 
 The 14-slide presentation preserves original slides 1–10, 16, 18, 31, and 33
 from the private deck at revision `b84536c`. The other 19 slides were removed

@@ -273,6 +273,29 @@ main { padding-bottom: 56px; }
 
 .research-details .research-description { margin-top: 8px; }
 
+/* SLAM uses the Work layout with links to the lessons and their experiments. */
+.slam-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  font-size: 14.5px;
+}
+
+.slam-topics a { padding-block: 4px; }
+.slam-topics + .group { margin-top: 24px; }
+.slam-return { margin: 30px 0 0; font-size: 14px; }
+#slam h3 { text-wrap: balance; }
+#slam .research-details h3 a { color: inherit; }
+#slam .research-entry:has(a.research-preview:hover, h3 a:hover) img { opacity: 0.86; }
+
+.slam-topics a:hover,
+.slam-return a:hover,
+#slam .research-entry:has(a.research-preview:hover, h3 a:hover) h3 a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 /* ── Page lists ───────────────────────────────────────────────────── */
 
 .page-list {

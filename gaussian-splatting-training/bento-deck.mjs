@@ -19,7 +19,7 @@ function panel(id,x,y,w,h,label,html,{fill=C.soft,size=22}={}){return[box(id+'-b
 function add(id,section,title,subtitle,elements,notes,sources=[cite('Paper')]){
  slides.push({id,background:C.bg,transition:'none',lessonTitle:title,lessonSubtitle:subtitle,notes:notes+'\n\nSources:\n'+sources.map(s=>s.label+' — '+s.url).join('\n'),elements:[
  text('section',72,29,880,25,section.toUpperCase(),{fontSize:13,fontFamily:mono,color:C.rust,fontWeight:700}),
- text('home',971,29,237,25,'RANDOM THOUGHTS',{fontSize:12,fontFamily:mono,align:'right',color:C.muted,link:'https://bailiping.com/'}),
+ text('home',971,29,237,25,'SLAM',{fontSize:12,fontFamily:mono,align:'right',color:C.muted,link:'https://bailiping.com/slam/'}),
  box('rule',72,66,1136,1,C.line),text('heading',72,84,1136,54,title,{fontFamily:serif,fontSize:38,fontWeight:700,lineHeight:1.12}),
  text('subtitle',72,143,1136,34,subtitle,{fontSize:18,color:C.muted}),...elements,
  text('sources',72,676,850,29,sources[0].label,{fontSize:12,color:C.muted,link:sources[0].url}),

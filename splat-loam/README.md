@@ -1,6 +1,6 @@
 # Splat-LOAM paper companion
 
-Public route: `/splat-loam/`, linked under **Random thoughts** on the homepage.
+Public route: `/splat-loam/`, linked under **SLAM** on the homepage.
 The deck contains 25 native Bento slides, two embedded numerical laboratories,
 speaker notes, a responsive reading mode and original credited paper figures.
 It follows the final ICCV 2025 paper by Giacomini et al. and its supplement.

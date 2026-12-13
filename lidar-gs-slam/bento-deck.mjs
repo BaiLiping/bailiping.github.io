@@ -20,7 +20,7 @@ function image(id,x,y,w,h,src,alt){return{id,type:'image',x,y,w,h,src,alt,rotati
 function add(id,section,title,subtitle,elements,notes,sources=[cite('Paper')]){
  slides.push({id,background:C.bg,transition:'none',lessonTitle:title,lessonSubtitle:subtitle,notes:notes+'\n\nSources:\n'+sources.map(s=>s.label+' — '+s.url).join('\n'),elements:[
  text('section',72,29,870,25,section.toUpperCase(),{fontSize:13,fontFamily:mono,color:C.rust,fontWeight:700}),
- text('home',971,29,237,25,'RANDOM THOUGHTS',{fontSize:12,fontFamily:mono,align:'right',color:C.muted,link:'https://bailiping.com/'}),
+ text('home',971,29,237,25,'SLAM',{fontSize:12,fontFamily:mono,align:'right',color:C.muted,link:'https://bailiping.com/slam/'}),
  box('rule',72,66,1136,1,C.line),
  text('heading',72,84,1136,54,title,{fontFamily:serif,fontSize:38,fontWeight:700,lineHeight:1.12}),
  text('subtitle',72,143,1136,34,subtitle,{fontSize:18,color:C.muted}),...elements,
@@ -188,7 +188,7 @@ add('references','Extensions','Paper, source and related lessons','The scientifi
  text('ref-paper',94,355,230,34,'Read the paper',{fontSize:22,color:C.teal,link:PAPER}),
  text('ref-code',386,355,230,34,'Official repository',{fontSize:22,color:C.teal,link:REPO}),
  text('ref-project',706,355,250,34,'Project and video',{fontSize:22,color:C.teal,link:'https://lab-of-ai-and-robotics.github.io/GS-SLAM-Family/'}),
- ...panel('related',72,409,550,232,'RELATED RANDOM THOUGHTS','',{fill:C.soft}),
+ ...panel('related',72,409,550,232,'RELATED SLAM LESSONS','',{fill:C.soft}),
  ...[['3D Gaussian Splatting','https://bailiping.com/3dgs/'],['Frame registration','https://bailiping.com/frame-registration-slides/'],['GS-SLAM foundations','https://bailiping.com/gaussian-splatting/']].map(([label,url],i)=>text('related-'+i,94,463+i*52,506,35,label,{fontSize:23,color:C.teal,link:url})),
  ...panel('laboratories',646,409,562,232,'STUDY AND LABORATORIES','',{fill:C.paper}),
  ...[['Expanded reading notes','https://bailiping.com/lidar-gs-slam/study.html'],['All interactive laboratories','https://bailiping.com/lidar-gs-slam/live/']].map(([label,url],i)=>text('lab-ref-'+i,668,468+i*65,518,38,label,{fontSize:23,color:C.teal,link:url}))

@@ -5,19 +5,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SLAM | Bai Liping</title>
-    <meta name="description" content="Lectures and learning resources on simultaneous localization and mapping, collected by Bai Liping.">
+    <meta name="description" content="Explore radio SLAM, signal models, graph optimization, radar, LiDAR and Gaussian splatting through interactive labs, slides and lectures selected by Bai Liping.">
     <link rel="canonical" href="https://bailiping.com/slam/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Bai Liping">
     <meta property="og:title" content="SLAM | Bai Liping">
-    <meta property="og:description" content="Lectures and learning resources on simultaneous localization and mapping, collected by Bai Liping.">
+    <meta property="og:description" content="Explore radio SLAM, signal models, graph optimization, radar, LiDAR and Gaussian splatting through interactive labs, slides and lectures selected by Bai Liping.">
     <meta property="og:url" content="https://bailiping.com/slam/">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="SLAM | Bai Liping">
-    <meta name="twitter:description" content="Lectures and learning resources on simultaneous localization and mapping, collected by Bai Liping.">
+    <meta name="twitter:description" content="Explore radio SLAM, signal models, graph optimization, radar, LiDAR and Gaussian splatting through interactive labs, slides and lectures selected by Bai Liping.">
     <link rel="icon" href="/favicon.ico">
     <link rel="preload" href="/assets/fonts/source-serif-4-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/assets/home.css?v=category-routes-2">
+    <link rel="stylesheet" href="/assets/home.css?v=category-routes-3">
   </head>
   <body>
     <header class="site-header">
@@ -66,13 +66,246 @@
       </nav>
     </header>
     <main>
-      <section class="group" id="slam" aria-labelledby="group-slam">
-        <h2 class="group-title" id="group-slam">SLAM</h2>
-        <div class="page-list">
-          <a class="page-link" href="/slam/lectures/">
-            <strong>Lectures</strong>
-          </a>
-        </div>
+      <section class="group" id="slam" aria-labelledby="tab-slam">
+        <nav class="slam-topics" aria-label="SLAM topics">
+          <a href="/slam/#radio-slam">Radio SLAM</a>
+          <a href="/slam/#signal-models">Signal models</a>
+          <a href="/slam/#slam-methods">SLAM methods</a>
+          <a href="/slam/#radar-lidar">Radar &amp; LiDAR</a>
+          <a href="/slam/#gaussian-splatting">Gaussian splatting</a>
+          <a href="/slam/#lectures">Lectures</a>
+        </nav>
+        <section class="group" id="radio-slam" aria-labelledby="group-slam">
+          <h2 class="group-title" id="group-slam">Radio SLAM</h2>
+          <div class="research-list">
+            <article class="research-entry">
+              <a class="research-preview" href="/mpc-detection-to-bounce-count-slides/" tabindex="-1">
+                <img src="/mpc-detection-to-bounce-count-slides/assets/mpc-route-scene.webp" width="768" height="512" alt="A base station and a mobile receiver surrounded by three walls." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/mpc-detection-to-bounce-count-slides/">Radio Measurements → Radio Map</a></h3>
+                <p class="research-links"><a href="/mpc-detection-to-bounce-count-slides/" aria-label="slides · Radio Measurements → Radio Map">slides</a><span aria-hidden="true">/</span><a href="/mpc-detection-to-bounce-count-slides/live/geometry/#usingle">path geometry</a><span aria-hidden="true">/</span><a href="/mpc-detection-to-bounce-count-slides/live/wall-map/">3D wall map</a></p>
+                <p class="research-description">Trace a signal from a base station to a receiver. Use the delay and angles of a reflected path to locate the wall.</p>
+              </div>
+            </article>
+            <article class="research-entry">
+              <a class="research-preview" href="/snapshot-radio-slam/" tabindex="-1">
+                <img src="/assets/home/slam/snapshot-radio-slam.webp" width="640" height="451" alt="Direct and reflected paths connecting a base station to a receiver in 3D." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/snapshot-radio-slam/">Snapshot Radio SLAM: Pose &amp; Clock</a></h3>
+                <p class="research-links"><a href="/snapshot-radio-slam/" aria-label="slides · Snapshot Radio SLAM: Pose &amp; Clock">slides</a><span aria-hidden="true">/</span><a href="/snapshot-radio-slam/live/?lab=geometry">3D geometry</a><span aria-hidden="true">/</span><a href="/snapshot-radio-slam/live/?lab=orientation">orientation</a></p>
+                <p class="research-description">Estimate position, orientation and clock bias from a single radio snapshot. Rotate the receiver to see which paths agree.</p>
+              </div>
+            </article>
+            <article class="research-entry">
+              <a class="research-preview" href="/radio-cramer-rao-slides/" tabindex="-1">
+                <img src="/assets/home/slam/radio-cramer-rao.webp" width="640" height="359" alt="Waveform similarity and gain information as the delay between two paths increases." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/radio-cramer-rao-slides/">Cramér–Rao Bounds for Radio Measurements</a></h3>
+                <p class="research-links"><a href="/radio-cramer-rao-slides/" aria-label="slides · Cramér–Rao Bounds for Radio Measurements">slides</a><span aria-hidden="true">/</span><a href="/radio-cramer-rao-slides/live/?lab=geometry">antenna array</a><span aria-hidden="true">/</span><a href="/radio-cramer-rao-slides/live/?lab=multipath">path overlap</a></p>
+                <p class="research-description">Explore how antenna geometry limits angular precision and why closely spaced paths make their individual gains harder to estimate.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="group" id="signal-models" aria-labelledby="group-signal-models">
+          <h2 class="group-title" id="group-signal-models">Radio signal models</h2>
+          <div class="research-list">
+            <article class="research-entry">
+              <a class="research-preview" href="/cir-to-taps/" tabindex="-1">
+                <img src="/assets/home/slam/cir-to-taps.webp" width="640" height="220" alt="Discrete channel taps from three paths with different delays." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/cir-to-taps/">CIR → Taps</a></h3>
+                <p class="research-links"><a href="/cir-to-taps/#lab">signal lab</a><span aria-hidden="true">/</span><a href="/cir-to-taps/#method">derivation</a><span aria-hidden="true">/</span><a href="/cir-to-taps/#slam-data">experiment data</a></p>
+                <p class="research-description">Sample a channel impulse response and see how a single arrival can contribute to several taps.</p>
+              </div>
+            </article>
+            <article class="research-entry">
+              <a class="research-preview" href="/diffuse-multipath/" tabindex="-1">
+                <img src="/assets/home/slam/diffuse-multipath.webp" width="640" height="361" alt="A scattering lobe around the specular direction at a rough wall." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/diffuse-multipath/">Diffuse Multipath · Rough-Surface Scattering</a></h3>
+                <p class="research-links"><a href="/diffuse-multipath/#1">surface scattering</a><span aria-hidden="true">/</span><a href="/diffuse-multipath/#2">angle–delay plot</a></p>
+                <p class="research-description">Vary the roughness of a wall and see how scattered power spreads across arrival angles and delays.</p>
+              </div>
+            </article>
+            <article class="research-entry">
+              <a class="research-preview" href="/differentiable-ray-tracing/" tabindex="-1">
+                <img src="/assets/home/slam/ray-tracing.webp" width="640" height="357" alt="Rays from a source to a receiver through reflections in a room." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/differentiable-ray-tracing/">Differentiable Ray Tracing</a></h3>
+                <p class="research-links"><a href="/differentiable-ray-tracing/#sionna-sampling">Sionna RT</a><span aria-hidden="true">/</span><a href="/differentiable-ray-tracing/#gradient-lab">reflection lab</a><span aria-hidden="true">/</span><a href="/differentiable-ray-tracing/#visibility">visibility</a></p>
+                <p class="research-description">Move the receiver to change the length of a reflected path. Then see what happens to the gradient when a path disappears.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="group" id="slam-methods" aria-labelledby="group-slam-methods">
+          <h2 class="group-title" id="group-slam-methods">SLAM methods</h2>
+          <div class="research-list">
+            <article class="research-entry">
+              <a class="research-preview" href="/slam-slides/" tabindex="-1">
+                <img src="/assets/home/slam/slam-overview.webp" width="640" height="300" alt="Odometry and loop closures feeding a SLAM back end that provides the map and robot state for planning." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/slam-slides/">SLAM · Autonomy Architecture &amp; Factor Graphs</a></h3>
+                <p class="research-links"><a href="/slam-slides/" aria-label="slides · SLAM · Autonomy Architecture &amp; Factor Graphs">slides</a><span aria-hidden="true">/</span><a href="/vslam/">Visual SLAM</a><span aria-hidden="true">/</span><a href="/graph-slam/" aria-label="Graph SLAM · SLAM · Autonomy Architecture &amp; Factor Graphs">Graph SLAM</a></p>
+                <p class="research-description">Connect odometry and loop closures to motion planning. The visual demo and graph notebook show how to correct drift.</p>
+              </div>
+            </article>
+            <article class="research-entry">
+              <a class="research-preview" href="/advanced-state-representations/" tabindex="-1">
+                <img src="/assets/home/slam/pose.webp" width="640" height="537" alt="Two interpolation methods tracing different paths between the same poses." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/advanced-state-representations/">Advanced State Representations</a></h3>
+                <p class="research-links"><a href="/advanced-state-representations/" aria-label="slides · Advanced State Representations">slides</a><span aria-hidden="true">/</span><a href="/advanced-state-representations/live/?demo=pose">pose interpolation</a><span aria-hidden="true">/</span><a href="/advanced-state-representations/study.html" aria-label="notes · Advanced State Representations">notes</a></p>
+                <p class="research-description">Compare paths between two poses and explore how Lie groups, splines and Gaussian processes represent motion.</p>
+              </div>
+            </article>
+            <article class="research-entry">
+              <a class="research-preview" href="/frame-registration-slides/" tabindex="-1">
+                <img src="/assets/home/slam/frame-registration.webp" width="640" height="539" alt="Two misaligned point clouds showing the same room in different coordinate frames." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/frame-registration-slides/">Frame Registration</a></h3>
+                <p class="research-links"><a href="/frame-registration-slides/" aria-label="slides · Frame Registration">slides</a><span aria-hidden="true">/</span><a href="/frame-registration/">interactive notes</a><span aria-hidden="true">/</span><a href="/frame-registration-slides/live/?demo=icp">ICP lab</a></p>
+                <p class="research-description">Align two point clouds and compare how RANSAC, ICP and NDT handle outliers and uncertain point matches.</p>
+              </div>
+            </article>
+            <article class="research-entry">
+              <a class="research-preview" href="/grassmannian-slides/" tabindex="-1">
+                <img src="/assets/home/slam/grassmannian.webp" width="640" height="216" alt="Lines joining matching landmarks across two scans." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/grassmannian-slides/">Grassmannian Manifold · Geometry &amp; Data Association</a></h3>
+                <p class="research-links"><a href="/grassmannian-slides/" aria-label="slides · Grassmannian Manifold · Geometry &amp; Data Association">slides</a><span aria-hidden="true">/</span><a href="/grassmannian/">guide</a><span aria-hidden="true">/</span><a href="/grassmannian/lab.html?lab=association">association lab</a></p>
+                <p class="research-description">Match lines and planes across two scans without an initial pose estimate. See which matches agree with one another.</p>
+              </div>
+            </article>
+            <article class="research-entry">
+              <a class="research-preview" href="/isam-mh-isam/" tabindex="-1">
+                <img src="/assets/home/slam/isam.webp" width="640" height="411" alt="A Bayes tree with updated cliques in orange and reusable subtrees in green." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/isam-mh-isam/">iSAM &amp; MH-iSAM2</a></h3>
+                <p class="research-links"><a href="/isam-mh-isam/" aria-label="slides · iSAM &amp; MH-iSAM2">slides</a><span aria-hidden="true">/</span><a href="/isam-mh-isam/live/?demo=tree">Bayes tree</a><span aria-hidden="true">/</span><a href="/isam-mh-isam/live/?demo=mh">hypothesis pruning</a></p>
+                <p class="research-description">See which branches of a Bayes tree change after a loop closure and how to keep several hypotheses for an ambiguous match.</p>
+              </div>
+            </article>
+            <article class="research-entry">
+              <a class="research-preview" href="/jvs-slam/" tabindex="-1">
+                <img src="/assets/home/slam/jvs-slam.webp" width="640" height="457" alt="Three competing landmark associations as a robot returns to the start of its trajectory." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/jvs-slam/">JVS-SLAM</a></h3>
+                <p class="research-links"><a href="/jvs-slam/#animation">animation</a><span aria-hidden="true">/</span><a href="/jvs-slam/#sandbox">sandbox</a><span aria-hidden="true">/</span><a href="/jvs-slam/#compare">comparison</a></p>
+                <p class="research-description">A robot encounters two similar landmarks. Compare committing to one match with estimating the trajectory, map and associations together.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="group" id="radar-lidar" aria-labelledby="group-radar-lidar">
+          <h2 class="group-title" id="group-radar-lidar">Radar &amp; LiDAR</h2>
+          <div class="research-list">
+            <article class="research-entry">
+              <a class="research-preview" href="/radar-slam/" tabindex="-1">
+                <img src="/assets/home/slam/radar-slam.webp" width="640" height="296" alt="A radar scan beside the accumulated map and the estimated circular trajectory." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/radar-slam/">Radar SLAM</a></h3>
+                <p class="research-links"><a href="/radar-slam/" aria-label="slides · Radar SLAM">slides</a><span aria-hidden="true">/</span><a href="/radar-slam/live/?demo=whole-run">mapping lab</a><span aria-hidden="true">/</span><a href="/radar-slam/live/?demo=optimize">loop closure</a></p>
+                <p class="research-description">Build a map one radar scan at a time. Watch heading errors accumulate and use a loop closure to correct the trajectory.</p>
+              </div>
+            </article>
+            <article class="research-entry">
+              <a class="research-preview" href="/radarsplat/" tabindex="-1">
+                <img src="/assets/home/slam/radarsplat.webp" width="640" height="445" alt="A range–azimuth image showing the simulated radar returns from four Gaussian splats." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/radarsplat/">RadarSplat · From Shape to Signal</a></h3>
+                <p class="research-links"><a href="/radarsplat/#lab">renderer</a><span aria-hidden="true">/</span><a href="/radarsplat/#anatomy">math</a><span aria-hidden="true">/</span><a href="/radarsplat/#training">fit a splat</a></p>
+                <p class="research-description">Project 3D Gaussians into a radar image, inspect the return along a beam and fit a splat to a simulated signal.</p>
+              </div>
+            </article>
+            <article class="research-entry">
+              <a class="research-preview" href="/splat-loam/" tabindex="-1">
+                <img src="/assets/home/slam/splat-loam.webp" width="640" height="394" alt="A LiDAR ray passing through overlapping Gaussian surface patches." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/splat-loam/">Splat-LOAM · LiDAR Odometry &amp; Mapping</a></h3>
+                <p class="research-links"><a href="/splat-loam/" aria-label="slides · Splat-LOAM · LiDAR Odometry &amp; Mapping">slides</a><span aria-hidden="true">/</span><a href="/splat-loam/live/?lab=rendering">rendering</a><span aria-hidden="true">/</span><a href="/splat-loam/live/?lab=registration">registration</a><span aria-hidden="true">/</span><a href="/splat-loam/study.html" aria-label="notes · Splat-LOAM · LiDAR Odometry &amp; Mapping">notes</a></p>
+                <p class="research-description">Trace a LiDAR beam through overlapping surface patches. Compare how well a room corner and a corridor constrain motion.</p>
+              </div>
+            </article>
+            <article class="research-entry">
+              <a class="research-preview" href="/lidar-gs-slam/" tabindex="-1">
+                <img src="/lidar-gs-slam/figures/primitive-hero.svg" width="414" height="305" alt="Two tangent axes and a surface normal on a Gaussian disk." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/lidar-gs-slam/">LiDAR-GS-SLAM · Covariance Coupling</a></h3>
+                <p class="research-links"><a href="/lidar-gs-slam/" aria-label="slides · LiDAR-GS-SLAM · Covariance Coupling">slides</a><span aria-hidden="true">/</span><a href="/lidar-gs-slam/live/?lab=covariance">covariance lab</a><span aria-hidden="true">/</span><a href="/lidar-gs-slam/study.html" aria-label="notes · LiDAR-GS-SLAM · Covariance Coupling">notes</a></p>
+                <p class="research-description">See how the shape of a local point cloud guides both scan alignment and the Gaussian surface used to build the map.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="group" id="gaussian-splatting" aria-labelledby="group-gaussian-splatting">
+          <h2 class="group-title" id="group-gaussian-splatting">Gaussian splatting</h2>
+          <div class="research-list">
+            <article class="research-entry">
+              <a class="research-preview" href="/3dgs/" tabindex="-1">
+                <img src="/assets/home/slam/3dgs.webp" width="640" height="485" alt="Six calibrated cameras looking at a shared map of colored Gaussians." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/3dgs/">3D Gaussian Splatting (3DGS)</a></h3>
+                <p class="research-links"><a href="/3dgs/#loop" aria-label="training · 3D Gaussian Splatting (3DGS)">training</a><span aria-hidden="true">/</span><a href="/3dgs/#slam" aria-label="visual SLAM · 3D Gaussian Splatting (3DGS)">visual SLAM</a><span aria-hidden="true">/</span><a href="/3dgs/#radio">radio multipath</a></p>
+                <p class="research-description">Start with calibrated cameras and a shared 3D map. Then explore how to estimate a camera pose or a radio receiver’s position.</p>
+              </div>
+            </article>
+            <article class="research-entry">
+              <a class="research-preview" href="/gaussian-splatting-training/" tabindex="-1">
+                <img src="/assets/home/slam/gaussian-splatting-training.webp" width="640" height="367" alt="A target image, the initial Gaussian splats and the fitted image after 200 steps." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/gaussian-splatting-training/">Gaussian Splatting · Loss, Training &amp; Joint Pose</a></h3>
+                <p class="research-links"><a href="/gaussian-splatting-training/" aria-label="slides · Gaussian Splatting · Loss, Training &amp; Joint Pose">slides</a><span aria-hidden="true">/</span><a href="/gaussian-splatting-training/live/?lab=training" aria-label="training · Gaussian Splatting · Loss, Training &amp; Joint Pose">training</a><span aria-hidden="true">/</span><a href="/gaussian-splatting-training/live/joint.html">joint pose</a><span aria-hidden="true">/</span><a href="/gaussian-splatting-training/study.html" aria-label="notes · Gaussian Splatting · Loss, Training &amp; Joint Pose">notes</a></p>
+                <p class="research-description">Follow an image error back to the Gaussians and the camera pose. Try updating one at a time or fitting both together.</p>
+              </div>
+            </article>
+            <article class="research-entry">
+              <a class="research-preview" href="/gaussian-splatting/" tabindex="-1">
+                <img src="/assets/home/slam/gs-slam.webp" width="640" height="406" alt="A robot tracing a path through a room with walls represented by Gaussian splats." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/gaussian-splatting/">GS-SLAM</a></h3>
+                <p class="research-links"><a href="/gaussian-splatting/" aria-label="notes · GS-SLAM">notes</a><span aria-hidden="true">/</span><a href="/gaussian-splatting/#s4">drive the robot</a><span aria-hidden="true">/</span><a href="/splatting-graph-slam/">splat factors</a></p>
+                <p class="research-description">Drive a simulated robot as it builds a map of Gaussian splats, then explore how a rendered image can constrain a pose graph.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="group" id="lectures" aria-labelledby="group-lectures">
+          <h2 class="group-title" id="group-lectures">Lectures</h2>
+          <div class="research-list">
+            <article class="research-entry">
+              <a class="research-preview" href="/slam/lectures/" tabindex="-1">
+                <img src="/assets/home/slam/lectures.webp" width="640" height="360" alt="The instructor at the lectern in Princeton’s occupancy-grid SLAM lecture." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/slam/lectures/">Princeton · Introduction to Robotics</a></h3>
+                <p class="research-links"><a href="/slam/lectures/#lecture-13">occupancy grids</a><span aria-hidden="true">/</span><a href="/slam/lectures/#lecture-14" aria-label="visual SLAM · Princeton · Introduction to Robotics">visual SLAM</a><span aria-hidden="true">/</span><a href="/slam/lectures/#lecture-15">VGGT</a></p>
+                <p class="research-description">Lectures 13–15 from Fall 2026 follow the shift from mapping with occupancy grids to reconstructing a 3D scene from images.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+        <p class="slam-return"><a href="/slam/#slam">Back to topics</a></p>
       </section>
       <footer class="site-footer">
         <a href="/site-map/">All pages</a>

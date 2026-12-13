@@ -117,7 +117,7 @@ for the data schema and publishing checks.
 
 ## Structure
 
-- `/gaussian-splatting-training/` is a 39-slide Bento lesson on the original 3DGS photometric loss, alpha-compositing gradients, continuous optimization, adaptive density control and joint pose–splat estimation. The joint section compares the original photometric objective with MonoGS tracking and mapping losses, traces gradients into pose and splat parameters, and explains differentiability limits and gauge freedoms. Two computed labs fit anisotropic 2D splats and resolve a single-camera depth ambiguity. Expanded reading notes and a per-pixel contribution inspector explain the equations. It is listed under Random thoughts and complements the existing `/3dgs/` overview. Build commands and numerical checks are in `gaussian-splatting-training/README.md`.
+- `/gaussian-splatting-training/` is a 39-slide Bento lesson on the original 3DGS photometric loss, alpha-compositing gradients, continuous optimization, adaptive density control and joint pose–splat estimation. The joint section compares the original photometric objective with MonoGS tracking and mapping losses, traces gradients into pose and splat parameters, and explains differentiability limits and gauge freedoms. Two computed labs fit anisotropic 2D splats and resolve a single-camera depth ambiguity. Expanded reading notes and a per-pixel contribution inspector explain the equations. It is listed under SLAM and complements the existing `/3dgs/` overview. Build commands and numerical checks are in `gaussian-splatting-training/README.md`.
 
 - `/latent-field-tracking/` is a paper walkthrough of Wei, Rao and Meyer, arXiv:2610.38898v1, with embedded complex-array likelihood and online power-field learning demos. It is listed under Random thoughts. The browser examples are simplified teaching models, distinct from the paper's tracker and benchmark experiments. Build instructions and numerical checks are in `latent-field-tracking/README.md`.
 
@@ -134,7 +134,7 @@ for the data schema and publishing checks.
 - `/cramer-rao-bound/` is a 23-slide offline-capable presentation on the Cramér–Rao Bound, with live Gaussian-sampling, bias–variance, and localization-geometry labs, presenter notes, PDF and PowerPoint downloads. It is listed under Random thoughts and is separate from the radio-measurements CRB deck. Build and test commands are in `cramer-rao-bound/README.md`.
 
 
-- `/snapshot-radio-slam/` is a 25-slide Bento reading of Shen et al., arXiv:2607.04847v2, with three embedded views of a 3D equation lab. It explains the conditional position/clock pseudoinverse, nonlinear orientation search, robust consensus, physical refinement, and QAIC. The live lab exposes its measured snapshot, actual stacked matrix, SVD modes, and local SO(3) updates. It is listed under Random thoughts.
+- `/snapshot-radio-slam/` is a 25-slide Bento reading of Shen et al., arXiv:2607.04847v2, with three embedded views of a 3D equation lab. It explains the conditional position/clock pseudoinverse, nonlinear orientation search, robust consensus, physical refinement, and QAIC. The live lab exposes its measured snapshot, actual stacked matrix, SVD modes, and local SO(3) updates. It is listed under SLAM.
 
 - `/message-passing-tracking/` is an interactive Bento walkthrough of Figure 4 in Meyer et al. (2018), following prediction, association messages, and target existence updates. It is listed under Random thoughts.
 
@@ -148,7 +148,17 @@ for the data schema and publishing checks.
   extended-target tracking, density fusion, BP vs PMBM, and the joint-PDF derivations—
   remain public and are reached through the handover presentation's links. They do
   not have separate homepage entries.
-- **SLAM** includes the Visual SLAM and Graph SLAM notes as extensions.
+- **SLAM** groups radio SLAM, signal models, SLAM methods, radar and LiDAR,
+  Gaussian splatting, and lectures. Keep the main resource, figure, description
+  and companion links together in each Work-style research row in `index.html`.
+  Topic links point to sections of `/slam/`. Articles, labs and slides keep
+  their original paths, including the Visual SLAM and Graph SLAM notes.
+  The Princeton lectures also have individual anchors on `/slam/lectures/`.
+- SLAM thumbnails in `assets/home/slam/` are 640 px WebP previews of the linked
+  figures and browser demos. The lecture preview comes from the
+  [Lecture 13 video thumbnail](https://i.ytimg.com/vi/3r22OMZiQ4Y/maxresdefault.jpg).
+  The radio map and LiDAR-GS-SLAM rows use the original lightweight
+  `mpc-route-scene.webp` and `primitive-hero.svg` figures directly.
 - Every Bento deck links `assets/deck-theme.css` (shared fonts, panel shadow, presentation frame) through `withAuthoring`; see [the authoring guide](authoring/README.md).
 - Companion mappings and appendix layouts live in `assets/deck-extensions.mjs`.
   Run `node scripts/install-deck-extensions.mjs` after editing a static deck.
@@ -170,7 +180,7 @@ for the data schema and publishing checks.
 - `/bp-vs-pmbm-slides/` is the interactive Bento slide deck for normalized data association, with live shared-weight, BP, and joint-hypothesis labs.
 - `/eo-mtt-slides/` is the interactive Bento slide deck for extended-object partition uncertainty, with live candidate-partition, hypothesis-management, and inference labs.
 - `/gaussian-splatting/` is the original interactive Gaussian Splatting and GS-SLAM note.
-- `/splat-loam/` is an interactive Bento walkthrough of Giacomini et al., *Splat-LOAM: Gaussian Splatting LiDAR Odometry and Mapping* (ICCV 2025), with spherical-rendering and registration laboratories. It is listed under Random thoughts. The synthetic browser experiments explain selected mechanisms and do not reproduce the authors' CUDA implementation or benchmark results. Build instructions and numerical checks are in `splat-loam/README.md`.
+- `/splat-loam/` is an interactive Bento walkthrough of Giacomini et al., *Splat-LOAM: Gaussian Splatting LiDAR Odometry and Mapping* (ICCV 2025), with spherical-rendering and registration laboratories. It is listed under SLAM. The synthetic browser experiments explain selected mechanisms and do not reproduce the authors' CUDA implementation or benchmark results. Build instructions and numerical checks are in `splat-loam/README.md`.
 - `/lidar-gs-slam/` is a 28-slide paper walkthrough of *Real-Time LiDAR Gaussian Splatting SLAM via Geometry-Aware Covariance Coupling* (ECCV 2026), with live covariance, registration, and map-management labs, expanded reading notes, and source-specific benchmark comparisons. The browser labs use synthetic teaching models. Build and numerical verification instructions are in `lidar-gs-slam/README.md`.
 - `/3dgs/` is an interactive explainer of the original 3D Gaussian Splatting paper, followed by bridges to visual Gaussian-splatting SLAM and unknown-UE radio multipath optimization.
 - `/splatting-graph-slam/` remains the deeper factor-graph walkthrough linked from the integrated 3DGS chapter.

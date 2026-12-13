@@ -1,6 +1,6 @@
 # iSAM & MH-iSAM2 — One Graph, Many Hypotheses
 
-A 25-slide native Bento presentation for the site's **Random thoughts** section. Public route: `/isam-mh-isam/`.
+A 25-slide native Bento presentation for the site's **SLAM** section. Public route: `/isam-mh-isam/`.
 
 ## Files and build
 

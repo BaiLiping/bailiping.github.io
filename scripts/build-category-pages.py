@@ -11,7 +11,8 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://bailiping.com"
-ASSET_VERSION = "category-routes-2"
+STYLE_VERSION = "category-routes-3"
+SCRIPT_VERSION = "category-routes-2"
 CATEGORIES = {
     "work": (
         "Work",
@@ -23,7 +24,7 @@ CATEGORIES = {
     ),
     "slam": (
         "SLAM",
-        "Lectures and learning resources on simultaneous localization and mapping, collected by Bai Liping.",
+        "Explore radio SLAM, signal models, graph optimization, radar, LiDAR and Gaussian splatting through interactive labs, slides and lectures selected by Bai Liping.",
     ),
     "career": (
         "Career",
@@ -35,7 +36,7 @@ CATEGORIES = {
     ),
     "random-thoughts": (
         "Random thoughts",
-        "Research notes, presentations, and interactive explanations on estimation, inference, sensing, and SLAM by Bai Liping.",
+        "Research notes, presentations and interactive explanations on estimation, probabilistic inference and multitarget tracking by Bai Liping.",
     ),
     "life": (
         "Life",
@@ -132,7 +133,7 @@ def build_pages(home):
     <meta name="twitter:description" content="{summary}">
     <link rel="icon" href="/favicon.ico">
     <link rel="preload" href="/assets/fonts/source-serif-4-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/assets/home.css?v={ASSET_VERSION}">
+    <link rel="stylesheet" href="/assets/home.css?v={STYLE_VERSION}">
   </head>
   <body>
     {selected}
@@ -140,7 +141,7 @@ def build_pages(home):
       {section}
       {footer}
     </main>
-    <script src="/assets/home.js?v={ASSET_VERSION}"></script>
+    <script src="/assets/home.js?v={SCRIPT_VERSION}"></script>
   </body>
 </html>
 '''

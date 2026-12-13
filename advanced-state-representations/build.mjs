@@ -36,9 +36,33 @@ const styles=`<style id="asr-math-layout">
 .bento-slide .bento-text-inner>.math-display:last-child{margin-bottom:0;}
 .bento-slide .math-display mjx-container{max-width:100%;}
 .bento-slide .math-display mjx-container svg{max-width:100%;height:auto;}
+.bento-slide [data-el-id="footer-home"] a{color:inherit;text-decoration:none}
+.bento-slide [data-el-id="footer-home"] a:hover{text-decoration:underline}
+.bento-slide [data-el-id="footer-home"] a:focus-visible{outline:2px solid #16736E;outline-offset:3px}
 @media print{.bento-inline-live-frame,.bento-inline-live-region,iframe{display:none!important;}}
 </style>`;
 if(/<style id="asr-math-layout">[\s\S]*?<\/style>/.test(html))html=html.replace(/<style id="asr-math-layout">[\s\S]*?<\/style>/,styles);else html=html.replace('</head>',styles+'\n</head>');
+// Bento handles data-link as a slide ID and strips anchors in slide text.
+// Make the category footer a normal link after the slide is rendered.
+const categoryLink=`<script id="asr-category-link">
+(() => {
+  function linkCategory() {
+    for (const footer of document.querySelectorAll('[data-el-id="footer-home"][data-link]')) {
+      const label = footer.querySelector('.bento-text-inner');
+      if (!label) continue;
+      const link = document.createElement('a');
+      link.href = footer.dataset.link;
+      link.textContent = label.textContent;
+      footer.removeAttribute('data-link');
+      label.replaceChildren(link);
+    }
+  }
+  new MutationObserver(linkCategory).observe(document.body, { childList: true, subtree: true });
+  linkCategory();
+})();
+</script>`;
+const previousLink=/<script id="asr-category-link">[\s\S]*?<\/script>/;
+html=previousLink.test(html)?html.replace(previousLink,categoryLink):html.replace('</body>',categoryLink+'\n</body>');
 for(const token of ['tex-svg-full.js','mathjax-dynamic.js','bento-inline-live.js'])if(!html.includes(token))throw Error('Runtime missing '+token);
 await mkdir(resolve(here,'figures'),{recursive:true});for(const demo of Object.keys(Figures.defaults))await writeFile(resolve(here,'figures',demo+'.svg'),Figures.render(demo).svg);
 await writeFile(resolve(here,'index.html'),withAuthoring(html, import.meta.url));
@@ -50,6 +74,6 @@ const studySections=sourceDeck.slides.map((s,index)=>{
 }).join('\n');
 const study=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Advanced State Representations · Study notes</title><meta name="description" content="Worked explanations, derivations, corrected diagrams, and mathematical assumptions for the advanced-state slides."><style>
 :root{font:18px/1.65 Arial,sans-serif;color:#182D33;background:#F5F3ED}body{margin:0}main{max-width:940px;padding:40px 22px;margin:auto}a{color:#16736E}h1,h2{font-family:Georgia,serif;line-height:1.15}h1{font-size:42px}h2{font-size:30px}.chapter,.label{font-size:13px;letter-spacing:.04em;font-weight:700;color:#16736E}.lead{color:#60747A}section{background:#FFFDFA;margin:34px 0;padding:28px;border:1px solid #D6DEDC;border-radius:12px;scroll-margin:20px}.piece{margin:12px 0}.piece.label{margin-top:25px}details{background:#E4F0ED;padding:16px 20px;margin:25px 0}summary{font-weight:700;cursor:pointer}.sources,figcaption{font-size:13px;color:#60747A}.math-display{display:block;overflow-x:auto;margin:18px 0}.math-display svg{max-width:100%;height:auto}figure{margin:24px 0}img{max-width:100%;height:auto}nav{display:flex;flex-wrap:wrap;gap:14px}#toc{columns:2;font-size:15px}#toc a{display:block;margin:5px 0}@media(max-width:600px){section{padding:18px}h1{font-size:32px}#toc{columns:1}}@media print{section{break-inside:auto;border:0}nav,#toc{display:none}details{background:none}}
-</style><script>window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']]},svg:{fontCache:'local'}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script><script defer src="../assets/mathjax-dynamic.js?v=2"></script></head><body><main><nav><a href="./">Presentation</a><a href="./live/">Interactive laboratories</a><a href="./math-audit.md">Mathematical audit</a></nav><h1>Advanced State Variable Representations</h1><p>A worked companion to the slides: geometry first, time second, then the connection. Updated September 5, 2026.</p><div id="toc">${sourceDeck.slides.map((s,i)=>`<a href="#${s.id}">${i+1}. ${escape(s.lessonTitle)}</a>`).join('')}</div>${studySections}</main></body></html>`;
+</style><script>window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']]},svg:{fontCache:'local'}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script><script defer src="../assets/mathjax-dynamic.js?v=2"></script></head><body><main><nav><a href="./">Presentation</a><a href="./live/">Interactive laboratories</a><a href="./math-audit.md">Mathematical audit</a><a href="/slam/">SLAM</a></nav><h1>Advanced State Variable Representations</h1><p>A worked companion to the slides: geometry first, time second, then the connection. Updated September 5, 2026.</p><div id="toc">${sourceDeck.slides.map((s,i)=>`<a href="#${s.id}">${i+1}. ${escape(s.lessonTitle)}</a>`).join('')}</div>${studySections}</main></body></html>`;
 await writeFile(resolve(here,'study.html'),study);
 console.log(`Built ${deck.slides.length} regular Bento slides, ${inlineLiveMap.length} inline laboratories, seven exact SVG fallbacks, and study.html.`);
