@@ -91,8 +91,13 @@ export function nextScheduledCheck(feed, now = Date.now(), endsAt = Infinity) {
   return null;
 }
 
+// Prices read by hand from United's search results (round trip, Basic Economy, the
+// tracked outbound with United's cheapest return) share the feed but are not
+// automatic checks, so they never hide a failed automatic check.
+const SEARCH_PROVIDER = 'united_search';
+
 export function autoSummary(feed, now = Date.now(), endsAt = Infinity) {
-  const checks = autoChecks(feed);
+  const checks = autoChecks(feed).filter(row => row.provider !== SEARCH_PROVIDER);
   const listed = checks.filter(row => row.status === 'listed');
   return {
     checks,
@@ -110,7 +115,8 @@ export function autoSummary(feed, now = Date.now(), endsAt = Infinity) {
 // checks, on one timeline.
 export function pricePoints(data, feed) {
   const united = data.observations.filter(row => isComparable(row, data)).map(row => ({at: Date.parse(row.checked_at), price: row.price, source: 'United checkout'}));
-  const automatic = autoChecks(feed).filter(row => row.status === 'listed').map(row => ({at: Date.parse(row.checked_at), price: row.price, source: 'Google Flights'}));
+  const automatic = autoChecks(feed).filter(row => row.status === 'listed').map(row => ({at: Date.parse(row.checked_at), price: row.price,
+    source: row.provider === SEARCH_PROVIDER ? 'United search' : 'Google Flights'}));
   return [...united, ...automatic].sort((a, b) => a.at - b.at);
 }
 

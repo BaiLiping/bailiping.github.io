@@ -147,7 +147,8 @@ export function validateApiHistory(history, data) {
   let previous = -Infinity;
   for (const row of history.checks) {
     assert.deepEqual(Object.keys(row).sort(), ['checked_at', 'date', 'price', 'provider', 'searches', 'slot', 'status']);
-    assert.ok(['google_flights', 'serpapi'].includes(row.provider));
+    assert.ok(['google_flights', 'serpapi', 'united_search'].includes(row.provider));
+    if (row.provider === 'united_search') assert.equal(row.status, 'listed', 'A United search price is only recorded when United lists one');
     const when = checkedAtMillis(row.checked_at);
     assert.ok(when > previous && when < Date.parse(data.itinerary.departure_at), 'Invalid API check timestamp');
     assert.equal(day.format(when), row.date);
@@ -167,7 +168,7 @@ export function apiDue(history, data, now, {manual = false} = {}) {
   if (today < data.monitoring.start_date || today > data.monitoring.end_date || now >= Date.parse(data.itinerary.departure_at)) return false;
   if (manual) return true; // a run started by hand always checks
   const slot = slotOf(now);
-  const attempts = history.checks.filter(row => row.date === today && row.slot === slot);
+  const attempts = history.checks.filter(row => row.date === today && row.slot === slot && row.provider !== 'united_search');
   if (attempts.some(row => row.status !== 'error')) return false;
   return attempts.length < 2;
 }

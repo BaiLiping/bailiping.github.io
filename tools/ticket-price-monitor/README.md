@@ -53,7 +53,11 @@ used instead (monthly allowance of 240 searches).
 `api-prices.json` (schema version 3) holds `schedule`, `last_run` and `checks`,
 one row per attempt: `date`, `slot` (`morning` or `evening`, Stockholm time),
 `checked_at`, `status` (`listed`, `no_match`, `error`), `price` (only when
-listed), `searches` and `provider` (`google_flights` or `serpapi`).
+listed), `searches` and `provider` (`google_flights`, `serpapi` or
+`united_search`). A `united_search` row is a price read by hand from United's
+search results: the round-trip Basic Economy price United shows for the tracked
+outbound, which pairs it with United's cheapest return. It appears on the chart
+but is not an automatic check, so it never counts toward or hides one.
 
 The page shows only the price over time: the latest price and its change, one
 chart combining the automatic prices and the verified United checkout totals,

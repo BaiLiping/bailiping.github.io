@@ -110,6 +110,10 @@ test('checks run twice a day, 12 hours apart, with one retry per half-day slot',
   feed.checks.push(row(evening, 'listed', 905));
   assert.equal(apiDue(feed, data, evening + 3600_000), false, 'a listed fare completes the slot');
   assert.equal(apiDue(feed, data, evening + 3600_000, {manual: true}), true, 'a run started by hand always checks');
+  const searched = history();
+  searched.checks.push({date: '2026-12-10', slot: 'evening', checked_at: new Date(evening - 600_000).toISOString(), status: 'listed', price: 810, searches: 1, provider: 'united_search'});
+  validateApiHistory(searched, data);
+  assert.equal(apiDue(searched, data, evening), true, 'a United search price does not stand in for the automatic check');
   assert.equal(apiDue(feed, data, Date.parse(trip.departure_at), {manual: true}), false, 'but not after departure');
   validateApiHistory(feed, data);
   assert.equal(searchesThisMonth(feed, evening), 3);
