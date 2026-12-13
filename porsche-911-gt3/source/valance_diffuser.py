@@ -105,6 +105,13 @@ def _flange(car, s, step):
     )[:, None] * Y
     c += turn
     r += turn
+    # The tip of each shelf continues out past the narrow foot of the duct.
+    course = ease(s, 663.0, 910.0) * (1.0 - ease(s, 910.0, 1227.0))
+    c += course[:, None] * vec(-11.0, 26.0, -5.5)
+    r += course[:, None] * vec(-7.3, 18.25, -0.365)
+    heel = ease(s, 880.0, 1030.0) * (1.0 - ease(s, 1030.0, 1175.0))
+    r += heel[:, None] * vec(-2.0, 8.0, 0.0)
+    c += heel[:, None] * vec(-3.0, 3.2, -1.0)
     # The ridge of the small side deflector steps down to the near-
     # horizontal blade under the wheel arch at the foot of the outlet.
     arc = _mix(r, vec(r[:, 0], r[:, 1], 253.5), ease(s, 928.0, 1007.0))
@@ -157,22 +164,29 @@ def _flange(car, s, step):
     drop = ease(s, 624.0, 732.0) * (1.0 - ease(s, 787.0, 1208.0))
     drop += 0.41 * ease(s, 1005.0, 1105.0)
     arch = c + (15.0 + 16.5 * drop)[:, None] * down - (1.2 + 6.6 * drop)[:, None] * reach
+    roll = ease(s, 689.0, 815.0) * (1.0 - ease(s, 1107.0, 1327.0))
+    arch += roll[:, None] * (5.65 * down - 10.4 * reach)
     step0 = c + 2.55 * d
     last = _mix(c + 9.7 * d - 2.7 * a, arch, ease(s, 617.0, 717.0))
     fillet = ease(s, 626.0, 706.0)
     high = _mix(c + 7.7 * d, _mix(step0, last, 0.22) + 2.4 * a, fillet)
     middle = _mix(c + 8.8 * d - 0.33 * a, _mix(step0, last, 0.52) + 3.7 * a, fillet)
     low = _mix(c + 9.4 * d - 1.3 * a, _mix(step0, last, 0.82) + 1.55 * a, fillet)
+    # Round off the end of the blade on the underside.
+    u = roll[:, None]
+    high += u * 2.6 * reach
+    middle += u * 3.65 * reach
+    low += u * 2.6 * reach
     car.grid(step, [*profile, high, middle, low, last], mirror=True)
     # Bake the falloff from the rolled edge into the shaded underside.
     colors = np.ones((11, len(s)))
     colors[0] += 0.11 * ends
-    colors[1] += 0.02 * ends
+    colors[1] += 0.107 * ends
     colors[2] += 0.04 * ends
     polish = outside * (1.0 - ease(s, 1084.0, 1228.0))
     colors[3] += 0.18 * polish
-    colors[4] += 0.721 * polish
-    colors[5] += 0.542 * polish
+    colors[4] += 1.24 * polish
+    colors[5] += 0.80 * polish
     colors[6] -= 0.07 * outside
     colors[7] -= 0.112 * outside
     colors[8] -= 0.23 * outside

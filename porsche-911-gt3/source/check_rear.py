@@ -50,11 +50,27 @@ def check_outlets(model):
     rays = np.array([[1.0, 0.0, 0.0]], dtype="f")
     misses = scene.run(origins.reshape(-1, 3).astype("f"), rays) < 0
     gap = misses.reshape(y.shape)
+    # View the painted return from the side as well. A straight rear
+    # view alone cannot detect a hollow between the outlet and the arch.
+    x, z = np.meshgrid(np.arange(-1840.0, -1660.0, 6.0), levels)
+    for side in (-1, 1):
+        start = np.stack([x, np.full_like(x, 1100.0 * side), z], axis=-1)
+        rays = np.array([[0.0, -side, 0.0]], dtype="f")
+        distance = scene.run(start.reshape(-1, 3).astype("f"), rays, query="DISTANCE")
+        extent = 1100.0 - distance.reshape(x.shape)
+        sag = (extent[:, 12:] + extent[:, :-12]) / 2 - extent[:, 6:-6]
+        print(f"Outlet to wheel arch {side:+d}, maximum sag on a 72 mm chord: {sag.max():.2f} mm")
+        if (
+            np.any((extent < 860) | (extent > 906))
+            or np.min(np.diff(extent, axis=1)) <= 0
+            or sag.max() > 0.1
+        ):
+            raise ValueError("Check the curve from the vent to the wheel arch")
     del geometry
     if np.any(gap[..., [0, -1]]) or np.any(np.count_nonzero(np.diff(gap), axis=-1) != 2):
         raise ValueError("Expected one continuous opening per side at each height")
     edges = np.stack([span[gap.argmax(-1)], span[::-1][gap[..., ::-1].argmax(-1)]], axis=-1)
-    expected = [[818, 832], [802, 832], [789, 831], [786, 830], [783, 826], [780, 822], [778, 818]]
+    expected = [[818, 835], [802, 835], [789, 834], [786, 832], [783, 828], [780, 823], [778, 818]]
     widths = gap.sum(axis=-1) * 0.25
     print(f"Outlet clear widths at Z = {levels} mm, viewed from behind: {widths} mm")
     if np.max(abs(edges[0] - edges[1])) > 0.5 or np.max(abs(edges - expected)) > 1.5:
