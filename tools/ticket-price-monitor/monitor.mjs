@@ -81,11 +81,17 @@ export function nextScheduledCheck(feed, now = Date.now(), endsAt = Infinity) {
   const schedule = feed?.schedule;
   if (!schedule || !Array.isArray(schedule.times_local) || !schedule.times_local.length) return null;
   const today = zoneParts(now, schedule.timezone).date;
+  const checks = autoChecks(feed).filter(row => row.provider !== SEARCH_PROVIDER);
   for (let offset = 0; offset < 3; offset++) {
     const date = new Date(Date.parse(`${today}T12:00:00Z`) + offset * DAY).toISOString().slice(0, 10);
     for (const time of [...schedule.times_local].sort()) {
       const at = zoneInstant(date, time, schedule.timezone);
-      if (at > now) return at < endsAt ? at : null;
+      const slot = Number(time.slice(0, 2)) < 12 ? 'morning' : 'evening';
+      const attempts = checks.filter(row => row.date === date && row.slot === slot);
+      if (attempts.length >= 2 || attempts.some(row => row.status === 'listed')) continue;
+      if (at > now && !attempts.length) return at < endsAt ? at : null;
+      const retry = at + schedule.retry_after_minutes * 60000;
+      if (attempts.length === 1 && retry > now && retry < endsAt) return retry;
     }
   }
   return null;
@@ -116,7 +122,7 @@ export function autoSummary(feed, now = Date.now(), endsAt = Infinity) {
 export function pricePoints(data, feed) {
   const united = data.observations.filter(row => isComparable(row, data)).map(row => ({at: Date.parse(row.checked_at), price: row.price, source: 'United checkout'}));
   const automatic = autoChecks(feed).filter(row => row.status === 'listed').map(row => ({at: Date.parse(row.checked_at), price: row.price,
-    source: row.provider === SEARCH_PROVIDER ? 'United search' : 'Google Flights'}));
+    source: row.provider === SEARCH_PROVIDER ? 'United search' : 'Google Flights listing'}));
   return [...united, ...automatic].sort((a, b) => a.at - b.at);
 }
 
@@ -137,7 +143,8 @@ export function priceStatus(data, feed, now = Date.now()) {
   const last = auto.lastCheck;
   let warning = null;
   if (!ended) {
-    if (last?.status === 'error') warning = 'The last automatic check failed. It retries an hour after each scheduled check.';
+    if (!feed || feed.schema_version !== 3 || !Array.isArray(feed.checks)) warning = 'The automatic price history could not be loaded.';
+    else if (last?.status === 'error') warning = 'The last automatic check failed. The last recorded price is shown.';
     else if (last?.status === 'no_match') warning = 'The last automatic check found no price for these flights.';
     else if (last && now - Date.parse(last.checked_at) > 14 * 3600000) warning = 'The automatic check is overdue.';
   }
@@ -145,6 +152,9 @@ export function priceStatus(data, feed, now = Date.now()) {
 }
 
 const money = value => new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 0}).format(value);
+const pointPrice = point => point.source === 'United checkout'
+  ? new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'}).format(point.price)
+  : money(point.price);
 const when = (ms, tz) => new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: tz}).format(new Date(ms));
 const shortDay = ms => new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', timeZone: 'Europe/Stockholm'}).format(new Date(ms));
 const setText = (id, value) => { document.getElementById(id).textContent = value; };
@@ -160,20 +170,25 @@ function renderSummary(data, points, status) {
   const tz = data.monitoring.timezone;
   const latest = points.at(-1);
   if (latest) {
-    setText('price', money(latest.price));
+    setText('price', pointPrice(latest));
     const previous = points.at(-2);
     const first = points[0];
     const change = (from, label) => {
       const diff = Math.round(latest.price - from.price);
       return diff === 0 ? `unchanged ${label}` : `${diff > 0 ? '+' : '−'}${money(Math.abs(diff))} ${label}`;
     };
-    setText('change', previous ? `${change(previous, 'since the last check')} · ${change(first, `since ${shortDay(first.at)}`)}` : 'First recorded price');
+    // A rounded listing and a checkout amount can differ on the same day.
+    // Label the other price instead of reporting that as a fare movement.
+    const comparison = previous && previous.source !== latest.source
+      ? `${previous.source} ${pointPrice(previous)}`
+      : previous && change(previous, 'since the last check');
+    setText('change', previous ? `${comparison} · ${change(first, `since ${shortDay(first.at)}`)}` : 'First recorded price');
   }
   const last = status.auto.lastCheck;
   const parts = [];
-  if (latest) parts.push(`Price from ${when(latest.at, tz)}`);
+  if (latest) parts.push(`${latest.source} · ${when(latest.at, tz)}`);
   if (status.ended) parts.push('Monitoring ended at departure');
-  else if (status.auto.next) parts.push(`next check ${when(status.auto.next, tz)} (every 12 hours)`);
+  else if (status.auto.next) parts.push(`Next check ${when(status.auto.next, tz)} (Stockholm time)`);
   setText('checked', parts.join(' · '));
   const warning = document.getElementById('warning');
   warning.hidden = !status.warning;
@@ -217,7 +232,7 @@ function renderChart(data, points) {
     if (segment.length > 1) svg.append(svgElement('polyline', {points: segment.map(p => `${x(p.at)},${y(p.price)}`).join(' '), class: 'price-line'}));
   }
   for (const point of points) {
-    const label = `${when(point.at, data.monitoring.timezone)}: ${money(point.price)}`;
+    const label = `${point.source} · ${when(point.at, data.monitoring.timezone)} · ${pointPrice(point)}`;
     const dot = svgElement('circle', {cx: x(point.at), cy: y(point.price), r: 4, class: 'price-dot', tabindex: '0', role: 'img', 'aria-label': label});
     dot.append(svgElement('title', {}, label));
     svg.append(dot);

@@ -126,3 +126,17 @@ test('a United search price is plotted but never hides a failed automatic check'
   assert.deepEqual(points.at(-1), {at: Date.parse('2026-12-13T19:05:00.000Z'), price: 810, source: 'United search'});
   assert.match(priceStatus(data, feed, Date.parse('2026-12-13T19:10:00Z')).warning, /failed/);
 });
+
+test('an empty search shows the scheduled retry, and a reviewed fare clears the warning', () => {
+  const now = Date.parse('2026-12-13T06:35:00Z');
+  const first = auto('2026-12-13T06:22:00Z', 'no_match');
+  const retry = priceStatus(baseline, feed([first]), now);
+  assert.equal(new Date(retry.auto.next).toISOString(), '2026-12-13T07:17:00.000Z');
+  assert.match(retry.warning, /no price/);
+  const automatic = feed([first, {...auto('2026-12-13T07:24:00Z'), review: 'openai'}]);
+  const status = priceStatus(baseline, automatic, Date.parse('2026-12-13T07:26:00Z'));
+  assert.equal(status.warning, null);
+  assert.equal(new Date(status.auto.next).toISOString(), '2026-12-13T18:17:00.000Z');
+  assert.deepEqual(pricePoints(baseline, automatic).map(p => p.source), ['United checkout', 'Google Flights listing']);
+  assert.match(priceStatus(baseline, null, now).warning, /could not be loaded/);
+});

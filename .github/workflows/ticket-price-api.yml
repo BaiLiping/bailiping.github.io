@@ -97,13 +97,19 @@ jobs:
             curl --fail --silent --max-time 10 "https://bailiping.com/$file?v=$(date +%s)" |
               jq -e --arg stamp "$stamp" '.last_run.checked_at == $stamp' >/dev/null
           }
-          # Pushes made with GITHUB_TOKEN do not start a Pages build on their own.
-          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || true
+          # A new Pages build cancels a running one. Allow an automatic build
+          # to start, and only request one if the current head still needs it.
+          builds="repos/$GITHUB_REPOSITORY/pages/builds"
           for attempt in {1..30}; do
             sleep 15
             if is_live; then echo 'Live on bailiping.com.' >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
-            if (( attempt % 10 == 0 )); then
-              gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || true
+            if (( attempt == 1 || attempt == 15 )); then
+              head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+              latest=$(gh api "$builds/latest" --jq '.commit + " " + .status' || true)
+              case "$latest" in
+                "$head built"|"$head building"|"$head queued") echo "Pages is serving or building the current revision." ;;
+                *) gh api --method POST "$builds" --silent ;;
+              esac
             fi
           done
           echo '::error::The published feed could not be verified on bailiping.com.'

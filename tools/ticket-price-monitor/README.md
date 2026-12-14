@@ -28,27 +28,41 @@ The last scheduled date is **February 19, 2027**, before the outbound
 
 ### Automatic check every 12 hours (GitHub Actions)
 
-The **Ticket price check (every 12 hours)** workflow
-(`.github/workflows/ticket-price-api.yml`) is the scheduled check. It runs at
-**07:17 and 19:17 Europe/Stockholm**, 12 hours apart, with retry runs at
-08:17 and 20:17. A retry only searches when the main run of that half-day
-failed or GitHub skipped it; otherwise it exits at once. Each half-day slot
-gets at most two attempts. The workflow ends at the outbound departure cutoff.
+[Ticket price check (every 12 hours)](../../.github/workflows/ticket-price-api.yml)
+runs on GitHub Actions at **07:17 and 19:17 Europe/Stockholm**. It works while
+the Mac is off. At 08:17 and 20:17 the workflow retries a missing, empty or
+failed check. A successful listing closes that half-day slot. The schedule
+allows two attempts per slot and stops at departure. A manual **Run workflow**
+performs a fresh check within the monitoring window.
 
-Prices come from `google-flights-lookup.py`, which uses the open-source
-keyless reader `fli` (PyPI package `flights`, pinned to 0.11.1 in the
-workflow, MIT licence) to read Google Flights' public results. It needs no
-account or key. It searches the round trip, picks the outbound row whose three
-legs match the monitored airports, local dates and flight numbers (or, for the
-Lufthansa-operated codeshares, departure times within 90 minutes), then pins
-that outbound and finds the matching return. The listed round-trip total in
-USD is recorded. Two page fetches per check. The reader is unofficial: if
-Google changes its page, the check records `error`, the workflow fails, and
-the page says the last automatic check failed. Updating the pinned version
-usually fixes it.
+1. `google-flights-lookup.py` builds a link to the public Google Flights
+   booking options for all six operating flights with the pinned `flights`
+   package. Playwright opens it in a fresh Chrome session without either API
+   key. It expands the flight details and fare lists and never proceeds to
+   checkout. Google may list a cheaper offer for sale in Sweden in USD.
+2. [The ticket reviewer](../../scripts/review_ticket.py) checks the airport
+   pairs, flight numbers, local dates including the overnight connection,
+   Economy cabin, and required taxes and fees for one adult. It requires a
+   single U.S. United Basic Economy option whose displayed amount agrees with
+   its booking label. It discards route headlines, other markets and extras.
+3. The reviewer uses the same [OpenAI client](../../scripts/watch_api.py) and
+   encrypted `OPENAI_API_KEY` repository secret as Potential Jobs and Radio
+   SLAM Paper Finder. The model sees only the trip type, fee statement, market
+   and offer labels with their prices. It selects a reference from that list.
+   Code reads the amount from the source and rejects a conflicting selection.
+   Each eligible check allows one request with `store: false`, no tools, at
+   most 120 output tokens and a USD 0.005 estimated text budget. Skipped
+   checks and missing listings use no model tokens.
+4. `check-api-price.mjs` validates and appends the result to `api-prices.json`.
+   A Google Flights listing carries `review: "openai"` when the model agreed
+   or `review: "rules"` when the API was unavailable and the independent match
+   was unambiguous. Neither raw page text, model output nor credentials enter
+   the public report. GitHub Actions publishes the feed and checks the live
+   timestamp. A failed check leaves earlier prices intact.
 
-If a `SERPAPI_KEY` repository secret is ever added, the older SerpApi lookup is
-used instead (monthly allowance of 240 searches).
+The optional `SERPAPI_KEY` secret selects the separate SerpApi lookup, with
+a monthly allowance of 240 searches. No additional key is required for the
+default workflow.
 
 `api-prices.json` (schema version 3) holds `schedule`, `last_run` and `checks`,
 one row per attempt: `date`, `slot` (`morning` or `evening`, Stockholm time),
@@ -68,12 +82,12 @@ The monitor's fixed flights are:
 
 | Local departure date | Flight | Route | Reference departure → arrival |
 | --- | --- | --- | --- |
-| 2027-02-19 | UA 9446, operated by Lufthansa | GOT → MUC | 06:00 → 07:50 |
+| 2027-02-19 | UA 9446 (LH 2433) | GOT → MUC | 06:00 → 07:50 |
 | 2027-02-19 | UA 195 | MUC → SFO | 11:50 → 14:50 |
 | 2027-02-19 | UA 1639 | SFO → RNO | 16:25 → 17:33 |
 | 2027-03-05 | UA 2279 | RNO → SFO | 14:11 → 15:35 |
 | 2027-03-05 | UA 926 | SFO → FRA | 18:45 → 14:55 on March 6 |
-| 2027-03-06 | UA 9530, operated by Lufthansa | FRA → GOT | 16:15 → 17:55 |
+| 2027-03-06 | UA 9530 (LH 818) | FRA → GOT | 16:15 → 17:55 |
 
 The local collector uses native Computer Use to open United in its own Safari
 tab. It checks the public U.S. booking flow without entering traveler details.
@@ -94,9 +108,9 @@ booking, purchase, or traveler-data entry is authorized by this monitor.
 
 ## Persistent data
 
-`data.json` is the authoritative journal. `index.html` displays the reference
-itinerary, `monitor.mjs` loads the journal and draws the chart, and `monitor.css`
-supplies local styling. A normal scheduled run updates **only `data.json`**.
+`data.json` holds the itinerary and United checkout journal. The local checker
+writes only this file. GitHub Actions writes only `api-prices.json`. The public
+page loads both files and labels each observation with its source.
 Read the latest remote file before updating, preserve all observations, and
 publish with an optimistic-concurrency check against the latest branch or blob.
 Re-read and merge observations if another update occurs concurrently.
@@ -188,13 +202,10 @@ session-specific URLs. Prefer `criteria.source_url`, which contains only the
 public search parameters, or `https://www.united.com/en/us`.
 
 Preserve earlier successful checks if a retry fails. A later retry can append a
-second observation with a distinct `checked_at` timestamp. The chart chooses the
-last successful comparable quote per Stockholm date, displays all attempts in
-the history table, and keeps the last attempt's status separate from the latest
-verified fare. Lowest and highest recorded prices include all successful
-comparable observations. The change indicator compares the latest two days with
-verified quotes. Missing or unsuccessful days break the line. No interpolation,
-forward filling, currency conversion, or zero-valued failure prices are used.
+second observation with a distinct `checked_at` timestamp. The chart combines listings and checkout totals in observation order. A gap
+longer than 30 hours breaks the line. Missing prices never become zeros or
+copies of an earlier quote. A Google Flights listing is an advertised price.
+The United checkout can differ because of rounding or a change in availability.
 
 ## Validation and publication
 
@@ -204,7 +215,8 @@ Run the focused checks from the repository root before publishing:
 node --check tools/ticket-price-monitor/monitor.mjs
 node --check tools/ticket-price-monitor/record-price.mjs
 node tools/ticket-price-monitor/check-data.mjs
-node --test tools/ticket-price-monitor/monitor.test.mjs tools/ticket-price-monitor/record-price.test.mjs
+node --test tools/ticket-price-monitor/*.test.mjs
+python3 -B -m unittest discover -s tests -p 'test_ticket_fare.py'
 ```
 
 The validator rejects wrong comparison settings, invalid dates, dates that are
