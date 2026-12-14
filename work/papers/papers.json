@@ -1,27 +1,27 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T10:48:49Z",
+  "generated_at": "2026-12-14T08:33:33Z",
   "sources": {
     "arXiv": {
       "queries": 3,
       "completed": 3,
       "records": 140,
       "errors": [],
-      "last_success": "2026-12-13T10:48:49Z"
+      "last_success": "2026-12-14T08:33:33Z"
     },
     "Crossref": {
       "queries": 3,
       "completed": 3,
       "records": 178,
       "errors": [],
-      "last_success": "2026-12-13T10:48:49Z"
+      "last_success": "2026-12-14T08:33:33Z"
     },
     "OpenAlex": {
       "queries": 1,
       "completed": 0,
       "records": 0,
       "errors": [
-        "HTTP 503"
+        "HTTP 429"
       ],
       "last_success": "2026-12-13T10:00:56Z"
     }
@@ -913,6 +913,33 @@
         "priority": "Direct",
         "model": "gpt-6-luna",
         "date": "2026-12-13"
+      },
+      "deep_review": {
+        "fields": {
+          "method": {
+            "note": "Particle-based message passing jointly estimates agent state and reflective surfaces from multipath parameters, using single-pass messages between surface features rather than iterating those loops.",
+            "section": "S5",
+            "heading": "V Sum Product Algorithm"
+          },
+          "assumptions": {
+            "note": "The geometric model assumes known base-station positions and perfect synchronization, while the agent position and array orientation are unknown.",
+            "section": "S2",
+            "heading": "II Geometrical Model of the Environment"
+          },
+          "limitations": {
+            "note": "The synthetic reference comparison is bounded by the references' single-bounce angle model, which mismatches double-bounce measurements.",
+            "section": "S6",
+            "heading": "VI Experimental Results"
+          },
+          "relevance": {
+            "note": "Compare joint pose and surface estimation against PMBM or graph optimization using double-bounce measurements, motivated by the synthetic detection of a surface supported by such a path.",
+            "section": "S6.SS4",
+            "heading": "VI-D Results for Synthetic Measurements"
+          }
+        },
+        "model": "gpt-6.1-terra",
+        "version": 2,
+        "date": "2026-12-14"
       }
     },
     {
@@ -2601,6 +2628,33 @@
         "priority": "Direct",
         "model": "gpt-6-luna",
         "date": "2026-12-13"
+      },
+      "deep_review": {
+        "fields": {
+          "method": {
+            "note": "The experiment used synthetic multipath measurements to evaluate joint localization, occupancy mapping and reflection coefficients, with a later agent refining an established map.",
+            "section": "S5.SS3",
+            "heading": "V-C Results"
+          },
+          "assumptions": {
+            "note": "The simulation used a near constant-velocity motion model and initialized agent samples around the true starting position and orientation.",
+            "section": "S5.SS1",
+            "heading": "V-A Analysis Setup"
+          },
+          "limitations": {
+            "note": "The geometry model is limited to horizontal propagation and specular paths with up to two reflections.",
+            "section": "S2",
+            "heading": "II Geometrical Relations"
+          },
+          "relevance": {
+            "note": "Compare joint pose and environment estimation against this occupancy-grid approach using its reported path geometry and amplitude outputs.",
+            "section": "S5.SS3",
+            "heading": "V-C Results"
+          }
+        },
+        "model": "gpt-6.1-terra",
+        "version": 2,
+        "date": "2026-12-14"
       }
     },
     {
@@ -2988,6 +3042,33 @@
         "priority": "Direct",
         "model": "gpt-6-luna",
         "date": "2026-12-13"
+      },
+      "deep_review": {
+        "fields": {
+          "method": {
+            "note": "In simulation, greedy detect-and-cancel imaging recovered weaker sources better than selecting peaks without cancellation, though its cancellation estimators had different weaknesses.",
+            "section": "S5.SS2",
+            "heading": "V-B Results and discussion"
+          },
+          "assumptions": {
+            "note": "The experiment fixed all target heights as known and searched in two dimensions.",
+            "section": "S5.SS1",
+            "heading": "V-A Simulation environment"
+          },
+          "limitations": {
+            "note": "Validation was confined to a sparse indoor simulation, with richer multipath, ray tracing and measured data left for future validation.",
+            "section": "S5.SS1",
+            "heading": "V-A Simulation environment"
+          },
+          "relevance": {
+            "note": "Compare cancellation error propagation in coherent snapshot imaging with weak-path recovery in joint pose and environment estimation using multipath delay and angles.",
+            "section": "S5.SS2",
+            "heading": "V-B Results and discussion"
+          }
+        },
+        "model": "gpt-6.1-terra",
+        "version": 3,
+        "date": "2026-12-14"
       }
     },
     {
