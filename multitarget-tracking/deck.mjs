@@ -1,75 +1,345 @@
-import {results,metrics,sources,code,figureUrl,figureDetailUrl} from './data.mjs';
-const C={paper:'#ffffff',ink:'#1d2520',muted:'#56665d',rule:'#dbe4dc',wash:'#edf4ef',accent:'#215c43',orange:'#984d22',blue:'#315aa5'};
-const FONT='Arial, Helvetica, sans-serif';
-const T=(id,x,y,w,h,html,size=24,color=C.ink,weight=400)=>({id,type:'text',x,y,w,h,html,fontSize:size,fontFamily:FONT,fontWeight:weight,color,align:'left',valign:'top',lineHeight:1.3,rotation:0,opacity:1});
-const R=(id,x,y,w,h,fill=C.wash)=>({id,type:'shape',shape:'rect',x,y,w,h,fill,stroke:'none',strokeWidth:0,rotation:0,opacity:1});
-const I=(id,n,x,y,w,h,alt)=>({id,type:'image',src:figureUrl(n),x,y,w,h,alt,fit:'contain',rotation:0,opacity:1});
-const link=(href,label)=>`<a href="${href}">${label}</a>`;
-function S(id,section,title,elements,notes){return {id,transition:'none',background:C.paper,notes,elements:[T('eyebrow',72,34,1136,24,section.toUpperCase(),14,C.accent,700),T('title',72,78,1136,91,title,38,C.ink,700),R('rule',72,173,1136,1,C.rule),...elements,T('footer',72,679,1020,22,`${link('./','Multitarget tracking · nuScenes')} · Bai Liping`,14,C.muted),T('page',1110,679,98,22,'{{page:2}} / {{pages:2}}',14,C.muted)]}}
-const P=(id,x,y,w,title,copy)=>[T(id+'-title',x,y,w,60,title,27,C.accent,650),T(id+'-copy',x,y+72,w,205,copy,24)];
-const B=(id,x,y,w,title,copy)=>[R(id+'-bg',x,y,w,235),T(id+'-title',x+22,y+22,w-44,68,title,26,C.accent,650),T(id+'-copy',x+22,y+106,w-44,112,copy,22,C.muted)];
-function caseSlide(id,kicker,title,num,observation,interpretation){return S(id,kicker,title,[I('figure',num,565,200,643,416,'Original nuScenes experiment visualization'),T('observation-label',72,210,450,25,'RECORDED OBSERVATION',14,C.accent,700),T('observation',72,252,440,155,observation,27),T('interpretation-label',72,440,440,25,'WHAT IT SUGGESTS',14,C.orange,700),T('interpretation',72,480,440,146,interpretation,23,C.muted),T('source',565,631,643,25,link(figureDetailUrl(num),'Original figure and caption'),15,C.muted)],`${observation} Interpretation: ${interpretation} Source: ${figureDetailUrl(num)}. Keep observation and hypothesis distinct.`)}
-export function buildSlides(){const s=[];
-s.push({id:'cover',background:C.paper,transition:'none',notes:'Introduce this as an organized retrospective of RFS_Filters and its archived experiments. The 0.761 number is AMOTA from a saved validation log, not a new run or test-set leaderboard claim. The cover is an original experiment GIF, displayed at twice the source playback speed and looping continuously.',elements:[T('eyebrow',72,35,1120,26,'BAI LIPING / RESEARCH ARCHIVE',14,C.accent,700),T('title',72,128,605,175,'Multitarget tracking<br>on nuScenes',54,C.ink,700),T('subtitle',72,338,545,102,'Random finite sets, real driving scenes,<br>and the problem of keeping identity.',27,C.muted),R('line',72,475,520,2,C.rule),T('metric',72,509,210,77,metrics.AMOTA.toFixed(3),57,C.accent,700),T('metric-label',277,524,290,85,'AMOTA<br><span style="font-size:18px">Archived validation result</span>',24,C.muted),I('cover-figure',6,689,111,519,498,'Original nuScenes crossing sequence at 2× speed, looping continuously'),T('cover-animation-caption',689,615,519,24,'Crossing sequence · 2× speed · continuous loop',16,C.muted),T('cover-links',72,646,1136,28,`${link('./','Project page & figure archive')} &nbsp; · &nbsp; ${link(sources.repo,'RFS_Filters')}`,17,C.accent)]});
-s.push(S('question','01 / Scope','A box in each frame is only the beginning.',[
-T('premise',72,211,1095,92,'Which object generated each detection—and when should an identity begin or end?',37,C.ink,650),
-...B('a',72,358,350,'Unknown count','Objects enter, leave, and sometimes go undetected.'),...B('b',465,358,350,'Uncertain association','Nearby detections can support several plausible histories.'),...B('c',858,358,350,'Unstable input','Detection labels and velocity estimates can change.')
-],'Frame the task as state estimation, cardinality estimation, and identity management. This repository is a research collection and application study. It does not claim to originate the standard RFS filter families.'));
-s.push(S('rfs','02 / Probabilistic model','PMBM separates two kinds of uncertainty.',[
-...P('poisson',72,222,330,'Not yet detected','A Poisson component represents objects that may exist but have not yet been observed.'),...P('bernoulli',467,222,330,'Detected tracks','Bernoulli components represent candidate objects, each with an existence probability and state distribution.'),...P('mixture',862,222,346,'Association histories','A mixture of multi-Bernoulli hypotheses represents competing explanations of the measurements.'),
-R('band',72,554,1136,79),T('band-copy',96,571,1088,54,'PMBMGNN in this repository propagates the highest-weight global hypothesis.',23,C.accent,650)
-],`Conceptual summary of PMBM. Do not equate Poisson intensity with a per-track probability. The PMBMGNN behavior follows the repository’s documented procedure: ${code.procedure}`));
-s.push(S('filters','02 / Code map','A collection of filters and approximations.',[
-...P('classical',72,220,330,'Classical association','GNN, PDA, and JPDA provide different ways of assigning or weighting detections.'),...P('rfs',467,220,330,'RFS filter families','GM-PHD, GM-CPHD, PMB, PMBM, and PMBMGNN appear in the repository.'),...P('message',862,220,346,'Message passing','SPA and supporting implementations explore association through message passing.'),
-T('boundary',72,556,1136,62,'Repository coverage is broader than the validation run. These are not all results from one controlled benchmark.',24,C.orange),T('source',72,632,1136,22,`${link(code.simulation,'Simulation code')} · ${link(code.filters,'nuScenes trackers')}`,15,C.muted)
-],'Use this slide as a map of the code collection, not a ranking or assertion that every implementation was compared with identical detector inputs. The README credits previous implementations.'));
-s.push(S('pipeline','03 / nuScenes application','From detection files to persistent tracks.',[
-...B('load',72,222,260,'1. Load','Read boxes, classes, scores, and frame times.'),...B('predict',364,222,260,'2. Predict','Propagate motion, survival, and possible births.'),...B('update',656,222,260,'3. Update','Gate, associate, and update object states.'),...B('evaluate',948,222,260,'4. Evaluate','Export tracks; inspect metrics and trajectories.'),
-T('classes',72,508,1136,76,'Seven tracking classes: bicycle, bus, car, motorcycle, pedestrian, trailer, and truck.',27,C.ink,650),T('runner',72,622,1136,28,link(code.runner,'Implementation: class-specific nuScenes runner'),17,C.muted)
-],'Explain the interface between a detector and a tracker. The repository uses precomputed detections; detector names in scripts should not be taken as proof of the checkpoint used for the featured log. Official tracking task: '+sources.evaluation));
-s.push(S('validation','04 / Recorded result','The saved validation run reports 0.761 AMOTA.',[
-T('score',72,216,450,115,metrics.AMOTA.toFixed(3),88,C.accent,700),T('score-label',80,338,450,48,'AMOTA · higher is better',25,C.muted),T('amotp',80,413,450,52,metrics.AMOTP.toFixed(3)+' m AMOTP',33,C.ink,650),T('amotp-label',80,472,450,38,'Position error · lower is better',22,C.muted),
-T('scope',625,229,535,250,'<b>Dataset:</b> v1.0-trainval<br><br><b>Split:</b> val<br><br><b>Samples:</b> 6,019<br><br><b>Recorded:</b> October 12, 2022',25),
-T('boundary',72,568,1136,62,'Archived log, not a new reproduction. Exact detector and tracker settings are not established by the attachment.',23,C.orange),T('source',72,633,1136,24,link('./assets/validation-results.txt','Source: evaluation summary extracted from 0.761.log'),15,C.muted)
-],`Numbers are transcribed from the archived 0.761 evaluation log. The log explicitly states val and 6019 samples. Its run path dates it to 2022-10-12. Do not call this a test-set or leaderboard result. Source: ./assets/validation-results.txt`));
-const chart=[];results.forEach((r,i)=>{const y=218+i*53;chart.push(T('class-'+i,72,y,180,36,r.name,23),R('track-'+i,273,y+8,570,22,'#edf1ee'),R('bar-'+i,273,y+8,570*r.amota,22,C.accent),T('value-'+i,870,y,95,40,r.amota.toFixed(3),24,C.accent,650))});
-s.push(S('per-class','04 / Class-level results','The average hides substantial differences.',[
-...chart,T('axis-zero',265,599,60,26,'0.0',15,C.muted),T('axis-half',549,599,60,26,'0.5',15,C.muted),T('axis-one',833,599,60,26,'1.0',15,C.muted),T('insight',1000,247,204,272,'Bus<br><b>0.873</b><br><br>Trailer<br><b>0.529</b>',26),T('source',72,636,1136,25,`${link('./#results','Per-class table and metric definitions')} · Values are rounded as recorded in the saved log.`,15,C.muted)
-],'Read per-class AMOTA on a common zero-to-one scale. Class differences may reflect several interacting causes; the log alone does not isolate detector versus tracker contributions.'));
-s.push(S('identity','04 / Why inspect trajectories?','Accuracy does not tell the whole identity story.',[
-T('ids',72,225,515,108,String(metrics.IDS),80,C.accent,700),T('ids-label',72,343,515,50,'Identity switches',30,C.ink,650),T('frag',671,225,515,108,String(metrics.FRAG),80,C.accent,700),T('frag-label',671,343,515,50,'Track fragmentations',30,C.ink,650),
-T('question',72,460,1136,90,'Where do identities change? Which gaps are recoverable? When does continuity preserve the wrong object?',31),T('scope',72,594,1136,48,'These are the log’s reported operating-point counts, not averages over recall thresholds.',21,C.muted)
-],'AMOTA is a threshold-averaged metric. ID switches and fragmentations shown here are the counts reported by the evaluator, and should not be described as averaged counts. These motivate the scene-level diagnosis.'));
-s.push(S('sequences','05 / Read the original evidence','Follow an identity through the difficult interval.',[
-I('occlusion',2,72,206,620,415,'Original annotation: 13 frames of missed pedestrian detection'),T('watch-title',752,214,440,60,'What to watch',29,C.accent,650),T('watch',752,294,430,226,'1. A gap in detections.<br><br>2. A crossing or class change.<br><br>3. Termination, restart, or an implausible link.',26),T('next',752,562,430,73,'Next: inspect four original sequences in the slide.',22,C.muted)
-],'Introduce the viewer before advancing. Start from the original occlusion example, then optionally show crossings or class instability. No tracker is running in the browser. The animations are original experiment outputs.'));
-const live=S('sequences-live','05 / Original sequence viewer','Inspect the recorded sequence.',[
-I('fallback',2,72,208,660,397,'Original occlusion figure used as static fallback'),T('fallback-title',775,228,403,50,'Occlusion',29,C.accent,650),T('fallback-copy',775,300,403,209,'The example marks 13 frames of missed pedestrian detection.<br><br>Watch the gap and the continuity of the track.',25),T('fallback-source',775,556,403,72,'Original experiment output. The printed slide retains this still.',20,C.muted),{...R('live-demo-mount',48,194,1184,454,'transparent'),opacity:0}
-],'The sequence viewer automatically mounts. Selecting a sequence starts its GIF automatically at 2× speed in a continuous loop. Stop returns to a still. Page Up and Page Down navigate the deck; Escape returns keyboard focus to the presentation. The initial case is always occlusion.');
-live.__demo={introSlide:'sequences',slide:'sequences-live',slideIndex:s.length,inline:true,layout:'region',bounds:{x:48,y:194,width:1184,height:454},src:'./live/?embed=region',source:'./live/',title:'Original nuScenes tracking sequences',sandbox:'allow-scripts',hideSource:true,readyMessage:true,unloadWhenHidden:true};s.push(live);
-s.push(S('birth','06 / Birth versus continuation','Lower birth rate repairs some premature restarts.',[
-T('before',72,205,543,33,'Original setting',23,C.muted,650),T('after',665,205,543,33,'Birth rate reduced to 0.001',23,C.accent,650),I('before-image',11,72,250,543,312,'Original premature termination'),I('after-image',12,665,250,543,312,'The paired result after birth-rate reduction'),T('caption',72,586,1136,57,'The source labels this example as resolved. A selected visual repair is not sufficient to choose the setting.',24),T('source',72,641,1136,24,link(figureDetailUrl(12),'Original before / after evidence'),15,C.muted)
-],'Compare the paired source figures. The caption identifies a birth-rate setting of 0.001. Do not infer that this value is optimal across classes or scenes. The following slide presents the contrary aggregate observation.'));
-s.push(S('tradeoff','06 / Tuning trade-off','Fixing selected tracks can reduce the overall score.',[
-T('before-score',72,229,442,99,'0.707',75,C.accent,700),T('before-label',72,347,442,60,'Earlier reported score',25,C.muted),T('arrow',555,250,120,70,'→',54,C.muted),T('after-score',736,229,442,99,'0.690',75,C.orange,700),T('after-label',736,347,442,60,'After reducing birth rate',25,C.muted),T('reason',72,444,1136,81,'The analysis reports fewer restarts in some examples, but more incorrect associations overall.',31,C.ink,650),T('proposal',72,552,1136,72,'Proposed in the analysis: adapt birth intensity to local crowding. This is a hypothesis to evaluate.',24,C.muted),T('source',72,635,1136,26,link('./#analysis','Earlier tuning observation; separate from the 0.761 run'),15,C.muted)
-],'The two scores are reproduced from the archived analysis. Complete corresponding configurations are not provided, so label them reported scores and keep them separate from the featured validation log. The adaptation idea is proposed, not proved.'));
-s.push(caseSlide('classification','07 / Failure analysis','Changing class labels can break a persistent object.',22,'The analysis records alternating classification and premature track termination.','Accumulate class evidence over time; test identity continuity as well as class accuracy.'));
-s.push(caseSlide('turning','07 / Failure analysis','Turning exposes a second source of mismatch.',29,'The source records termination while turning, even after adding radar velocity.','Separate motion-model mismatch from birth-rate tuning. A turn-aware model is a testable direction.'));
-s.push(caseSlide('crossings','07 / Failure analysis','Crossings make several associations plausible.',3,'Two bus tracks intersect, then terminate and restart in the recorded example.','Inspect the competing associations around the intersection, including temporarily missed tracks.'));
-s.push(S('mht-pmb','08 / Compare behavior','MHT and TO-PMB: inspect the same source track.',[
-T('left-label',72,205,538,40,'MHT · source label',25,C.muted,650),T('right-label',670,205,538,40,'TO-PMB · source label',25,C.accent,650),I('left',43,72,257,538,295,'MHT output: source describes termination'),I('right',44,670,257,538,295,'TO-PMB output for the same source track'),T('caption',72,575,1136,62,'The source identifies termination in the MHT result. This pair illustrates behavior; it does not establish an overall method ranking.',24),T('source',72,642,1136,22,link('./#comparison','Comparison context and original captions'),15,C.muted)
-],'TO-PMB means track-oriented Poisson multi-Bernoulli. MHT and TO-PMB labels are retained from the archived observations. The exact configurations are not established for every image, so use this as a qualitative comparison rather than a benchmark.'));
-s.push(S('coalescence','08 / Compare behavior','Continuity also needs the right association.',[
-I('coalescence-figure',66,72,234,650,344,'Original figure from the Track Coalescing section'),T('coalescence-title',777,229,422,60,'Coalescence',28,C.accent,650),T('coalescence-copy',777,305,422,123,'The analysis collects cases where tracks become difficult to keep distinct.',25),T('long-title',777,457,422,49,'Long associations',28,C.accent,650),T('long-copy',777,521,422,94,'Other captions flag connections made from too far away.',25),T('source',72,632,1136,25,link('./#archive-coalescence','Original coalescence and long-association figures'),15,C.muted)
-],'The image is taken from the Track Coalescing section. Separate these symptoms from premature termination: a longer track is not automatically a more correct track. The archive preserves all original figures, including those with limited captions.'));
-s.push(S('next','09 / Next experiments','Four questions the archive makes concrete.',[
-...P('birth-test',72,220,525,'01 · Adaptive birth','Does scene-dependent birth behavior reduce restarts without increasing wrong associations?'),...P('class-test',682,220,526,'02 · Class evidence','Can temporal class information preserve identity through unstable detector labels?'),T('motion-title',72,478,525,47,'03 · Motion and occlusion',27,C.accent,650),T('motion-copy',72,542,525,100,'Which failures need better dynamics, and which need better survival through gaps?',23),T('provenance-title',682,478,526,47,'04 · Reproducible comparisons',27,C.accent,650),T('provenance-copy',682,542,526,100,'Keep detections, settings, code revision, and evaluation protocol fixed and recorded.',23)
-],'These are future experiment questions, not demonstrated gains. The adaptive-birth idea is explicitly proposed in the archived observations; other directions are interpretations of the recorded failure patterns.'));
-s.push(S('reproduce','10 / Code and provenance','The repository is a starting point for reproduction.',[
-T('code-map',72,220,600,344,`${link(code.archivedSimulation,'simulation/')}<br><span style="font-size:21px;color:${C.muted}">Synthetic experiments and filter implementations</span><br><br>${link(code.archivedTrackers,'nuScenes/trackers/')}<br><span style="font-size:21px;color:${C.muted}">Filter families and experimental variants</span><br><br>${link(code.evaluation,'nuScenes/evaluate/')}<br><span style="font-size:21px;color:${C.muted}">Evaluation code and historical results</span>`,28,C.accent,650),T('context',739,219,465,332,'The README reports known implementation errors.<br><br>Runners reference local dataset paths and configuration files.<br><br>Mini-split and full validation metrics belong to separate experiments.',25),T('credit',72,597,1136,54,'The README credits prior MATLAB implementations; preserve the original code and method attributions.',22,C.muted)
-],'Do not present the repository as a turnkey reproduction of the 0.761 run. The attachment does not fully identify its detector checkpoint and tracker settings. No new tracking experiments were run to build this presentation.'));
-s.push(S('takeaways','11 / Takeaways','The useful result is both a score and a diagnosis.',[
-T('one',72,227,1136,75,'01   RFS provides a framework for object count and existence uncertainty.',30,C.ink,650),T('two',72,332,1136,100,'02   Track identity depends on detections, association, motion, and birth decisions together.',30,C.ink,650),T('three',72,460,1136,77,'03   Keep quantitative evidence and visual failure analysis side by side.',30,C.accent,650),T('sources',72,589,1136,63,`${link('./','Read the project page')} &nbsp; · &nbsp; ${link('./#archive','Browse 73 original figures')}<br>${link(sources.repo,'RFS_Filters')} &nbsp; · &nbsp; ${link(sources.evaluation,'nuScenes evaluation')}`,20,C.muted)
-],'Close by returning to the scope: organizing existing code, results, and visual observations into a research narrative. The project page retains the full figure archive and links to the public code.'));
-return s;}
-export const theme={background:C.paper,color:C.ink,accent:C.accent,fontFamily:FONT};
+import {
+  chapters, num, metrics, ranked, byClass, sources, code, figureUrl, figureDetailUrl,
+  figures, exampleUrl, frames, logUrl, failureCases
+} from './data.mjs';
+
+const C = {
+  paper:'#faf9f5', white:'#ffffff', ink:'#192f27', text:'#344d42', muted:'#53675d', rule:'#cddacf',
+  green:'#226348', wash:'#e7f0e9', rust:'#974321', warm:'#f7e9dc'
+};
+const sans = 'Arial, Helvetica, sans-serif';
+const serif = 'Georgia, Times, serif';
+const mono = 'Consolas, monospace';
+const heading = {fontFamily:serif, fontWeight:600, lineHeight:1.13, color:C.ink};
+const center = {align:'center', valign:'middle'};
+export const theme = {background:C.paper, color:C.ink, accent:C.green, fontFamily:sans};
+
+const T = (id,x,y,w,h,html,fontSize=24,options={}) => ({
+  id,type:'text',x,y,w,h,html,fontSize,fontFamily:sans,fontWeight:400,color:C.text,
+  align:'left',valign:'top',lineHeight:1.32,rotation:0,opacity:1,...options
+});
+const R = (id,x,y,w,h,fill=C.rule,options={}) => ({
+  id,type:'shape',shape:'rect',x,y,w,h,fill,stroke:'none',strokeWidth:0,rotation:0,opacity:1,...options
+});
+const I = (id,n,x,y,w,h,alt) => ({
+  id,type:'image',src:figureUrl(n),x,y,w,h,alt,fit:'contain',rotation:0,opacity:1
+});
+const tag = (id,x,y,w,text,color=C.green) => T(id,x,y,w,26,text.toUpperCase(),15,{
+  fontFamily:mono,fontWeight:600,color,letterSpacing:.5
+});
+const ref = (url,label) => `<a href="${url}">${label}</a>`;
+const figureLink = n => ref(figureDetailUrl(n), 'Figure ' + num(n));
+const source = html => T('source',72,621,1136,33,html,17,{color:C.muted});
+const jump = (id,x,y,w,h,html,link,opts={}) => T(id,x,y,w,h,html,18,{
+  color:C.green,fontWeight:600,valign:'middle',link,...opts
+});
+const band = (html, warm=false) => [
+  R('band-bg',72,508,1136,89,warm ? C.warm : C.wash),
+  T('band',96,511,1088,83,html,24,{valign:'middle',color:warm ? C.rust : C.green})
+];
+const row = (id,y,title,body) => [
+  R(id+'-rule',72,y,1136,1),
+  T(id+'-heading',72,y+23,356,74,title,30,heading),
+  T(id+'-body',453,y+23,750,95,body,23)
+];
+
+// Keep the DOM in reading order. Portrait mode reflows these same elements.
+function slide(id,chapter,topic,title,intro,elements,notes) {
+  const section = chapters[chapter-1];
+  return {id,chapter,notes,transition:'none',background:C.paper,elements:[
+    tag('section',72,33,900,section ? `${num(chapter)} / ${section.label}     ·     ${topic}` : topic),
+    ...(section ? chapters.map((_,i) => R('step-'+i,963+i*63,41,56,5,i===chapter-1?C.green:C.rule)) : []),
+    T('title',72,71,1136,66,title,45,{...heading,letterSpacing:-.8}),
+    ...(intro ? [T('intro',72,142,1136,64,intro,23,{color:C.muted})] : []),
+    ...elements
+  ]};
+}
+
+function footer(slides,i) {
+  const {id,chapter}=slides[i];
+  const topic=chapters[chapter-1];
+  return [
+    R('footer-rule',72,658,1136,1),
+    jump('index',72,666,118,43,id==='contents'?'← Cover':'Contents',id==='contents'?'cover':'contents'),
+    T('article',217,666,233,43,ref(topic ? './#'+topic.id : './','Project page'),18,{valign:'middle'}),
+    jump('extensions',464,666,142,43,id==='s-extensions'?'Start over':'Extensions',id==='s-extensions'?'cover':'s-extensions'),
+    ...(i ? [jump('previous',884,666,104,43,'← Back',slides[i-1].id,{align:'center'})] : []),
+    T('slide-number',990,666,112,43,`${num(i+1)} / ${num(slides.length)}`,16,{...center,fontFamily:mono,color:C.muted}),
+    ...(i+1<slides.length ? [jump('next',1107,666,101,43,'Next →',slides[i+1].id,{align:'right'})] : [])
+  ];
+}
+
+function cover() {
+  return {
+    id:'cover',transition:'none',background:C.paper,
+    notes:'Ask the audience to follow one object across the intersection. A detector supplies boxes. The tracking problem is to keep each box attached to the right history. The opening animation is the original crossing example played at twice its recorded speed.',
+    elements:[
+      tag('section',72,39,850,'Bai Liping    /    Random finite sets'),
+      T('title',72,147,647,168,'Multitarget tracking<br>on <i>nuScenes</i>',61,{...heading,letterSpacing:-1.9}),
+      T('intro',72,342,570,132,'A detector misses a car. When the car reappears, should the tracker give it the same ID?',31,{color:C.text}),
+      R('open-bg',72,520,235,60,C.green,{radius:5,link:'contents'}),
+      jump('open',72,520,235,60,'Start the talk →','contents',{...center,fontSize:21,color:C.white}),
+      jump('watch',343,520,310,60,'Watch the sequences →','sequences-live',{fontSize:20}),
+      R('cover-bg',718,68,490,504,C.white),
+      I('cover-figure',6,728,75,470,487,'Crossing tracks in an original nuScenes bird’s-eye sequence'),
+      T('cover-caption',718,584,490,34,`${figureLink(6)} &nbsp; Crossing tracks · 2× speed`,17,{color:C.muted})
+    ]
+  };
+}
+
+function contents(slides) {
+  const first = chapters.map(c=>slides.findIndex(s=>s.id===c.start));
+  first.push(slides.findIndex(s=>s.id==='s-extensions'));
+  if (first.some((n,i)=>n<0 || (i && n<=first[i-1]))) throw new Error('Invalid chapter order');
+  return slide('contents',0,'Contents','When should a tracker keep the same ID?',
+    'Follow a single decision from a four-frame example to the errors we see in real traffic.',[
+      ...chapters.flatMap((c,i)=>{
+        const y=212+99*i;
+        // A single link covers each two-line entry, including its description.
+        return [
+          R('divider-'+i,72,y,1136,1),
+          T('number-'+i,72,y+19,65,58,num(i+1),32,{fontFamily:mono,fontWeight:500,color:C.green,link:c.start}),
+          jump('entry-'+i,155,y+9,832,82,`${c.question}<br><span>${c.topic}</span>`,c.start,{fontSize:27}),
+          T('range-'+i,1002,y+27,206,35,`${num(first[i]+1)}–${num(first[i+1])} &nbsp; →`,19,{fontFamily:mono,color:C.green,align:'right',link:c.start})
+        ];
+      }),
+      jump('watch',72,610,480,40,'Replay the four sequences →','sequences-live'),
+      jump('resources',662,610,546,40,'Figures, code and logs →','s-extensions',{align:'right'})
+    ],'Start with the car, then move from aggregate metrics to specific failure mechanisms. The last chapter asks what a local repair costs across the dataset. Each question jumps to the first slide of its chapter.');
+}
+
+function workedExample() {
+  const table=[
+    R('sheet',72,202,1136,233,C.white),
+    R('miss',72+3*227,202,227,233,C.warm),
+    R('line-time',72,272,1136,1),R('line-detector',72,352,1136,1),
+    T('row-time',98,224,190,38,'Time',21,{fontWeight:600}),
+    T('row-detector',98,294,190,38,'Detector x',23,{fontWeight:600}),
+    T('row-tracker',98,375,190,38,'Tracker x',23,{fontWeight:600})
+  ];
+  frames.forEach((f,i)=>{
+    const x=299+i*227;
+    const style={...center,fontFamily:mono,color:f.detection===null ? C.rust : C.text};
+    table.push(
+      T('time-'+i,x,208,227,58,f.time.toFixed(1)+' s',20,style),
+      T('detector-'+i,x,278,227,67,f.detection===null?'Miss':f.detection+' m',25,style),
+      T('tracker-'+i,x,358,227,67,f.estimate+' m',26,{...style,fontWeight:600,color:f.detection===null ? C.rust : C.green})
+    );
+  });
+  return slide('question',1,'Worked example','One car, four frames, three detections',
+    'The car moves at 2 m/s. At 0.9 s the detector misses it. Should the track end?',[
+      ...table,
+      T('calculation',72,468,1136,57,'11 m + 2 m/s × 0.4 s = 11.8 m',36,{...heading,color:C.rust}),
+      T('explanation',72,535,1107,72,'The tracker predicts the car’s position during the gap. The next box fits that prediction, so all four estimates keep the ID <b>street_car_1</b>.',24),
+      source(`${ref(exampleUrl,'Synthetic GNN-PMB example')} · Positions along the x-axis, rounded to two decimals.`)
+    ],'The detector gives positions at 0, 0.5 and 1.5 seconds. The 0.4-second interval starts at the last observation, at 0.5 seconds. The tracker predicts 11.8 metres with no box at 0.9 seconds. At 1.5 seconds the detector reports 13.1 metres and the filtered estimate is 13.09 metres. This is the repository’s synthetic scene. The validation run comes later.');
+}
+
+function tracking() {
+  return [
+    workedExample(),
+    slide('pipeline',1,'Association','Which object owns the next box?',
+      'The tracker predicts each object’s motion and rules out implausible matches. A box near the predicted car can still have three explanations.',[
+        ...row('same',224,'The same car','Match the box to the existing track. Update the estimated position and velocity, then keep the ID.'),
+        ...row('new',353,'A new vehicle','Start a new track. The original car may still be nearby, even if the detector missed it.'),
+        ...row('clutter',482,'A false detection','Leave the box unassigned. Predict the old track through the gap while there is enough evidence that the car is still there.'),
+        source(ref(code.runner,'nuScenes tracking runner')+' · The runner processes precomputed boxes separately for each class.')
+      ],'The simplest decision is to update the old track. In a crowded scene a new detection may instead belong to a new vehicle or be clutter. Different trackers handle this ambiguity differently.'),
+    slide('rfs',1,'Random finite sets','PMBM keeps several possible matches',
+      'A random finite set represents uncertainty about how many objects exist and where they are. The Poisson multi-Bernoulli mixture (PMBM) filter separates three questions.',[
+        ...row('poisson',222,'Who might arrive?','A Poisson component describes objects yet to be detected. The birth intensity models where new objects may enter.'),
+        ...row('bernoulli',353,'Who is still here?','A Bernoulli component gives a candidate track an existence probability and a distribution over position and velocity.'),
+        ...row('mixture',484,'Which box belongs to whom?','Each possible assignment gives a different set of updated tracks. PMBM weights these alternatives and can keep several of them.'),
+        source(`The archived ${ref(code.procedure,'PMBMGNN procedure')} carries only the highest-weight global hypothesis forward.`)
+      ],'Connect these questions to the car. A missed measurement can reduce its probability of existence. The next measurement can still support several objects. A Poisson intensity is distinct from a single track’s existence probability. The examples describe the models in RFS_Filters. The archived score does not establish which exact settings were used.')
+  ];
+}
+
+function classChart() {
+  const bestPosition = byClass.Car.amotp;
+  return slide('per-class',2,'Seven classes','Buses lead on accuracy, cars on position error',
+    'The same validation run looks different depending on which type of object we follow.',[
+      ...['Class','AMOTA ↑','AMOTP ↓ (m)','ID switches'].map((h,i)=>
+        T('column-'+i,[72,292,787,1004][i],202,[185,450,180,185][i],39,h,19,{align:i>1?'right':'left',fontWeight:600})),
+      ...ranked.flatMap((r,i)=>{
+        const y=243+i*48;
+        return [
+          R('line-'+i,72,y-6,1136,1),
+          T('class-'+i,72,y+1,202,36,r.name,23),
+          R('scale-'+i,292,y+10,350,14,'#e1e9e3'),
+          R('bar-'+i,292,y+10,350*r.amota,14,C.green),
+          T('accuracy-'+i,663,y,105,38,r.amota.toFixed(3),23,{fontFamily:mono,color:C.green,fontWeight:i?400:600}),
+          T('error-'+i,787,y,180,38,r.amotp.toFixed(3),23,{align:'right',fontFamily:mono,...(r.amotp===bestPosition?{color:C.green,fontWeight:600}:{})}),
+          T('ids-'+i,1004,y,185,38,String(r.ids),23,{align:'right',fontFamily:mono})
+        ];
+      }),
+      source(`${ref('./#results','All class metrics')} · AMOTA ranges from 0 to 1. Switch counts also depend on how often each class appears.`)
+    ],'Read across the top two rows. Buses have the highest AMOTA, while cars have the lowest AMOTP. Cars also account for '+byClass.Car.ids+' of the '+metrics.IDS+' switches. These counts do not measure error rates per object.');
+}
+
+function identityExample(id,x,value,title,labels,copy) {
+  return [
+    T(id+'-metric',x,211,530,93,String(value),70,{...heading,color:C.green}),
+    T(id+'-heading',x,301,530,52,title,31,heading),
+    ...labels.flatMap((name,i)=>{
+      const left=x+i*106;
+      return [
+        R(id+'-block-'+i,left,377,96,55,name==='ID A'?C.wash:name==='ID B'?C.warm:'#e9e9e5',{radius:4}),
+        T(id+'-frame-'+i,left,377,96,55,name,20,{...center,fontFamily:mono,fontWeight:600,color:name==='ID A'?C.green:name==='ID B'?C.rust:C.muted})
+      ];
+    }),
+    T(id+'-copy',x,462,518,117,copy,25)
+  ];
+}
+
+function results() {
+  const score = (id,x,value,title,copy)=>[
+    T(id+'-metric',x,224,537,112,value,82,{...heading,color:C.green}),
+    T(id+'-heading',x,353,537,54,title,31,heading),
+    T(id+'-copy',x,420,525,137,copy,24)
+  ];
+  return [
+    slide('validation',2,'Archived validation','How well did the tracker do on nuScenes?',
+      'The October 12, 2022 validation run covered 6,019 samples across seven object classes.',[
+        ...score('amota',72,metrics.AMOTA.toFixed(3),'AMOTA · higher is better','Tracking accuracy accounts for missed objects, false positives and identity switches. AMOTA averages recall-normalized accuracy across recall thresholds.'),
+        R('divider',634,226,1,310),
+        ...score('amotp',684,metrics.AMOTP.toFixed(3)+' m','AMOTP · lower is better','How far is a matched box from the true position? AMOTP averages the ground-plane position error across recall thresholds.'),
+        T('scope',72,567,1136,45,'The log does not specify the detector checkpoint or all tracker settings.',22,{color:C.rust}),
+        source(`${ref(logUrl,'Saved validation log')} · v1.0-trainval / val &nbsp; · &nbsp; ${ref(sources.evaluation+'#evaluation-metrics','nuScenes metric definitions')}`)
+      ],'These are archived full-validation results. Neither the synthetic example nor the separate mini validation in the maintained repository produced these numbers. The log does not identify a complete configuration. Avoid attributing the result to any one implementation.'),
+    classChart(),
+    slide('identity',2,'Identity and continuity','A track can change ID or disappear for a while',
+      'Follow one object from left to right. These two examples show different ways to lose continuity.',[
+        ...identityExample('switch',72,metrics.IDS,'ID switches',['ID A','ID A','ID A','ID B','ID B'],'The object stays in view, but a different ID takes over. Look for competing matches near a crossing.'),
+        R('divider',638,230,1,326),
+        ...identityExample('frag',684,metrics.FRAG,'Track fragmentations',['ID A','ID A','Gap','ID A','ID A'],'The tracker loses the object, then finds it again. A gap can occur even if the original ID returns.'),
+        source(`${ref(logUrl,'Recorded counts')} at the selected threshold for each class. The five-frame examples are schematic.`)
+      ],'The diagrams illustrate the definitions. They do not reconstruct individual evaluator events. Switch and fragmentation counts are measured at class-specific confidence thresholds. A trajectory can contribute to both counts. Now look at the recorded scenes for possible explanations.')
+  ];
+}
+
+function caseSlide(c) {
+  return slide(c.id,3,c.label,c.title,null,[
+    tag('observed-label',72,199,505,'Observation'),
+    T('observed',72,242,512,155,c.observed,27),
+    tag('test-label',72,418,505,'What to check',C.rust),
+    T('test',72,459,510,146,c.test,24),
+    I('figure',c.figure,643,141,565,466,c.caption),
+    source(`${figureLink(c.figure)} &nbsp; · &nbsp; ${ref('./#archive-'+c.group,'More examples')}`)
+  ],`${c.observed} ${c.caption} ${c.test} The proposed check is a question for a follow-up experiment. The archive documents the observation.`);
+}
+
+function pair(id,chapter,topic,title,intro,left,right,copy,links) {
+  return slide(id,chapter,topic,title,intro,[
+    ...[left,right].flatMap(([n,caption,alt],i)=>{
+      const x=72+i*580;
+      return [
+        T('pair-'+i+'-heading',x,205,556,44,caption,24,{fontWeight:600,color:C.green,align:'center'}),
+        I('figure-'+i,n,x,252,556,287,alt)
+      ];
+    }),
+    T('finding',72,557,1136,62,copy,22),
+    source(`${figureLink(left[0])} &nbsp; · &nbsp; ${figureLink(right[0])} &nbsp; · &nbsp; ${links}`)
+  ],`${intro} ${left[2]} ${right[2]} ${copy} These are selected examples from the visual analysis. Use the original captions to check the interpretation.`);
+}
+
+function failures() {
+  const intro=slide('sequences',3,'Occlusion','A pedestrian goes undetected for 13 frames',null,[
+    I('figure',2,72,172,557,418,'A pedestrian trajectory annotated with 13 frames of missed detection'),
+    tag('observed-label',688,183,520,'Observation'),
+    T('observed',688,222,510,130,'Our car had one missing box. This pedestrian goes unseen by the detector for 13 consecutive frames.',26),
+    tag('test-label',688,378,520,'What to watch',C.rust),
+    T('test',688,418,510,118,'Follow the path into the gap. How far could the person move before the next detection?',25),
+    jump('watch',688,548,490,49,'Replay four recorded scenes →','sequences-live',{fontSize:23}),
+    source(`${figureLink(2)} · The annotation counts missed detections. It does not show how long the tracker kept the ID.`)
+  ],'This is a gap in the input, not automatically a fragmentation in the output. Ask what the motion prediction and the probability of continued existence should look like over a much longer gap. The next slide opens the recorded sequences.');
+  const bounds = {x:72,y:183,width:1136,height:454};
+  const live=slide('sequences-live',3,'Sequence viewer','Replay the four scenes',
+    'Watch for a gap, a restart or a change of ID.',[
+      I('fallback',2,72,209,543,381,'The pedestrian goes undetected for 13 frames'),
+      T('fallback-heading',657,229,530,50,'What survives the gap?',32,heading),
+      T('fallback-copy',657,315,520,233,'There are 13 frames without a pedestrian detection. Compare the direction of motion before and after the gap. A plausible continuation needs both a surviving track and a compatible box.',25),
+      T('fallback-link',657,566,516,38,ref('./#sequences','View the four recorded sequences'),20),
+      R('live-demo-mount',bounds.x,bounds.y,bounds.width,bounds.height,'transparent',{opacity:0})
+    ],'Choose a scene to start the archived animation at 2× speed. Stop shows the corresponding still or a related example. The viewer runs no tracker. Escape returns focus to the slides. Page Up and Page Down leave the viewer.');
+  live.__demo={introSlide:intro.id,slide:live.id,inline:true,layout:'region',bounds,
+    src:'./live/?embed=region',source:'./live/',title:'Original nuScenes tracking sequences',
+    sandbox:'allow-scripts',hideSource:true,readyMessage:true,unloadWhenHidden:true};
+  return [
+    intro,live,...failureCases.map(caseSlide),
+    pair('mht-pmb',3,'Method comparison','How do two trackers handle the same path?',
+      'Compare multiple hypothesis tracking (MHT) with track-oriented Poisson multi-Bernoulli (TO-PMB).',
+      [43,'MHT','The MHT result favours a hypothesis that ends the track.'],
+      [44,'TO-PMB','The TO-PMB result for the same object.'],
+      'Follow the blue curve. MHT favours ending this track. A single pair of outputs cannot establish an overall ranking.',ref('./#comparison','Comparison notes'))
+  ];
+}
+
+function tradeoffs() {
+  return [
+    pair('birth',4,'Track initiation','A lower birth rate saved this car track',
+      'Reducing the birth rate makes the tracker less likely to start a new ID for the next box.',
+      [15,'Original setting · track ends','The original car track ends prematurely.'],
+      [16,'Birth rate 0.001 · track continues','The lower birth rate resolved this premature termination.'],
+      'This change also helped a pedestrian track. A turn and a class change still caused early termination.',
+      `${ref(figureDetailUrl(14),'Pedestrian')} &nbsp; · &nbsp; ${ref(figureDetailUrl(18),'Turn')} &nbsp; · &nbsp; ${ref(figureDetailUrl(20),'Class change')}`),
+    slide('tradeoff',4,'Separate tuning experiment','Fewer restarts came with more wrong matches',
+      'The earlier tuning notes report a drop in the overall score after lowering the birth rate.',[
+        T('before-metric',72,226,425,110,'0.707',81,{...heading,color:C.green}),
+        T('before-heading',72,350,460,56,'Baseline reported in the notes',25),
+        T('arrow',536,241,140,100,'→',68,{color:C.muted}),
+        T('after-metric',701,226,487,110,'0.690',81,{...heading,color:C.rust}),
+        T('after-heading',701,350,496,56,'AMOTA at a birth rate of 0.001',25),
+        T('reason',72,422,1126,78,'The analysis attributes the drop to incorrect matches. Some detections from new objects went to existing tracks.',25),
+        ...band('The <b>0.761</b> validation result belongs to a different run. The available settings do not support a direct comparison.',true),
+        source(ref('./#tuning','Tuning notes and paired figures')+' · The saved tuning log confirms the 0.690 endpoint.')
+      ],'The original analysis reports both values. Only the endpoint is separately confirmed by the lower-birth-rate log. The notes attribute the decline to wrong associations. Complete matched configurations are unavailable, so the change is an observation, not a controlled estimate of the effect of this parameter.'),
+    pair('coalescence',4,'Wrong matches','A longer track can still be wrong',
+      'Even when an ID survives, check that it still follows one physical object.',
+      [66,'Coalescence','The estimated paths of different objects can become indistinguishable.'],
+      [73,'A long association','The archive flags the connection across distant positions.'],
+      'On the left, check whether two paths remain distinct. On the right, follow the dotted link and ask how far the object could have moved in that time.',
+      ref('./#archive-coalescence','More examples')),
+    slide('next',4,'Proposed experiments','What would reduce both kinds of error?',
+      'Keep the detections and validation split fixed. Count premature restarts and wrong associations alongside the average score.',[
+        ...row('birth-test',224,'Birth rate','Compare a fixed rate with a higher one in crowded regions and a lower one in sparse regions. Do fewer tracks restart in sparse scenes?'),
+        ...row('label-test',351,'Class evidence','Combine class probabilities across frames. How often does a brief change of label still interrupt the track?'),
+        ...row('motion-test',478,'Motion and survival','Test a turning model on curves. Separately, vary survival through occlusions and measure which gaps the tracker can bridge.'),
+        source(`${ref('./#lessons','Experiment plan')} · Save the detector checkpoint, tracker settings, code revision and evaluation protocol for each test.`)
+      ],'These are proposed tests, not measured gains. The birth-rate proposal comes directly from the original observations. To isolate causes, change one setting at a time and use the same evaluation inputs.'),
+    slide('takeaways',4,'Takeaway','When should the tracker keep the same ID?',null,[
+      T('answer',72,191,565,188,'Keep the ID while the motion and the new detection still support the same object.',36,{...heading,color:C.green}),
+      T('car',72,404,541,94,'For the car, predicting 11.8 m bridged the missing frame. The next box fit the same path.',23),
+      T('buses',72,515,541,115,'At a crossing, two paths can fit. Check which object each ID follows after the paths separate.',23),
+      I('figure',5,683,152,525,435,'A crossing in which the recorded analysis identifies an ID switch'),
+      T('caption',683,602,525,40,`${figureLink(5)} · ID switch at a crossing`,17,{color:C.muted})
+    ],'Return to the opening question. Moving through a gap requires a prediction. Resolving competing objects also requires evidence about which path belongs to whom. A more continuous trajectory is useful only when the identity is right.')
+  ];
+}
+
+function extensions() {
+  return slide('s-extensions',0,'Extensions','Figures, code and experiment records',
+    'Revisit the evidence behind the talk or run the four-frame example.',[
+      ...row('figures',209,ref('./#archive','Original figures →'),`${figures.length} figures with their captions, including ${ref('./#sequences','four recorded sequences')} and the ${ref('./#comparison','MHT and TO-PMB comparison')}.`),
+      ...row('code',341,ref(sources.repo,'RFS_Filters →'),`Run the ${ref(exampleUrl,'synthetic car example')}, inspect the ${ref(code.runner,'nuScenes runner')} or compare classical and random finite set ${ref(code.filters,'filters')} in ${ref(code.simulation,'simulation')}.`),
+      ...row('results',472,ref(logUrl,'Validation log →'),`Read the ${ref('./#results','per-class results')} alongside the ${ref(sources.evaluation,'nuScenes metric definitions')}. The ${ref(code.evaluation,'archived evaluation code')} and ${ref(code.archivedTrackers,'tracker implementations')} provide historical context.`),
+      source(`${ref('./#code','Sources and attribution')} &nbsp; · &nbsp; ${ref(code.archivedReadme,'Historical README')} &nbsp; · &nbsp; ${ref(code.procedure,'PMBMGNN procedure')}`)
+    ],'The repository includes GNN, PDA, JPDA, GM-PHD, GM-CPHD, PMB, PMBM and GNN-PMB. Keep the current examples separate from archived configurations. The historical README describes implementation limitations and credits prior MATLAB work. The original published figures retain their original labels.');
+}
+
+export function buildSlides() {
+  const slides = [cover(),{id:'contents'},...tracking(),...results(),...failures(),...tradeoffs(),extensions()];
+  slides[1] = contents(slides);
+  const ids = new Set(slides.map(s=>s.id));
+  return slides.map(({chapter,...s},i)=>{
+    s.elements.push(...footer(slides,i));
+    for (const e of s.elements) {
+      if (e.link && !ids.has(e.link)) throw new Error(`Broken slide link ${s.id} → ${e.link}`);
+    }
+    if (s.__demo) {
+      if (slides[i-1]?.id !== s.__demo.introSlide) throw new Error('Missing sequence introduction');
+      s.__demo.slideIndex = i;
+    }
+    return s;
+  });
+}

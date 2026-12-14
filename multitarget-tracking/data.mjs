@@ -34,3 +34,49 @@ export function figure(index){return figures.find(f=>f.index===index)}
 export const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export const figureUrl=index=>{const file=figure(index).file;return './assets/'+(file.endsWith('.gif')?'playback/'+file.replace('.gif','-2x.gif'):file)};
 export const figureDetailUrl=index=>'./#figure-'+index;
+
+// Chapter destinations double as the slide IDs for the article's deep links.
+export const chapters = [
+  {id:'approach', label:'Tracking', start:'question', question:'How does a track keep its ID?', topic:'One car, a missed detection and the choice of a match'},
+  {id:'results', label:'Results', start:'validation', question:'What does the validation score tell us?', topic:'Accuracy, position error and identity switches'},
+  {id:'analysis', label:'Failure cases', start:'sequences', question:'Where do identities break?', topic:'Occlusion, crossings, changing labels and turns'},
+  {id:'tuning', label:'Trade-offs', start:'birth', question:'When should a track end?', topic:'The cost of starting too many or too few tracks'},
+];
+export const num = n => String(n).padStart(2, '0');
+export const ranked = [...results].sort((a,b) => b.amota - a.amota);
+export const byClass = Object.fromEntries(results.map(r => [r.name, r]));
+export const logUrl = './assets/validation-results.txt';
+
+// Handwritten nuScenes-format example, run with GNN-PMB at the pinned revision.
+// Positions are x coordinates in metres, rounded to two decimal places.
+export const exampleUrl = sources.repo + '/blob/d3385123b78e9f7b09f10db572a28b0ef04fa35b/nuScenes/README.md#try-a-four-sample-scene';
+export const frames = [
+  {time:0, detection:10, estimate:10},
+  {time:0.5, detection:11, estimate:11},
+  {time:0.9, detection:null, estimate:11.8},
+  {time:1.5, detection:13.1, estimate:13.09},
+];
+
+export const failureCases = [
+  {
+    id:'crossings', label:'Crossing tracks', figure:3, group:'crossing',
+    title:'Two bus tracks restart at a crossing',
+    observed:'The buses cross paths. Both tracks end near the intersection, and the tracker starts new ones.',
+    test:'Compare the possible matches on either side of the crossing. Could either bus have gone undetected for a frame?',
+    caption:'Both buses lose their original tracks around the intersection.',
+  },
+  {
+    id:'classification', label:'Changing labels', figure:22, group:'classification',
+    title:'A change of class can split a track',
+    observed:'The detector alternates between labels for one object. A tracker that processes each class separately can lose the match.',
+    test:'Combine class evidence across frames and check whether the same ID survives a brief change of label.',
+    caption:'The archive records alternating class labels along this trajectory.',
+  },
+  {
+    id:'turning', label:'Turning motion', figure:29, group:'turning',
+    title:'A track ends during a turn',
+    observed:'The track ends as the path curves. In this example the tracker already uses radar velocity.',
+    test:'Compare straight-line and turning predictions on the same detections. Does the next box fall outside the region the tracker searches?',
+    caption:'Follow the bend in the blue trajectory through the centre of the plot.',
+  },
+];

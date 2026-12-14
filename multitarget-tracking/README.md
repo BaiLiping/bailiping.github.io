@@ -1,27 +1,37 @@
 # Multitarget tracking on nuScenes
 
-Public project page and research presentation for Bai Liping’s `RFS_Filters` work.
+The [article](./index.html) and [20-slide Bento deck](./presentation.html) follow the same four questions. The article links directly to the first slide of each chapter. The deck’s Contents slide, portrait navigation and page numbers come from the slide order.
 
-- `index.html`: responsive research narrative, results table, source links, and categorized archive.
-- `presentation.html`: 20 regular Bento slides. The original-sequence viewer immediately follows its explanatory slide; it has a complete static fallback for printing.
-- `live/`: GIF viewer with automatic playback on selection at 2× speed, infinite looping, a stop button, deterministic initial state, and the existing Bento keyboard/lifecycle bridge. No tracking algorithm runs in the browser.
-- `assets/figures.json`: all 73 image entries from the research archive, preserving original captions. Some images are repeated in the source.
-- `assets/validation-results.txt`: the final metrics from the attached `0.761.log`, with old local machine paths omitted.
+| Chapter | Article | Presentation |
+| --- | --- | --- |
+| How does a track keep its ID? | [Tracking](./index.html#approach) | [03–05](./presentation.html#question) |
+| What does the validation score tell us? | [Results](./index.html#results) | [06–08](./presentation.html#validation) |
+| Where do identities break? | [Failure cases](./index.html#analysis) | [09–14](./presentation.html#sequences) |
+| When should a track end? | [Trade-offs](./index.html#tuning) | [15–19](./presentation.html#birth) |
 
-Build from this directory:
+Slide 20 links to the figures, source code and experiment records. The website retains the original figure numbers, captions and section anchors.
+
+## Rebuild
+
+Run from this directory with Node.js. The builders have no package dependencies.
 
 ```sh
 node build-page.mjs
 node build-deck.mjs
 ```
 
-The deck builder reuses the checked-in, licensed Bento runtime from `../et-handover/index.html` without modifying its compressed payloads. No new dependencies are required. Keep authoring changes in `deck.mjs`, `build-page.mjs`, and the local styles/scripts rather than editing generated HTML.
+Edit shared chapter titles, results parsing, cases and example data in `data.mjs`. Edit the article in `build-page.mjs`, the slides in `deck.mjs` and the viewer in `live/model.mjs`, `live/app.mjs` and `live/index.html`. The two builders regenerate `index.html`, `presentation.html` and the sandbox-compatible `live/app.js`. The deck reuses the licensed Bento shell from `../et-handover/index.html` with its compressed runtime unchanged.
 
-Sources:
+## Evidence
 
-- Code: https://github.com/BaiLiping/RFS_Filters (reviewed at `7d7b9bce1846a67c7fe48d9e10236a8b30d7a9c5`)
-- Metric definitions: https://github.com/nutonomy/nuscenes-devkit/blob/master/python-sdk/nuscenes/eval/tracking/README.md
+- The [four-frame example](https://github.com/BaiLiping/RFS_Filters/blob/d3385123b78e9f7b09f10db572a28b0ef04fa35b/nuScenes/README.md#try-a-four-sample-scene) uses synthetic detections. GNN-PMB predicts x = 11.8 m at 0.9 s and reports `street_car_1` for all four frames.
+- [The archived validation summary](./assets/validation-results.txt) reproduces the final metrics of the October 12, 2022 validation log for 6,019 samples on `v1.0-trainval / val`. The log leaves the detector checkpoint and complete tracker settings unspecified. See the [nuScenes metric definitions](https://github.com/nutonomy/nuscenes-devkit/blob/master/python-sdk/nuscenes/eval/tracking/README.md#evaluation-metrics).
+- In a separate tuning experiment the analysis reports a baseline of 0.707. The corresponding lower-birth-rate log confirms 0.690 AMOTA at 0.001. The logs do not establish matched configurations across experiments.
+- The [current code](https://github.com/BaiLiping/RFS_Filters) and the [historical implementation](https://github.com/BaiLiping/RFS_Filters/tree/7d7b9bce1846a67c7fe48d9e10236a8b30d7a9c5) have separate links. Paired MHT and TO-PMB examples retain the original method labels. They illustrate individual decisions.
+- `assets/figures.json` retains all 73 original entries including repeats. Both builders generate the 2× looping GIFs in `assets/playback/` by changing frame delays and loop metadata only. Both covers use the crossing GIF. Keep original research documents, their identifiers and temporary media URLs out of this project.
 
-The featured log identifies `v1.0-trainval`, `val`, 6,019 samples, and an October 12, 2022 run. The score is an archived result, not a new reproduction or test-set result. The detector checkpoint and complete tracker settings cannot be established from the log. The earlier 0.707 → 0.69 observation comes from the archived analysis and is not the same experiment. Method labels on paired MHT / TO-PMB images are retained from the source; no overall performance ranking is claimed.
+## Presentation checks
 
-Original figure files remain unchanged in `assets/`. The builders create `assets/playback/*-2x.gif` from those originals by changing only frame delays and infinite-loop metadata; palettes, pixels, frame ordering, and disposal methods remain intact. The project-page hero and presentation cover use the user-selected crossing GIF. All displayed and full-size GIF links use these faster looping variants. Expiring media URLs and private document metadata are not published. Private research documents and their identifiers are excluded from this public project.
+Use a local HTTP server rooted at the website. Test Contents and the chapter links on desktop and a narrow portrait screen. The viewer on slide 10 should load only after the explanation on slide 9 or a direct link. It replays four recordings without running a tracker. Selecting a sequence starts playback at 2×. Stop shows a still. Escape returns focus to the deck and Page Up or Page Down leaves the viewer. Check that the iframe unloads and that the viewer starts on occlusion when revisited.
+
+Print the presentation from a browser. Expect 20 pages, including the annotated still and an explanation on the viewer page.
