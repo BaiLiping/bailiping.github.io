@@ -12,9 +12,9 @@
   },
   "monthly_search_budget": 240,
   "last_run": {
-    "checked_at": "2026-12-14T18:26:01.445Z",
-    "state": "error",
-    "message": "The fare lookup could not be completed. The next scheduled run will try again."
+    "checked_at": "2026-12-14T19:20:04.534Z",
+    "state": "ok",
+    "message": "Round-trip price found for all six flights."
   },
   "checks": [
     {
@@ -125,6 +125,16 @@
       "price": null,
       "searches": 1,
       "provider": "google_flights"
+    },
+    {
+      "date": "2026-12-14",
+      "slot": "evening",
+      "checked_at": "2026-12-14T19:20:04.534Z",
+      "status": "listed",
+      "price": 810,
+      "searches": 1,
+      "provider": "google_flights",
+      "review": "openai"
     }
   ]
 }
