@@ -30,10 +30,15 @@ def booking_url(itinerary):
 
 def read_listing(page, url):
     page.set_default_timeout(20000)
-    page.goto(url, wait_until="domcontentloaded", timeout=45000)
+    # The fare cards can load well before the document finishes loading.
+    # Wait for the booking controls themselves on slow hosted connections.
+    response = page.goto(url, wait_until="commit", timeout=30000)
+    if not response or not response.ok:
+        raise ValueError("Booking page request failed")
     if urlsplit(page.url).hostname == "consent.google.com":
         page.get_by_role("button", name="Reject all", exact=True).click()
-    page.get_by_text("Booking options", exact=True).first.wait_for()
+    page.get_by_text("Booking options", exact=True).first.wait_for(timeout=60000)
+    print("Booking options loaded.", file=sys.stderr)
     details = page.get_by_role("button", name=re.compile(r"^Flight details\."))
     details.nth(1).wait_for()
     if details.count() != 2:
