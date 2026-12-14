@@ -210,7 +210,7 @@ window.addEventListener('zr1x-model-loaded', () => {
 async function loadAngles() {
   if (angles.options.length) return;
   try {
-    sourcePromise ??= fetch('./chevrolet-views.json?v=80bf7f756587').then(response => {
+    sourcePromise ??= fetch('./chevrolet-views.json?v=58c435a8459e').then(response => {
       if (!response.ok) throw new Error('Camera list unavailable');
       return response.json();
     });

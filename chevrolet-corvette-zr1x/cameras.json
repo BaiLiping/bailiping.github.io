@@ -15,27 +15,27 @@
       "id": "view-00",
       "label": "Front-left 25°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          624.0043,
+          626.7532,
           68.6673,
-          -285.5775
+          -279.2077
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          11.23208,
+          11.28156,
           1.23601,
-          -5.14039
+          -5.02574
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -44,14 +44,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -0.4318115,
+        "theta": -0.4220719,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -65,10 +65,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9673,
@@ -81,27 +81,27 @@
       "id": "view-01",
       "label": "Front-left 36°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          551.1678,
+          554.831,
           68.6673,
-          -408.0485
+          -402.7675
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          9.92102,
+          9.98696,
           1.23601,
-          -7.34487
+          -7.24981
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -110,14 +110,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -0.641251,
+        "theta": -0.6322118,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -131,10 +131,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9615,
@@ -147,27 +147,27 @@
       "id": "view-02",
       "label": "Front-left 48°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          454.4599,
+          458.7168,
           68.6673,
-          -512.6996
+          -508.6065
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          8.18028,
+          8.2569,
           1.23601,
-          -9.22859
+          -9.15492
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -176,14 +176,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -0.8506905,
+        "theta": -0.8423518,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -197,10 +197,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9577,
@@ -213,27 +213,27 @@
       "id": "view-03",
       "label": "Front-left 60°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          338.107,
+          342.6392,
           68.6673,
-          -594.9572
+          -592.0681
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          6.08593,
+          6.16751,
           1.23601,
-          -10.70923
+          -10.65723
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -242,14 +242,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -1.06013,
+        "theta": -1.0524918,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -263,10 +263,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9559,
@@ -279,27 +279,27 @@
       "id": "view-04",
       "label": "Front-left 73°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          207.1945,
+          211.7054,
           68.6673,
-          -651.2261
+          -649.4802
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          3.7295,
+          3.8107,
           1.23601,
-          -11.72207
+          -11.69064
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -308,14 +308,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -1.2695695,
+        "theta": -1.2626317,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -329,10 +329,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9541,
@@ -345,27 +345,27 @@
       "id": "view-05",
       "label": "Front-left 84°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          67.4437,
+          71.6759,
           68.6673,
-          -679.0471
+          -678.317
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          1.21399,
+          1.29017,
           1.23601,
-          -12.22285
+          -12.20971
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -374,14 +374,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -1.479009,
+        "theta": -1.4727717,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -395,10 +395,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9344,
@@ -411,27 +411,27 @@
       "id": "view-06",
       "label": "Left broadside",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -75.0375,
+          -71.2885,
           68.6673,
-          -677.2044
+          -677.3098
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -1.35068,
+          -1.28319,
           1.23601,
-          -12.18968
+          -12.19158
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -440,14 +440,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -1.6884485,
+        "theta": -1.6829117,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -461,10 +461,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9415,
@@ -477,27 +477,27 @@
       "id": "view-07",
       "label": "Rear-left 71°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -214.0221,
+          -210.8979,
           68.6673,
-          -645.7784
+          -646.5028
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -3.8524,
+          -3.79616,
           1.23601,
-          -11.62401
+          -11.63705
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -506,14 +506,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -1.8978881,
+        "theta": -1.8930517,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -527,10 +527,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9557,
@@ -543,27 +543,27 @@
       "id": "view-08",
       "label": "Rear-left 60°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -343.4357,
+          -341.0098,
           68.6673,
-          -586.1426
+          -587.2514
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -6.18184,
+          -6.13818,
           1.23601,
-          -10.55057
+          -10.57052
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -572,14 +572,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -2.1073276,
+        "theta": -2.1031917,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -593,10 +593,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9611,
@@ -609,27 +609,27 @@
       "id": "view-09",
       "label": "Rear-left 47°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -457.6223,
+          -455.8998,
           68.6673,
-          -500.9035
+          -502.1625
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -8.2372,
+          -8.2062,
           1.23601,
-          -9.01626
+          -9.03893
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -638,14 +638,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -2.3167671,
+        "theta": -2.3133317,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -659,10 +659,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.958,
@@ -675,27 +675,27 @@
       "id": "view-10",
       "label": "Rear-left 36°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -551.5914,
+          -550.5131,
           68.6673,
-          -393.7863
+          -394.9798
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -9.92864,
+          -9.90924,
           1.23601,
-          -7.08815
+          -7.10964
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -704,14 +704,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -2.5262066,
+        "theta": -2.5234716,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -725,10 +725,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9606,
@@ -741,27 +741,27 @@
       "id": "view-11",
       "label": "Rear-left 24°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -621.2361,
+          -620.6872,
           68.6673,
-          -269.4726
+          -270.4188
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -11.18225,
+          -11.17237,
           1.23601,
-          -4.85051
+          -4.86754
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -770,14 +770,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -2.7356461,
+        "theta": -2.7336116,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -791,10 +791,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.964,
@@ -807,27 +807,27 @@
       "id": "view-12",
       "label": "Rear-left 11°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -663.5127,
+          -663.3346,
           68.6673,
-          -133.3954
+          -133.9599
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -11.94323,
+          -11.94002,
           1.23601,
-          -2.40112
+          -2.41128
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -836,14 +836,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -2.9450856,
+        "theta": -2.9437516,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -857,10 +857,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9698,
@@ -873,27 +873,27 @@
       "id": "view-13",
       "label": "Rear square",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -676.5734,
+          -676.5788,
           68.6673,
-          8.4979
+          8.3932
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -12.17832,
+          -12.17842,
           1.23601,
-          0.15296
+          0.15108
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -902,14 +902,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 3.1286602,
+        "theta": 3.1292938,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -923,10 +923,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9687,
@@ -939,27 +939,27 @@
       "id": "view-14",
       "label": "Rear-right 13°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -659.8474,
+          -659.8373,
           68.6673,
-          150.0059
+          150.3776
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -11.87725,
+          -11.87707,
           1.23601,
-          2.70011
+          2.7068
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -968,14 +968,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 2.9192207,
+        "theta": 2.9191538,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -989,10 +989,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9668,
@@ -1005,27 +1005,27 @@
       "id": "view-15",
       "label": "Rear-right 25°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -614.0657,
+          -613.8467,
           68.6673,
-          284.9442
+          285.7463
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -11.05318,
+          -11.04924,
           1.23601,
-          5.129
+          5.14343
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1034,14 +1034,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 2.7097812,
+        "theta": 2.7090138,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1055,10 +1055,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9638,
@@ -1071,27 +1071,27 @@
       "id": "view-16",
       "label": "Rear-right 37°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -541.2293,
+          -540.6302,
           68.6673,
-          407.4152
+          408.5436
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -9.74213,
+          -9.73134,
           1.23601,
-          7.33347
+          7.35379
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1100,14 +1100,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 2.5003417,
+        "theta": 2.4988739,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1121,10 +1121,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.957,
@@ -1137,27 +1137,27 @@
       "id": "view-17",
       "label": "Rear-right 49°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -444.5213,
+          -443.4093,
           68.6673,
-          512.0663
+          513.3669
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -8.00138,
+          -7.98137,
           1.23601,
-          9.21719
+          9.2406
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1166,14 +1166,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 2.2909022,
+        "theta": 2.2887339,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1187,10 +1187,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.954,
@@ -1203,27 +1203,27 @@
       "id": "view-18",
       "label": "Rear-right 61°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -328.1684,
+          -326.4612,
           68.6673,
-          594.3239
+          595.6044
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -5.90703,
+          -5.8763,
           1.23601,
-          10.69783
+          10.72088
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1232,14 +1232,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 2.0814626,
+        "theta": 2.0785938,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1253,10 +1253,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9623,
@@ -1269,27 +1269,27 @@
       "id": "view-19",
       "label": "Rear-right 72°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -197.2559,
+          -194.9314,
           68.6673,
-          650.5928
+          651.6376
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -3.55061,
+          -3.50876,
           1.23601,
-          11.71067
+          11.72948
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1298,14 +1298,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 1.8720231,
+        "theta": 1.8684539,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1319,10 +1319,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9531,
@@ -1335,27 +1335,27 @@
       "id": "view-20",
       "label": "Rear-right 85°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          -57.5051,
+          -54.6065,
           68.6673,
-          678.4138
+          679.0016
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          -1.03509,
+          -0.98292,
           1.23601,
-          12.21145
+          12.22203
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1364,14 +1364,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 1.6625836,
+        "theta": 1.6583139,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1385,10 +1385,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.941,
@@ -1401,27 +1401,27 @@
       "id": "view-21",
       "label": "Right broadside",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          84.9761,
+          88.3394,
           68.6673,
-          676.5711
+          676.4923
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          1.52957,
+          1.59011,
           1.23601,
-          12.17828
+          12.17686
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1430,14 +1430,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 1.4531441,
+        "theta": 1.4481739,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1451,10 +1451,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9437,
@@ -1467,27 +1467,27 @@
       "id": "view-22",
       "label": "Front-right 72°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          223.9606,
+          227.6173,
           68.6673,
-          645.1451
+          644.2201
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          4.03129,
+          4.09711,
           1.23601,
-          11.61261
+          11.59596
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1496,14 +1496,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 1.2437046,
+        "theta": 1.238034,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1517,10 +1517,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9551,
@@ -1533,27 +1533,27 @@
       "id": "view-23",
       "label": "Front-right 59°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          353.3742,
+          357.0995,
           68.6673,
-          585.5094
+          583.605
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          6.36074,
+          6.42779,
           1.23601,
-          10.53917
+          10.50489
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1562,14 +1562,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 1.0342651,
+        "theta": 1.027894,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1583,10 +1583,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9597,
@@ -1599,27 +1599,27 @@
       "id": "view-24",
       "label": "Front-right 47°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          467.5608,
+          471.0891,
           68.6673,
-          500.2702
+          497.3137
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          8.41609,
+          8.4796,
           1.23601,
-          9.00486
+          8.95165
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1628,14 +1628,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 0.8248256,
+        "theta": 0.817754,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1649,10 +1649,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9621,
@@ -1665,27 +1665,27 @@
       "id": "view-25",
       "label": "Front-right 35°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          561.5299,
+          564.5711,
           68.6673,
-          393.153
+          389.1428
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          10.10754,
+          10.16228,
           1.23601,
-          7.07675
+          7.00457
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1694,14 +1694,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 0.6153861,
+        "theta": 0.6076141,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1715,10 +1715,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9624,
@@ -1731,27 +1731,27 @@
       "id": "view-26",
       "label": "Front-right 23°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          631.1747,
+          633.4326,
           68.6673,
-          268.8393
+          263.8514
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          11.36114,
+          11.40179,
           1.23601,
-          4.83911
+          4.74932
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1760,14 +1760,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 0.4059466,
+        "theta": 0.3974741,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1781,10 +1781,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9679,
@@ -1797,27 +1797,27 @@
       "id": "view-27",
       "label": "Front-right 11°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          673.4512,
+          674.6438,
           68.6673,
-          132.7622
+          126.9519
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          12.12212,
+          12.14359,
           1.23601,
-          2.38972
+          2.28513
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1826,14 +1826,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": 0.1965071,
+        "theta": 0.1873341,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1847,10 +1847,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9736,
@@ -1863,27 +1863,27 @@
       "id": "view-28",
       "label": "Front square",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          686.5119,
+          686.3917,
           68.6673,
-          -9.1312
+          -15.5326
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          12.35722,
+          12.35505,
           1.23601,
-          -0.16436
+          -0.27959
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1892,14 +1892,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -0.0129325,
+        "theta": -0.0228059,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1913,10 +1913,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.973,
@@ -1929,27 +1929,27 @@
       "id": "view-29",
       "label": "Front-left 14°",
       "group": "Exterior",
-      "revision": 1,
+      "revision": 2,
       "solved": {
         "position_v2_mm18": [
-          669.786,
+          668.1593,
           68.6673,
-          -150.6393
+          -157.3332
         ],
         "target_v2_mm18": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "position_m": [
-          12.05615,
+          12.02687,
           1.23601,
-          -2.71151
+          -2.832
         ],
         "target_m": [
           0.08945,
           0.9,
-          -0.0057
+          0.00019
         ],
         "fy": 3478.624,
         "cx": 749.5850795310879,
@@ -1958,14 +1958,14 @@
         "height": 750
       },
       "viewer": {
-        "theta": -0.222372,
+        "theta": -0.2329459,
         "phi": 1.5434156,
         "radius": 274.32385,
         "fov": 12.305593,
         "center": [
           4.96928,
           49.99999,
-          -0.31665
+          0.01056
         ],
         "principalPoint": [
           0.4997233863540586,
@@ -1979,10 +1979,10 @@
         "roofline & rocker"
       ],
       "checks": [
-        "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       ],
       "photo_calibration": {
-        "method": "Wheel-center and multi-view feature calibration on the original 30 Chevrolet images; retained principal point and focal length."
+        "method": "Angles between the 30 Chevrolet images measured from feature tracks in the images themselves (3600/299 degrees apart, the car's plane of symmetry found from mirrored matches); distance, height, principal point and focal length retained from the wheel-centre calibration."
       },
       "initial_proxy_metrics": {
         "iou": 0.9679,

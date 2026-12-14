@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#chevrolet-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './corvette_zr1x_2027.glb?v=7caed2a6d811';
+    const modelFile = overrideModel || './corvette_zr1x_2027.glb?v=ec328871df09';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -18,14 +18,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2027 Chevrolet Corvette ZR1X">
   <meta property="og:url" content="https://bailiping.com/chevrolet-corvette-zr1x/">
-  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=77ccc95019">
+  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=6c53f06df3">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2027 Chevrolet Corvette ZR1X 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2027 Chevrolet Corvette ZR1X">
-  <meta name="twitter:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=77ccc95019">
+  <meta name="twitter:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=6c53f06df3">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2027 Chevrolet Corvette ZR1X 3D model">
   <link rel="canonical" href="https://bailiping.com/chevrolet-corvette-zr1x/" />
   <link rel="icon" href="/favicon.ico" />
@@ -33,7 +33,7 @@
   <meta name="site-map-summary" content="Explore the Torch Red 2027 Chevrolet Corvette ZR1X 3LZ Coupe with ZTK carbon aero in 3D, inspect the LT7 twin-turbo V8, 8-speed DCT, front e-AWD unit and tunnel battery, and compare photo by photo against Chevrolet views." />
   <link rel="stylesheet" href="./studio.css?v=a581878ca663">
   <link rel="stylesheet" href="/assets/car-studio/viewer-nav.css?v=2">
-  <script type="module" src="./studio.js?v=6f5cb1bbcb45"></script>
+  <script type="module" src="./studio.js?v=9399a0d05de1"></script>
 </head>
 <body>
   <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">The interactive 2027 Chevrolet Corvette ZR1X requires JavaScript.</p></noscript>
@@ -71,7 +71,7 @@
   <canvas id="stage" aria-describedby="drag-hint" tabindex="0" aria-label="Interactive 3D Corvette ZR1X. Use arrow keys to orbit, and plus or minus to zoom."></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader">
-    <img id="model-preview" src="./preview.jpg?v=77ccc95019" alt="Front three-quarter view of the Torch Red ZR1X model" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+    <img id="model-preview" src="./preview.jpg?v=6c53f06df3" alt="Front three-quarter view of the Torch Red ZR1X model" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -111,10 +111,10 @@
             <a href="#rear">Rear three-quarter view</a><br>
             <a href="./review.html">Photo fit and previous benchmarks</a><br>
             <a href="./sources.json">Reference inventory and model dimensions</a><br>
-            <a href="./cameras.json">Saved photo cameras</a><br>
+            <a href="./cameras.json?v=8a2ecb2ae082">Saved photo cameras</a><br>
             <a href="./editable-zr1x.zip" download>Original Blender model and build scripts</a><br>
-            <a href="./exterior-source.zip?v=cd20cbc5d7bd" download>Exterior refinement scripts and fit checks</a><br>
-            <a href="./mechanical-source.zip?v=eff627b90664" download>Mechanical detail scripts</a> · <a href="./corvette_zr1x_2027.glb?v=7caed2a6d811" download>Download GLB</a>
+            <a href="./exterior-source.zip?v=65921d9f1a6b" download>Exterior refinement scripts and fit checks</a><br>
+            <a href="./mechanical-source.zip?v=eff627b90664" download>Mechanical detail scripts</a> · <a href="./corvette_zr1x_2027.glb?v=ec328871df09" download>Download GLB</a>
           </div></details>
         </section>
       </details>
@@ -127,7 +127,7 @@
     import {bindHardware} from '/assets/car-detail/american-openings/hardware.js?v=931d0ca22e0e';
     let updateHardware = () => {};
     import * as THREE from '/honda-civic-type-r/vendor/three-r170.js?v=655c60e5';
-    import { frames } from './studio.js?v=6f5cb1bbcb45';
+    import { frames } from './studio.js?v=9399a0d05de1';
     import { createPlanarMirror } from './mirror-reflection.js?v=studio-1';
     const { GLTFLoader, DRACOLoader } = THREE;
 
