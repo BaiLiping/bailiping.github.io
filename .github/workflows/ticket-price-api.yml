@@ -3,7 +3,7 @@ name: Ticket price check (every 12 hours)
 on:
   schedule:
     # 07:17 and 19:17 Stockholm time, 12 hours apart. The 08:17 and 20:17 runs retry
-    # only when the main run failed or GitHub skipped it; otherwise they exit at once.
+    # only when that half-day has no listing yet, including a missed or failed run.
     - cron: '17 7,8,19,20 * * *'
       timezone: Europe/Stockholm
   workflow_dispatch:
@@ -30,7 +30,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          sparse-checkout: tools/ticket-price-monitor
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/ticket-price-monitor/
+            /scripts/watch_api.py
+            /scripts/review_ticket.py
+            /tests/test_ticket_fare.py
       - name: Check the departure cutoff
         id: window
         run: |
@@ -38,20 +43,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Test fare matching and the daily limits
-        run: node --test tools/ticket-price-monitor/check-api-price.test.mjs
       - uses: actions/setup-python@v5
         if: steps.window.outputs.ended == 'false'
         with:
           python-version: '3.12'
+      - name: Test flight matching, fare selection, history and check limits
+        run: |
+          node --test tools/ticket-price-monitor/*.test.mjs
+          python3 -m unittest discover -s tests -p 'test_ticket_fare.py'
       - name: Install the Google Flights reader
         if: steps.window.outputs.ended == 'false'
-        # fli: open-source, keyless reader of Google Flights' public results (MIT). Pinned.
-        run: python -m pip install --disable-pip-version-check --quiet 'flights==0.11.1'
-      - name: Look up the fare
+        # fli builds the public itinerary link. Use Chrome already on the runner.
+        run: python -m pip install --disable-pip-version-check --quiet 'flights==0.11.1' 'playwright==1.65.1'
+      - name: Read the public fare and review the United offer
         id: lookup
         if: steps.window.outputs.ended == 'false'
         env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
           MANUAL_CHECK: ${{ github.event_name == 'workflow_dispatch' }}
         run: node tools/ticket-price-monitor/check-api-price.mjs
@@ -84,6 +92,7 @@ jobs:
           file=tools/ticket-price-monitor/api-prices.json
           stamp=$(jq -r '.last_run.checked_at' "$file")
           echo "Ticket price check: $(jq -r '.last_run.state' "$file") at $stamp" >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.checks[-1] | if .status == "listed" then "USD \(.price) · \(.provider) · \(.review // "source")" else "No price added." end' "$file" >> "$GITHUB_STEP_SUMMARY"
           is_live() {
             curl --fail --silent --max-time 10 "https://bailiping.com/$file?v=$(date +%s)" |
               jq -e --arg stamp "$stamp" '.last_run.checked_at == $stamp' >/dev/null
@@ -97,13 +106,14 @@ jobs:
               gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || true
             fi
           done
-          echo '::warning::The live site has not shown the new check yet. The next Pages build will publish it.'
+          echo '::error::The published feed could not be verified on bailiping.com.'
+          exit 1
       - name: Report a check that did not complete
         if: steps.lookup.outputs.outcome == 'error' || steps.lookup.outputs.outcome == 'budget'
         run: |
           case "${{ steps.lookup.outputs.outcome }}" in
             budget) echo '::error::No price was checked: this month'"'"'s SerpApi search allowance is used up.' ;;
-            *) echo '::error::The Google Flights lookup failed. The retry run an hour later will try again; repeated failures mean the reader needs an update.' ;;
+            *) echo '::error::The live fare could not be verified. No price was added.' ;;
           esac
           exit 1
 

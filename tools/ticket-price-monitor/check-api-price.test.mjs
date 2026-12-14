@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {apiDue, emptyHistory, keylessLookup, listedPrice, migrate, searchFare, searchesThisMonth, slotOf, validateApiHistory} from './check-api-price.mjs';
+import {apiDue, emptyHistory, googleLookup, listedPrice, migrate, searchFare, searchesThisMonth, slotOf, validateApiHistory} from './check-api-price.mjs';
 
 const data = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
 const trip = data.itinerary;
@@ -102,7 +102,9 @@ test('checks run twice a day, 12 hours apart, with one retry per half-day slot',
   assert.equal(slotOf(evening), 'evening');
   assert.equal(apiDue(feed, data, morning), true);
   const row = (at, status, price = null) => ({date: '2026-12-10', slot: slotOf(at), checked_at: new Date(at).toISOString(), status, price, searches: 1, provider: 'serpapi'});
-  feed.checks.push(row(morning, 'error'));
+  feed.checks.push(row(morning, 'no_match'));
+  assert.equal(apiDue(feed, data, morning + 3600_000), true, 'an empty result also gets a retry');
+  feed.checks[0].status = 'error';
   assert.equal(apiDue(feed, data, morning + 3600_000), true, 'the 08:17 retry runs after a failure');
   feed.checks.push(row(morning + 3600_000, 'error'));
   assert.equal(apiDue(feed, data, morning + 2 * 3600_000), false, 'no third attempt in one slot');
@@ -153,20 +155,28 @@ test('the public API history excludes raw provider tokens, secrets and prices on
   feed.checks[0].booking_token = 'fixture';
   assert.throws(() => validateApiHistory(feed, data));
   delete feed.checks[0].booking_token;
+  feed.checks[0].review = 'openai';
+  assert.throws(() => validateApiHistory(feed, data));
+  Object.assign(feed.checks[0], {status: 'listed', price: 905});
+  validateApiHistory(feed, data);
+  feed.checks[0].review = 'untrusted text';
+  assert.throws(() => validateApiHistory(feed, data));
+  delete feed.checks[0].review;
   feed.last_run = {checked_at: '2026-12-10T03:07:00.000Z', state: 'error', message: 'api_key=abc'};
   assert.throws(() => validateApiHistory(feed, data));
 });
 
-test('the keyless reader passes on a listed price and turns anything broken into an error', async () => {
+test('the Google Flights reader passes on a reviewed source price and turns anything broken into an error', async () => {
   const {mkdtempSync, writeFileSync} = await import('node:fs');
   const {join} = await import('node:path');
   const {tmpdir} = await import('node:os');
   const dir = mkdtempSync(join(tmpdir(), 'reader-'));
   const fake = (name, body) => { const file = join(dir, name); writeFileSync(file, body); return file; };
-  assert.deepEqual(keylessLookup(fake('ok.py', 'print("progress")\nprint(\'{"status": "listed", "price": 812.4, "searches": 2, "note": "ok"}\')')),
-    {status: 'listed', price: 812.4, searches: 2, note: 'ok'});
-  assert.equal(keylessLookup(fake('crash.py', 'raise SystemExit(3)')).status, 'error');
-  assert.equal(keylessLookup(fake('junk.py', 'print("<html>")')).status, 'error');
-  assert.equal(keylessLookup(fake('zero.py', 'print(\'{"status": "listed", "price": 0, "searches": 2}\')')).status, 'error');
-  assert.deepEqual(keylessLookup(fake('none.py', 'print(\'{"status": "no_match", "price": 5, "searches": 1}\')')).price, null);
+  assert.deepEqual(googleLookup(fake('ok.py', 'print("progress")\nprint(\'{"status": "listed", "price": 812.4, "searches": 2, "reviewed": true}\')')),
+    {status: 'listed', price: 812.4, searches: 2, review: 'openai'});
+  assert.equal(googleLookup(fake('skip.py', 'print(\'{"status": "listed", "price": 915, "reviewed": false}\')')).review, 'rules');
+  assert.equal(googleLookup(fake('crash.py', 'raise SystemExit(3)')).status, 'error');
+  assert.equal(googleLookup(fake('junk.py', 'print("<html>")')).status, 'error');
+  assert.equal(googleLookup(fake('zero.py', 'print(\'{"status": "listed", "price": 0, "searches": 2}\')')).status, 'error');
+  assert.deepEqual(googleLookup(fake('none.py', 'print(\'{"status": "no_match", "price": 5, "searches": 1}\')')).price, null);
 });

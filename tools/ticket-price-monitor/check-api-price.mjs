@@ -146,7 +146,13 @@ export function validateApiHistory(history, data) {
   assert.ok(Array.isArray(history.checks));
   let previous = -Infinity;
   for (const row of history.checks) {
-    assert.deepEqual(Object.keys(row).sort(), ['checked_at', 'date', 'price', 'provider', 'searches', 'slot', 'status']);
+    const {review, ...fields} = row;
+    assert.deepEqual(Object.keys(fields).sort(), ['checked_at', 'date', 'price', 'provider', 'searches', 'slot', 'status']);
+    if (review !== undefined) {
+      assert.equal(row.provider, 'google_flights');
+      assert.equal(row.status, 'listed');
+      assert.ok(['openai', 'rules'].includes(review));
+    }
     assert.ok(['google_flights', 'serpapi', 'united_search'].includes(row.provider));
     if (row.provider === 'united_search') assert.equal(row.status, 'listed', 'A United search price is only recorded when United lists one');
     const when = checkedAtMillis(row.checked_at);
@@ -162,14 +168,14 @@ export function validateApiHistory(history, data) {
 }
 
 // Two checks a day, 12 hours apart. Each half-day slot gets at most two attempts:
-// the scheduled run and one retry an hour later if the first failed or never ran.
+// the scheduled run and one retry an hour later if the first returned no fare or never ran.
 export function apiDue(history, data, now, {manual = false} = {}) {
   const today = day.format(now);
   if (today < data.monitoring.start_date || today > data.monitoring.end_date || now >= Date.parse(data.itinerary.departure_at)) return false;
   if (manual) return true; // a run started by hand always checks
   const slot = slotOf(now);
   const attempts = history.checks.filter(row => row.date === today && row.slot === slot && row.provider !== 'united_search');
-  if (attempts.some(row => row.status !== 'error')) return false;
+  if (attempts.some(row => row.status === 'listed')) return false;
   return attempts.length < 2;
 }
 
@@ -207,8 +213,8 @@ export function migrate(history) {
   return emptyHistory();
 }
 
-// The keyless reader: the open-source `fli` package reads Google Flights' public results.
-export function keylessLookup(script = fileURLToPath(new URL('google-flights-lookup.py', directory))) {
+// Only a source price and a fixed review status cross into the public feed.
+export function googleLookup(script = fileURLToPath(new URL('../../scripts/review_ticket.py', directory))) {
   let output;
   try {
     output = execFileSync(process.env.PYTHON || 'python3', [script], {encoding: 'utf8', timeout: 240000, stdio: ['ignore', 'pipe', 'inherit']});
@@ -223,7 +229,7 @@ export function keylessLookup(script = fileURLToPath(new URL('google-flights-loo
   const searches = Number.isInteger(result.searches) && result.searches >= 0 && result.searches <= 4 ? result.searches : 0;
   if (result.status === 'listed' && !money(result.price)) return {status: 'error', price: null, searches, note: 'The listed price was not valid.'};
   return {status: result.status, price: result.status === 'listed' ? result.price : null, searches,
-    note: typeof result.note === 'string' ? result.note.slice(0, 160) : ''};
+    review: result.status === 'listed' ? (result.reviewed === true ? 'openai' : 'rules') : undefined};
 }
 
 async function main() {
@@ -242,9 +248,9 @@ async function main() {
   let status;
   let searches = 0;
   let provider = 'google_flights';
-  let note = '';
+  let note, review;
   if (key) {
-    // Optional: a SerpApi key, if one is ever added, is used instead of the keyless reader.
+    // Optional: a SerpApi key, if one is ever added, takes priority over the public booking page.
     provider = 'serpapi';
     const remaining = MONTHLY_SEARCH_BUDGET - searchesThisMonth(history, now);
     if (remaining < 1) {
@@ -261,11 +267,16 @@ async function main() {
       status = 'error';
     }
   } else {
-    ({status, price, searches, note} = keylessLookup());
+    ({status, price, searches, note, review} = googleLookup());
     if (note) console.log(note);
   }
   const checked = new Date();
-  history.checks.push({date: day.format(checked), slot: slotOf(checked), checked_at: checked.toISOString(), status, price, searches, provider});
+  if (checked >= Date.parse(data.itinerary.departure_at)) {
+    setOutput('outcome', 'skipped');
+    return;
+  }
+  history.checks.push({date: day.format(checked), slot: slotOf(checked), checked_at: checked.toISOString(),
+    status, price, searches, provider, ...(review && {review})});
   const message = {
     listed: 'Round-trip price found for all six flights.',
     no_match: 'Google Flights did not list a price for all six flights.',
@@ -274,6 +285,7 @@ async function main() {
   history.last_run = {checked_at: checked.toISOString(), state: status === 'listed' ? 'ok' : status, message};
   save(history, data);
   console.log('Google Flights check: ' + status + (price === null ? '' : ', USD ' + price) + ' (' + searches + ' searches)');
+  if (review) console.log('Fare review: ' + review);
   setOutput('outcome', status);
 }
 

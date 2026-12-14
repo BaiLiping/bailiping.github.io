@@ -117,7 +117,7 @@ test('a failed or overdue automatic check is flagged on the page', () => {
 });
 
 test('a United search price is plotted but never hides a failed automatic check', () => {
-  const data = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
+  const data = baseline;
   const feed = {schema_version: 3, currency: 'USD', schedule: {timezone: 'Europe/Stockholm', times_local: ['07:17', '19:17']}, checks: [
     {date: '2026-12-13', slot: 'evening', checked_at: '2026-12-13T18:24:44.951Z', status: 'error', price: null, searches: 0, provider: 'google_flights'},
     {date: '2026-12-13', slot: 'evening', checked_at: '2026-12-13T19:05:00.000Z', status: 'listed', price: 810, searches: 1, provider: 'united_search'},
