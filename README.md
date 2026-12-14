@@ -158,7 +158,7 @@ for the data schema and publishing checks.
 
 - `/message-passing-tracking/` is an interactive Bento walkthrough of Figure 4 in Meyer et al. (2018), following prediction, association messages, and target existence updates. It is listed under Random thoughts.
 
-- `/factor-graphs/` is an interactive Bento reading of *Factor Graphs and the Sum-Product Algorithm*, with the paper's five-step example, a message inspector, and a factor-sum workbench. It is listed under Random thoughts.
+- `/factor-graphs/` is a 20-slide guide to *Factor Graphs and the Sum-Product Algorithm*. Four interactive examples use a lamp, switches and sensors to explain marginalization, a factor message, the check over all 32 settings and the five rounds in Figure 7. It is listed under Random thoughts.
 
 - `/` is the main website entry point.
 - For topics with both slides and an article, the homepage lists the deck. Companion articles appear on each deck's

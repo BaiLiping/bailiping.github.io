@@ -42,12 +42,24 @@
     for (const name of ['a', 'b', 'q']) if (!Number.isFinite(p[name]) || p[name] < 0 || p[name] > 1) throw new RangeError(`Invalid ${name}`);
     return p;
   }
+  const tables = {
+    D: [[3, 1], [1, 2]],
+    E: [[2, 1], [1, 4]]
+  };
+  // First experiment only. Unknown includes both columns. A known reading
+  // restricts this isolated table, without adding evidence to the full tree.
+  function lampTable(reading = 'unknown') {
+    if (!['unknown', '0', '1'].includes(reading)) throw new RangeError('Invalid reading');
+    const cells = tables.D.map(row => row.map((count, i) => reading === 'unknown' || i === +reading ? count : 0));
+    const weights = cells.map(([a, b]) => a + b);
+    return { cells, weights, total: weights[0] + weights[1], probabilities: normalize(weights) };
+  }
   function factor(f, x, p) {
     if (f === 'A') return x.x1 ? p.a : 1 - p.a;
     if (f === 'B') return x.x2 ? p.b : 1 - p.b;
     if (f === 'C') return x.x3 === (x.x1 ^ x.x2) ? p.q : 1 - p.q;
-    if (f === 'D') return [[3, 1], [1, 2]][x.x3][x.x4];
-    if (f === 'E') return [[2, 1], [1, 4]][x.x3][x.x5];
+    if (f === 'D') return tables.D[x.x3][x.x4];
+    if (f === 'E') return tables.E[x.x3][x.x5];
     throw new Error(`Unknown factor ${f}`);
   }
   function assignments(xs) {
@@ -73,7 +85,10 @@
   }
   function enumerate(input = {}) {
     const p = parameters(input);
-    const rows = assignments(variables).map(x => ({ x, weight: Object.keys(scopes).reduce((w, f) => w * factor(f, x, p), 1) }));
+    const rows = assignments(variables).map(x => {
+      const factors = Object.keys(scopes).map(f => factor(f, x, p));
+      return { x, factors, weight: factors.reduce((w, value) => w * value, 1) };
+    });
     const z = rows.reduce((s, row) => s + row.weight, 0);
     if (!(z > 0)) throw new RangeError('The global function has zero mass');
     const raw = Object.fromEntries(variables.map(v => [v, [0, 1].map(a => rows.reduce((s, r) => s + (r.x[v] === a ? r.weight : 0), 0))]));
@@ -94,5 +109,16 @@
     const maxError = Math.max(...variables.flatMap(v => beliefs[v].map((b, a) => Math.abs(b - exact.beliefs[v][a]))));
     return { p, phases, messages, raw, beliefs, readyAt, exact, maxError };
   }
-  return { defaults, variables, scopes, edges, schedule, key, neighbors, normalize, senderSide, beliefAt, parameters, factor, assignments, message, enumerate, run };
+  // Unpack one product at the centre, one incoming branch at a time.
+  // This is a calculation order, separate from the parallel schedule.
+  function combine(model) {
+    let weights = [1, 1];
+    return ['D', 'E', 'C'].map(f => {
+      const m = model.messages[key(f, 'x3')];
+      const before = weights;
+      weights = before.map((w, i) => w * m.values[i]);
+      return { from: f, message: m.values, before, weights, probabilities: normalize(weights) };
+    });
+  }
+  return { tables, lampTable, combine, defaults, variables, scopes, edges, schedule, key, neighbors, normalize, senderSide, beliefAt, parameters, factor, assignments, message, enumerate, run };
 });

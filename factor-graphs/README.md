@@ -1,16 +1,27 @@
 # Factor graphs and the sum-product algorithm
 
-A 14-slide Bento reading of Kschischang, Frey and Loeliger (2001), focused on Example 1, equations (2)–(6), and the five-step schedule in Figure 7 / Section II-D.
+[Open the presentation](https://bailiping.com/factor-graphs/) or [read the worked calculations](https://bailiping.com/factor-graphs/study.html). The 20 slides follow Example 1, equations (1)–(6) and Figure 7 in [Kschischang, Frey and Loeliger (2001)](https://doi.org/10.1109/18.910572). The lamp story, binary states and all weights are teaching choices.
 
-- Public entry: `/factor-graphs/`, linked under Random thoughts.
-- `deck.mjs`: authored slide content, diagrams, notes and inline-live mapping.
-- `build.mjs`: replaces the readable payload in the existing VI/EM Bento shell, preserves its compressed runtime, and produces `index.html` and `study.html`.
-- `model.js`: pure finite-state factor/message arithmetic and independent exhaustive inference.
-- `graph.js`: graph coordinates and renderer, shared by the static and live versions.
-- `live/`: schedule stepper, message inspector and factor-sum workbench.
+## Presenting the example
 
-Run `node factor-graphs/build.mjs` and `node --test factor-graphs/test.cjs` from the site root. Serve the repository over HTTP for the live regions. No build dependencies are required. Math uses the existing pinned MathJax 3.2.2 integration.
+Use the arrow keys between slides. Each lab follows its introduction and opens at step 1 with the default weights. In a lab, Next step advances the calculation, Page Up and Page Down change slides, and Escape returns keyboard focus to the deck.
 
-The graph and message schedule match the paper. Binary alphabets and all numerical factor values are explicitly labeled teaching choices. The fixed matrix rows index x3; columns index x4 or x5. BP keeps unnormalized messages to match the paper. The schedule opens at its central exchange (step 3); Reset starts at the leaves. Selecting an arrow reveals its input vectors, contributing factors and term-by-term calculation for either output state. Selecting a variable explains its normalized incoming-message product. Intermediate beliefs are explicitly labeled partial, with the number of received inputs; they become exact once every input arrives. Every final marginal is checked against all 32 joint configurations.
+| Slide | Direct route for testing | What to try |
+| --- | --- | --- |
+| 4 | `live/?demo=lamp` | Sum the two rows of seven snapshots. A known sensor reading restricts the isolated table to one column. |
+| 10 | `live/?demo=factor` | Fix the lamp state and add the four switch products. At XOR agreement 0.5 both entries equal 0.5. |
+| 12 | `live/?demo=combine` | Multiply the three messages, normalize and select any of the 32 settings to inspect its five factors. |
+| 15 | `live/?demo=schedule` | Play the five rounds or inspect each arrow. Select a variable to see the inputs it has received and when its marginal becomes exact. |
 
-Source: https://doi.org/10.1109/18.910572. The locally supplied licensed PDF is not redistributed.
+The full tree uses unknown readings. Rows in the sensor tables index the lamp, and columns index the corresponding sensor. These weights need no row normalization. Their row sums are the two sensor messages. With the default weights, the lamp totals are 5.664 and 7.920, giving an on probability of 7.920 / 13.584, about 58.3%. The 0.528 entry from the switch branch is only one of the three inputs.
+
+## Source and verification
+
+- `deck.mjs` owns the Bento objects, chapter links, speaker notes and four live pairs. `build.mjs` preserves the shared runtime, applies saved authoring edits and generates both HTML pages.
+- `model.js` computes factor values, the five parallel rounds, partial beliefs and direct enumeration. `graph.js` shares the tree layout between slides, labs and reading notes.
+- `live/app.js` manages controls. `live/examples.js` and `live/schedule.js` render the calculations. The four PNG fallbacks show the initial embedded views at 1136 × 475 CSS pixels and double density. They also appear in print.
+- `test.cjs` checks every directed message against its own subtree, tests randomized and boundary weights, and independently verifies all 32 default configurations with integer arithmetic.
+
+From the site root run `node factor-graphs/build.mjs` and `node --test factor-graphs/test.cjs`. Serve the root with `python3 -m http.server 8793 --bind 127.0.0.1`. Run `node factor-graphs/browser-test.cjs` with Playwright available on `NODE_PATH`. Optional environment variables are `BP_CHROMIUM` for the browser executable, `BP_BASE_URL` for the deck URL including the trailing slash and `BP_QA_DIR` for output outside the checkout.
+
+To refresh a fallback after changing a lab, open its direct route with `&embed=region` in Chromium at the dimensions above, wait for MathJax to finish and capture the viewport as `fallback/<demo>.png`. Rebuild and run the visual checks. The paper is linked at its source and is not included in the repository.

@@ -52,3 +52,43 @@ test('The two central messages summarize disjoint factor sets',()=>{
   assert.deepEqual(before.messages['x3>C'].values,after.messages['x3>C'].values);
   assert.notDeepEqual(before.messages['C>x3'].values,after.messages['C>x3'].values);
 });
+
+test('The lamp table distinguishes a missing reading from a fixed reading',()=>{
+  const counts=BP.lampTable();
+  assert.deepEqual(counts.weights,[4,3]);
+  close(counts.probabilities[1],3/7);
+  close(BP.lampTable('0').probabilities[1],1/4);
+  close(BP.lampTable('1').probabilities[1],2/3);
+  assert.throws(()=>BP.lampTable('2'),RangeError);
+  assert.deepEqual(BP.run().messages['D>x3'].values,counts.weights);
+});
+test('Every revealed switch sum is the sum of the visible products',()=>{
+  const rows=BP.run().messages['C>x3'].terms;
+  const cumulative=entries=>entries.map((_,i)=>entries.slice(0,i+1).reduce((s,r)=>s+r.weight,0));
+  [[.238,.301,.319,.472],[.042,.399,.501,.528]].forEach((expected,state)=>{
+    cumulative(rows[state]).forEach((v,i)=>close(v,expected[i]));
+  });
+});
+test('Branch products give the displayed lamp weights and normalize to the joint result',()=>{
+  const model=BP.run(),stages=BP.combine(model);
+  assert.deepEqual(stages.map(s=>s.from),['D','E','C']);
+  [[4,3],[12,15],[5.664,7.92]].forEach((weights,i)=>weights.forEach((v,j)=>close(v,stages[i].weights[j])));
+  close(stages[2].probabilities[1],.5830388692579506);
+  close(model.exact.rows.find(r=>Object.values(r.x).join('')==='01111').weight,2.856);
+  assert.equal(model.exact.rows.filter(r=>r.x.x3).length,16);
+});
+test('Independent integer-weight enumeration reproduces all 32 example weights and five marginals',()=>{
+  // These integer tables are the values printed in the lesson, scaled by 10, 10 and 100.
+  const sums=Array.from({length:5},()=>[0,0]), model=BP.run();
+  for(let n=0;n<32;n++){
+    const bits=n.toString(2).padStart(5,'0').split('').map(Number);
+    const [a,b,t,d,e]=bits;
+    const w=[7,3][a]*[4,6][b]*(Number(a!==b)===t?85:15)*[3,1,1,2][2*t+d]*[2,1,1,4][2*t+e];
+    close(model.exact.rows[n].weight,w/10000);
+    bits.forEach((v,i)=>sums[i][v]+=w);
+  }
+  assert.deepEqual(sums,[[95970,39870],[52320,83520],[56640,79200],[68880,66960],[53600,82240]]);
+  for(const [i,v] of BP.variables.entries()){
+    for(const state of [0,1])close(model.beliefs[v][state],sums[i][state]/135840);
+  }
+});

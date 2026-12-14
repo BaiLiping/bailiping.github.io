@@ -2,6 +2,13 @@
 // Shared by the static installer and decks with an authoring/build pipeline.
 const home = { label: 'All topics', href: '/' };
 export const deckExtensions = {
+  'factor-graphs': {
+    label: 'Factor graphs',
+    resources: [
+      { title: 'Worked calculations and reading notes', href: '/factor-graphs/study.html', description: 'Review the lamp example, both message rules and the numerical checks on one printable page.' },
+      { title: 'Message passing for multitarget tracking', href: '/message-passing-tracking/', description: 'Follow messages between tracks and measurements in a data association problem.' }
+    ]
+  },
   'jpda-slides': {
     label: 'Joint probabilistic data association',
     resources: [
