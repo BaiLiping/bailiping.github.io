@@ -1,7 +1,8 @@
 [
   {
-    "slide": "score-live",
-    "introSlide": "quartic-matrix",
+    "slide": "two-doors-live",
+    "introSlide": "two-doors",
+    "slideIndex": 3,
     "inline": true,
     "layout": "region",
     "bounds": {
@@ -10,18 +11,78 @@
       "width": 1136,
       "height": 475
     },
-    "src": "./live/?lab=score&embed=1",
-    "source": "./live/?lab=score",
-    "title": "Fit the score from seven moments",
-    "sandbox": "allow-scripts allow-same-origin allow-top-navigation-by-user-activation",
+    "src": "./live/?lab=shape&embed=region",
+    "source": "./live/?lab=shape",
+    "title": "Can the average put you in the wrong place?",
+    "sandbox": "allow-scripts",
     "hideSource": true,
     "readyMessage": true,
-    "unloadWhenHidden": true,
-    "slideIndex": 10
+    "unloadWhenHidden": true
+  },
+  {
+    "slide": "probe-live",
+    "introSlide": "score",
+    "slideIndex": 5,
+    "inline": true,
+    "layout": "region",
+    "bounds": {
+      "x": 72,
+      "y": 180,
+      "width": 1136,
+      "height": 475
+    },
+    "src": "./live/?lab=probe&embed=region",
+    "source": "./live/?lab=probe",
+    "title": "Which way is uphill?",
+    "sandbox": "allow-scripts",
+    "hideSource": true,
+    "readyMessage": true,
+    "unloadWhenHidden": true
+  },
+  {
+    "slide": "balance-live",
+    "introSlide": "gaussian-numbers",
+    "slideIndex": 8,
+    "inline": true,
+    "layout": "region",
+    "bounds": {
+      "x": 72,
+      "y": 180,
+      "width": 1136,
+      "height": 475
+    },
+    "src": "./live/?lab=balance&embed=region",
+    "source": "./live/?lab=balance",
+    "title": "Where do the two scores cancel?",
+    "sandbox": "allow-scripts",
+    "hideSource": true,
+    "readyMessage": true,
+    "unloadWhenHidden": true
+  },
+  {
+    "slide": "score-live",
+    "introSlide": "quartic-matrix",
+    "slideIndex": 12,
+    "inline": true,
+    "layout": "region",
+    "bounds": {
+      "x": 72,
+      "y": 180,
+      "width": 1136,
+      "height": 475
+    },
+    "src": "./live/?lab=score&embed=region",
+    "source": "./live/?lab=score",
+    "title": "Can seven moments recover the curve?",
+    "sandbox": "allow-scripts",
+    "hideSource": true,
+    "readyMessage": true,
+    "unloadWhenHidden": true
   },
   {
     "slide": "closure-live",
     "introSlide": "quartic-closure",
+    "slideIndex": 16,
     "inline": true,
     "layout": "region",
     "bounds": {
@@ -30,18 +91,18 @@
       "width": 1136,
       "height": 475
     },
-    "src": "./live/?lab=closure&embed=1",
+    "src": "./live/?lab=closure&embed=region",
     "source": "./live/?lab=closure",
-    "title": "Recover the missing moments",
-    "sandbox": "allow-scripts allow-same-origin allow-top-navigation-by-user-activation",
+    "title": "Can the score supply a missing moment?",
+    "sandbox": "allow-scripts",
     "hideSource": true,
     "readyMessage": true,
-    "unloadWhenHidden": true,
-    "slideIndex": 15
+    "unloadWhenHidden": true
   },
   {
     "slide": "update-live",
     "introSlide": "scalar-update",
+    "slideIndex": 18,
     "inline": true,
     "layout": "region",
     "bounds": {
@@ -50,13 +111,52 @@
       "width": 1136,
       "height": 475
     },
-    "src": "./live/?lab=update&embed=1",
+    "src": "./live/?lab=update&embed=region",
     "source": "./live/?lab=update",
-    "title": "Watch a measurement reshape the belief",
-    "sandbox": "allow-scripts allow-same-origin allow-top-navigation-by-user-activation",
+    "title": "Which door does the measurement favor?",
+    "sandbox": "allow-scripts",
     "hideSource": true,
     "readyMessage": true,
-    "unloadWhenHidden": true,
-    "slideIndex": 19
+    "unloadWhenHidden": true
+  },
+  {
+    "slide": "recovery-live",
+    "introSlide": "posterior-recovery",
+    "slideIndex": 20,
+    "inline": true,
+    "layout": "region",
+    "bounds": {
+      "x": 72,
+      "y": 180,
+      "width": 1136,
+      "height": 475
+    },
+    "src": "./live/?lab=recovery&embed=region",
+    "source": "./live/?lab=recovery",
+    "title": "Does a solved equation guarantee a good estimate?",
+    "sandbox": "allow-scripts",
+    "hideSource": true,
+    "readyMessage": true,
+    "unloadWhenHidden": true
+  },
+  {
+    "slide": "track-live",
+    "introSlide": "algorithm",
+    "slideIndex": 22,
+    "inline": true,
+    "layout": "region",
+    "bounds": {
+      "x": 72,
+      "y": 180,
+      "width": 1136,
+      "height": 475
+    },
+    "src": "./live/?lab=track&embed=region",
+    "source": "./live/?lab=track",
+    "title": "Follow one observation through the filter.",
+    "sandbox": "allow-scripts",
+    "hideSource": true,
+    "readyMessage": true,
+    "unloadWhenHidden": true
   }
 ]

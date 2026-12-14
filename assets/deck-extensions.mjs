@@ -2,6 +2,13 @@
 // Shared by the static installer and decks with an authoring/build pipeline.
 const home = { label: 'All topics', href: '/' };
 export const deckExtensions = {
+  'score-kalman-filter': {
+    label: 'The Score Kalman Filter',
+    resources: [
+      { title: 'Reading notes', href: '/score-kalman-filter/study.html', description: 'Read the worked examples, speaker notes and source links at your own pace.' },
+      { title: 'Interactive experiments', href: '/score-kalman-filter/live/', description: 'Explore the eight experiments together, with extra numerical details below the plots.' }
+    ]
+  },
   'slam-slides': {
     label: 'SLAM',
     resources: [

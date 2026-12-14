@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Score Kalman Filter · Equation Lab | Bai Liping</title>
+  <meta name="description" content="Eight experiments on uncertainty, score matching, Stein closure, Bayesian updates and nonlinear tracking.">
+  <script src="../../assets/interactive-slide-system.js"></script>
+  <link rel="stylesheet" href="../../assets/deck-theme.css">
+  <link rel="stylesheet" href="../../assets/interactive-slide-system.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+  <script defer src="../../assets/bento-inline-frame.js"></script>
+</head>
+<body data-interactive-slides="score-kalman">
+  <header>
+    <div><a id="back" href="../">Back to slides</a><a href="https://arxiv.org/abs/2605.16644v2">Iwasaki et al. · arXiv v2</a></div>
+    <nav aria-label="Experiments"></nav>
+    <h1></h1>
+    <p id="prompt"></p>
+  </header>
+  <main>
+    <section id="plots" aria-label="Experiment plots"></section>
+    <aside aria-label="Controls and results">
+      <div class="top"><h2 id="control-title"></h2><button id="reset">Reset</button></div>
+      <div id="controls"></div>
+      <div id="answer" aria-live="polite" aria-atomic="true"></div>
+    </aside>
+  </main>
+  <footer>
+    <a id="read" href="../study.html">Read the explanation</a>
+    <p id="method"></p>
+    <div id="detail"></div>
+  </footer>
+</body>
+</html>

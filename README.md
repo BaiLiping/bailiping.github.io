@@ -127,6 +127,8 @@ for the data schema and publishing checks.
 
 ## Structure
 
+- `/score-kalman-filter/` is a 48-slide visual introduction to the Score Kalman filter. Eight experiments connect the shape of a belief to score matching, Stein closure and nonlinear tracking. See the [lesson guide](score-kalman-filter/README.md) for the numerical assumptions and rebuild steps.
+
 - `/gaussian-splatting-training/` is a 39-slide Bento lesson on the original 3DGS photometric loss, alpha-compositing gradients, continuous optimization, adaptive density control and joint pose–splat estimation. The joint section compares the original photometric objective with MonoGS tracking and mapping losses, traces gradients into pose and splat parameters, and explains differentiability limits and gauge freedoms. Two computed labs fit anisotropic 2D splats and resolve a single-camera depth ambiguity. Expanded reading notes and a per-pixel contribution inspector explain the equations. It is listed under SLAM and complements the existing `/3dgs/` overview. Build commands and numerical checks are in `gaussian-splatting-training/README.md`.
 
 - `/latent-field-tracking/` is a paper walkthrough of Wei, Rao and Meyer, arXiv:2610.38898v1, with embedded complex-array likelihood and online power-field learning demos. It is listed under Random thoughts. The browser examples are simplified teaching models, distinct from the paper's tracker and benchmark experiments. Build instructions and numerical checks are in `latent-field-tracking/README.md`.

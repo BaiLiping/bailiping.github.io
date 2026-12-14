@@ -276,3 +276,12 @@ html.is-bento-embedded body[data-interactive-slides="frame-registration"] .metri
     transition-duration: .01ms !important;
   }
 }
+
+body[data-interactive-slides="score-kalman"] {
+  --interactive-paper: #fffefb;
+  --interactive-ink: #203129;
+  --interactive-muted: #66756e;
+  --interactive-rule: #d8ded7;
+  --interactive-accent: #2f6b4f;
+  --interactive-accent-soft: #e7f0ea;
+}
