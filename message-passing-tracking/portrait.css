@@ -1,0 +1,73 @@
+/* Keep the current lab in its original frame and give it a phone-sized viewport. */
+#tracking-pager{display:none}
+@media screen and (max-width:760px) and (orientation:portrait){
+  body:not([data-bailiping-editor]):has(.reveal-scroll:not(.overview) section.present) #tracking-pager{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    position:fixed;inset:auto 0 0;z-index:2147483640;padding:9px 14px calc(9px + env(safe-area-inset-bottom));
+    color:#203129;background:#fffefb;border-top:1px solid #d8ded7;
+    font:600 14px/1.2 -apple-system,BlinkMacSystemFont,sans-serif
+  }
+  #tracking-pager button{width:53px;height:42px;border:1px solid #d8ded7;background:#f7f5ef;color:#2f6b4f;border-radius:8px;font-size:21px}
+  #tracking-pager button:disabled{opacity:.38}
+  #tracking-pager a{color:#2f6b4f;text-underline-offset:3px}
+  .reveal-scroll:not(.overview) section.present:has([data-experiment] iframe[data-ready]){
+    inset:0!important;transform:none!important;width:100%!important;height:100%!important
+  }
+  .reveal-scroll:not(.overview) section.present .bento-slide[data-experiment]:has(iframe[data-ready]){
+    width:100%!important;height:100%!important;background:#f7f5ef!important;
+    display:block!important
+  }
+  .reveal-scroll:not(.overview) section.present [data-experiment]:has(iframe[data-ready])>*:not(.companion-demo-stage){
+    display:none!important
+  }
+  .reveal-scroll:not(.overview) section.present [data-experiment]:has(iframe[data-ready])::before{
+    content:attr(data-experiment);display:flex;align-items:center;padding:0 16px;height:62px;
+    color:#203129;font:700 19px/1.16 Georgia,serif;text-align:left;letter-spacing:normal
+  }
+  .reveal-scroll:not(.overview) section.present [data-experiment] .companion-demo-stage:has(iframe[data-ready]){
+    top:62px!important;left:8px!important;width:calc(100% - 16px)!important;
+    height:calc(100% - 123px - env(safe-area-inset-bottom))!important
+  }
+}
+
+.phone-note{display:none}
+@media screen and (max-width:760px) and (orientation:portrait){
+  #tracking-pager .contents{width:auto;padding:0 6px;border:0;background:transparent;font:inherit}
+  .reveal-scroll .scroll-page-content:has(.phone-note)>section{visibility:hidden!important}
+  .reveal-scroll .scroll-page-content .phone-note{
+    display:block;position:absolute;inset:0 0 calc(62px + env(safe-area-inset-bottom)) 0;
+    overflow:auto;box-sizing:border-box;touch-action:auto;
+    padding:24px 21px;background:#f7f5ef;color:#203129;text-align:left;
+    font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    letter-spacing:normal
+  }
+  .reveal .phone-note h2,.reveal .phone-note h3{
+    font:700 29px/1.1 'Source Serif 4',Georgia,serif;text-align:left;color:#203129;letter-spacing:-.4px;
+    text-transform:none;margin:0 0 15px
+  }
+  .reveal .phone-note h3{font-size:26px;margin-top:30px;color:#2f6b4f}
+  .reveal .phone-note :is(p,.block,ol){margin:12px 0}
+  .reveal .phone-note .subtitle{color:#54665d;border-bottom:1px solid #cdd7d0;padding-bottom:18px;margin-bottom:20px}
+  .reveal .phone-note .label,.reveal .phone-note footer{
+    font:600 12px/1.35 'IBM Plex Mono',monospace;color:#2f6b4f;margin:25px 0 8px
+  }
+  .reveal .phone-note nav{display:grid;gap:8px;margin:22px 0}
+  .reveal .phone-note a{color:#2f6b4f;text-decoration:underline;text-underline-offset:3px}
+  .reveal .phone-note nav a{
+    display:block;padding:11px 15px;background:#e7f0ea;border-radius:8px;text-decoration:none;font-weight:600
+  }
+  .reveal .phone-note nav a::after{content:"→";float:right}
+  .reveal .phone-note .scroll,.reveal .phone-note .math-display,.reveal .phone-note .diagram{
+    overflow-x:auto;margin:14px 0;background:#fffefb;border-radius:9px
+  }
+  .reveal .phone-note .diagram>svg{width:100%;display:block}
+  .reveal .phone-note .math-display{padding:12px 5px;text-align:center}
+  .reveal .phone-note .node-label,.reveal .phone-note .constraint-label{font-size:19px;text-align:center;line-height:1.2}
+  .reveal .phone-note .constraint-label{font-size:16px}
+  .reveal .phone-note .time-label{font-size:12px}
+  .reveal .phone-note table{border-collapse:collapse;font-size:14px;width:100%;font-variant-numeric:tabular-nums}
+  .reveal .phone-note :is(th,td){padding:8px 6px;border-bottom:1px solid #d8ded7}
+  .reveal .phone-note th{background:#e7f0ea}
+  .reveal .phone-note ol{padding-left:22px}
+  .reveal .phone-note li{margin:12px 0}
+}

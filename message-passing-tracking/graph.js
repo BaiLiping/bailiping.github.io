@@ -5,7 +5,9 @@
     for(const [prefix,x,kind,label] of [['prev',30,'variable',R`y_-^{${i+1}}`],['f',100,'transition',R`f^{${i+1}}`],['y',177,'variable',R`\underline y^{${i+1}}`],['q',252,'factor',R`q^{${i+1}}`],['a',328,'variable',R`a^{${i+1}}`],['b',570,'variable',R`b^{${i+1}}`],['v',643,'factor',R`v^{${i+1}}`],['new',723,'variable',R`\overline y^{${i+1}}`]])nodes[prefix+i]={x,y,kind,label,...(['prev','f','y','q','a'].includes(prefix)?{j:i}:{m:i})};
     for(const [from,to] of [[`prev${i}`,`f${i}`],[`f${i}`,`y${i}`],[`y${i}`,`q${i}`],[`q${i}`,`a${i}`],[`b${i}`,`v${i}`],[`v${i}`,`new${i}`]])edges.push([from,to]);
   }
-  const positions=[[[449,60],[421,127]],[[477,169],[449,235]]];
+  // Keep both diagonal constraints to the left of the crossing. A line
+  // through an unrelated square would visually create a spurious edge.
+  const positions=[[[449,60],[395,113]],[[395,182],[449,235]]];
   for(let j=0;j<2;j++)for(let m=0;m<2;m++){
     const [x,y]=positions[j][m],id=`psi${j}${m}`;nodes[id]={x,y,kind:'constraint',label:R`\Psi^{${j+1},${m+1}}`,j,m};edges.push([`a${j}`,id],[id,`b${m}`]);
   }
@@ -43,14 +45,15 @@
   function svg({step={id:'none'},j=0,m=0,kind='legacy',interactive=true}={},math=s=>`<span class="math-tex math-inline">\\(${s}\\)</span>`){
     const active=paths(step,j,m),incoming=inputs(step,j,m,kind),seen=new Set(active.flat());
     if(step.id==='belief')seen.add(kind==='legacy'?`y${j}`:`new${m}`);
-    let s='<svg viewBox="0 0 760 280" role="group" aria-label="Figure 4, two legacy targets and two measurements"><defs><marker id="out-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c16023"/></marker><marker id="in-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#168078"/></marker></defs>';
-    s+='<path d="M 64 33 V 261" stroke="#cad6dd" stroke-dasharray="5 5"/><text x="9" y="19" class="time-label">Previous</text><text x="98" y="19" class="time-label">Current scan · legacy targets</text><text x="526" y="19" class="time-label">Measurements → possible new targets</text>';
-    for(const [a,b] of edges)s+=`<line x1="${nodes[a].x}" y1="${nodes[a].y}" x2="${nodes[b].x}" y2="${nodes[b].y}" stroke="#d6e0e7" stroke-width="2"/>`;
-    for(const [list,color,marker,cls] of [[incoming,'#168078','in-arrow','input-path'],[active,'#c16023','out-arrow','active-path']])for(const [a,b] of list){const p=segment(a,b);s+=`<line class="${cls}" data-from="${a}" data-to="${b}" x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke="${color}" stroke-width="3.3" marker-end="url(#${marker})"/>`;}
+    let s='<svg viewBox="0 0 760 280" role="group" aria-label="Figure 4, two legacy targets and two measurements"><defs><marker id="out-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a94f2a"/></marker><marker id="in-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2f6b4f"/></marker></defs>';
+    s+='<path d="M 64 33 V 261" stroke="#cbd6cd" stroke-dasharray="5 5"/><text x="9" y="19" class="time-label">Previous</text><text x="98" y="19" class="time-label">Current scan · legacy targets</text><text x="526" y="19" class="time-label">Measurements → possible new targets</text>';
+    for(const [a,b] of edges)s+=`<line x1="${nodes[a].x}" y1="${nodes[a].y}" x2="${nodes[b].x}" y2="${nodes[b].y}" stroke="#cbd6cd" stroke-width="2"/>`;
+    for(const [list,color,marker,cls] of [[incoming,'#2f6b4f','in-arrow','input-path'],[active,'#a94f2a','out-arrow','active-path']])for(const [a,b] of list){const p=segment(a,b);s+=`<line class="${cls}" data-from="${a}" data-to="${b}" x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke="${color}" stroke-width="3.3" marker-end="url(#${marker})"/>`;}
     for(const [id,n] of Object.entries(nodes)){
-      const circle=n.kind==='variable',size=n.kind==='constraint'?12:28,activeNode=seen.has(id),stroke=activeNode?'#c16023':'#405769',fill=n.kind==='transition'?'#cae2ce':circle?'#fff':'#f4d3d2';
-      s+=`<g class="graph-node" ${interactive?`role="button" tabindex="0" aria-label="Inspect ${id}" data-node="${id}"`:''} ${n.j!==undefined?`data-j="${n.j}"`:''} ${n.m!==undefined?`data-m="${n.m}"`:''}><title>${n.j!==undefined?'Legacy '+(n.j+1):''}${n.m!==undefined?' measurement '+(n.m+1):''}</title>`;
-      if(activeNode)s+=`<circle cx="${n.x}" cy="${n.y}" r="24" fill="#fff1e6"/>`;
+      const circle=n.kind==='variable',size=n.kind==='constraint'?12:28,activeNode=seen.has(id),stroke=activeNode?'#a94f2a':'#3e5449',fill=n.kind==='transition'?'#cae2ce':circle?'#fff':'#f6ddce';
+      s+=`<g class="graph-node" ${interactive?`role="button" tabindex="0" aria-label="Inspect ${n.j!==undefined?'track '+(n.j+1):''}${n.m!==undefined?' reading '+(n.m+1):''} at ${n.kind}" data-node="${id}"`:''} ${n.j!==undefined?`data-j="${n.j}"`:''} ${n.m!==undefined?`data-m="${n.m}"`:''}><title>${n.j!==undefined?'Legacy '+(n.j+1):''}${n.m!==undefined?' measurement '+(n.m+1):''}</title>`;
+      if(interactive)s+=`<circle cx="${n.x}" cy="${n.y}" r="23" fill="transparent"/>`;
+      if(activeNode)s+=`<circle cx="${n.x}" cy="${n.y}" r="24" fill="#f5e8df" fill-opacity="0.5"/>`;
       s+=circle?`<circle cx="${n.x}" cy="${n.y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="${activeNode?2:1.4}"/>`:`<rect x="${n.x-size/2}" y="${n.y-size/2}" width="${size}" height="${size}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="${activeNode?2:1.2}"/>`;
       const labelY=n.kind==='constraint'?n.y-34:n.y-12;
       s+=`<foreignObject x="${n.x-37}" y="${labelY}" width="74" height="31"><div xmlns="http://www.w3.org/1999/xhtml" class="node-label ${n.kind==='constraint'?'constraint-label':''}">${math(n.label)}</div></foreignObject></g>`;

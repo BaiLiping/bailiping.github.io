@@ -39,3 +39,66 @@ test('Bounds, normalization and causal effects hold across controls',()=>{
  const a=M.run(),b=M.run({z2:1});assert.notDeepEqual(a.beta,b.beta);assert.deepEqual(a.alpha,b.alpha);
  assert.ok(M.run({iterations:15}).da.rounds.at(-1).delta<1e-9);
 });
+test('The first ratios use every nonmatching alternative in the 2019 errata',()=>{
+ for(const z2 of [-.2,.3,.62,1,1.2]){
+  const r=M.run({z2});
+  for(let j=0;j<2;j++)for(let m=0;m<2;m++){
+   const denominator=r.beta[j][0]+r.beta[j][2-m];
+   const start=r.da.initial[j][m];
+   close(start.scale,denominator);
+   close(start.values[j+1],r.beta[j][m+1]/denominator);
+   close(start.values[0],1);close(start.values[2-j],1);
+  }
+  const t=M.trace(r);
+  close(t.reply,1/(r.xi[0][0]+t.rival));
+  close(t.updated,r.beta[0][1]/(r.beta[0][0]+r.beta[0][2]*t.other));
+  close(t.sweepBeliefs[0][1],r.beta[0][1]*t.reply/(r.beta[0][0]+r.beta[0][1]*t.reply+r.beta[0][2]*t.other));
+ }
+});
+test('Every position on the slider agrees across the scan, message and exact labs',()=>{
+ for(let z=-20;z<=120;z++){
+  const r=M.run({z2:z/100}),t=M.trace(r);
+  for(const [j,row] of r.beta.entries())r.z.forEach((v,m)=>close(M.detectionDensity(r,j,v)/M.clutter,row[m+1]));
+  for(const [i,p] of t.sweepBeliefs.entries()){
+   const stop=M.run({z2:z/100,iterations:i+1});
+   p.forEach((v,k)=>close(v,stop.da.aBeliefs[0][k]));
+  }
+  assert.equal(t.matrix.flat().filter(Boolean).length,7);
+  t.matrix.forEach((cells,a)=>{
+   close(M.sum(cells.filter(Boolean).map(v=>v.probability)),r.exact.aBeliefs[0][a]);
+   cells.forEach((entry,b)=>assert.equal(!entry,a===b&&a!==0));
+  });
+  close(t.miss+r.da.aBeliefs[0][1]+r.da.aBeliefs[0][2],1-r.legacy[0][0]);
+  const longer=M.run({z2:z/100,iterations:12});
+  assert.deepEqual(r.exact,longer.exact);
+ }
+});
+test('Coincident readings are exchangeable, and assignment and existence are distinct',()=>{
+ const same=M.run({z2:.3});
+ for(const rows of [same.da.aBeliefs,same.exact.aBeliefs])for(const v of rows)close(v[1],v[2]);
+ const r=M.run();
+ close(r.da.aBeliefs[0][1],.5234446441445693);
+ close(r.exact.aBeliefs[0][1],.5218396342100337);
+ close(1-r.legacy[0][0],.8477181873203741);
+ close(1-r.exact.legacy[0][0],.8572922603672517);
+ for(const model of [r,r.exact]){
+  const beliefs=model.da||model;
+  for(let j=0;j<2;j++){
+   const miss=beliefs.aBeliefs[j][0]*(1-r.alpha[j][0])*(1-r.p.pD)/r.beta[j][0];
+   close(1-model.legacy[j][0],M.sum(beliefs.aBeliefs[j].slice(1))+miss);
+   close(1-model.newTargets[j][0],beliefs.bBeliefs[j][0]*(r.xi[j][0]-1)/r.xi[j][0]);
+  }
+ }
+});
+test('No association edge passes through an unrelated factor or variable',()=>{
+ const {nodes,edges}=require('./graph.js');
+ for(const [a,b] of edges){
+  const u=nodes[a],v=nodes[b],dx=v.x-u.x,dy=v.y-u.y;
+  for(const [id,p] of Object.entries(nodes)){
+   if(id===a||id===b)continue;
+   const t=Math.max(0,Math.min(1,((p.x-u.x)*dx+(p.y-u.y)*dy)/(dx*dx+dy*dy)));
+   const distance=Math.hypot(u.x+t*dx-p.x,u.y+t*dy-p.y);
+   assert.ok(distance>(p.kind==='constraint'?10:20),a+' to '+b+' crosses '+id);
+  }
+ }
+});

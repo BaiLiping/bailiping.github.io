@@ -2,6 +2,13 @@
 // Shared by the static installer and decks with an authoring/build pipeline.
 const home = { label: 'All topics', href: '/' };
 export const deckExtensions = {
+  'message-passing-tracking': {
+    label: 'Message passing for multitarget tracking',
+    resources: [
+      { title: 'Worked example and calculations', href: '/message-passing-tracking/study.html', description: 'Check the first exchange, the seven assignments and the four existence probabilities in a printable guide.' },
+      { title: 'Factor graphs and the sum-product algorithm', href: '/factor-graphs/', description: 'Practice the same rules on a tree, where a full pass gives exact probabilities.' }
+    ]
+  },
   'factor-graphs': {
     label: 'Factor graphs',
     resources: [

@@ -19,6 +19,7 @@
       const raw=Array.from({length:toB?J+1:M+1},(_,v)=>sum(c.map((w,s)=>w*(toB?psi(j,m,s,v):psi(j,m,v,s)))));
       return {raw,values:raw.map(w=>w/raw[0]),scale:raw[0]};
     };
+    // Eq. (29), equivalently the corrected ratio on p. 232 of the 2019 errata.
     const initial=matrix(J,M,(j,m)=>message(beta[j],j,m,true));
     let phi=initial.map(row=>row.map(v=>v.values)),nu;
     const rounds=[];
@@ -66,6 +67,26 @@
     const maxError=Math.max(...legacy.flatMap((row,j)=>row.map((w,y)=>Math.abs(w-exact.legacy[j][y]))),...newTargets.flatMap((row,m)=>row.map((w,y)=>Math.abs(w-exact.newTargets[m][y]))));
     return {p,z,L,alpha,q,v,beta,xi,da,gamma,zeta,legacy,newTargets,exact,maxError};
   }
+  // Joint mass of a detection at z and survival, before association.
+  // Its integral over z is pD times the predicted probability of existence.
+  function detectionDensity(r,j,z){
+    return r.p.pD*sum(r.alpha[j].slice(1).map((w,x)=>w*likelihood(z,x)));
+  }
+  // Inspect the same event throughout the three guided examples.
+  // In each sweep nu arrives first, then phi. Use only incoming nu for P(a).
+  function trace(r){
+    const first=r.da.rounds[0];
+    const initial=r.da.initial.map(row=>row[0].values);
+    const rival=initial[1][2],reply=first.nu[0][0][1],other=first.nu[0][1][2];
+    const updated=first.phi[0][0][1];
+    const miss=r.da.aBeliefs[0][0]*(1-r.alpha[0][0])*(1-r.p.pD)/r.beta[0][0];
+    const weights=r.beta.map((v,j)=>v.map((w,a)=>w*r.da.kappa[j][a]));
+    const sweepBeliefs=r.da.rounds.map(round=>normalize(r.beta[0].map((w,a)=>
+      w*product(round.nu[0].map(v=>v[a])))));
+    const matrix=Array.from({length:3},(_,a)=>Array.from({length:3},(_,b)=>
+      r.exact.rows.find(row=>row.a[0]===a&&row.a[1]===b) || null));
+    return {start:initial[0][1],rival,reply,other,updated,miss,weights,sweepBeliefs,matrix};
+  }
   function steps(iterations=3){
     return [
       {id:'prior',group:0,title:'Send the previous posterior',symbol:String.raw`\widetilde f_-^j`},
@@ -82,5 +103,5 @@
       {id:'belief',group:4,title:'Normalize the state and existence beliefs',symbol:String.raw`\widetilde f`}
     ];
   }
-  return {defaults,priors,survival,sigma,clutter,transition,sum,normalize,product,likelihood,psi,cavityA,cavityB,infer,exactAssociations,run,steps};
+  return {defaults,priors,survival,sigma,clutter,transition,sum,normalize,product,likelihood,psi,cavityA,cavityB,infer,exactAssociations,run,detectionDensity,trace,steps};
 });

@@ -158,7 +158,7 @@ for the data schema and publishing checks.
 
 - `/snapshot-radio-slam/` is a 25-slide Bento reading of Shen et al., arXiv:2607.04847v2, with three embedded views of a 3D equation lab. It explains the conditional position/clock pseudoinverse, nonlinear orientation search, robust consensus, physical refinement, and QAIC. The live lab exposes its measured snapshot, actual stacked matrix, SVD modes, and local SO(3) updates. It is listed under SLAM.
 
-- `/message-passing-tracking/` is an interactive Bento walkthrough of Figure 4 in Meyer et al. (2018), following prediction, association messages, and target existence updates. It is listed under Random thoughts.
+- `/message-passing-tracking/` walks through Figure 4 in Meyer et al. (2018) in 20 slides. Four experiments follow a sensor scan, trace one exchange, inspect every message and check the results against all seven assignments. See the [worked example](message-passing-tracking/study.html). It is listed under Random thoughts.
 
 - `/factor-graphs/` is a 20-slide guide to *Factor Graphs and the Sum-Product Algorithm*. Four interactive examples use a lamp, switches and sensors to explain marginalization, a factor message, the check over all 32 settings and the five rounds in Figure 7. It is listed under Random thoughts.
 
