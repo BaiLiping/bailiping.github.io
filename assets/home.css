@@ -328,6 +328,27 @@ main { padding-bottom: 56px; }
   color: var(--accent);
 }
 
+/* Keep the thumbnail and its caption together as a single link. */
+.page-link:has(> img) {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 0;
+  text-align: center;
+}
+
+.page-link > img {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  border-radius: 4px;
+}
+
+.page-caption {
+  display: grid;
+  gap: 2px;
+}
+
 /* ── Footer ───────────────────────────────────────────────────────── */
 
 .site-footer {
@@ -343,6 +364,13 @@ main { padding-bottom: 56px; }
 
 @media (max-width: 760px) {
   .page-list { grid-template-columns: minmax(0, 1fr); }
+  .page-link:has(> img) {
+    flex-direction: row;
+    gap: 14px;
+    padding: 12px 0;
+    text-align: left;
+  }
+  .page-link > img { width: 42%; max-width: 200px; flex: none; }
 }
 
 @media (max-width: 580px) {

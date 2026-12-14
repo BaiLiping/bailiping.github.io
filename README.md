@@ -43,6 +43,12 @@ not download the 1.3 MB original. The full figures and animation remain
 available on their project pages. Page lists use two columns on wide screens
 and one on phones.
 
+Life and Random thoughts use 640 × 336 WebP thumbnails from the linked
+collections, figures and interactive labs. Keep them in `assets/home/life/`
+or `assets/home/random-thoughts/` and put each image inside the same
+`.page-link` as its title in `index.html`. The image sits above the title
+on wide screens and beside it on phones, as in Cars.
+
 `assets/home/social-card.jpg` (1200 × 630) is the link-preview image named in
 the homepage's Open Graph tags. `404.html` is the site-wide not-found page;
 GitHub Pages serves it for any missing path, so its styles are inline and its
