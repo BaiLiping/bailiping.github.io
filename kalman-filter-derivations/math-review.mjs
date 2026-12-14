@@ -28,7 +28,7 @@ export function applyMathReview(slides, helpers) {
     tex`m_k^+=m_k^-+K_k\nu_k`,
     tex`P_k^+=P_k^--K_kS_kK_k^\mathsf{T}`
   ), { fontSize: 16, lineHeight: 1.18 });
-  note('model', 'The initial state must also be Gaussian for exact Gaussian filtering. All noises are independent across time and independent of the initial state. Matrices and inputs are known and deterministic here. The following assumptions sheet defines the conditioning and derives prediction.');
+  note('model', 'Start from a Gaussian initial state for exact Gaussian filtering. All noises are independent across time and independent of the initial state. Matrices and inputs are known and deterministic here. The following assumptions sheet defines the conditioning and derives prediction.');
 
   after('model-live', sheet({
     id: 'assumptions-prediction', family: 'Shared setup',
@@ -99,8 +99,8 @@ export function applyMathReview(slides, helpers) {
   edit('mse', 'mse-note', `Rotate ${tex`H`} and vary correlation. Compare the measurement normal ${tex`h`} with the gain direction ${tex`P^-h`}. They need not align.`);
   edit('mse-equations', 'slide-title', 'Affine minimum MSE · equations');
   note('mse-equations', 'P(K) is the error second-moment matrix under the specified one-step law; K is fixed with respect to the current random measurement. The positive-semidefinite difference proves optimality among affine estimators, not all measurable estimators. Under the Gaussian model, conditioning on the past is understood. With non-Gaussian noise, the recursive Kalman P is an unconditional LMMSE error covariance, not generally the covariance of each realized conditional posterior.');
-  edit('mse-live', 'geometry-metric-copy', `Covariance reduction follows ${tex`P^-h`}, not generally ${tex`h`}.`, { fontSize: 15.5 });
-  edit('mse-live', 'geometry-fallback-status', 'SCHEMATIC FALLBACK · the live experiment computes the exact covariance ellipses');
+  edit('mse-live', 'geometry-metric-copy', `The direction of greatest variance reduction is ${tex`P^-h`}.`, { fontSize: 15.5 });
+  edit('mse-live', 'geometry-fallback-status', 'The posterior ellipse retains 22.73% of the prior area at the same probability level.');
 
   after('mse-equations', sheet({
     id: 'covariance-identities', family: 'Family 02',
@@ -117,7 +117,7 @@ export function applyMathReview(slides, helpers) {
         lines(tex`P^+=(I-K_\star H)P^-`, tex`\phantom{P^+}=P^- - K_\star SK_\star^\mathsf T`),
         muted('These shortened identities are not valid for an arbitrary gain.')
       ), fontSize: 15 },
-      { title: 'Scalar observation: a rank-one reduction', body: paras(
+      { title: 'Covariance reduction has rank at most one', body: paras(
         tex`H=h^\mathsf T,\quad r=P^-h,\quad S=h^\mathsf TP^-h+R`,
         tex`P^- - P^+=\frac{rr^\mathsf T}{S}\succeq0`,
         tex`a^\mathsf T(P^- - P^+)a=\frac{(a^\mathsf Tr)^2}{S}`
@@ -164,7 +164,7 @@ export function applyMathReview(slides, helpers) {
     muted(`Use triangular solves; ${tex`\kappa_2(A^\mathsf TA)=\kappa_2(A)^2`}.`)
   ), { fontSize: 15.3, lineHeight: 1.36 });
   note('implementations', 'Reference [8]. This is a square-root information least-squares update, using a thin QR factorization with upper-triangular nonsingular T. The order T⁻¹T⁻ᵀ in the existing slide was already correct. The LQR dual uses A_c=Fᵀ, B_c=Hᵀ, Q_c=Q, R_c=R; finite-horizon recursions run in opposite time directions. A constant-gain claim requires a convergent time-invariant Riccati recursion, not merely constant F,H,Q,R.');
-  edit('implementations-live', 'live-prompt', 'Toy significant-digit rounding, not an IEEE simulator. Compare representations—not a universal ranking of solvers.', { fontSize: 14.2 });
+  edit('implementations-live', 'live-prompt', 'Raise the condition number and lower the precision. The demo rounds to significant digits and uses native double precision as its reference.', { fontSize: 14.2 });
   note('implementations-live', 'The reference is the native-double covariance update, not an exact-arithmetic oracle. QR starts from precomputed covariance factors, while the other paths start from covariance matrices. QR covariance symmetry is enforced by mirroring the Gram matrix; it is not independent evidence of accuracy. The reported minimum eigenvalue is that of the symmetric part.');
 
   after('implementations-live', sheet({
@@ -176,9 +176,9 @@ export function applyMathReview(slides, helpers) {
       { title: 'Non-Gaussian: MMSE need not be affine', body: paras(
         tex`\widehat x_{\rm MMSE}=\mathbb E[x\mid z]`,
         tex`\widehat x_{\rm affine}=m^-+\operatorname{Cov}(x,z)S^{-1}(z-\mathbb E[z])`,
-        muted('With second moments, the second formula is LMMSE. Neither its mean nor its error covariance need describe the conditional posterior.')
+        muted('For invertible innovation covariance, the second formula minimizes mean squared error among affine estimates.')
       ), fontSize: 14.1 },
-      { title: 'Correlated error and measurement noise', body: lines(
+      { title: 'Correlated errors with invertible innovation covariance', body: lines(
         tex`N=\operatorname{Cov}(e^-,v),\quad C_{xz}=P^-H^\mathsf T+N`,
         tex`S=HP^-H^\mathsf T+HN+N^\mathsf TH^\mathsf T+R`,
         tex`K=C_{xz}S^{-1}`,
@@ -199,6 +199,6 @@ export function applyMathReview(slides, helpers) {
     notes: 'References [1,2,6]. The correlated-noise box assumes zero means, a valid positive-semidefinite joint covariance for (e⁻,v), and S positive definite. It gives the Gaussian conditional moments when that pair is jointly Gaussian; otherwise it gives the optimal affine estimate and its error covariance under the chosen one-step law. Cross-time noise correlations also affect prediction and require separate modeling, often state augmentation. Do not identify N automatically with same-index Cov(w_k,v_k) without checking the indexing and other correlations.'
   }));
 
-  edit('equivalence', 'equiv-outside-body', 'With non-Gaussian noise, LMMSE and MAP need not equal the posterior mean.<br><br>Correlated noises modify the covariance blocks. Nonlinear models generally break Gaussian closure—but unrestricted KL updating still equals Bayes.', { fontSize: 15, lineHeight: 1.4 });
+  edit('equivalence', 'equiv-outside-body', 'For non-Gaussian noise, the best affine estimate, mode and posterior mean may differ.<br><br>Correlation changes the covariance blocks. Nonlinearity can break Gaussian closure. Unrestricted KL updating with log loss still recovers Bayes.', { fontSize: 15, lineHeight: 1.4 });
   note('equivalence', 'The four families are an editorial organization, not four independent estimators or an exhaustive classification. In particular, the unrestricted KL objective is a variational characterization of Bayes, and information form and Gaussian conditioning are algebraic representations of it. Preserve the distinction between statistical assumptions and numerical algorithms.');
 }

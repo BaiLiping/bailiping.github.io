@@ -2,6 +2,11 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 function edit(path,before,after){const s=readFileSync(path,'utf8');if(s.includes(after))return;if(!s.includes(before))throw new Error(`Unrecognized source in ${path}: ${before.slice(0,90)}`);writeFileSync(path,s.replace(before,after));}
 const base='kalman-filter-derivations/';
+// The one-time migration predates the tracking lab and its maintained README.
+if (readFileSync(base+'bento-deck.mjs','utf8').includes('function trackingSlides()')) {
+  console.log('The family guide is already integrated.');
+  process.exit(0);
+}
 edit(base+'bento-deck.mjs',"import { applyMathReview } from './math-review.mjs';","import { applyMathReview } from './math-review.mjs';\nimport { applyFamilyGuide, familyLiveEntries } from './family-guide.mjs';\nimport { applyVisualPolish } from './visual-polish.mjs';");
 edit(base+'bento-deck.mjs','export const deck = {','applyFamilyGuide(slides);\napplyVisualPolish(slides);\n\nexport const deck = {');
 edit(base+'bento-deck.mjs',"title: 'One Filter, Four Derivation Families',","title: 'One Filter, Many Derivations',");

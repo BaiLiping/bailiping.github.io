@@ -2,12 +2,13 @@
   'use strict'
 
   const COLORS = {
-    bg: '#0b1220', panel: '#111a2b', inner: '#162238', ink: '#f8fafc', soft: '#b9c4d6', faint: '#7f8da3', line: '#26354d',
-    cyan: '#22d3ee', blue: '#5b8cff', green: '#58d68d', amber: '#f5c542', red: '#f97373', violet: '#a78bfa'
+    bg: '#fffefb', ink: '#203129', soft: '#52685c', faint: '#62756b', line: '#dce3db',
+    cyan: '#496e87', green: '#2f6b4f', amber: '#a94f2a', red: '#b34031', violet: '#715b85'
   }
 
   const params = new URLSearchParams(window.location.search)
   const demo = params.get('demo') || 'scalar'
+  document.body.dataset.demo = demo
   const app = document.getElementById('app')
   const model = window.KalmanModel
 
@@ -16,6 +17,10 @@
     const abs = Math.abs(value)
     if (abs !== 0 && (abs >= 1e4 || abs < 1e-3)) return value.toExponential(Math.max(1, digits - 1))
     return value.toFixed(digits).replace(/\.?0+$/, '')
+  }
+
+  function mathNumber(value, digits) {
+    return fmt(value, digits).replace(/e([+-]?\d+)$/, '\\times 10^{$1}')
   }
 
   function escapeHtml(value) {
@@ -109,7 +114,7 @@
       accent: COLORS.cyan,
       eyebrow: 'SCALAR FUSION · SHARED POSTERIOR',
       title: 'Prior × likelihood',
-      intro: 'Change the two Gaussian sources. Four equivalent formulas agree numerically; this is a consistency check, not four independent derivations.',
+      intro: 'Swap the uncertainties. The posterior mean moves toward the more precise source, while the posterior variance stays the same.',
       controls: [
         rangeControl('prior-mean', `Prior mean ${tex`m^-`}`, -4, 4, .1, -1.2, '−1.2'),
         rangeControl('prior-sigma', `Prior standard deviation ${tex`\sigma_p`}`, .2, 3, .05, 1.35, '1.35'),
@@ -132,7 +137,7 @@
             <div class="metric-card accent"><span class="metric-k">Kalman gain</span><div class="metric-v" id="scalar-gain">—</div><p class="metric-copy">${tex`K=P^-/(P^-+R)`}</p></div>
             <div class="metric-card"><span class="metric-k">Posterior</span><div class="metric-v" id="scalar-post">—</div></div>
             <div class="metric-card"><span class="metric-k">Derivation check</span><div class="metric-v good">Bayes · WLS<br>information · conditioning</div><p class="metric-copy">One posterior, four routes.</p></div>
-            <div class="metric-card"><span class="metric-k">Maximum disagreement</span><div class="metric-v good" id="scalar-delta">0</div></div>
+            <div class="metric-card"><span class="metric-k">Max. mean difference</span><div class="metric-v good" id="scalar-delta">0</div></div>
           </aside>
         </div>`
     })
@@ -159,9 +164,9 @@
       outputs.measurement.textContent = fmt(z, 2)
       outputs.measurementSigma.textContent = fmt(sr, 2)
       document.getElementById('scalar-gain').textContent = fmt(K, 5)
-      setMath(document.getElementById('scalar-post'), String.raw`\begin{aligned}m^+&=${fmt(postMean, 4)}\\\sigma^+&=${fmt(Math.sqrt(postVar), 4)}\end{aligned}`, true)
-      document.getElementById('scalar-delta').textContent = delta === 0 ? '0 (same arithmetic)' : delta.toExponential(2)
-      setStatus(shell.status, 'formulas agree', 'good')
+      setMath(document.getElementById('scalar-post'), String.raw`\begin{aligned}m^+&=${mathNumber(postMean, 4)}\\\sigma^+&=${mathNumber(Math.sqrt(postVar), 4)}\end{aligned}`, true)
+      document.getElementById('scalar-delta').textContent = delta === 0 ? '0' : delta.toExponential(2)
+      setStatus(shell.status, delta < 1e-10 ? 'formulas agree' : 'check the formulas', delta < 1e-10 ? 'good' : 'bad')
       draw()
     }
 
@@ -174,9 +179,9 @@
       if (!state) return
       const { ctx, width, height } = fitCanvas(canvas)
       ctx.clearRect(0, 0, width, height)
-      ctx.fillStyle = '#0d1626'
+      ctx.fillStyle = COLORS.bg
       ctx.fillRect(0, 0, width, height)
-      const pad = { l: 44, r: 18, t: 18, b: 38 }
+      const pad = { l: 44, r: 18, t: 29, b: 68 }
       const xmin = -6, xmax = 6
       const plotW = Math.max(1, width - pad.l - pad.r)
       const plotH = Math.max(1, height - pad.t - pad.b)
@@ -186,20 +191,24 @@
 
       ctx.strokeStyle = COLORS.line
       ctx.lineWidth = 1
-      ctx.font = '9px Menlo, Consolas, monospace'
+      ctx.font = '11px Menlo, Consolas, monospace'
       ctx.fillStyle = COLORS.faint
       ctx.textAlign = 'center'
       for (let x = -6; x <= 6; x += 1) {
         ctx.beginPath(); ctx.moveTo(X(x), pad.t); ctx.lineTo(X(x), pad.t + plotH); ctx.stroke()
-        ctx.fillText(String(x), X(x), height - 13)
+        ctx.fillText(String(x), X(x), height - 48)
       }
       ctx.beginPath(); ctx.moveTo(pad.l, pad.t + plotH); ctx.lineTo(width - pad.r, pad.t + plotH); ctx.strokeStyle = COLORS.soft; ctx.stroke()
 
+      ctx.fillStyle = COLORS.soft
+      ctx.fillText('density', 32, 13)
+      ctx.fillText('state x', width - 38, height - 10)
       const curves = [
         { mean: state.m, sigma: state.sp, color: COLORS.cyan, label: 'm⁻' },
         { mean: state.z, sigma: state.sr, color: COLORS.amber, label: 'z' },
         { mean: state.postMean, sigma: Math.sqrt(state.postVar), color: COLORS.green, label: 'm⁺' }
       ]
+      const labels = []
       for (const curve of curves) {
         ctx.beginPath()
         for (let px = 0; px <= plotW; px += 2) {
@@ -215,19 +224,28 @@
         ctx.setLineDash([])
         ctx.fillStyle = curve.color
         ctx.font = '700 10px Menlo, Consolas, monospace'
-        ctx.fillText(curve.label, X(curve.mean), pad.t + 10)
+        const position = X(curve.mean)
+        const existing = labels.find(item => Math.abs(item.x - position) < 26)
+        if (existing) existing.names.push(curve.label)
+        else labels.push({ x: position, names: [curve.label], color: curve.color })
       }
 
-      const innovationY = pad.t + plotH - 18
+      for (const label of labels) {
+        ctx.fillStyle = label.names.length > 1 ? COLORS.ink : label.color
+        ctx.fillText(label.names.join(' / '), label.x, pad.t - 7)
+      }
+      const innovationY = pad.t + plotH - 14
       ctx.strokeStyle = COLORS.green
       ctx.lineWidth = 2
       ctx.beginPath(); ctx.moveTo(X(state.m), innovationY); ctx.lineTo(X(state.postMean), innovationY); ctx.stroke()
       ctx.fillStyle = COLORS.green
       const direction = Math.sign(state.postMean - state.m) || 1
-      ctx.beginPath(); ctx.moveTo(X(state.postMean), innovationY); ctx.lineTo(X(state.postMean) - 7 * direction, innovationY - 4); ctx.lineTo(X(state.postMean) - 7 * direction, innovationY + 4); ctx.closePath(); ctx.fill()
+      if (Math.abs(X(state.postMean) - X(state.m)) > 6) {
+        ctx.beginPath(); ctx.moveTo(X(state.postMean), innovationY); ctx.lineTo(X(state.postMean) - 7 * direction, innovationY - 4); ctx.lineTo(X(state.postMean) - 7 * direction, innovationY + 4); ctx.closePath(); ctx.fill()
+      }
       ctx.fillStyle = COLORS.soft
-      ctx.font = '9px Menlo, Consolas, monospace'
-      ctx.fillText(`K(z−m⁻) = ${fmt(state.K * (state.z - state.m), 3)}`, (X(state.m) + X(state.postMean)) / 2, innovationY - 8)
+      ctx.font = '11px Menlo, Consolas, monospace'
+      ctx.fillText(`K(z−m⁻) = ${fmt(state.K * (state.z - state.m), 3)}`, width/2, height - 33)
     }
 
     Object.values(controls).forEach(node => node.addEventListener('input', update))
@@ -249,7 +267,7 @@
       accent: COLORS.green,
       eyebrow: '2D COVARIANCE GEOMETRY',
       title: 'One scalar slice of a 2D prior',
-      intro: `Rotate ${tex`H`}, change ${tex`R`}, and move the measured hyperplane. The Kalman gain follows the state–innovation cross-covariance.`,
+      intro: `Compare the dashed normal to the measurement line with the green correction arrow.`,
       controls: [
         rangeControl('geo-sx', `Prior ${tex`\sigma_x`}`, .35, 2.8, .05, 1.8, '1.8'),
         rangeControl('geo-sy', `Prior ${tex`\sigma_y`}`, .35, 2.8, .05, 1.0, '1.0'),
@@ -266,7 +284,7 @@
             <canvas id="geo-canvas" aria-label="Prior and posterior covariance ellipses with a linear measurement strip"></canvas>
             <div class="legend" aria-hidden="true">
               <span style="color:${COLORS.cyan}"><i></i>prior ${tex`2\sigma`}</span>
-              <span style="color:${COLORS.amber}"><i></i>measurement</span>
+              <span style="color:${COLORS.amber}"><i></i>sensor ±${tex`\sigma_r`}</span>
               <span style="color:${COLORS.green}"><i></i>posterior ${tex`2\sigma`}</span>
             </div>
           </div>
@@ -300,12 +318,12 @@
       document.getElementById('geo-angle-out').textContent = `${Math.round(angleDeg)}°`
       document.getElementById('geo-z-out').textContent = fmt(z, 2)
       document.getElementById('geo-sigma-out').textContent = fmt(sr, 2)
-      setMath(document.getElementById('geo-k'), String.raw`\begin{bmatrix}${fmt(K[0], 4)}&${fmt(K[1], 4)}\end{bmatrix}^{\mathsf{T}}`, true)
-      setMath(document.getElementById('geo-innovation'), String.raw`\begin{aligned}\nu&=${fmt(innovation, 4)}\\S&=${fmt(S, 4)}\end{aligned}`, true)
-      setMath(document.getElementById('geo-mean'), String.raw`\begin{bmatrix}${fmt(mp[0], 3)}&${fmt(mp[1], 3)}\end{bmatrix}^{\mathsf{T}}`, true)
+      setMath(document.getElementById('geo-k'), String.raw`\begin{bmatrix}${mathNumber(K[0], 4)}&${mathNumber(K[1], 4)}\end{bmatrix}^{\mathsf{T}}`, true)
+      setMath(document.getElementById('geo-innovation'), String.raw`\begin{aligned}\nu&=${mathNumber(innovation, 4)}\\S&=${mathNumber(S, 4)}\end{aligned}`, true)
+      setMath(document.getElementById('geo-mean'), String.raw`\begin{bmatrix}${mathNumber(mp[0], 3)}&${mathNumber(mp[1], 3)}\end{bmatrix}^{\mathsf{T}}`, true)
       document.getElementById('geo-area').textContent = `${fmt(100 * areaRatio, 2)}% remains`
       document.getElementById('geo-copy').textContent = gainAngleSine > .15
-        ? 'Prior anisotropy or correlation rotates the gain away from the measurement normal, so one measurement updates coupled state components.'
+        ? 'The gain tilts away from the normal because of the shape or orientation of the prior ellipse.'
         : 'For this measurement direction, the gain is nearly parallel to the measurement normal. Alignment alone does not imply weak prior correlation.'
       setStatus(shell.status, 'posterior remains positive definite', 'good')
       draw()
@@ -315,18 +333,24 @@
       if (!state) return
       const { ctx, width, height } = fitCanvas(canvas)
       ctx.clearRect(0, 0, width, height)
-      ctx.fillStyle = '#0d1626'; ctx.fillRect(0, 0, width, height)
-      const pad = 26
-      const scale = Math.min((width - 2 * pad) / 10, (height - 2 * pad) / 8)
-      const origin = [width / 2, height / 2]
+      ctx.fillStyle = COLORS.bg; ctx.fillRect(0, 0, width, height)
+      const pad = 28
+      // The exact coordinate extrema of each two-sigma ellipse are m_i ± 2√P_ii.
+      // Keep both ellipses and the normal projection visible even for high correlation.
+      const foot = state.m.map((x, i) => x + state.innovation * state.h[i])
+      const limit = i => Math.max(i ? 4 : 5, Math.abs(state.m[i]) + 2 * Math.sqrt(state.P[i][i]),
+        Math.abs(state.mp[i]) + 2 * Math.sqrt(state.Pp[i][i]), Math.abs(foot[i]))
+      const xmax = Math.ceil(limit(0)), ymax = Math.ceil(limit(1))
+      const scale = Math.min((width - 2 * pad) / (2 * xmax), (height - 2 * pad - 22) / (2 * ymax))
+      const origin = [width / 2, (height - 22) / 2]
       const toPx = p => [origin[0] + p[0] * scale, origin[1] - p[1] * scale]
 
       ctx.strokeStyle = COLORS.line; ctx.lineWidth = 1; ctx.font = '8px Menlo, Consolas, monospace'; ctx.fillStyle = COLORS.faint
-      for (let x = -5; x <= 5; x += 1) {
+      for (let x = -xmax; x <= xmax; x += 1) {
         const px = toPx([x, 0])[0]
         ctx.beginPath(); ctx.moveTo(px, pad); ctx.lineTo(px, height - pad); ctx.stroke()
       }
-      for (let y = -4; y <= 4; y += 1) {
+      for (let y = -ymax; y <= ymax; y += 1) {
         const py = toPx([0, y])[1]
         ctx.beginPath(); ctx.moveTo(pad, py); ctx.lineTo(width - pad, py); ctx.stroke()
       }
@@ -337,7 +361,7 @@
       const h = state.h
       const d = [-h[1], h[0]]
       const center = [h[0] * state.z, h[1] * state.z]
-      const halfLength = 9
+      const halfLength = Math.hypot(width, height) / scale
       const halfBand = state.sr
       const corners = [
         [center[0] + d[0] * halfLength + h[0] * halfBand, center[1] + d[1] * halfLength + h[1] * halfBand],
@@ -345,7 +369,7 @@
         [center[0] - d[0] * halfLength - h[0] * halfBand, center[1] - d[1] * halfLength - h[1] * halfBand],
         [center[0] + d[0] * halfLength - h[0] * halfBand, center[1] + d[1] * halfLength - h[1] * halfBand]
       ].map(toPx)
-      ctx.fillStyle = 'rgba(245,197,66,.10)'
+      ctx.fillStyle = 'rgba(169,79,42,.11)'
       ctx.beginPath(); corners.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fill()
       const lineA = toPx([center[0] + d[0] * halfLength, center[1] + d[1] * halfLength])
       const lineB = toPx([center[0] - d[0] * halfLength, center[1] - d[1] * halfLength])
@@ -363,21 +387,32 @@
         ctx.fillStyle = fill; ctx.fill()
         ctx.strokeStyle = color; ctx.lineWidth = widthLine; ctx.stroke()
       }
-      ellipse(state.m, state.P, COLORS.cyan, 'rgba(34,211,238,.08)', 2)
-      ellipse(state.mp, state.Pp, COLORS.green, 'rgba(88,214,141,.12)', 3)
+      ellipse(state.m, state.P, COLORS.cyan, 'rgba(73,110,135,.10)', 2)
+      ellipse(state.mp, state.Pp, COLORS.green, 'rgba(47,107,79,.14)', 3)
 
       const from = toPx(state.m), to = toPx(state.mp)
-      ctx.strokeStyle = COLORS.green; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(...from); ctx.lineTo(...to); ctx.stroke()
+      ctx.setLineDash([6, 4])
+      ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.8
+      ctx.beginPath(); ctx.moveTo(...from); ctx.lineTo(...toPx(foot)); ctx.stroke()
+      ctx.setLineDash([])
+      ctx.strokeStyle = COLORS.green; ctx.lineWidth = 3
+      ctx.beginPath(); ctx.moveTo(...from); ctx.lineTo(...to); ctx.stroke()
       const angle = Math.atan2(to[1] - from[1], to[0] - from[0])
-      ctx.fillStyle = COLORS.green; ctx.beginPath(); ctx.moveTo(...to); ctx.lineTo(to[0] - 9 * Math.cos(angle - .45), to[1] - 9 * Math.sin(angle - .45)); ctx.lineTo(to[0] - 9 * Math.cos(angle + .45), to[1] - 9 * Math.sin(angle + .45)); ctx.closePath(); ctx.fill()
+      const distance = Math.hypot(to[0] - from[0], to[1] - from[1])
+      if (distance > 10) {
+        ctx.fillStyle = COLORS.green; ctx.beginPath(); ctx.moveTo(...to)
+        ctx.lineTo(to[0] - 12 * Math.cos(angle - .45), to[1] - 12 * Math.sin(angle - .45))
+        ctx.lineTo(to[0] - 12 * Math.cos(angle + .45), to[1] - 12 * Math.sin(angle + .45))
+        ctx.closePath(); ctx.fill()
+      }
 
       for (const [p, color, label] of [[state.m, COLORS.cyan, 'm⁻'], [state.mp, COLORS.green, 'm⁺']]) {
         const q = toPx(p)
         ctx.fillStyle = color; ctx.beginPath(); ctx.arc(q[0], q[1], 4.5, 0, Math.PI * 2); ctx.fill()
-        ctx.font = '700 10px Menlo, Consolas, monospace'; ctx.fillText(label, q[0] + 8, q[1] - 8)
+        ctx.font = '700 10px Menlo, Consolas, monospace'; ctx.fillText(label, q[0] + 8, q[1] + (distance < 26 && p === state.m ? 16 : -8))
       }
       ctx.fillStyle = COLORS.amber; ctx.font = '700 9px Menlo, Consolas, monospace'
-      ctx.fillText(`H x = z,  φ=${Math.round(state.angleDeg)}°`, lineA[0] + 8, Math.max(18, lineA[1] + 14))
+      ctx.fillText(`H x = z,  φ=${Math.round(state.angleDeg)}°`, 12, 16)
     }
 
     ids.forEach(id => controls[id].addEventListener('input', update))
@@ -687,7 +722,7 @@
       accent: COLORS.violet,
       eyebrow: 'MATRIX IDENTITIES · FINITE PRECISION',
       title: 'Same target, different arithmetic',
-      intro: 'Toy rounding, not IEEE emulation. QR starts from covariance factors; other paths start from matrices. The reference is native double, not exact truth.',
+      intro: 'QR starts from covariance factors and the other paths start from matrices. We round to significant digits and compare with a double-precision covariance update.',
       controls: [
         `<div class="control"><div class="control-head"><label for="eq-n">State dimension ${tex`n`}</label></div><select id="eq-n"><option>2</option><option selected>3</option><option>4</option></select></div>`,
         `<div class="control"><div class="control-head"><label for="eq-m">Measurement dimension ${tex`m`}</label></div><select id="eq-m"><option selected>1</option><option>2</option><option>3</option></select></div>`,
@@ -783,7 +818,7 @@
       if (failures) setStatus(shell.status, `${failures} formulation${failures === 1 ? '' : 's'} failed`, 'bad')
       else if (negative || worst > 1e-4) setStatus(shell.status, 'finite precision separates the forms', 'warn')
       else if (worst < 1e-10) setStatus(shell.status, 'all forms agree', 'good')
-      else setStatus(shell.status, String.raw`\max\Delta=${fmt(worst, 2)}`, 'good', true)
+      else setStatus(shell.status, String.raw`\max\Delta=${mathNumber(worst, 2)}`, 'good', true)
     }
 
     nSelect.addEventListener('change', regenerate)
@@ -795,7 +830,8 @@
     regenerate()
   }
 
-  if (demo === 'geometry') mountGeometry()
+  if (demo === 'tracking') window.mountTracking(app, model)
+  else if (demo === 'geometry') mountGeometry()
   else if (demo === 'equivalence') mountEquivalence()
   else mountScalar()
 })()

@@ -4,3 +4,30 @@
 .review-numerics-note { margin: 0; padding: 0 2px; font-size: 10px; line-height: 1.35; color: var(--soft, #b9c4d6); }
 
 .eq-layout:has(.review-numerics-note) { grid-template-rows: auto minmax(min-content, 1fr) auto; }
+
+/* Use the same pigments on the actual plot and the HTML legend. */
+body[data-interactive-slides="kalman"] {
+  --interactive-accent:#2f6b4f; --interactive-accent-soft:#e7f0ea;
+  --bg:#f8f6f0; --inner:#f5f6f1; --panel:#fffefb; --ink:#203129;
+  --faint:#52685c; --soft:#506358; --line:#d8ded7; --green:#2f6b4f; --cyan:#496e87;
+  background:var(--bg);
+}
+.app-shell canvas { filter:none; }
+.app-shell .control-panel,.app-shell .stage-bar,.app-shell .stage-body { background:var(--panel); }
+.app-shell .control label,.app-shell .control output { font-size:11.5px; }
+.app-shell .metric-copy,.app-shell .legend,.app-shell .metric-k { font-size:10px; }
+.app-shell .eq-metric small { font-size:9px; }
+.app-shell .eq-metric code { font-size:11px; }
+.app-shell .eq-grid { align-content:stretch; }
+.app-shell .matrix-card pre { font-size:10px; }
+.app-shell .intro { font-size:12px; }
+body[data-demo="geometry"] .control { padding:5px 8px; }
+body[data-demo="geometry"] .control-stack { gap:5px; }
+body[data-demo="geometry"] .control-head { margin-bottom:2px; }
+@media (max-width:760px) {
+  .app-shell .stage-bar { align-items:flex-start; flex-direction:column; gap:5px; }
+  .app-shell .metric-rail { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .app-shell .canvas-layout,.app-shell .stage-body,.app-shell .stage-panel { height:auto; min-height:0; }
+  .app-shell .eq-layout { height:auto; }
+  .app-shell .legend { gap:5px; left:4px; font-size:9px; }
+}

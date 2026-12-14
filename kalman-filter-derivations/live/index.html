@@ -6,8 +6,11 @@
   <meta name="color-scheme" content="only light">
   <meta name="theme-color" content="#f6f2e8">
   <title>Kalman filter derivation laboratory</title>
-  <meta name="description" content="Interactive scalar fusion, covariance geometry, and matrix-equivalence experiments for the Kalman filter derivation atlas.">
-  <link rel="stylesheet" href="styles.css?v=20260901">
+  <meta name="description" content="Track a water level through a sensor outage. Explore scalar fusion, covariance geometry and numerical precision in a Kalman filter.">
+  <link rel="stylesheet" href="../../assets/interactive-slide-system.css">
+  <link rel="stylesheet" href="styles.css?v=20261214">
+  <link rel="stylesheet" href="tracking.css">
+  <script src="../../assets/interactive-slide-system.js"></script>
   <style id="live-math-style">
     .math-tex{position:relative;white-space:nowrap}
     .math-inline{display:inline-block;vertical-align:-.14em;line-height:1}
@@ -30,7 +33,7 @@
         processEscapes: true
       },
       svg: { fontCache: 'local' },
-      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] },
+      options: { enableMenu: false, skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] },
       startup: {
         typeset: false,
         ready: () => {
@@ -42,11 +45,12 @@
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
   <script defer src="../../assets/mathjax-dynamic.js?v=2"></script>
-  <script src="model.js" defer></script>
-  <script src="app.js?v=20260901-latex2" defer></script>
+  <script src="model.js?v=20261214" defer></script>
+  <script src="tracking.js" defer></script>
+  <script src="app.js?v=20261214" defer></script>
   <script src="../../assets/bento-inline-frame.js" defer></script>
 </head>
-<body data-bento-live-app>
+<body data-bento-live-app data-interactive-slides="kalman">
   <main id="app" class="app-shell" aria-live="polite"></main>
   <noscript>
     <section class="noscript-card">

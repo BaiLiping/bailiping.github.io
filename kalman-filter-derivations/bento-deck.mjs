@@ -1,3 +1,4 @@
+import model from './live/model.js';
 import { applyMathReview } from './math-review.mjs';
 import { applyFamilyGuide, familyLiveEntries } from './family-guide.mjs';
 import { applyVisualPolish } from './visual-polish.mjs';
@@ -209,12 +210,12 @@ function overviewSlide() {
 
 function modelSlide() {
   const elements = [
-    ...heading('Shared setup · experiment introduction', 'The model and the common recursion', 'Fix the assumptions first. Then vary confidence and evidence without changing the estimator.', C.green),
+    ...heading('Shared setup · experiment introduction', 'The model and the common recursion', 'Start with a Gaussian state. The initial state and all process and sensor noises are mutually independent.', C.green),
     ...panel('model-dynamics', 72, 180, 354, 176, 'LINEAR–GAUSSIAN MODEL', mathLines(
       tex`x_k = F_k x_{k-1} + B_k u_k + w_k`,
       tex`z_k = H_k x_k + v_k`,
       `${tex`w_k \sim \mathcal{N}(0,Q_k)`}, ${tex`v_k \sim \mathcal{N}(0,R_k)`}`,
-      muted('independent noises')
+      muted('Known inputs and model matrices')
     ), {
       accent: C.green, fill: C.greenSoft, stroke: C.green, fontFamily: SERIF, fontSize: 16, lineHeight: 1.28
     }),
@@ -239,7 +240,7 @@ function modelSlide() {
     text('model-observe-question', 96, 454, 520, 86, 'How far should the posterior move toward the measurement?', {
       fontSize: 29, fontFamily: SERIF, fontWeight: 700, lineHeight: 1.16
     }),
-    text('model-observe-answer', 96, 554, 520, 28, `The gain ${tex`K`} is a confidence-weighted answer.`, {
+    text('model-observe-answer', 96, 554, 520, 40, `For a direct scalar reading, ${tex`K`} is the fraction of the gap we close.`, {
       fontSize: 15, color: C.muted
     }),
     shape('model-observe-divider', 'rect', 650, 418, 1, 160, { fill: C.rule }),
@@ -273,27 +274,22 @@ function scalarFallback() {
     ), {
       fontSize: 16, fontFamily: MONO, fontWeight: 700, lineHeight: 1.55
     }),
-    text('scalar-fallback-controls-hint', x + 34, y + 352, 242, 76, 'Live controls replace this region only while the Bento slide is active.', {
+    text('scalar-fallback-controls-hint', x + 34, y + 352, 242, 76, 'The green curve is narrower than either source. Its mean is closer to the reading.', {
       fontSize: 13, color: C.muted, lineHeight: 1.45
     }),
     card('scalar-fallback-plot', x + 312, y + 16, width - 328, height - 32, C.panel, C.rule, 12),
     text('scalar-fallback-plot-title', x + 338, y + 34, 500, 22, 'PRIOR × LIKELIHOOD → POSTERIOR', {
       fontSize: 10, fontFamily: MONO, fontWeight: 900, color: C.rust, letterSpacing: 1.05
     }),
-    shape('scalar-axis', 'rect', x + 358, y + 345, 470, 2, { fill: C.rule }),
-    shape('scalar-prior', 'ellipse', x + 382, y + 145, 244, 200, { fill: 'rgba(73,110,135,.10)', stroke: C.blue, strokeWidth: 3 }),
-    shape('scalar-likelihood', 'ellipse', x + 650, y + 100, 130, 245, { fill: 'rgba(169,79,42,.09)', stroke: C.rust, strokeWidth: 3 }),
-    shape('scalar-posterior', 'ellipse', x + 570, y + 73, 106, 272, { fill: 'rgba(47,107,79,.10)', stroke: C.green, strokeWidth: 4 }),
-    text('scalar-prior-label', x + 394, y + 362, 180, 22, 'prior', { fontSize: 11, fontFamily: MONO, fontWeight: 850, color: C.blue, align: 'center' }),
-    text('scalar-post-label', x + 558, y + 362, 140, 22, 'posterior', { fontSize: 11, fontFamily: MONO, fontWeight: 850, color: C.green, align: 'center' }),
-    text('scalar-like-label', x + 676, y + 362, 130, 22, 'likelihood', { fontSize: 11, fontFamily: MONO, fontWeight: 850, color: C.rust, align: 'center' }),
+    { id: 'fallback', type: 'image', src: 'fallback/scalar.png', fit: 'contain',
+      x: x+334, y: y+61, w: 496, h: 355, opacity: 1, rotation: 0 },
     card('scalar-metric-gain', x + 848, y + 84, 236, 106, C.greenSoft, C.green, 11),
     text('scalar-metric-gain-label', x + 866, y + 100, 200, 20, 'KALMAN GAIN', { fontSize: 9, fontFamily: MONO, fontWeight: 900, color: C.green, align: 'center' }),
-    text('scalar-metric-gain-value', x + 866, y + 130, 200, 42, texBlock`K=0.764`, { fontSize: 25, fontFamily: SERIF, fontWeight: 700, align: 'center' }),
+    text('scalar-metric-gain-value', x + 866, y + 130, 200, 42, texBlock`K\approx0.764`, { fontSize: 25, fontFamily: SERIF, fontWeight: 700, align: 'center' }),
     card('scalar-metric-post', x + 848, y + 212, 236, 142, C.rustSoft, C.rust, 11),
     text('scalar-metric-post-label', x + 866, y + 228, 200, 20, 'POSTERIOR', { fontSize: 9, fontFamily: MONO, fontWeight: 900, color: C.rust, align: 'center' }),
     text('scalar-metric-post-value', x + 866, y + 259, 200, 70, texBlock`\begin{aligned}m^+&\approx1.32\\ \sigma^+&\approx0.66\end{aligned}`, { fontSize: 21, fontFamily: SERIF, fontWeight: 700, align: 'center', lineHeight: 1.4 }),
-    text('scalar-fallback-status', x + 338, y + 421, 746, 24, 'STATIC FALLBACK · four derivations agree at the deterministic default', {
+    text('scalar-fallback-status', x + 338, y + 421, 746, 24, 'Bayes, weighted least squares, information form and conditioning give the same mean.', {
       fontSize: 10, fontFamily: MONO, fontWeight: 850, color: C.muted, align: 'center'
     })
   ];
@@ -307,7 +303,7 @@ function scalarLiveSlide() {
     text('live-title', 74, 66, 1050, 48, 'Make the common posterior move.', {
       fontSize: 36, fontFamily: SERIF, fontWeight: 700, lineHeight: 1.05
     }),
-    text('live-prompt', 74, 116, 1080, 28, 'Change the two Gaussian sources. Watch confidence—not the derivation label—determine the result.', {
+    text('live-prompt', 74, 116, 1080, 28, 'Swap the two standard deviations. The posterior mean moves closer to the more precise source.', {
       fontSize: 15, color: C.muted
     }),
     ...scalarFallback(),
@@ -601,14 +597,11 @@ function geometryFallback() {
     text('geometry-fallback-hint', x + 34, y + 368, 242, 62, `Rotate ${tex`H`} and watch correlation carry evidence across coordinates.`, { fontSize: 13, color: C.muted, lineHeight: 1.45 }),
     card('geometry-fallback-stage', x + 312, y + 16, width - 328, height - 32, C.panel, C.rule, 12),
     text('geometry-fallback-stage-label', x + 338, y + 34, 520, 22, 'PRIOR ELLIPSE → MEASUREMENT STRIP → POSTERIOR', { fontSize: 10, fontFamily: MONO, fontWeight: 900, color: C.blue, letterSpacing: 1 }),
-    shape('geometry-prior', 'ellipse', x + 410, y + 126, 382, 236, { fill: C.blueSoft, stroke: C.blue, strokeWidth: 4, rotation: 23 }),
-    shape('geometry-posterior', 'ellipse', x + 516, y + 176, 205, 132, { fill: C.greenSoft, stroke: C.green, strokeWidth: 5, rotation: 23 }),
-    shape('geometry-measurement', 'rect', x + 398, y + 276, 446, 4, { fill: C.rust, rotation: -28 }),
-    text('geometry-prior-label', x + 382, y + 385, 220, 24, `prior ${tex`P^-`}`, { fontSize: 12, fontFamily: MONO, fontWeight: 850, color: C.blue, align: 'center' }),
-    text('geometry-post-label', x + 632, y + 339, 220, 24, `posterior ${tex`P^+`}`, { fontSize: 12, fontFamily: MONO, fontWeight: 850, color: C.green, align: 'center' }),
+    { id: 'fallback', type: 'image', src: 'fallback/geometry.png', fit: 'contain',
+      x: x+333, y: y+61, w: 514, h: 355, opacity: 1, rotation: 0 },
     card('geometry-metric', x + 874, y + 94, 194, 164, C.greenSoft, C.green, 11),
     text('geometry-metric-label', x + 892, y + 111, 158, 19, 'OBSERVE', { fontSize: 9, fontFamily: MONO, fontWeight: 900, color: C.green, align: 'center' }),
-    text('geometry-metric-copy', x + 892, y + 145, 158, 86, 'Evidence contracts the measured direction most strongly.', { fontSize: 16, fontFamily: SERIF, fontWeight: 700, align: 'center', lineHeight: 1.35 }),
+    text('geometry-metric-copy', x + 892, y + 145, 158, 86, 'The gain direction depends on the covariance.', { fontSize: 16, fontFamily: SERIF, fontWeight: 700, align: 'center', lineHeight: 1.35 }),
     text('geometry-fallback-status', x + 338, y + 421, 730, 24, 'STATIC FALLBACK · deterministic covariance geometry', { fontSize: 10, fontFamily: MONO, fontWeight: 850, color: C.muted, align: 'center' })
   ];
 }
@@ -748,10 +741,11 @@ function equivalenceSlide() {
     ['PROJECTION', 'optimality and geometry', C.blue, C.blueSoft],
     ['LEAST SQUARES', 'objectives and solvers', C.rust, C.rustSoft],
     ['KL', 'distributional updating', C.violet, C.violetSoft],
-    ['QR / INFORMATION', 'numerical structure', C.gold, C.goldSoft]
+    ['MESSAGES', 'recursive elimination', '#287A78', '#E4F1EF'],
+    ['NUMERICAL FORMS', 'stable computation', C.gold, C.goldSoft]
   ];
   const elements = [
-    ...heading('Synthesis', 'Same answer; different assumptions', 'Under the linear–Gaussian model, the families agree. Outside it, the distinctions matter.', C.rust),
+    ...heading('Synthesis', 'When do the six views agree?', 'Under the linear–Gaussian model, the families agree. Outside it, the distinctions matter.', C.rust),
     ...panel('equiv-linear', 72, 184, 552, 190, 'UNDER THE LINEAR–GAUSSIAN MODEL', `<span style="font-size:24px;font-weight:700">${tex`\operatorname{posterior\ mean}=\mathrm{MAP}=\mathrm{LMMSE}`}</span><br><br>Bayes computes the posterior. Projection and least squares recover its mean. Information, graph elimination, and QR reorganize the computation. KL expresses the posterior variationally.`, { accent: C.green, fill: C.greenSoft, stroke: C.green, fontSize: 14.5, lineHeight: 1.42 }),
     ...panel('equiv-outside', 656, 184, 552, 190, 'OUTSIDE THAT MODEL', 'With non-Gaussian noise, LMMSE need not equal the posterior mean; MAP need not equal it either.<br><br>Correlated noises require modified cross-covariances. Nonlinear models do not preserve the exact equivalences.', { accent: C.rust, fill: C.rustSoft, stroke: C.rust, fontSize: 15.5, lineHeight: 1.46 }),
     card('equiv-choice-card', 72, 402, 1136, 206, C.panel, C.violet, 14),
@@ -760,12 +754,12 @@ function equivalenceSlide() {
     })
   ];
   choices.forEach(([label, body, accent, soft], index) => {
-    const x = 92 + index * 219;
-    elements.push(card(`equiv-choice-${index}`, x, 458, 208, 124, soft, accent, 11));
-    elements.push(text(`equiv-choice-${index}-label`, x + 13, 475, 182, 22, label, {
+    const x = 92 + index * 184;
+    elements.push(card(`equiv-choice-${index}`, x, 458, 174, 124, soft, accent, 11));
+    elements.push(text(`equiv-choice-${index}-label`, x + 8, 475, 158, 22, label, {
       fontSize: 9.5, fontFamily: MONO, fontWeight: 900, color: accent, align: 'center', letterSpacing: 0.5
     }));
-    elements.push(text(`equiv-choice-${index}-body`, x + 15, 516, 178, 44, body, {
+    elements.push(text(`equiv-choice-${index}-body`, x + 8, 516, 158, 44, body, {
       fontSize: 14, fontFamily: SERIF, fontWeight: 700, align: 'center', lineHeight: 1.25
     }));
   });
@@ -775,6 +769,72 @@ function equivalenceSlide() {
     notes: 'Close the conceptual argument. The same estimator does not mean the assumptions or outputs are interchangeable. Use the scalar example as a sanity check and the final panel as a decision guide.',
     elements
   };
+}
+
+const TRACK_BOUNDS = { x: 72, y: 180, width: 1136, height: 475 };
+const trackingTitle = 'Tracking through a sensor outage.';
+
+function trackingSlides() {
+  const subtitle = 'A gauge measures the water level in a tank. What happens when it misses three readings on a fixed schedule?';
+  const prompt = 'Move from step 8 to 9 to see the correction. Restore readings 6–8 and compare the gain at step 9.';
+  const source = () => {
+    const footer = chrome('Tracking');
+    Object.assign(footer.find(e => e.id === 'chrome-section'), {
+      html: 'Sinopoli et al. (2004) · Intermittent observations',
+      link: 'https://web.eng.ucsd.edu/~massimo/Papers_files/Kalman.pdf',
+      letterSpacing: 0.2
+    });
+    return footer;
+  };
+  const b = TRACK_BOUNDS;
+  const intro = {
+    id: 'tracking', background: C.paper, transition: 'none',
+    notes: 'The level follows a scalar random walk with independent zero-mean Gaussian increments and sensor noise. The observation schedule is known and carries no information about the level. With no measurement, the likelihood contributes no factor. Only prediction remains. Start with a mean of 10 cm and variance 0.64. At step 1 a 12 cm reading gives gain 0.5, mean 11 cm and variance 0.5. At step 9 compare the same reading under both observation histories. All variances are in square centimetres.',
+    elements: [
+      ...heading('Worked example · random walk', trackingTitle, subtitle),
+      ...panel('track-model', 72, 179, 360, 230, '01 · MODEL THE LEVEL', mathParagraphs(
+        mathLines(tex`x_k=x_{k-1}+w_k`, tex`z_k=x_k+v_k`),
+        'Start at 10 cm with variance 0.64. The changes in level and the sensor errors are independent, zero-mean Gaussian variables.'
+      ), { fontSize: 17, lineHeight: 1.4 }),
+      ...panel('track-predict', 448, 179, 364, 230, '02 · PREDICT AT EVERY STEP', mathParagraphs(
+        mathLines(tex`m_k^-=m_{k-1}^+`, tex`P_k^-=P_{k-1}^++Q`),
+        'With no reading, keep this prediction. The mean stays fixed and the variance increases by '+tex`Q`+' each step.'
+      ), { accent: C.blue, fill: C.blueSoft, fontSize: 17, lineHeight: 1.4 }),
+      ...panel('track-correct', 828, 179, 380, 230, '03 · CORRECT WHEN DATA ARRIVE', mathParagraphs(
+        mathLines(tex`K_k=P_k^-/(P_k^-+R)`, tex`m_k^+=m_k^-+K_k(z_k-m_k^-)`, tex`P_k^+=(1-K_k)P_k^-`),
+        'A less certain prediction gives the next reading more weight.'
+      ), { accent: C.green, fill: C.greenSoft, fontSize: 17, lineHeight: 1.4 }),
+      card('track-example', 72, 428, 1136, 219),
+      text('track-example-title', 94, 448, 885, 36, 'The same 15.2 cm reading arrives at step 9.', { fontFamily: SERIF, fontSize: 25, fontWeight: 700 }),
+      text('track-example-params', 95, 492, 1090, 40,
+        `Process variance ${tex`Q=0.36`} and sensor variance ${tex`R=1`} are in ${tex`\mathrm{cm}^2`}. Compare the predictions just before this reading.`, { fontSize: 16, color: C.muted }),
+      ...[ ['All readings', false, C.blue], ['Steps 6–8 missing', true, C.green] ].flatMap(([label, outage, color], i) => {
+        const { P, K } = model.trackLevel({ outage })[9];
+        const variance = P.toFixed(3), gain = (100 * K).toFixed(1);
+        const y = 543 + 46 * i;
+        return [
+          text('track-history-'+i, 95, y, 205, 28, label, { fontSize: 17, fontWeight: 650 }),
+          text('track-variance-'+i, 317, y, 195, 32, tex`P_9^-\approx ${variance}`, { fontSize: 17 }),
+          shape('track-scale-'+i, 'rect', 518, y+3, 425, 17, { fill: C.rule, radius: 5 }),
+          shape('track-weight-'+i, 'rect', 518, y+3, 425*K, 17, { fill: color, radius: 5 }),
+          text('track-gain-'+i, 972, y-2, 200, 30, tex`K_9\approx ${gain}\%`, { fontSize: 18, color })
+        ];
+      }),
+      text('track-link', 995, 457, 183, 19, 'TRY THE EXAMPLE →', { fontFamily: MONO, fontSize: 12, fontWeight: 750, align: 'right', color: C.green, link: 'tracking-live' }),
+      ...source()
+    ]
+  };
+  const live = {
+    id: 'tracking-live', background: C.paper, transition: 'none',
+    notes: 'The fixed example readings are synthetic. Each dot is a filtered mean using only the readings available through that step. The band spans two posterior standard deviations on either side under the assumed model. Select step 1 to verify the equal-weight update. Turn off the outage at step 9 to compare gains. With zero process variance the level is constant, and the band stops growing during a gap.',
+    elements: [
+      ...heading('Worked example · live experiment', trackingTitle, prompt),
+      { id: 'fallback', type: 'image', src: 'fallback/tracking.png', fit: 'contain', x: b.x, y: b.y, w: b.width, h: b.height, opacity: 1, rotation: 0 },
+      shape('live-demo-mount', 'rect', b.x, b.y, b.width, b.height, { opacity: 0 }),
+      ...source()
+    ]
+  };
+  return [intro, live];
 }
 
 function referencesSlide() {
@@ -787,11 +847,11 @@ function referencesSlide() {
     ['[6]', 'Bissiri, Holmes & Walker (2016)', 'A General Framework for Updating Belief Distributions.', 'https://arxiv.org/abs/1306.6430'],
     ['[7]', 'Giffin & Urniezius (2014)', 'The Kalman Filter Revisited Using Maximum Relative Entropy.', 'https://doi.org/10.3390/e16021047'],
     ['[8]', 'Kaminski, Bryson & Schmidt (1971)', 'Discrete Square Root Filtering: A Survey of Current Techniques.', 'https://doi.org/10.1109/TAC.1971.1099816'],
-    ['[9]', 'Hartikainen & Särkkä (2010)', 'Kalman solutions to temporal Gaussian-process regression models.', 'https://users.aalto.fi/~ssarkka/pub/gp-ts-kfrts.pdf'],
+    ['[9]', 'Hartikainen & Särkkä (2010)', 'Kalman Filtering and Smoothing Solutions to Temporal Gaussian Process Regression Models.', 'https://users.aalto.fi/~ssarkka/pub/gp-ts-kfrts.pdf'],
     ['[10]', 'Kalata & Priemer (1979)', 'Linear prediction, filtering, and smoothing: an information-theoretic approach.', 'https://doi.org/10.1016/0020-0255(79)90039-2']
   ];
   const elements = [
-    ...heading('Sources', 'Foundations and further reading', 'Primary references behind the four-family consolidation and its numerical notes.', C.green),
+    ...heading('Sources', 'Foundations and further reading', 'Sources for the four derivation principles and the two computational viewpoints.', C.green),
   ];
   refs.forEach(([number, author, title, link], index) => {
     const col = index % 2;
@@ -805,7 +865,7 @@ function referencesSlide() {
   });
   elements.push(
     card('ref-note-card', 72, 626, 1136, 34, C.rustSoft, C.rust, 9),
-    text('ref-note', 92, 631, 1096, 23, 'Editorial boundary · four families consolidate synonymous derivations while keeping statistical principles distinct from numerical implementations.', { fontSize: 10.5, fontFamily: MONO, fontWeight: 800, color: C.rust, align: 'center', valign: 'middle' }),
+    text('ref-note', 92, 631, 1096, 23, 'For the sensor outage example, see Sinopoli et al. (2004), Kalman Filtering With Intermittent Observations ↗', { fontSize: 11, fontFamily: MONO, fontWeight: 800, color: C.rust, align: 'center', valign: 'middle', link: 'https://web.eng.ucsd.edu/~massimo/Papers_files/Kalman.pdf' }),
     ...chrome('References', C.green)
   );
   return {
@@ -832,6 +892,7 @@ const slides = [
   implementationsSlide(),
   precisionLiveSlide(),
   equivalenceSlide(),
+  ...trackingSlides(),
   referencesSlide()
 ];
 
@@ -867,6 +928,21 @@ function indexOf(id) {
 
 export const inlineLiveMap = [
   ...familyLiveEntries(slides),
+  {
+    introSlide: 'tracking',
+    slide: 'tracking-live',
+    slideIndex: indexOf('tracking-live'),
+    inline: true,
+    layout: 'region',
+    bounds: TRACK_BOUNDS,
+    src: './live/?demo=tracking&embed=region',
+    source: './live/?demo=tracking',
+    title: 'Track water level through a sensor outage',
+    sandbox: 'allow-scripts',
+    hideSource: true,
+    readyMessage: true,
+    unloadWhenHidden: true
+  },
   {
     introSlide: 'model',
     slide: 'model-live',
