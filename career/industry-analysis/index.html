@@ -35,7 +35,7 @@
         <h1>Robot Localization &amp; Radio Sensing</h1>
         <p class="analysis-subtitle">Industry outlook, localization methods &amp; technical evidence</p>
         <p class="analysis-intro">Following how robots estimate their position, how radio measurements support localization and mapping, and where industrial demand is developing. Coverage includes integrated sensing and communication (ISAC) and next-generation networks.</p>
-        <p class="review-meta"><span><strong>Last reviewed:</strong> <time id="review-date" datetime="2026-12-07">7 December 2026</time></span><span>Weekly · Monday mornings (Europe/Stockholm)</span></p>
+        <p class="review-meta"><span><strong>Last reviewed:</strong> <time id="review-date" datetime="2026-12-14">14 December 2026</time></span><span>Weekly · Monday mornings (Europe/Stockholm)</span></p>
         <p id="review-stale-notice" class="review-notice" hidden>This review is more than nine days old. The dates below show when sources were last checked.</p>
         <nav class="section-links" aria-label="On this page">
           <a href="#localization-guide">How radio helps localization</a>
@@ -121,24 +121,24 @@
       </section>
 
       <section id="latest-brief" class="latest-brief" aria-labelledby="brief-heading">
-        <p class="brief-label"><span>Editorial assessment</span><time datetime="2026-12-07">7 December 2026</time></p>
-        <h2 id="brief-heading">Radio measurements can close loops and improve uncertain state estimates</h2>
-        <p class="brief-summary">This week&#x27;s strongest evidence is technical rather than commercial: two new UWB preprints show distinct ways to improve robot localization. One extracts environmental geometry without fixed anchors, while the other corrects corrupted ranging inputs using estimator feedback. The commercial test remains reliability and integration cost compared with the existing navigation stack.</p>
+        <p class="brief-label"><span>Editorial assessment</span><time datetime="2026-12-14">14 December 2026</time></p>
+        <h2 id="brief-heading">Cooperative radio localization needs realistic error models</h2>
+        <p class="brief-summary">The most directly relevant new evidence is a DLR conference paper on correlated ranging errors. A December AMR forecast highlights commercial requirements for flexible navigation, while a 9 December industrial AI-RAN update illustrates networked robots rather than radio-derived localization. No new direct ISAC analyst report or radio-localization market estimate was verified in this bounded review.</p>
         <div class="brief-takeaways">
           <div class="brief-takeaway">
-            <h3>Anchorless radio SLAM: metric loop closure</h3>
-            <p>A UWB radar study reports substantially lower aligned trajectory error after pose-graph loop closure in a recorded indoor robot experiment with injected drift. The useful distinction is environmental reflection range and bearing, rather than distance to known fixed anchors.</p>
-            <p class="source-links">Sources: <a href="#report-uwb-radar-loop-closure-2026">arXiv / Vreys et al. (1 December 2026)</a> · <a href="#report-mmwave-radio-slam-2024">IEEE Journal on Selected Areas in Communications / Chalmers and Tampere (2024)</a></p>
+            <h3>Model ranging bias and correlation, not only white noise</h3>
+            <p>DLR separates hardware, antenna-direction and correlated propagation biases. For cooperative localization, repeated ranges from the same link may carry less independent information than a white-noise model suggests. Its outdoor line-of-sight calibration should not be transferred directly to indoor NLOS conditions.</p>
+            <p class="source-links">Sources: <a href="#report-dlr-cooperative-ranging-errors-2026">DLR / Pöhlmann and Staudinger (December 2026)</a> · <a href="#report-dual-fusion-uwb-imu-2026">arXiv / Jeong et al. (1 December 2026)</a> · <a href="#report-multi-robot-radio-localization-2025">arXiv (30 September 2025)</a></p>
           </div>
           <div class="brief-takeaway">
-            <h3>UWB fusion: recover information from biased ranges</h3>
-            <p>DUAL-Fusion feeds a smoothed state estimate back into a learned range-correction model that also estimates uncertainty. Compare correction with rejection and robust downweighting, using independent test environments and consistency metrics.</p>
-            <p class="source-links">Sources: <a href="#report-dual-fusion-uwb-imu-2026">arXiv / Jeong et al. (1 December 2026)</a> · <a href="#report-uvio-2024">Remote Sensing (1 September 2024)</a></p>
+            <h3>AMR economics reward flexible and reliable navigation</h3>
+            <p>Global Market Insights forecasts growth in total AMR solutions and highlights software integration and redeployment. A radio-aided system should demonstrate improved uptime and recovery against established visual, lidar and inertial navigation at acceptable installation cost.</p>
+            <p class="source-links">Sources: <a href="#report-gmi-amr-market-2026-12">Global Market Insights (December 2026)</a> · <a href="#report-idtechex-mobile-robot-market-2026">IDTechEx (Date not stated)</a></p>
           </div>
           <div class="brief-takeaway">
-            <h3>Commercial value: navigation performance versus integration cost</h3>
-            <p>IDTechEx&#x27;s report overview and recent webinar agenda reinforce the importance of navigation flexibility and return on investment. RCRTech&#x27;s civilian ISAC discussion similarly stresses network resource costs and service quality. Neither establishes the size of the robot radio-localization market.</p>
-            <p class="source-links">Sources: <a href="#report-idtechex-mobile-robot-market-2026">IDTechEx (Date not stated)</a> · <a href="#report-rcrtech-isac-economics-2026">RCRTech / Sean Kinney (1 December 2026)</a> · <a href="#report-interact-mobile-robots-2026">Interact Analysis (12 November 2026)</a></p>
+            <h3>5G industrial pilots support robot communications, not demonstrated ISAC localization</h3>
+            <p>Samsung&#x27;s December update documents robot connectivity and edge processing at industrial sites. Test radio-derived localization separately against a connectivity-only baseline before claiming added positioning value.</p>
+            <p class="source-links">Sources: <a href="#report-samsung-ai-ran-robot-pilots-2026">Samsung (9 December 2026)</a> · <a href="#report-rcrtech-isac-economics-2026">RCRTech / Sean Kinney (1 December 2026)</a></p>
           </div>
         </div>
       </section>
@@ -159,7 +159,7 @@
       <section id="reports" class="analysis-section" aria-labelledby="reports-heading">
         <div class="section-heading">
           <h2 id="reports-heading">Research &amp; industry reports</h2>
-          <p class="report-total"><span>Analyst sources: <strong>17</strong></span><span>Research sources: <strong>9</strong></span><span>Context sources: <strong>3</strong></span></p>
+          <p class="report-total"><span>Analyst sources: <strong>18</strong></span><span>Research sources: <strong>10</strong></span><span>Context sources: <strong>4</strong></span></p>
         </div>
         <p class="coverage-note">Reviewed 7 December 2026 with robot localization as the leading focus. Added two new radio-localization preprints, a civilian ISAC economics note, and one older analyst report overview. Research experiments, simulations, paid previews, and industry forecasts are identified separately.</p>
         <p class="section-description">Analyst reports describe commercial demand. Research publications supply technical evidence. Vendor, standards, and industry-alliance sources provide context. Each record explains its connection to robot localization and the limits of the evidence.</p>
@@ -202,7 +202,58 @@
         <p id="report-result-count" class="report-result-count" role="status" aria-live="polite" hidden></p>
         <p id="report-empty" class="report-empty" hidden>No sources match these filters. Try a broader topic or clear the filters.</p>
         <div id="report-list" class="report-list">
-                    <article id="report-uwb-radar-loop-closure-2026" class="report-card" data-scope="Robot localization" data-source="Research publication" data-category="research" data-tags="robotics localization UWB radar SLAM loop closure AoA" data-robotics="true" data-localization="true" aria-labelledby="title-uwb-radar-loop-closure-2026">
+                    <article id="report-dlr-cooperative-ranging-errors-2026" class="report-card" data-scope="Robot localization" data-source="Research publication" data-category="research" data-tags="robotics localization cooperative navigation ranging multipath uncertainty sensor fusion" data-robotics="true" data-localization="true" aria-labelledby="title-dlr-cooperative-ranging-errors-2026">
+            <div class="report-topline">
+              <p class="report-publisher">DLR / Pöhlmann and Staudinger <span>· Research publication</span></p>
+              <p class="report-scope">Robot localization</p>
+            </div>
+            <h3 id="title-dlr-cooperative-ranging-errors-2026"><a href="https://elib.dlr.de/228889/">A Data-Driven Radio Ranging Error Model for Cooperative Navigation</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2026-12">December 2026</time></span><span>Checked: <time datetime="2026-12-14">14 December 2026</time></span><span>Added: <time datetime="2026-12-14">14 December 2026</time></span></p>
+            <p class="research-label-note">Research publication · technical evidence</p>
+            <p class="report-access"><strong>Access:</strong> Open conference paper; model and experimental results reviewed</p>
+            <ul class="report-findings">
+                <li>The authors model cooperative ranging errors using node-specific hardware offsets, direction-dependent antenna biases, correlated multipath errors and white measurement noise. A first-order Gauss-Markov process represents the correlated component.</li>
+                <li>For the outdoor robotic exploration dataset, the fitted average-case multipath standard deviation is 0.25 m with a 12.3 s time constant; the worst-case model uses 0.85 m and 7.8 s. The separate white-noise standard deviations are 0.20 m and 0.40 m respectively.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>Inter-robot distance constraints should not automatically be treated as independent measurements. Augmenting a filter or factor graph with bias states, and checking innovation consistency, may prevent overconfidence during cooperative localization.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> Deposited 9 December during the 9–11 December IEEE Navigation Conference. Outdoor line-of-sight dataset with ground reflections; NLOS is excluded and clock errors are assumed compensated. These are fitted range-error parameters, not robot position accuracy or universal UWB parameters.</p>
+            <a class="report-link" href="https://elib.dlr.de/228889/">Read original source<span class="visually-hidden">: A Data-Driven Radio Ranging Error Model for Cooperative Navigation</span></a>
+          </article>
+          <article id="report-gmi-amr-market-2026-12" class="report-card" data-scope="Robotics outlook" data-source="Independent analyst" data-category="analyst" data-tags="robotics localization AMR navigation market forecast integration" data-robotics="true" data-localization="true" aria-labelledby="title-gmi-amr-market-2026-12">
+            <div class="report-topline">
+              <p class="report-publisher">Global Market Insights <span>· Independent analyst</span></p>
+              <p class="report-scope">Robotics outlook</p>
+            </div>
+            <h3 id="title-gmi-amr-market-2026-12"><a href="https://www.gminsights.com/industry-analysis/autonomous-mobile-robots-market">Autonomous Mobile Robots (AMR) Market Size &amp; Share 2026-2035</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2026-12">December 2026</time></span><span>Checked: <time datetime="2026-12-14">14 December 2026</time></span><span>Added: <time datetime="2026-12-14">14 December 2026</time></span></p>
+
+            <p class="report-access"><strong>Access:</strong> Public report overview reviewed; full report is paid</p>
+            <ul class="report-findings">
+                <li>The December report defines AMRs as robots using autonomous navigation rather than fixed guidance. It emphasizes integration with warehouse systems, safety certification and redeployment when layouts change.</li>
+                <li>The publisher estimates global AMR solution revenue at USD 4.87 billion in 2026 and forecasts USD 15.02 billion in 2035, with a stated 13.3% CAGR. Its scope includes bundled navigation and fleet software and services but excludes traditional fixed-guidance AGVs and component sales.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>Radio localization must compete with established lidar, visual and inertial navigation on lifecycle integration cost, resilience and speed of redeployment, rather than only ranging accuracy.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> Commercial forecast from the public overview; full methodology not reviewed. This is the entire defined AMR solution market, not radio localization, RTLS or ISAC revenue. No radio-specific penetration is established.</p>
+            <a class="report-link" href="https://www.gminsights.com/industry-analysis/autonomous-mobile-robots-market">Read original source<span class="visually-hidden">: Autonomous Mobile Robots (AMR) Market Size &amp; Share 2026-2035</span></a>
+          </article>
+          <article id="report-samsung-ai-ran-robot-pilots-2026" class="report-card" data-scope="Network economics" data-source="Vendor" data-category="context" data-tags="robotics 5G AI-RAN edge computing industrial networks" data-robotics="true" data-localization="false" aria-labelledby="title-samsung-ai-ran-robot-pilots-2026">
+            <div class="report-topline">
+              <p class="report-publisher">Samsung <span>· Vendor</span></p>
+              <p class="report-scope">Network economics</p>
+            </div>
+            <h3 id="title-samsung-ai-ran-robot-pilots-2026"><a href="https://news.samsung.com/global/samsung-advances-ai-ran-in-korea-on-the-road-to-6g">Samsung Advances AI RAN in Korea on the Road to 6G</a></h3>
+            <p class="report-dates"><span>Published: <time datetime="2026-12-09">9 December 2026</time></span><span>Checked: <time datetime="2026-12-14">14 December 2026</time></span><span>Added: <time datetime="2026-12-14">14 December 2026</time></span></p>
+            <p class="context-label">Context publication</p>
+            <p class="report-access"><strong>Access:</strong> Public original vendor announcement reviewed</p>
+            <ul class="report-findings">
+                <li>Samsung reports completion of robot-network integration in November with KT and SK Telecom, followed by its 9 December update. The 5G standalone field projects use local edge computing for a shipyard welding robot and petrochemical-site patrol video analysis.</li>
+                <li>The patrol application sends robot and camera data to a control system; the welding application connects the robot to edge compute. These illustrate industrial communications and distributed processing.</li>
+            </ul>
+            <p class="report-relevance"><strong>Research relevance · editorial interpretation</strong>These deployments offer a concrete setting for evaluating latency and availability when robot sensor processing is offloaded. A separate radio-positioning experiment would be needed to establish whether the same infrastructure can improve localization.</p>
+            <p class="report-limitations"><strong>Reading limits:</strong> Vendor-reported field validation, not independent analyst research or measured deployment economics. No radio-derived pose, localization accuracy, ISAC sensing performance or quantified latency is reported.</p>
+            <a class="report-link" href="https://news.samsung.com/global/samsung-advances-ai-ran-in-korea-on-the-road-to-6g">Read original source<span class="visually-hidden">: Samsung Advances AI RAN in Korea on the Road to 6G</span></a>
+          </article>
+          <article id="report-uwb-radar-loop-closure-2026" class="report-card" data-scope="Robot localization" data-source="Research publication" data-category="research" data-tags="robotics localization UWB radar SLAM loop closure AoA" data-robotics="true" data-localization="true" aria-labelledby="title-uwb-radar-loop-closure-2026">
             <div class="report-topline">
               <p class="report-publisher">arXiv / Vreys et al. <span>· Research publication</span></p>
               <p class="report-scope">Robot localization</p>
@@ -749,11 +800,19 @@
         <h2 id="history-heading">Update history</h2>
         <div class="update-history">
                     <article class="history-entry">
+            <time datetime="2026-12-14">14 December 2026</time>
+            <div>
+              <h3>Cooperative radio ranging errors and industrial robot integration</h3>
+              <p>Reviewed releases from 5 through 14 December. Added a DLR conference paper deposited on 9 December, a December AMR market overview, and Samsung&#x27;s 9 December industrial AI-RAN field-validation announcement. The AMR report&#x27;s exact day is not stated. No newly published independent report specifically sizing robot radio localization or direct ISAC analyst report was verified. Prior source check dates remain unchanged.</p>
+              <p class="source-links">Sources: <a href="#report-dlr-cooperative-ranging-errors-2026">DLR / Pöhlmann and Staudinger (December 2026)</a> · <a href="#report-gmi-amr-market-2026-12">Global Market Insights (December 2026)</a> · <a href="#report-samsung-ai-ran-robot-pilots-2026">Samsung (9 December 2026)</a></p>
+            </div>
+          </article>
+          <article class="history-entry">
             <time datetime="2026-12-07">7 December 2026</time>
             <div>
               <h3>Radio loop closure and uncertainty-aware UWB fusion</h3>
-              <p>Reviewed releases from 29 November through 7 December 2026. Added two 1 December technical preprints, one 1 December ISAC industry note (civilian economics only), and the previously available IDTechEx report associated with the 3 December webinar. No newly published independent analyst report specifically quantifying robot radio localization was verified. No paid results or deployment claims were inferred. Existing source check dates remain unchanged unless rechecked.</p>
-              <p class="source-links">Sources: <a href="#report-uwb-radar-loop-closure-2026">arXiv / Vreys et al. (1 December 2026)</a> · <a href="#report-dual-fusion-uwb-imu-2026">arXiv / Jeong et al. (1 December 2026)</a> · <a href="#report-idtechex-mobile-robot-market-2026">IDTechEx (Date not stated)</a> · <a href="#report-rcrtech-isac-economics-2026">RCRTech / Sean Kinney (1 December 2026)</a></p>
+              <p>Reviewed releases from 29 November through 7 December 2026. Added two 1 December technical preprints, one 1 December ISAC industry note (civilian economics only), and the previously available IDTechEx report associated with the 3 December webinar. No newly published independent analyst report specifically quantifying robot radio localization was verified. No paid results or deployment claims were inferred. Existing source check dates remain unchanged unless rechecked. Previous editorial assessment: This week&#x27;s strongest evidence is technical rather than commercial: two new UWB preprints show distinct ways to improve robot localization. One extracts environmental geometry without fixed anchors, while the other corrects corrupted ranging inputs using estimator feedback. The commercial test remains reliability and integration cost compared with the existing navigation stack. A UWB radar study reports substantially lower aligned trajectory error after pose-graph loop closure in a recorded indoor robot experiment with injected drift. The useful distinction is environmental reflection range and bearing, rather than distance to known fixed anchors. DUAL-Fusion feeds a smoothed state estimate back into a learned range-correction model that also estimates uncertainty. Compare correction with rejection and robust downweighting, using independent test environments and consistency metrics. IDTechEx&#x27;s report overview and recent webinar agenda reinforce the importance of navigation flexibility and return on investment. RCRTech&#x27;s civilian ISAC discussion similarly stresses network resource costs and service quality. Neither establishes the size of the robot radio-localization market.</p>
+              <p class="source-links">Sources: <a href="#report-uwb-radar-loop-closure-2026">arXiv / Vreys et al. (1 December 2026)</a> · <a href="#report-dual-fusion-uwb-imu-2026">arXiv / Jeong et al. (1 December 2026)</a> · <a href="#report-idtechex-mobile-robot-market-2026">IDTechEx (Date not stated)</a> · <a href="#report-rcrtech-isac-economics-2026">RCRTech / Sean Kinney (1 December 2026)</a> · <a href="#report-mmwave-radio-slam-2024">IEEE Journal on Selected Areas in Communications / Chalmers and Tampere (2024)</a> · <a href="#report-uvio-2024">Remote Sensing (1 September 2024)</a> · <a href="#report-interact-mobile-robots-2026">Interact Analysis (12 November 2026)</a></p>
             </div>
           </article>
           <article class="history-entry">
