@@ -1,12 +1,78 @@
-.math-display{height:100%}.math-display mjx-container[jax="SVG"]>svg{max-height:100%}.deck-link,.try-live{display:inline-flex;gap:.45em;align-items:center;color:inherit;text-decoration:none;cursor:pointer}.deck-link span:first-child{border-bottom:1px solid currentColor}.deck-link:hover{color:#055847}.try-live{background:#087f68;color:#fff;padding:.4em .6em;border-radius:5px;white-space:nowrap}.try-live:hover{background:#056854}.deck-link:focus-visible,.try-live:focus-visible{outline:3px solid #2766b1;outline-offset:5px}.reference-arrow{font-weight:400}#jpda-dialog{color:#16273e;border:1px solid #d8e1e9;border-radius:14px;width:min(1220px,calc(100vw - 36px));max-width:none;height:94dvh;max-height:calc(100dvh - 24px);padding:0;background:white;box-shadow:0 20px 100px #001a3360;overflow:hidden;font:14px/1.5 Arial,Helvetica,sans-serif}#jpda-dialog::backdrop{background:#12233b99;backdrop-filter:blur(3px)}.demo-toolbar{height:62px;display:flex;align-items:center;gap:20px;border-bottom:1px solid #d8e1e9;padding:10px 18px}.demo-toolbar h2{font-size:15px;margin:0;flex:1}.demo-toolbar button{background:#087f68;color:white;border:0;border-radius:6px;padding:9px 12px;font:600 13px Arial,sans-serif;cursor:pointer}.demo-toolbar a{color:#087f68;font-size:12px;text-decoration:underline;text-underline-offset:3px}.demo-toolbar button:focus-visible,.demo-toolbar a:focus-visible{outline:3px solid #2766b1;outline-offset:3px}#demo-frame{height:calc(100% - 62px)}#demo-frame iframe{display:block;width:100%;height:100%;border:0;background:#fff}#demo-loading{position:absolute;inset:70px 0 auto;text-align:center;color:#596d80;padding:30px;font-size:15px}#demo-loading[hidden]{display:none}.demo-open{overflow:hidden}@media(max-width:650px){#jpda-dialog{width:calc(100vw - 12px);border-radius:8px;max-height:calc(100dvh - 12px);height:calc(100dvh - 12px)}.demo-toolbar{height:58px;padding:8px 10px;gap:10px}.demo-toolbar h2{display:none}.demo-toolbar a{margin-left:auto}.demo-toolbar button{font-size:12px}#demo-frame{height:calc(100% - 58px)}}@media print{#jpda-dialog{display:none!important}.try-live{color:#087f68;background:transparent;border:1px solid #087f68}.deck-link{color:inherit}}
-#jpda-print{display:none}
-@media print{
-  @page{size:1280px 720px;margin:0}
-  html,body{width:auto!important;height:auto!important;overflow:visible!important;margin:0!important;background:white!important}
-  body>*{display:none!important}
-  body>#jpda-print{display:block!important}
-  .jpda-print-slide{display:block;position:relative;width:1280px;height:720px;background:white;overflow:hidden;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-  .jpda-print-slide:last-child{break-after:auto;page-break-after:auto}
-  .jpda-print-slide .math-display{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
-  .jpda-print-slide mjx-container{color:inherit!important;margin:0!important}
+.bento-slide .bento-text-inner {text-rendering:optimizeLegibility}
+.bento-slide a:focus-visible, .bento-slide [data-link]:focus-visible {outline:3px solid #496e87;outline-offset:4px}
+.bento-slide .math-display {height:auto!important; min-height:0; margin:.42em 0}
+.bento-slide .bento-text-inner>.math-display:first-child {margin-top:0}
+.bento-slide .bento-text-inner>.math-display:last-child {margin-bottom:0}
+.bento-slide [data-el-id="chrome-home"] a {text-decoration:none!important}
+.companion-demo-stage::before {display:none!important}
+.companion-demo-frame:not([data-ready="true"]) {opacity:0;pointer-events:none}
+body .bento-present-overlay .reveal .slide-number {display:none!important}
+
+.bento-slide [data-el-id="formula"] .bento-text-inner {display:flex; align-items:baseline; justify-content:center; gap:0 1.15em}
+.bento-slide [data-el-id="formula"] .math-display {width:auto; margin:0}
+#jpda-navigation {display:none}
+/* Reflow the same slide elements inside Reveal's full-height phone pages.
+   Keep the original geometry in landscape, the editor, overview and print. */
+@media screen and (max-width:700px) and (orientation:portrait) {
+  #jpda-navigation {
+    display:flex; align-items:center; justify-content:space-between; gap:4px;
+    position:absolute; z-index:100; bottom:0; left:0; right:0;
+    padding:5px 12px calc(5px + env(safe-area-inset-bottom));
+    border-top:1px solid #d8ded7; color:#55695e; background:#fffefb;
+    font:14px/1.3 system-ui,sans-serif;
+  }
+  #jpda-navigation button {
+    border:none; padding:0 6px; min-height:44px; background:transparent;
+    color:#2f6b4f; font:600 15px system-ui,sans-serif;
+  }
+  #jpda-navigation button:disabled {opacity:.45}
+  .bento-present-overlay .reveal.reveal-scroll:not(.overview) .slides .scroll-page .scroll-page-content > section {
+    transform:none!important; top:0!important; left:0!important; margin:0!important;
+    width:100%!important; height:calc(100% - 55px - env(safe-area-inset-bottom))!important;
+  }
+  .bento-present-overlay .reveal.reveal-scroll:not(.overview) .slides .scroll-page section .bento-slide {
+    display:flex; flex-direction:column; text-align:left;
+    padding:22px 18px; width:100%!important; height:100%!important;
+    overflow:auto; box-sizing:border-box; touch-action:pan-y;
+  }
+  .reveal-scroll .bento-slide > .bento-el {
+    flex:none; position:relative!important; inset:auto!important; height:auto!important;
+    width:100%!important; margin:0 0 12px; overflow:visible; box-sizing:border-box;
+  }
+  .reveal-scroll .bento-slide > .bento-el-shape,
+  .reveal-scroll .bento-slide > :is([data-el-id="chrome-home"],[data-el-id="chrome-index"],[data-el-id="slide-number"],[data-el-id^="topic-lab-"]) {display:none!important}
+  .reveal-scroll .bento-slide .bento-text-inner {
+    font-size:17px!important; line-height:1.42!important; text-align:left!important;
+  }
+  .reveal-scroll .bento-slide [data-el-id="heading"] .bento-text-inner,
+  .reveal-scroll .bento-slide [data-el-id="deck-extension-title"] .bento-text-inner {
+    font-size:30px!important; line-height:1.08!important;
+  }
+  .reveal-scroll .bento-slide [data-el-id^="headline"] .bento-text-inner {font-size:26px!important; line-height:1.14!important}
+  .reveal-scroll .bento-slide [data-el-id="headline"] {margin-bottom:0}
+  .reveal-scroll .bento-slide :is([data-el-id="eyebrow"],[data-el-id$="-label"],[data-el-id^="name"],[data-el-id="scene-caption"],[data-el-id$="-topic"],[data-el-id="cover-boundary"]) .bento-text-inner {
+    font-size:13px!important; line-height:1.3!important; letter-spacing:.04em!important;
+  }
+  .reveal-scroll .bento-slide :is([data-el-id$="-label"],[data-el-id$="-topic"],[data-el-id="route-label"],[data-el-id="scene-caption"]) {margin-top:8px}
+  .reveal-scroll .bento-slide [data-el-id="chrome-source"] {order:4; margin-top:auto}
+  .reveal-scroll .bento-slide [data-el-id="chrome-source"] .bento-text-inner {font-size:12px!important}
+  .reveal-scroll .bento-slide [data-el-id="deck-extension-shortcut"] {order:3}
+  .reveal-scroll .bento-slide [data-link] {background:#e7f0ea; padding:10px 12px; border-radius:9px}
+  .reveal-scroll .bento-slide [data-el-id="cover-boundary"] {order:2}
+  .reveal-scroll .bento-slide [data-el-id^="route-"] {order:1}
+  .reveal-scroll .bento-slide img {height:auto!important; width:100%!important}
+  .reveal-scroll .bento-slide .bento-table {font-size:15px!important}
+  .reveal-scroll .bento-slide .bento-table td {padding:8px!important}
+  .reveal-scroll .bento-slide [data-el-id="formula"] {
+    padding:15px 7px; background:#e7f0ea; border-radius:8px; overflow-x:auto;
+  }
+  .reveal-scroll .bento-slide [data-el-id="formula"] .bento-text-inner {flex-wrap:wrap; gap:12px; font-size:16px!important}
+  .reveal-scroll .bento-slide [data-el-id="formula"] .math-display {max-width:100%; min-width:0}
+  .bento-present-overlay .reveal.reveal-scroll:not(.overview) .slides .scroll-page section .bento-slide.companion-demo-slide {padding:14px 0 0}
+  .reveal-scroll .companion-demo-slide > .bento-el {padding-inline:16px; margin-bottom:8px}
+  .reveal-scroll .companion-demo-slide [data-el-id="heading"] .bento-text-inner {font-size:24px!important}
+  .reveal-scroll .companion-demo-slide [data-el-id="subtitle"] .bento-text-inner {font-size:15px!important}
+  .reveal-scroll .companion-demo-slide :is([data-el-id="chrome-source"],[data-el-id="deck-extension-shortcut"]) {display:none!important}
+  .reveal-scroll .companion-demo-stage {position:relative; flex:1; inset:auto!important; width:100%!important; height:auto!important}
+  .reveal-scroll .companion-demo-slide:has(iframe[data-ready=true]) [data-el-id="fallback"] {display:none!important}
 }

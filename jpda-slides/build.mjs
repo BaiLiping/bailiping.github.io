@@ -1,49 +1,68 @@
-import {withAuthoring} from '../scripts/authoring-build.mjs';
-import fs from 'node:fs';
-import path from 'node:path';
+import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import config from './deck.mjs';
-import {preset,solveScene} from '../jpda/math.mjs';
-import {sceneSVG} from '../jpda/scene.mjs';
-const here=path.dirname(fileURLToPath(import.meta.url));
-fs.mkdirSync(path.join(here,'assets'),{recursive:true});
-for(const name of ['shared','ambiguous'])fs.writeFileSync(path.join(here,`assets/${name}.svg`),sceneSVG(solveScene(preset(name)),{showPDA:true,id:'static-'+name}));
-const doc={format:'bento/slides',version:1,docId:config.docId,title:config.title,readonly:true,meta:{subject:config.description},size:{width:1280,height:720},theme:{background:config.paper,color:config.ink,accent:config.green,fontFamily:config.fontFamily},slides:config.build()};
-// A static, source-generated copy makes browser printing independent of the
-// presentation runtime. It also preserves the explanatory demo snapshots.
-const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
-const printSlides=doc.slides.map((slide,index)=>`<section class="jpda-print-slide" aria-label="Slide ${index+1}">${slide.elements.map(e=>{
- const bounds=`position:absolute;left:${e.x}px;top:${e.y}px;width:${e.w}px;height:${e.h}px;`;
- if(e.type==='shape')return `<div style="${bounds}background:${e.fill};border-radius:${e.radius||0}px"></div>`;
- if(e.type==='image')return `<img src="${escape(e.src)}" alt="${escape(e.alt)}" style="${bounds}object-fit:contain">`;
- const html=e.html.replace('{{page:2}}',String(index+1).padStart(2,'0')).replace('{{pages:2}}',String(doc.slides.length).padStart(2,'0'));
- return `<div style="${bounds}font-family:${e.fontFamily};font-size:${e.fontSize}px;font-weight:${e.fontWeight};line-height:${e.lineHeight};color:${e.color};text-align:${e.align}">${html}</div>`;
-}).join('')}</section>`).join('\n');
-let html=fs.readFileSync(path.join(here,'../et-handover/index.html'),'utf8')
- .replace(/\s*<!-- eo-host-start -->[\s\S]*?<!-- eo-host-end -->/g,'')
- .replace(/\s*<link[^>]+inline-live\.css[^>]*>/g,'')
- .replace(/\s*<meta name="description" content="[^"]*"\s*\/?>/g,'')
- .replace(/\s*<link rel="canonical"[^>]*>/g,'')
- .replace(/\s*<script type="application\/json" id="companion-demo-map">[\s\S]*?<\/script>\s*/g,'')
- .replace(/\s*<script src="\.\/inline-live\.js(?:\?[^"]*)?"><\/script>\s*/g,'');
-const block=/(<script type="application\/bento\+json" id="bento-doc">\s*)[\s\S]*?(\s*<\/script>)/;
-if(!block.test(html))throw new Error('Missing Bento runtime template');
-html=html.replace(block,(_,open,close)=>open+JSON.stringify(doc,null,1).replaceAll('<','\\u003c')+close)
- .replace(/<title>[\s\S]*?<\/title>/,`<title>${config.title}</title>`)
- .replace('</head>',`<meta name="description" content="${config.description}">
-    <link rel="canonical" href="https://bailiping.com/jpda-slides/">
-    <link rel="stylesheet" href="../et-handover/assets/materials.css">
-    <link rel="stylesheet" href="./style.css">
-    <script src="../et-handover/assets/math-config.js"></script>
-    <script defer src="../et-handover/assets/vendor/mathjax-3.2.2-tex-svg-full.js"></script>
-    <script defer src="../et-handover/assets/mathjax-dynamic.js"></script>
-    <script defer src="./deck.js"></script>
-  </head>`)
- .replace('</body>',`<div id="jpda-print" aria-hidden="true">${printSlides}</div>
-    <dialog id="jpda-dialog" aria-labelledby="jpda-dialog-title">
-      <div class="demo-toolbar"><button type="button" id="demo-back">← Back to slides</button><h2 id="jpda-dialog-title">JPDA interactive lab</h2><a id="demo-full" href="/jpda/">Open full lab →</a></div>
-      <p id="demo-loading" role="status">Loading the association lab…</p><div id="demo-frame"></div>
-    </dialog>
-  </body>`);
-fs.writeFileSync(path.join(here,'index.html'),withAuthoring(html, import.meta.url));
-console.log(`${config.title}: ${doc.slides.length} slides; two lazy interactive entry points.`);
+import {dirname,resolve} from 'node:path';
+import assert from 'node:assert/strict';
+import {withAuthoring,readDocument,safeJSON,docPattern} from '../scripts/authoring-build.mjs';
+import {validateDocument} from '../assets/authoring-model.mjs';
+import {installExtensionAssets} from '../assets/deck-extensions.mjs';
+import {scene} from './live/render.mjs';
+import {experiment,initialState} from './live/model.mjs';
+import {buildLab} from './live/build.mjs';
+import {deck,inlineLiveMap} from './deck.mjs';
+
+const here=dirname(fileURLToPath(import.meta.url));
+buildLab();
+const diagram=scene(experiment('shared',initialState('shared')));
+writeFileSync(resolve(here,'assets/shared.svg'),
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" font-family="system-ui,sans-serif">${diagram}</svg>\n`);
+
+function validate(doc,map) {
+  validateDocument(doc);
+  assert.deepEqual(doc.size,{width:1280,height:720});
+  const ids=doc.slides.map(s=>s.id);
+  for (const slide of doc.slides) {
+    assert.ok(slide.notes?.trim() && !slide.stateOf,slide.id);
+    for (const e of slide.elements) {
+      const key=slide.id+'/'+e.id;
+      assert.ok(e.x>=0 && e.y>=0 && e.x+e.w<=1280 && e.y+e.h<=720,key);
+      if (e.link && !e.link.startsWith('https://')) assert.ok(ids.includes(e.link),key+' → '+e.link);
+      if (e.type==='image') assert.ok(existsSync(resolve(here,e.src)),key);
+      if (e.type==='table') assert.doesNotMatch(JSON.stringify(e.rows),/\\[([]/);
+      if (e.html) assert.doesNotMatch(e.html,/<(?:sup|sub)\b|[⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]/);
+    }
+  }
+  assert.equal(map.length,doc.slides.filter(s=>s.elements.some(e=>e.id==='live-demo-mount')).length);
+  for (const demo of map) {
+    const i=ids.indexOf(demo.slide);
+    assert.ok(i>0 && demo.slideIndex===i && ids[i-1]===demo.introSlide,demo.slide);
+    const heading=s=>s.elements.find(e=>e.id==='heading').html;
+    assert.equal(heading(doc.slides[i-1]),heading(doc.slides[i]));
+    const {x,y,width,height}=demo.bounds;
+    for (const id of ['fallback','live-demo-mount']) {
+      const e=doc.slides[i].elements.find(el=>el.id===id);
+      assert.deepEqual([e.x,e.y,e.w,e.h],[x,y,width,height],demo.slide+'/'+id);
+    }
+  }
+}
+validate(deck,inlineLiveMap);
+
+// Keep the site's Bento runtime and its license intact. Replace only the authored
+// content and configuration, and use the same local MathJax as the companion.
+const routes=Object.fromEntries(deck.slides.map((s,i)=>[s.id,i]));
+const mapPattern=/(<script type="application\/json" id="bento-inline-live-map">)([\s\S]*?)(<\/script>)/;
+let html=readFileSync(resolve(here,'../kalman-filter-derivations/index.html'),'utf8');
+assert.ok(docPattern.test(html) && mapPattern.test(html) && html.includes('const routes = '));
+html=html.replace(docPattern,(_,a,b,c)=>a+'\n'+safeJSON(deck)+'\n'+c)
+  .replace(mapPattern,(_,a,b,c)=>a+'\n'+safeJSON(inlineLiveMap)+'\n'+c)
+  .replace(/const routes = \{[^{}]*\}/,()=> 'const routes = '+JSON.stringify(routes))
+  .replace(/<!-- Generated by kalman-filter-derivations[^>]*-->/,'<!-- Generated by jpda-slides/build.mjs. Edit deck.mjs and live/ sources, then rebuild. -->')
+  .replace(/<title>.*?<\/title>/,'<title>JPDA — Joint Probabilistic Data Association | Bai Liping</title>')
+  .replace(/<meta name="description"[^>]*>/,`<meta name="description" content="${deck.meta.subject}">`)
+  .replace(/<link rel="canonical"[^>]*>/,'<link rel="canonical" href="https://bailiping.com/jpda-slides/">')
+  .replace(/<link[^>]+href="visual\.css[^"]*"[^>]*>/,'<link rel="stylesheet" href="./style.css?v=jpda2">')
+  .replace('https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js','../et-handover/assets/vendor/mathjax-3.2.2-tex-svg-full.js')
+  .replace('</body>','<script src="./deck.js?v=jpda2"></script>\n</body>');
+html=withAuthoring(installExtensionAssets(html),import.meta.url);
+validate(readDocument(html),JSON.parse(html.match(mapPattern)[2]));
+writeFileSync(resolve(here,'index.html'),html);
+console.log(`JPDA · ${deck.slides.length} slides · ${inlineLiveMap.length} experiments`);

@@ -2,6 +2,13 @@
 // Shared by the static installer and decks with an authoring/build pipeline.
 const home = { label: 'All topics', href: '/' };
 export const deckExtensions = {
+  'jpda-slides': {
+    label: 'Joint probabilistic data association',
+    resources: [
+      { title: 'Two-track association lab', href: '/jpda/', description: 'Move individual returns, inspect every joint event and compare the two tracks’ updated covariances.' },
+      { title: 'Extended-target handover', href: '/et-handover/#/3', description: 'Compare the point-target likelihood ratio with a model in which one object produces a group of returns.' }
+    ]
+  },
   'score-kalman-filter': {
     label: 'The Score Kalman Filter',
     resources: [

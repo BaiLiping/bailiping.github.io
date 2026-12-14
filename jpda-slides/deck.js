@@ -1,57 +1,111 @@
+// Use Bento's native print page structure for the browser's Print command.
+// Read-only decks do not expose the editor's Export PDF action.
 (() => {
-  'use strict';
-  const doc=JSON.parse(document.getElementById('bento-doc').textContent);
-  const topics=doc.slides.flatMap(slide=>slide.elements.filter(e=>e.type==='text'&&/class="(?:deck-link|try-live)"/.test(e.html)).map(e=>{
-    const template=document.createElement('template');template.innerHTML=e.html;
-    const source=template.content.querySelector('a');
-    return {slide:slide.id,element:e.id,href:source.getAttribute('href'),label:source.firstElementChild.textContent,live:source.classList.contains('try-live')};
-  }));
-  const dialog=document.getElementById('jpda-dialog'),mount=document.getElementById('demo-frame'),loading=document.getElementById('demo-loading');
-  let returnFocus=null,frame=null,loadTimer=null;
-  function cleanup(){
-    clearTimeout(loadTimer);if(frame){frame.src='about:blank';frame.remove();frame=null;}mount.replaceChildren();
-    document.documentElement.classList.remove('demo-open');
-    const trigger=returnFocus;returnFocus=null;trigger?.focus({preventScroll:true});
+  let owned = null;
+  const doc = JSON.parse(document.getElementById('bento-doc').textContent);
+  addEventListener('beforeprint', () => {
+    if (document.getElementById('bento-print')) return;
+    const root = document.createElement('div');
+    root.id = 'bento-print';
+    for (const slide of doc.slides.filter(s => !s.stateOf)) {
+      const native = document.querySelector(`.reveal .slides .bento-slide[data-slide-id="${CSS.escape(slide.id)}"]`);
+      if (!native) continue;
+      const page = document.createElement('div');
+      page.className = 'bp-page';
+      const copy = native.cloneNode(true);
+      copy.querySelectorAll('.companion-demo-stage, .companion-demo-source, iframe').forEach(n => n.remove());
+      copy.classList.remove('companion-demo-slide', 'companion-demo-region');
+      copy.style.transformOrigin = '0 0';
+      copy.style.transform = 'scale(1.25)';
+      copy.style.position = 'relative';
+      copy.style.left = '0';
+      copy.style.top = '0';
+      copy.removeAttribute('aria-hidden');
+      page.append(copy);
+      root.append(page);
+    }
+    owned = root;
+    document.body.append(root);
+  });
+  addEventListener('afterprint', () => { owned?.remove(); owned = null; });
+})();
+
+// Bento routes its data-link elements to slide IDs. Give links a keyboard
+// target and let the external paper open in the current tab as well.
+(() => {
+  const root = '.bento-present-overlay .reveal';
+  const desktop = root+' .slides > section.present .bento-slide';
+  const portrait = matchMedia('(max-width: 700px) and (orientation: portrait)');
+  const doc = JSON.parse(document.getElementById('bento-doc').textContent);
+  const numbers = new Map(doc.slides.map((s,i)=>[s.id,i]));
+  const nav = document.createElement('nav');
+  nav.id = 'jpda-navigation';
+  nav.setAttribute('aria-label','Slide navigation');
+  nav.innerHTML = '<button type="button" value="-1">← Back</button><button type="button" value="contents">Contents</button><span></span><button type="button" value="1">Next →</button>';
+
+  function currentPage(view) {
+    return Math.max(0, Math.min(doc.slides.length-1, Math.round(view.scrollTop/view.clientHeight)));
   }
-  function close(){if(dialog.open)dialog.close();cleanup();}
-  function open(topic,trigger){
-    returnFocus=trigger;
-    const url=new URL(topic.href,location.href);url.searchParams.set('embed','1');
-    document.getElementById('demo-full').href=topic.href;
-    document.getElementById('jpda-dialog-title').textContent=topic.label.includes('overlapping')?'JPDA · overlapping targets':'JPDA · one shared return';
-    loading.textContent='Loading the association lab…';loading.hidden=false;
-    frame=document.createElement('iframe');frame.title='Interactive two-target JPDA association lab';frame.style.visibility='hidden';
-    frame.setAttribute('sandbox','allow-scripts allow-same-origin');
-    dialog.showModal();document.documentElement.classList.add('demo-open');
-    mount.replaceChildren(frame);frame.src=url.href;
-    document.getElementById('demo-back').focus();
-    loadTimer=setTimeout(()=>{loading.textContent='The lab is taking longer to load. You can return to the slides or open the full lab above.';},12000);
-  }
-  function sync(){
-    for(const topic of topics){
-      const selector=`.bento-slide[data-slide-id="${CSS.escape(topic.slide)}"] [data-el-id="${CSS.escape(topic.element)}"] .bento-text-inner`;
-      for(const inner of document.querySelectorAll(selector)){
-        if(inner.querySelector('a[href]'))continue;
-        const a=document.createElement('a');a.className=topic.live?'try-live':'deck-link';a.href=topic.href;a.target='_self';
-        const label=document.createElement('span');label.textContent=topic.label;
-        const arrow=document.createElement('span');arrow.className='reference-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='→';a.append(label,arrow);
-        if(topic.live){a.setAttribute('aria-haspopup','dialog');a.setAttribute('aria-controls','jpda-dialog');}
-        a.addEventListener('click',event=>{event.stopPropagation();if(topic.live&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();open(topic,a);}});
-        a.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.stopPropagation();if(event.key===' '&&topic.live){event.preventDefault();open(topic,a);}}});
-        inner.replaceChildren(a);
-      }
+  nav.addEventListener('click', event => {
+    const view = document.querySelector(root+'.reveal-scroll');
+    if (!view || !event.target.matches('button')) return;
+    const value = event.target.value;
+    const index = value==='contents' ? numbers.get(value) : currentPage(view)+Number(value);
+    view.scrollTo({top:index*view.clientHeight,behavior:'instant'});
+  });
+  document.addEventListener('keydown', event=>{
+    const link=event.target.closest?.('[data-link]');
+    if (link && event.key==='Enter') {
+      event.preventDefault();
+      event.stopPropagation();
+      link.click();
+    }
+  },true);
+  document.addEventListener('click',event=>{
+    const url=event.target.closest?.('[data-link]')?.dataset.link;
+    if (url?.startsWith('https://arxiv.org/')) {
+      event.preventDefault();
+      event.stopPropagation();
+      location.assign(url);
+    }
+  },true);
+
+  function sync() {
+    pending=false;
+    const view=document.querySelector(root+'.ready');
+    if (!view) return;
+    for (const link of view.querySelectorAll('[data-link]:not([role])')) {
+      link.setAttribute('role','link');
+      link.tabIndex=0;
+    }
+    const mobile=portrait.matches && view.classList.contains('reveal-scroll');
+    let index;
+    if (mobile) {
+      if (!nav.isConnected) view.parentElement.append(nav);
+      index=currentPage(view);
+      const counter=nav.querySelector('span'), value=(index+1)+' / '+doc.slides.length;
+      if (counter.textContent!==value) counter.textContent=value;
+      nav.firstElementChild.disabled=index===0;
+      nav.lastElementChild.disabled=index===doc.slides.length-1;
+    } else {
+      nav.remove();
+      index=numbers.get(document.querySelector(desktop)?.dataset.slideId);
+    }
+    // Keep copied links and Back from the companion pages on the actual slide.
+    if (Number.isInteger(index) && (index>0 || location.hash) && location.hash!=='#/'+index) {
+      history.replaceState(history.state,'',location.pathname+location.search+'#/'+index);
     }
   }
-  new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});sync();
-  document.getElementById('demo-back').addEventListener('click',close);
-  dialog.addEventListener('close',()=>{if(!dialog.open)cleanup();});
-  dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
-  window.addEventListener('message',event=>{
-    if(event.origin!==location.origin||event.source!==frame?.contentWindow||!dialog.open)return;
-    if(event.data?.type==='jpda-ready'){clearTimeout(loadTimer);loading.hidden=true;frame.style.visibility='visible';}
-    if(event.data?.type==='jpda-back')close();
-  });
-  // Keep the parent presentation still while using controls in its modal.
-  window.addEventListener('keydown',event=>{if(!dialog.open)return;event.stopImmediatePropagation();if(event.key==='Escape'){event.preventDefault();close();}},true);
-  window.addEventListener('pagehide',()=>{clearTimeout(loadTimer);if(frame)frame.remove();});
+  let pending=false;
+  function schedule() {
+    if (pending) return;
+    pending=true;
+    requestAnimationFrame(sync);
+  }
+  new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',schedule);
+  document.addEventListener('scroll',event=>{
+    if (event.target.matches?.('.reveal-scroll')) schedule();
+  },{capture:true,passive:true});
+  schedule();
 })();

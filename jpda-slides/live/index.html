@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>JPDA experiments</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../assets/interactive-slide-system.css?v=jpda">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../assets/interactive-slide-system.js"></script>
+</head>
+<body data-interactive-slides="jpda">
+  <header class="interactive-slide-header">
+    <a class="back" href="../">← JPDA slides</a>
+    <nav id="tabs" aria-label="Experiments"></nav>
+    <h1 id="heading"></h1>
+    <p id="prompt"></p>
+  </header>
+  <main>
+    <section class="view">
+      <div class="toolbar"><h3 id="subtitle"></h3><div id="presets"></div></div>
+      <div id="plot"></div>
+    </section>
+    <section id="results" aria-label="Computed probabilities and estimates" aria-live="polite"></section>
+    <div id="controls"></div>
+  </main>
+  <script type="module">
+// ../../jpda/math.mjs
+// Parametric JPDA, one scan, independent Gaussian predicted target states.
+// Fortmann et al. (1983), (3.18)-(3.20); Bar-Shalom et al. (2009), (38)-(51).
+// No finite validation gate: P_G=1. Positive assignments must be injective.
+const add = (a,b) => a.map((row,i)=>row.map((x,j)=>x+b[i][j]));
+const scale = (a,s) => a.map(row=>row.map(x=>x*s));
+const transpose = a => a[0].map((_,j)=>a.map(row=>row[j]));
+const multiply = (a,b) => a.map(row=>b[0].map((_,j)=>row.reduce((v,x,k)=>v+x*b[k][j],0)));
+const mv = (a,v) => a.map(row=>row.reduce((s,x,i)=>s+x*v[i],0));
+const outer = v => v.map(x=>v.map(y=>x*y));
+const zero = () => [[0,0],[0,0]];
+const eye = s => [[s,0],[0,s]];
+const det = a => a[0][0]*a[1][1]-a[0][1]*a[1][0];
+const inverse = a => scale([[a[1][1],-a[0][1]],[-a[1][0],a[0][0]]],1/det(a));
+const finitePair = v => Array.isArray(v)&&v.length===2&&v.every(Number.isFinite);
+const positiveCovariance = a => Array.isArray(a)&&a.length===2&&a.every(finitePair)&&Math.abs(a[0][1]-a[1][0])<1e-10&&a[0][0]>0&&det(a)>0;
+const symmetrize = a => [[a[0][0],(a[0][1]+a[1][0])/2],[(a[0][1]+a[1][0])/2,a[1][1]]];
+function gaussianLogDensity(z,mean,covariance) {
+  const innovation=z.map((x,i)=>x-mean[i]);
+  const weighted=mv(inverse(covariance),innovation);
+  return -Math.log(2*Math.PI)-0.5*Math.log(det(covariance))-0.5*innovation.reduce((s,x,i)=>s+x*weighted[i],0);
+}
+function normalizeLogs(values) {
+  const largest=Math.max(...values);
+  if(!Number.isFinite(largest)) throw new Error('No feasible event has positive probability under these settings.');
+  const relative=values.map(value=>Math.exp(value-largest));
+  const total=relative.reduce((a,b)=>a+b,0);
+  return {probabilities:relative.map(value=>value/total),logNormalizer:largest+Math.log(total)};
+}
+function enumerateAssignments(targetCount,measurementCount) {
+  if(!Number.isInteger(targetCount)||targetCount<1||targetCount>4||!Number.isInteger(measurementCount)||measurementCount<0||measurementCount>8) throw new Error('Use 1–4 targets and 0–8 measurements.');
+  const events=[];
+  function visit(assignment,used) {
+    if(assignment.length===targetCount) {events.push(assignment);return;}
+    visit([...assignment,0],used);
+    for(let j=1;j<=measurementCount;j++) if(!used.has(j)) visit([...assignment,j],new Set([...used,j]));
+  }
+  visit([],new Set());
+  return events;
+}
+function momentUpdate(track,measurements,noise,beta) {
+  const S=add(track.cov,noise),K=multiply(track.cov,inverse(S));
+  const corrected=symmetrize(add(track.cov,scale(multiply(multiply(K,S),transpose(K)),-1)));
+  const branches=[{mean:[...track.mean],cov:track.cov},...measurements.map(z=>{
+    const shift=mv(K,z.map((x,i)=>x-track.mean[i]));
+    return {mean:track.mean.map((x,i)=>x+shift[i]),cov:corrected};
+  })];
+  const mean=[0,1].map(axis=>branches.reduce((sum,branch,j)=>sum+beta[j]*branch.mean[axis],0));
+  let covariance=zero(),spread=zero(),base=zero();
+  branches.forEach((branch,j)=>{
+    const contribution=scale(outer(branch.mean.map((x,i)=>x-mean[i])),beta[j]);
+    spread=add(spread,contribution);
+    base=add(base,scale(branch.cov,beta[j]));
+  });
+  covariance=symmetrize(add(base,spread));
+  return {mean,cov:covariance,S,K,corrected,branches,spread:symmetrize(spread),base:symmetrize(base)};
+}
+function solveJPDA({tracks,measurements,noise,lambda}) {
+  if(!Array.isArray(tracks)||!Array.isArray(measurements)||!measurements.every(finitePair)||!positiveCovariance(noise)||!Number.isFinite(lambda)||lambda<=0) throw new Error('Invalid measurements, measurement covariance, or clutter intensity.');
+  if(!tracks.every(t=>finitePair(t.mean)&&positiveCovariance(t.cov)&&Number.isFinite(t.pd)&&t.pd>=0&&t.pd<=1)) throw new Error('Each track needs a finite mean, positive covariance, and detection probability in [0,1].');
+  const assignments=enumerateAssignments(tracks.length,measurements.length);
+  const logRatios=tracks.map(track=>measurements.map(z=>Math.log(track.pd)+gaussianLogDensity(z,track.mean,add(track.cov,noise))-Math.log(lambda)));
+  const misses=tracks.map(track=>Math.log1p(-track.pd));
+  const logWeights=assignments.map(a=>a.reduce((sum,j,t)=>sum+(j===0?misses[t]:logRatios[t][j-1]),0));
+  const normalized=normalizeLogs(logWeights);
+  const events=assignments.map((assignment,i)=>({id:assignment.join('-'),assignment,logWeight:logWeights[i],probability:normalized.probabilities[i]}));
+  const beta=tracks.map(()=>Array(measurements.length+1).fill(0));
+  events.forEach(event=>event.assignment.forEach((j,t)=>{beta[t][j]+=event.probability;}));
+  const clutter=measurements.map((_,j)=>Math.max(0,1-beta.reduce((sum,row)=>sum+row[j+1],0)));
+  const independent=logRatios.map((row,t)=>normalizeLogs([misses[t],...row]).probabilities);
+  const updates=tracks.map((track,t)=>momentUpdate(track,measurements,noise,beta[t]));
+  const pdaUpdates=tracks.map((track,t)=>momentUpdate(track,measurements,noise,independent[t]));
+  const map=events.reduce((best,event)=>event.probability>best.probability?event:best,events[0]);
+  const entropy=-events.reduce((sum,e)=>sum+(e.probability>0?e.probability*Math.log(e.probability):0),0);
+  return {tracks,measurements,noise,lambda,events,beta,clutter,updates,independent,pdaUpdates,map,entropy,logRatios,logNormalizer:normalized.logNormalizer};
+}
+const PRESETS={
+  separated:{label:'Separated returns',separation:6,pd:0.9,lambda:0.02,sigma:0.65,measurements:[[-3.2,0.4],[3.1,-0.3],[0,3.6]]},
+  ambiguous:{label:'Overlapping targets',separation:1.2,pd:0.9,lambda:0.02,sigma:0.65,measurements:[[-0.9,0.4],[0.9,-0.4],[0,2.8]]},
+  shared:{label:'One shared return',separation:2,pd:0.9,lambda:0.02,sigma:0.65,measurements:[[0,0.25]]},
+  missed:{label:'A missed detection',separation:5,pd:0.85,lambda:0.02,sigma:0.65,measurements:[[-2.4,0.3],[0,4]]}
+};
+const preset = key => structuredClone(PRESETS[key]||PRESETS.shared);
+function sceneModel(state) {
+  return {tracks:[{mean:[-state.separation/2,0],cov:eye(1.21),pd:state.pd},{mean:[state.separation/2,0],cov:eye(1.21),pd:state.pd}],measurements:state.measurements,noise:eye(state.sigma**2),lambda:state.lambda};
+}
+const solveScene = state => solveJPDA(sceneModel(state));
+
+// model.mjs
+// All three experiments use the companion page's two-dimensional JPDA solver.
+
+
+const labs = {
+  shared: {
+    title: 'One return can move both tracks.',
+    prompt: 'Drag the black dot toward A, then into empty space. Which probability grows?',
+    label: 'One return', plot: 'Measurement plane', presets: ['Near A', 'Far away']
+  },
+  events: {
+    title: 'Several events can support the same match.',
+    prompt: 'Select a marginal probability. The highlighted joint events add up to it.',
+    label: 'Joint events', plot: 'Seven feasible events', presets: ['Separated', 'Coincident tracks']
+  },
+  mixture: {
+    title: 'Uncertain matches add to the variance.',
+    prompt: 'Choose Split peaks. Compare the two tallest peaks with the single Gaussian that has the same mean and variance.',
+    label: 'State uncertainty', plot: 'Track A · horizontal position', presets: ['Split peaks', 'Separated']
+  }
+};
+
+function initialState(demo, example) {
+  const base = preset(demo === 'shared' ? 'shared' : 'ambiguous');
+  const [x,y] = base.measurements[0];
+  const state = {x, y, pd: base.pd, lambda: base.lambda, sigma: base.sigma,
+    separation: base.separation, gap: 2 * Math.abs(x), target: 0, outcome: 1};
+  if (example === 'Near A') state.x = -1;
+  if (example === 'Far away') Object.assign(state,{x: 4.4, y: 1.8});
+  if (example === 'Separated') Object.assign(state,{separation: 4, gap: 4, sigma: 0.4});
+  if (example === 'Coincident tracks') state.separation = 0;
+  if (example === 'Split peaks') Object.assign(state,{separation: 0, gap: 3, sigma: 0.25});
+  return state;
+}
+
+function experiment(demo, state) {
+  const {x,y,pd,lambda,separation,gap,sigma} = state;
+  const measurements = demo === 'shared' ? [[x,y]] : [[-gap/2,0.4],[gap/2,-0.4]];
+  if (demo === 'mixture') measurements.push([0,2.8]);
+  return solveScene({measurements,pd,lambda,separation,sigma});
+}
+
+// The third row is the event that the selected measurement has no target.
+function contributes(assignment, target, outcome) {
+  return target === assignment.length ? !assignment.includes(outcome) : assignment[target] === outcome;
+}
+
+// Marginalize y from each bivariate Gaussian, then mix using the JPDA weights.
+// The x marginal of the moment-matched Gaussian has the same first two moments.
+function horizontalDensity(result, x) {
+  const density = ({mean,cov}) =>
+    Math.exp(-0.5 * (x-mean[0])**2 / cov[0][0]) / Math.sqrt(2*Math.PI*cov[0][0]);
+  const track = result.updates[0];
+  const mixture = track.branches.reduce((sum,b,j) => sum + result.beta[0][j]*density(b), 0);
+  return {mixture, gaussian:density(track)};
+}
+
+// render.mjs
+
+
+const ink = '#203129', green = '#2F6B4F', rust = '#A94F2A', blue = '#496E87';
+const colors = [green, rust, blue];
+const names = ['A','B','Clutter'];
+const pct = p => p > 0 && p < 0.0005 ? '&lt;0.1%' : (p*100).toFixed(1)+'%';
+const fixed = (x,k=2) => (Math.abs(x) < 0.5*10**(-k) ? 0 : x).toFixed(k).replace('-','−');
+const tag = (x,y,label,align='middle',color='#586a61',size=14) =>
+  `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${align}" fill="${color}">${label}</text>`;
+const axis = (x,y,x2,y2,stroke='#dce2dc') => `<path d="M${x} ${y} L${x2} ${y2}" stroke="${stroke}"/>`;
+const meter = (p,color) => `<span class="meter"><i style="width:${100*p}%; background:${color}"></i></span>`;
+const strip = values => `<div class="strip">${values.map((p,i) =>
+  `<span style="width:${p*100}%;background:${colors[i]}"></span>`).join('')}</div>`;
+
+const plane = {cx:310, cy:124, scale:55, width:600, height:270};
+function scene(r) {
+  const {cx,cy,scale:unit} = plane;
+  const px = ([x,y]) => [cx+unit*x,cy-unit*y];
+  const [x,y] = px(r.measurements[0]);
+  let svg = `<title>Return at (${r.measurements[0].map(v=>fixed(v)).join(', ')}) metres</title>`;
+  for (let j=-4;j<=4;j++) {
+    const tx = cx+unit*j;
+    svg += axis(tx,14,tx,234,j ? undefined : '#adbcb3') + tag(tx,255,j);
+  }
+  for (let j=-2;j<=2;j++) {
+    const ty = cy-unit*j;
+    svg += axis(46,ty,574,ty,j ? undefined : '#adbcb3') + tag(34,ty+5,j,'end');
+  }
+  svg += tag(598,255,'x (m)','end') + tag(14,86,'y (m)','middle',ink,13).replace('<text','<text transform="rotate(-90 14 86)"');
+  r.tracks.forEach((t,i) => {
+    const [a,b] = px(t.mean), color = colors[i];
+    const radius = unit*Math.sqrt(r.updates[i].S[0][0]);
+    svg += `<circle cx="${a}" cy="${b}" r="${radius}" fill="${color}" fill-opacity=".056"
+      stroke="${color}" stroke-width="1.6" stroke-dasharray="6 5"/>
+      <path d="M${a} ${b} L${x} ${y}" stroke="${color}" stroke-opacity=".62"
+        stroke-width="${1+5*r.beta[i][1]}" />`;
+  });
+  r.tracks.forEach((t,i) => {
+    const [a,b] = px(t.mean), [u,v] = px(r.updates[i].mean), color = colors[i];
+    svg += `<circle cx="${a}" cy="${b}" r="8" fill="#fffefb" stroke="${color}" stroke-width="3"/>
+      <g font-weight="700">${tag(a,b+(y>b?-20:34),names[i],'middle',color,20)}</g>
+      <path d="M${u} ${v-7}l7 7-7 7-7-7Z" fill="${color}" stroke="white" stroke-width="1.4"/>`;
+  });
+  return svg + `<g transform="translate(${x},${y})"><circle r="14" fill="${ink}" fill-opacity=".09"
+    stroke="${ink}" stroke-opacity=".44"/><circle r="6" fill="${ink}" stroke="white" stroke-width="1.8"/></g>`;
+}
+
+function sharedResults(r) {
+  const origins = [r.beta[0][1],r.beta[1][1],r.clutter[0]];
+  const leading = origins.indexOf(Math.max(...origins));
+  const observation = leading === 2 ? 'Clutter is the most probable origin.' :
+    Math.abs(origins[0]-origins[1])<1e-10 ? 'The return fits A and B equally well.' :
+    `Track ${names[leading]} is the most probable origin.`;
+  return `<h2>One origin under JPDA</h2>
+    <div class="origins">${origins.map((p,i)=>`<div style="color:${colors[i]}">${names[i]}<strong>${pct(p)}</strong></div>`).join('')}</div>
+    ${strip(origins)}
+    <p class="observation">${observation}</p>
+    <h3>Independent PDA</h3>
+    ${r.independent.map((row,i)=>`<div class="bar-row"><span>Track ${names[i]}</span>${meter(row[1],colors[i])}<b>${pct(row[1])}</b></div>`).join('')}
+    <p class="note">Each filter considers just one track and clutter. These two probabilities can sum to more than 100%.</p>`;
+}
+
+const outcomeName = j => j ? `Return ${j}` : 'Miss';
+function eventTable(r,state) {
+  const ordered = [...r.events].sort((a,b) => {
+    const rank = e => e.assignment.map(j=>j||3).join('');
+    return rank(a).localeCompare(rank(b));
+  });
+  return `<table class="events"><thead><tr><th>Track A</th><th>Track B</th><th>Weight</th><th colspan="2">Probability</th></tr></thead>
+  <tbody>${ordered.map(e=>{
+    const yes = contributes(e.assignment,state.target,state.outcome);
+    const w = Math.exp(e.logWeight);
+    return `<tr class="${yes?'included':''}" data-event="${e.id}">
+      ${e.assignment.map(j=>`<td>${outcomeName(j)}</td>`).join('')}
+      <td>${w<0.001?'&lt;0.001':fixed(w,3)}</td>
+      <td>${meter(e.probability,yes?green:'#99aba0')}</td><td>${pct(e.probability)}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function choices() {
+  return `<h2>Marginal probabilities</h2>
+    <table class="choices"><thead><tr><th>Origin</th><th>Return 1</th><th>Return 2</th><th>Miss</th></tr></thead>
+    <tbody>${names.map((name,t)=>`<tr><th>${name}</th>${[1,2,0].map(j=>
+      `<td>${t===2 && !j ? '—' : `<button data-t="${t}" data-j="${j}"></button>`}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <div id="sum" role="status"></div>`;
+}
+
+function renderSelection(node,r,state) {
+  const {target,outcome}=state;
+  for (const button of node.querySelectorAll('button[data-t]')) {
+    const t=Number(button.dataset.t), j=Number(button.dataset.j);
+    const p=t===2?r.clutter[j-1]:r.beta[t][j];
+    button.setAttribute('aria-pressed',String(t===target && j===outcome));
+    button.innerHTML=pct(p);
+    button.setAttribute('aria-label',`${names[t]}, ${outcomeName(j)}, ${button.textContent}`);
+  }
+  const matches=r.events.filter(e=>contributes(e.assignment,target,outcome));
+  const total=matches.reduce((s,e)=>s+e.probability,0);
+  const title=target===2?`Return ${outcome} is clutter`:
+    outcome?`Track ${names[target]} produced return ${outcome}`:`Track ${names[target]} was missed`;
+  node.querySelector('#sum').innerHTML=`<b>${title}</b><div>${matches.length} highlighted events<strong>${pct(total)}</strong></div><small>Computed before rounding.</small>`;
+}
+
+function densityPlot(r) {
+  const values = Array.from({length:401},(_,i)=>horizontalDensity(r,i/40-5));
+  const top = Math.ceil(10*Math.max(...values.map(v=>Math.max(v.mixture,v.gaussian))))/10;
+  const px = x => 316+53*x, py = y => 230-192*y/top;
+  let svg = '<title>Horizontal density for track A and its Gaussian approximation</title>';
+  for (let k=0;k<=4;k++) {
+    const y = top*k/4;
+    svg += axis(51,py(y),581,py(y))+tag(42,py(y)+5,fixed(y,3),'end',undefined,12);
+  }
+  for (let k=-4;k<=4;k+=2) {
+    svg += axis(px(k),38,px(k),230)+tag(px(k),253,k);
+  }
+  svg += tag(51,20,'Density per metre','start')+tag(597,253,'x (m)','end');
+  const line = key => values.map((p,i)=> (i?'L':'M')+px(i/40-5).toFixed(2)+' '+py(p[key]).toFixed(2)).join('');
+  const curve = line('mixture');
+  const mean = px(r.updates[0].mean[0]);
+  return svg+`<path d="${curve} L581 230H51Z" fill="${green}" fill-opacity=".10"/>
+    <path d="M${mean} 38 V230" stroke="${ink}" stroke-dasharray="3 4" stroke-width="1.5"/>
+    <path d="${curve}" stroke="${green}" stroke-width="3" fill="none"/>
+    <path d="${line('gaussian')}" stroke="${rust}" stroke-dasharray="8 5" stroke-width="2.6" fill="none"/>
+    <circle cx="${mean}" cy="230" r="5" fill="${ink}"/>`;
+}
+
+function mixtureResults(r) {
+  const u=r.updates[0], variance=u.cov[0][0], within=u.base[0][0], spread=u.spread[0][0];
+  return `<h2>Track A’s horizontal variance</h2>
+    <div class="variance"><strong>${fixed(variance,3)}</strong> square metres</div>
+    ${strip([within/variance,spread/variance])}
+    <div class="terms"><span>Within branches <b>${fixed(within,3)}</b></span><span>Between means <b>${fixed(spread,3)}</b></span></div>
+    <table class="branches"><thead><tr><th>Outcome</th><th>Probability</th><th>Mean (m)</th></tr></thead>
+    <tbody>${u.branches.map((b,j)=>`<tr><td>${outcomeName(j)}</td><td>${pct(r.beta[0][j])}</td><td>${fixed(b.mean[0])}</td></tr>`).join('')}</tbody></table>
+    <div class="mean">Weighted mean <b>${fixed(u.mean[0])} m</b></div>`;
+}
+
+// app.mjs
+
+
+
+const requested = new URLSearchParams(location.search).get('demo');
+const demo = Object.hasOwn(labs,requested) ? requested : 'shared';
+const lab = labs[demo];
+const find = id => document.getElementById(id);
+const plot = find('plot'), results = find('results');
+const shared = demo==='shared', events = demo==='events';
+let state = initialState(demo);
+document.title = 'JPDA · '+lab.label;
+document.body.dataset.demo = demo;
+find('heading').textContent = lab.title;
+find('prompt').textContent = lab.prompt;
+find('tabs').innerHTML = Object.entries(labs).map(([id,item]) =>
+  `<a href="?demo=${id}" ${id===demo?'aria-current="page"':''}>${item.label}</a>`).join('');
+find('subtitle').textContent = lab.plot;
+find('presets').innerHTML = [...lab.presets,'Reset'].map(name=>
+  `<button type="button" data-example="${name}">${name}</button>`).join('');
+
+const sliders = shared ? [
+  ['x','Return x',-4.5,4.5,0.05,2,' m'],
+  ['y','Return y',-1.9,1.9,0.05,2,' m'],
+  ['pd','Detection probability',0.10,0.99,0.01,2,''],
+  ['lambda','Clutter per sq m',0.005,0.30,0.005,3,'']
+] : [
+  ['separation','Track separation',0,5,0.1,1,' m'],
+  ['gap','Horizontal return spacing',0,5,0.1,1,' m'],
+  ['sigma','Sensor standard deviation',0.2,1.5,0.05,2,' m']
+];
+find('controls').innerHTML = sliders.map(([name,label,min,max,step])=>
+  `<label>${label} <output id="out-${name}" for="${name}"></output>
+    <input id="${name}" type="range" min="${min}" max="${max}" step="${step}" aria-label="${label}"></label>`
+).join('');
+find('controls').addEventListener('input',e=>{
+  state[e.target.id] = Number(e.target.value);
+  update();
+});
+find('presets').addEventListener('click',e=>{
+  if (!e.target.dataset.example) return;
+  state = initialState(demo,e.target.dataset.example);
+  update();
+});
+
+if (events) {
+  results.innerHTML = choices();
+  results.addEventListener('click',e=>{
+    if (!e.target.matches('button[data-t]')) return;
+    state.target = Number(e.target.dataset.t);
+    state.outcome = Number(e.target.dataset.j);
+    update();
+  });
+} else {
+  plot.innerHTML = `<svg id="chart" viewBox="0 0 ${plane.width} ${plane.height}" role="img"></svg>
+    <div class="legend">${shared ?
+      '<span class="circle">Prediction</span><span class="diamond">JPDA mean</span><span class="dot">Return</span><span class="contour">One standard deviation</span>' :
+      '<span class="curve">Mixture</span><span class="approx">Matched Gaussian</span><span class="dot">Mean</span>'}</div>`;
+}
+if (shared) {
+  const chart = find('chart');
+  const move = event => {
+    const {x,y} = new DOMPoint(event.clientX,event.clientY).matrixTransform(chart.getScreenCTM().inverse());
+    // Native range controls snap to the step and clamp to each axis.
+    find('x').value = (x-plane.cx)/plane.scale;
+    find('y').value = (plane.cy-y)/plane.scale;
+    state.x = Number(find('x').value);
+    state.y = Number(find('y').value);
+    update();
+  };
+  chart.addEventListener('pointerdown',event=>{
+    if (!event.isPrimary || event.button!==0) return;
+    chart.setPointerCapture(event.pointerId);
+    move(event);
+  });
+  chart.addEventListener('pointermove',event=>{
+    if (chart.hasPointerCapture(event.pointerId)) move(event);
+  });
+}
+
+function update() {
+  const result = experiment(demo,state);
+  for (const [name,,,,,digits,suffix] of sliders) {
+    const value = state[name].toFixed(digits)+suffix;
+    find(name).value = state[name];
+    find(name).setAttribute('aria-valuetext',value);
+    find('out-'+name).value = value;
+  }
+  if (events) {
+    plot.innerHTML = eventTable(result,state);
+    renderSelection(results,result,state);
+  } else {
+    find('chart').innerHTML = shared ? scene(result) : densityPlot(result);
+    results.innerHTML = shared ? sharedResults(result) : mixtureResults(result);
+  }
+}
+update();
+
+  </script>
+  <script src="../../assets/bento-inline-frame.js"></script>
+</body>
+</html>

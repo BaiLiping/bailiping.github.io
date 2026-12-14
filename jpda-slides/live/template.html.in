@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>JPDA experiments</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../assets/interactive-slide-system.css?v=jpda">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../assets/interactive-slide-system.js"></script>
+</head>
+<body data-interactive-slides="jpda">
+  <header class="interactive-slide-header">
+    <a class="back" href="../">← JPDA slides</a>
+    <nav id="tabs" aria-label="Experiments"></nav>
+    <h1 id="heading"></h1>
+    <p id="prompt"></p>
+  </header>
+  <main>
+    <section class="view">
+      <div class="toolbar"><h3 id="subtitle"></h3><div id="presets"></div></div>
+      <div id="plot"></div>
+    </section>
+    <section id="results" aria-label="Computed probabilities and estimates" aria-live="polite"></section>
+    <div id="controls"></div>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+  <script src="../../assets/bento-inline-frame.js"></script>
+</body>
+</html>
