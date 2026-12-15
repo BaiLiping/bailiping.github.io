@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-14T08:33:33Z",
+  "generated_at": "2026-12-15T11:12:48Z",
   "sources": {
     "arXiv": {
       "queries": 3,
@@ -3305,6 +3305,42 @@
         "priority": "Adjacent",
         "model": "gpt-6-luna",
         "date": "2026-12-13"
+      }
+    },
+    {
+      "id": "d8f8650538e85a5eab",
+      "first_seen": "2026-12-15",
+      "sources": [
+        "arXiv"
+      ],
+      "title": "Image-Source-Based Virtual Scatterer Modeling for Angular Channel Knowledge Map Construction",
+      "authors": [
+        "Zixiang Ren",
+        "Haoming Ma",
+        "Ziqi Ye",
+        "Rui Zhang"
+      ],
+      "arxiv": "2612.19697",
+      "version": 1,
+      "submitted": "2026-12-12",
+      "updated": "2026-12-12",
+      "topic": "Signal processing",
+      "tags": [
+        "Virtual anchors",
+        "Multi-bounce"
+      ],
+      "match": 62,
+      "added_on": "2026-12-15",
+      "abstract_hash": "668dfd921b271d602698d93a496ecb6177463712fd2c14ef1004341074dd0b45",
+      "review": {
+        "summary": "A virtual-scatterer atlas predicts how much power arrives from each direction at new locations using angular power measurements from a few sites.",
+        "method": "The authors estimate image-source locations and directional coefficients, then extend the coefficients along visible rays to predict angular power spectra.",
+        "assumptions": "After compensation for distance-dependent path loss, power stays constant along each visible ray from an image source.",
+        "limitations": "The abstract describes channel mapping from sampled spectra and leaves joint receiver localization and clock estimation unaddressed.",
+        "relevance": "Compare how virtual scatterers and virtual anchors represent paths with multiple reflections when predicting radio measurements at new positions.",
+        "priority": "Supporting",
+        "model": "OpenAI Codex",
+        "date": "2026-12-15"
       }
     },
     {

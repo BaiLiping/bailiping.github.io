@@ -20,7 +20,7 @@
     <main>
       <h1>Radio SLAM Paper Finder</h1>
       <div class="meta">
-        <p>Updated <time datetime="2026-12-14T08:33:33Z" id="updated">14 Dec 2026</time> <span>·</span> Weekly on Mondays</p>
+        <p>Updated <time datetime="2026-12-15T11:12:48Z" id="updated">15 Dec 2026</time> <span>·</span> Weekly on Mondays</p>
         <details id="sources">
           <summary>Sources · partial <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor"
  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
@@ -76,7 +76,7 @@
         </label>
       </form>
       <div class="toolbar">
-        <p role="status" id="count" tabindex="-1">112 papers</p>
+        <p role="status" id="count" tabindex="-1">113 papers</p>
         <button hidden type="button" id="saved" aria-pressed="false"><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor"
  stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.8A1.3 1.3 0 0 1 4.3 1.5h9.4A1.3 1.3 0 0 1 15 2.8V18l-6-4-6 4Z"/></svg> Saved</button>
         <button hidden type="button" id="reset">Reset</button>
@@ -488,6 +488,20 @@
     <dl id="review-e91359482b7b3ed0d4"><dt>Method</dt><dd>An extended Kalman filter tracks multipath and noise parameters; estimated path distances feed a distance-based localization and mapping algorithm.</dd><dt>Assumptions</dt><dd>Uses a massive MIMO base-station array and cellular signal measurements. Prior environment and base-station position knowledge are not required.</dd><dt>Limitations</dt><dd>Scope is specular and dense multipath estimation with a distance-based mapping stage; no belief propagation or PMBM is stated.</dd><dt>Research relevance</dt><dd>Compare its phase-derived distances and EKF tracking with joint delay-angle estimation, virtual anchors, belief propagation, PMBM, graph optimization, and RF Gaussian splatting.</dd><dt>Review basis</dt><dd>AI review of the abstract · Direct match</dd><dt>Record</dt><dd>arXiv 1811.04494v2 · submitted 11 Nov 2018 · revised 12 Jun 2019</dd><dt>Topics</dt><dd>Measurements</dd></dl>
   </div>
   <button hidden class="bookmark" type="button" aria-label="Save Massive MIMO-based Localization and Mapping Exploiting Phase Information of Multipath Components" aria-pressed="false"><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor"
+ stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.8A1.3 1.3 0 0 1 4.3 1.5h9.4A1.3 1.3 0 0 1 15 2.8V18l-6-4-6 4Z"/></svg></button>
+</article>
+<article class="paper" data-id="d8f8650538e85a5eab" data-aliases="" data-date="2026-12-12" data-changed="2026-12-12" data-change="New" data-level="abstract" data-priority="Supporting" data-topics="Signal processing|Virtual anchors|Multi-bounce" aria-labelledby="title-d8f8650538e85a5eab">
+  <div class="date"><time datetime="2026-12-12">12 Dec 2026</time><span>Signal processing</span><span class="change">New</span></div>
+  <div class="body">
+    <h2 id="title-d8f8650538e85a5eab"><a href="https://arxiv.org/abs/2612.19697v1">Image-Source-Based Virtual Scatterer Modeling for Angular Channel Knowledge Map Construction</a></h2>
+    <p class="authors">Zixiang Ren, Haoming Ma, Ziqi Ye, Rui Zhang</p>
+    <p class="summary">A virtual-scatterer atlas predicts how much power arrives from each direction at new locations using angular power measurements from a few sites.</p>
+    <div class="links"><button hidden class="toggle" type="button" aria-controls="review-d8f8650538e85a5eab" aria-expanded="false">Review<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+ stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
+      <a href="https://arxiv.org/abs/2612.19697v1">arXiv</a> <a href="https://arxiv.org/pdf/2612.19697v1">PDF</a> <a download="paper-d8f8650538e85a5eab.bib" href="data:application/x-bibtex;charset=utf-8,%40misc%7Bradio2026_d8f8650538e85a5eab%2C%0A%20%20title%20%3D%20%7B%7BImage-Source-Based%20Virtual%20Scatterer%20Modeling%20for%20Angular%20Channel%20Knowledge%20Map%20Construction%7D%7D%2C%0A%20%20author%20%3D%20%7BZixiang%20Ren%20and%20Haoming%20Ma%20and%20Ziqi%20Ye%20and%20Rui%20Zhang%7D%2C%0A%20%20year%20%3D%20%7B2026%7D%2C%0A%20%20url%20%3D%20%7Bhttps%3A%2F%2Farxiv.org%2Fabs%2F2612.19697v1%7D%2C%0A%20%20archivePrefix%20%3D%20%7BarXiv%7D%2C%0A%20%20eprint%20%3D%20%7B2612.19697%7D%0A%7D%0A">BibTeX</a></div>
+    <dl id="review-d8f8650538e85a5eab"><dt>Method</dt><dd>The authors estimate image-source locations and directional coefficients, then extend the coefficients along visible rays to predict angular power spectra.</dd><dt>Assumptions</dt><dd>After compensation for distance-dependent path loss, power stays constant along each visible ray from an image source.</dd><dt>Limitations</dt><dd>The abstract describes channel mapping from sampled spectra and leaves joint receiver localization and clock estimation unaddressed.</dd><dt>Research relevance</dt><dd>Compare how virtual scatterers and virtual anchors represent paths with multiple reflections when predicting radio measurements at new positions.</dd><dt>Review basis</dt><dd>AI review of the abstract · Supporting match</dd><dt>Record</dt><dd>arXiv 2612.19697v1 · submitted 12 Dec 2026</dd><dt>Topics</dt><dd>Virtual anchors · Multi-bounce</dd></dl>
+  </div>
+  <button hidden class="bookmark" type="button" aria-label="Save Image-Source-Based Virtual Scatterer Modeling for Angular Channel Knowledge Map Construction" aria-pressed="false"><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor"
  stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.8A1.3 1.3 0 0 1 4.3 1.5h9.4A1.3 1.3 0 0 1 15 2.8V18l-6-4-6 4Z"/></svg></button>
 </article>
 <article class="paper" data-id="9a9ad3204b3589722f" data-aliases="" data-date="2026-05-24" data-changed="2026-05-24" data-change="" data-level="abstract" data-priority="Direct" data-topics="Radio SLAM|Factor graphs|Data association" aria-labelledby="title-9a9ad3204b3589722f">
