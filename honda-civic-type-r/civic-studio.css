@@ -214,3 +214,55 @@ a { color: inherit; text-underline-offset: .2em; }
   .photo-tools #compare-view, .photo-tools #match-view { flex: 0 0 auto; white-space: nowrap; }
   #photo-footer p { flex: 1 1 0; min-width: 0; }
 }
+
+/* These views share the model's real rig, orbit gestures and speed controls. */
+.controls-panel .inspection-title { margin: 18px 0 8px; font-size: 15px; letter-spacing: -.02em; }
+.inspection-links, #cutaway-nav, #drive-buttons, #drive-controls { display: flex; align-items: center; gap: 5px; }
+.inspection-links button, #cutaway-nav button, #drive-buttons button {
+  min-height: 40px; padding: 0 13px; border: 0; border-radius: 6px;
+  font: 600 14px/1.2 system-ui,sans-serif; color: var(--ink); background: transparent; white-space: nowrap;
+}
+.inspection-links button { flex: 1; background: #edf2f6; padding-inline: 5px; font-size: 13px; }
+#cutaway-nav, #cutaway {
+  padding: 4px; background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 3px 14px #18212d0c; pointer-events: auto;
+}
+#cutaway-nav { position: fixed; top: calc(var(--header-height) + 12px); left: 50%; transform: translateX(-50%); z-index: 8; }
+#drive-buttons button { background: #eff3f6; }
+#drive-buttons #drive-play { background: #075fae; color: white; min-width: 74px; }
+#cutaway-nav button:hover, #drive-buttons button:hover, .inspection-links button:hover { background: #dce8f1; }
+#drive-buttons #drive-play:hover { background: #00437e; }
+#cutaway-nav button[aria-pressed=true], #cutaway .gear-buttons button[aria-pressed=true] {
+  background: #075fae;
+  color: #fff;
+}
+#cutaway { max-width: 100%; }
+#drive-controls { gap: 18px; justify-content: space-between; }
+#drive-readout { padding-inline: 10px; font-size: 14px; font-weight: 550; font-variant-numeric: tabular-nums; }
+#drive-gears:not(:empty) { margin-top: 5px; }
+.inspecting #drag-hint { display: none; }
+.hide-hud #cutaway-nav, .show-photos #cutaway-nav { visibility: hidden; }
+@media (max-width: 545px) {
+  #cutaway-nav { gap: 0; width: min(98vw, 446px); }
+  #cutaway-nav button { white-space: normal; }
+  #cutaway-nav button, .inspection-links button { font-size: clamp(11px,3vw,13px); padding: 0 4px; flex: 1; }
+  #cutaway { width: min(100%,410px); }
+  #drive-readout { font-size: 12px; padding-inline: 5px; }
+  #drive-controls { gap: 3px; }
+  #drive-buttons button { font-size: 12px; padding-inline: 8px; }
+  #drive-buttons #drive-play { min-width: 52px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #cutaway-nav { top: calc(var(--header-height) + 4px); }
+  #cutaway-nav button, #drive-buttons button, #drive-gears button { min-height: 31px; font-size: 12px; padding: 0 9px; }
+  #cutaway { display: flex; gap: 4px; }
+  #drive-gears .gear-buttons { gap: 2px; grid-template-columns: repeat(8, 30px); }
+  #drive-gears:not(:empty) { margin-top: 0; }
+  #drive-controls { gap: 6px; }
+  #drive-readout { font-size: 12px; max-width: 190px; }
+}
+@media (max-height: 540px) and (orientation: landscape) and (max-width: 680px) {
+  #drive-readout { max-width: 112px; font-size: 11px; }
+  #drive-gears .gear-buttons { grid-template-columns: repeat(8, 27px); }
+  #drive-buttons #drive-play { min-width: 50px; }
+}

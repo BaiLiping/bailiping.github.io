@@ -10,7 +10,7 @@
     // ?hud=0 starts with the header and toolbar hidden, as the H key does (for captures).
     if (pageQuery.get('hud') === '0') document.documentElement.classList.add('hide-hud');
     const overrideModel = pageQuery.get('model');
-    const modelFile = overrideModel || './honda_civic_type_r.glb?v=da0a107eeac6';
+    const modelFile = overrideModel || './honda_civic_type_r.glb?v=eb834fa5283c';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -34,7 +34,7 @@
   <link rel="icon" href="/favicon.ico" />
   <title>2020 Honda Civic Type R (FK8) — Boost Blue</title>
   <meta name="site-map-summary" content="Explore the 2020 Honda Civic Type R (FK8) in Boost Blue. Watch it assemble, open the doors, hood and hatch, sit in the driver’s seat and compare the model with American Honda’s 36 studio views." />
-  <link rel="stylesheet" href="./civic-studio.css?v=6a05080d2b">
+  <link rel="stylesheet" href="./civic-studio.css?v=22b0844acb">
   <link rel="stylesheet" href="/assets/car-studio/viewer-nav.css?v=2">
   <script type="module" src="./studio.js?v=031161b81f"></script>
 </head>
@@ -77,7 +77,24 @@
     <img src="./preview.jpg?v=bd04c7828a" width="1200" height="630" alt="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
+  <div id="cutaway-nav" hidden role="group" aria-label="Powertrain view">
+    <button type="button" data-detail="engine">Engine</button>
+    <button type="button" data-detail="timing">Timing chain</button>
+    <button type="button" data-detail="gearbox">Gearbox</button>
+    <button type="button" data-detail="final-drive">Final drive</button>
+    <button type="button" data-detail="model">Whole car</button>
+  </div>
   <div id="bar" inert>
+    <section id="cutaway" hidden aria-label="Powertrain motion">
+      <div id="drive-controls">
+        <p id="drive-readout" aria-live="polite"></p>
+        <div id="drive-buttons">
+          <button type="button" id="drive-play" aria-pressed="false">Play</button>
+          <button type="button" id="drive-step" aria-label="Advance the crankshaft by 15 degrees">Step 15°</button>
+        </div>
+      </div>
+      <div id="drive-gears"></div>
+    </section>
     <p id="drag-hint"><span class="mouse">Drag to orbit · Scroll to zoom · Click to interact</span><span class="touch">Drag to orbit · Pinch to zoom · Tap to interact</span><span class="cabin-hint mouse">Drag to look around · Scroll to zoom</span><span class="cabin-hint touch">Drag to look around · Pinch to zoom</span></p>
     <div id="tools" role="group" aria-label="Model controls">
       <button type="button" id="exploded-view" aria-pressed="false">Exploded view</button>
@@ -93,6 +110,12 @@
       <button type="button" data-panel="hood" aria-pressed="false" aria-keyshortcuts="F" disabled>Hood</button>
       <button type="button" data-panel="hatch" aria-pressed="false" aria-keyshortcuts="L" disabled>Rear hatch</button>
       <button type="button" data-panel="fuel" aria-pressed="false" aria-keyshortcuts="G" disabled>Fuel filler</button>
+          </div>
+          <h2 class="inspection-title">Inspect the powertrain</h2>
+          <div class="inspection-links">
+            <button type="button" data-detail="engine">Engine</button>
+            <button type="button" data-detail="timing">Timing chain</button>
+            <button type="button" data-detail="gearbox">Gearbox</button>
           </div>
           <div class="gearbox" role="group" aria-labelledby="gearbox-title">
             <h3 id="gearbox-title">Six-speed manual</h3>
@@ -115,11 +138,11 @@
             <p>Tap a door, the hood, the hatch or the fuel filler door to open it. Drag an assembly to detach it. Alt-drag moves a single part. On touchscreens, hold the part before dragging.</p>
             <p><a href="#assembly">Play the assembly sequence</a></p>
             <p>D opens all four doors. 1 and 2 operate the front doors, 3 and 4 the rear doors. F opens the hood, L the rear hatch and G the fuel filler door.</p>
-            <p>The gear selector sets the gear the transaxle turns in. Its shafts and gears show in the exploded view and in x-ray.</p>
+            <p>Choose Engine, Timing chain or Gearbox for a close-up. Drag to orbit, play the mechanism or step the crank 15° at a time. In Gearbox and Final drive, use 1–6 for forward gears, N for neutral and the on-screen R for reverse. Watch the fork and sleeve slide into place. Blue marks the engaged pair. The Final drive view highlights the pinion and differential ring. The motion is slowed for inspection.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · H hide controls</p>
           </details>
-          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./honda_civic_type_r.glb?v=da0a107eeac6" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/honda-civic-type-r/model">Model refinement scripts</a></p>
-        <p>Photo-matched 2020 U.S. Civic Type R (FK8) in Boost Blue, left-hand drive. Exterior references: American Honda’s 360° colour-selector renders and Honda’s factory three-view drawing. Concealed geometry, materials and mechanisms remain approximate. The dashboard screens and control markings are illustrative.</p>
+          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./honda_civic_type_r.glb?v=eb834fa5283c" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/honda-civic-type-r/model">Model refinement scripts</a></p>
+        <p>Photo-matched 2020 U.S. Civic Type R (FK8) in Boost Blue, left-hand drive. Exterior references: American Honda’s 360° colour-selector renders and Honda’s factory three-view drawing. Concealed geometry, materials and mechanisms remain approximate. The dashboard screens and control markings are illustrative. The model uses inferred tooth counts to reproduce the published ratios to three decimals. The tooth profiles, shift travel and valve timing are modeled estimates. The cutaways show a fixed cam profile and equal differential output speeds.</p>
         <a href="https://web.archive.org/web/20200924143435/https://automobiles.honda.com/2020/civic-type-r">2020 Civic Type R 360° colour selector · American Honda (Internet Archive)</a><br>
         <a href="https://hondanews.com/en-US/honda-automobiles/releases/release-9349200e0db74014eece042d0a003399-2020-civic-type-r-specifications-features">2020 Civic Type R specifications · Honda</a><br>
         <a href="https://hondanews.com/en-US/honda-automobiles/releases/release-9349200e0db74014eece042d0a00252c-2020-honda-civic-type-r-press-kit">2020 Civic Type R press kit · Honda</a><br>
@@ -133,6 +156,9 @@
         <a href="https://bringatrailer.com/listing/2021-honda-civic-type-r-5/">2021 Type R: open hood, hatch and cabin · Bring a Trailer</a><br>
         <a href="https://bringatrailer.com/listing/2021-honda-civic-type-r-touring/">2021 Type R Touring in Championship White · Bring a Trailer</a><br>
         <a href="https://bringatrailer.com/listing/2020-honda-civic-type-r-touring/">2020 Type R Touring in Championship White · Bring a Trailer</a><br>
+        <a href="https://hondanews.com/en-US/releases/honda-civic-type-r-powertrain">FK8 engine and manual transmission · Honda</a><br>
+        <a href="https://www.hondapartsnow.com/parts-list/2020-honda-civic--5dr_type_r_touring-ka_6mt/transmission_manual/mt_shift_fork.html">2020 six-speed shift forks · Honda parts catalog</a><br>
+        <a href="https://www.hondapartsnow.com/genuine/honda~chain~176l~14401-rpy-g01.html">Timing chain · Honda parts catalog</a><br>
         <a href="#rear">Rear three-quarter view</a>
           </div></details>
         </section>
@@ -141,6 +167,8 @@
     </div>
   </div>
   <script type="module">
+    import { makeTransmission, markGearPairs } from './transmission.js?v=54d496b370';
+    import { updateTiming } from './valvetrain.js?v=695455d843';
     import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=2';
     import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
     import * as THREE from './vendor/three-r170.js?v=655c60e5';
@@ -305,6 +333,14 @@
       if (gear && GEAR_RATIOS[gear[1]]) return { title: `${ORDINAL[gear[1]]} gear`, spec: `${GEAR_RATIOS[gear[1]]}:1 ratio (Honda)` };
       // Prefix groups keep wheel, engine and cabin words (valve, cam, pedal) from matching body rules.
       const engine = [
+        [/TimingChain/, () => 'Timing chain', 'links the crankshaft to both camshafts'],
+        [/TimingGuide/, () => 'Timing chain guide', 'supports the chain run'],
+        [/Crankshaft_Sprocket/, () => 'Crankshaft sprocket', 'drives the timing chain'],
+        [/CamFollower/, () => 'Roller rocker', 'transfers lift from the cam to the valve'],
+        [/ValveSpring/, () => 'Valve spring', 'returns the valve to its seat'],
+        [/Valve_Retainer/, () => 'Valve retainer', 'holds the upper end of the spring'],
+        [/Valve_Intake/, () => 'Intake valve', 'opens during the intake stroke'],
+        [/Valve_Exhaust/, () => 'Exhaust valve', 'opens during the exhaust stroke'],
         [/ValveCover|Valve_Cover/, () => 'Cam cover', '16-valve DOHC VTEC (Honda)'],
         [/IgnitionCoil|Ignition|Coil_Pack/, () => 'Ignition coils', 'one for each of the four cylinders'],
         [/Timing/, () => 'Timing cover', 'on the end of the engine'],
@@ -336,6 +372,14 @@
         [/./, () => 'K20C1 engine', '2.0-litre turbo, 306 hp at 6,500 rpm (Honda)'],
       ];
       const transaxle = [
+        [/Selector_Dogs/, () => 'Engagement teeth', 'lock the free gear to the selected shaft'],
+        [/Selector_Baulk/, () => 'Synchronizer ring', 'aligns shaft and gear speeds'],
+        [/Selector_Sleeve/, () => 'Sliding sleeve', 'moves axially with the shift fork'],
+        [/Synchronizer_Hub/, () => 'Synchronizer hub', 'keyed to the shaft'],
+        [/ShiftFork_Shoes/, () => 'Fork pads', 'slide in the rotating sleeve groove'],
+        [/ShiftFork_Rail/, () => 'Shift rail', 'guides the fork along the shaft'],
+        [/Clutch_Disc/, () => 'Clutch disc', 'turns with the gearbox input shaft'],
+        [/Clutch_Pressure/, () => 'Pressure plate', 'releases the disc during a shift'],
         [/Case_Clutch|Bellhousing|Clutch_Housing/, () => 'Clutch housing', 'six-speed manual transaxle'],
         [/Case/, () => 'Transaxle case', '6-speed manual with rev-match control (Honda)'],
         [/Flywheel|Clutch/, () => 'Flywheel and clutch', 'lightweight single-mass flywheel (Honda)'],
@@ -578,7 +622,7 @@
       // Six-speed manual: selected gear and the gear-train motion.
       gear: '3',
       gearTrain: false,
-      crankTheta: 0, counterTheta: 0, diffTheta: 0, turboTheta: 0, fanTheta: 0,
+      inputTheta: 0, crankTheta: 0, counterTheta: 0, diffTheta: 0, turboTheta: 0, fanTheta: 0,
       hudHidden: document.documentElement.classList.contains('hide-hud'),
       loaded: false,
     };
@@ -618,6 +662,7 @@
     const panelByNode = Object.fromEntries(Object.entries(panels).map(([key, panel]) => [panel.node, key]));
     const panelButtons = [...document.querySelectorAll('[data-panel]')];
     function togglePanel(key, fromControls = false) {
+      if (inspection) runCommand('r');
       if (!pivots[panels[key].node]) return;
       stopIntro();
       const target = key + 'Target';
@@ -651,6 +696,7 @@
       button.addEventListener('click', () => runCommand(button.dataset.command));
     }
     function setExplosion(amount) {
+      if (inspection) runCommand('r');
       frameFuel(false);
       if (amount > 0 && state.explodeTarget === 0) {
         assemblyView.theta = state.theta;
@@ -676,18 +722,98 @@
       }
     });
 
-    // The six-speed manual: published ratios for the readout, modelled tooth counts for the motion.
-    const GEARS = {
-      '1': { label: '1st gear · 3.625:1', zIn: 12, zOut: 44 },
-      '2': { label: '2nd gear · 2.115:1', zIn: 18, zOut: 38 },
-      '3': { label: '3rd gear · 1.529:1', zIn: 22, zOut: 34 },
-      '4': { label: '4th gear · 1.125:1', zIn: 26, zOut: 30 },
-      '5': { label: '5th gear · 0.911:1', zIn: 29, zOut: 27 },
-      '6': { label: '6th gear · 0.735:1', zIn: 32, zOut: 24 },
-      'R': { label: 'Reverse · 3.758:1', zIn: 12, zOut: 45, reverse: true },
-      'N': { label: 'Neutral', zIn: 0, zOut: 0 },
+    let transmission, showPair;
+    let inspection = null;
+    const detailMeshes = [];
+    let manualStep = 0;
+    const cutaway = document.getElementById('cutaway');
+    const cutawayNav = document.getElementById('cutaway-nav');
+    const playButton = document.getElementById('drive-play');
+    const readout = document.getElementById('drive-readout');
+    const gearPad = document.querySelector('.gear-buttons');
+    const detailViews = {
+      engine: { center: [1440,552,211], theta: .61, phi: 1.26, radius: 60 },
+      timing: { center: [1440,563,425], theta: Math.PI/2, phi: Math.PI/2, radius: 60 },
+      gearbox: { center: [1428,391,-220], theta: -.32, phi: 1.28, radius: 36 },
+      'final-drive': { center: [1388,339,-190], theta: 1.18, phi: 1.17, radius: 19.5 }
     };
-    const FD_PINION_Z = 9, FD_RING_Z = 37, REV_IDLER_Z = 18;
+    for (const pose of Object.values(detailViews)) pose.center = new THREE.Vector3(...pose.center).multiplyScalar(1/UNIT_MM);
+    const internals = /^Civic_Eng_(Piston_|Conrod_|Crankshaft|Camshaft|Valve_|ValveSpring|CamFollower|TimingChain|TimingGuide|CylinderHead_(Valve|Rocker|Spark))/;
+    const gearset = /^Civic_Trans_(Gear_|InputShaft|CounterShaft|ReverseIdler|FinalDrive|ShaftBearings|ShiftFork_|Selector_|Synchronizer_|Clutch_|Flywheel)/;
+    const gearLabel = g => g === 'N' ? 'Neutral' : (g === 'R' ? 'Reverse' : ORDINAL[g] + ' gear');
+    function gearText(g) {
+      if (!transmission || g === 'N') return gearLabel(g);
+      return gearLabel(g) + ' · ' + transmission.ratio(g).toFixed(3) + ':1 · final drive ' + transmission.ratio('final').toFixed(3) + ':1';
+    }
+
+    function closeInspection() {
+      if (!inspection) return;
+      inspection = null;
+      cutaway.hidden = cutawayNav.hidden = true;
+      document.querySelector('.gearbox').insertBefore(gearPad, document.querySelector('.gear-row'));
+      document.documentElement.classList.remove('inspecting');
+      internalsExposed = true;
+      for (const mesh of allPickableMeshes) mesh.visible = true;
+      floorMesh.visible = true;
+      if (detailViews[location.hash.slice(1)]) history.replaceState(null, '', '#model');
+      setHoverMesh(null, 0, 0);
+      lensFov = null;
+    }
+
+    function showInspection(view) {
+      const pose = detailViews[view];
+      if (!pose || !state.loaded || !transmission) return;
+      stopIntro();
+      frameFuel(false);
+      document.getElementById('more').open = false;
+      setHoverMesh(null, 0, 0);
+      inspection = selectedView = view;
+      if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);
+      cutaway.hidden = cutawayNav.hidden = false;
+      document.documentElement.classList.add('inspecting');
+      for (const button of cutawayNav.querySelectorAll('button'))
+        button.setAttribute('aria-pressed', String(button.dataset.detail === view));
+      if (view === 'gearbox' || view === 'final-drive') document.getElementById('drive-gears').append(gearPad);
+      else document.querySelector('.gearbox').insertBefore(gearPad, document.querySelector('.gear-row'));
+      for (const key of Object.keys(panels)) state[key] = state[key+'Target'] = 0;
+      for (const ps of pullOffsets.values()) {
+        ps.cur.set(0,0,0); ps.tgt.set(0,0,0); ps.parked = false;
+      }
+      state.interiorView = state.spinMode = state.steerMode = false;
+      state.explode = state.explodeTarget = state.xray = state.xrayTarget = state.cabinBlend = 0;
+      state.theta = state.targetTheta = pose.theta;
+      state.phi = state.targetPhi = pose.phi;
+      state.radius = state.targetRadius = pose.radius;
+      state.targetCenter.copy(pose.center);
+      state.rearLens = state.frontLens = 0;
+      lensFov = null;
+      floorMesh.visible = false;
+      internalsExposed = true;
+      const visible = view === 'gearbox' ? gearset :
+        view === 'final-drive' ? /^Civic_Trans_(CounterShaft|FinalDrive|Gear_Out|Selector_Dogs_[12R])/ : internals;
+      detailMeshes.length = 0;
+      for (const mesh of allPickableMeshes) {
+        mesh.visible = visible.test(mesh.userData.part);
+        if (mesh.visible) detailMeshes.push(mesh);
+      }
+      updateHudText();
+      wake(true);
+    }
+
+    for (const b of document.querySelectorAll('[data-detail]')) b.addEventListener('click', () => {
+      if (b.dataset.detail === 'model') runCommand('r');
+      else showInspection(b.dataset.detail);
+    });
+    playButton.addEventListener('click', () => {
+      state.gearTrain = !state.gearTrain;
+      updateHudText(); wake(true);
+    });
+    document.getElementById('drive-step').addEventListener('click', () => {
+      state.gearTrain = false;
+      manualStep += Math.PI/12;
+      updateHudText(); wake(true);
+    });
+
     // Crank throw from Honda's 85.9 mm stroke; the rod length is modelled.
     const CRANK_R = 85.9 / 2 / UNIT_MM;
     const CONROD_L = 145 / UNIT_MM;
@@ -707,7 +833,7 @@
       stopIntro();
       state.gearTrain = !state.gearTrain;
       // The shafts and gears sit inside the case: show them through it.
-      if (state.gearTrain && state.explodeTarget < 0.05 && state.xrayTarget < 0.5) {
+      if (!inspection && state.gearTrain && state.explodeTarget < 0.05 && state.xrayTarget < 0.5) {
         state.interiorView = false;
         state.xrayTarget = 1;
       }
@@ -787,7 +913,7 @@
     // cabin roof lining that would otherwise hide the gears and the seats.
     const BODY_PIVOT_RE = /^Pivot_(Body_Assembly|Door_|Hood$|Hatch$|Rear_Wing|Fuel_Flap)/;
     const XRAY_EXTRA_RE = /^Civic_(Trans_Case_|Interior_Headliner|Eng_Radiator_Sight_Shield|Eng_IntakeCover)/;
-    const ENCLOSED_RE = /^Civic_(Trans_(Gear_|InputShaft|CounterShaft|ReverseIdler|FinalDrive|ShaftBearings|ShiftForks)|Eng_(Piston|Conrod|Crankshaft|Camshaft))/;
+    const ENCLOSED_RE = /^Civic_(Trans_(Gear_|InputShaft|CounterShaft|ReverseIdler|FinalDrive|ShaftBearings|ShiftFork|Synchronizer_|Selector_|Clutch_)|Eng_(Piston|Conrod|Crankshaft|Camshaft|CamFollower|Valve_|ValveSpring|TimingChain|TimingGuide))/;
     const GLASS_MATERIAL_RE = /^Mat_(Automotive_Glass|Rear_Privacy_Glass)$/;
     const LENS_MATERIAL_RE = /^Mat_(Lens_Clear|Headlight_Clear_Lens)$/;
     const PAINT_RE = /^Mat_Boost_Blue_(B637P|Underhood|Pocket)$/;
@@ -1041,13 +1167,20 @@
           const rod = rootCar.getObjectByName('Civic_Hatch_Lift_Rod_' + side);
           if (tube && rod) liftSupports.push([tube, rod, tube.quaternion.clone(), rod.quaternion.clone()]);
         }
-        const gearbox = !!pivots.Pivot_Spin_InputShaft;
+        transmission = makeTransmission(pivots);
+        const gearbox = !!transmission;
+        if (gearbox) {
+          Object.assign(SPIN_RATES, transmission.spin);
+          for (const g of Object.keys(GEAR_RATIOS)) GEAR_RATIOS[g] = transmission.ratio(g).toFixed(3);
+        }
+        for (const b of document.querySelectorAll('[data-detail]')) b.disabled = !gearbox;
         for (const button of [...gearButtons, gearTrainButton]) button.disabled = !gearbox;
         for (const button of panelButtons) {
           button.disabled = !pivots[panels[button.dataset.panel].node];
         }
 
         rootCar.updateMatrixWorld(true);
+        if (gearbox) showPair = markGearPairs(THREE, allPickableMeshes, pivots.Pivot_Trans_Gearset.userData, UNIT_MM);
         if (pivots.Pivot_Body_Assembly) {
           measureExplodedView();
           if (location.hash === '#rear') {
@@ -1061,6 +1194,7 @@
         }
         explosionButton.disabled = !pivots.Pivot_Body_Assembly;
         state.loaded = true;
+        if (detailViews[location.hash.slice(1)]) showInspection(location.hash.slice(1));
         if (document.documentElement.dataset.matchView) matchCivicView(document.documentElement.dataset.matchView);
         document.getElementById('match-view').disabled = !!overrideModel;
         document.getElementById('compare-view').disabled = !!overrideModel;
@@ -1239,7 +1373,7 @@
       if (!state.loaded) return null;
       raycaster.setFromCamera(pointer, camera);
       hits.length = 0;
-      raycaster.intersectObjects(internalsExposed ? allPickableMeshes : outsideParts, false, hits);
+      raycaster.intersectObjects(inspection ? detailMeshes : internalsExposed ? allPickableMeshes : outsideParts, false, hits);
       // In x-ray, picking passes through the ghosted body to the parts inside.
       for (let i = 0; i < hits.length; i++) {
         const h = hits[i];
@@ -1312,7 +1446,7 @@
       pressY = e.clientY;
 
       const hit = pickMesh();
-      if (hit && e.button === 0 && (!state.interiorView || e.altKey)) {
+      if (hit && e.button === 0 && !inspection && (!state.interiorView || e.altKey)) {
         // Grab and pull the assembly (hold Alt to grab a single part).
         draggingMode = e.pointerType === 'touch' ? 'touchPart' : 'pull';
         grabbedMesh = hit.object;
@@ -1366,7 +1500,7 @@
           state.cabinPitch = THREE.MathUtils.clamp(state.cabinPitch + dy * 0.004, -0.98, 1.15);
         } else {
           state.targetTheta -= dx * 0.0065;
-          state.targetPhi = THREE.MathUtils.clamp(state.targetPhi - dy * 0.006, 0.008, Math.PI * 0.485);
+          state.targetPhi = THREE.MathUtils.clamp(state.targetPhi - dy * 0.006, 0.008, Math.PI * (inspection ? .99 : .485));
         }
         wake(false);
       } else if (draggingMode === 'pull' && grabbedTarget) {
@@ -1444,6 +1578,7 @@
 
     // Double-click a part for x-ray.
     canvas.addEventListener('dblclick', (e) => {
+      if (inspection) return;
       updatePointer(e);
       const hit = pickMesh();
       if (hit) {
@@ -1455,7 +1590,7 @@
     });
 
     function zoomTo(radius) {
-      state.targetRadius = state.interiorView
+      state.targetRadius = inspection ? THREE.MathUtils.clamp(radius, 12, 150) : state.interiorView
         ? THREE.MathUtils.clamp(radius, cabinRadius * 0.45, cabinRadius)
         : THREE.MathUtils.clamp(radius, selectedView === 'fuel' ? 16 : 125, 820);
     }
@@ -1467,6 +1602,13 @@
       wake(false);
     }, { passive: false });
 
+    function measureDetail() {
+      const top = cutawayNav.getBoundingClientRect().bottom + 4;
+      const bottom = barEl.getBoundingClientRect().top - 4;
+      const widthScale = inspection === 'gearbox' ? .68 : inspection === 'final-drive' ? .72 : inspection === 'timing' ? 1.53 : .88;
+      return {height:Math.max(.15, Math.min((bottom-top)/innerHeight, camera.aspect*widthScale)),
+        offset: (innerHeight-top-bottom)/2};
+    }
     const photoFraming = { height: 1, offset: 0 };
     let lensFov = null;
     let frameHeight = 1;
@@ -1502,6 +1644,7 @@
     window.addEventListener('match-civic-view', event => matchCivicView(event.detail));
 
     function showRearView(immediate = false) {
+      if (inspection) runCommand('r');
       stopIntro();
       selectedView = 'rear';
       state.interiorView = false;
@@ -1519,6 +1662,7 @@
       wake(true);
     }
     function showTopView(immediate = false) {
+      if (inspection) runCommand('r');
       stopIntro();
       selectedView = 'top';
       state.interiorView = false;
@@ -1558,6 +1702,8 @@
       if (state.loaded && location.hash === '#rear') showRearView();
     });
     window.addEventListener('hashchange', () => {
+      if (state.loaded && detailViews[location.hash.slice(1)]) showInspection(location.hash.slice(1));
+      if (inspection && !detailViews[location.hash.slice(1)]) runCommand('r');
       if (state.loaded && location.hash === '#top') showTopView();
       if (state.loaded && location.hash === '#assembly') startAssembly();
       if (state.loaded && location.hash === '#rear') showRearView();
@@ -1565,8 +1711,16 @@
 
     // Keyboard controls
     function runCommand(k) {
-      if (!state.loaded || k.length !== 1 || !'d1234flkgicexswrh+=-_0'.includes(k)) return;
+      if (!state.loaded || k.length !== 1) return;
+      const shiftKey = (inspection === 'gearbox' || inspection === 'final-drive') && '123456n'.includes(k);
+      if (!shiftKey && !'d1234flkgicexswrh+=-_0'.includes(k)) return;
       stopIntro();
+      if (shiftKey) {
+        state.gear = k.toUpperCase();
+        updateHudText(); wake(true);
+        return;
+      }
+      if (inspection && 'd1234flkgicexsw'.includes(k)) runCommand('r');
       if (k === 'd') {
         const available = DOORS.filter(key => pivots[panels[key].node]);
         const open = available.some(key => state[key + 'Target'] < 0.5) ? 1.0 : 0.0;
@@ -1605,7 +1759,17 @@
         state.spinMode = !state.spinMode;
         wake(true);
       } else if (k === 'r') {
+        if (inspection) {
+          closeInspection();
+          state.theta = exteriorView.theta;
+          state.phi = exteriorView.phi;
+          state.radius = exteriorView.radius;
+          state.targetCenter.copy(FOCUS_EXTERIOR);
+        }
         selectedView = null;
+        manualStep = 0;
+        transmission?.reset(state.gear);
+        state.inputTheta = 0;
         state.explodeTarget = 0.0;
         for (const key of Object.keys(panels)) state[key + 'Target'] = 0.0;
         state.interiorView = false;
@@ -1633,7 +1797,7 @@
         zoomTo(state.targetRadius * 1.16);
         wake(false);
       } else if (k === '0') {
-        state.targetRadius = selectedView === 'fuel' ? 43 : state.interiorView ? cabinRadius : exteriorView.radius;
+        state.targetRadius = inspection ? detailViews[inspection].radius : selectedView === 'fuel' ? 43 : state.interiorView ? cabinRadius : exteriorView.radius;
         wake(false);
       }
       updateHudText();
@@ -1667,7 +1831,20 @@
       for (const button of panelButtons) button.setAttribute('aria-pressed', String(!!state[button.dataset.panel + 'Target']));
       for (const button of gearButtons) button.setAttribute('aria-pressed', String(button.dataset.gear === state.gear));
       gearTrainButton.setAttribute('aria-pressed', String(state.gearTrain));
-      gearRatioEl.textContent = GEARS[state.gear].label + (state.gear === 'N' ? '' : ' · final drive 4.111:1');
+      gearRatioEl.textContent = gearText(state.gear);
+      playButton.textContent = state.gearTrain ? 'Pause' : 'Play';
+      playButton.setAttribute('aria-pressed', String(state.gearTrain));
+      gearTrainButton.textContent = state.gearTrain ? 'Pause gears' : 'Turn the gears';
+      if (inspection) {
+        const timing = pivots.Pivot_Engine_Head.userData.timing;
+        const g = state.gear, counts = transmission.teeth;
+        const pair = g === 'N' ? '' : (g === 'R' ? [counts.R[0], counts.idler, counts.R[1]] : counts[g]).join(' → ');
+        readout.textContent = inspection === 'gearbox' ? (g === 'N' ? 'Neutral · output stopped' :
+          gearLabel(g) + ' · ' + transmission.ratio(g).toFixed(3) + ':1 · ' + pair + ' teeth') :
+          inspection === 'final-drive' ? 'Final drive · ' + transmission.ratio('final').toFixed(3) + ':1 · ' + counts.final.join(' → ') + ' teeth' : inspection === 'timing'
+          ? timing.crankTeeth + 'T crank · ' + timing.camTeeth + 'T cams · ' + timing.links + ' links'
+          : 'K20C1 · 86.0 mm bore · 85.9 mm stroke';
+      }
       barEl.classList.toggle('in-cabin', state.interiorView);
       document.querySelector('[data-command="i"]').setAttribute('aria-pressed', String(state.interiorView));
       const showingExplosion = intro ? intro.elapsed <= introHoldMs : state.explodeTarget > 0.05;
@@ -1695,7 +1872,7 @@
       if (state.hoodTarget > 0.5) tags.push('hood open');
       if (state.hatchTarget > 0.5) tags.push('hatch open');
       if (state.fuelTarget > 0.5) tags.push('fuel filler open');
-      if (state.gearTrain) tags.push(`gears turning in ${GEARS[state.gear].label.split(' ·')[0].toLowerCase()}`);
+      if (state.gearTrain) tags.push(`gears turning in ${gearLabel(state.gear).toLowerCase()}`);
       if (state.spinMode) tags.push('wheels spinning');
       if (state.steerMode) tags.push('steering');
       const detached = [...pullOffsets.values()].filter(part => part.parked).length;
@@ -1985,19 +2162,14 @@
       }
     }
 
-    // The engine turns the transaxle in the selected gear; the front wheels follow the final drive.
-    function stepGearTrain(dt) {
-      const g = GEARS[state.gear];
-      const crankOmega = 7.0;
-      const dCrank = -crankOmega * dt;
-      state.crankTheta += dCrank;
-      if (g.zIn > 0) {
-        const dCounter = g.reverse ? dCrank * (g.zIn / g.zOut) : -dCrank * (g.zIn / g.zOut);
-        state.counterTheta += dCounter;
-        state.diffTheta = -state.counterTheta * (FD_PINION_Z / FD_RING_Z);
-      }
-      state.turboTheta += dCrank * 9.0;
-      state.fanTheta += 6.0 * dt;
+    // Slow inspection speed. The chain and gear positions come from the GLB.
+    function stepGearTrain(dt, turning) {
+      const delta = -(manualStep + (turning ? (inspection ? 2.2 : 7) * dt : 0));
+      manualStep = 0;
+      state.crankTheta += delta;
+      transmission?.advance(state, dt, delta, reducedMotion.matches);
+      state.turboTheta += delta * 9;
+      if (turning) state.fanTheta += 6 * dt;
     }
     function pistonLift(phase) {
       const s = Math.sin(phase);
@@ -2005,18 +2177,11 @@
     }
     const SPIN_RATES = {
       Pivot_Spin_Crankshaft: s => s.crankTheta, Pivot_Spin_Pulley_Crank: s => s.crankTheta,
-      Pivot_Spin_Flywheel_Clutch: s => s.crankTheta, Pivot_Spin_InputShaft: s => s.crankTheta,
+      Pivot_Spin_Flywheel_Clutch: s => s.crankTheta,
       Pivot_Spin_Cam_Intake: s => 0.5 * s.crankTheta, Pivot_Spin_Cam_Exhaust: s => 0.5 * s.crankTheta,
-      Pivot_Spin_Pulley_Alt: s => 2.1 * s.crankTheta, Pivot_Spin_Pulley_AC: s => 1.3 * s.crankTheta,
-      Pivot_Spin_Pulley_WP: s => 1.4 * s.crankTheta, Pivot_Spin_Pulley_Idler: s => -2.0 * s.crankTheta,
+      Pivot_Spin_Pulley_Alt: s => 56.8 / 28.8 * s.crankTheta, Pivot_Spin_Pulley_AC: s => 56.8 / 44.8 * s.crankTheta,
+      Pivot_Spin_Pulley_WP: s => 56.8 / 40.8 * s.crankTheta, Pivot_Spin_Pulley_Idler: s => -56.8 / 29.8 * s.crankTheta,
       Pivot_Spin_Turbo_Impeller: s => s.turboTheta,
-      Pivot_Spin_CounterShaft: s => s.counterTheta,
-      Pivot_Spin_ReverseIdler: s => -s.crankTheta * (12 / REV_IDLER_Z),
-      Pivot_Spin_FinalDrive_LSD: s => s.diffTheta, Pivot_Spin_Axle_L: s => s.diffTheta, Pivot_Spin_Axle_R: s => s.diffTheta,
-      Pivot_Spin_Gear_Out1: s => -s.crankTheta * (12 / 44), Pivot_Spin_Gear_Out2: s => -s.crankTheta * (18 / 38),
-      Pivot_Spin_Gear_OutRev: s => s.crankTheta * (12 / 45),
-      Pivot_Spin_Gear_In3: s => -s.counterTheta * (34 / 22), Pivot_Spin_Gear_In4: s => -s.counterTheta * (30 / 26),
-      Pivot_Spin_Gear_In5: s => -s.counterTheta * (27 / 29), Pivot_Spin_Gear_In6: s => -s.counterTheta * (24 / 32),
     };
 
     function animate(now) {
@@ -2061,7 +2226,7 @@
         Math.abs(frontLensTarget() - state.frontLens);
       const photoPose = referenceViews.get(selectedView);
       setBackdrop(photoPose?.background);
-      const focusTarget = selectedView === 'fuel' ? fuelCenter : state.interiorView ? FOCUS_INTERIOR : (photoPose?.center ?? (selectedView === 'top' ? TOP_CENTER : selectedView === 'rear' ? REAR_CENTER : FOCUS_EXTERIOR));
+      const focusTarget = inspection ? detailViews[inspection].center : selectedView === 'fuel' ? fuelCenter : state.interiorView ? FOCUS_INTERIOR : (photoPose?.center ?? (selectedView === 'top' ? TOP_CENTER : selectedView === 'rear' ? REAR_CENTER : FOCUS_EXTERIOR));
       const focusDelta = state.targetCenter.distanceToSquared(focusTarget);
 
       let mechDelta = 0;
@@ -2077,7 +2242,7 @@
       }
 
       // Skip the enclosed gear train and reciprocating parts while their cases are intact.
-      const exposeInternals = presenting || state.explode > .001 || state.explodeTarget > 0 ||
+      const exposeInternals = !!inspection || presenting || state.explode > .001 || state.explodeTarget > 0 ||
         state.xray > .001 || state.xrayTarget > 0 ||
         [...pullOffsets].some(([part, offset]) => /^Pivot_(Trans|Engine|Transaxle|K20C1|Spin|Piston|Conrod)/.test(part.name) && (offset.cur.lengthSq() > .0001 || offset.tgt.lengthSq() > .0001));
       if (internalsExposed !== exposeInternals) {
@@ -2085,8 +2250,8 @@
         for (const part of enclosedParts) part.visible = exposeInternals;
       }
 
-      const gearsTurning = state.gearTrain && !reducedMotion.matches;
-      const continuousAnim = state.spinMode || state.steerMode || gearsTurning;
+      const gearsTurning = state.gearTrain;
+      const continuousAnim = state.spinMode || state.steerMode || gearsTurning || manualStep > 0 || transmission?.shifting(state.gear);
       const geoMoving = state.explode !== state.explodeTarget || mechDelta > 5e-4 || pullActive || continuousAnim;
       const active = presenting || needsRender || opticsMoving || camDelta > 2e-4 || focusDelta > 1e-3 || xrayDelta > 5e-4 || geoMoving;
 
@@ -2167,9 +2332,10 @@
       // backing the camera out through the seat or the rear glass.
       const cabinLens = Math.max(Math.tan(THREE.MathUtils.degToRad(59 / 2)), Math.tan(0.60) / camera.aspect);
       const cabinFov = THREE.MathUtils.radToDeg(2 * Math.atan(cabinLens * Math.min(1, state.radius / cabinRadius)));
+      const detailFraming = inspection ? measureDetail() : null;
       // A matched photo keeps its camera distance and perspective on every screen.
-      const targetHeight = THREE.MathUtils.lerp(photoPose ? photoFraming.height : 1 / exteriorScale, 1, state.explode);
-      const targetOffset = photoPose ? photoFraming.offset * (1 - state.explode) : 0;
+      const targetHeight = inspection ? detailFraming.height : THREE.MathUtils.lerp(photoPose ? photoFraming.height : 1 / exteriorScale, 1, state.explode);
+      const targetOffset = inspection ? detailFraming.offset : photoPose ? photoFraming.offset * (1 - state.explode) : 0;
       frameHeight = THREE.MathUtils.lerp(frameHeight, targetHeight, opticalStep);
       frameOffset = THREE.MathUtils.lerp(frameOffset, targetOffset, opticalStep);
       opticsMoving = Math.abs(lensFov - targetLens) > .003 || Math.abs(frameHeight - targetHeight) > .0001 ||
@@ -2191,7 +2357,7 @@
       }
       const effX = THREE.MathUtils.lerp(state.targetCenter.x, assemblyView.center.x, state.explode);
       // On short landscape screens, aim the assembled exterior above the toolbar.
-      const compactLift = (photoPose ? 0 : effRadius) * lensTangent / frameHeight * assemblyView.compactInset * (1 - state.explode) * (1 - state.cabinBlend);
+      const compactLift = (inspection || photoPose ? 0 : effRadius) * lensTangent / frameHeight * assemblyView.compactInset * (1 - state.explode) * (1 - state.cabinBlend);
       const effY = THREE.MathUtils.lerp(state.targetCenter.y, assemblyView.center.y, state.explode) + 18 * hatchLift - compactLift;
       const effZ = THREE.MathUtils.lerp(state.targetCenter.z, assemblyView.center.z, state.explode);
       camera.position.set(
@@ -2213,7 +2379,7 @@
       }
 
       // Wheel spin, steering and the gear train
-      if (gearsTurning) stepGearTrain(dt);
+      if (transmission && (gearsTurning || transmission.shifting(state.gear) || manualStep)) stepGearTrain(dt, gearsTurning);
       if (state.spinMode) state.wheelSpinAngle += 2.6 * dt;
       if (state.steerMode) state.steerPhase += 1.4 * dt;
       const steerRad = state.steerMode ? Math.sin(state.steerPhase) * 0.44 : 0.0;
@@ -2265,6 +2431,9 @@
           }
         }
 
+        transmission?.position();
+        showPair?.(inspection, transmission.status().engaged);
+        updateTiming(pivots, state.crankTheta);
         const px = partStage(ex);
         for (const [mesh, part] of explodedParts) {
           mesh.position.copy(part.home).addScaledVector(part.offset, px);
@@ -2354,6 +2523,8 @@
       unitMm: UNIT_MM,
       describePart,
       getState: () => ({
+        drivetrain: transmission?.status(), crank: state.crankTheta,
+        shifting: !!transmission?.shifting(state.gear), inspection,
         loaded: state.loaded, selectedView, intro: !!intro, explode: state.explode, explodeTarget: state.explodeTarget,
         xray: state.xray, interiorView: state.interiorView, gear: state.gear, gearTrain: state.gearTrain,
         panels: Object.fromEntries(Object.keys(panels).map(key => [key, state[key]])),

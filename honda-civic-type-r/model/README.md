@@ -2,6 +2,61 @@
 
 The live model is `../honda_civic_type_r.glb`, in 1:18-scale millimetres (one unit = 18 mm) with the GT3 page's rig names: `Pivot_Body_Assembly` { doors, `Pivot_Hood`, `Pivot_Hatch` { `Pivot_Rear_Wing` }, `Pivot_Fuel_Flap` }, `Pivot_Drivetrain_Chassis` { `Pivot_Transaxle_6MT` }, `Pivot_K20C1_Engine`, `Pivot_Exhaust_System`, `Pivot_Interior_Cabin` and `Pivot_Corner_*` { `Pivot_WheelSpin_*` }.
 
+## December 16, 2026 engine and six-speed manual
+
+Open the [engine](https://bailiping.com/honda-civic-type-r/#engine), [timing chain](https://bailiping.com/honda-civic-type-r/#timing), [gearbox](https://bailiping.com/honda-civic-type-r/#gearbox) or [final drive](https://bailiping.com/honda-civic-type-r/#final-drive). **Play** runs at inspection speed. **Step 15°** pauses playback and advances the crankshaft. Drag to orbit and scroll or pinch to zoom. Select a gear to see its fork move and the engaged wheels turn blue. In the final drive view, blue identifies the pinion and ring.
+
+![The K20C1 rotating assembly beside the six-speed transaxle with third gear engaged](powertrain.jpg)
+
+### Engine
+
+The [2020 US specifications](https://hondanews.com/en-US/honda-automobiles/releases/release-9349200e0db74014eece042d0a003399-2020-civic-type-r-specifications-features) give an 86.0 mm bore and 85.9 mm stroke. Four open liners surround the pistons. Their wrist pins follow the crankpins through 145 mm connecting rods. The crank throw is 42.95 mm. The rods and 94 mm cylinder spacing retain the previous model’s estimates.
+
+The two overhead camshafts turn once per two crank revolutions. A [176-link chain](https://www.hondapartsnow.com/genuine/honda~chain~176l~14401-rpy-g01.html) follows the guides and three sprockets. The model uses 23 crank teeth and 46 teeth per cam, with pitch fitted to the modeled centers. Sixteen valves, roller rockers and springs move in a four-stroke cycle with firing order 1–3–4–2. The cam lobes follow the roller path. The cutaway hides the block, covers and other stationary components for visibility.
+
+The [FK8 powertrain description](https://hondanews.com/en-US/releases/honda-civic-type-r-powertrain) covers the physical engine’s variable timing and lift mechanisms. This animation uses one fixed profile and fixed phaser positions. Cam timing, lift, clearances and concealed castings are estimates. Combustion, oil flow, boost, heat and hydraulic control are outside this model.
+
+### Transmission
+
+The [countershaft](https://www.hondapartsnow.com/parts-list/2020-honda-civic--5dr_type_r_touring-ka_6mt/transmission_manual/mt_countershaft.html) and [shift fork](https://www.hondapartsnow.com/parts-list/2020-honda-civic--5dr_type_r_touring-ka_6mt/transmission_manual/mt_shift_fork.html) diagrams guide the layout. The table gives **inferred model tooth counts**. The resulting ratios round to the [US specification](https://hondanews.com/en-US/honda-automobiles/releases/release-9349200e0db74014eece042d0a003399-2020-civic-type-r-specifications-features). Honda’s exact tooth profiles, counts and shaft spacing have not been independently established.
+
+| Gear | Driving → driven teeth | Ratio |
+|---|---|---:|
+| 1 | 16 → 58 | 3.625 |
+| 2 | 26 → 55 | 2.115 |
+| 3 | 34 → 52 | 1.529 |
+| 4 | 32 → 36 | 1.125 |
+| 5 | 45 → 41 | 0.911 |
+| 6 | 34 → 25 | 0.735 |
+| Reverse | 33 → 50 idler → 124 | 3.758 |
+| Final drive | 18 → 74 | 4.111 |
+
+First, second and reverse lock a wheel to the countershaft. Third through sixth lock a wheel to the input shaft. While shifting, the pressure plate releases the clutch disc, the old sleeve retracts, the free gear aligns with the hub and the selected sleeve slides into engagement. The reverse idler changes the output direction. Neutral represents a stationary car with the input turning and the output stopped. The differential shows equal axle speeds as on a straight road. The viewer illustrates the sequence geometrically and omits torque, inertia, friction and differential bias.
+
+### Reproduce and test
+
+Run from the repository root with the body revision available. The following commands rebuild the compressed asset, check the decoded meshes, then exercise the same motion functions the viewer uses. The reference build used Python 3.10, Linux and Node 24.
+
+```sh
+work=$(mktemp -d)
+git show 2c036f735c191a9e71359210c360b534d6a8dada:honda-civic-type-r/honda_civic_type_r.glb > "$work/body.glb"
+python3 -m pip install numpy==1.26.4 scipy==1.15.3 DracoPy==2.2.0 embreex==4.4.0.post1 mapbox-earcut==2.1.0 manifold3d==4.0.0
+python3 -m pip install trimesh==5.2.2 shapely==1.8.5 python-fcl==0.7.0.11
+tools=honda-civic-type-r/model/refit
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 "$tools/powertrain.py" "$work/body.glb" "$work/civic.glb"
+python3 "$tools/verify_powertrain.py" "$work/civic.glb"
+node "$tools/test-motion.mjs" "$work/civic.glb"
+```
+
+The reference GLB has SHA-256 `eb834fa5283c49e647c22ce73f5e6bca8151afcc88fb0216e430210d96507e82`. It includes 303 pivots and 3,469,658 triangles. The GLB stores the rig, timing and gear metadata. The web viewer drives the assembly using [valvetrain.js](../valvetrain.js) and [transmission.js](../transmission.js).
+
+- The mesh checks sample 720 crank positions at 0.5° intervals. The pistons, rods, crankshaft, block and sump cleared the tested pairs. The smallest sampled piston-to-liner gap was about 0.061 mm.
+- Five axial sections at 60 positions per tooth pitch across nine gear meshes gave 2,700 samples with no overlapping tooth profiles. The smallest sampled gap was about 0.063 mm, on the input side of the reverse idler.
+- The motion test follows all chain links, valves and springs for 720° and checks all 64 starting and ending gear combinations, including neutral. The browser test measured shaft and wheel rotations in every gear.
+- The 707 mesh primitives outside the engine and transaxle retained their positions, faces, normals, texture coordinates and materials. The 36-view outline and paint scores below were unchanged.
+
+These are sampled checks on a visual reconstruction. They do not establish factory tolerances or suitability for manufacturing.
+
 ## December 16, 2026 body and cabin refinement
 
 The model keeps the US 2020 FK8, Boost Blue Pearl finish, 20-inch wheels, left-hand drive and all 70 original pivots. The [36 Honda views](../index.html?frame=0&compare=1#civic-views) still use the same cameras. The left column below shows the previous model. Both exteriors use the same cameras. The cabin shots show the driver's view for each version.
@@ -27,7 +82,7 @@ The left column shows the first December 16 revision. The right column shows the
 
 The primary references are the [American Honda color selector](https://web.archive.org/web/20200924143435/https://automobiles.honda.com/2020/civic-type-r) and [Honda's three-view drawing](https://www.honda.co.jp/factbook/auto/CIVIC_TYPE_R/202010/P24.pdf). The 36 US studio images are 1920 × 1080 renders. Japanese and European studio images supplement the lamps and intake details. The [2020 Touring interior](https://bringatrailer.com/listing/2020-honda-civic-type-r-touring/) shows the [wheel](https://bringatrailer.com/wp-content/uploads/2024/11/IMG_2523-94961.jpg), [gauges](https://bringatrailer.com/wp-content/uploads/2024/11/IMG_2518-94920.jpg) and [center stack](https://bringatrailer.com/wp-content/uploads/2024/11/IMG_2519-94928.jpg). A [2021 Boost Blue Touring](https://bringatrailer.com/listing/2021-honda-civic-type-r-touring-5/) supplies close-ups of the wheels and door trim.
 
-The reference photos do not determine the depth of the ducts, concealed mounts, tire cuts or switch mechanisms. These are visual estimates. At close range a small step remains where the rear skirt tucks under the bumper. The highlight changes slightly at the joint with the wheel arch. The dash graphics and lettering are simplified. The original engine, transmission and gear geometry are retained.
+The reference photos do not determine the depth of the ducts, concealed mounts, tire cuts or switch mechanisms. These are visual estimates. At close range a small step remains where the rear skirt tucks under the bumper. The highlight changes slightly at the joint with the wheel arch. The dash graphics and lettering are simplified. This body revision supplied the base for the later engine and transmission rebuild.
 
 ### Verification
 
