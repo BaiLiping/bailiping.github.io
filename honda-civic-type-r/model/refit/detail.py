@@ -129,7 +129,18 @@ if __name__ == '__main__':
     parser.add_argument(
         '--passes',
         nargs='+',
-        default=['nose', 'flanks', 'tail', 'cowl', 'rims', 'instruments', 'steering'],
+        default=[
+            'nose',
+            'flanks',
+            'tail',
+            'cowl',
+            'rims',
+            'instruments',
+            'steering',
+            'hatch_fairing',
+            'quarter_fairing',
+            'bumper_fairing',
+        ],
     )
     args = parser.parse_args()
     refine(args.source, args.out, args.passes)

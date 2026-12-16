@@ -8,6 +8,14 @@ The model keeps the US 2020 FK8, Boost Blue Pearl finish, 20-inch wheels, left-h
 
 ![Before and after the changes to the grille, lamps, side panels, wheels and dashboard](comparison.webp)
 
+### Rear panel fit
+
+The tailgate now has a continuous crowned panel below the rear glass and a shallow, nearly flat plate recess. The two crisp lines that run from its corners to the lamps follow the [US Touring rear photograph](https://bringatrailer.com/listing/2021-honda-civic-type-r-touring-5/). The stamped edges remain visible as the car rotates. The bumper and rear quarters share a curved section around each wheel arch. The lamp housings and seals sit farther inside the clear covers.
+
+![Same camera and lighting before and after the rear panel corrections](rear-comparison.webp)
+
+The left column shows the first December 16 revision. The right column shows the revised hatch, bumper and rear quarters. For the areas beside the plate, a 1 mm grid samples the surface from 705 through 818 mm above the floor and 175 through 341 mm on each side of the centerline. The root mean square distance in the longitudinal direction from a separate best-fit plane on each side fell from 0.981 and 0.987 mm to 0.075 mm on both sides. The 280 points along the original hatch return stayed within 0.011 mm. These values measure the change in the model. Honda’s manufacturing tolerances are unknown.
+
 ### Model changes
 
 - The interior door cards sit inside the outer panels. The A-pillars meet the cowl, the front fenders have continuous upper surfaces, and seals close the sill joints. The hatch sill no longer passes through the taillights. The roof corners, spoiler trim, hatch supports and lamp edges have new mating surfaces.
@@ -19,7 +27,7 @@ The model keeps the US 2020 FK8, Boost Blue Pearl finish, 20-inch wheels, left-h
 
 The primary references are the [American Honda color selector](https://web.archive.org/web/20200924143435/https://automobiles.honda.com/2020/civic-type-r) and [Honda's three-view drawing](https://www.honda.co.jp/factbook/auto/CIVIC_TYPE_R/202010/P24.pdf). The 36 US studio images are 1920 × 1080 renders. Japanese and European studio images supplement the lamps and intake details. The [2020 Touring interior](https://bringatrailer.com/listing/2020-honda-civic-type-r-touring/) shows the [wheel](https://bringatrailer.com/wp-content/uploads/2024/11/IMG_2523-94961.jpg), [gauges](https://bringatrailer.com/wp-content/uploads/2024/11/IMG_2518-94920.jpg) and [center stack](https://bringatrailer.com/wp-content/uploads/2024/11/IMG_2519-94928.jpg). A [2021 Boost Blue Touring](https://bringatrailer.com/listing/2021-honda-civic-type-r-touring-5/) supplies close-ups of the wheels and door trim.
 
-The reference photos do not determine the depth of the ducts, concealed mounts, tire cuts or switch mechanisms. These are visual estimates. Some reflections remain uneven around the bumper lips and rear quarter panels. The dash graphics and lettering are simplified. The original engine, transmission and gear geometry are retained.
+The reference photos do not determine the depth of the ducts, concealed mounts, tire cuts or switch mechanisms. These are visual estimates. At close range a small step remains where the rear skirt tucks under the bumper. The highlight changes slightly at the joint with the wheel arch. The dash graphics and lettering are simplified. The original engine, transmission and gear geometry are retained.
 
 ### Verification
 
@@ -27,10 +35,10 @@ The same closed-car contour test described below was run on the previous and ref
 
 | Mean across 36 views | Previous | Refined |
 |---|---:|---:|
-| Symmetric outline distance | 1.004 px | 0.958 px |
-| 95th percentile outline distance | 2.91 px | 2.81 px |
-| Silhouette intersection over union | 0.99228 | 0.99272 |
-| Absolute RGB difference in blue regions, out of 255 | 23.50 | 18.48 |
+| Symmetric outline distance | 1.004 px | 0.956 px |
+| 95th percentile outline distance | 2.91 px | 2.82 px |
+| Silhouette intersection over union | 0.99228 | 0.99273 |
+| Absolute RGB difference in blue regions, out of 255 | 23.50 | 18.02 |
 
 The RGB comparison includes the effects of alignment, lighting and reflections. A separate 1 mm depth sweep found no door-card protrusions in 2,334,888 samples across all four doors. All 488 sampled rays through the sill joints met the new backing. A top-down test found no uncovered samples in the two roof-corner regions, each tested at 23,744 positions. These checks cover the sampled areas only.
 
@@ -46,7 +54,7 @@ OPENBLAS_NUM_THREADS=1 python3 honda-civic-type-r/model/refit/detail.py "$work/p
 OPENBLAS_NUM_THREADS=1 python3 honda-civic-type-r/model/refit/score.py "$work/civic.glb" --out "$work/outlines"
 ```
 
-The model was built and scored with Python 3.10 on Linux. The reference build has SHA-256 `c45eb3e8ce1d8270107b8f66804465a02f67280b9cfeb3d9da631fbb6d1ae551`. Fonts and native libraries can affect the exact bytes. The [earlier multi-car workflow](../../assets/car-detail/README.md) documents how the input assembly was made.
+The model was built and scored with Python 3.10 on Linux. The reference build has SHA-256 `da0a107eeac69cfd3c10c7c6864f5eb253269ed0d554c1a9be90e664f805310c`. Fonts and native libraries can affect the exact bytes. The [earlier multi-car workflow](../../assets/car-detail/README.md) documents how the input assembly was made.
 
 ## December 12, 2026 exterior refit
 
