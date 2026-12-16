@@ -2,6 +2,52 @@
 
 The live model is `../honda_civic_type_r.glb`, in 1:18-scale millimetres (one unit = 18 mm) with the GT3 page's rig names: `Pivot_Body_Assembly` { doors, `Pivot_Hood`, `Pivot_Hatch` { `Pivot_Rear_Wing` }, `Pivot_Fuel_Flap` }, `Pivot_Drivetrain_Chassis` { `Pivot_Transaxle_6MT` }, `Pivot_K20C1_Engine`, `Pivot_Exhaust_System`, `Pivot_Interior_Cabin` and `Pivot_Corner_*` { `Pivot_WheelSpin_*` }.
 
+## December 16, 2026 body and cabin refinement
+
+The model keeps the US 2020 FK8, Boost Blue Pearl finish, 20-inch wheels, left-hand drive and all 70 original pivots. The [36 Honda views](../index.html?frame=0&compare=1#civic-views) still use the same cameras. The left column below shows the previous model. Both exteriors use the same cameras. The cabin shots show the driver's view for each version.
+
+![Before and after the changes to the grille, lamps, side panels, wheels and dashboard](comparison.webp)
+
+### Model changes
+
+- The interior door cards sit inside the outer panels. The A-pillars meet the cowl, the front fenders have continuous upper surfaces, and seals close the sill joints. The hatch sill no longer passes through the taillights. The roof corners, spoiler trim, hatch supports and lamp edges have new mating surfaces.
+- The front has separate reflector cups, indicator prisms, recessed fog lamps, intake surrounds, mesh grilles and a raised Type R badge. The rear vents and lower glass follow the adjacent trim. The four tires have recessed shoulder grooves, ribs and molded sidewall lettering. The front calipers, disc fasteners and wheel nuts have shaped faces.
+- The three-spoke steering wheel has a red lower grip, stitching, switches and column stalks. The instrument display sits in front of the dashboard structure, in view through the wheel. The center vents, radio, start button, climate controls, glovebox, trim and shift pattern have separate geometry. The screens show static illustrations. The gear controls in the viewer still operate the model's transaxle.
+- The viewer adjusts the reflections on the paint and glass, the floor shadow, the driver's eye point and the framing of the raised hatch. The exported GLB includes the level wheel positions and local contact shading. The browser supplies the studio lighting and interactive animation.
+
+### Reference coverage and limits
+
+The primary references are the [American Honda color selector](https://web.archive.org/web/20200924143435/https://automobiles.honda.com/2020/civic-type-r) and [Honda's three-view drawing](https://www.honda.co.jp/factbook/auto/CIVIC_TYPE_R/202010/P24.pdf). The 36 US studio images are 1920 × 1080 renders. Japanese and European studio images supplement the lamps and intake details. The [2020 Touring interior](https://bringatrailer.com/listing/2020-honda-civic-type-r-touring/) shows the [wheel](https://bringatrailer.com/wp-content/uploads/2024/11/IMG_2523-94961.jpg), [gauges](https://bringatrailer.com/wp-content/uploads/2024/11/IMG_2518-94920.jpg) and [center stack](https://bringatrailer.com/wp-content/uploads/2024/11/IMG_2519-94928.jpg). A [2021 Boost Blue Touring](https://bringatrailer.com/listing/2021-honda-civic-type-r-touring-5/) supplies close-ups of the wheels and door trim.
+
+The reference photos do not determine the depth of the ducts, concealed mounts, tire cuts or switch mechanisms. These are visual estimates. Some reflections remain uneven around the bumper lips and rear quarter panels. The dash graphics and lettering are simplified. The original engine, transmission and gear geometry are retained.
+
+### Verification
+
+The same closed-car contour test described below was run on the previous and refined GLBs. It excludes the ground shadow below row 679. The paint comparison uses the same eroded blue-region mask and the browser's own materials at 1920 × 1080. Each angle has equal weight.
+
+| Mean across 36 views | Previous | Refined |
+|---|---:|---:|
+| Symmetric outline distance | 1.004 px | 0.958 px |
+| 95th percentile outline distance | 2.91 px | 2.81 px |
+| Silhouette intersection over union | 0.99228 | 0.99272 |
+| Absolute RGB difference in blue regions, out of 255 | 23.50 | 18.48 |
+
+The RGB comparison includes the effects of alignment, lighting and reflections. A separate 1 mm depth sweep found no door-card protrusions in 2,334,888 samples across all four doors. All 488 sampled rays through the sill joints met the new backing. A top-down test found no uncovered samples in the two roof-corner regions, each tested at 23,744 positions. These checks cover the sampled areas only.
+
+### Rebuild this revision
+
+Run from the repository root with the pre-refinement commit available. Use the exact input below since applying these changes twice would duplicate geometry. The build uses DejaVu Sans and DejaVu Serif for the modeled lettering and screen graphics.
+
+```sh
+work=$(mktemp -d)
+git show 024ae9c88b6ba6ffa717af3f01f33ca4bccc6478:honda-civic-type-r/honda_civic_type_r.glb > "$work/previous.glb"
+python3 -m pip install numpy==1.26.4 scipy==1.15.3 DracoPy==2.2.0 embreex==4.4.0.post1 mapbox-earcut==2.1.0 matplotlib==3.10.9 Pillow==12.2.0 'opencv-python-headless>=4.8,<4.12'
+OPENBLAS_NUM_THREADS=1 python3 honda-civic-type-r/model/refit/detail.py "$work/previous.glb" "$work/civic.glb"
+OPENBLAS_NUM_THREADS=1 python3 honda-civic-type-r/model/refit/score.py "$work/civic.glb" --out "$work/outlines"
+```
+
+The model was built and scored with Python 3.10 on Linux. The reference build has SHA-256 `c45eb3e8ce1d8270107b8f66804465a02f67280b9cfeb3d9da631fbb6d1ae551`. Fonts and native libraries can affect the exact bytes. The [earlier multi-car workflow](../../assets/car-detail/README.md) documents how the input assembly was made.
+
 ## December 12, 2026 exterior refit
 
 This version keeps the v3 assembly, movable panels, and 36 calibrated cameras. It uses American Honda’s Boost Blue Pearl studio views for the exterior. The images constrain the visible shape and finish. The depths of the recesses, hidden brackets, and the reverse sides of the panels remain estimates.

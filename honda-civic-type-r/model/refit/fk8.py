@@ -83,7 +83,7 @@ def encode(p):
     if colors is not None:
         assert colors.dtype == np.uint8 and colors.shape == v.shape
     blob = DracoPy.encode(v, f, normals=n, tex_coord=uv, colors=colors,
-                          quantization_bits=16, normal_quantization_bits=13,
+                          quantization_bits=getattr(p, "position_bits", 16), normal_quantization_bits=13,
                           tex_coord_quantization_bits=15, compression_level=8)
     # Draco may merge coincident vertices or omit degenerate faces.
     mesh = DracoPy.decode(blob)
@@ -126,6 +126,21 @@ def save(parts, path):
             blob, ids, attributes, indices = encode(p)
             ext['attributes'] = ids
             parts.blobs[ext['bufferView']] = blob
+            if hasattr(p, 'contact'):
+                # The cabin contact stream is separate from Draco. A rebuild
+                # changes both vertex count and ordering, even for a flat dial.
+                count = attributes['POSITION']['count']
+                from scipy.spatial import cKDTree
+                mesh = DracoPy.decode(blob)
+                world = (mesh.points @ p.rotation.T) * 18 + p.origin
+                # Coincident vertices may carry different normals on a crease.
+                before = np.column_stack((p.v, p.n))
+                after = np.column_stack((world, mesh.normals @ p.rotation.T))
+                distances, mapped = cKDTree(before).query(after)
+                assert np.all(distances < .2), p.name
+                parts.blobs[p.contact] = p.visibility[mapped].astype('<f4').tobytes()
+                attributes['_CONTACT'] = dict(bufferView=p.contact, componentType=5126,
+                                               count=count, type='SCALAR')
         else:
             attributes = {key: old[j] for key, j in prim['attributes'].items()}
             indices = old[prim['indices']]

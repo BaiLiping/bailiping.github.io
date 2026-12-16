@@ -10,7 +10,7 @@
     // ?hud=0 starts with the header and toolbar hidden, as the H key does (for captures).
     if (pageQuery.get('hud') === '0') document.documentElement.classList.add('hide-hud');
     const overrideModel = pageQuery.get('model');
-    const modelFile = overrideModel || './honda_civic_type_r.glb?v=0021d8008e18';
+    const modelFile = overrideModel || './honda_civic_type_r.glb?v=c45eb3e8ce1d';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -21,20 +21,20 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2020 Honda Civic Type R (FK8)">
   <meta property="og:url" content="https://bailiping.com/honda-civic-type-r/">
-  <meta property="og:image" content="https://bailiping.com/honda-civic-type-r/preview.jpg?v=237c258dd9">
+  <meta property="og:image" content="https://bailiping.com/honda-civic-type-r/preview.jpg?v=9e744aaf47">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2020 Honda Civic Type R (FK8)">
-  <meta name="twitter:image" content="https://bailiping.com/honda-civic-type-r/preview.jpg?v=237c258dd9">
+  <meta name="twitter:image" content="https://bailiping.com/honda-civic-type-r/preview.jpg?v=9e744aaf47">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model">
   <link rel="canonical" href="https://bailiping.com/honda-civic-type-r/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2020 Honda Civic Type R (FK8) — Boost Blue</title>
   <meta name="site-map-summary" content="Explore the 2020 Honda Civic Type R (FK8) in Boost Blue. Watch it assemble, open the doors, hood and hatch, sit in the driver’s seat and compare the model with American Honda’s 36 studio views." />
-  <link rel="stylesheet" href="./civic-studio.css?v=ae41d1385d">
+  <link rel="stylesheet" href="./civic-studio.css?v=6a05080d2b">
   <link rel="stylesheet" href="/assets/car-studio/viewer-nav.css?v=2">
   <script type="module" src="./studio.js?v=031161b81f"></script>
 </head>
@@ -74,7 +74,7 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a Boost Blue Honda Civic Type R"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=237c258dd9" width="1200" height="630" alt="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model" decoding="async">
+    <img src="./preview.jpg?v=9e744aaf47" width="1200" height="630" alt="Front three-quarter view of the 2020 Honda Civic Type R (FK8) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -118,8 +118,8 @@
             <p>The gear selector sets the gear the transaxle turns in. Its shafts and gears show in the exploded view and in x-ray.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · H hide controls</p>
           </details>
-          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./honda_civic_type_r.glb?v=0021d8008e18" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail">Model refinement scripts</a></p>
-        <p>Photo-matched 2020 U.S. Civic Type R (FK8) in Boost Blue, left-hand drive. Exterior references: American Honda’s 360° colour-selector renders and Honda’s factory three-view drawing. Concealed geometry, materials and mechanisms remain approximate.</p>
+          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./honda_civic_type_r.glb?v=c45eb3e8ce1d" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/honda-civic-type-r/model">Model refinement scripts</a></p>
+        <p>Photo-matched 2020 U.S. Civic Type R (FK8) in Boost Blue, left-hand drive. Exterior references: American Honda’s 360° colour-selector renders and Honda’s factory three-view drawing. Concealed geometry, materials and mechanisms remain approximate. The dashboard screens and control markings are illustrative.</p>
         <a href="https://web.archive.org/web/20200924143435/https://automobiles.honda.com/2020/civic-type-r">2020 Civic Type R 360° colour selector · American Honda (Internet Archive)</a><br>
         <a href="https://hondanews.com/en-US/honda-automobiles/releases/release-9349200e0db74014eece042d0a003399-2020-civic-type-r-specifications-features">2020 Civic Type R specifications · Honda</a><br>
         <a href="https://hondanews.com/en-US/honda-automobiles/releases/release-9349200e0db74014eece042d0a00252c-2020-honda-civic-type-r-press-kit">2020 Civic Type R press kit · Honda</a><br>
@@ -141,7 +141,7 @@
     </div>
   </div>
   <script type="module">
-    import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=1';
+    import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=2';
     import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=1';
     import * as THREE from './vendor/three-r170.js?v=655c60e5';
     import { createPlanarMirror } from './mirror-reflection.js?v=a806e09fc7';
@@ -231,8 +231,8 @@
     pmrem.dispose();
     // The paint and glass reflect a softbox studio fitted to American Honda's 360° renders.
     const paintEnvironment = createPaintEnvironment(renderer);
-    const exteriorRimGain = .006;
-    const exteriorKeyGain = .015;
+    const exteriorRimGain = .08;
+    const exteriorKeyGain = .125;
     scene.environmentIntensity = LOOK.environment;
 
     const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 1.0, 4000);
@@ -252,7 +252,7 @@
     keyLight.shadow.camera.top = sc;
     keyLight.shadow.camera.bottom = -sc;
     keyLight.shadow.bias = -0.0005;
-    keyLight.shadow.intensity = .44;
+    keyLight.shadow.intensity = .79;
     keyLight.shadow.radius = 3.5;
     scene.add(keyLight);
 
@@ -264,7 +264,7 @@
     // 3. Studio floor
     // -----------------------------------------------------------------------
     studioLights(keyLight, rimLight);
-    const groundShadows = createStudioFloor(THREE, scene, renderer, 1000 / 18);
+    const groundShadows = createStudioFloor(THREE, scene, renderer, 1000 / 18, { denseShadow: true });
     const floorMesh = groundShadows.floor;
     let backdropHex = BG_HEX;
     function setBackdrop(hex) {
@@ -369,6 +369,7 @@
         [/./, () => front ? 'Front brake' : 'Rear brake', front ? 'Brembo four-piston front calipers (Honda)' : '12.0 in solid rear discs (Honda)'],
       ];
       const cabin = [
+        [/SteeringWheel_Stalk/, () => 'Column control', 'turn signals and windshield wipers'],
         [/SteeringWheel_Badge/, () => 'Steering wheel emblem', 'red Honda H'],
         [/SteeringWheel|Steering_Wheel/, () => 'Steering wheel', 'wrapped in Alcantara (Honda)'],
         [/Shifter_Boot|Shift_Boot/, () => 'Shift boot', 'synthetic suede (Honda)'],
@@ -386,6 +387,10 @@
         [/Climate/, () => 'Climate controls', 'below the centre vents'],
         [/Plaque/, () => 'Type R console plaque', 'beside the shifter'],
         [/Console|Cupholder|SwitchBank|USB/, () => 'Centre console', 'between the front seats'],
+        [/Dashboard_Hazard/, () => 'Hazard switch', 'between the centre vents'],
+        [/Dashboard_Start_/, () => 'Engine start button', 'beside the steering column'],
+        [/Dashboard_Glovebox/, () => 'Glove compartment', 'passenger side'],
+        [/Dashboard_Carbon_Insert/, () => 'Dashboard trim', 'carbon-pattern finish'],
         [/Dashboard|Dash/, () => 'Dashboard', 'soft-touch upper panel'],
         [/Pedal/, () => 'Pedals', 'clutch, brake and accelerator'],
         [/Carpet|Floor_Mat/, () => 'Carpet', 'cabin floor'],
@@ -456,6 +461,8 @@
         [/Mirror_Cabin|Rearview|Mat_Cabin_Rearview/, () => 'Rearview mirror', 'inside the windshield'],
         [/Mirror/, () => sided('Side mirror'), 'heated, with an LED turn signal (Honda)'],
         // Body shell and glass
+        [/APillar_Seal/, () => sided('A-pillar seal'), 'joint between the pillar and the front fender'],
+        [/Sill_Seal/, () => sided('Sill seal'), 'backs the joint below the doors'],
         [/Glass_Windshield|Windshield_Glass/, () => 'Windshield', 'laminated glass'],
         [/Windshield_Frit|Frit/, () => 'Windshield edge', 'black border around the windshield'],
         [/Windshield_Molding|Windshield_Moulding/, () => sided('Windshield moulding'), 'trim along the side of the windshield'],
@@ -803,9 +810,9 @@
         rootCar.traverse((obj) => {
           if (obj.name.startsWith('Pivot_') || obj.name === 'Civic_Type_R_Rig') {
             pivots[obj.name] = obj;
-            // Seat the front and rear tread blocks on the same datum.
-            // These clearances include the static rake of the rig.
-            if (obj.name.startsWith('Pivot_Corner_')) {
+            // Older models placed the tire contact patches below the ground.
+            // The new GLB seats the upright and spinning assembly together.
+            if (obj.name.startsWith('Pivot_Corner_') && !obj.userData.rollingRadiusMm) {
               obj.position.y += (obj.name.startsWith('Pivot_Corner_R') ? 18.4 : 7.1) / 18;
             }
             restPos.set(obj, obj.position.clone());
@@ -842,7 +849,7 @@
               const doorPane = /Glass_Door/.test(name);
               const brightwork = /Exhaust_Tip/.test(name) ? 'tip' : /Badge|Emblem/.test(name) ? 'badge' : '';
               const overlay = OVERLAY_RE.test(name);
-              const matKey = `${sourceName || obj.material.uuid}|${!!obj.geometry.attributes.color}|${isExterior ? (isGlass ? 'EG' : 'E') : 'I'}|${brightwork}|${doorPane ? 'D' : ''}|${overlay ? 'O' : ''}`;
+              const matKey = `${sourceName || obj.material.uuid}|${obj.geometry.hasAttribute("_contact")}|${!!obj.geometry.attributes.color}|${isExterior ? (isGlass ? 'EG' : 'E') : 'I'}|${brightwork}|${doorPane ? 'D' : ''}|${overlay ? 'O' : ''}`;
               let shared = sharedMaterials.get(matKey);
               if (!shared) {
                 shared = obj.material.clone();
@@ -862,10 +869,10 @@
                 if (/^Mat_FK8_(Headlamp_Reflector|Optical)_Aluminum$/.test(shared.name)) {
                   shared.envMap = paintEnvironment.texture;
                   shared.envMapIntensity = paintEnvironment.scale *
-                    (matName.includes('Headlamp') ? .49 : .84);
+                    (matName.includes('Headlamp') ? .83 : .89);
                 }
                 if (matName === 'Mat_FK8_Headlamp_Reflector_Aluminum') {
-                  shared.color.multiplyScalar(.81);
+                  shared.color.multiplyScalar(.94);
                   shared.roughness = .128;
                   shared.metalness = .96;
                 }
@@ -875,30 +882,55 @@
                   shared.envMapIntensity = .78;
                   shared.roughness = Math.max(.18, shared.roughness);
                 }
-                // The satin spokes, milled faces and the recess behind the mesh
+                // The lacquered spokes, milled faces and the recess behind the mesh
                 // see different amounts of the studio even at the same angle.
                 if (/^Mat_(Wheel_Matte_Black|Tire_Rubber|FK8_(Brushed_Rotor|Rotor_Machining|Lug_Nickel)|Brake_Rotor_Iron)$/.test(matName)) {
                   shared.envMap = paintEnvironment.texture;
                   shared.envMapIntensity = paintEnvironment.scale * (matName.includes('Rotor') ? 1.46 : 1.15);
                   if (matName === 'Mat_Tire_Rubber') {
-                    shared.color.multiplyScalar(1.44);
-                    shared.roughness = .51;
+                    shared.color.multiplyScalar(1.38);
+                    shared.roughness = .56;
                   }
-                  if (matName === 'Mat_Wheel_Matte_Black') shared.clearcoat = .29;
+                  if (matName === 'Mat_Wheel_Matte_Black') {
+                    shared.clearcoat = .53;
+                    shared.envMap = scene.environment;
+                    shared.envMapIntensity = 2.21;
+                  }
                 }
                 if (/^Mat_(Exhaust_Chrome|Mirror_Chrome)$/.test(matName) && brightwork) {
                   shared.envMap = paintEnvironment.texture;
                   shared.envMapIntensity = paintEnvironment.scale * (brightwork === 'tip' ? .85 : 1.48);
                   shared.roughness = Math.max(.18, shared.roughness);
                 }
+                if (matName === 'Mat_FK8_Brushed_Rotor') {
+                  // The milling marks follow the disc when the wheels turn.
+                  shared.customProgramCacheKey = () => 'civic-swept-disc';
+                  shared.onBeforeCompile = shader => {
+                    shader.vertexShader = 'varying vec2 disc;\n' + shader.vertexShader.replace(
+                      '#include <begin_vertex>', '#include <begin_vertex>\n disc = position.xy * 18.;'
+                    );
+                    shader.fragmentShader = 'varying vec2 disc;\n' + shader.fragmentShader.replace(
+                      '#include <opaque_fragment>', `
+                        float radius = length(disc);
+                        float roll = atan(disc.y, disc.x);
+                        float visible = 1. - smoothstep(.28, 1.24, fwidth(radius));
+                        float lines = sin(3.54*radius)+.53*sin(6.7*radius)+.28*sin(9.6*radius);
+                        float grain = 1. + .081 * visible * lines;
+                        float sweep = .98 + .10 * cos(4.*roll-.6) + .05 * cos(2.*roll);
+                        outgoingLight *= grain * sweep;
+                        #include <opaque_fragment>
+                      `
+                    );
+                  };
+                }
                 if (matName === 'Mat_FK8_Grille_Graphite') {
-                  shared.color.setRGB(.055, .056, .058);
+                  shared.color.setRGB(.079, .080, .082);
                   shared.envMap = scene.environment;
                   shared.envMapIntensity = 1.41;
                 }
                 if (matName === 'Mat_FK8_Fog_Satin') shared.color.setRGB(.052, .052, .055);
                 if (matName === 'Mat_Side_Marker_Amber') shared.color.setRGB(.77, .098, .007);
-                if (matName === 'Mat_Carbon_Fiber' && isExterior) styleWeave(shared);
+                if (matName === 'Mat_Carbon_Fiber' && (isExterior || name === 'Civic_Dashboard_Carbon_Insert')) styleWeave(shared);
                 if (PAINT_RE.test(matName)) stylePaint(shared);
                 if (overlay) {
                   shared.polygonOffset = true;
@@ -929,8 +961,14 @@
                       vec3 reflection = totalSpecular + clearcoatSpecularDirect + clearcoatSpecularIndirect;
                       // Soft light from the studio ceiling in the laminated glass.
                       float skylight = smoothstep(0.31, 0.60, diffuseColor.a);
-                      vec3 transmittedTint = (totalDiffuse + vec3(.072,.081,.079)*skylight) * diffuseColor.a;
-                      gl_FragColor = vec4((transmittedTint + reflection * smoothstep(0.05,0.30,diffuseColor.a)) /
+                      vec3 ray = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+                      vec3 positionM = (cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz)*.018;
+                      float rise = smoothstep(.83,1.35,positionM.y);
+                      float ribbon = 1.-smoothstep(.035,.22,abs(ray.y-.84-.075*ray.z));
+                      vec3 bank = vec3(.096,.105,.114)*ribbon;
+                      skylight *= mix(.63,1.28,rise);
+                      vec3 transmittedTint = (totalDiffuse + (vec3(.127,.142,.137)+bank)*skylight) * diffuseColor.a;
+                      gl_FragColor = vec4((transmittedTint + .59 * min(reflection,vec3(.18)) * smoothstep(0.05,0.30,diffuseColor.a)) /
                         max(paneAlpha, 0.05), paneAlpha);
                     `);
                   };
@@ -980,7 +1018,7 @@
             }
           }
         });
-        if (!overrideModel) finishSurfaces(rootCar, 253, 0.56, 0.82);
+        if (!overrideModel) finishSurfaces(rootCar, 253, 0.61, 0.67);
         dracoLoader.dispose();
 
         // Hinge axes and angles from the rig contract's extras.
@@ -1056,11 +1094,11 @@
     // A deep blue pearl: a saturated base with coloured metallic flake under a glossy clear coat,
     // fitted to American Honda's renders through the views tab's Compare split.
     const PAINT = {
-      color: [0.0, 0.338, 1.0], metalness: 0.96, roughness: 0.205,
-      clearcoat: 0.16, clearcoatRoughness: 0.06, specularIntensity: 0.6, envGain: 0.995,
+      color: [0.0, 0.353, 1.0], metalness: 0.89, roughness: 0.18,
+      clearcoat: 0.29, clearcoatRoughness: 0.062, specularIntensity: 0.56, envGain: 0.967,
     };
     // Window glass: a faint green-grey tint and the studio reflection Honda's renders show.
-    const GLASS = { opacity: .63, door: .62, privacy: .67, envGain: .32, tint: [.84, 1.0, .92], color: [.091, .124, .113] };
+    const GLASS = { opacity: .755, door: .792, privacy: .81, envGain: .36, tint: [.84, 1.0, .92], color: [.11, .13, .128] };
     function styleGlass(shared) {
       const { privacy, doorPane } = shared.userData;
       shared.transparent = true;
@@ -1068,7 +1106,7 @@
       shared.color.setRGB(...GLASS.color);
       if (privacy) shared.color.multiplyScalar(.72);
       shared.opacity = privacy ? GLASS.privacy : doorPane ? GLASS.door : GLASS.opacity;
-      shared.roughness = .115;
+      shared.roughness = .085;
       shared.metalness = 0;
       shared.clearcoat = .58;
       shared.clearcoatRoughness = .045;
@@ -1086,7 +1124,7 @@
     // Use part coordinates so that it travels with the removable trim. Fade the
     // fibers below pixel scale instead of letting them shimmer during the orbit.
     function styleWeave(material) {
-      material.roughness = .39;
+      material.roughness = .345;
       material.color.setRGB(.055, .056, .059);
       material.envMap = paintEnvironment.texture;
       material.envMapIntensity = paintEnvironment.scale * .62;
@@ -1124,6 +1162,32 @@
       material.specularIntensity = PAINT.specularIntensity;
       material.envMap = paintEnvironment.texture;
       material.envMapIntensity = paintEnvironment.scale * PAINT.envGain;
+      if (inner || material.userData.pearl) return;
+      material.userData.pearl = true;
+      // The upper walls of the studio are bright and its lower walls absorb
+      // light. The dark flag below the ceiling bank defines the hood crown.
+      material.customProgramCacheKey = () => 'civic-pearl';
+      material.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+          vec3 nWorld = inverseTransformDirection(geometryNormal, viewMatrix);
+          vec3 ray = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+          float panelHeight = (cameraPosition.y - (vec4(vViewPosition,0.0)*viewMatrix).y) * .018;
+          float facingUp = smoothstep(.60, .98, nWorld.y);
+          float flag = facingUp * (1.-smoothstep(.27,.44,ray.y));
+          float fill = smoothstep(.24,.86,panelHeight);
+          float bank = smoothstep(.34,.55,ray.y) * (1.-smoothstep(.55,.83,ray.y));
+          vec3 metallic = vec3(.132,.984,1.106) * mix(.70,1.09,fill);
+          float neutral = min(outgoingLight.g, outgoingLight.r);
+          outgoingLight.g -= neutral * (.325+.162*facingUp);
+          outgoingLight *= metallic * (1.-.63*flag);
+          outgoingLight += vec3(.012,.046,.071)*bank;
+          #ifdef USE_COLOR
+            // Retain recessed shadows on the clear coat as well as the base.
+            outgoingLight *= mix(.35, 1., vColor.r*vColor.r);
+          #endif
+          #include <opaque_fragment>
+        `);
+      };
     }
 
     // -----------------------------------------------------------------------
@@ -1695,11 +1759,11 @@
       ["Rear-left 100°",     { theta:  -1.7389, phi: 1.5480, radius: 533.97, fov: 13.600, center: new THREE.Vector3(  -0.12,  47.34,   0.28), roll: -0.00433, background: 0xffffff }],
       // END REFERENCE_VIEWS
     ]);
-    // Driver's eye point (left-hand drive), carried over from the earlier Civic cabin camera:
-    // the eye at (-4.4, 62.8, -18.9), looking across the steering wheel at the middle of the dash.
-    const FOCUS_INTERIOR = new THREE.Vector3(41.67, 52.22, -11.11);
-    const cabinRadius = 47.94;
-    const cabinEntry = { theta: -2.9745, phi: 1.3488 };
+    // Seat the camera behind the steering rim, looking slightly down
+    // through the upper opening at the left-hand-drive instrument panel.
+    const FOCUS_INTERIOR = new THREE.Vector3(41.67, 43.00, -10.50);
+    const cabinRadius = 51.8;
+    const cabinEntry = { theta: -2.95, phi: 1.21 };
     const cabinUp = new THREE.Vector3(0, 1, 0);
     let wasMoving = false;
     let lastShadowTime = -Infinity;
@@ -2092,7 +2156,11 @@
       const exteriorScale = THREE.MathUtils.lerp(Math.max(1, minimumAspect / camera.aspect, .76 / availableHeight), rearScale, state.rearLens);
       // Preserve distance to the car when the viewport changes aspect ratio.
       scene.fog.density = studioFogDensity / THREE.MathUtils.lerp(1, dolly, Math.min(1, state.frontLens + state.rearLens));
-      const assembledRadius = THREE.MathUtils.lerp(state.radius * dolly, cabinRadius, state.cabinBlend);
+      // Allow space for the wing when the hatch rises. Keep matched
+      // photos, manual zoom, the cabin and the assembly cameras independent.
+      const hatchLift = (!selectedView || selectedView === 'rear')
+        ? THREE.MathUtils.smoothstep(state.hatch, .08, .90) * (1 - state.cabinBlend) * (1 - state.explode) : 0;
+      const assembledRadius = THREE.MathUtils.lerp(state.radius * dolly * (1 + .26 * hatchLift * THREE.MathUtils.smoothstep(camera.aspect, .72, 1.33)), cabinRadius, state.cabinBlend);
       const explodedRadius = state.radius / exteriorView.radius * (assemblyView.distance || 440 * exteriorScale) * dolly;
       const effRadius = THREE.MathUtils.lerp(assembledRadius, explodedRadius, state.explode);
       // At the driver's eye point, widen the lens on portrait screens instead of
@@ -2124,7 +2192,7 @@
       const effX = THREE.MathUtils.lerp(state.targetCenter.x, assemblyView.center.x, state.explode);
       // On short landscape screens, aim the assembled exterior above the toolbar.
       const compactLift = (photoPose ? 0 : effRadius) * lensTangent / frameHeight * assemblyView.compactInset * (1 - state.explode) * (1 - state.cabinBlend);
-      const effY = THREE.MathUtils.lerp(state.targetCenter.y, assemblyView.center.y, state.explode) - compactLift;
+      const effY = THREE.MathUtils.lerp(state.targetCenter.y, assemblyView.center.y, state.explode) + 18 * hatchLift - compactLift;
       const effZ = THREE.MathUtils.lerp(state.targetCenter.z, assemblyView.center.z, state.explode);
       camera.position.set(
         effX + effRadius * Math.sin(state.phi) * Math.cos(state.theta),
