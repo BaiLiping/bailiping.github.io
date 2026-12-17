@@ -1,0 +1,3 @@
+# Preserve original CSV line endings and HDF5 downloads.
+*.csv -text whitespace=cr-at-eol
+*.h5 binary
