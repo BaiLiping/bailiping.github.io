@@ -11,7 +11,7 @@ await build({
     rollupOptions: { input: pages.map(page => page + '/index.html') }
   }
 })
-// Replace just this application's compiled files. Leave the measurements alone.
+// Replace just this application's compiled files.
 const ui = 'assets/csi/ui'
 await rm('../../' + ui, { recursive: true, force: true })
 await cp('dist/' + ui, '../../' + ui, { recursive: true })

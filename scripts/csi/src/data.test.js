@@ -8,7 +8,7 @@ test('complex amplitude, phase and DC',()=>{
  assert.ok(Math.abs(f.phase[27] - 53.1301023542) < 1e-8)
  assert.equal(band(44),'44 · 5.22 GHz')
 })
-test('stream rate and replay boundaries',()=>{
+test('stream rate and window boundaries',()=>{
  const frames=[0,.05,.1,.25,.5].map(t=>({t}))
  assert.equal(rate(frames),8)
  assert.equal(before(frames,-.01),-1)

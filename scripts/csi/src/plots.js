@@ -119,7 +119,7 @@ function trace(ctx, series, color, dots=false) {
   }
 }
 export function draw(canvas,buffer,props){
-  const {kind,frames,seconds,mode,ranges,carrier,isReplay,end}=props
+  const {kind,frames,seconds,mode,ranges,carrier,end}=props
   const ratio=Math.min(2,window.devicePixelRatio || 1)
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(w<100||h<80)return
@@ -131,7 +131,7 @@ export function draw(canvas,buffer,props){
   const g=geometry(w,h,kind), x=g.x,y=g.y, W=g.width,H=g.height
   const last=frames.at(-1), time=t=>x+W*(1+(t-end)/seconds)
   const tx=ticks(linear(-seconds,0,W>880?10:W>510||seconds<=2?5:4),v=>x+W*(1+v/seconds))
-  const fx=v=>v===0?(isReplay?'0 s':'Now'):textNum(v)+' s'
+  const fx=v=>v===0?(props.paused?'0 s':'Now'):textNum(v)+' s'
   if (kind==='heat'){
     ctx.fillStyle='#f0f4f9';ctx.fillRect(x,y,W,H)
     raster(ctx,g,buffer,frames,mode,ranges[mode],seconds,end)

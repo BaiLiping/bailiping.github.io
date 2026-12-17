@@ -30,3 +30,5 @@ export function rate(frames) {
   const dt=last.t-frames[i].t
   return dt > .3 ? (frames.length-1-i)/dt : null
 }
+export const multiplier=n=>n==null?'—':n.toFixed(1)+'×'
+export const clock=age=>Math.max(0,age).toFixed(1)+' s ago'

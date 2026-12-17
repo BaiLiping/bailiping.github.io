@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:8766; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <title>CSI Sensing · Bai Liping</title>
-  <meta name="description" content="Replay ESP32-C5 Wi-Fi recordings and see how a motion detector compares changes across 52 subcarriers with a quiet baseline.">
+  <meta name="description" content="See how motion changes a live Wi-Fi link. Follow the motion score, subcarrier changes and recent events from an ESP32-C5 connected to your computer.">
   <link rel="canonical" href="https://bailiping.com/csi-sensing/">
   <meta property="og:title" content="CSI Sensing · Bai Liping">
-  <meta property="og:description" content="Replay ESP32-C5 Wi-Fi recordings and see how a motion detector compares changes across 52 subcarriers with a quiet baseline.">
+  <meta property="og:description" content="See how motion changes a live Wi-Fi link. Follow the motion score, subcarrier changes and recent events from an ESP32-C5 connected to your computer.">
   <meta property="og:image" content="https://bailiping.com/assets/home/random-thoughts/csi-sensing.webp">
   <meta property="og:url" content="https://bailiping.com/csi-sensing/">
   <link rel="icon" href="/assets/csi/icon.svg">
@@ -16,9 +18,9 @@
 <body>
   <div id="root">
     <h1>CSI Sensing</h1>
-    <p>Replay ESP32-C5 Wi-Fi recordings and see how a motion detector compares changes across 52 subcarriers with a quiet baseline.</p>
-    <p><a href="/random-thoughts/">Random thoughts</a> · <a href="https://github.com/BaiLiping/ESP32-C5-WiFi-CSI">Source and recordings</a></p>
-    <noscript>Enable JavaScript for interactive playback.</noscript>
+    <p>See how motion changes a live Wi-Fi link. Follow the motion score, subcarrier changes and recent events from an ESP32-C5 connected to your computer.</p>
+    <p><a href="/random-thoughts/">Random thoughts</a> · <a href="https://github.com/BaiLiping/ESP32-C5-WiFi-CSI">Receiver setup</a></p>
+    <noscript>Enable JavaScript for live measurements.</noscript>
   </div>
   <script type="module" src="../src/sensing.jsx"></script>
 </body>

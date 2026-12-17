@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {clock,multiplier} from './detector'
+import {clock,multiplier} from './data'
 const seq=n=>Array.from({length:n},(_,i)=>i)
 function useSize(){
   const ref=useRef(),[dim,setDim]=useState([800,210])
@@ -13,7 +13,7 @@ function useSize(){
   },[])
   return [ref,...dim]
 }
-export function Timeline({data,seconds,focus}){
+export function Timeline({data,seconds,focus,paused}){
   const [ref,w,h]=useSize(), [hover,setHover]=useState(null)
   const l=w<510?30:49,r=w-22,top=14,y0=h-31
   const stop=data.now
@@ -33,7 +33,7 @@ export function Timeline({data,seconds,focus}){
   }
   if(g.length)groups.push(g)
   const hit=hover!=null&&pts.length?pts.reduce((a,b)=>Math.abs(x(a.t)-hover)<Math.abs(x(b.t)-hover)?a:b):null
-  const name='0 s'
+  const name=paused?'0 s':'Now'
   return <div ref={ref} className="timeline">
     <svg role="img" aria-label={"Motion score over time with a "+threshold+"× threshold"} width="100%" height="100%"
       onPointerMove={e=>setHover(e.clientX-e.currentTarget.getBoundingClientRect().left)} onPointerLeave={()=>setHover(null)}>
@@ -55,7 +55,7 @@ export function Timeline({data,seconds,focus}){
         <line x1={x(hit.t)} x2={x(hit.t)} y1={top} y2={y0} stroke="#0a214c" opacity=".42"/>
         <circle cx={x(hit.t)} cy={y(hit.score)} r={4.5} fill="#075bff" stroke="white" strokeWidth="2"/>
         <g transform={'translate('+Math.max(l,Math.min(x(hit.t)-85,r-171))+' '+(top+6)+')'}>
-          <rect fill="#0b1939" width="170" height="32" rx="6"/><text x="85" y="21" textAnchor="middle" style={{fill:'white',fontSize:14}}>{clock(hit.t+data.offset)} · {multiplier(hit.score)}</text>
+          <rect fill="#0b1939" width="170" height="32" rx="6"/><text x="85" y="21" textAnchor="middle" style={{fill:'white',fontSize:14}}>{clock(stop-hit.t)} · {multiplier(hit.score)}</text>
         </g></g>}
     </svg>
     {!groups.length&&<div className="empty-chart">{data.state==='Calibrating'?'Measuring the quiet baseline':'Too few samples for a score'}</div>}

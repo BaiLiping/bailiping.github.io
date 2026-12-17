@@ -30,7 +30,6 @@ function Plot(props) {
     rssi:'Received signal strength over time',components:'In-phase and quadrature time series',plane:'Complex channel estimates'}[kind]
   return <div className={'plot '+kind}>
     <canvas aria-label={label} role="img" ref={ref} {...handlers}/>
-    {kind==='heat'&&!props.frames.length&&<div className="waiting" role="status">{props.empty}</div>}
     {tip&&<div className="tooltip" style={{left:Math.max(4,Math.min(tip.left+12,ref.current.clientWidth-226)),top:Math.max(0,tip.top-105)}}>
       <b>Frame {tip.n} · bin {sign(tip.k)}</b><span>I {tip.a}　 Q {tip.b}　 {tip.r} dBm</span>
       <span>{tip.amp?.toFixed(2)??'−∞'} dB　 {tip.phase?.toFixed(1)??'—'}°</span>
@@ -52,12 +51,12 @@ function Pick({label, value, set, choices,format}){
   </select><ChevronDown size={17} aria-hidden="true"/></div>
 }
 
-export default function Charts({frames, end, isReplay, empty, dropped, bad, rejected, iqRef}) {
+export default function Charts({frames, end, paused, dropped, bad, rejected, iqRef}) {
   const [mode,setMode]=useState('amplitude'), [seconds,setSeconds]=useState(30)
   const [carrier,setCarrier]=useState(8), [help,setHelp]=useState(false)
   const visible=useMemo(()=>frames.slice(before(frames,end-seconds)+1,before(frames,end)+1),[frames,end,seconds])
   const ranges=useMemo(()=>scales(visible),[visible])
-  const props={frames:visible,end,mode,seconds,carrier,isReplay,ranges}
+  const props={frames:visible,end,mode,seconds,carrier,paused,ranges}
   const pair=visible.at(-1)?.iq[indices.indexOf(carrier)]
   return <>
     <section className="history" aria-label="Channel history">
@@ -72,8 +71,8 @@ export default function Charts({frames, end, isReplay, empty, dropped, bad, reje
           <Pick label="Time window" value={seconds} set={setSeconds} choices={[1,2,5,10,30,60]} format={v=>v+' s'}/>
         </div>
       </div>
-      {help&&<div className="explanation">Each column shows the channel estimated from a frame sent by the access point. Select a bin in the heatmap, then open I/Q to inspect it. The white center is the unused DC bin. Amplitude is 20 log₁₀ |I + jQ| relative to one device count. Phase is uncalibrated. Gray indicates a missing value. The color scale clips extremes and adjusts to the visible window. RSSI is measured separately in dBm. Time is relative to the replay position.</div>}
-      <Plot kind="heat" {...props} onCarrier={setCarrier} empty={empty}/>
+      {help&&<div className="explanation">Each column shows the channel estimated from a frame sent by the access point. Select a bin in the heatmap, then open I/Q to inspect it. The white center is the unused DC bin. Amplitude is 20 log₁₀ |I + jQ| relative to one device count. Phase is uncalibrated. Gray indicates a missing value. The color scale clips extremes and adjusts to the visible window. RSSI is measured separately in dBm. Time is relative to the newest received frame. Pause freezes this view while the receiver continues.</div>}
+      <Plot kind="heat" {...props} onCarrier={setCarrier}/>
     </section>
     <div className="pair">
       <section><h2>Current frame</h2><Plot {...props} kind="frame"/></section>
