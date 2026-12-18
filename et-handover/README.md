@@ -81,17 +81,14 @@ then checks controls, navigation away during loading, revisits, and print previe
   highlighted only during the request and acknowledgment. BS A owns `(A, 3)`
   until acknowledgment arrives; then BS C owns `(C, 7)`. The original sidebar
   and normal playback speed remain.
-- Slide 17 introduces the seven-base-station environment using the supplied
-  `centralized_sequential_mc_0095.gif`. The presentation copy at
-  `assets/simulation-environment.gif` is byte-for-byte identical to the supplied
-  file: centralized sequential (CS), trial `mc_0095`, with its original title,
-  frame counter, and embedded legend. All 100 frames, 100 ms frame delays, and
-  infinite looping are preserved, for a 10-second loop. The old heading overlay
-  and separate legend have been removed. Results follow on slide 18.
-  **Code & visualizations** links to
-  <https://github.com/BaiLiping/EO_Target_Handover> in the same tab.
-- These are explanatory demonstrations, not a numerical implementation of GrBP
-  inference. Diagram and benchmark content follows the current
+- Slide 17 shows centralized posterior fusion (CPF) for trial `mc_0000` across
+  seven base stations. The [animation](assets/simulation-environment.gif) is
+  identical to the [GrBP-CPF GIF at commit 90ba7cf9](https://github.com/BaiLiping/EO_Target_Handover_Association/blob/90ba7cf98e80963b1cd9e739e5a5feaea4c0f120/example/mc_0000/cpf.gif).
+  The [renderer](https://github.com/BaiLiping/EO_Target_Handover_Association/blob/90ba7cf98e80963b1cd9e739e5a5feaea4c0f120/comparison/animate_cpf.py)
+  runs ordered legacy BP and applies DBSCAN to unassigned returns. The
+  1200 × 1200 GIF plays 100 frames at 100 ms each in a continuous loop.
+  Slide 18 presents the aggregate results.
+- Slides 14 and 16 use explanatory demonstrations. Diagram and benchmark content follows the current
   *Scalable Extended-Target Handover in Distributed Integrated Sensing and
   Communication* manuscript. Experiment payloads exclude protocol headers;
   the toy additionally counts illustrative 24-byte control messages.

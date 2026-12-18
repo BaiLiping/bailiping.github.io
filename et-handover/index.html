@@ -3360,7 +3360,7 @@
    "id": "s-simulation-environment",
    "background": "#ffffff",
    "transition": "none",
-   "notes": "Simulation-environment introduction using the exact user-supplied centralized_sequential_mc_0095.gif. Centralized sequential (CS), trial mc_0095, is shown across seven base stations. The original title, frame counter, and embedded legend are preserved. The legend identifies base stations, clutter, target returns colored by truth, truth, estimate history, 95% extents, and 95% position uncertainty. All 100 source frames, 100 ms frame delays, and infinite looping are preserved, for a 10-second loop. Introduce the overlapping surveillance regions before advancing to the aggregate results.",
+   "notes": "Follow the solid tracks through the overlapping coverage of seven base stations. Each station uses ordered legacy BP to group returns around predicted tracks and DBSCAN to group unassigned returns. Centralized posterior fusion combines the station posteriors for each existing track. The dashed paths show true trajectories. Solid ellipses show the estimated extent and dotted ellipses show position uncertainty at 95%. This 10-second loop shows all 100 frames of trial mc_0000.",
    "elements": [
     {
      "id": "kicker",
@@ -3416,12 +3416,12 @@
     {
      "id": "simulation-animation",
      "type": "image",
-     "src": "./assets/simulation-environment.gif?v=20260930-mc0095",
+     "src": "./assets/simulation-environment.gif?v=cpf-7c718a71",
      "x": 24,
      "y": 12,
      "w": 660,
      "h": 660,
-     "alt": "Centralized sequential (CS) tracking trial mc_0095 across seven base stations and their overlapping sensing regions, with the original frame counter and legend for base stations, clutter, target returns, truth, estimate history, extent, and position uncertainty",
+     "alt": "Centralized posterior fusion in trial mc_0000. Seven base stations observe moving targets. Solid tracks follow the fused estimates, dashed paths show the true trajectories, and ellipses show target extent and position uncertainty.",
      "fit": "contain",
      "rotation": 0,
      "opacity": 1
@@ -3433,7 +3433,7 @@
      "y": 246,
      "w": 464,
      "h": 34,
-     "html": "Centralized sequential (CS)",
+     "html": "Centralized posterior fusion (CPF)",
      "fontSize": 23,
      "fontFamily": "Arial, Helvetica, sans-serif",
      "fontWeight": 700,
@@ -3451,7 +3451,7 @@
      "y": 287,
      "w": 464,
      "h": 30,
-     "html": "Trial mc_0095 · 7 base stations",
+     "html": "Trial mc_0000 · 7 base stations",
      "fontSize": 19,
      "fontFamily": "Arial, Helvetica, sans-serif",
      "fontWeight": 400,
