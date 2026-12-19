@@ -1,0 +1,168 @@
+:root {
+  color-scheme: light;
+  --ink: #10152f;
+  --muted: #4a5269;
+  --line: #b7c1d0;
+  --link: #0042bf;
+  --teal: #159e95;
+  --indigo: #565ec4;
+  --band: #e9eff6;
+  --text: clamp(16px, 1.43vw, 21px);
+  color: var(--ink);
+  background: white;
+  font: var(--text)/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+main { width: min(91.6%, 1365px); margin: 0 auto; padding: 10px 0 24px }
+nav, header, .tools, .chart-heading, .key, .key span, .band, footer, .actions, .inverse-row {
+  display: flex; align-items: center;
+}
+nav, header, .chart-heading, footer { justify-content: space-between }
+a, .link { color: var(--link); text-underline-offset: .11em }
+a:hover, .link:hover { color: #002d8c }
+button, select, input { font: inherit; color: inherit; min-width: 0 }
+button, select { cursor: pointer }
+button, input, select { border: 1.3px solid #57627a; border-radius: 5px; background: white; padding: .23em .75em; min-height: 43px }
+button { display: inline-flex; gap: .55em; align-items: center; justify-content: center; touch-action: manipulation }
+button:disabled { opacity: .53; cursor: default }
+button:not(.link):not(:disabled):hover, select:hover { background-color: #f3f8fa }
+button.link { border: 0; padding: 0; background: none; text-decoration: underline }
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid #195ec7; outline-offset: 3px
+}
+.tools svg, .band svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+header { gap: 16px; padding: clamp(21px,2.1vw,32px) 0 clamp(14px,1.35vw,20px) }
+h1 { font-size: clamp(32px,3.48vw,52px); line-height: 1.11; font-weight: 795; letter-spacing: -.026em }
+.tools { gap: clamp(12px,2.1vw,31px); min-width: 0 }
+.station { position: relative; min-width: 0 }
+.station svg { position: absolute; top: 50%; left: .55em; transform: translateY(-50%); pointer-events: none }
+.station select { font-weight: 450; width: clamp(230px,20.3vw,310px); padding-left: 2.15em; text-overflow: ellipsis }
+select { padding-right: 1.75em; appearance: none; background: white url('chevron.svg') no-repeat right .55em center; background-size: .95em }
+#refresh { padding-inline: 1em }
+#refresh[aria-busy=true] svg { animation: turn 1.1s linear infinite }
+@keyframes turn { to { transform:rotate(360deg) } }
+@media (prefers-reduced-motion: reduce){ #refresh[aria-busy=true] svg {animation:none} }
+.tabs { justify-content: flex-start; gap: .65em; border-bottom: 1px solid var(--line); font-size: 1.085rem }
+.tabs a { padding: .4em .92em .36em; border-bottom: 5px solid transparent; text-decoration: none; color: var(--muted) }
+.tabs a:hover { color: var(--ink) }
+.tabs a[aria-current] { border-color: var(--teal); color: var(--ink); font-weight: 745 }
+#status { padding: .65em 1em; margin: .85em 0; background: #fff3d4; color: #714908; border-radius: 4px; font-size: .85rem }
+.stats { display: grid; grid-template-columns: 1fr 1.05fr 1.02fr; margin: clamp(20px,1.95vw,29px) 0 clamp(29px,2.75vw,41px) }
+.stats > div { min-width: 0 }
+.stats > div + div { border-left: 1px solid var(--line); padding-left: clamp(18px,3.6vw,54px) }
+.stats h2, label { font-size: 1.055rem; font-weight: 740; line-height: 1.25; letter-spacing: -.02em }
+.stats strong { display: block; font-size: clamp(33px,3.25vw,48px); line-height: 1.22; letter-spacing: -.045em; font-weight: 757; padding: 3px 0 2px }
+.stats > div:first-child strong { font-size: clamp(38px,3.67vw,55px); line-height: 1.08 }
+.stats p, .unit, #selected span, #radio-view p, .reference, .inverse-row, small { color: var(--muted) }
+.stats p { font-size: .95rem; text-wrap: balance }
+.chart-heading { gap: 10px 18px; flex-wrap: wrap }
+.chart-heading h2, #radio-view > h2, #predicted-db { font-size: clamp(23px,2.19vw,33px); font-weight: 760; line-height: 1.25; letter-spacing: -.03em }
+.key { gap: 1.3em; font-size: .94rem }
+.key span:not([hidden]) { gap: .5em }
+.key i { width: 1.35em; height: .85em; background: var(--teal); border-radius: 3px }
+.key span:nth-child(2) i { background: var(--indigo) }
+.key #missing i { border: 1px solid #9aa8bb; background: repeating-linear-gradient(135deg,#d0d8e4 0 2px,transparent 2px 5px) }
+[hidden], .key [hidden] { display: none }
+#bars, #curve { width: 100%; display: block; cursor: crosshair; touch-action: pan-y }
+#bars { height: clamp(235px,22.55vw,338px) }
+#curve { height: clamp(250px,18.75vw,280px); margin-block: 4px }
+#weather-plot { border-radius: 4px }
+svg text { font-family: inherit; font-size: .85rem; fill: #343c54; user-select: none }
+svg .grid { stroke: #bdc7d6; stroke-width: 1 }
+svg .axis { stroke: #818ca0 }
+svg .marker { stroke: #263047; stroke-width: 1.4; stroke-dasharray: 6 6 }
+svg .observed { fill: var(--teal) }
+svg .forecast { fill: var(--indigo) }
+svg .focus { fill: #e9eff9 }
+svg .hour-label { font-weight: 650; fill: var(--ink) }
+.band { background: var(--band); border-radius: 7px; padding: .56em .9em; margin: .55em 0 .65em }
+.band button { width: 2.35em; min-width: 39px; min-height: 40px; padding: .34em .5em }
+#selected { display: grid; width: 100%; grid-template-columns: .9fr 1.15fr 1.33fr; text-align:center; align-items: center; font-size: .97rem }
+#selected > * + *, .reference span + span { border-left: 1px solid #8e9bb0 }
+.band b { color: var(--ink); padding-left: .45em; font-size: 1.08em }
+#selected-time { font-size: 1.1em; white-space: nowrap; letter-spacing: -.02em }
+details { border-bottom: 1px solid var(--line) }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-weight: 680; padding: .5em .4em .5em 0; list-style: none }
+summary::-webkit-details-marker { display:none }
+summary::after { content: ''; width: .44em; height: .44em; flex-shrink: 0; border-top: 2px solid; border-right: 2px solid; transform: rotate(45deg) }
+details[open] summary::after { transform: rotate(135deg) }
+summary:hover { color: var(--link) }
+details p { max-width: 86ch; margin: .35em 0 .9em; color: var(--muted); line-height: 1.5; font-size: .89rem }
+.table-wrap { margin: 6px 0 20px; overflow:auto; max-height: 24rem }
+table { width: 100%; font-size: .78rem; border-spacing: 0 }
+th, td { padding: .65em; border-bottom: 1px solid #e1e6ef; text-align: right; white-space: nowrap }
+th { position: sticky; top: 0; background: #edf2f8 }
+th:first-child,td:first-child { text-align: left }
+tr[aria-current] { background: #e3f6f2 }
+footer { margin-top: 1.1em; border-top: 1px solid var(--line); padding-top: .55em; font-size: .94rem; gap: 14px; flex-wrap: wrap }
+footer small { font-size: .77rem; text-align: center; text-wrap: balance }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+#radio-view > h2 { margin: .72em 0 .15em }
+.inputs { display: grid; grid-template-columns: 1.35fr 1fr 1.06fr; gap: 1.5em; margin-top: .9em }
+.inputs select, input { display: block; width: 100%; margin-top: .46em; font-size: 1rem; font-weight: 450; letter-spacing: normal }
+input:invalid:not(:focus) { border-color: #af4123 }
+.actions { gap: 1.7em; margin: .15em 0 .99em; flex-wrap:wrap }
+#radio-view footer { margin-top: .8em }
+.actions .link { font-size: .91rem }
+#experiment-message { color: var(--muted); font-size: .83rem }
+.reference { gap: 2.2em; padding-inline: 1.3em; flex-wrap: wrap }
+.reference span + span { padding-left: 2.2em }
+.inverse-row { gap: 1.3em; margin: .8em 0 1.2em; align-items: end; flex-wrap: wrap }
+.inverse-row .link { font-size: .89rem }
+.inverse-row label { font-size: .95rem }
+.inverse-row div { padding: .3em 0 }
+output { color: var(--ink); font-weight: 700 }
+@media (max-width: 960px) {
+  header { flex-wrap: wrap }
+  #selected { grid-template-columns: 1fr 1fr 1fr; font-size: .89rem }
+  #selected > span > * { display: block; padding: 0 .3em }
+  .stats p { font-size: .86rem }
+  .key { gap: .75em }
+  footer small { order: 3; width: 100%; text-align: left }
+  .reference { gap: 9px 22px }
+  .reference span + span { padding-left: 22px }
+}
+@media (max-width: 720px) {
+  main { width: 92.5% }
+  header { gap: 14px; padding: 16px 0 9px }
+  header .tools { width:100%; gap: 9px }
+  .station { flex: 1 }
+  .station select { width: 100%; font-size: .94rem }
+  #refresh { padding-inline: .65em; gap: 5px; font-size: .92rem }
+  .tabs { gap: 0; font-size: 1rem }
+  .stats { grid-template-columns: 1fr 1fr; margin: 15px 0 21px; row-gap: 13px }
+  .stats div:first-child { grid-column: span 2; display:grid; grid-template-columns: auto 1fr; align-items:center; gap: 0 .9em }
+  .stats div:first-child h2 { grid-column: span 2; margin-bottom: 3px }
+  .stats div:first-child strong { font-size: 2.15rem }
+  .stats div:first-child p { white-space: normal }
+  .stats strong { font-size: 1.65rem; padding: 2px 0 }
+  .stats h2 { font-size: .98rem }
+  .stats > div:nth-child(2) { border-left: 0; padding: 0 9px 0 0 }
+  .stats > div:nth-child(3) { padding-left: 15px }
+  .stats p { font-size: .83rem }
+  .chart-heading { gap: 6px; align-items: baseline }
+  .key { font-size: .81rem; width: 100%; gap: 5px 12px; flex-wrap: wrap }
+  .unit { margin-left:auto }
+  #bars { height: 224px }
+  svg text { font-size: .73rem }
+  .band { padding: .6em .4em }
+  .band button { min-width: 32px; width: 2.15em; min-height: 46px; padding: .25em }
+  #selected { grid-template-columns: 1fr; gap: 3px }
+  #selected > span > * { display:inline; padding:0 }
+  #selected b { padding-left:.4em }
+  #selected > * + * { border: none }
+  nav:first-child { font-size: .84rem }
+  .inputs { grid-template-columns: 1fr 1fr; gap: .8em }
+  .inputs label:first-child { grid-column: span 2 }
+  .inputs label { font-size: .9rem }
+  .actions { margin: .25em 0 .7em; gap: 0 1.5em }
+  #radio-view .chart-heading h2, #predicted-db { font-size: 1.24rem }
+  #curve { height:225px }
+  .reference { font-size:.9rem; padding: .8em 1em; gap:4px }
+  .reference span + span { border: 0; padding:0 }
+  .inverse-row { gap:.45em }
+  summary { font-size:.96rem; min-height:46px }
+  footer { margin-top:.75em; font-size:.87rem; gap: 0 8px }
+}

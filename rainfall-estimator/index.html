@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://opendata-download-metobs.smhi.se https://opendata-download-metfcst.smhi.se; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Rainfall Estimator · Bai Liping</title>
+  <meta name="description" content="Explore hourly rainfall estimates and precipitation observations across Sweden using SMHI open data. Test how rain affects LTE and 5G radio links.">
+  <link rel="canonical" href="https://bailiping.com/rainfall-estimator/">
+  <meta property="og:title" content="Rainfall Estimator · Bai Liping">
+  <meta property="og:description" content="Compare Swedish gauge readings with hourly forecasts and explore rain attenuation on a radio link.">
+  <meta property="og:image" content="https://bailiping.com/assets/home/random-thoughts/rainfall-estimator.webp">
+  <meta property="og:url" content="https://bailiping.com/rainfall-estimator/">
+  <link rel="icon" href="/assets/csi/icon.svg">
+  <link rel="stylesheet" href="rainfall.css">
+  <script type="module" src="rainfall.mjs"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Related pages">
+      <a href="/random-thoughts/">← Random thoughts</a>
+      <a href="/lte-csi/">LTE CSI Viewer →</a>
+    </nav>
+    <header>
+      <h1>Rainfall Estimator</h1>
+      <div class="tools">
+        <label class="station">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+          <select id="station" aria-label="SMHI weather station"></select>
+        </label>
+        <button id="refresh" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3v6h-6M3 21v-6h6M3.3 9a9 9 0 0 1 16.3-2.4L21 9M3 15l1.4 2.4A9 9 0 0 0 20.7 15"/></svg>
+          Refresh
+        </button>
+      </div>
+    </header>
+    <nav class="tabs" aria-label="Project views">
+      <a href="#rainfall" id="weather-link" aria-current="page">Rainfall</a>
+      <a href="#radio" id="radio-link">Radio experiment</a>
+    </nav>
+    <noscript>Enable JavaScript to load SMHI observations and calculate rain loss.</noscript>
+    <p id="status" role="status" hidden></p>
+    <section id="weather-view" aria-label="Precipitation observations and rain estimates">
+      <div class="stats">
+        <div>
+          <h2>Estimated rain this hour</h2>
+          <strong id="hour">—</strong>
+          <p id="clock">Stockholm time</p>
+        </div>
+        <div>
+          <h2>Next 24 hours</h2>
+          <strong id="tomorrow">—</strong>
+          <p id="predicted">Estimated rain</p>
+        </div>
+        <div>
+          <h2>Past 24 hours</h2>
+          <strong id="past">—</strong>
+          <p id="observed">Observed precipitation</p>
+        </div>
+      </div>
+      <div class="chart-heading">
+        <h2>Hourly precipitation</h2>
+        <div class="key">
+          <span><i></i>Observed</span><span><i></i>Forecast</span>
+          <span id="missing" hidden><i></i>Missing</span>
+          <span class="unit">mm</span>
+        </div>
+      </div>
+      <div id="weather-plot" role="slider" tabindex="0" aria-label="Inspect an hour of precipitation" aria-valuemin="0" aria-valuemax="47" aria-valuenow="24" aria-describedby="hour-help">
+        <svg id="bars" aria-hidden="true"></svg>
+      </div>
+      <p class="sr" id="hour-help">Click an hour or use arrow keys to select it. Home and End select the first and last hour.</p>
+      <div id="readout" class="band">
+        <button id="previous" type="button" aria-label="Previous hour"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></button>
+        <div id="selected" aria-live="polite">
+          <strong id="selected-time">—</strong>
+          <span><span id="amount-label">Estimated rain</span> <b id="amount">—</b></span>
+          <span><span id="detail-label">Precipitation chance</span> <b id="detail">—</b></span>
+        </div>
+        <button id="next" type="button" aria-label="Next hour"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+      </div>
+      <details id="hours">
+        <summary>Inspect hourly data</summary>
+        <div class="table-wrap" role="region" aria-label="Hourly precipitation table" tabindex="0">
+          <table>
+            <thead><tr><th>Hour starting</th><th>Source</th><th>Precipitation (mm)</th><th>Rain (mm)</th><th>Frozen share</th><th>Chance</th><th>Quality</th></tr></thead>
+            <tbody id="hourly"></tbody>
+          </table>
+        </div>
+      </details>
+      <details id="about">
+        <summary>How this works</summary>
+        <p>Teal bars show hourly precipitation from the selected SMHI gauge. Indigo bars show mean precipitation from the nearest SMHI forecast grid point. Both include snow and other frozen precipitation as water equivalents.</p>
+        <p>To estimate rain, we multiply the forecast amount by the liquid fraction. A 2 mm hour with 25% frozen precipitation gives 1.5 mm of estimated rain. The chance refers to at least 0.1 mm of <em>any</em> precipitation in the hour.</p>
+        <p>The forecast starts at the beginning of the current hour. The next 24 hours include that hour. Delayed or missing readings leave gaps. Partial totals show the number of hours available. G means approved. Y flags provisional, aggregated or suspect data.</p>
+        <p>Times use Europe/Stockholm. The CSV includes UTC boundaries for matching radio measurements. SMHI supplies the <a href="https://opendata.smhi.se/metobs/resources/data">observation data</a> and <a href="https://opendata.smhi.se/metfcst/snow1gv1/parameters">SNOW forecast</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This page aligns the hours, estimates liquid rain and computes totals.</p>
+      </details>
+      <footer>
+        <a href="https://opendata.smhi.se/">SMHI Open Data</a>
+        <small id="freshness"></small>
+        <button type="button" class="link" id="download" disabled>Download CSV</button>
+      </footer>
+    </section>
+    <section id="radio-view" aria-label="Radio experiment" hidden>
+      <h2>Rain and radio loss</h2>
+      <p>Explore a uniform rain path using the ITU-R model. The saved CSI is too short to estimate rainfall.</p>
+      <div class="inputs">
+        <label>Carrier<select id="carrier">
+          <option value="2.655">LTE · 2655 MHz</option>
+          <option value="2.6674" selected>LTE · 2667.4 MHz</option>
+          <option value="2.68085">5G NR · 2680.85 MHz</option>
+          <option value="18">Microwave · 18 GHz</option>
+          <option value="38">Microwave · 38 GHz</option>
+        </select></label>
+        <label>Path length (km)<input type="number" inputmode="decimal" id="km" min="0.01" max="100" step="any" value="1" required></label>
+        <label>Rain rate (mm/h)<input type="number" inputmode="decimal" id="rate" min="0" max="500" step="any" value="25" required></label>
+      </div>
+      <div class="actions">
+        <button id="use" class="link" type="button" disabled>Use forecast</button>
+        <button id="reset" class="link" type="button">Reset</button>
+        <span id="experiment-message" role="status"></span>
+      </div>
+      <div class="chart-heading"><h2>Predicted attenuation</h2><strong id="predicted-db" aria-live="polite">—</strong></div>
+      <svg id="curve" role="img" aria-label="Modeled rain loss as a function of rain rate"></svg>
+      <div class="band reference">
+        <span>Measured LTE variation <b>0.49 dB</b></span>
+        <span>Median over 0.5 ms · 48 pairs</span>
+      </div>
+      <details id="inverse">
+        <summary>Estimate rain from a measured loss</summary>
+        <p>Use the loss attributable to rain alone, after accounting for the dry baseline, antenna wetting and receiver gain. The example uses the carrier and path length above.</p>
+        <div class="inverse-row">
+          <label>Rain-only loss (dB)<input type="number" min="0" max="10000" step="any" inputmode="decimal" id="loss" placeholder="Enter a measured loss"></label>
+          <button type="button" id="copy-loss" class="link">Use modeled loss</button>
+          <div>Estimated rate <output id="inverse-result" for="loss carrier km">—</output></div>
+        </div>
+        <p>This inverse calculation assumes uniform rain. A change in the phone’s signal level alone does not identify rain loss.</p>
+      </details>
+      <details>
+        <summary>How this works</summary>
+        <p>For a horizontal link with horizontal polarization, the ITU-R model gives <var>A = k L R<sup>α</sup></var>. Here <var>A</var> is loss in dB, <var>L</var> is path length in km and <var>R</var> is rain rate in mm/h. The carrier determines <var>k</var> and <var>α</var>.</p>
+        <p id="coefficients"></p>
+        <p>Click a future hour on the Rainfall tab to use its forecast here. Otherwise, Use forecast selects this hour. The default 25 mm/h and 1 km are examples.</p>
+        <p>The LTE comparison is the median absolute change in mean pilot power for 48 same-port pairs with identical subcarriers, 0.5 ms apart. It includes fading, interference and receiver effects. These recordings cannot isolate rain loss.</p>
+        <p>To test rainfall detection, keep the receiver and antenna fixed and align long radio recordings with gauge observations. Reserve separate storms and dry days for validation. <a href="https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2024GL109960">Research on sub-6 GHz rainfall sensing</a> also considers wet surfaces and reflected signals.</p>
+      </details>
+      <footer>
+        <a href="https://www.itu.int/rec/R-REC-P.838-3-200503-I/en">ITU-R P.838-3</a>
+        <a href="/5g-nr/">5G NR CSI Viewer →</a>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
