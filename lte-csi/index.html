@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>LTE CSI Viewer · Bai Liping</title>
+  <meta name="description" content="Explore LTE channel state information recorded with an ESP32-C5. Compare magnitude and phase across transmit ports and inspect individual pilot tones.">
+  <link rel="canonical" href="https://bailiping.com/lte-csi/">
+  <meta property="og:title" content="LTE CSI Viewer · Bai Liping">
+  <meta property="og:description" content="Inspect measured LTE downlink channel responses across 37 OFDM symbols from two carriers.">
+  <meta property="og:image" content="https://bailiping.com/assets/home/random-thoughts/lte-csi.webp">
+  <meta property="og:url" content="https://bailiping.com/lte-csi/">
+  <link rel="icon" href="/assets/csi/icon.svg">
+  <link rel="stylesheet" href="viewer.css">
+  <link rel="preload" href="pilots.json" as="fetch" crossorigin>
+  <script defer src="vendor/plotly-basic-3.6.0.min.js"></script>
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+  <main>
+    <a class="back" href="/random-thoughts/"><span aria-hidden="true">←</span> Random thoughts</a>
+    <header>
+      <h1>LTE CSI Viewer</h1>
+      <p>Downlink channel state information recorded with an ESP32-C5</p>
+    </header>
+    <p id="status" role="status">Loading measurements…</p>
+    <noscript>
+      <p>Enable JavaScript to switch recordings and inspect individual pilots.</p>
+      <img src="/assets/home/random-thoughts/lte-csi.webp" width="640" height="336" alt="Wrapped phase across LTE pilot tones on two transmit ports">
+    </noscript>
+    <section id="viewer" hidden aria-label="LTE channel response">
+      <div class="toolbar">
+        <div class="picker">
+          <button type="button" id="prev" aria-label="Previous symbol" title="Previous symbol">‹</button>
+          <select id="symbol" aria-label="Carrier, burst and OFDM symbol"></select>
+          <button type="button" id="next" aria-label="Next symbol" title="Next symbol">›</button>
+        </div>
+        <div class="legend" role="group" aria-label="Visible transmit ports">
+          <button type="button" aria-pressed="true"><i></i><span></span></button>
+          <button type="button" aria-pressed="true"><i></i><span></span></button>
+        </div>
+      </div>
+      <div class="summary">
+        <p id="metadata" aria-live="polite"></p>
+        <button id="reset" type="button">Reset zoom</button>
+      </div>
+      <div id="chart" role="img" aria-describedby="notes"></div>
+      <p id="notes">Each dot represents one pilot tone. Magnitude is relative to each port’s RMS level. Phase wraps at ±π and includes receiver timing.</p>
+      <details>
+        <summary>Inspect pilot values</summary>
+        <p>Each row gives the real and imaginary parts of the estimated channel response on one subcarrier. Offset is measured from the carrier center.</p>
+        <div class="numbers" tabindex="0" role="region" aria-label="Scrollable pilot measurements">
+          <table>
+            <thead><tr><th>Port</th><th>Subcarrier</th><th>Offset (MHz)</th><th>Magnitude (dB)</th><th>Phase (rad)</th><th>Real</th><th>Imaginary</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

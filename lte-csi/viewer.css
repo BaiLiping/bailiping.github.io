@@ -1,0 +1,58 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.45 system-ui, sans-serif;
+  color: #122b42;
+  background: white;
+  --muted: #4b6175;
+  --line: #dce5eb;
+}
+* { box-sizing: border-box }
+body, h1, p { margin: 0 }
+main { width: min(94%, 1230px); margin: auto; padding: 18px 0 42px }
+.back, #reset { font-weight: 550; color: #195ba3; font-size: .9rem; text-decoration: none }
+.back:hover, #reset:hover { text-decoration: underline }
+.back span { padding-right: 4px }
+header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 18px; margin: 6px 0 18px }
+h1 { font-size: clamp(1.7rem, 3vw, 2.15rem); letter-spacing: -.04em; font-weight: 670 }
+p { color: var(--muted); font-size: .92rem }
+button, select { font: inherit; color: inherit; background: white; cursor: pointer; touch-action: manipulation }
+button { border: 0; padding: 0 }
+button:focus-visible, select:focus-visible, :focus-visible { outline: 3px solid #3476cf; outline-offset: 3px }
+.toolbar, .picker, .legend, .legend button, .summary { display: flex; align-items: center }
+.toolbar, .summary { justify-content: space-between; gap: 8px; flex-wrap: wrap }
+.picker { min-width: 0; gap: 6px }
+.picker > * { border: 1px solid #b6c7d4; border-radius: 6px; height: 42px; background: #f7fafc }
+.picker button { flex: 0 0 42px; font-size: 1.65rem; line-height: 1; padding-bottom: 4px }
+select { padding: 0 9px; font-size: .91rem; font-weight: 550; min-width: 0 }
+.picker > :hover, .legend button:hover { background: #ecf4f7 }
+.legend { gap: 6px }
+.legend button { min-height: 40px; font-size: .91rem; padding: 4px 11px; gap: 9px; border-radius: 6px; font-weight: 600 }
+.legend i { width: 10px; height: 10px; border-radius: 50%; background: #007a74 }
+.legend button + button i { background: #3455b2; transform: rotate(45deg); border-radius: 0; width: 9px; height: 9px }
+.legend [aria-pressed=false] { color: var(--muted); text-decoration: line-through }
+.legend [aria-pressed=false] i { background: #c1ccd4 }
+.summary { margin-top: 5px }
+.summary p, #reset { font-size: .84rem; font-variant-numeric: tabular-nums }
+#reset { min-height: 34px }
+#chart { height: clamp(435px, calc(100svh - 290px), 780px); width: 100% }
+#notes { margin: 10px 0 18px }
+details { border-top: 1px solid var(--line); padding-top: 10px }
+summary { font-weight: 600; cursor: pointer; padding: 6px 0 }
+.numbers { overflow: auto; max-height: 23rem; margin-top: 12px }
+table { width: 100%; font-size: .85rem; border-spacing: 0; font-variant-numeric: tabular-nums }
+th, td { padding: 7px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line) }
+th { position: sticky; top: 0; background: #f3f7fa }
+noscript img { max-width: 100%; height: auto }
+@media (max-width: 670px) {
+  main { width: 94%; padding-top: 10px }
+  header { margin-bottom: 12px }
+  header p, #notes { font-size: .83rem }
+  .picker { width: 100%; gap: 4px }
+  .picker button { flex-basis: 36px }
+  select { flex: 1; padding: 0 2px; font-size: clamp(.71rem, 3.2vw, .875rem) }
+  .toolbar { gap: 0 }
+  .legend { margin-top: 1px }
+  .summary { margin-top: -3px; gap: 0 6px }
+  .summary p, #reset { font-size: .75rem }
+  #chart { height: clamp(395px, calc(100svh - 345px), 570px) }
+}
