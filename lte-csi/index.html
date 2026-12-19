@@ -10,14 +10,14 @@
   <meta name="description" content="Explore LTE channel state information recorded with an ESP32-C5. Compare magnitude and phase across transmit ports and inspect individual pilot tones.">
   <link rel="canonical" href="https://bailiping.com/lte-csi/">
   <meta property="og:title" content="LTE CSI Viewer · Bai Liping">
-  <meta property="og:description" content="Inspect measured LTE downlink channel responses across 37 OFDM symbols from two carriers.">
+  <meta property="og:description" content="Explore a 10 ms LTE frame using separate recorded bursts. Inspect measured channel responses by subframe, symbol and antenna port.">
   <meta property="og:image" content="https://bailiping.com/assets/home/random-thoughts/lte-csi.webp">
   <meta property="og:url" content="https://bailiping.com/lte-csi/">
   <link rel="icon" href="/assets/csi/icon.svg">
-  <link rel="stylesheet" href="viewer.css">
-  <link rel="preload" href="pilots.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="viewer.css?v=frame-1">
+  <link rel="preload" href="pilots.json?v=frame-1" as="fetch" crossorigin>
   <script defer src="vendor/plotly-basic-3.6.0.min.js"></script>
-  <script defer src="viewer.js"></script>
+  <script defer src="viewer.js?v=frame-1"></script>
 </head>
 <body>
   <main>
@@ -32,6 +32,27 @@
       <img src="/assets/home/random-thoughts/lte-csi.webp" width="640" height="336" alt="Wrapped phase across LTE pilot tones on two transmit ports">
     </noscript>
     <section id="viewer" hidden aria-label="LTE channel response">
+      <section class="frame" aria-labelledby="frame-title">
+        <div class="frame-top">
+          <h2 id="frame-title">10 ms frame composite</h2>
+          <div class="frame-filters">
+            <select id="carrier" aria-label="LTE carrier"></select>
+            <select id="frame-port" aria-label="Transmit port for the frame"></select>
+          </div>
+        </div>
+        <p id="frame-help">Each 1 ms column uses a separate 0.819 ms recording. Select a subframe to inspect the nearest measured symbol.</p>
+        <div class="scale">
+          <span id="frequency"></span>
+          <span class="key"><i></i>No estimate</span>
+          <span class="key">−12 <i class="ramp"></i> +6 dB</span>
+        </div>
+        <div id="timeline" role="group" aria-describedby="frame-help" aria-label="Subframes 0 to 9"></div>
+        <div class="axis" aria-hidden="true">
+          <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+          <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+        </div>
+        <div class="axis-title">Time within the LTE frame (ms)</div>
+      </section>
       <div class="toolbar">
         <div class="picker">
           <button type="button" id="prev" aria-label="Previous symbol" title="Previous symbol">‹</button>
@@ -49,7 +70,13 @@
       </div>
       <div id="chart" role="img" aria-describedby="notes"></div>
       <p id="notes">Each dot represents one pilot tone. Magnitude is relative to each port’s RMS level. Phase wraps at ±π and includes receiver timing.</p>
-      <details>
+      <details id="port-info">
+        <summary>What are Port 0 and Port 1?</summary>
+        <p>These are logical transmit paths at the LTE base station. Each port sends a known reference signal on different tones. The ESP32-C5 uses one receive channel to estimate the response from each port separately.</p>
+        <p>Ports 0 and 1 use symbols 0, 4, 7 and 11 in each subframe. The 2667.4 MHz carrier also uses ports 2 and 3 on symbols 1 and 8. Several physical antennas can transmit one logical port.</p>
+        <p>Color shows relative magnitude at each pilot’s position in the frame. Higher frequencies are at the top. Gray includes symbols without pilots and times outside the recorded burst. Each symbol has its own phase and power reference, so the composite cannot show continuous motion.</p>
+      </details>
+      <details id="measurements">
         <summary>Inspect pilot values</summary>
         <p>Each row gives the real and imaginary parts of the estimated channel response on one subcarrier. Offset is measured from the carrier center.</p>
         <div class="numbers" tabindex="0" role="region" aria-label="Scrollable pilot measurements">

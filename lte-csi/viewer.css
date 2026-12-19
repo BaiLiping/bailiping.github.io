@@ -34,7 +34,7 @@ select { padding: 0 9px; font-size: .91rem; font-weight: 550; min-width: 0 }
 .summary { margin-top: 5px }
 .summary p, #reset { font-size: .84rem; font-variant-numeric: tabular-nums }
 #reset { min-height: 34px }
-#chart { height: clamp(435px, calc(100svh - 290px), 780px); width: 100% }
+#chart { height: clamp(405px, calc(100svh - 515px), 685px); width: 100% }
 #notes { margin: 10px 0 18px }
 details { border-top: 1px solid var(--line); padding-top: 10px }
 summary { font-weight: 600; cursor: pointer; padding: 6px 0 }
@@ -54,5 +54,50 @@ noscript img { max-width: 100%; height: auto }
   .legend { margin-top: 1px }
   .summary { margin-top: -3px; gap: 0 6px }
   .summary p, #reset { font-size: .75rem }
-  #chart { height: clamp(395px, calc(100svh - 345px), 570px) }
+  #chart { height: 410px }
+}
+
+.frame { padding: 12px 0; margin-bottom: 14px; border-block: 1px solid var(--line) }
+.frame h2 { margin: 0; font-size: 1.12rem; font-weight: 650; letter-spacing: -.025em }
+.frame-top, .frame-filters, .scale, .key { display: flex; align-items: center; gap: 8px }
+.frame-top { justify-content: space-between; flex-wrap: wrap }
+.frame-filters select { padding: 6px 8px; background: white; border: 1px solid #b6c7d4; color: inherit; border-radius: 6px; height: 36px }
+#carrier { width: 130px }
+#frame-port { width: 95px }
+#frame-help { margin: 5px 0 11px; font-size: .865rem }
+.scale, .axis, .axis-title { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums }
+.scale { gap: 16px; flex-wrap: wrap; margin-bottom: 7px }
+#frequency { margin-right: auto }
+.key { gap: 6px }
+.key i { background: #e6ecf1; width: 13px; height: 12px }
+.key i.ramp { width: 106px; height: 9px; background: linear-gradient(90deg, hsl(220 77% 43%), hsl(154 77% 43%), hsl(88 77% 43%), hsl(22 77% 43%)) }
+#timeline { display: grid; grid-template-columns: repeat(10, 1fr); margin: 0 10px 0 5px }
+#timeline button {
+  position: relative; height: 84px; background: #e6ecf1;
+  box-shadow: inset 1px 0 #bac8d1;
+}
+#timeline button:hover { background: #d7e3ed }
+#timeline button[aria-pressed=true] { outline: solid 2px #122b42; z-index: 1; background: #d5e0e9 }
+#timeline button:focus-visible { z-index: 2; outline: 3px solid #195ba3; outline-offset: 3px }
+#timeline [aria-pressed=true]::before {
+  content: ""; position: absolute; left: var(--position); top: -1px; transform: translateX(-50%);
+  border: 5px solid transparent; border-top: 7px solid #122b42;
+}
+#timeline canvas { width: 100%; height: 100%; display: block }
+.axis { margin: 5px 10px 0 5px; display: flex; justify-content: space-between }
+.axis span { width: 0; display: flex; justify-content: center }
+.axis-title { text-align: center; margin-top: 1px }
+#port-info p { margin: 0 0 10px; max-width: 90ch }
+#port-info { margin-bottom: 10px }
+@media (max-width: 670px) {
+  .frame { padding-block: 10px; margin-bottom: 10px }
+  .frame h2 { font-size: 1.02rem }
+  .frame-filters select { padding: 3px 6px; font-size: .84rem }
+  #frame-help { font-size: .8rem; margin-bottom: 9px }
+  #timeline button { height: 72px }
+  .scale { font-size: .7rem; gap: 4px 8px }
+  .key { gap: 3px }
+  .key i.ramp { width: clamp(38px, 13vw, 75px) }
+  .summary { align-items: center }
+  #metadata { font-size: .74rem }
 }
