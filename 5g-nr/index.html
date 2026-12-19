@@ -4,18 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>5G NR Signal Viewer · Bai Liping</title>
-  <meta name="description" content="Compare 5G NR and LTE signal power and quality from a Xiaomi 15. Explore 61 phone readings and see which channel measurements Android reported.">
+  <title>5G NR CSI Viewer · Bai Liping</title>
+  <meta name="description" content="Explore 5G NR channel estimates from two ESP32-C5 recordings and compare them with signal power and quality reports from a separate Xiaomi 15 session.">
   <link rel="canonical" href="https://bailiping.com/5g-nr/">
-  <meta property="og:title" content="5G NR Signal Viewer · Bai Liping">
-  <meta property="og:description" content="Follow the transition from LTE to LTE with 5G and compare the signal measurements reported by Android.">
+  <meta property="og:title" content="5G NR CSI Viewer · Bai Liping">
+  <meta property="og:description" content="Inspect magnitude and phase across 228 measured 5G broadcast pilots and explore a separate recording of phone signal levels.">
   <meta property="og:image" content="https://bailiping.com/assets/home/random-thoughts/5g-nr.webp">
   <meta property="og:url" content="https://bailiping.com/5g-nr/">
   <link rel="icon" href="/assets/csi/icon.svg">
-  <link rel="stylesheet" href="viewer.css">
-  <script defer src="viewer.js"></script>
+  <link rel="stylesheet" href="viewer.css?v=2">
+  <script defer src="viewer.js?v=2"></script>
+  <script defer src="/lte-csi/vendor/plotly-basic-3.6.0.min.js"></script>
+  <script defer src="channel.js"></script>
 </head>
 <body>
   <main>
@@ -24,60 +26,104 @@
       <a href="/lte-csi/">LTE CSI Viewer →</a>
     </nav>
     <header>
-      <h1>5G NR Signal Viewer</h1>
-      <p>Xiaomi 15 · USB recording · 61 polls over 60.09 s</p>
+      <h1>5G NR CSI Viewer</h1>
+      <p id="subtitle">ESP32-C5 · 2680.85 MHz synchronization block · 15 kHz subcarrier spacing</p>
     </header>
-    <p class="intro">Android first reported 5G alongside LTE at 1.046 s. The first 5G readings appeared at 2.054 s and stayed at −101 dBm and −16 dB.</p>
-    <details id="csi">
-      <summary>Why is 5G CSI unavailable?</summary>
-      <p>The phone reported the power and quality of the 5G synchronization signals. Android left the separate CSI reference signal fields and the channel quality report empty. The recording cannot tell us whether the network, modem or software caused the gap.</p>
-      <p>Even when available, those fields summarize the signal. The <a href="https://developer.android.com/reference/android/telephony/CellSignalStrengthNr">Android signal API</a> does not expose the complex channel response at each subcarrier. The <a href="/lte-csi/">LTE CSI Viewer</a> uses a separate receiver that recorded raw I/Q samples.</p>
-      <p>To estimate the 5G response, a <a href="https://www.mathworks.com/help/5g/ug/5g-nr-waveform-capture-and-analysis-using-software-defined-radio.html">software-defined radio</a> can record the waveform for analysis. That estimate describes the channel at its own antenna.</p>
-    </details>
-    <p id="status" role="status"></p>
-    <noscript><p>Enable JavaScript for the interactive plots, or download the measurements below.</p></noscript>
-    <section id="viewer" hidden aria-label="Recorded signal measurements">
-      <div class="toolbar">
-        <div class="period" role="group" aria-label="Time window">
-          <button type="button" id="start" aria-pressed="true">First 5 s</button>
-          <button type="button" id="all" aria-pressed="false">Full recording</button>
+    <div class="sources" role="navigation" aria-label="Measurement source">
+      <a href="#channel" id="board-link" aria-current="page">ESP32-C5 · Channel estimates</a>
+      <a href="#phone" id="phone-link">Xiaomi 15 · Signal levels</a>
+    </div>
+    <section id="board-view" aria-label="5G NR channel estimates">
+      <p class="intro">The ESP32-C5 recorded two 5G synchronization blocks. Each dot shows a channel estimate from a broadcast pilot (PBCH DM-RS).</p>
+      <p id="channel-status" role="status"></p>
+      <noscript><p>Enable JavaScript for the interactive plots, or download the measurements below.</p></noscript>
+      <div id="channel-viewer" hidden>
+        <div class="toolbar">
+          <div class="period" id="symbols" role="group" aria-label="Symbol within the synchronization block">
+            <button type="button" aria-pressed="true" value="1">Symbol 1</button>
+            <button type="button" aria-pressed="false" value="2">Symbol 2</button>
+            <button type="button" aria-pressed="false" value="3">Symbol 3</button>
+          </div>
+          <div class="legend" id="bursts" role="group" aria-label="Visible captures">
+            <button type="button" aria-pressed="true" value="A"><i></i>Burst A</button>
+            <button type="button" aria-pressed="true" value="B"><i></i>Burst B</button>
+          </div>
         </div>
-        <div class="legend" role="group" aria-label="Visible signals">
-          <button type="button" id="nr" aria-pressed="true"><i></i>5G NR</button>
-          <button type="button" id="lte" aria-pressed="true"><i></i>LTE</button>
-        </div>
+        <div class="context"><p id="symbol-info" aria-live="polite"></p><button id="reset" type="button">Reset zoom</button></div>
+        <div id="response" role="img" aria-describedby="channel-notes"></div>
+        <p id="channel-notes" class="note">Magnitude is relative to each symbol’s RMS level. Phase wraps at ±π and includes receiver timing. Bursts A and B have separate phase references.</p>
+        <details id="method">
+          <summary>How were these estimates measured?</summary>
+          <p>These are downlink estimates at the ESP32-C5 antenna. The Xiaomi 15 session was separate. We have no evidence that the phone used this carrier.</p>
+          <p>Both recordings passed the physical broadcast channel (PBCH) checksum. We divided each received pilot by its known complex <a href="https://www.mathworks.com/help/5g/ref/nrpbchdmrs.html">demodulation reference signal (DM-RS)</a>.</p>
+          <p>The synchronization block spans 240 subcarriers. Symbol 0 carries the primary synchronization signal. Symbols 1 and 3 each contain 60 PBCH pilots. Symbol 2 has 24 along the edges. Burst A ends before symbol 3 is complete.</p>
+          <p>This measures the channel on broadcast pilots. It does not recover the full carrier or the phone’s CSI feedback.</p>
+        </details>
+        <details id="pilots">
+          <summary>Inspect pilot values</summary>
+          <div class="scroll" tabindex="0" role="region" aria-label="Measured 5G pilots">
+            <table>
+              <thead><tr><th>Burst</th><th>SSB index k</th><th>Offset (MHz)</th><th>Magnitude (dB)</th><th>Phase (rad)</th><th>Real</th><th>Imaginary</th></tr></thead>
+              <tbody id="pilot-body"></tbody>
+            </table>
+          </div>
+        </details>
       </div>
-      <div class="scrub">
-        <div class="step">
-          <button type="button" id="prev" aria-label="Previous poll" title="Previous poll">‹</button>
-          <output id="time" for="poll"></output>
-          <button type="button" id="next" aria-label="Next poll" title="Next poll">›</button>
-        </div>
-        <input id="poll" type="range" min="0" max="60" step="1" value="2" aria-label="Select a recorded poll">
-        <div class="position"><span id="counter"></span><strong id="serving"></strong></div>
-      </div>
-      <div class="chart">
-        <div class="caption"><h2>Signal power <span>RSRP · dBm</span></h2><p id="power-values"></p></div>
-        <svg id="power" role="img" aria-label="Reference signal received power in dBm over time"></svg>
-      </div>
-      <div class="chart">
-        <div class="caption"><h2>Signal quality <span>RSRQ · dB</span></h2><p id="quality-values"></p></div>
-        <svg id="quality" role="img" aria-label="Reference signal received quality in dB over time"></svg>
-        <p class="axis">Elapsed time (s)</p>
-      </div>
-      <p class="note">Each marker shows a poll of Android’s latest report. Lines join identical readings. Several polls can share a single modem update.</p>
-      <details id="samples">
-        <summary>Inspect all 61 polls</summary>
-        <p>5G NR used LTE as its primary connection. Dashes mark unavailable fields. The phone did not report 5G SINR, CSI-RS power, CSI-RS quality or CQI during this recording.</p>
-        <div class="scroll" tabindex="0" role="region" aria-label="All signal readings">
-          <table>
-            <thead><tr><th>Time (s)</th><th>Serving radio</th><th>5G SS-RSRP (dBm)</th><th>5G SS-RSRQ (dB)</th><th>LTE RSRP (dBm)</th><th>LTE RSRQ (dB)</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </details>
+      <footer><a href="channel.csv" download="5g-nr-channel.csv">Download 228 pilot estimates (CSV)</a></footer>
     </section>
-    <footer><a href="measurements.csv" download="5g-nr-measurements.csv">Download measurements (CSV)</a></footer>
+    <section id="phone-view" aria-label="Phone signal measurements">
+      <p class="intro">Android first reported 5G alongside LTE at 1.046 s. The first 5G readings appeared at 2.054 s and stayed at −101 dBm and −16 dB.</p>
+      <details id="csi">
+        <summary>Why is CSI unavailable on this phone?</summary>
+        <p>The phone reported the power and quality of the 5G synchronization signals. Android left the separate CSI reference signal fields and the channel quality report empty. The recording cannot tell us whether the network, modem or software caused the gap.</p>
+        <p>Even when available, those fields summarize the signal. The <a href="https://developer.android.com/reference/android/telephony/CellSignalStrengthNr">Android signal API</a> does not expose the complex channel response at each subcarrier. The <a href="#channel">5G channel estimates</a> come from raw I/Q samples recorded by the ESP32-C5.</p>
+        <p>To estimate the 5G response, a <a href="https://www.mathworks.com/help/5g/ug/5g-nr-waveform-capture-and-analysis-using-software-defined-radio.html">software-defined radio</a> can record the waveform for analysis. That estimate describes the channel at its own antenna.</p>
+      </details>
+      <p id="status" role="status"></p>
+      <noscript><p>Enable JavaScript for the interactive plots, or download the measurements below.</p></noscript>
+      <section id="viewer" hidden aria-label="Recorded signal measurements">
+        <div class="toolbar">
+          <div class="period" role="group" aria-label="Time window">
+            <button type="button" id="start" aria-pressed="true">First 5 s</button>
+            <button type="button" id="all" aria-pressed="false">Full recording</button>
+          </div>
+          <div class="legend" role="group" aria-label="Visible signals">
+            <button type="button" id="nr" aria-pressed="true"><i></i>5G NR</button>
+            <button type="button" id="lte" aria-pressed="true"><i></i>LTE</button>
+          </div>
+        </div>
+        <div class="scrub">
+          <div class="step">
+            <button type="button" id="prev" aria-label="Previous poll" title="Previous poll">‹</button>
+            <output id="time" for="poll"></output>
+            <button type="button" id="next" aria-label="Next poll" title="Next poll">›</button>
+          </div>
+          <input id="poll" type="range" min="0" max="60" step="1" value="2" aria-label="Select a recorded poll">
+          <div class="position"><span id="counter"></span><strong id="serving"></strong></div>
+        </div>
+        <div class="chart">
+          <div class="caption"><h2>Signal power <span>RSRP · dBm</span></h2><p id="power-values"></p></div>
+          <svg id="power" role="img" aria-label="Reference signal received power in dBm over time"></svg>
+        </div>
+        <div class="chart">
+          <div class="caption"><h2>Signal quality <span>RSRQ · dB</span></h2><p id="quality-values"></p></div>
+          <svg id="quality" role="img" aria-label="Reference signal received quality in dB over time"></svg>
+          <p class="axis">Elapsed time (s)</p>
+        </div>
+        <p class="note">Each marker shows a poll of Android’s latest report. Lines join identical readings. Several polls can share a single modem update.</p>
+        <details id="samples">
+          <summary>Inspect all 61 polls</summary>
+          <p>5G NR used LTE as its primary connection. Dashes mark unavailable fields. The phone did not report 5G SINR, CSI-RS power, CSI-RS quality or CQI during this recording.</p>
+          <div class="scroll" tabindex="0" role="region" aria-label="All signal readings">
+            <table>
+              <thead><tr><th>Time (s)</th><th>Serving radio</th><th>5G SS-RSRP (dBm)</th><th>5G SS-RSRQ (dB)</th><th>LTE RSRP (dBm)</th><th>LTE RSRQ (dB)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+      <footer><a href="measurements.csv" download="5g-nr-measurements.csv">Download measurements (CSV)</a></footer>
+    </section>
   </main>
 </body>
 </html>

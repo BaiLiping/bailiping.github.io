@@ -123,11 +123,12 @@ function select(i) {
     }
   }
   slider.setAttribute('aria-valuetext', label.join(', '));
-  document.querySelector('tbody tr[aria-current]')?.removeAttribute('aria-current');
-  document.querySelector('tbody').rows[selected].setAttribute('aria-current','true');
+  document.querySelector('#samples tbody tr[aria-current]')?.removeAttribute('aria-current');
+  document.querySelector('#samples tbody').rows[selected].setAttribute('aria-current','true');
 }
 
 function refresh() {
+  if (!$('power').clientWidth) return;
   visible = enabled('start') ? samples.filter(s => s.t <= 5) : samples;
   slider.max = visible.length - 1;
   metrics.forEach(draw);
@@ -135,7 +136,7 @@ function refresh() {
 }
 
 function showTable() {
-  const body = document.querySelector('tbody');
+  const body = document.querySelector('#samples tbody');
   for (const s of samples) {
     const row = body.insertRow();
     const readings = signals.flatMap(id => metrics.map(m => value(s[id][m.field])));
@@ -184,6 +185,22 @@ async function start() {
   }
   new ResizeObserver(refresh).observe($('power'));
 }
+
+// The phone recording and the synchronization blocks came from different receivers.
+function showSource() {
+  const phone = location.hash === '#phone';
+  $('board-view').hidden = phone;
+  $('phone-view').hidden = !phone;
+  $('board-link').removeAttribute('aria-current');
+  $('phone-link').removeAttribute('aria-current');
+  $(phone ? 'phone-link' : 'board-link').setAttribute('aria-current', 'page');
+  document.querySelector('h1').textContent = phone ? '5G NR Signal Viewer' : '5G NR CSI Viewer';
+  $('subtitle').textContent = phone ? 'Xiaomi 15 · USB recording · 61 polls over 60.09 s' :
+    'ESP32-C5 · 2680.85 MHz synchronization block · 15 kHz subcarrier spacing';
+  if (phone && samples) refresh();
+}
+showSource();
+window.addEventListener('hashchange', showSource);
 
 start().catch(() => {
   $('viewer').hidden = true;
