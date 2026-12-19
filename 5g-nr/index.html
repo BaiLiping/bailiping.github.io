@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>5G NR Signal Viewer · Bai Liping</title>
+  <meta name="description" content="Compare 5G NR and LTE signal power and quality from a Xiaomi 15. Explore 61 phone readings and see which channel measurements Android reported.">
+  <link rel="canonical" href="https://bailiping.com/5g-nr/">
+  <meta property="og:title" content="5G NR Signal Viewer · Bai Liping">
+  <meta property="og:description" content="Follow the transition from LTE to LTE with 5G and compare the signal measurements reported by Android.">
+  <meta property="og:image" content="https://bailiping.com/assets/home/random-thoughts/5g-nr.webp">
+  <meta property="og:url" content="https://bailiping.com/5g-nr/">
+  <link rel="icon" href="/assets/csi/icon.svg">
+  <link rel="stylesheet" href="viewer.css">
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Related pages">
+      <a href="/random-thoughts/">← Random thoughts</a>
+      <a href="/lte-csi/">LTE CSI Viewer →</a>
+    </nav>
+    <header>
+      <h1>5G NR Signal Viewer</h1>
+      <p>Xiaomi 15 · USB recording · 61 polls over 60.09 s</p>
+    </header>
+    <p class="intro">Android first reported 5G alongside LTE at 1.046 s. The first 5G readings appeared at 2.054 s and stayed at −101 dBm and −16 dB.</p>
+    <details id="csi">
+      <summary>Why is 5G CSI unavailable?</summary>
+      <p>The phone reported the power and quality of the 5G synchronization signals. Android left the separate CSI reference signal fields and the channel quality report empty. The recording cannot tell us whether the network, modem or software caused the gap.</p>
+      <p>Even when available, those fields summarize the signal. The <a href="https://developer.android.com/reference/android/telephony/CellSignalStrengthNr">Android signal API</a> does not expose the complex channel response at each subcarrier. The <a href="/lte-csi/">LTE CSI Viewer</a> uses a separate receiver that recorded raw I/Q samples.</p>
+      <p>To estimate the 5G response, a <a href="https://www.mathworks.com/help/5g/ug/5g-nr-waveform-capture-and-analysis-using-software-defined-radio.html">software-defined radio</a> can record the waveform for analysis. That estimate describes the channel at its own antenna.</p>
+    </details>
+    <p id="status" role="status"></p>
+    <noscript><p>Enable JavaScript for the interactive plots, or download the measurements below.</p></noscript>
+    <section id="viewer" hidden aria-label="Recorded signal measurements">
+      <div class="toolbar">
+        <div class="period" role="group" aria-label="Time window">
+          <button type="button" id="start" aria-pressed="true">First 5 s</button>
+          <button type="button" id="all" aria-pressed="false">Full recording</button>
+        </div>
+        <div class="legend" role="group" aria-label="Visible signals">
+          <button type="button" id="nr" aria-pressed="true"><i></i>5G NR</button>
+          <button type="button" id="lte" aria-pressed="true"><i></i>LTE</button>
+        </div>
+      </div>
+      <div class="scrub">
+        <div class="step">
+          <button type="button" id="prev" aria-label="Previous poll" title="Previous poll">‹</button>
+          <output id="time" for="poll"></output>
+          <button type="button" id="next" aria-label="Next poll" title="Next poll">›</button>
+        </div>
+        <input id="poll" type="range" min="0" max="60" step="1" value="2" aria-label="Select a recorded poll">
+        <div class="position"><span id="counter"></span><strong id="serving"></strong></div>
+      </div>
+      <div class="chart">
+        <div class="caption"><h2>Signal power <span>RSRP · dBm</span></h2><p id="power-values"></p></div>
+        <svg id="power" role="img" aria-label="Reference signal received power in dBm over time"></svg>
+      </div>
+      <div class="chart">
+        <div class="caption"><h2>Signal quality <span>RSRQ · dB</span></h2><p id="quality-values"></p></div>
+        <svg id="quality" role="img" aria-label="Reference signal received quality in dB over time"></svg>
+        <p class="axis">Elapsed time (s)</p>
+      </div>
+      <p class="note">Each marker shows a poll of Android’s latest report. Lines join identical readings. Several polls can share a single modem update.</p>
+      <details id="samples">
+        <summary>Inspect all 61 polls</summary>
+        <p>5G NR used LTE as its primary connection. Dashes mark unavailable fields. The phone did not report 5G SINR, CSI-RS power, CSI-RS quality or CQI during this recording.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="All signal readings">
+          <table>
+            <thead><tr><th>Time (s)</th><th>Serving radio</th><th>5G SS-RSRP (dBm)</th><th>5G SS-RSRQ (dB)</th><th>LTE RSRP (dBm)</th><th>LTE RSRQ (dB)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    <footer><a href="measurements.csv" download="5g-nr-measurements.csv">Download measurements (CSV)</a></footer>
+  </main>
+</body>
+</html>

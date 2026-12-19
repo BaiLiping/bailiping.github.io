@@ -1,0 +1,90 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.45 system-ui, sans-serif;
+  color: #122b42;
+  background: #fff;
+  --muted: #4b6175;
+  --line: #dce5eb;
+  --nr: #007a74;
+  --lte: #3455b2;
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+main { width: min(94%, 1230px); margin: auto; padding: 18px 0 42px }
+nav, header, .toolbar, .legend, .legend button, .scrub, .caption, .caption p, .position, .step, .period {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+nav, .toolbar, .caption, .scrub { justify-content: space-between }
+a, #csi summary { color: #195ba3; font-weight: 550; text-decoration: none; font-size: .9rem }
+a:hover, summary:hover { text-decoration: underline }
+header { align-items: baseline; flex-wrap: wrap; gap: 3px 20px; margin: 8px 0 6px }
+h1 { font-size: clamp(1.7rem, 3vw, 2.15rem); letter-spacing: -.04em; font-weight: 670 }
+p { color: var(--muted); font-size: .92rem }
+.intro { color: #263f56; font-size: .97rem }
+details { margin: 6px 0 12px }
+summary { font-weight: 600; cursor: pointer; padding: 5px 0 }
+details p { max-width: 90ch; margin: 6px 0 10px }
+button, input { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }
+button { background: white; border: 0; border-radius: 6px; min-height: 38px; padding: 4px 11px; font-size: .9rem; font-weight: 600 }
+button:hover:not(:disabled) { background: #ecf4f7 }
+button:disabled { opacity: .48; cursor: default }
+:focus-visible { outline: 3px solid #3476cf; outline-offset: 3px }
+.toolbar { padding: 10px 0 5px; border-top: 1px solid var(--line); flex-wrap: wrap }
+.period { border: 1px solid #b6c7d4; border-radius: 7px; gap: 0 }
+.period [aria-pressed=true], .period [aria-pressed=true]:hover:not(:disabled) { color: white; background: #173a53 }
+.legend { gap: 4px }
+.legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--nr) }
+.legend #lte i { background: var(--lte); transform: rotate(45deg); border-radius: 0; width: 9px; height: 9px }
+.legend button[aria-pressed=false] { color: var(--muted); text-decoration: line-through }
+.legend button[aria-pressed=false] i { background: #c1ccd4 !important }
+#viewer { font-variant-numeric: tabular-nums }
+.scrub { gap: 16px; padding: 7px 0 10px }
+.step { gap: 5px }
+.step button { border: 1px solid #b6c7d4; min-width: 38px; line-height: 1; padding-bottom: 6px; background: #f7fafc; font-size: 1.5rem }
+output { min-width: 5.2rem; text-align: center; font-weight: 600 }
+input[type=range] { margin: 0; height: 32px; min-width: 0; flex: 1; accent-color: var(--nr) }
+.position { min-width: 14.5em; justify-content: space-between; font-size: .88rem; color: var(--muted) }
+.position strong { color: #122b42 }
+.chart { padding: 12px 0; border-top: 1px solid var(--line) }
+.caption { gap: 6px; flex-wrap: wrap }
+h2 { font-size: 1.1rem; letter-spacing: -.02em }
+h2 span { font-size: .82rem; font-weight: 500; color: var(--muted); margin-left: .35rem; letter-spacing: normal }
+.caption p { gap: 20px; font-weight: 600 }
+.nr { color: var(--nr) }
+.lte { color: var(--lte) }
+svg { width: 100%; height: clamp(162px, calc((100svh - 478px) / 2), 300px); display: block; cursor: crosshair; touch-action: pan-y }
+svg text { font-size: 12px; fill: var(--muted); user-select: none }
+.grid { stroke: var(--line) }
+.cursor { stroke: #476074; stroke-dasharray: 4 3 }
+.guide { stroke: currentColor; stroke-width: 1.6; fill: none; opacity: .72 }
+.marker { fill: currentColor }
+.active { fill: white; stroke: currentColor; stroke-width: 2 }
+.axis { text-align: center; font-size: .84rem }
+.note { margin: 0 0 14px; font-size: .87rem }
+#samples, footer { padding-top: 8px; border-top: 1px solid var(--line) }
+.scroll { overflow: auto; max-height: 23rem; margin-top: 12px }
+table { width: 100%; font-size: .85rem; border-spacing: 0 }
+th, td { padding: 7px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line) }
+th { position: sticky; top: 0; background: #f3f7fa }
+tr[aria-current=true] { background: #e5f6f4 }
+@media (max-width: 670px) {
+  main { padding: 11px 0 24px }
+  header { gap: 2px; margin-top: 6px }
+  header p { width: 100% }
+  header p, .intro, details p, a, #csi summary, .note { font-size: .835rem }
+  .toolbar { gap: 2px }
+  button { font-size: .8rem; padding: 4px 8px }
+  .legend, .legend button { gap: 5px }
+  .scrub { flex-wrap: wrap; gap: 2px; padding: 5px 0 }
+  .step button { min-width: 34px }
+  output { min-width: 4.2rem; font-size: .87rem }
+  .position { min-width: 0; font-size: .76rem; flex-direction: column-reverse; gap: 0; align-items: end }
+  input[type=range] { order: 3; flex-basis: 100% }
+  h2 { font-size: 1rem }
+  .caption p { font-size: .8rem; gap: 15px; flex-basis: 100%; justify-content: space-between }
+  .chart { padding: 9px 0 }
+  svg { height: 155px }
+  svg text { font-size: 11px }
+}
