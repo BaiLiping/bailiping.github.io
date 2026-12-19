@@ -101,3 +101,34 @@ noscript img { max-width: 100%; height: auto }
   .summary { align-items: center }
   #metadata { font-size: .74rem }
 }
+
+[hidden] { display: none !important }
+header { justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px }
+.source, .source span, #statistics { display: flex; align-items: center; flex-wrap: wrap }
+.source { gap: 9px }
+.source span { gap: 7px; color: var(--muted); font-size: .88rem; font-weight: 550; margin-right: 5px }
+.source span::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #8497a7 }
+#source[data-kind=live] { color: #006c61 }
+#source[data-kind=live]::before { background: #008477 }
+#source[data-kind=paused]::before, #source[data-kind=waiting]::before { background: #b37827 }
+.source button { border: 1px solid #aebfce; border-radius: 6px; min-height: 39px; padding: 5px 13px; font-size: .9rem; font-weight: 600 }
+.source button:hover { background: #eff5f8 }
+.source #connect, .source #pause { color: white; background: #006e67; border-color: #006e67 }
+.source #connect:hover, .source #pause:hover { background: #00564f }
+.source button:disabled { opacity: .55; cursor: default }
+#notice, #no-pilots { margin: 8px 0 15px; padding: 10px 12px; color: #59491a; background: #fff6db; border-radius: 5px }
+#statistics { background: #eff5f8; padding: 8px 12px; border-radius: 5px; font-size: .845rem; gap: 4px 20px; margin: 8px 0 12px; justify-content: space-between; font-variant-numeric: tabular-nums }
+#latest { font-weight: 600 }
+#timeline button:disabled { cursor: default; background: #e6ecf1 }
+#setup { margin-bottom: 10px }
+#setup p { margin: 0 0 10px; max-width: 90ch }
+#setup a { color: #165c9f }
+#symbol { text-overflow: ellipsis }
+@media (max-width:670px) {
+  .source { gap: 6px; width: 100% }
+  .source span { font-size: .83rem; margin-right: auto }
+  .source button { min-height: 40px; font-size: .835rem; padding: 4px 9px }
+  #statistics { padding: 7px 8px; font-size: .76rem; gap: 3px 8px }
+  #latest { width: 100% }
+  #notice, #no-pilots { font-size: .83rem }
+}

@@ -7,6 +7,11 @@ const details = document.querySelector('#measurements');
 const narrow = matchMedia('(max-width: 670px)');
 const palette = ['#007a74', '#3455b2'];
 let captures, current, ports;
+const el = id => document.getElementById(id);
+let saved, savedIndex, savedPort, savedChoices, cancel, newest, snapshot;
+let paused = false, activeSource = false, zoomRevision = 0;
+const savedHelp = el('frame-help').textContent;
+const liveHelp = 'Each column shows the latest verified 0.819 ms burst for that subframe in the last 30 s. The columns come from different frames.';
 
 // Each stored triple is a subcarrier number and the real and imaginary parts
 // of one measured reference tone's channel estimate. Normalize per port and symbol.
@@ -45,6 +50,7 @@ function draw() {
   const data = ports.flatMap((p, i) => [trace(p, i, false), trace(p, i, true)]);
   const layout = {
     autosize: true, showlegend: false, hovermode: 'closest',
+    uirevision: activeSource ? current.mhz + '/' + zoomRevision : undefined,
     margin: {l: small ? 48 : 70, r: small ? 9 : 22, t: 28, b: 48},
     font: {family: 'system-ui, sans-serif', size: small ? 11 : 13, color: '#122b42'},
     hoverlabel: {bgcolor: '#132c40', font: {color: 'white', size: 12}},
@@ -107,12 +113,16 @@ function frameEntries(mhz, sf, port) {
 
 function goToFrame(mhz, sf, port, time) {
   const entries = frameEntries(mhz, sf, port);
+  if (!entries.length) return;
   const distance = s => Math.abs((boundary(s.symbol) + boundary(s.symbol + 1)) / 2 - time);
   const target = entries.reduce((a, b) => distance(a) <= distance(b) ? a : b);
   selectSymbol(captures.indexOf(target), port);
 }
 
 function initFrame() {
+  chosen.clear();
+  carrier.replaceChildren();
+  timeline.replaceChildren();
   for (const mhz of new Set(captures.map(s => s.mhz))) {
     carrier.add(new Option(mhz + ' MHz', mhz));
     for (let sf = 0; sf < 10; sf++) {
@@ -131,37 +141,53 @@ function initFrame() {
     canvas.setAttribute('aria-hidden', 'true');
     button.append(canvas);
     button.addEventListener('click', event => {
+      if (activeSource) pauseStream();
       const box = button.getBoundingClientRect();
-      const t = event.detail ? (event.clientX - box.left) / box.width : boundary(current.symbol);
-      goToFrame(current.mhz, sf, framePort.value, t);
+      const t = event.detail ? (event.clientX - box.left) / box.width : boundary(current?.symbol ?? 0);
+      goToFrame(Number(carrier.value), sf, framePort.value, t);
     });
     timeline.append(button);
   }
   carrier.addEventListener('change', () => {
     const mhz = Number(carrier.value);
     const port = mhz === 2655 ? String(Number(framePort.value) % 2) : framePort.value;
+    if (activeSource) return showLive(snapshot, mhz, port, true);
     goToFrame(mhz, current.subframe, port, boundary(current.symbol));
   });
   framePort.addEventListener('change', () => {
+    if (activeSource) return showLive(snapshot, Number(carrier.value), framePort.value, true);
     goToFrame(current.mhz, current.subframe, framePort.value, boundary(current.symbol));
   });
 }
 
-function updateFrame(port) {
-  chosen.set(viewKey(current.mhz, current.subframe), current.burst);
-  const count = current.mhz === 2655 ? 2 : 4;
+function updateFrame(port, mhz = current.mhz) {
+  if (current) chosen.set(viewKey(current.mhz, current.subframe), current.burst);
+  const count = mhz === 2655 ? 2 : 4;
   if (framePort.options.length !== count) {
     framePort.replaceChildren(...Array.from({length: count}, (_, i) => new Option('Port ' + i, i)));
   }
-  carrier.value = current.mhz;
+  carrier.value = mhz;
   framePort.value = port;
-  const span = current.mhz === 2655 ? '4.5' : '6.75';
+  if (activeSource) {
+    const n = new Set(captures.filter(s => s.mhz === mhz && Object.hasOwn(s.ports, port)).map(s => s.subframe)).size;
+    el('coverage').textContent = n + '/10 subframes · port ' + port;
+  }
+  const span = mhz === 2655 ? '4.5' : '6.75';
   document.querySelector('#frequency').textContent = 'Offset ±' + span + ' MHz';
   for (const [sf, button] of Array.from(timeline.children).entries()) {
-    const entries = frameEntries(current.mhz, sf, port);
-    const active = sf === current.subframe;
+    const entries = frameEntries(mhz, sf, port);
+    const active = sf === current?.subframe;
+    button.disabled = !entries.length;
+    if (!entries.length) {
+      button.firstChild.height = 100;
+      button.title = 'Subframe ' + sf + ' · No estimate';
+      button.setAttribute('aria-label', button.title);
+      button.setAttribute('aria-pressed', 'false');
+      continue;
+    }
     const label = 'Subframe ' + sf + ' · Burst ' + String(entries[0].burst).padStart(3, '0') +
-      ' · Port ' + port + ' · Symbols ' + entries.map(s => s.symbol).join(', ');
+      ' · Port ' + port + ' · Symbols ' + entries.map(s => s.symbol).join(', ') +
+      (activeSource ? ' · ' + captureTime(entries[0]) : '');
     button.setAttribute('aria-label', label);
     button.setAttribute('aria-pressed', String(active));
     button.title = label;
@@ -185,7 +211,7 @@ function updateFrame(port) {
   }
 }
 
-function selectSymbol(index, requestedPort) {
+function selectSymbol(index, requestedPort, preserveVisibility = false) {
   const pos = (index + captures.length) % captures.length;
   selector.selectedIndex = pos;
   current = captures[pos];
@@ -194,23 +220,21 @@ function selectSymbol(index, requestedPort) {
   updateFrame(Object.hasOwn(current.ports, selectedPort) ? selectedPort : ports[0].id);
   portButtons.forEach((button, i) => {
     button.querySelector('span').textContent = 'Port ' + ports[i].id;
-    button.setAttribute('aria-pressed', 'true');
+    if (!preserveVisibility) button.setAttribute('aria-pressed', 'true');
   });
   const time = i => (current.subframe + boundary(i)).toFixed(3);
   document.querySelector('#metadata').textContent =
     'Subframe ' + current.subframe + ' · ' + time(current.symbol) + '–' +
-    time(current.symbol + 1) + ' ms · ' + ports[0].points.length + ' pilots per port';
+    time(current.symbol + 1) + ' ms · ' + ports[0].points.length + ' pilots per port' +
+    (activeSource ? ' · Captured ' + captureTime(current) : '');
   chart.setAttribute('aria-label', 'Magnitude and phase for ' + selector.selectedOptions[0].text +
     '. The pilot values table contains the measurements.');
   updateTable();
   return draw();
 }
 
-async function start() {
-  const response = await fetch('pilots.json?v=frame-1');
-  if (!response.ok) throw new Error('Pilot data unavailable');
-  captures = await response.json();
-  initFrame();
+function fillPicker() {
+  selector.replaceChildren();
   let group;
   captures.forEach(({mhz, burst, subframe, symbol}, index) => {
     const label = mhz + ' MHz · Subframe ' + subframe;
@@ -221,10 +245,21 @@ async function start() {
     }
     group.append(new Option(mhz + ' MHz · Burst ' + String(burst).padStart(3, '0') + ' · Symbol ' + symbol, index));
   });
-  selector.addEventListener('change', () => selectSymbol(selector.selectedIndex));
-  document.querySelector('#prev').addEventListener('click', () => selectSymbol(selector.selectedIndex - 1));
-  document.querySelector('#next').addEventListener('click', () => selectSymbol(selector.selectedIndex + 1));
-  document.querySelector('#reset').addEventListener('click', draw);
+}
+
+async function start() {
+  const response = await fetch('pilots.json?v=frame-1');
+  if (!response.ok) throw new Error('Pilot data unavailable');
+  captures = await response.json();
+  initFrame();
+  saved = captures;
+  fillPicker();
+  selector.addEventListener('pointerdown', pauseStream);
+  selector.addEventListener('keydown', e => { if (!['Tab','Escape'].includes(e.key)) pauseStream(); });
+  selector.addEventListener('change', () => { pauseStream(); selectSymbol(selector.selectedIndex); });
+  document.querySelector('#prev').addEventListener('click', () => { pauseStream(); selectSymbol(selector.selectedIndex - 1); });
+  document.querySelector('#next').addEventListener('click', () => { pauseStream(); selectSymbol(selector.selectedIndex + 1); });
+  el('reset').addEventListener('click', () => { zoomRevision++; draw(); });
   portButtons.forEach((button, i) => button.addEventListener('click', () => {
     button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
     if (portButtons.every(b => b.getAttribute('aria-pressed') === 'false')) {
@@ -235,13 +270,145 @@ async function start() {
     updateTable();
     draw();
   }));
-  details.addEventListener('toggle', updateTable);
+  details.addEventListener('toggle', () => {
+    if (details.open) pauseStream();
+    if (current) updateTable();
+  });
   document.querySelector('#viewer').hidden = false;
   await selectSymbol(captures.findIndex(s => s.mhz === 2667.4 && s.burst === 10 && s.symbol === 8));
   document.querySelector('#status').hidden = true;
-  narrow.addEventListener('change', draw);
+  narrow.addEventListener('change', () => { if (current) draw(); });
+  el('connect').disabled = false;
+  el('connect').onclick = connect;
+  el('pause').onclick = () => {
+    if (!paused) return pauseStream();
+    paused = false;
+    details.open = false;
+    el('pause').textContent = 'Pause';
+    showLive(newest, Number(carrier.value), framePort.value, true);
+  };
+  el('disconnect').onclick = () => disconnect();
+  window.addEventListener('pagehide', () => { if (cancel) disconnect(); });
 }
 start().catch(() => {
   document.querySelector('#viewer').hidden = true;
   document.querySelector('#status').textContent = 'The LTE measurements could not load. Reload the page to try again.';
 });
+
+function captureTime(entry) {
+  const d = new Date(Date.now() - (performance.now() - entry.stamp));
+  return d.toLocaleTimeString('en-GB', {hour12: false}) + '.' + String(d.getMilliseconds()).padStart(3, '0');
+}
+
+function badge(text, kind) {
+  if (el('source').textContent === text) return;
+  el('source').textContent = text;
+  el('source').dataset.kind = kind;
+}
+
+function pauseStream() {
+  if (!activeSource || paused || !current) return;
+  paused = true;
+  el('pause').textContent = 'Resume';
+  badge('Paused', 'paused');
+  el('latest').textContent = 'Frozen at ' + new Date().toLocaleTimeString('en-GB', {hour12: false});
+  el('frame-help').textContent = 'Frozen composite from separate bursts. Select a subframe or symbol to inspect its capture time.';
+}
+
+function showLive(data, mhz, port, force = false) {
+  if (!activeSource || !data) return;
+  const previous = snapshot;
+  snapshot = data;
+  const loaded = data.samples.filter(s => s.mhz === mhz && Object.hasOwn(s.ports, port));
+  const recent = loaded.reduce((last, s) => !last || s.burst > last.burst ? s : last, null);
+  const age = recent ? Math.max(0, (data.now - recent.stamp) / 1000) : Infinity;
+  if (!paused) {
+    badge(age < 4 ? 'Live' : 'Waiting', age < 4 ? 'live' : 'waiting');
+    el('latest').textContent = recent ? 'Last estimate ' + age.toFixed(1) + ' s ago' : 'Waiting for pilots';
+    el('frame-help').textContent = liveHelp;
+  }
+  el('verified').textContent = data.accepted.toLocaleString() + ' of ' + data.count.toLocaleString() + ' bursts verified';
+  el('pause').disabled = !recent && !paused;
+  if (!force && previous?.session === data.session && previous?.count === data.count &&
+      previous?.samples.length === data.samples.length) return;
+  const prev = current;
+  captures = data.samples;
+  chosen.clear();
+  for (const s of captures) chosen.set(viewKey(s.mhz, s.subframe), s.burst);
+  el('response').hidden = !recent;
+  el('no-pilots').hidden = !!recent;
+  el('measurements').hidden = !recent;
+  if (!recent) {
+    current = null;
+    selector.replaceChildren();
+    updateFrame(port, mhz);
+    return;
+  }
+  fillPicker();
+  if (!force && previous?.session === data.session && prev?.burst === recent.burst &&
+      prev?.mhz === recent.mhz && prev?.symbol === recent.symbol) {
+    current = recent;
+    selector.selectedIndex = captures.indexOf(recent);
+    updateFrame(port);
+    return;
+  }
+  const lock = !force && prev?.mhz === recent.mhz && Object.hasOwn(prev.ports, port);
+  selectSymbol(captures.indexOf(recent), port, lock);
+}
+
+function connect() {
+  if (cancel) return;
+  savedIndex = selector.selectedIndex;
+  savedChoices = new Map(chosen);
+  savedPort = framePort.value;
+  el('connect').hidden = true;
+  el('disconnect').hidden = false;
+  el('disconnect').textContent = 'Cancel';
+  el('notice').hidden = false;
+  el('notice').textContent = 'Connecting to the receiver on this computer. Allow local network access if prompted.';
+  el('viewer').hidden = true;
+  details.open = false;
+  badge('Connecting', 'waiting');
+  cancel = LTEStream.subscribe(data => {
+    newest = data;
+    const first = !activeSource;
+    if (first) {
+      activeSource = true;
+      el('frame-title').textContent = 'Rolling 10 ms composite';
+      el('statistics').hidden = false;
+      el('notice').hidden = true;
+      el('disconnect').textContent = 'Disconnect';
+      el('pause').hidden = false;
+      el('viewer').hidden = false;
+      el('metadata').setAttribute('aria-live', 'off');
+    }
+    if (!paused) showLive(data, Number(carrier.value), framePort.value, first);
+  }, disconnect);
+}
+
+function disconnect(message) {
+  cancel?.();
+  cancel = null;
+  newest = snapshot = null;
+  activeSource = paused = false;
+  el('viewer').hidden = false;
+  el('response').hidden = false;
+  el('measurements').hidden = false;
+  el('no-pilots').hidden = true;
+  el('statistics').hidden = true;
+  el('frame-title').textContent = '10 ms frame composite';
+  el('frame-help').textContent = savedHelp;
+  el('connect').hidden = false;
+  el('pause').hidden = el('disconnect').hidden = true;
+  el('pause').textContent = 'Pause';
+  el('connect').textContent = message ? 'Try again' : 'Connect live';
+  el('notice').hidden = !message;
+  el('notice').textContent = message ? message + ' Showing saved measurements.' : '';
+  el('metadata').setAttribute('aria-live', 'polite');
+  badge('Saved recording', 'recorded');
+  captures = saved;
+  chosen.clear();
+  savedChoices.forEach((value, key) => chosen.set(key, value));
+  fillPicker();
+  selectSymbol(savedIndex, savedPort);
+}

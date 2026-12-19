@@ -4,29 +4,36 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' http://127.0.0.1:8767; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>LTE CSI Viewer · Bai Liping</title>
-  <meta name="description" content="Explore LTE channel state information recorded with an ESP32-C5. Compare magnitude and phase across transmit ports and inspect individual pilot tones.">
+  <meta name="description" content="View live or recorded LTE channel estimates from an ESP32-C5. Inspect pilot magnitude and phase across subframes and transmit ports.">
   <link rel="canonical" href="https://bailiping.com/lte-csi/">
   <meta property="og:title" content="LTE CSI Viewer · Bai Liping">
-  <meta property="og:description" content="Explore a 10 ms LTE frame using separate recorded bursts. Inspect measured channel responses by subframe, symbol and antenna port.">
+  <meta property="og:description" content="Connect a local LTE receiver or explore saved bursts by subframe, symbol and transmit port.">
   <meta property="og:image" content="https://bailiping.com/assets/home/random-thoughts/lte-csi.webp">
   <meta property="og:url" content="https://bailiping.com/lte-csi/">
   <link rel="icon" href="/assets/csi/icon.svg">
-  <link rel="stylesheet" href="viewer.css?v=frame-1">
+  <link rel="stylesheet" href="viewer.css?v=live-1">
   <link rel="preload" href="pilots.json?v=frame-1" as="fetch" crossorigin>
   <script defer src="vendor/plotly-basic-3.6.0.min.js"></script>
-  <script defer src="viewer.js?v=frame-1"></script>
+  <script defer src="stream.js?v=live-1"></script>
+  <script defer src="viewer.js?v=live-1"></script>
 </head>
 <body>
   <main>
     <a class="back" href="/random-thoughts/"><span aria-hidden="true">←</span> Random thoughts</a>
     <header>
       <h1>LTE CSI Viewer</h1>
-      <p>Downlink channel state information recorded with an ESP32-C5</p>
+      <div class="source" aria-label="Measurement source">
+        <span id="source" role="status">Saved recording</span>
+        <button type="button" id="connect" disabled>Connect live</button>
+        <button type="button" id="pause" hidden>Pause</button>
+        <button type="button" id="disconnect" hidden>Disconnect</button>
+      </div>
     </header>
     <p id="status" role="status">Loading measurements…</p>
+    <p id="notice" role="status" hidden></p>
     <noscript>
       <p>Enable JavaScript to switch recordings and inspect individual pilots.</p>
       <img src="/assets/home/random-thoughts/lte-csi.webp" width="640" height="336" alt="Wrapped phase across LTE pilot tones on two transmit ports">
@@ -41,6 +48,11 @@
           </div>
         </div>
         <p id="frame-help">Each 1 ms column uses a separate 0.819 ms recording. Select a subframe to inspect the nearest measured symbol.</p>
+        <div id="statistics" hidden>
+          <span id="latest"></span>
+          <span id="verified"></span>
+          <span id="coverage"></span>
+        </div>
         <div class="scale">
           <span id="frequency"></span>
           <span class="key"><i></i>No estimate</span>
@@ -53,6 +65,8 @@
         </div>
         <div class="axis-title">Time within the LTE frame (ms)</div>
       </section>
+      <p id="no-pilots" hidden>Waiting for a recent pilot estimate on this carrier and port…</p>
+      <div id="response">
       <div class="toolbar">
         <div class="picker">
           <button type="button" id="prev" aria-label="Previous symbol" title="Previous symbol">‹</button>
@@ -70,6 +84,13 @@
       </div>
       <div id="chart" role="img" aria-describedby="notes"></div>
       <p id="notes">Each dot represents one pilot tone. Magnitude is relative to each port’s RMS level. Phase wraps at ±π and includes receiver timing.</p>
+      </div>
+      <details id="setup">
+        <summary>How to connect a live LTE receiver</summary>
+        <p>Use an ESP32-C5 running the receive-only ESP-SDR firmware and the <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/scripts/lte-live">local LTE service</a> on this computer. Choose <b>Connect live</b> and allow local network access if prompted. The same board cannot run the Wi-Fi CSI application at the same time.</p>
+        <p>The browser reads estimates directly from this computer. The receiver takes short, separate snapshots. Each column shows one burst, and gray areas have no measurement. The columns span multiple radio frames. They cannot reconstruct continuous motion over 10 ms.</p>
+        <p>Select a column or symbol to pause for inspection. Resume returns to the newest verified pilots. Disconnect returns to the saved recording and leaves the local receiver running.</p>
+      </details>
       <details id="port-info">
         <summary>What are Port 0 and Port 1?</summary>
         <p>These are logical transmit paths at the LTE base station. Each port sends a known reference signal on different tones. The ESP32-C5 uses one receive channel to estimate the response from each port separately.</p>
