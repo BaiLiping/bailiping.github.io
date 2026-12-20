@@ -101,7 +101,7 @@ then checks controls, navigation away during loading, revisits, and print previe
 The cover and slide 17 link to the [interactive GrBP-CPF replay](centralized-3d.html)
 in the same tab. Browser Back returns to the presentation. The HTML is
 self-contained and includes its Three.js and Sionna notices. Its SHA-256 is
-`163e8b814a74e27e9590d7ff27324f7fc9f7b25b133381fde4208bf8c25a37c4`.
+`e922e4fe26b7e5b15ba29d570fa2e19c8e91d798d337b3c954b211ce781bf5cf`.
 
 Opening the replay starts playback at frame 0. It plays once at 5 fps
 and stops at frame 99. Pause to share a frame. Links with an explicit
@@ -123,6 +123,16 @@ station and the pink ray traces the arrival bearing back from the receiver.
 Dashed segments show any gap to the fitted point. **Show both BS** fits
 both stations and the detection in the main view. The address preserves
 the selection, as in [frame 28, detection 0](centralized-3d.html#frame=28&detection=0).
+
+The **Sionna ray** panel shows the closest simulated path in the signal
+for the selected detection's frame and directed station pair. Squares
+mark its actual bounce points. The overlay compares path length and both
+bearings using the reconstruction noise model. The score is a diagnostic
+guide, since a fitted detection has no unique simulated ray ID.
+
+- [One close candidate](centralized-3d.html#frame=0&detection=44) appears in solid violet.
+- [Several candidates](centralized-3d.html#frame=28&detection=0) can be explored with the arrows. Sharing the URL keeps the selected ray.
+- [No close match](centralized-3d.html#frame=0&detection=24) shows the nearest reference in dashed gray.
 
 Use **All TX rays** and **All RX rays** to show the full bearings together
 or independently, even when the orange detections are hidden. Select one
