@@ -160,7 +160,7 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
   </div>
   <div id="mapControls">
   <div id="layers" aria-label="Visible layers">
-    <button data-layer="cars" aria-pressed="true" title="Toggle true car centers, footprints, IDs and trails"><i></i>Ground truth <b id="nc"></b></button>
+    <button data-layer="cars" aria-pressed="false" title="Toggle true car centers, footprints, IDs and trails"><i></i>Ground truth <b id="nc"></b></button>
     <button data-layer="points" aria-pressed="true"><i></i>Detections <b id="np"></b></button>
     <button data-layer="tracks" aria-pressed="true"><i></i>CPF tracks <b id="nt"></b></button>
     <button data-layer="coverage" aria-pressed="true"><i></i><span id="rings">Coverage</span></button>
@@ -238,7 +238,7 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
     <label><input id="uncertainty" type="checkbox"> 95% position <i class="dashed"></i></label>
     <label><input id="rays" type="checkbox" checked> Measured rays on detection selection</label>
   </div>
-  <p id="explain">Yellow rings mark true car centers. Choose Ground truth in the inspector to follow a car. Orange detections use fitted 3D positions. Cyan CPF estimates lie on the XY plane.</p>
+  <p id="explain">Orange detections use fitted 3D positions. Cyan CPF estimates lie on the XY plane. Turn on Ground truth to see car centers and trails.</p>
 </aside>
 </main>
 <dialog id="about">
@@ -250,7 +250,7 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
   <p id="traceHelp">Sionna shows the recorded segments. Blue runs from TX to the first hit and pink from RX to the last hit. Violet joins successive hits. A dashed baseline shows a direct path. “In signal” includes paths retained for IQ synthesis. “All paths” also includes paths excluded by coverage or gain. The simulation does not assign individual fits to those paths.</p>
   <p>Click or tap an orange detection in either view to pause and see both measured rays. Blue follows the departure bearing from the transmitter. Pink traces the arrival bearing back from the receiver. The inspector shows azimuth from +X toward +Y and elevation above the XY plane. Dashed connectors show the gap between each ray and the fitted point. Use <b>Show both BS</b> to see the entire link after zooming in.</p>
   <p>Each orange marker represents one accepted detection. Its center shows the reconstructed height, including estimates below zero. At close range, dotted orange lines connect the markers to the XY plane on a 1 m grid.</p>
-  <p>Yellow rings and dashed trails show the simulated car centers and their motion. Enable <b>Ground-truth car IDs</b> to see the original car IDs, including cars with no detections. Click a GT label to see its true coordinates and heading. Zoom in to see the actual footprint and the arrow pointing forward.</p>
+  <p>The optional <b>Ground truth</b> layer uses yellow rings and dashed trails to show simulated car centers and motion. Enable <b>Ground-truth car IDs</b> to see the original car IDs, including cars with no detections. Click a GT label to see its true coordinates and heading. Zoom in to see the actual footprint and the arrow pointing forward.</p>
   <p>The nearest GT center is a horizontal distance comparison only. A nearby car may have no connection to the selected detection or track. Solid cyan trails follow successive CPF reports with the same track ID. The grid marks zero height. The simulation includes no ground mesh or buildings.</p>
   <p>The solid ellipse shows a 95% contour of the estimated extent. The dashed ellipse uses the covariance of the estimated center. Both are in meters. CPF estimates horizontal motion only.</p>
   <h3>Controls</h3>
@@ -4361,7 +4361,8 @@ const layerButtons = [...document.querySelectorAll('[data-layer]')];
 const display = [...document.querySelectorAll('#options input')];
 const defaults = display.map(e=>e.checked);
 const state = window.viewerState = {ready:false,webgl:false};
-const layers = {cars:true,points:true,tracks:true,grid:true,coverage:true,stations:true,paths:true};
+const layerDefaults = Object.fromEntries(layerButtons.map(b=>[b.dataset.layer,b.getAttribute('aria-pressed')==='true']));
+const layers = {...layerDefaults,stations:true,paths:true};
 const palette = {cars:'#ffeb75',points:'#ffa14b',tracks:'#56f1d8',stations:'#88e5b7',paths:'#d7adff'};
 const front = vec(.39,-1,.88).normalize(), overhead = vec(0,-.00001,1).normalize();
 const stations = [], carPool = [], multipath = [];
@@ -4401,6 +4402,7 @@ async function start() {
   }
   window.TRIAL = data;
   buildScene();
+  showLayer('cars',layerDefaults.cars);
   buildRayLayers();
   main = makeView('world','overlay',35);
   local = makeView('near','detailHUD',38);
@@ -4588,6 +4590,8 @@ function showLayer(k,value){
   layers[k]=value;
   pressed(layerButtons.find(b=>b.dataset.layer===k),value);
   grid.visible=layers.grid;coverage.visible=layers.coverage;cars.visible=layers.cars;
+  $('nc').hidden=!layers.cars;
+  $('truthNames').disabled=!layers.cars;
   requestDraw();
 }
 
@@ -5433,7 +5437,7 @@ function attachControls() {
   $('plus').onclick=()=>{mainMode='custom';setButtons();zoom(main,.7)};
   $('minus').onclick=()=>{mainMode='custom';setButtons();zoom(main,1/.7)};
   $('reset').onclick=()=>{
-    layerButtons.forEach(b=>showLayer(b.dataset.layer,true));
+    layerButtons.forEach(b=>showLayer(b.dataset.layer,layerDefaults[b.dataset.layer]));
     display.forEach((e,i)=>{e.checked=defaults[i]});
     readRayControls(new URLSearchParams());
     syncRays();
