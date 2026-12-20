@@ -7,6 +7,7 @@ const eq = s => tex(s,true);
 const T = (id,x,y,w,h,html,size=24,color=C.ink,weight=400) => ({id,type:'text',x,y,w,h,html,fontSize:size,fontFamily:FONT,fontWeight:weight,color,align:'left',valign:'top',lineHeight:1.25,rotation:0,opacity:1});
 const R = (id,x,y,w,h,fill=C.wash,radius=0) => ({id,type:'shape',shape:'rect',x,y,w,h,fill,stroke:'none',strokeWidth:0,radius,rotation:0,opacity:1});
 const I = (id,src,x,y,w,h,alt) => ({id,type:'image',src,x,y,w,h,alt,fit:'contain',rotation:0,opacity:1});
+const replayLink = label => `<a class="cover-reference" href="./centralized-3d.html"><span>${label}</span><span aria-hidden="true"> →</span></a>`;
 const multiTargetGraphs = new Set(['local_grbp','distributed','centralized','centralized_parallel']);
 const asset = n => `./assets/${n}.svg${multiTargetGraphs.has(n)?'?v=20260918-multitarget-prediction':''}`;
 function slide(id,kicker,title,body,notes) {
@@ -40,9 +41,10 @@ function build() {
   const slides = [];
   slides.push({id:'s-cover',background:C.paper,transition:'none',notes:'Introduce grouped-measurement belief propagation (GrBP). This talk separates the local method, its processing schedule, and track-level handover. Figure 1 is reproduced unchanged from the manuscript: gray discs denote sensing fields of view, blue is the target trajectory, black dots are incidence points, and red highlights handover. The central unit depicts the coordinated baseline.',elements:[
     T('eyebrow',72,35,1136,24,'DISTRIBUTED ISAC / EXTENDED-TARGET TRACKING',13,C.green,700),
-    T('cover-title',72,70,1136,108,TITLE,42,C.ink,700),
-    T('point-target-reference',72,194,640,26,'<a class="cover-reference" href="/target-handover-slides/"><span>extension of point-target handover</span><span aria-hidden="true"> →</span></a>',17,C.green,600),
-    {...T('paper-reference',752,194,456,26,'<a class="cover-reference" href="https://arxiv.org/abs/2609.25737"><span>Paper · arXiv:2609.25737</span><span aria-hidden="true"> →</span></a>',17,C.green,600),align:'right'},
+    T('cover-title',72,70,1136,108,TITLE.replace(' Distributed ', ' <br>Distributed '),36,C.ink,700),
+    T('point-target-reference',72,194,390,26,'<a class="cover-reference" href="/target-handover-slides/"><span>extension of point-target handover</span><span aria-hidden="true"> →</span></a>',17,C.green,600),
+    {...T('centralized-replay',462,194,356,26,replayLink('Centralized 3D replay'),17,C.green,600),align:'center'},
+    {...T('paper-reference',818,194,390,26,'<a class="cover-reference" href="https://arxiv.org/abs/2609.25737"><span>Paper · arXiv:2609.25737</span><span aria-hidden="true"> →</span></a>',17,C.green,600),align:'right'},
     R('rule',72,228,1136,1,C.rule),
     I('manuscript-figure-1','./assets/manuscript-figure-1.png',220,244,840,414,'Figure 1: extended-target handover in a DISAC network, with overlapping sensing regions, a target trajectory, and a red handover arrow.'),
     T('author',72,682,420,18,'Current manuscript companion',13,C.muted),
@@ -129,7 +131,10 @@ function build() {
   const environment = slide('simulation-environment','11 / Simulation environment','Simulation environment',[
     I('simulation-animation','./assets/simulation-environment.gif?v=cpf-7c718a71',24,12,660,660,'Centralized posterior fusion in trial mc_0000. Seven base stations observe moving targets. Solid tracks follow the fused estimates, dashed paths show the true trajectories, and ellipses show target extent and position uncertainty.'),
     T('environment-source',724,246,464,34,'Centralized posterior fusion (CPF)',23,C.ink,700),
-    T('environment-trial',724,287,464,30,'Trial mc_0000 · 7 base stations',19,C.muted)
+    T('environment-trial',724,287,464,30,'Trial mc_0000 · 7 base stations',19,C.muted),
+    R('replay-rule',724,356,464,1,C.rule),
+    T('centralized-replay',724,390,464,38,replayLink('Open the centralized 3D replay'),23,C.green,700),
+    T('replay-guide',724,441,464,100,'Explore a separate 100-frame bistatic simulation. Follow a car or a fused track, or jump to a path with two reflections.',19,C.muted)
   ],'Follow the solid tracks through the overlapping coverage of seven base stations. Each station uses ordered legacy BP to group returns around predicted tracks and DBSCAN to group unassigned returns. Centralized posterior fusion combines the station posteriors for each existing track. The dashed paths show true trajectories. Solid ellipses show the estimated extent and dotted ellipses show position uncertainty at 95%. This 10-second loop shows all 100 frames of trial mc_0000.');
   Object.assign(environment.elements.find(e=>e.id==='kicker'),{x:724,y:73,w:464});
   Object.assign(environment.elements.find(e=>e.id==='title'),{x:724,y:112,w:464,h:92});

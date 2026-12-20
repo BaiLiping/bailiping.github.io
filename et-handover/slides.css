@@ -51,3 +51,16 @@
   outline: 2px solid #087f68;
   outline-offset: 4px;
 }
+
+/* Give the replay links a larger touch target when Bento scales down the slide. */
+@media (pointer: coarse) {
+  .bento-slide [data-el-id="centralized-replay"] a.cover-reference {
+    position: relative;
+  }
+
+  .bento-slide [data-el-id="centralized-replay"] a.cover-reference::after {
+    content: "";
+    position: absolute;
+    inset: -30px -12px;
+  }
+}

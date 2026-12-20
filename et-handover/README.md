@@ -96,6 +96,18 @@ then checks controls, navigation away during loading, revisits, and print previe
 - Slide 3 links to **Derivation for GrBP** at <../eo-derivation/#grbp>, with
   the corresponding offline slide deck.
 
+## Centralized 3D replay
+
+The cover and slide 17 link to the [interactive GrBP-CPF replay](centralized-3d.html)
+in the same tab. Browser Back returns to the presentation. The HTML is
+self-contained and includes its Three.js and Sionna notices. Its SHA-256 is
+`4eb936657c14cc80ba59f1b6439f7b8cd0b7b7b84cfa31a6776245b42a7902ff`.
+
+The replay uses a separate bistatic simulation with 100 frames. Select
+**Next multi-bounce path** to inspect the double reflections in frames
+51, 52 and 97. The 3D scene shows reconstructed detection heights. The
+filter estimates tracks in the horizontal plane.
+
 ## Failure-analysis animations
 
 Slides 19 and 20 are **Extent Expansion** (the animations on pages 11 and 12
