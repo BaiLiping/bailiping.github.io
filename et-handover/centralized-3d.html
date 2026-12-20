@@ -62,6 +62,10 @@ aside{background:var(--panel);border-left:1px solid var(--edge);width:clamp(310p
 #actions button{flex:1}#actions svg{width:15px;height:15px}
 #stats{margin:13px 0 15px}.metric{justify-content:space-between;gap:6px;color:var(--muted);font-size:12.5px;line-height:1.4;padding:4px 0}
 .metric b{font-weight:500;white-space:nowrap;color:var(--text);letter-spacing:.12px}
+.bearing{color:var(--ray);font-weight:650}
+.bearing span:before{content:"";display:inline-block;width:16px;border-top:3px solid;margin:0 6px 3px 0}
+.bearing b{color:var(--ray);font-weight:500}
+.bearing+.bearing{border-bottom:1px solid var(--edge);margin-bottom:5px;padding-bottom:9px}
 #options,#explain{margin-top:15px;padding-top:15px;border-top:1px solid var(--edge)}
 #options label{display:flex;align-items:center;gap:9px;font-size:13px;cursor:pointer;color:#d0dce8;padding:5px 0}
 #options input{height:14px;width:14px}#options h3{margin-bottom:5px}
@@ -127,7 +131,7 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
       <button id="plus" aria-label="Zoom in" title="Zoom in">+</button>
       <button id="minus" aria-label="Zoom out" title="Zoom out">−</button>
     </div>
-    <div id="help">Drag to rotate &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Right-drag to pan</div>
+    <div id="help">Click an orange detection for TX and RX rays &nbsp; · &nbsp; Drag to rotate &nbsp; · &nbsp; Scroll to zoom</div>
     <div id="tip" hidden></div>
     <div id="loading" role="status">Loading 3D scene…</div>
   </div>
@@ -172,6 +176,7 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
   <div id="actions">
     <button id="focusSelection"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg>Zoom to</button>
     <button id="follow" aria-pressed="false">Follow</button>
+    <button id="showLink" hidden title="Fit the detection and both base stations in the main view">Show both BS</button>
   </div>
   <div id="stats"></div>
   <div id="options">
@@ -189,12 +194,13 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
   <div class="line"><h2>Trial details</h2><button id="close" aria-label="Close">×</button></div>
   <p id="description"></p><div id="depthCounts"></div>
   <h3>Reading the scene</h3>
-  <p>Every orange marker represents one accepted BEAST component. Marker centers show the reconstructed height, including estimates below zero. At close range, dotted orange lines drop to the XY plane on a 1 m grid. Selecting a detection shows the measured departure ray in blue and arrival ray in pink, projected toward the fit. Colored connectors show the remaining distance to the fit.</p>
+  <p>Click or tap an orange detection in either view to pause and see both measured rays. Blue follows the departure bearing from the transmitter. Pink traces the arrival bearing back from the receiver. The inspector shows azimuth from +X toward +Y and elevation above the XY plane. Dashed connectors show the gap between each ray and the fitted point. Use <b>Show both BS</b> to see the entire link after zooming in.</p>
+  <p>Each orange marker represents one accepted BEAST component. Its center shows the reconstructed height, including estimates below zero. At close range, dotted orange lines connect the markers to the XY plane on a 1 m grid.</p>
   <p>Gray vehicles use the simulated Sionna car mesh at the recorded poses. Solid cyan trails follow successive CPF reports with the same global ID. Dotted gray trails follow true car centers. The grid marks zero height. The simulation includes no ground mesh or buildings.</p>
   <p>The solid ellipse shows a 95% contour of the estimated extent. The dashed ellipse uses the covariance of the estimated center. Both are in meters. CPF estimates horizontal motion only.</p>
   <h3>Controls</h3>
   <p>Drag either view to rotate. Use the wheel or pinch to zoom. Pan the main view with a right drag or two fingers. Click an object or use the inspector. Double-click to zoom in. Follow keeps a single car or CPF ID centered while it is present.</p>
-  <p>Play or pause with Space. Step with the arrow keys. The bars show the number of detections. Copy the page address to return to the same frame.</p>
+  <p>Play or pause with Space. Step with the arrow keys. The bars show the number of detections. Copy the page address to return to the same frame and selected detection.</p>
   <details><summary>Input hashes and licenses</summary><pre id="hashes"></pre><pre>The MIT License
 
 Copyright © 2010-2025 three.js authors
@@ -4309,6 +4315,7 @@ const fineGrid = group(grid,new T.GridHelper(100,100,0x93bad4,0x93bad4));
 const cars = group(scene,new T.Group());
 const pickLists = {world:[],near:[]};
 let data, frames, current, main, local, selected=null, preview, follows=false, timer;
+let bearings=[];
 let bounds, mainMode='3D', dirty=false, ready=false;
 
 async function start() {
@@ -4340,6 +4347,7 @@ async function start() {
   setFrame(linkFrame(),true);
   setView('3D');
   resetCloseup();
+  selectLinkedPoint();
   new ResizeObserver(()=>{ resize(main); resize(local); if(['3D','top','map'].includes(mainMode))setView(mainMode); requestDraw() }).observe($('stage'));
   new ResizeObserver(()=>{ resize(local); requestDraw() }).observe($('detail'));
   ready=true;
@@ -4600,16 +4608,49 @@ function segment(v,start,end,color,width) {
   const project=p=>pixel(v,p.applyMatrix4(v.camera.matrixWorld).toArray());
   path(v.ctx,[project(a),project(b)],color,width);
 }
-function rays(v,o) {
-  for(const [id,d,color] of [[o.tx,o.dep,'#75b9ff'],[o.rx,o.arr,'#fd8ac7']]) {
-    const start=stations[id].p, unit=vec(...d);
+// BEAST stores both world bearings pointing out from the station. Stop
+// each ray at the closest point to the fit, retaining the measured angle.
+function measuredBearings(o) {
+  function bearing(role,id,d,color){
+    const start=stations[id].p, unit=vec(...d).normalize();
     const length=vec(...o.p).sub(vec(...start)).dot(unit);
     const end=vec(...start).addScaledVector(unit,length).toArray();
-    segment(v,start,end,color,1.8);
+    return {role,id,start,end,color,label:role+' · BS'+id,
+      az:angle(Math.atan2(unit.y,unit.x)),el:angle(Math.atan2(unit.z,Math.hypot(unit.x,unit.y)))};
+  }
+  return [bearing('TX',o.tx,o.dep,'#75bdff'),bearing('RX',o.rx,o.arr,'#ff91cc')];
+}
+function fitLink(onlyIfNeeded=false) {
+  if(!bearings.length)return;
+  main.camera.updateMatrixWorld();
+  const vertices=[preview.o.p,...bearings.flatMap(b=>[b.start,b.end])];
+  if(onlyIfNeeded&&vertices.every(p=>{
+    const q=pixel(main,p);
+    return q&&q[0]>44&&q[0]<main.w-44&&q[1]>88&&q[1]<main.h-41;
+  }))return;
+  mainMode='custom';
+  fit(box(vertices,4),offset(main).normalize(),main.w<560?1.6:1.35);
+  setButtons();
+}
+function drawBearings(v) {
+  const ctx=v.ctx, point=pixel(v,preview.o.p);
+  for(const {start,end,color} of bearings){
+    segment(v,start,end,'#071424d9',5.5);
+    segment(v,start,end,color,2.9);
     const q=pixel(v,end);
-    if(q) {
-      path(v.ctx,[q,pixel(v,o.p)],color,1.3,[3,3]);
-      dot(v.ctx,q,3,'#0c1826',color,1.5);
+    if(q&&point)path(ctx,[q,point],color,1.8,[3,3]);
+    if(q)dot(ctx,q,3.8,'#0c1826',color,1.8);
+  }
+  for(const {role,start,color,label} of bearings){
+    const p=pixel(v,start);
+    if(v===local){
+      tag(ctx,label,role==='TX'?42:117,19,color,true);
+    }else if(p&&p[0]>=0&&p[0]<=v.w&&p[1]>=0&&p[1]<=v.h){
+      dot(ctx,p,8,'#081521',color,2.4);
+      dot(ctx,p,3.5,color);
+      const dy=point&&p[1]>point[1]?23:-23;
+      const y=p[1]+dy;
+      tag(ctx,label,Math.max(37,Math.min(v.w-37,p[0])),y<90||y>v.h-30?p[1]-dy:y,color,true);
     }
   }
 }
@@ -4673,7 +4714,7 @@ function renderView(v) {
     if($('extent').checked)ellipse(v,t,0);
     if($('uncertainty').checked)ellipse(v,t,1);
   }
-  if(layers.points&&preview.kind==='points'&&$('rays').checked)rays(v,preview.o);
+  const showRays=layers.points&&bearings.length&&$('rays').checked;
   if(layers.points && distance<80) {
     for(const o of current.points) {
       const top=pixel(v,o.p),foot=pixel(v,[o.p[0],o.p[1],0]);
@@ -4691,7 +4732,7 @@ function renderView(v) {
       if(!p||p[0]<-12||p[0]>v.w+12||p[1]<-12||p[1]>v.h+12)continue;
       const [x,y]=p, color=palette[kind], active=preview.o===o;
       const size=mini?4.3:distance<105?4.4:v.w<560?2.45:3.25;
-      const item={kind,o,p};
+      const item={kind,o,p,size};
       picks.push(item);
       if(kind==='stations'){
         const foot=pixel(v,[o.p[0],o.p[1],0]);
@@ -4713,25 +4754,23 @@ function renderView(v) {
       if(active)hits.push(item);
     }
   }
+  if(showRays)drawBearings(v);
   for(const item of hits) {
     const color=palette[item.kind];
     if(item.kind==='points')dot(ctx,item.p,4,'#ffa14b','#fff5dc',1.3);
     dot(ctx,item.p,10,null,color,1.4);
-    if(!mini&&['points','cars'].includes(item.kind))labels.push({item,text:itemName(item),x:item.p[0],y:item.p[1]-23,active:true,color});
+    if(!mini&&!showRays&&['points','cars'].includes(item.kind))labels.push({item,text:itemName(item),x:item.p[0],y:item.p[1]-23,active:true,color});
   }
   const occupied=[];
   for(const {item,text,x,y,active,color} of labels.sort((a,b)=>Number(b.active)-Number(a.active))){
     if(!active&&occupied.some(([u,w])=>Math.abs(x-u)<43&&Math.abs(y-w)<18))continue;
-    if(mini||preview.kind==='paths'||(!active && y<55 && x<365))continue;
+    if(mini||showRays||preview.kind==='paths'||(!active && y<55 && x<365))continue;
     const w=tag(ctx,text,x,y,color,active);
     occupied.push([x,y]);picks.push({...item,p:[x,y],width:w});
   }
   if(preview.kind==='paths')simulatedPath(v,preview.o);
   drawRuler(v);
   if(!mini)axes(v);
-  else if(preview.kind==='points'&&$('rays').checked&&layers.points) {
-    tag(ctx,'TX',25,20,'#75b9ff');tag(ctx,'RX',62,20,'#fd8ac7');
-  }
 }
 function requestDraw() {
   if(dirty||!ready)return;
@@ -4747,6 +4786,7 @@ function draw() {
     mapFrustumCorners:bounds.map(p=>p.clone().project(main.camera).toArray()),layers:{...layers},
     gridOpacity:fineGrid.material.opacity,counts:[current.cars.length,current.points.length,current.tracks.length],
     selected:selected?[selected.kind,selected.o.id]:null,inspected:[preview.kind,preview.o.id],follows,
+    measuredRays:layers.points&&$('rays').checked?bearings:[],
     renderedGeometryCount:main.renderer.info.memory.geometries+local.renderer.info.memory.geometries,
     screen:pickLists.world.map(({kind,o,p})=>[kind,o.id,...p])});
 }
@@ -4765,14 +4805,21 @@ function picking(v) {
   };
   function hit(e) {
     const [x,y]=pointer(e);
-    let best=null, nearest=Infinity;
+    let best=null, nearest=Infinity, point=null, pointDistance=Infinity, label=null;
     for(const item of pickLists[v.id]){
       const dx=x-item.p[0],dy=y-item.p[1];
-      if(item.width && Math.abs(dx)<item.width/2 && Math.abs(dy)<10)return item;
-      if(item.width)continue;
+      if(item.width){
+        if(Math.abs(dx)<item.width/2&&Math.abs(dy)<10)label=item;
+        continue;
+      }
       const d=Math.hypot(dx,dy);
+      if(item.kind==='points'&&d<=item.size+(e.pointerType==='touch'?3:1)&&d<pointDistance){
+        point=item;pointDistance=d;
+      }
       if(d<nearest&&d<(e.pointerType==='touch'?14:8)){nearest=d;best=item}
     }
+    // At network scale a track label or car center can overlap an orange dot.
+    if(point||label)return point||label;
     if(!best&&layers.cars){
       const ray=new T.Raycaster();
       ray.setFromCamera(new T.Vector2(2*x/v.w-1,1-2*y/v.h),v.camera);
@@ -4784,11 +4831,13 @@ function picking(v) {
   let press=null;
   const fingers=new Set();
   v.canvas.addEventListener('pointerdown',e=>{
-    fingers.add(e.pointerId);press=(fingers.size===1&&e.button===0)?pointer(e):null;$('tip').hidden=true;
+    fingers.add(e.pointerId);
+    press=fingers.size===1&&e.button===0?{p:pointer(e),item:hit(e),frame:state.frameIndex}:null;
+    $('tip').hidden=true;
   });
   v.canvas.addEventListener('pointermove',e=>{
     const [x,y]=pointer(e);
-    if(press&&Math.hypot(x-press[0],y-press[1])>5)press=null;
+    if(press&&Math.hypot(x-press.p[0],y-press.p[1])>5)press=null;
     if(fingers.size>0)return;
     const item=hit(e);
     v.canvas.style.cursor=item?'pointer':'grab';
@@ -4802,8 +4851,10 @@ function picking(v) {
   });
   v.canvas.addEventListener('pointerup',e=>{
     const [x,y]=pointer(e);
-    if(press && Math.hypot(x-press[0],y-press[1])<5) {
-      const item=hit(e);
+    if(press && Math.hypot(x-press.p[0],y-press.p[1])<5) {
+      // Playback may advance between pressing the dot and releasing it.
+      const item=press.item?.kind==='points'?press.item:hit(e);
+      if(item?.kind==='points'&&item===press.item&&current.k!==press.frame)changeFrame(press.frame);
       if(item)choose(item);
     }
     fingers.delete(e.pointerId);press=null;
@@ -4824,10 +4875,17 @@ function automatic() {
   }
 }
 function choose(item) {
+  const isPoint=item?.kind==='points';
+  if(isPoint)play(false);
   follows=false;
   selected=item?{kind:item.kind,o:item.o}:null;
   if(item&&!layers[item.kind])showLayer(item.kind,true);
   refresh();
+  if(isPoint&&$('rays').checked)fitLink(true);
+  if(isPoint||location.hash.includes('&detection=')){
+    const hash='#frame='+current.k+(isPoint?'&detection='+item.o.id:'');
+    if(location.hash!==hash)history.replaceState(null,'',hash);
+  }
 }
 function updateInspector({kind,o}) {
   const metrics=[];
@@ -4849,6 +4907,8 @@ function updateInspector({kind,o}) {
     const [a,b]=o.contours[0];
     row('95% extent diameters',fmt(2*a)+' × '+fmt(2*b)+' m');
   } else if(kind==='points') {
+    for(const b of bearings)metrics.push('<div class="metric bearing" style="--ray:'+b.color+'"><span>'+
+      b.label+'</span><b>Az '+b.az+' &nbsp; El '+b.el+'</b></div>');
     row('Position · XY',coord(o.p.slice(0,2)));
     row('Fitted height',fmt(o.p[2],3)+' m');
     row('Corrected length',fmt(o.length,3)+' m');
@@ -4876,11 +4936,14 @@ function refresh() {
   const was=preview;
   preview=selected||automatic();
   const {kind,o}=preview;
+  bearings=kind==='points'?measuredBearings(o):[];
   if(!was||(was.kind==='stations')!==(kind==='stations')||
      ((was.kind==='paths'||kind==='paths')&&was.o!==o))resetCloseup();
   else pose(local,centerOf(preview),offset(local));
   if(follows)pose(main,centerOf(preview),offset(main));
   pressed($('auto'),!selected);
+  $('showLink').hidden=kind!=='points';
+  $('follow').hidden=kind==='points';
   $('follow').disabled=!['tracks','cars'].includes(kind);
   setButtons();
   for(const opt of $('kind').options)opt.disabled=!current[opt.value].length;
@@ -4894,7 +4957,13 @@ function linkFrame() {
   const param=new URLSearchParams(location.hash.slice(1)).get('frame');
   return param!==null&&/^\d+$/.test(param)&&Number(param)<frames.length ? Number(param):Math.min(28,frames.length-1);
 }
-function setFrame(k,initial=false) {
+function selectLinkedPoint(){
+  const id=new URLSearchParams(location.hash.slice(1)).get('detection');
+  const o=id!==null&&/^\d+$/.test(id)?current.points[Number(id)]:null;
+  if(o)choose({kind:'points',o});
+  else if(selected?.kind==='points')choose(null);
+}
+function setFrame(k,fromAddress=false) {
   if(!Number.isInteger(k)||k<0||k>=frames.length)return;
   if(current&&current.k===k)return;
   current=frames[k];$('tip').hidden=true;
@@ -4914,7 +4983,7 @@ function setFrame(k,initial=false) {
   $('nc').textContent=current.cars.length;$('np').textContent=current.points.length;
   $('nt').textContent=current.tracks.length;
   $('time').textContent=current.t+' s';
-  if(!initial&&location.hash!=='#frame='+k)history.replaceState(null,'','#frame='+k);
+  if(!fromAddress&&location.hash!=='#frame='+k)history.replaceState(null,'','#frame='+k);
   refresh();
 }
 function play(on) {
@@ -4981,6 +5050,7 @@ function attachControls() {
   $('fullMap').onclick=()=>setView('map');
   $('focusFrame').onclick=()=>setView('frame');
   $('focusSelection').onclick=zoomTo;
+  $('showLink').onclick=()=>{$('rays').checked=true;fitLink()};
   $('plus').onclick=()=>{mainMode='custom';setButtons();zoom(main,.7)};
   $('minus').onclick=()=>{mainMode='custom';setButtons();zoom(main,1/.7)};
   $('reset').onclick=()=>{
@@ -5029,7 +5099,7 @@ function attachControls() {
     else return;
     e.preventDefault();
   });
-  window.addEventListener('hashchange',()=>changeFrame(linkFrame()));
+  window.addEventListener('hashchange',()=>{play(false);setFrame(linkFrame(),true);selectLinkedPoint()});
 }
 start().catch(error=>{
   $('loading').textContent='Could not load the 3D replay. '+error.message+' Check WebGL 2 and browser support for gzip decompression.';

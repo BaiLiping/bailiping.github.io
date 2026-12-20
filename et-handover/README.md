@@ -101,7 +101,14 @@ then checks controls, navigation away during loading, revisits, and print previe
 The cover and slide 17 link to the [interactive GrBP-CPF replay](centralized-3d.html)
 in the same tab. Browser Back returns to the presentation. The HTML is
 self-contained and includes its Three.js and Sionna notices. Its SHA-256 is
-`4eb936657c14cc80ba59f1b6439f7b8cd0b7b7b84cfa31a6776245b42a7902ff`.
+`b28ab735b2d002300317be3ee23cbe783a4ae5c0a080e7c2d3b3537ddd7a31eb`.
+
+Click or tap an orange detection in either view to pause the replay and
+see both measured directions. The blue ray starts at the transmitting
+station and the pink ray traces the arrival bearing back from the receiver.
+Dashed segments show any gap to the fitted point. **Show both BS** fits
+both stations and the detection in the main view. The address preserves
+the selection, as in [frame 28, detection 0](centralized-3d.html#frame=28&detection=0).
 
 The replay uses a separate bistatic simulation with 100 frames. Select
 **Next multi-bounce path** to inspect the double reflections in frames
