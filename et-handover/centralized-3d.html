@@ -362,7 +362,8 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
   <p>Click the Sionna badge on the map to expand the <b>bounce view</b>. Drag to rotate and scroll or pinch to zoom. The arrows follow the simulated signal from TX through B1, B2 and any further bounces to RX. Each distance is the 3D length of one segment. The orange detection is separate from this geometry. <b>Next multi-bounce path</b> visits the retained reflections with at least two bounces, independently of any detection.</p>
   <p>Each orange marker represents one accepted detection. Its center shows the reconstructed height, including estimates below zero. At close range, dotted orange lines connect the markers to the XY plane on a 1 m grid.</p>
   <p>The optional <b>Ground truth</b> layer uses yellow rings and dashed trails to show simulated car centers and motion. Enable <b>Ground-truth car IDs</b> to see the original car IDs, including cars with no detections. Click a GT label to see its true coordinates and heading. Zoom in to see the actual footprint and the arrow pointing forward.</p>
-  <p>The nearest GT center is a horizontal distance comparison only. A nearby car may have no connection to the selected detection or track. Solid cyan trails follow successive CPF reports with the same track ID. The grid marks zero height. The simulation includes no ground mesh or buildings.</p>
+  <p>The nearest GT center is a horizontal distance comparison only. A nearby car may have no connection to the selected detection or track. The grid marks zero height. The simulation includes no ground mesh or buildings.</p>
+  <p><b>Motion trails</b> keeps cyan paths visible after tracks end. A gap means the filter skipped one or more reports. A small cyan dot marks an isolated estimate. Diamonds and ellipsoids show only the current frame. Rewind to see the history up to an earlier frame.</p>
   <p id="contourInfo">The solid ellipse shows a 95% contour of the estimated extent. The dashed ellipse uses the covariance of the estimated center. Both are in meters. CPF estimates horizontal motion only.</p>
   <h3>Controls</h3>
   <p>Drag either view to rotate. Use the wheel or pinch to zoom. Pan the main view with a right drag or two fingers. Click an object or use the inspector. Double-click to zoom in. Follow keeps a single car or CPF ID centered while it is present.</p>
@@ -4482,7 +4483,7 @@ const grid = group(scene,new T.Group()), coverage = group(scene,new T.Group());
 const fineGrid = group(grid,new T.GridHelper(100,100,0x93bad4,0x93bad4));
 const cars = group(scene,new T.Group());
 const pickLists = {world:[],near:[]};
-let data, frames, current, main, local, selected=null, preview, follows=false, timer;
+let data, frames, trackHistory, current, main, local, selected=null, preview, follows=false, timer;
 let bearings=[];
 let rayData, raySet;
 const rayView={tx:true,rx:true};
@@ -4511,6 +4512,7 @@ async function start() {
       multipath.push(o);
     });
   }
+  trackHistory = indexTrackHistory(frames);
   window.TRIAL = data;
   buildScene();
   showLayer('cars',layerDefaults.cars);
@@ -4818,15 +4820,48 @@ function tag(ctx,text,x,y,color,filled=false) {
   ctx.fillStyle=filled?'#091b27':color;ctx.textAlign='center';ctx.fillText(text,x,y+.5);
   return w;
 }
-function trail(v,kind,obj) {
-  const isTrack=kind==='tracks', color=isTrack?'#51e7d3cc':palette.cars+(preview.o===obj?'ff':'b8');
+// Keep past estimates separate from the live markers and their pick targets.
+// A returning ID begins a new line after any gap in its reports.
+function indexTrackHistory(frames) {
+  const runs=[],latest=new Map();
+  for(const {k,tracks} of frames)for(const {id,p} of tracks){
+    let run=latest.get(id);
+    if(!run||run.start+run.points.length!==k){
+      run={id,start:k,points:[]};
+      latest.set(id,run);
+      runs.push(run);
+    }
+    run.points.push(p);
+  }
+  return runs;
+}
+function drawTrackHistory(v) {
+  const color='#51e7d3cc';
+  for(const {start,points} of trackHistory){
+    if(start>current.k)break;
+    const count=Math.min(points.length,current.k-start+1);
+    if(count===1){
+      // The first report already has a diamond while it is active.
+      if(start<current.k){
+        const p=pixel(v,points[0]);
+        if(p)dot(v.ctx,p,1.6,color);
+      }
+      continue;
+    }
+    const line=[];
+    for(let i=0;i<count;i++)line.push(pixel(v,points[i]));
+    path(v.ctx,line,color,1.9);
+  }
+}
+function carTrail(v,obj) {
+  const color=palette.cars+(preview.o===obj?'ff':'b8');
   const points=[pixel(v,obj.p)];
   for(let k=current.k-1;k>=0;k--) {
-    const prev=frames[k][kind].find(t=>t.id===obj.id);
+    const prev=frames[k].cars.find(t=>t.id===obj.id);
     if(!prev)break;
     points.push(pixel(v,prev.p));
   }
-  if(points.length>1)path(v.ctx,points,color,isTrack?1.9:1.55,isTrack?[]:[5,5]);
+  if(points.length>1)path(v.ctx,points,color,1.55,[5,5]);
 }
 // The footprint is in meters at the recorded reference plane. Only the
 // center symbol and its label stay a constant size at network scale.
@@ -5442,7 +5477,8 @@ function renderView(v) {
     }
   }
   if($('tails').checked) {
-    for(const kind of ['tracks','cars']) if(layers[kind])current[kind].forEach(t=>trail(v,kind,t));
+    if(layers.tracks)drawTrackHistory(v);
+    if(layers.cars)current.cars.forEach(car=>carTrail(v,car));
   }
   if(layers.cars)current.cars.forEach(car=>footprint(v,car));
   if(layers.tracks) for(const t of current.tracks) {
