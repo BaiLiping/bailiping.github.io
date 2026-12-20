@@ -101,7 +101,7 @@ then checks controls, navigation away during loading, revisits, and print previe
 The cover and slide 17 link to the [interactive GrBP-CPF replay](centralized-3d.html)
 in the same tab. Browser Back returns to the presentation. The HTML is
 self-contained and includes its Three.js and Sionna notices. Its SHA-256 is
-`e0c520fcec711951c480699ef6d72a25511d694f93e3f5e3cb0ab0c12c09429c`.
+`fc987cc747c7d218e8fef373cc6ce7ee9139fc9ad9437a5d3a8c22deaf06617a`.
 
 The **Ground truth** layer shows the true car centers as yellow rings
 with GT labels and dashed trails. Click a label to inspect the recorded
@@ -117,6 +117,19 @@ station and the pink ray traces the arrival bearing back from the receiver.
 Dashed segments show any gap to the fitted point. **Show both BS** fits
 both stations and the detection in the main view. The address preserves
 the selection, as in [frame 28, detection 0](centralized-3d.html#frame=28&detection=0).
+
+Use **All TX rays** and **All RX rays** to show the full bearings together
+or independently, even when the orange detections are hidden. Select one
+link or all station pairs. **Fit rays** frames the endpoints. For detections
+and raw BEAST fits, each extension uses the total clock-corrected path
+length. The 120 m guide displays all directions at a common length.
+
+Sionna modes show the actual path segments before or after signal selection.
+Compare [the retained paths for BS0 to BS1](centralized-3d.html#frame=52&path=0&rays=both&source=retained&link=0-1)
+with [the measured bearings](centralized-3d.html#frame=52&path=0&rays=both&link=0-1)
+in frame 52. Blue starts at the transmitter, pink at the receiver, and violet
+connects successive hits. The dashed line marks the direct path. The path
+inspector gives the interaction types and individual segment lengths.
 
 The replay uses a separate bistatic simulation with 100 frames. Select
 **Next multi-bounce path** to inspect the double reflections in frames
