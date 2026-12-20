@@ -36,42 +36,6 @@
     postToFrame(item, 'bento-live-resume');
   }
 
-  function navigateSlides(direction) {
-    const reveal = document.querySelector('.reveal');
-    if (reveal) {
-      reveal.tabIndex = -1;
-      reveal.focus();
-    }
-    if (!direction) return;
-    // Let Bento navigate from its active slide even when the hash is stale.
-    const key = direction < 0 ? 'PageUp' : 'PageDown';
-    document.dispatchEvent(new KeyboardEvent('keydown', {
-      key, code: key, keyCode: direction < 0 ? 33 : 34, bubbles: true, cancelable: true
-    }));
-  }
-
-  function connectReplay(item) {
-    const child = item.frame.contentWindow;
-    const page = child.document;
-    if (!page.getElementById('world')) return;
-    child.addEventListener('keydown', event => {
-      if (page.querySelector('dialog[open]') || event.defaultPrevented) return;
-      const direction = {PageUp: -1, PageDown: 1, Escape: 0}[event.key];
-      if (!Number.isInteger(direction)) return;
-      event.preventDefault();
-      navigateSlides(direction);
-    });
-    // The standalone viewer decodes the replay asynchronously after load.
-    function revealWhenReady() {
-      if (!isActive(item) || !item.frame.hasAttribute('src') || item.frame.contentDocument !== page) return;
-      if (child.viewerState?.ready) markReady(item);
-      else if (page.getElementById('loading')?.textContent.startsWith('Could not')) {
-        item.status.textContent = '3D unavailable · Use the standalone link below';
-      } else requestAnimationFrame(revealWhenReady);
-    }
-    revealWhenReady();
-  }
-
   function install(entry, root) {
     root.classList.add('companion-demo-slide');
     if (entry.layout === 'full') root.classList.add('companion-demo-full');
@@ -95,10 +59,6 @@
     frame.addEventListener('load', () => {
       const item = mounted.get(entry.slide);
       if (!item || !isActive(item) || !frame.hasAttribute('src')) return;
-      if (entry.replay) {
-        connectReplay(item);
-        return;
-      }
       if (!entry.readyMessage) markReady(item);
       postToFrame(item, 'bento-live-resume');
     });
@@ -198,7 +158,20 @@
       return;
     }
     if ((type === 'bento-inline-nav' || type === 'private-slides-nav') && item.entry.inline && Number.isInteger(item.entry.slideIndex)) {
-      navigateSlides(event.data.direction < 0 ? -1 : 1);
+      const direction = event.data.direction < 0 ? -1 : 1;
+      const reveal = document.querySelector('.reveal');
+      if (reveal) {
+        reveal.tabIndex = -1;
+        reveal.focus();
+      }
+      // Use Bento's own handler: its active slide can differ from the URL hash.
+      document.dispatchEvent(new KeyboardEvent('keydown', {
+        key: direction < 0 ? 'PageUp' : 'PageDown',
+        code: direction < 0 ? 'PageUp' : 'PageDown',
+        keyCode: direction < 0 ? 33 : 34,
+        bubbles: true,
+        cancelable: true
+      }));
       return;
     }
     if (type !== 'bento-inline-focus' && type !== 'private-slides-escape') return;

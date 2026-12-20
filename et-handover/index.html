@@ -275,96 +275,6 @@
    ]
   },
   {
-   "id": "s-centralized-replay",
-   "background": "#ffffff",
-   "transition": "none",
-   "notes": "The centralized replay starts on entry. Pause to inspect an orange detection and its TX and RX bearings. Use Page Up or Page Down to return to slide navigation. The standalone viewer opens in the current tab.",
-   "elements": [
-    {
-     "id": "static-fallback",
-     "type": "image",
-     "src": "./assets/replay-preview.png",
-     "x": 0,
-     "y": 0,
-     "w": 1280,
-     "h": 666,
-     "alt": "Centralized GrBP-CPF replay at frame 28 with measured rays and true car positions",
-     "fit": "contain",
-     "rotation": 0,
-     "opacity": 1
-    },
-    {
-     "id": "live-demo-mount",
-     "type": "shape",
-     "shape": "rect",
-     "x": 0,
-     "y": 0,
-     "w": 1280,
-     "h": 666,
-     "fill": "transparent",
-     "stroke": "none",
-     "strokeWidth": 0,
-     "radius": 0,
-     "rotation": 0,
-     "opacity": 1
-    },
-    {
-     "id": "centralized-replay",
-     "type": "text",
-     "x": 36,
-     "y": 682,
-     "w": 420,
-     "h": 26,
-     "html": "\u003ca class=\"cover-reference\" href=\"./centralized-3d.html\">\u003cspan>Open standalone 3D viewer\u003c/span>\u003cspan aria-hidden=\"true\"> →\u003c/span>\u003c/a>",
-     "fontSize": 17,
-     "fontFamily": "Arial, Helvetica, sans-serif",
-     "fontWeight": 600,
-     "color": "#087f68",
-     "align": "left",
-     "valign": "top",
-     "lineHeight": 1.25,
-     "rotation": 0,
-     "opacity": 1
-    },
-    {
-     "id": "replay-navigation",
-     "type": "text",
-     "x": 456,
-     "y": 684,
-     "w": 520,
-     "h": 22,
-     "html": "Page Up / Page Down to change slides",
-     "fontSize": 15,
-     "fontFamily": "Arial, Helvetica, sans-serif",
-     "fontWeight": 400,
-     "color": "#596d80",
-     "align": "center",
-     "valign": "top",
-     "lineHeight": 1.25,
-     "rotation": 0,
-     "opacity": 1
-    },
-    {
-     "id": "page",
-     "type": "text",
-     "x": 1110,
-     "y": 682,
-     "w": 98,
-     "h": 18,
-     "html": "{{page:2}} / {{pages:2}}",
-     "fontSize": 11,
-     "fontFamily": "Arial, Helvetica, sans-serif",
-     "fontWeight": 400,
-     "color": "#596d80",
-     "align": "left",
-     "valign": "top",
-     "lineHeight": 1.25,
-     "rotation": 0,
-     "opacity": 1
-    }
-   ]
-  },
-  {
    "id": "s-scalability",
    "background": "#ffffff",
    "transition": "none",
@@ -6418,25 +6328,6 @@
     <script type="application/json" id="companion-demo-map">
 [
  {
-  "introSlide": "s-cover",
-  "slide": "s-centralized-replay",
-  "inline": true,
-  "layout": "region",
-  "bounds": {
-   "x": 0,
-   "y": 0,
-   "width": 1280,
-   "height": 666
-  },
-  "src": "./centralized-3d.html",
-  "source": "./centralized-3d.html",
-  "title": "Centralized GrBP-CPF · interactive 3D replay",
-  "replay": true,
-  "hideSource": true,
-  "unloadWhenHidden": true,
-  "slideIndex": 1
- },
- {
   "introSlide": "s-score",
   "slide": "s-score-live",
   "inline": true,
@@ -6454,7 +6345,7 @@
   "hideSource": true,
   "readyMessage": true,
   "unloadWhenHidden": true,
-  "slideIndex": 14
+  "slideIndex": 13
  },
  {
   "introSlide": "s-protocol",
@@ -6474,10 +6365,10 @@
   "hideSource": true,
   "readyMessage": true,
   "unloadWhenHidden": true,
-  "slideIndex": 16
+  "slideIndex": 15
  }
 ]
 </script>
-    <script src="./inline-live.js?v=20261220-replay"></script>
+    <script src="./inline-live.js?v=20260927-loading"></script>
   </body>
 </html>

@@ -50,20 +50,6 @@ function build() {
     T('author',72,682,420,18,'Current manuscript companion',13,C.muted),
     T('figure-caption',590,682,618,18,'Fig. 1 · Extended-target handover in a DISAC network.',13,C.muted)
   ]});
-  slides.push({
-    id:'s-centralized-replay',background:C.paper,transition:'none',
-    notes:'The centralized replay starts on entry. Pause to inspect an orange detection and its TX and RX bearings. Use Page Up or Page Down to return to slide navigation. The standalone viewer opens in the current tab.',
-    elements:[
-      I('static-fallback','./assets/replay-preview.png',0,0,1280,666,'Centralized GrBP-CPF replay at frame 28 with measured rays and true car positions'),
-      R('live-demo-mount',0,0,1280,666,'transparent'),
-      T('centralized-replay',36,682,420,26,replayLink('Open standalone 3D viewer'),17,C.green,600),
-      {...T('replay-navigation',456,684,520,22,'Page Up / Page Down to change slides',15,C.muted),align:'center'},
-      T('page',1110,682,98,18,'{{page:2}} / {{pages:2}}',11,C.muted)
-    ],
-    __demo:{introSlide:'s-cover',slide:'s-centralized-replay',inline:true,layout:'region',
-      bounds:{x:0,y:0,width:1280,height:666},src:'./centralized-3d.html',source:'./centralized-3d.html',
-      title:'Centralized GrBP-CPF · interactive 3D replay',replay:true,hideSource:true,unloadWhenHidden:true}
-  });
   slides.push(slide('scalability','Motivation / DISAC','Scalability is core design objective for DISAC',[
     {...R('scalability-tracking-box',72,276,544,248,C.wash,12),stroke:C.rule,strokeWidth:2},
     {...R('scalability-fusion-box',664,276,544,248,C.wash,12),stroke:C.rule,strokeWidth:2},
