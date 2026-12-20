@@ -101,7 +101,7 @@ then checks controls, navigation away during loading, revisits, and print previe
 The cover and slide 17 link to the [interactive GrBP-CPF replay](centralized-3d.html)
 in the same tab. Browser Back returns to the presentation. The HTML is
 self-contained and includes its Three.js and Sionna notices. Its SHA-256 is
-`ab6454e6264867a115997676c9d2f299c9bcaf2c7b4c71691d2ee2084342d12c`.
+`c903bf386b6e9b0ee9b7594d3134ae056d9a7c46d8091330f5521af7ce484598`.
 
 Opening the replay starts playback at frame 0. It plays once at 5 fps
 and stops at frame 99. Pause to share a frame. Links with an explicit
@@ -137,10 +137,18 @@ in frame 52. Blue starts at the transmitter, pink at the receiver, and violet
 connects successive hits. The dashed line marks the direct path. The path
 inspector gives the interaction types and individual segment lengths.
 
-The replay uses a separate bistatic simulation with 100 frames. Select
-**Next multi-bounce path** to inspect the double reflections in frames
-51, 52 and 97. The 3D scene shows reconstructed detection heights. The
-filter estimates tracks in the horizontal plane.
+The standalone replay uses a separate 100-frame bistatic simulation with
+19 base stations. An outer ring of 12 stations surrounds the original
+seven. Each of the 25 cars keeps its original entry pose and start time.
+The sensing radius remains 120 m per station. Enable **Scheduled TX → RX
+links** to see all 42 directed pairs, including links with no detections.
+Select **Next multi-bounce path** to inspect the retained double
+reflections in frames 51, 52 and 97.
+
+The filter tracks XYZ centers and 3D extents. It uses horizontal turning
+motion and a soft height prior centered at 0.75 m above the road. The
+inspector gives center height and its standard deviation. Three principal
+sections show the 95% ellipsoid for the extent or the center uncertainty.
 
 ## Failure-analysis animations
 
