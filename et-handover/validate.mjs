@@ -110,6 +110,15 @@ for (const file of files) {
       fail(file, demo.slide + ' has invalid demo URL: ' + error.message);
       continue;
     }
+    if (demo.replay) {
+      const sourceFile = path.join(here, 'centralized-3d.html');
+      if (demo.src !== './centralized-3d.html' || demo.source !== demo.src ||
+          doc.slides[1]?.id !== demo.slide || demo.slideIndex !== 1 ||
+          !fs.existsSync(sourceFile) || !fs.readFileSync(sourceFile,'utf8').includes('id="world"')) {
+        fail(file,'Slide 2 must embed the standalone 3D viewer');
+      }
+      continue;
+    }
     const selector = targetUrl.searchParams.get('slide-embed');
     if (!selector?.startsWith('#')) {
       fail(file, demo.slide + ' has no hash slide-embed selector');

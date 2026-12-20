@@ -51,7 +51,7 @@ html = html.replace(pattern, (_, open, close) => open + json(doc) + close)
     <!-- eo-host-end --></head>`)
   .replace('</body>', `
     <script type="application/json" id="companion-demo-map">\n${json(demos)}\n</script>
-    <script src="./inline-live.js?v=20260927-loading"></script>
+    <script src="./inline-live.js?v=20261220-replay"></script>
   </body>`);
 fs.writeFileSync(target, withAuthoring(html, import.meta.url));
 console.log(`${config.title}: ${slides.length} slides, ${demos.length} live demos`);

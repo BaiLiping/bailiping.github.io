@@ -1,9 +1,9 @@
 # Scalable Extended-Target Handover in Distributed Integrated Sensing and Communication
 
 Public presentation at <https://bailiping.com/et-handover/>.
-The 27 regular Bento slides include two introduction/live pairs,
-GrBP processing diagrams, the factorization and likelihood functions on page 3,
-an “Intuitive Interpretation” page 4 with the assigned-existing legacy likelihood
+The 28 Bento slides include an interactive centralized replay and two introduction/live pairs,
+GrBP processing diagrams, the factorization and likelihood functions on page 4,
+an “Intuitive Interpretation” page 5 with the assigned-existing legacy likelihood
 beside the PDA likelihood ratio from equation (38) of “The Probabilistic Data
 Association Filter” by Bar-Shalom, Daum, and Huang (2009), with matching colored
 boxes around the per-measurement prefactors, target likelihoods, and clutter terms,
@@ -44,7 +44,7 @@ CHROME_BIN=/usr/bin/google-chrome node --experimental-websocket et-handover/qa.m
 ```
 
 QA uses local headless Chrome (`CHROME_BIN` overrides its macOS default path).
-It checks every slide, rendered mathematics, both demos, payload accounting,
+It checks every slide, rendered mathematics, the three live slides, payload accounting,
 ownership transfer, responsive layouts, keyboard navigation, and print fallbacks.
 It regenerates the two fallback PNGs in `assets/`; screenshots and the report go
 to `/tmp/eo-grbp-qa` (`BENTO_QA_DIR` overrides that path).
@@ -72,33 +72,38 @@ then checks controls, navigation away during loading, revisits, and print previe
   point-target presentation in the same tab.
 - The cover's **Paper · arXiv:2609.25737** link opens
   <https://arxiv.org/abs/2609.25737> in the same tab.
-- Slide 2, **Scalability is core design objective for DISAC**, links to the Extended-Target
+- Slide 3, **Scalability is core design objective for DISAC**, links to the Extended-Target
   Tracking and Density Fusion presentations through two full-box links that
   open in the same tab. Use the browser Back button to return from these public decks. Their hover and keyboard-focus styles live in `slides.css`;
   `topic-links.js` restores the authored page links after Bento renders.
   A **Belief-Propagation MTT** link below **Solution: GrBP** opens <https://bailiping.com/bp-vs-pmbm-slides/>.
-- Slide 16 marks the target leaving BS A's field of view. The transfer arrow is
+- Slide 17 marks the target leaving BS A's field of view. The transfer arrow is
   highlighted only during the request and acknowledgment. BS A owns `(A, 3)`
   until acknowledgment arrives; then BS C owns `(C, 7)`. The original sidebar
   and normal playback speed remain.
-- Slide 17 shows centralized posterior fusion (CPF) for trial `mc_0000` across
+- Slide 18 shows centralized posterior fusion (CPF) for trial `mc_0000` across
   seven base stations. The [animation](assets/simulation-environment.gif) is
   identical to the [GrBP-CPF GIF at commit 90ba7cf9](https://github.com/BaiLiping/EO_Target_Handover_Association/blob/90ba7cf98e80963b1cd9e739e5a5feaea4c0f120/example/mc_0000/cpf.gif).
   The [renderer](https://github.com/BaiLiping/EO_Target_Handover_Association/blob/90ba7cf98e80963b1cd9e739e5a5feaea4c0f120/comparison/animate_cpf.py)
   runs ordered legacy BP and applies DBSCAN to unassigned returns. The
   1200 × 1200 GIF plays 100 frames at 100 ms each in a continuous loop.
-  Slide 18 presents the aggregate results.
-- Slides 14 and 16 use explanatory demonstrations. Diagram and benchmark content follows the current
+  Slide 19 presents the aggregate results.
+- Slides 15 and 17 use explanatory demonstrations. Diagram and benchmark content follows the current
   *Scalable Extended-Target Handover in Distributed Integrated Sensing and
   Communication* manuscript. Experiment payloads exclude protocol headers;
   the toy additionally counts illustrative 24-byte control messages.
 
-- Slide 3 links to **Derivation for GrBP** at <../eo-derivation/#grbp>, with
+- Slide 4 links to **Derivation for GrBP** at <../eo-derivation/#grbp>, with
   the corresponding offline slide deck.
 
 ## Centralized 3D replay
 
-The cover and slide 17 link to the [interactive GrBP-CPF replay](centralized-3d.html)
+[Slide 2](https://bailiping.com/et-handover/#/1) embeds the same standalone
+viewer when it becomes active and unloads it when you leave. Page Up and
+Page Down navigate the deck even after using the 3D controls. The overview,
+loading state and print view show a preview of frame 28.
+
+The cover and slides 2 and 18 link to the [interactive GrBP-CPF replay](centralized-3d.html)
 in the same tab. Browser Back returns to the presentation. The HTML is
 self-contained and includes its Three.js and Sionna notices. Its SHA-256 is
 `02c953013013a6e49b40ef5fe1c2fb37f1f316b3356d9ca8d67ff8839530a636`.
@@ -144,9 +149,9 @@ filter estimates tracks in the horizontal plane.
 
 ## Failure-analysis animations
 
-Slides 19 and 20 are **Extent Expansion** (the animations on pages 11 and 12
+Slides 20 and 21 are **Extent Expansion** (the animations on pages 11 and 12
 of `Sep 11.pptx`, side by side) and **Multiple Initiation** (page 13).
-The conclusion is slide 27. The animations keep their original 60, 61, and
+The conclusion is slide 28. The animations keep their original 60, 61, and
 62 frames, 100 ms frame delays, and infinite looping.
 
 The original plots shifted horizontally by 39, 42, and 33 pixels across their
@@ -168,7 +173,7 @@ node et-handover/validate.mjs
 
 ## Underlying Multimodal distribution
 
-Slides 21–23 share the requested title **Underlying Multimodal distribution**
+Slides 22–24 share the requested title **Underlying Multimodal distribution**
 and use the pictures from slides 6–8 of `Oct 2.pptx`, in that order. Each
 picture has its own slide, with both panels enlarged beneath the heading.
 The examples are BS5 at frame 182/200, BS5 at frame 91/200, and BS3 at
@@ -193,7 +198,7 @@ node et-handover/validate.mjs
 
 ## Multi-target factor graphs
 
-Slides 5, 7, 8, and 9 share the expanded graph authored in
+Slides 6, 8, 9, and 10 share the expanded graph authored in
 `drawings/build-graphs.cjs`. Each local update shows the first and last legacy
 chains and the first and last group/newborn chains, with ellipses between them.
 The shared consistency factor couples every target and group association.
