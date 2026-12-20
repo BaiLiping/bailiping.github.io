@@ -101,7 +101,11 @@ then checks controls, navigation away during loading, revisits, and print previe
 The cover and slide 17 link to the [interactive GrBP-CPF replay](centralized-3d.html)
 in the same tab. Browser Back returns to the presentation. The HTML is
 self-contained and includes its Three.js and Sionna notices. Its SHA-256 is
-`6a4fa6981298f9b87efcbfe84b601dfa4e116b2dd3e432e3b70e2c8966525a38`.
+`02c953013013a6e49b40ef5fe1c2fb37f1f316b3356d9ca8d67ff8839530a636`.
+
+Opening the replay starts playback at frame 0. It plays once at 5 fps
+and stops at frame 99. Pause to share a frame. Links with an explicit
+frame open paused so the selected event stays in view.
 
 The replay opens with both full-length ray layers on and car IDs hidden.
 **Reset** restores these defaults. The **Ground truth** layer shows yellow

@@ -255,7 +255,7 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
   <p>The solid ellipse shows a 95% contour of the estimated extent. The dashed ellipse uses the covariance of the estimated center. Both are in meters. CPF estimates horizontal motion only.</p>
   <h3>Controls</h3>
   <p>Drag either view to rotate. Use the wheel or pinch to zoom. Pan the main view with a right drag or two fingers. Click an object or use the inspector. Double-click to zoom in. Follow keeps a single car or CPF ID centered while it is present.</p>
-  <p>Play or pause with Space. Step with the arrow keys. The bars show the number of detections. Copy the page address to return to the same frame and selected detection.</p>
+  <p>The replay plays once from the first frame to the last. Press Space to pause or resume. Step with the arrow keys. The bars show the number of detections. Pause and copy the page address to share a specific frame or detection.</p>
   <details><summary>Input hashes and licenses</summary><pre id="hashes"></pre><pre>The MIT License
 
 Copyright © 2010-2025 three.js authors
@@ -4409,7 +4409,8 @@ async function start() {
   updateHeader();
   resize(main); resize(local);
   const explicitRays=readRayControls();
-  setFrame(linkFrame(),true);
+  const initialFrame=linkFrame();
+  setFrame(initialFrame??0,true);
   setView('3D');
   resetCloseup();
   selectLinkedObject();
@@ -4424,6 +4425,7 @@ async function start() {
   ready=true;
   $('loading').hidden=true;
   draw();
+  if(initialFrame===null&&frames.length>1)play(true);
 }
 
 function range(lo,hi) {return [lo,hi]}
@@ -5301,7 +5303,7 @@ function refresh() {
 }
 function linkFrame() {
   const param=new URLSearchParams(location.hash.slice(1)).get('frame');
-  return param!==null&&/^\d+$/.test(param)&&Number(param)<frames.length ? Number(param):Math.min(28,frames.length-1);
+  return param!==null&&/^\d+$/.test(param)&&Number(param)<frames.length ? Number(param):null;
 }
 function selectLinkedObject(){
   const params=new URLSearchParams(location.hash.slice(1));
@@ -5312,7 +5314,7 @@ function selectLinkedObject(){
   if(o)choose({kind,o});
   else if(['points','cars','paths'].includes(selected?.kind))choose(null);
 }
-function setFrame(k,fromAddress=false) {
+function setFrame(k,keepAddress=false) {
   if(!Number.isInteger(k)||k<0||k>=frames.length)return;
   if(current&&current.k===k)return;
   current=frames[k];$('tip').hidden=true;
@@ -5333,20 +5335,25 @@ function setFrame(k,fromAddress=false) {
   $('nt').textContent=current.tracks.length;
   $('time').textContent=current.t+' s';
   syncRays();
-  if(!fromAddress)updateAddress();
+  if(!keepAddress)updateAddress();
   refresh();
 }
 function play(on) {
   clearInterval(timer);timer=null;
   if(on){
-    if(current.k===frames.length-1)setFrame(0);
+    // Keep an unbookmarked replay reloadable from the beginning.
+    if(current.k===frames.length-1)setFrame(0,!location.hash);
     timer=setInterval(()=>{
-      setFrame(current.k+1);
+      setFrame(current.k+1,!location.hash);
       if(current.k===frames.length-1)play(false);
     },1000/Number($('speed').value));
   }
   $('playIcon').setAttribute('d',on?'M6 4h4v16H6zM14 4h4v16h-4z':'M6 4v16l13-8z');
   $('play').setAttribute('aria-label',on?'Pause':'Play');
+}
+function togglePlayback() {
+  if(timer)updateAddress();
+  play(!timer);
 }
 function changeFrame(k) {play(false);setFrame(k)}
 function drawActivity() {
@@ -5456,7 +5463,7 @@ function attachControls() {
   for(const e of display)e.onchange=requestDraw;
   $('next').onclick=()=>changeFrame(current.k+1);
   $('prev').onclick=()=>changeFrame(current.k-1);
-  $('play').onclick=()=>play(!timer);
+  $('play').onclick=togglePlayback;
   $('slider').oninput=e=>changeFrame(Number(e.target.value));
   $('frame').onchange=e=>changeFrame(Number(e.target.value));
   $('speed').onchange=()=>{if(timer)play(true)};
@@ -5470,15 +5477,17 @@ function attachControls() {
     if($('about').open || ['SELECT','INPUT'].includes(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
     if(e.key==='ArrowRight')changeFrame(current.k+1);
     else if(e.key==='ArrowLeft')changeFrame(current.k-1);
-    else if(e.key===' '&&e.target.tagName!=='BUTTON')play(!timer);
+    else if(e.key===' '&&e.target.tagName!=='BUTTON')togglePlayback();
     else return;
     e.preventDefault();
   });
   window.addEventListener('hashchange',()=>{
     play(false);
     const explicitRays=readRayControls();
-    setFrame(linkFrame(),true);syncRays();selectLinkedObject();
+    const target=linkFrame();
+    setFrame(target??0,true);syncRays();selectLinkedObject();
     if(explicitRays&&raySet)fitRays();
+    if(target===null&&frames.length>1)play(true);
   });
 }
 start().catch(error=>{
