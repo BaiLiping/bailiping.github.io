@@ -101,10 +101,12 @@ then checks controls, navigation away during loading, revisits, and print previe
 The cover and slide 17 link to the [interactive GrBP-CPF replay](centralized-3d.html)
 in the same tab. Browser Back returns to the presentation. The HTML is
 self-contained and includes its Three.js and Sionna notices. Its SHA-256 is
-`fc987cc747c7d218e8fef373cc6ce7ee9139fc9ad9437a5d3a8c22deaf06617a`.
+`6a4fa6981298f9b87efcbfe84b601dfa4e116b2dd3e432e3b70e2c8966525a38`.
 
-The **Ground truth** layer shows the true car centers as yellow rings
-with GT labels and dashed trails. Click a label to inspect the recorded
+The replay opens with both full-length ray layers on and car IDs hidden.
+**Reset** restores these defaults. The **Ground truth** layer shows yellow
+rings and dashed trails. Enable **Ground-truth car IDs** to reveal the GT
+labels. Click a label to inspect the recorded
 coordinates and heading, or choose **Follow** to keep that car in view.
 Zoom in for the actual footprint and heading arrow. For example,
 [car 3 at frame 4](centralized-3d.html#frame=4&car=3) is partly visible.

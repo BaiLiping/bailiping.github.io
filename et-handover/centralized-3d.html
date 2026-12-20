@@ -166,11 +166,11 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
     <button data-layer="coverage" aria-pressed="true"><i></i><span id="rings">Coverage</span></button>
     <button data-layer="grid" aria-pressed="true"><i></i>Grid</button>
     <div id="rayButtons" role="group" aria-label="Full-length rays for this frame">
-      <button id="allTx" aria-pressed="false" title="Show all full-length departure rays"><i></i>All TX rays</button>
-      <button id="allRx" aria-pressed="false" title="Show all full-length arrival rays traced back from the receivers"><i></i>All RX rays</button>
+      <button id="allTx" aria-pressed="true" title="Toggle all full-length departure rays"><i></i>All TX rays</button>
+      <button id="allRx" aria-pressed="true" title="Toggle all full-length arrival rays traced back from the receivers"><i></i>All RX rays</button>
     </div>
   </div>
-  <div id="rayTools" hidden>
+  <div id="rayTools">
     <div class="rayChoices">
       <select id="raySource" aria-label="Ray source">
         <option value="detections">Detections</option>
@@ -232,13 +232,13 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
   <div id="options">
     <h3>Display</h3>
     <label><input id="tails" type="checkbox" checked> Motion trails</label>
-    <label><input id="truthNames" type="checkbox" checked> Ground-truth car IDs <i class="truth"></i></label>
+    <label><input id="truthNames" type="checkbox"> Ground-truth car IDs <i class="truth"></i></label>
     <label><input id="names" type="checkbox" checked> Station and track IDs</label>
     <label><input id="extent" type="checkbox" checked> 95% extent <i class="solid"></i></label>
     <label><input id="uncertainty" type="checkbox"> 95% position <i class="dashed"></i></label>
     <label><input id="rays" type="checkbox" checked> Measured rays on detection selection</label>
   </div>
-  <p id="explain">Yellow rings mark true car centers. Select a GT label to inspect the car or follow it. Orange detections use fitted 3D positions. Cyan CPF estimates lie on the XY plane.</p>
+  <p id="explain">Yellow rings mark true car centers. Choose Ground truth in the inspector to follow a car. Orange detections use fitted 3D positions. Cyan CPF estimates lie on the XY plane.</p>
 </aside>
 </main>
 <dialog id="about">
@@ -250,7 +250,7 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
   <p id="traceHelp">Sionna shows the recorded segments. Blue runs from TX to the first hit and pink from RX to the last hit. Violet joins successive hits. A dashed baseline shows a direct path. “In signal” includes paths retained for IQ synthesis. “All paths” also includes paths excluded by coverage or gain. The simulation does not assign individual BEAST fits to those paths.</p>
   <p>Click or tap an orange detection in either view to pause and see both measured rays. Blue follows the departure bearing from the transmitter. Pink traces the arrival bearing back from the receiver. The inspector shows azimuth from +X toward +Y and elevation above the XY plane. Dashed connectors show the gap between each ray and the fitted point. Use <b>Show both BS</b> to see the entire link after zooming in.</p>
   <p>Each orange marker represents one accepted BEAST component. Its center shows the reconstructed height, including estimates below zero. At close range, dotted orange lines connect the markers to the XY plane on a 1 m grid.</p>
-  <p>Yellow rings and dashed trails show the simulated car centers and their motion. GT labels use the original car IDs, including cars with no detections. Click a GT label to see its true coordinates and heading. Zoom in to see the actual footprint and the arrow pointing forward.</p>
+  <p>Yellow rings and dashed trails show the simulated car centers and their motion. Enable <b>Ground-truth car IDs</b> to see the original car IDs, including cars with no detections. Click a GT label to see its true coordinates and heading. Zoom in to see the actual footprint and the arrow pointing forward.</p>
   <p>The nearest GT center is a horizontal distance comparison only. A nearby car may have no connection to the selected detection or track. Solid cyan trails follow successive CPF reports with the same track ID. The grid marks zero height. The simulation includes no ground mesh or buildings.</p>
   <p>The solid ellipse shows a 95% contour of the estimated extent. The dashed ellipse uses the covariance of the estimated center. Both are in meters. CPF estimates horizontal motion only.</p>
   <h3>Controls</h3>
@@ -4373,7 +4373,7 @@ const pickLists = {world:[],near:[]};
 let data, frames, current, main, local, selected=null, preview, follows=false, timer;
 let bearings=[];
 let rayData, raySet;
-const rayView={tx:false,rx:false};
+const rayView={tx:true,rx:true};
 const rayMeshes={};
 const rayColors={tx:'#75bdff',rx:'#ff91cc',middle:'#d7adff',direct:'#c0d0e6'};
 let bounds, mainMode='3D', dirty=false, ready=false;
@@ -4408,12 +4408,12 @@ async function start() {
   attachControls();
   updateHeader();
   resize(main); resize(local);
-  readRayControls();
+  const explicitRays=readRayControls();
   setFrame(linkFrame(),true);
   setView('3D');
   resetCloseup();
   selectLinkedObject();
-  if(rayView.tx||rayView.rx)fitRays();
+  if(explicitRays&&raySet)fitRays();
   new ResizeObserver(()=>{
     resize(main);resize(local);
     if(['3D','top','map'].includes(mainMode))setView(mainMode);
@@ -4769,15 +4769,16 @@ function buildRayLayers(){
     rayMeshes[key]=line;
   }
 }
-function readRayControls(){
-  const params=new URLSearchParams(location.hash.slice(1));
-  const mode=params.get('rays');
+function readRayControls(params=new URLSearchParams(location.hash.slice(1))){
+  const mode=params.get('rays')??'both';
   rayView.tx=mode==='tx'||mode==='both';
   rayView.rx=mode==='rx'||mode==='both';
   for(const [name,id] of [['source','raySource'],['link','rayLink'],['length','rayLength']]){
     const select=$(id), value=params.get(name);
     select.value=[...select.options].some(o=>o.value===value)?value:select.options[0].value;
   }
+  // Default views keep the whole network in frame, even on a single active link.
+  return params.has('rays');
 }
 function measuredSource(){
   return ['detections','beast'].includes($('raySource').value);
@@ -5199,11 +5200,14 @@ function updateAddress(){
   const params=new URLSearchParams({frame:current.k});
   if(key)params.set(key,selected.o.id);
   if(rayView.tx||rayView.rx){
-    params.set('rays',rayView.tx&&rayView.rx?'both':rayView.tx?'tx':'rx');
+    const both=rayView.tx&&rayView.rx;
+    if(!both||$('raySource').value!=='detections'||$('rayLink').value!=='all'||$('rayLength').value!=='full'){
+      params.set('rays',both?'both':rayView.tx?'tx':'rx');
+    }
     if($('raySource').value!=='detections')params.set('source',$('raySource').value);
     if($('rayLink').value!=='all')params.set('link',$('rayLink').value);
     if(measuredSource()&&$('rayLength').value==='guide')params.set('length','guide');
-  }
+  }else params.set('rays','off');
   const hash='#'+params;
   if(location.hash!==hash)history.replaceState(null,'',hash);
 }
@@ -5424,8 +5428,7 @@ function attachControls() {
   $('reset').onclick=()=>{
     layerButtons.forEach(b=>showLayer(b.dataset.layer,true));
     display.forEach((e,i)=>{e.checked=defaults[i]});
-    rayView.tx=rayView.rx=false;
-    for(const id of ['raySource','rayLink','rayLength'])$(id).selectedIndex=0;
+    readRayControls(new URLSearchParams());
     syncRays();
     choose(null);resetCloseup();setView('3D');
     updateAddress();
@@ -5472,8 +5475,10 @@ function attachControls() {
     e.preventDefault();
   });
   window.addEventListener('hashchange',()=>{
-    play(false);readRayControls();setFrame(linkFrame(),true);syncRays();selectLinkedObject();
-    if(raySet)fitRays();
+    play(false);
+    const explicitRays=readRayControls();
+    setFrame(linkFrame(),true);syncRays();selectLinkedObject();
+    if(explicitRays&&raySet)fitRays();
   });
 }
 start().catch(error=>{
