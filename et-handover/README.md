@@ -101,7 +101,7 @@ then checks controls, navigation away during loading, revisits, and print previe
 The cover and slide 17 link to the [interactive GrBP-CPF replay](centralized-3d.html)
 in the same tab. Browser Back returns to the presentation. The HTML is
 self-contained and includes its Three.js and Sionna notices. Its SHA-256 is
-`02c953013013a6e49b40ef5fe1c2fb37f1f316b3356d9ca8d67ff8839530a636`.
+`86254a76b354432f193aca24e884febbbe434614327c501861f7010fc5b790f6`.
 
 Opening the replay starts playback at frame 0. It plays once at 5 fps
 and stops at frame 99. Pause to share a frame. Links with an explicit
@@ -127,7 +127,7 @@ the selection, as in [frame 28, detection 0](centralized-3d.html#frame=28&detect
 Use **All TX rays** and **All RX rays** to show the full bearings together
 or independently, even when the orange detections are hidden. Select one
 link or all station pairs. **Fit rays** frames the endpoints. For detections
-and raw BEAST fits, each extension uses the total clock-corrected path
+and raw path fits, each extension uses the total clock-corrected path
 length. The 120 m guide displays all directions at a common length.
 
 Sionna modes show the actual path segments before or after signal selection.

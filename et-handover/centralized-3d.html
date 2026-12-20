@@ -130,7 +130,7 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
       <path d="m4 12 17 10 17-10M21 22v18M4 30l17-10 17 10M21 2v18" opacity=".65"/>
       <circle cx="21" cy="21" r="4" fill="currentColor"/><circle cx="4" cy="12" r="2.4" fill="currentColor"/><circle cx="38" cy="12" r="2.4" fill="currentColor"/><circle cx="21" cy="39" r="2.4" fill="currentColor"/>
     </svg>
-    <div><h1>Centralized GrBP-CPF</h1><p id="subtitle">Sionna RT &nbsp; / &nbsp; BEAST</p></div>
+    <div><h1>Centralized GrBP-CPF</h1><p id="subtitle">Sionna RT</p></div>
   </div>
   <div id="settings"></div>
   <button id="info" class="bare" title="Trial details and controls" aria-label="Trial details and controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v1"/></svg></button>
@@ -174,7 +174,7 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
     <div class="rayChoices">
       <select id="raySource" aria-label="Ray source">
         <option value="detections">Detections</option>
-        <option value="beast">All BEAST fits</option>
+        <option value="fits">All path fits</option>
         <option value="retained">Sionna · in signal</option>
         <option value="traced">Sionna · all paths</option>
       </select>
@@ -246,10 +246,10 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
   <p id="description"></p><div id="depthCounts"></div>
   <h3>Reading the scene</h3>
   <p>Use <b>All TX rays</b> and <b>All RX rays</b> independently or together. They work even with orange dots hidden. Choose a station pair to isolate a link. <b>Fit rays</b> frames the complete lines. The settings persist as you step through frames.</p>
-  <p>For detections and BEAST fits, each line starts at its station and follows the measured 3D direction. Full length uses the entire clock-corrected bistatic path length for each direction. These extensions can pass beyond a car or below the XY plane. They show possible directions, not the distance to a known reflector. The fixed guide draws every direction at the same length, including fits without a positive corrected delay.</p>
-  <p id="traceHelp">Sionna shows the recorded segments. Blue runs from TX to the first hit and pink from RX to the last hit. Violet joins successive hits. A dashed baseline shows a direct path. “In signal” includes paths retained for IQ synthesis. “All paths” also includes paths excluded by coverage or gain. The simulation does not assign individual BEAST fits to those paths.</p>
+  <p>For detections and path fits, each line starts at its station and follows the measured 3D direction. Full length uses the entire clock-corrected bistatic path length for each direction. These extensions can pass beyond a car or below the XY plane. They show possible directions, not the distance to a known reflector. The fixed guide draws every direction at the same length, including fits without a positive corrected delay.</p>
+  <p id="traceHelp">Sionna shows the recorded segments. Blue runs from TX to the first hit and pink from RX to the last hit. Violet joins successive hits. A dashed baseline shows a direct path. “In signal” includes paths retained for IQ synthesis. “All paths” also includes paths excluded by coverage or gain. The simulation does not assign individual fits to those paths.</p>
   <p>Click or tap an orange detection in either view to pause and see both measured rays. Blue follows the departure bearing from the transmitter. Pink traces the arrival bearing back from the receiver. The inspector shows azimuth from +X toward +Y and elevation above the XY plane. Dashed connectors show the gap between each ray and the fitted point. Use <b>Show both BS</b> to see the entire link after zooming in.</p>
-  <p>Each orange marker represents one accepted BEAST component. Its center shows the reconstructed height, including estimates below zero. At close range, dotted orange lines connect the markers to the XY plane on a 1 m grid.</p>
+  <p>Each orange marker represents one accepted detection. Its center shows the reconstructed height, including estimates below zero. At close range, dotted orange lines connect the markers to the XY plane on a 1 m grid.</p>
   <p>Yellow rings and dashed trails show the simulated car centers and their motion. Enable <b>Ground-truth car IDs</b> to see the original car IDs, including cars with no detections. Click a GT label to see its true coordinates and heading. Zoom in to see the actual footprint and the arrow pointing forward.</p>
   <p>The nearest GT center is a horizontal distance comparison only. A nearby car may have no connection to the selected detection or track. Solid cyan trails follow successive CPF reports with the same track ID. The grid marks zero height. The simulation includes no ground mesh or buildings.</p>
   <p>The solid ellipse shows a 95% contour of the estimated extent. The dashed ellipse uses the covariance of the estimated center. Both are in meters. CPF estimates horizontal motion only.</p>
@@ -4783,7 +4783,7 @@ function readRayControls(params=new URLSearchParams(location.hash.slice(1))){
   return params.has('rays');
 }
 function measuredSource(){
-  return ['detections','beast'].includes($('raySource').value);
+  return ['detections','fits'].includes($('raySource').value);
 }
 function inRayLink(o){
   return $('rayLink').value==='all'||$('rayLink').value===o.tx+'-'+o.rx;
@@ -4816,7 +4816,7 @@ function collectRays(frame,opts){
     data.links.forEach(([tx,rx],i)=>{
       if(!include(tx,rx))return;
       const link=rayData[frame.k][i];
-      if(opts.source==='beast'){
+      if(opts.source==='fits'){
         for(const [length,az,el,raz,rel] of link.measured){
           extend(tx,rx,length,direction(az,el),direction(raz,rel));
         }
@@ -4894,7 +4894,7 @@ function selectedBearings(){
   if(!measuredSource()||!inRayLink(preview.o))return [];
   return bearings.filter(b=>rayView[b.role.toLowerCase()]);
 }
-// BEAST stores both world bearings pointing out from the station. Stop
+// Both world bearings are stored pointing out from the station. Stop
 // each ray at the closest point to the fit, retaining the measured angle.
 function measuredBearings(o) {
   function bearing(role,id,d,color){
@@ -5232,7 +5232,7 @@ function updateInspector({kind,o}) {
     if(o.bounces.some(b=>b.interaction===2)){
       metrics.push('<p class="metric">Diffuse scattering can send energy away from the mirror direction.</p>');
     }
-    metrics.push('<p class="metric">This path contributed to the simulated IQ. It has no assigned BEAST detection.</p>');
+    metrics.push('<p class="metric">This path contributed to the simulated IQ. It has no assigned detection.</p>');
   } else if(kind==='tracks') {
     row('Position · XY',coord(o.xy));
     row('Speed',fmt(o.speed)+' m/s');
@@ -5267,7 +5267,7 @@ function updateInspector({kind,o}) {
     row('Detections at RX',current.points.filter(p=>p.rx===o.id).length);
   }
   $('stats').innerHTML=metrics.join('');
-  // This is a geometric reference only. Neither BEAST rows nor CPF IDs
+  // This is a geometric reference only. Neither fitted rays nor CPF IDs
   // are assigned to a simulated car by the viewer.
   const compare=layers.cars&&current.cars.length&&['tracks','points'].includes(kind);
   $('nearest').hidden=!compare;
@@ -5375,7 +5375,7 @@ function drawActivity() {
 function updateHeader(){
   $('multi').hidden=!multipath.length;
   document.title='Centralized GrBP-CPF · Depth '+data.depth+' · 3D replay';
-  $('subtitle').textContent='Sionna RT   /   BEAST   ·   '+data.trial+'   ·   '+frames.length+' frames';
+  $('subtitle').textContent='Sionna RT   ·   '+data.trial+'   ·   '+frames.length+' frames';
   const settings=[['TX power',data.txPower+' dBm'],['Sensing',data.radius+' m'],['Min gain',fmt(data.minGain,0)+' dB'],['Max depth',data.depth]];
   $('settings').innerHTML=settings.map(([s,v])=>'<span><small>'+s+'</small>'+v+'</span>').join('');
   $('description').textContent=frames.length+' frames over '+stations.length+' stations and '+data.links.length+
@@ -5385,7 +5385,7 @@ function updateHeader(){
   if(data.pathCounts){
     $('depthCounts').innerHTML='<table><thead><tr><th>Bounces</th><th>Traced paths</th><th>Retained in IQ</th></tr></thead><tbody>'+
       data.pathCounts.map(([n,r],d)=>'<tr><td>'+(d||'0 · direct')+'</td><td>'+n.toLocaleString('en-US')+'</td><td>'+r.toLocaleString('en-US')+'</td></tr>').join('')+
-      '</tbody></table><p>BEAST fits the combined signal after direct-path cancellation. A fitted detection has no known bounce count.</p>';
+      '</tbody></table><p>The direct signal is removed before path fitting. A fitted detection has no known bounce count.</p>';
   }
   $('hashes').textContent=JSON.stringify({...data.hashes,carMesh:data.mesh.sha},null,2);
   $('rings').textContent=data.radius+' m coverage';
