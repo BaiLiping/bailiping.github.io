@@ -4425,7 +4425,7 @@ async function start() {
     else if(mainMode==='rays')fitRays();
     requestDraw();
   }).observe($('stage'));
-  new ResizeObserver(()=>{ resize(local); requestDraw() }).observe($('detail'));
+  new ResizeObserver(()=>{ resize(local); fitDetail();requestDraw() }).observe($('detail'));
   ready=true;
   $('loading').hidden=true;
   draw();
@@ -4502,6 +4502,7 @@ function makeView(id,hud,fov) {
   controls.addEventListener('change',requestDraw);
   controls.addEventListener('start',()=>{
     if(id==='world') { mainMode='custom'; setButtons() }
+    else local.manual=true;
   });
   const result={id,renderer,canvas,camera,controls,ctx:$(hud).getContext('2d')};
   picking(result);
@@ -4571,7 +4572,33 @@ function centerOf(item) {
   if(item.kind==='cars'||(item.kind==='tracks'&&data.trackDim!==3))p.z=.6;
   return p;
 }
+function trackDistance(v,dir,min){
+  if(preview.kind!=='tracks'||data.trackDim!==3)return min;
+  // The maximum projection of an ellipsoid on n is the Euclidean
+  // norm of its three semiaxes dotted with n. Fit all four frustum
+  // planes, accounting for perspective and the viewport aspect.
+  const right=vec().crossVectors(v.camera.up,dir).normalize();
+  const up=vec().crossVectors(dir,right).normalize();
+  const tanY=Math.tan(v.camera.fov*Math.PI/360);
+  let distance=min;
+  for(const [i,layer] of ['extent','uncertainty'].entries()){
+    if(!$(layer).checked)continue;
+    for(const side of [-1,1]){
+      for(const [axis,tan] of [[right,tanY*v.camera.aspect],[up,tanY]]){
+        const n=dir.clone().addScaledVector(axis,side*1.14/tan);
+        distance=Math.max(distance,Math.hypot(...preview.o.axes[i].map(a=>n.dot(vec(...a)))));
+      }
+    }
+  }
+  return distance;
+}
+function fitDetail(){
+  if(local.manual||!preview||preview.kind==='paths'||preview.kind==='stations')return;
+  const dir=offset(local).normalize();
+  pose(local,centerOf(preview),dir.multiplyScalar(trackDistance(local,dir,11.2)));
+}
 function resetCloseup() {
+  local.manual=false;
   if(preview.kind==='paths'){
     const o=preview.o;
     const radius=Math.max(...o.bounces.map(b=>vec(...b.xyz_m).distanceTo(vec(...o.p))));
@@ -4579,13 +4606,19 @@ function resetCloseup() {
     pose(local,centerOf(preview),vec(.18,-1,1.1).normalize().multiplyScalar(Math.max(14,distance)));
     return;
   }
-  pose(local,centerOf(preview),vec(.46,-1,.61).normalize().multiplyScalar(preview.kind==='stations'?24:11.2));
+  const dir=vec(.46,-1,.61).normalize();
+  const distance=preview.kind==='stations'?24:trackDistance(local,dir,11.2);
+  pose(local,centerOf(preview),dir.multiplyScalar(distance));
 }
 function zoomTo() {
   selected=preview;
   mainMode='custom';
   if(preview.kind==='paths')fit(box(preview.o.vertices,4),offset(main).normalize(),1.30);
-  else pose(main,centerOf(preview),offset(main).normalize().multiplyScalar(preview.kind==='stations'?41:22));
+  else {
+    const dir=offset(main).normalize();
+    const distance=preview.kind==='stations'?41:trackDistance(main,dir,22);
+    pose(main,centerOf(preview),dir.multiplyScalar(distance));
+  }
   refresh(); setButtons();
 }
 function showLayer(k,value){
@@ -5319,6 +5352,7 @@ function refresh() {
   bearings=kind==='points'?measuredBearings(o):[];
   if(!was||(was.kind==='stations')!==(kind==='stations')||
      ((was.kind==='paths'||kind==='paths')&&was.o!==o))resetCloseup();
+  else if(!local.manual&&kind==='tracks')fitDetail();
   else pose(local,centerOf(preview),offset(local));
   if(follows)pose(main,centerOf(preview),offset(main));
   pressed($('auto'),!selected);
@@ -5498,7 +5532,10 @@ function attachControls() {
     if(selected&&!layers[selected.kind])choose(null);
     else refresh();
   };
-  for(const e of display)e.onchange=requestDraw;
+  for(const e of display)e.onchange=()=>{
+    if(e.id==='extent'||e.id==='uncertainty')fitDetail();
+    requestDraw();
+  };
   $('next').onclick=()=>changeFrame(current.k+1);
   $('prev').onclick=()=>changeFrame(current.k-1);
   $('play').onclick=togglePlayback;

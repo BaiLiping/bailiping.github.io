@@ -101,7 +101,7 @@ then checks controls, navigation away during loading, revisits, and print previe
 The cover and slide 17 link to the [interactive GrBP-CPF replay](centralized-3d.html)
 in the same tab. Browser Back returns to the presentation. The HTML is
 self-contained and includes its Three.js and Sionna notices. Its SHA-256 is
-`c903bf386b6e9b0ee9b7594d3134ae056d9a7c46d8091330f5521af7ce484598`.
+`163e8b814a74e27e9590d7ff27324f7fc9f7b25b133381fde4208bf8c25a37c4`.
 
 Opening the replay starts playback at frame 0. It plays once at 5 fps
 and stops at frame 99. Pause to share a frame. Links with an explicit
