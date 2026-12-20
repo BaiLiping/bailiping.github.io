@@ -101,7 +101,15 @@ then checks controls, navigation away during loading, revisits, and print previe
 The cover and slide 17 link to the [interactive GrBP-CPF replay](centralized-3d.html)
 in the same tab. Browser Back returns to the presentation. The HTML is
 self-contained and includes its Three.js and Sionna notices. Its SHA-256 is
-`b28ab735b2d002300317be3ee23cbe783a4ae5c0a080e7c2d3b3537ddd7a31eb`.
+`e0c520fcec711951c480699ef6d72a25511d694f93e3f5e3cb0ab0c12c09429c`.
+
+The **Ground truth** layer shows the true car centers as yellow rings
+with GT labels and dashed trails. Click a label to inspect the recorded
+coordinates and heading, or choose **Follow** to keep that car in view.
+Zoom in for the actual footprint and heading arrow. For example,
+[car 3 at frame 4](centralized-3d.html#frame=4&car=3) is partly visible.
+The nearest GT center in the inspector is a distance comparison in XY
+only. Proximity does not establish a detection source or track match.
 
 Click or tap an orange detection in either view to pause the replay and
 see both measured directions. The blue ray starts at the transmitting
