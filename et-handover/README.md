@@ -101,15 +101,12 @@ then checks controls, navigation away during loading, revisits, and print previe
 The cover and slide 17 link to the [interactive GrBP-CPF replay](centralized-3d.html)
 in the same tab. Browser Back returns to the presentation. The HTML is
 self-contained and includes its Three.js and Sionna notices. Its SHA-256 is
-`37b1c2b2e3efcbbf3d2beb1e25e3846f2aad6c1a6750e8a4736ddb65eeb4728a`.
+`d160d6423ecb41c7a636d56ff4df9eed53276670e1cc826792c67523b5ad11bb`.
 
-The 60 dBm trial uses matching 16 × 24 arrays. Both ends sweep five elevation
-angles and ten azimuth angles, giving 2,500 beam pairs per link. The filter
-processed 1,244 detections across 99 measured frames. At
-[frame 55](centralized-3d.html#frame=55) it advances by motion prediction
-alone. The amber mark on the timeline and dashes in the tables identify
-that gap. Scoring excludes it. By contrast,
-[frame 18](centralized-3d.html#frame=18) has a complete scan with zero detections.
+The recorded trial uses a 16 × 24 transmit array with a 10 × 10 beam sweep
+and a 4 × 8 receive array with a 4 × 8 sweep. Each of the 100 frames has
+42 directed links. The replay contains 11,205 detections, including
+those without an associated car ID.
 
 Opening the replay starts playback at frame 0. It plays once at 5 fps
 and stops at frame 99. Pause to share a frame. Links with an explicit
@@ -138,9 +135,9 @@ mark its actual bounce points. The overlay compares path length and both
 bearings using the reconstruction noise model. The score is a diagnostic
 guide, since a fitted detection has no unique simulated ray ID.
 
-- [One close candidate](centralized-3d.html#frame=0&detection=0) appears in solid violet.
+- [One close candidate](centralized-3d.html#frame=0&detection=44) appears in solid violet.
 - [Several candidates](centralized-3d.html#frame=28&detection=0) can be explored with the arrows. Sharing the URL keeps the selected ray.
-- [No close match](centralized-3d.html#frame=0&detection=3) shows the nearest reference in dashed gray.
+- [No close match](centralized-3d.html#frame=0&detection=24) shows the nearest reference in dashed gray.
 
 Use **All TX rays** and **All RX rays** to show the full bearings together
 or independently, even when the orange detections are hidden. Select one
@@ -149,9 +146,9 @@ and raw path fits, each extension uses the total clock-corrected path
 length. The 120 m guide displays all directions at a common length.
 
 Sionna modes show the actual path segments before or after signal selection.
-Compare [the retained paths for BS2 to BS6](centralized-3d.html#frame=51&path=0&rays=both&source=retained&link=2-6)
-with [the measured bearings](centralized-3d.html#frame=51&path=0&rays=both&link=2-6)
-in frame 51. Blue starts at the transmitter, pink at the receiver, and violet
+Compare [the retained paths for BS0 to BS1](centralized-3d.html#frame=52&path=0&rays=both&source=retained&link=0-1)
+with [the measured bearings](centralized-3d.html#frame=52&path=0&rays=both&link=0-1)
+in frame 52. Blue starts at the transmitter, pink at the receiver, and violet
 connects successive hits. The dashed line marks the direct path. The path
 inspector gives the interaction types and individual segment lengths.
 
@@ -160,7 +157,7 @@ The standalone replay uses a separate 100-frame bistatic simulation with
 seven. Each of the 25 cars keeps its original entry pose and start time.
 The sensing radius remains 120 m per station. Enable **Scheduled TX → RX
 links** to see all 42 directed pairs, including links with no detections.
-In [TX / RX](centralized-3d.html#frame=56&tab=links&slot=3), select a
+In [TX / RX](centralized-3d.html#frame=28&tab=links&slot=3), select a
 station to see its incoming and outgoing links. Select an arrow to see
 the shared coverage and detection count at the receiver. **Show in 3D**
 isolates the selected pair’s detection rays when available.
