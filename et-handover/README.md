@@ -178,6 +178,32 @@ motion and a soft height prior centered at 0.75 m above the road. The
 inspector gives center height and its standard deviation. Three principal
 sections show the 95% ellipsoid for the extent or the center uncertainty.
 
+## Monostatic radar replay
+
+The cover and slide 17 also open the [monostatic radar viewer](radar-3d.html).
+This separate 100-frame experiment uses BS0 and BS1–BS6 with the same
+25 car trajectories as the bistatic experiment. Each radar illuminates
+and receives its own reflections within its 120 m horizontal radius.
+The seven radars run independently. The 700 radar scans produced
+3,761 detections, and the sequential filter issued 1,191 track reports.
+
+- [BS0 in frame 30](radar-3d.html#frame=30&bs=0&detection=0) shows
+  a return near car 1. Enable **Ground truth** to see its recorded pose.
+- [Range–Doppler at BS0](radar-3d.html#frame=30&bs=0&tab=rd)
+  shows the measured spectrum. Select an orange ring and use **Locate in 3D**.
+- [Two reflections in frame 54](radar-3d.html#frame=54&bs=1&detection=14)
+  illustrate why a measured range can differ from the distance to the
+  last reflection point. Use **Show path** to frame the complete route.
+
+[Sionna RT](https://github.com/NVlabs/sionna-rt) traces the co-located radar
+paths on the moving meshes. A custom FMCW pipeline synthesizes the complex
+signals and processes the range and Doppler dimensions. It uses
+[NVIDIA cuRF](https://github.com/NVIDIA/cuRF/tree/1d0922e10d594829d4d65857b0bdb9c502b33022)
+device functions for receive power and cell-averaging CFAR training.
+Array processing estimates a bearing at selected peaks. The violet path
+is a reference chosen by its projected contribution at the detected cell.
+The CS filter receives XYZ detections without simulated car labels.
+
 ## Failure-analysis animations
 
 Slides 19 and 20 are **Extent Expansion** (the animations on pages 11 and 12
