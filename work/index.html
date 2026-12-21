@@ -72,7 +72,10 @@
         <div class="research-list">
           <article class="research-entry">
             <div class="research-preview">
-              <img src="/assets/home/handover.webp" width="640" height="349" alt="A sensing target moving between overlapping base-station coverage areas." fetchpriority="high">
+              <picture>
+                <source media="(prefers-reduced-motion: reduce)" srcset="/assets/home/handover-sionna-still.webp">
+                <img src="/assets/home/handover-sionna.gif" width="320" height="256" alt="Sionna tracking across 19 stations, zooming in on a car with its dashed yellow true trajectory, cyan sequential track and orange detections." fetchpriority="high" decoding="async">
+              </picture>
             </div>
             <div class="research-details">
               <h3><a href="/et-handover/" title="Open presentation">Scalable Extended-Target Handover in Distributed Integrated Sensing and Communication</a></h3>

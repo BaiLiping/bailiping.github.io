@@ -34,9 +34,14 @@ Cars retains its existing preview metadata and separate generator. After changin
 the shared header or the Cars list, also run `python3 scripts/build-cars-preview.py`.
 The category generator deliberately leaves the existing Cars preview untouched.
 
-The small WebP previews in `assets/home/` come from the existing public
-Extended-Target Handover figure and the Target Handover presentation's coverage
-diagram. The nuScenes preview, `assets/home/nuscenes-crossing.webp`, is a
+The Extended-Target Handover thumbnail, `assets/home/handover-sionna.gif`,
+shows the 19-station Sionna replay with ground truth and centralized
+sequential tracking enabled. It plays frames 56–78, then orbits car 16
+at frame 78 and returns to the network view. Visitors who prefer reduced
+motion see the still `handover-sionna-still.webp`. The Target Handover
+thumbnail uses its own coverage diagram.
+
+The nuScenes preview, `assets/home/nuscenes-crossing.webp`, is a
 352-pixel animated WebP made from the project's looping crossing GIF
 (`multitarget-tracking/assets/playback/figure-06-2x.gif`) so the homepage does
 not download the 1.3 MB original. The full figures and animation remain
