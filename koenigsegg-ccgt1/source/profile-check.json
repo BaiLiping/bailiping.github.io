@@ -1,0 +1,76 @@
+{
+  "view": "view-02",
+  "source": "https://www.koenigsegg.com/model/CCGT1",
+  "width": 5000,
+  "height": 3000,
+  "earlier": "4f3bad489cd1",
+  "revised": "42d310673332",
+  "units": "native pixels from upper left",
+  "method": "Manually traced upper silhouette, from the top of the roof scoop down the slope behind it. The model samples take the median of the first four pixels of the rendered contour in the same camera. Small differences depend on antialiasing and where the photograph edge is picked.",
+  "samples": [
+    {
+      "x": 2798,
+      "photoY": 1188,
+      "earlierY": 1194,
+      "revisedY": 1197
+    },
+    {
+      "x": 2850,
+      "photoY": 1192,
+      "earlierY": 1197,
+      "revisedY": 1201
+    },
+    {
+      "x": 2910,
+      "photoY": 1201,
+      "earlierY": 1210,
+      "revisedY": 1207
+    },
+    {
+      "x": 2970,
+      "photoY": 1212,
+      "earlierY": 1233,
+      "revisedY": 1217
+    },
+    {
+      "x": 3030,
+      "photoY": 1228,
+      "earlierY": 1254,
+      "revisedY": 1234
+    },
+    {
+      "x": 3090,
+      "photoY": 1251,
+      "earlierY": 1270,
+      "revisedY": 1255
+    },
+    {
+      "x": 3150,
+      "photoY": 1281,
+      "earlierY": 1275,
+      "revisedY": 1286
+    },
+    {
+      "x": 3210,
+      "photoY": 1329,
+      "earlierY": 1284,
+      "revisedY": 1324
+    },
+    {
+      "x": 3270,
+      "photoY": 1349,
+      "earlierY": 1299,
+      "revisedY": 1345
+    },
+    {
+      "x": 3330,
+      "photoY": 1367,
+      "earlierY": 1322,
+      "revisedY": 1369
+    }
+  ],
+  "medianAbsoluteError": {
+    "earlier": 20.0,
+    "revised": 5.0
+  }
+}

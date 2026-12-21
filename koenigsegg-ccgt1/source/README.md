@@ -23,7 +23,7 @@ Open **Controls** to choose the [left hinge](https://bailiping.com/koenigsegg-cc
 
 The door rig follows [Koenigsegg’s description](https://www.koenigsegg.com/dihedral-synchro-helix-doors) and the linkage in [EP 3 511 500 A1, figures 3c–3h](https://data.epo.org/publication-server/rest/v1.2/publication-dates/20190717/patents/EP3511500NWA1/document.pdf#page=9). The fixed base, crank and follower carry a moving bearing. The door rolls about that bearing. The dimensions, rotary drive ratio, damper and cable attachments are inferred from the launch images. The rig uses a prescribed rotation in place of a simulated gear train. Run `node source/linkage-check.mjs` from the viewer directory to compare the arm endpoints and bearing on both sides at 201 positions. This checks joint alignment only. The model has no collision solver.
 
-The Blender master contains the closed geometry at full size. The viewer drives the crank, follower and door pivots with [hinges.js](../hinges.js). The generated GLB contains the ambient occlusion attribute used by [surfaces.js](../surfaces.js). The model contains 1,672 mesh objects and 1,535,102 triangles before Draco compression.
+The Blender master contains the closed geometry at full size. The viewer drives the crank, follower and door pivots with [hinges.js](../hinges.js). The generated GLB contains the ambient occlusion attribute used by [surfaces.js](../surfaces.js). The model contains 1,682 mesh objects and 1,608,594 triangles before Draco compression.
 
 ## Mechanical views
 
@@ -44,7 +44,15 @@ In [Rear lights](https://bailiping.com/koenigsegg-ccgt1/#tail), inspect the six 
 
 Seven additional stills document the rear, including five 3840 × 2160 frames. The [DragTimes walkaround](https://www.youtube.com/watch?v=j2LBi_krBZw&t=233s) shows the wing mounts, intake channel, shoulder apertures, deck and lamp housings. The [Shmee150 lighting sequence](https://www.youtube.com/watch?v=gYQokdqN0rU&t=1296s) separates the dark optics from the illuminated guides. The viewer shows the lights on. Reflections, hidden ducts and diffuser depth are approximate.
 
-The [rear comparison](https://bailiping.com/koenigsegg-ccgt1/?frame=4&compare=1#koenigsegg-views) uses the factory view. Four rear cameras were refitted against the lamp centres, wing corners, exhausts and other visible landmarks. The seven other poses are unchanged. The mirrors, deck reflections and wheel position in the low right-rear photograph still differ.
+The [rear comparison](https://bailiping.com/koenigsegg-ccgt1/?frame=4&compare=1#koenigsegg-views) uses the factory view. Four rear cameras were fitted against the lamp centres, wing corners, exhausts and other visible landmarks before the latest profile pass. All eleven poses were then held fixed to check the revised shape. The mirrors, deck reflections and wheel position in the low right-rear photograph still differ.
+
+## Tail profile and roof
+
+[Profile](https://bailiping.com/koenigsegg-ccgt1/#profile) uses a long lens to show the transition from the side glass to the rear wheel opening and the raked lamp housings. [Roof and deck](https://bailiping.com/koenigsegg-ccgt1/#deck) looks into the recessed channel ahead of the raised carbon scoop. [Top](https://bailiping.com/koenigsegg-ccgt1/#top) shows the whole car. The removable panel slides forward to clear the scoop as it lifts. This path and the reflection of the inlet are illustrative.
+
+The [left profile](https://bailiping.com/koenigsegg-ccgt1/?frame=2&compare=1#koenigsegg-views), [high left](https://bailiping.com/koenigsegg-ccgt1/?frame=7&compare=1#koenigsegg-views), [high front](https://bailiping.com/koenigsegg-ccgt1/?frame=6&compare=1#koenigsegg-views) and [high rear](https://bailiping.com/koenigsegg-ccgt1/?frame=8&compare=1#koenigsegg-views) views constrain the roof and the shoulder openings. The top view interpolates between these angles. A factory orthographic plan was unavailable.
+
+The [side trace](profile-check.json) gives the measured vertical difference at ten points on the scoop and the sloping roof behind it. The median absolute difference at 5000 × 3000 fell from 20 to 5 pixels at the same camera. The check covers this short run of the upper silhouette. The wing ends, rear corner curvature and underwing depth remain approximate.
 
 ## Rebuild
 
@@ -71,6 +79,6 @@ The [front](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg
 
 ## Photo comparison
 
-[Inventory](inventory.json) records the source URLs and original filenames used in the working archive. [Cameras](cameras.json) contains the estimated camera parameters and landmark errors in native pixels. The projection uses a centred perspective camera and a separate roll angle. Fitting residuals measure the hand-picked landmarks, not a whole-surface tolerance.
+[Inventory](inventory.json) records the source URLs and original filenames used in the working archive. [Cameras](cameras.json) contains the estimated camera parameters and landmark errors in native pixels. The projection uses a centred perspective camera and a separate roll angle. The stored residuals describe the original camera calibration. The profile measurements below compare the exported geometry directly with the photograph.
 
-[Frame review](frame-review.json) records the inspected features and limits of each view for GLB revision 4f3bad489cd1. Seven views supported the listed checks and four had limited evidence or residual alignment differences. No selected view remains pending. The 78 other records cover duplicates, alternate crops, design studies and detail references kept outside the public comparison. Use [Compare](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg-views) to inspect a view with the slider. Match in 3D carries the same pose back into the viewer.
+[Frame review](frame-review.json) records the inspected features and limits of each view for GLB revision 42d310673332. Seven views supported the listed checks and four had limited evidence or residual alignment differences. No selected view remains pending. The 78 other records cover duplicates, alternate crops, design studies and detail references kept outside the public comparison. Use [Compare](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg-views) to inspect a view with the slider. Match in 3D carries the same pose back into the viewer.

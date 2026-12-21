@@ -242,92 +242,162 @@ def wing():
     )
     box(W, "Wing_Servo_Panel", satin, (-1740, 991, 0), (89, 9, 94), 4, (0, 0, -0.08))
     for s in (-1, 1):
-        # The endplates are rounded slabs. Long edges run almost parallel to the chord.
-        poly = rounded([(-2132, 981), (-1638, 982), (-1638, 1129), (-2132, 1131)], 16)
-        slab(
+        # Return the endplate edge into both faces. Keep the 15 mm overall
+        # thickness and the original chord, span, lettering and mounting plane.
+        def rail(inset, depth):
+            profile = rounded(
+                [
+                    (-2132 + inset, 981 + inset),
+                    (-1638 - inset, 982 + inset),
+                    (-1638 - inset, 1129 - inset),
+                    (-2132 + inset, 1131 - inset),
+                ],
+                16 - inset,
+            )
+            if s < 0:
+                profile.reverse()
+            return [(x, y, s * (1014 - 0.074 * (x + 2128.8) + depth)) for x, y in profile]
+
+        sweep(
             W,
             "Wing_Endplate__blade",
             carbon,
-            [(x, y, (1014 - 0.074 * (x + 2132)) * s) for x, y in poly],
-            (0, 0, s * 15),
+            [
+                rail(i, h)
+                for i, h in [
+                    (3.2, 0),
+                    (1.6, 0.4),
+                    (0.45, 1.3),
+                    (0, 3.2),
+                    (0, 11.8),
+                    (0.45, 13.7),
+                    (1.6, 14.6),
+                    (3.2, 15),
+                ]
+            ],
+            12,
         )
-        tube(
-            W,
-            "Wing_Endplate_Seam__return",
-            satin,
-            [(x + 3, y, (1016 - 0.074 * (x + 2132)) * s) for x, y in poly],
-            2.7,
-            6,
-            True,
-        )
+        tube(W, "Wing_Endplate_Seam__return", satin, rail(1, 4), 0.72, 6, True)
         script(
             W,
             "Wing_Emblem",
-            lambda u, v, d: (-1883 + u * s, 1056 + v, s * (1029.2 + d - 0.074 * (249 + u * s))),
+            lambda u, v, d: (-1883 + u * s, 1056 + v, s * (1029.45 + d - 0.074 * (249 + u * s))),
             "CCGT1",
             415,
             1.3,
         )
-        # Wing rotates about (-1830, 985, 0) in physical millimetres. The whole
-        # wing receives -107 mm on export, so the support bearing sits at -1723.
+
+        # The export moves all wing parts aft 107 mm. Fit the shoe directly
+        # to the deck after its separate, nonuniform near-tail adjustment.
+        def seat(x, z):
+            # Invert the deck parameterisation for the stationary foot.
+            lo, hi = -2135, -1440
+            u = abs(z) / 990
+            for _ in range(13):
+                mid = (lo + hi) / 2
+                X, Y, Z = top(mid, u, s)
+                u *= abs(z / Z)
+                if X + tail_shift(X, Y, Z) < x - 107:
+                    lo = mid
+                else:
+                    hi = mid
+            return Y
+
         z = s * 350
         bx = -1723
-        sections = []
-        for i in range(17):
-            t = i / 16
-            x = lerp(-1603, -1725, t) + 26 * sin(t * pi)
-            half = lerp(101, 45, t) - 9 * sin(t * pi)
-            w = lerp(20, 15, t)
-            y = lerp(742, 985, t)
-            sections.append([(a, y, s * (350 + b)) for a, b in loop2(x, 0, half, w, 0.87, 24)])
-        sweep(W, "Wing_Pylon__mast", carbon, sections, 24)
-        # The deck slopes toward the tail. Shoe and seal follow that slope.
-        for n, m, base, dy, r in [
-            ("Pylon_Shoe", paint, 782, 26, 1),
-            ("Pylon_Seal", edge, 778, 9, 1.04),
+
+        # Inverse projection of the two edges in Koenigsegg view 02 gives
+        # x=-1921..-1750 at the bearing and -1834..-1666 just above the shoe.
+        # These are physical x coordinates after the export adjustment.
+        def chord(t, xr, xf):
+            return 0.5 * (xr + xf) + 0.5 * (xf - xr) * t
+
+        def foil_section(t):
+            row = []
+            for u, v in loop2(0, 0, 1, 1, 0.73, 40):
+                toe = chord(u, -1701, -1537)
+                x = lerp(toe, chord(u, -1810, -1648), t) + 3 * sin(pi * t)
+                # Airfoil section. A slightly fuller nose lets the trailing
+                # edge blend into the seal without a ridge.
+                lateral = z - s * v * 17.4 * (1 + 0.18 * u) * (1 - 0.085 * t)
+                shoulder = 963 + 19 * (1 - u * u)
+                y = lerp(seat(toe, lateral) + 4, shoulder, t)
+                row.append((x, y, lateral))
+            return row if s > 0 else row[::-1]
+
+        sweep(W, "Wing_Pylon__mast", carbon, [foil_section(t) for t in vals(0, 1, 20)], 40)
+        # A low plinth and a continuous flexible seal follow the deck curvature.
+        for n, m, steps in [
+            ("Seal", edge, [(-3, 110, 28), (1, 110, 28), (2, 107, 27)]),
+            (
+                "Shoe",
+                paint,
+                [(1, 108, 27), (2.5, 105, 26), (5, 100, 24), (9, 93, 22), (11, 89, 21)],
+            ),
+            ("Gasket", satin, [(10, 88, 20), (11.5, 86, 19.5), (12, 84, 19)]),
         ]:
-            sweep(
-                W,
-                "Wing_" + n + "__base",
-                m,
-                [
-                    [
-                        (x, base + h + 0.192 * (x + 1603), z + s * t)
-                        for x, t in loop2(-1603, 0, 117 * r * k, 29 * r * k, 0.81, 32)
-                    ]
-                    for h, k in [(0, 1), (0.2 * dy, 1), (0.84 * dy, 0.94), (dy, 0.84)]
-                ],
-                32,
-            )
-        # Slotted yoke, clevis and axle ledges are distinct pieces at the pivot.
-        cyl(W, "Wing_Pylon_Bearing__boss", satin, (bx, 985, z - 26), (bx, 985, z + 26), 14, 24)
+            rows = []
+            for h, ch, w in steps:
+                row = []
+                for u, v in loop2(0, 0, 1, 1, 0.75, 40):
+                    x = -1619 - 0.53 * h + u * ch
+                    lateral = z - s * v * w * (1 + 0.15 * u)
+                    row.append((x, seat(x, lateral) + h, lateral))
+                rows.append(row if s > 0 else row[::-1])
+            sweep(W, "Wing_Pylon_" + n + "__base", m, rows, 40)
+        # Fixed spindle and cheeks on either side. The cheeks ride with
+        # the wing, leaving the stationary blade clear during braking.
+        cyl(W, "Wing_Pylon_Bearing__boss", satin, (bx, 985, z - 22), (bx, 985, z + 22), 14, 28)
         for side in (-1, 1):
-            vz = z + side * 25
+            vz = z + side * 18
+            profile = rounded(
+                [
+                    (bx - 92, 998),
+                    (bx + 72, 1016),
+                    (bx + 83, 958),
+                    (bx + 65, 954),
+                    (bx + 10, 952),
+                    (bx - 32, 953),
+                    (bx - 85, 956),
+                ],
+                9,
+            )
+            if side > 0:
+                profile.reverse()
             slab(
                 W,
                 "Wing_Yoke__plate",
-                satin,
-                [
-                    (x, y, vz)
-                    for x, y in rounded(
-                        [
-                            (bx - 62, 1000),
-                            (bx + 47, 1010),
-                            (bx + 30, 985),
-                            (bx + 15, 973),
-                            (bx - 25, 973),
-                        ],
-                        10,
-                    )
-                ],
-                (0, 0, side * 6),
+                carbon,
+                [(xx, yy, vz) for xx, yy in profile],
+                (0, 0, side * 5),
             )
-            cyl(W, "Wing_Pylon_Axle__pin", metal, (bx, 985, vz), (bx, 985, vz + side * 8), 13, 16)
-            cyl(W, "Wing_Pylon_Bolt__hex", edge, (bx, 985, vz), (bx, 985, vz + side * 10), 7, 6)
-            cyl(W, "Wing_Pylon_Link__strut", satin, (-1626, 806, z), (-1693, 980, vz), 5, 8)
-        for x in (-1691, -1515):
-            y = 808 + 0.192 * (x + 1603)
-            cyl(W, "Wing_Pylon_Shoe_Bolts__bolt", metal, (x, y - 4, z), (x, y + 3, z), 5, 6)
+            for n, m, r, d, segments in [
+                ("Axle", edge, 11, 6, 28),
+                ("Washer", satin, 8.5, 7, 24),
+                ("Bolt", metal, 5.5, 8, 12),
+                ("Socket", dark, 2.7, 8.5, 6),
+            ]:
+                cyl(
+                    W,
+                    "Wing_Pylon_" + n + "__pin",
+                    m,
+                    (bx, 985, vz),
+                    (bx, 985, vz + side * d),
+                    r,
+                    segments,
+                )
+            cyl(
+                W,
+                "Wing_Pylon_Link__strut",
+                satin,
+                (-1631, seat(-1631, z) + 10, z + side * 8),
+                (bx, 985, z + side * 10),
+                4.5,
+                10,
+            )
+        for x in (-1717, -1528):
+            y = seat(x, z)
+            cyl(W, "Wing_Pylon_Shoe_Bolts__bolt", metal, (x, y + 1, z), (x, y + 6, z), 3.7, 8)
 
 
 def clam_lifts(s):
@@ -461,7 +531,7 @@ def tail():
 
         def recess(u, t):
             z, cap, low = tail_section(u)
-            x = lamp_x(z)
+            x = lamp_plane(z, lerp(low - 1, cap + 3, t))
             shut = ease((z - 853) / 45)
             depth = interp([(0, 8), (0.1, 2), (0.85, 1), (1, 5)], t)
             return tail_point(
@@ -480,11 +550,14 @@ def tail():
             s < 0,
         )
         for i in range(3):
-            zc = 609 + i * 112
-            yc = 702 + i
+            zc = 616 + i * 113
+            yc = 722 + 4 * i
 
             def lamp(a, b, d):
-                return tail_point(lamp_x(a) + 0.34 * (b - yc) - d, b, s * a)
+                # Tuck the rear of the outer bucket under the rolled white
+                # lip. Keep the red guide and the front face at full width.
+                taper = ease((a - 856) / 31) * ease((b - 723) / 31) * ease((22 - d) / 17)
+                return tail_point(lamp_plane(a, b) - d, b - 3 * taper, s * (a - 10 * taper))
 
             def optic(n, m, profile):
                 rows = []
@@ -584,59 +657,17 @@ def tail():
                 vals(-14, -10, 3),
                 0.88,
             )
-        # Wide shoulder scoops have a bevelled lip and a recessed black throat.
-        outline = loop2(-1690, 0.761, 79, 0.093, 2 / 3.6, 64)
 
-        def contour(t, d):
-            return [
-                top(-1690 + (x + 1690) * t, 0.761 + (u - 0.761) * t, s, d)
-                for x, u in outline + [outline[0]]
-            ]
+        # Short black throat feeding a longer body-colour ramp. The sides
+        # converge and disappear into the curved surface ahead of the lamps.
+        def throat(v, q):
+            x = -1461 - 33 * v**4 - (71 - 27 * v**4) * q
+            return top(x, 0.737 + v * 0.083, s, 2 + 1.5 * sin(q * pi))
 
-        grid(
-            A,
-            "Rear_NACA__scoop",
-            dark,
-            [
-                contour(t, d)
-                for t, d in [
-                    (1, 9),
-                    (0.957, 7),
-                    (0.92, 4),
-                    (0.87, 3.8),
-                    (0.74, 3.2),
-                    (0.5, 2.8),
-                    (0.002, 2.8),
-                ]
-            ],
-            s > 0,
-        )
-        grid(
-            A,
-            "Rear_NACA_Lip__lip",
-            paint,
-            [
-                contour(t, d)
-                for t, d in [
-                    (1.177, -1),
-                    (1.15, 1.8),
-                    (1.086, 5),
-                    (1.04, 10.1),
-                    (1, 12.2),
-                    (0.991, 7),
-                ]
-            ],
-            s < 0,
-        )
-        for k in range(3):
-            line(
-                A,
-                "Rear_Cooling_Fins__rib",
-                edge,
-                lambda u: top(-1723 + 24 * k, u, s, 5),
-                vals(0.689, 0.833, 12),
-                2,
-            )
+        patch(A, "Rear_NACA", dark, throat, vals(-1, 1, 44), vals(0, 1, 15), s < 0)
+        line(A, "Rear_NACA_Lip", paint, lambda v: throat(v, 0), vals(-1, 1, 45), 2.6)
+        for k in (-1, 1):
+            line(A, "Rear_NACA_Return", satin, lambda q: throat(k, q), vals(0.01, 1, 14), 1.2)
         line(
             B,
             "Tail_Shoulder_Seal__trim",
@@ -644,7 +675,7 @@ def tail():
             lambda u: tail_point(
                 tail_edge(u)[0] - 0.75, tail_section(u)[1] - 0.55, tail_section(u)[0] * s
             ),
-            vals(0.959, 1, 16),
+            vals(0.976, 1, 16),
             1.25,
         )
         # Three small deck slots ahead of the trim bridge.
@@ -670,13 +701,13 @@ def tail():
 
     # Ribbed cavity under the raised centre of the clamshell.
     def outlet(z, t):
-        u = abs(z) / 1006
-        forward = 73 * (1 - (abs(z) / 179) ** 4) ** 0.36
-        x = -1801 + t * forward
-        return top(x, u, 1 if z > 0 else -1, 2 + 2 * sin(t * pi))
+        u = abs(z) / 962
+        forward = 127 * (1 - (abs(z) / 188) ** 4) ** 0.36
+        x = -1760 + t * forward
+        return top(x, u, 1 if z > 0 else -1, 3.2 + 2 * sin(t * pi))
 
-    patch(A, "Rear_Central_Duct", dark, outlet, vals(-178, 178, 64), vals(0, 1, 16))
-    line(A, "Rear_Central_Roll", paint, lambda z: outlet(z, 0), vals(-178, 178, 50), 4)
+    patch(A, "Rear_Central_Duct", dark, outlet, vals(-187, 187, 64), vals(0, 1, 16))
+    line(A, "Rear_Central_Roll", paint, lambda z: outlet(z, 0), vals(-187, 187, 50), 4)
     for i in range(-13, 14):
         line(
             A,
@@ -686,7 +717,16 @@ def tail():
             vals(0.15, 0.83, 6),
             0.83,
         )
-    # Small raised ghost on the deck below the roof feed.
+
+    # Seat the deck emblem on the high side of the blended haunch.
+    def emblem_point(x, y):
+        X = -1398 + 1.52 * y
+        return (
+            X,
+            max(roof(X, abs(x) / roof(X, 1, 1)[2], 1)[1], top(X, abs(x) / dims(X)[2], 1)[1]) + 2.4,
+            x,
+        )
+
     emblem = rounded(
         [
             (-36, 13),
@@ -724,21 +764,21 @@ def tail():
         A,
         "Rear_Ghost_Emblem",
         carbon,
-        [top(-1454 + 1.52 * y, abs(x) / 1009, 1 if x > 0 else -1, 2.4) for x, y in emblem],
+        [emblem_point(x, y) for x, y in emblem],
         (0, 2.7, 0),
     )
     script(
         B,
         "Taillamp_Wordmark",
-        lambda u, v, d: tail_point(-2028 - d, 685 + v, u),
+        lambda u, v, d: tail_point(-1986 - d, 701 + v, u),
         "Koenigsegg",
         196,
         1.5,
     )
-    box(B, "Diffuser_Plate_Plinth", satin, (-2144, 441, 0), (59, 130, 526), 20)
-    box(B, "Diffuser_Rear_Plate", edge, (-2176, 437, 0), (11, 102, 509), 4)
-    box(B, "Diffuser_Plate_Hood", carbon, (-2165, 526, 0), (48, 39, 311), 11)
-    cyl(B, "Diffuser_Camera_Seal", liner, (-2191, 524, 0), (-2187, 524, 0), 12, 20)
-    cyl(B, "Diffuser_Rear_Camera", barrel, (-2193, 524, 0), (-2189, 524, 0), 7, 16)
-    torus(B, "Diffuser_Camera_Ring", metal, (-2191, 524, 0), 9, 1, "x", 22, 5)
+    box(B, "Diffuser_Plate_Plinth", satin, (-2166, 475, 0), (59, 130, 526), 20)
+    box(B, "Diffuser_Rear_Plate", edge, (-2198, 471, 0), (11, 102, 509), 4)
+    box(B, "Diffuser_Plate_Hood", carbon, (-2186, 566, 0), (48, 39, 311), 11)
+    cyl(B, "Diffuser_Camera_Seal", liner, (-2212, 564, 0), (-2208, 564, 0), 12, 20)
+    cyl(B, "Diffuser_Rear_Camera", barrel, (-2214, 564, 0), (-2210, 564, 0), 7, 16)
+    torus(B, "Diffuser_Camera_Ring", metal, (-2212, 564, 0), 9, 1, "x", 22, 5)
     script(B, "Diffuser_Badge", lambda u, v, d: (-2163 - d, 329 + v, u), "CCGT1", 165, 2.4)

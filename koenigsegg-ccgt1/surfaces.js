@@ -83,6 +83,7 @@ function reflectPanels(m, scale, gain, glass) {
 }
 
 export function finishSurfaces(model, length, paintGain, windowGain) {
+  const intake = {value:1};
   const geometries = new Set(), materials = new Set(), contact = new Set(), finishes = new Set();
   model.traverse(o => {
     if (!o.isMesh || !o.material?.isMeshStandardMaterial) return;
@@ -94,6 +95,7 @@ export function finishSurfaces(model, length, paintGain, windowGain) {
     if (!finishes.has(m)) {
       finishes.add(m);
       runningLights(m, length < 10 ? 1000 : 18);
+      if (m.name === 'Ghost_Fibre_roof') intakeReflection(m,intake);
       finishGrain(m, length < 10 ? 1000 : 18);
       if (paint.test(m.name) || /Carbon_twill|carbon inlet|braided cable|carbon . cockpit/i.test(m.name)) finishWeave(m, paint.test(m.name));
     }
@@ -110,6 +112,7 @@ export function finishSurfaces(model, length, paintGain, windowGain) {
     materials.add(m);
     reflectPanels(m, 1 / length, glass ? windowGain : paintGain, glass);
   });
+  return intake;
 }
 
 // Short-range visibility is stored independently of the paint and vertex colors.
@@ -246,10 +249,10 @@ function runningLights(m, millimetres) {
       float wash = 0.27 * exp(-edge * 0.018) + 1.1 * exp(-edge * 0.095);
     ` : `
       float z = abs(lampCoord.z);
-      float ring = clamp(floor((z-553.0)/112.0),0.,2.);
-      float offset = abs(z - 609.0 - ring * 112.0);
-      float x = -1995.0 + ring * (48.5 + 6.5 * ring) + 0.5 * (z-609.0-ring*112.0);
-      float h = 702.0 + ring - lampCoord.y;
+      float ring = clamp(floor((z-559.5)/113.0),0.,2.);
+      float offset = abs(z - 616.0 - ring * 113.0);
+      float x = -1971.0 + ring * 48.0 + 0.42 * (z-616.0-ring*113.0);
+      float h = 722.0 + 4.0*ring - lampCoord.y;
       float edge = length(vec2(max(0.,offset-32.), h-29.0));
       float dist = length(vec2(edge, lampCoord.x - x + 7.0));
       float wash = 2.0 * exp(-dist * 0.045) + 3.75 * exp(-dist*dist * .00092);
@@ -263,5 +266,38 @@ function runningLights(m, millimetres) {
         }
         #include <opaque_fragment>
       `);
+  };
+}
+
+// Reflect the underside of the raised intake in the shallow channel ahead
+// of it. Intersect the reflected view ray with the mouth in roof coordinates.
+function intakeReflection(m,intake) {
+  const compile = m.onBeforeCompile;
+  const key = m.customProgramCacheKey();
+  m.customProgramCacheKey = () => key + '|roof-duct';
+  m.onBeforeCompile = function(shader,renderer) {
+    compile.call(this,shader,renderer);
+    shader.uniforms.intakeGain = intake;
+    const varyings = 'varying vec3 roofPoint, roofRay;\n';
+    shader.vertexShader = varyings + shader.vertexShader.replace('#include <project_vertex>', `
+      #include <project_vertex>
+      roofPoint = position * 18.0 + vec3(0.,1090.,0.);
+      roofRay = inverseTransformDirection(
+          reflect(normalize(mvPosition.xyz),normalize(transformedNormal)),modelViewMatrix);
+    `);
+    shader.fragmentShader = 'uniform float intakeGain;\n' + varyings + shader.fragmentShader.replace('#include <opaque_fragment>', `
+      {
+        if (abs(roofPoint.z)<205. && roofPoint.x>-350. && roofRay.x<-.001) {
+          float d = (-350. - roofPoint.x) / roofRay.x;
+          vec3 strike = roofPoint + d * roofRay;
+          vec2 uv = abs(vec2(strike.z / 138., (strike.y - 1120.) / 37.));
+          float r = pow(dot(uv*uv,uv*uv),.25);
+          float amt = (1.-smoothstep(.96,1.08,r)) * (1.-smoothstep(148.,195.,abs(roofPoint.z)));
+          float rim = smoothstep(.83,1.,r);
+          outgoingLight = mix(outgoingLight,vec3(.012,.015,.022)+vec3(.35,.008,.01)*rim,amt*.89*intakeGain);
+        }
+      }
+      #include <opaque_fragment>
+    `);
   };
 }

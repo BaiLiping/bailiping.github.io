@@ -150,10 +150,10 @@ def diffuser(s, apron):
         (723, 253),
         (744, 255),
         (788, 258),
-        (824, 264),
-        (846, 272),
-        (862, 292),
-        (890, 326),
+        (824, 260),
+        (846, 263),
+        (862, 265),
+        (890, 257),
         (912, 359),
     ]
     # Parameterise the full upper edge by physical width, preserving the
@@ -174,32 +174,38 @@ def diffuser(s, apron):
     # Interpolate distinct X stations and slope smoothly around the external corner.
     def geometry(z, y):
         x0, y0 = upper(z)
-        h = interp(
+        # Final-space offsets from the shut line. The ribbon changes from
+        # convex to concave around the outboard pair of proximity sensors.
+        seam = x0 + tail_shift(x0, y0, z)
+        centre = interp(
             [
-                (230, -2127),
-                (259, -2146),
-                (307, -2153),
-                (344, -2157),
-                (383, -2157),
-                (397, -2152),
-                (411, -2155),
-                (419, -2157),
-                (432, -2158),
-                (448, -2156),
-                (456, -2146),
-                (461, -2133),
-                (471, -2124),
-                (478, -2123),
+                (230, -2041),
+                (259, -2060),
+                (307, -2068),
+                (344, -2071),
+                (389, -2073),
+                (409, -2074),
+                (444, -2081),
+                (466, -2086),
+                (483, -2083),
+                (500, -2070),
+                (530, -2070),
             ],
             y,
         )
-        # The curvature breaks immediately ahead of the side reflector pocket.
-        depth = 38 * (z / span) ** 2 + 114 * (z / span) ** 5
-        h += depth + ease((z - 715) / 158) * (7 + 25 * ease((410 - y) / 145))
-        h += 18 * ease((z - 585) / 200) * ease((419 - y) / 14)
-        h += 9 * ease((z - 233) / 305) * ease((407 - y) / 22)
-        h += 31 * ease((z - 805) / 68) * ease((y - 280) / 71)
-        return lerp(x0, h, ease((y0 - y) / 24))
+        cross = 8 * (z / 878) ** 2 + 15 * (z / 878) ** 4
+        roll = interp(
+            [(249, -1950), (284, -1974), (341, -1984), (410, -1988), (461, -1967), (526, -1910)], y
+        )
+        # Main rear face turns around the reflector. Its aft envelope tucks
+        # towards the diffuser below the double roll near the plate.
+        contour = centre + cross + 59 * ease((z - 405) / 373)
+        contour += 24 * ease((360 - y) / 96) * ease((z - 327) / 260)
+        contour += 6 * ease((z - 567) / 189) * ease((436 - y) / 21)
+        x = lerp(contour, roll, ((z - 638) / 240) ** 1.7 if z > 638 else 0)
+        x -= 12 * bell((z - 746) / 119) * ease((y - 310) / 128)
+        x = lerp(seam, x, ease((y0 - y) / 54))
+        return tail_point(x, y, s * z)[0]
 
     # A true cavity under the number plate. The small strakes at either side
     # taper in to the lip, keeping the passage dark along its entire depth.
@@ -262,7 +268,26 @@ def diffuser(s, apron):
         y0 = upper(z)[1]
         hi = [
             val(z, y)
-            for y in [y0, 475, 471, 466, 462, 459, 456, 451, 446, 436, 427, 422, 419, 416, 413]
+            for y in [
+                lerp(y0, 413, t)
+                for t in (
+                    0,
+                    0.025,
+                    0.05,
+                    0.09,
+                    0.13,
+                    0.19,
+                    0.25,
+                    0.32,
+                    0.4,
+                    0.48,
+                    0.56,
+                    0.67,
+                    0.78,
+                    0.9,
+                    1,
+                )
+            ]
         ]
         lo = [
             val(z, lerp(413, outer_bottom(z), t))
@@ -322,7 +347,7 @@ def diffuser(s, apron):
 
     # The top slot is deep black, with a narrow polished edge and eased ends.
     def slot(z, t):
-        y = 476 - t * (21 - 19 * ease((z - 644) / 57))
+        y = upper(z)[1] - 2 - t * (22 - 20 * ease((z - 644) / 57))
         return val(z, y, -3)
 
     patch(B, "Diffuser_Airslot__mouth", plenum, slot, vals(230, 702, 46), vals(0, 1, 7), s > 0)
@@ -361,8 +386,8 @@ def diffuser(s, apron):
     # The vertical rear wall of the pocket is nearly square to the road.
     # It comes back toward the surface at the outboard edge.
     def surround(z, y, d):
-        x = -1958 + 0.25 * (z - 802) + 0.014 * (350 - y)
-        return (x - d, y, s * z)
+        x = -2053 + 0.21 * (z - 802) + 0.015 * (350 - y)
+        return (x - d, y + 5, s * z)
 
     outline = (
         [(z, 409) for z in zi]
@@ -433,35 +458,88 @@ def diffuser(s, apron):
         )
     # An outer shoulder curves back to the wheel arch and tucks inward below
     # the marker. It follows the original sill station until the rear of the tyre.
-    vv = [0, 0.03, 0.08, 0.15, 0.25, 0.35, 0.55, 0.72, 0.84, 0.97, 1]
-    wallrows = []
-    x1, _, z1 = wall(-1810, 1, s)
-    end = x1 + 12 + tail_shift(x1 + 12, 478, z1)
-    for t in vv:
-        h = lerp(478, interp(arch, span), t)
-        x, y, z = val(span, h)
-        X = x + tail_shift(x, y, z)
-        row = []
-        for u in vals(0, 1, 18):
-            # Match the lower shoulder surface in exterior.shell at t=0.
-            length = lerp(X, end + 12 * t, u)
-            width = lerp(abs(z), abs(z1) - 32 - 104 * ease(t), u)
-            width += (10 + 8 * sin(pi * t)) * sin(pi * u)
-            height = lerp(h, lerp(478, 282, t), u)
-            row.append(tail_point(length, height, s * width))
-        wallrows.append(row)
-    grid(B, "Diffuser_Wheel_Return__cheek", satin, wallrows, s < 0)
+    # Match the entire upper perimeter to the painted quarter. The broad
+    # cheek below it follows the tyre opening as the outer skin tucks in.
+    tv = vals(0, 1, 32)
+    uv = vals(0, 1, 36)
+    root = apron(1, 1)
+    start_x = root[0] + tail_shift(*root)
+    arch_top = quarter(-1810, 1, s)
+    end_x = arch_top[0] + tail_shift(*arch_top)
+
+    def cheek(u, t):
+        seam = quarter(-2135 + 325 * u, 1, s)
+        zroot = abs(seam[2])
+        y_edge = lerp(root[1], interp(arch, span), t)
+        outer = val(span, y_edge)
+        x_edge = outer[0] + tail_shift(*outer)
+        y = lerp(y_edge, lerp(arch_top[1], 228, t), u)
+        # Match the leading boundary to the arch without a notch above it.
+        wheel_x = XR - sqrt(max(0, (RR + 39) ** 2 - (y - RR) ** 2))
+        end = lerp(end_x, wheel_x, ease(t / 0.39))
+        x = seam[0] + tail_shift(*seam) + (x_edge - start_x) * (1 - u) + (end - end_x) * u
+        z = lerp(zroot, 878 + 20 * u, ease(t))
+        # Blend the rolled corner into the broad flank before narrowing at the arch.
+        z += (7 * sin(pi * t) + 12 * ease(t)) * sin(pi * u)
+        x -= 80 * u * (1 - u) ** 3 * ease(t / 0.33)
+        return tail_point(x, y, z * s)
+
+    wallrows = [[cheek(u, t) for u in uv] for t in tv]
+    grid(B, "Diffuser_Wheel_Return__cheek", weave, wallrows, s < 0)
+    # Carbon returns end in the black wheelhouse surround, out of the
+    # sightline from the rear but broad enough to close the oblique view.
     grid(
         B,
-        "Diffuser_Wheel_Lower_Lip__corner",
+        "Diffuser_Wheelhouse_Lip__corner",
         tunnel,
         [
-            [a, (a[0], a[1] - 9, a[2] - s * 25), (a[0], a[1] - 6, a[2] - s * 120)]
-            for a in wallrows[-1]
+            [
+                row[-1],
+                Vector(row[-1]) + Vector((5, 0, -12 * s)),
+                Vector(row[-1]) + Vector((7, 0, -84 * s)),
+            ]
+            for row in wallrows
         ],
-        s > 0,
+        s < 0,
     )
-    for z, y in [(411, 437), (833, 442)]:
+    # The lower corner wraps the side of the exhaust tunnel in a single
+    # curved skin. The air guide pinches inward behind the tyre.
+    base_curve = [val(z, interp(arch, z)) for z in arc_z if 715 <= z < span] + wallrows[-1]
+
+    def lower_return(a, t):
+        x, y, z = a
+        world = x + tail_shift(x, y, z)
+        dist = clip((world + 2004) / 228)
+        width = lerp(abs(z), 719 + 8 * dist, t * (1.15 - 0.15 * t))
+        aft = lerp(world, -2016 + dist * 256, t)
+        return tail_point(aft, lerp(y, 182 + 15 * dist, t**0.92), s * width)
+
+    panels = [[lower_return(a, t) for t in vals(0, 1, 16)] for a in base_curve]
+    grid(B, "Diffuser_Wheel_Lower_Lip__corner", under, panels, s > 0)
+    grid(
+        B,
+        "Diffuser_Inner_Fence__corner",
+        tunnel,
+        [
+            [tail_point(x, lerp(125, 261, t), s * (714 + 32 * t)) for t in vals(0, 1, 10)]
+            for x in vals(-1962, -1765, 12)
+        ],
+        s < 0,
+    )
+    # A narrow, curved wheelhouse seal at the back of the tyre prevents
+    # a line of sight straight through to the other side.
+    seal = [row[-1] for row in wallrows] + panels[-1][1:]
+    grid(
+        B,
+        "Diffuser_Arch_Seal__seal",
+        tunnel,
+        [
+            [a, Vector(a) + Vector((5, 0, -12 * s)), Vector(a) + Vector((9, 0, -118 * s))]
+            for a in seal
+        ],
+        s < 0,
+    )
+    for z, y in [(411, 452), (833, 463)]:
         c = Vector(val(z, y))
         normal = Vector((-1, 0, s * (geometry(z + 1, y) - geometry(z - 1, y)) * 0.5)).normalized()
         cyl(B, "Diffuser_Sensor__socket", sensor, c - normal * 3, c + normal * 2, 10.5, 20)
@@ -494,9 +572,9 @@ def underwing(s):
     )
 
     def tray(z, t):
-        x = lerp(-1754, back(z), t)
-        y = lerp(119.0, upper(z), t * (0.55 + 0.45 * t))
-        h = lerp(16, depth(z), t * t)
+        x = lerp(-1754, back(z) + 29 * ease((z - 581) / 120), t)
+        y = lerp(152 + 56 * ease((z - 578) / 122), upper(z), t * (0.55 + 0.45 * t))
+        h = lerp(12, depth(z), t * t)
         return (x, y, z * s), (x, y - h, z * s)
 
     for k, m in [(0, tunnel), (1, plenum)]:
@@ -519,8 +597,8 @@ def underwing(s):
     # Endplates taper over the extension of the underfloor.
     def corner(t):
         (x, h, z), (_, h1, _) = tray(710, t)
-        m = lerp(87, 64, t * t)
-        r = lerp(5, 28, t * t)
+        m = lerp(108, 104, t * t)
+        r = lerp(9, 22, t * t)
         thickness = h - h1
         radius = r + thickness
         z1 = 710 + r
@@ -552,16 +630,16 @@ def underwing(s):
         rows += [
             (x, h1 - r * (1 - cos(a)), s * (710 + r * sin(a))) for a in vals(pi / 2, 0, 10)[1:]
         ]
-        return rows
+        # Curl the leading edge down around the tyre, maintaining radial clearance.
+        return [(a + 47 * (1 - t) ** 3 * ease((192 - b) / 90), b, c) for a, b, c in rows]
 
-    profile = [corner(t) for t in vals(0.25, 1, 18)]
-    grid(B, "Diffuser_Outer_Shoe__lip", under, profile, s < 0)
+    profile = [corner(t) for t in vals(0, 1, 25)]
+    grid(B, "Diffuser_Outer_Shoe__lip", carbon, profile, s < 0)
     mesh(B, "Diffuser_Outer_End__cap", roll, profile[-1][:-1], [list(range(len(profile[-1]) - 1))])
-    line(B, "Diffuser_Outer_Fence__return", under, lambda t: corner(t)[13], vals(0.25, 1, 17), 1.65)
     # Centre fences are thinner than the endplates. The small tabs just inside
     # the edge are visible in the studio rear image.
     z = 359
-    outer = [(-2239, 59), (-2203, 63), (-2090, 76), (-1910, 88), (-1770, 102)]
+    outer = [(-2239, 94), (-2203, 96), (-2090, 99), (-1910, 103), (-1770, 107)]
     face = outer + [(tray(z, t)[1][0], tray(z, t)[1][1] + 2) for t in vals(0.01, 1, 14)]
     slab(
         B,
@@ -570,7 +648,7 @@ def underwing(s):
         [(x, y, s * (z - 2.8)) for x, y in face],
         (0, 0, 5.6 * s),
     )
-    line(B, "Diffuser_Strake_Bead__edge", roll, lambda y: (-2239, y, s * z), [59, 210], 3.1)
+    line(B, "Diffuser_Strake_Bead__edge", roll, lambda y: (-2239, y, s * z), [94, 210], 3.1)
     slab(
         B,
         "Diffuser_Strake_Tab__lug",

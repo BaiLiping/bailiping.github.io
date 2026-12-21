@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="modulepreload" href="./vendor/three-r170.js?v=ccgt1-4">
+  <link rel="modulepreload" href="./vendor/three-r170.js?v=ccgt1-5">
   <script>
     if (location.hash === '#koenigsegg-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './ccgt1.glb?v=ccgt1-4';
+    const modelFile = overrideModel || './ccgt1.glb?v=ccgt1-5';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -19,22 +19,22 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2026 Koenigsegg CCGT1">
   <meta property="og:url" content="https://bailiping.com/koenigsegg-ccgt1/">
-  <meta property="og:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=d554cb9a79">
+  <meta property="og:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=614440544e">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2026 Koenigsegg CCGT1 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2026 Koenigsegg CCGT1">
-  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=d554cb9a79">
+  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=614440544e">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2026 Koenigsegg CCGT1 3D model">
   <link rel="canonical" href="https://bailiping.com/koenigsegg-ccgt1/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2026 Koenigsegg CCGT1 | Bai Liping</title>
-  <link rel="stylesheet" href="./studio.css?v=ccgt1-4">
+  <link rel="stylesheet" href="./studio.css?v=ccgt1-5">
 </head>
 <body>
-  <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">This model requires JavaScript. <a href="./preview.jpg?v=ccgt1-4">View the CCGT1 still</a> · <a href="/cars/">Back to Cars</a></p></noscript>
+  <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">This model requires JavaScript. <a href="./preview.jpg?v=ccgt1-5">View the CCGT1 still</a> · <a href="/cars/">Back to Cars</a></p></noscript>
   <header id="studio-header">
     <div class="identity"><a class="cars-back" href="/cars/" aria-label="Back to Cars">‹ Cars</a><h1>2026 Koenigsegg CCGT1</h1><span class="finish"><i aria-hidden="true"></i><span>Ghost Fibre</span></span></div>
     <nav class="mode-switch" aria-label="Model and photographs">
@@ -128,6 +128,8 @@
             <button type="button" data-detail="powertrain">Powertrain</button>
             <button type="button" data-detail="gearbox">Gearbox</button>
             <button type="button" data-detail="gears">Gear train</button>
+            <button type="button" data-detail="profile">Tail profile</button>
+            <button type="button" data-detail="deck">Roof &amp; deck</button>
             <button type="button" data-detail="tail">Rear lights</button>
             <button type="button" data-detail="diffuser">Exhaust &amp; diffuser</button>
           </div>
@@ -160,7 +162,7 @@
             <a href="https://www.roadandtrack.com/new-cars/car-technology/a27029039/koenigsegg-jesko-engine-explained/">V8 assembly photographs · Road &amp; Track</a><br>
             <a href="https://www.koenigsegg.com/triplex">Triplex suspension · Koenigsegg</a><br>
             <a href="https://supercarblondie.com/koenigsegg-ccgt1-supercar-blondie-review/">CCGT1 engine bay · Supercar Blondie</a><br>
-            <a href="#rear">Rear three-quarter view</a> · <a href="./ccgt1.glb?v=ccgt1-4" download>Download GLB</a> · <a href="./source/CCGT1.blend?v=ccgt1-4" download>Blender master</a>
+            <a href="#rear">Rear three-quarter view</a> · <a href="./ccgt1.glb?v=ccgt1-5" download>Download GLB</a> · <a href="./source/CCGT1.blend?v=ccgt1-5" download>Blender master</a>
           </div></details>
         </section>
       </details>
@@ -168,12 +170,12 @@
     </div>
   </div>
   <script type="module">
-    import { referenceViews } from './studio.js?v=ccgt1-4';
-    import { studioLights, createStudioFloor, backdrop } from './lighting.js?v=ccgt1-4';
-    import { inspector, description as gearDescription } from './drive.js?v=ccgt1-4';
-    import { doorHinges, rearLifts } from './hinges.js?v=ccgt1-4';
-    import { finishSurfaces } from './surfaces.js?v=ccgt1-4';
-    import * as THREE from './vendor/three-r170.js?v=ccgt1-4';
+    import { referenceViews } from './studio.js?v=ccgt1-5';
+    import { studioLights, createStudioFloor, backdrop } from './lighting.js?v=ccgt1-5';
+    import { inspector, description as gearDescription } from './drive.js?v=ccgt1-5';
+    import { doorHinges, rearLifts } from './hinges.js?v=ccgt1-5';
+    import { finishSurfaces } from './surfaces.js?v=ccgt1-5';
+    import * as THREE from './vendor/three-r170.js?v=ccgt1-5';
     const { GLTFLoader, DRACOLoader } = THREE;
     const MODEL_URL = modelFile;
     const review = new URLSearchParams(location.search).get('review') === '1';
@@ -189,7 +191,7 @@
     function showFallback(message) {
       loaderEl.classList.add('failed');
       const poster = loaderEl.querySelector('img');
-      poster.src = './preview.jpg?v=ccgt1-4';
+      poster.src = './preview.jpg?v=ccgt1-5';
       poster.hidden = false;
       loadStatus.textContent = message;
       const link = document.createElement('a');
@@ -289,6 +291,9 @@
 
     // Match the narrowest terms before the general assembly descriptions.
     const partDescriptions = [
+      [/Roof_Channel/i,'Roof channel','Recess ahead of the raised air intake'],
+      [/Rear_Haunch|Sail_Panel/i,'Engine cover','Paired ridges run down to the rear deck'],
+      [/Rear_Fender/i,'Rear clamshell','Lift the cover to inspect the engine bay'],
       [/Rear_Lift_/i,'Clamshell support','Telescoping rod between two pivots · estimated geometry'],
       [/Rear_NACA|Rear_Central_Duct/i,'Cooling duct','Recessed opening in the rear clamshell'],
       [/Wing_Pylon|Wing_Yoke/i,'Rear wing mount','The air brake pivots on the upper bearing'],
@@ -430,6 +435,8 @@
     const inspections = Object.assign(Object.create(null), {
       hinge: {title:'Left door hinge', theta:-2.99, phi:1.415, radius:86, focus:[682,483,-956], open:'doorL'},
       'hinge-right': {title:'Right door hinge', theta:2.99, phi:1.415, radius:86, focus:[682,483,956], open:'doorR'},
+      profile: {title:'Tail profile', theta:-1.5392, phi:1.5624, radius:176, fit:1.62, lens:4, focus:[-1100,584,-500]},
+      deck: {title:'Roof and engine cover', theta:-1.745, phi:.51, radius:326, fit:1.42, lens:15.5, focus:[-766,770,0]},
       tail: {title:'Rear lights and active wing', theta:Math.PI, phi:1.482, radius:177, fit:1.5, focus:[-1930,610,0]},
       diffuser: {title:'Exhaust outlets and rear diffuser', theta:-2.77, phi:1.458, radius:138, fit:1.57, focus:[-1920,344,-60]},
       bay: {title:'Engine bay · rear clamshell removed', theta:Math.PI, phi:.662, radius:179, focus:[-1352,480,0], isolated:true, bay:true},
@@ -440,6 +447,8 @@
       wiring: {title:'Wiring & injectors · intake removed', theta:-1.12, phi:.84, radius:169, focus:[-870,335,-14], isolated:true, bare:true}
     });
     const detailSources = {
+      profile:['Factory comparison','?frame=2&compare=1#koenigsegg-views'],
+      deck:['Factory comparison','?frame=7&compare=1#koenigsegg-views'],
       tail:['Light sequence','https://www.youtube.com/watch?v=gYQokdqN0rU&t=1296s'],
       diffuser:['Rear detail','https://www.youtube.com/watch?v=j2LBi_krBZw&t=253s'],
       bay:['Walkaround','https://www.youtube.com/watch?v=j2LBi_krBZw&t=480s'],
@@ -576,7 +585,7 @@
     // A pull can be applied to a pivot or a single mesh.
     const explodedParts = new Map();
     const wingSupports = new Map();
-    let moveLifts;
+    let moveLifts, intakeGain;
     const mirrorParts = [];
     const windowParts = [];
     const pullOffsets = new Map();       // Object3D -> { cur: Vector3, tgt: Vector3, parked: bool }
@@ -719,7 +728,7 @@
         });
         moveHinge = doorHinges(THREE, pivots, restPos);
         moveLifts = rearLifts(THREE,pivots,allPickableMeshes);
-        if (!overrideModel) finishSurfaces(rootCar, 4478 / 18, 1.8, 1.58);
+        if (!overrideModel) intakeGain = finishSurfaces(rootCar, 4478 / 18, 1.8, 1.58);
         dracoLoader.dispose();
         for (const button of panelButtons) {
           button.disabled = !pivots[panels[button.dataset.panel].node];
@@ -1527,7 +1536,7 @@
       state.frontLens = state.frontLens + (frontLensTarget() - state.frontLens) * cameraDamp;
       state.rearLens += (Number(selectedView === 'rear') - state.rearLens) * cameraDamp;
       const presetFov = photoPose?.fov ?? (selectedView === 'rear' ? 19 : exteriorView.fov);
-      const targetLens = THREE.MathUtils.lerp(30, presetFov, Math.min(1, state.frontLens + state.rearLens));
+      const targetLens = inspection?.lens ?? THREE.MathUtils.lerp(30, presetFov, Math.min(1, state.frontLens + state.rearLens));
       const opticalStep = lensFov === null ? 1 : cameraDamp;
       lensFov = THREE.MathUtils.lerp(lensFov ?? targetLens, targetLens, opticalStep);
       const lensTangent = Math.tan(THREE.MathUtils.degToRad(lensFov / 2));
@@ -1539,7 +1548,7 @@
       const minimumAspect = inspection ? (inspection.fit ?? .92) : 1.60 + .05 * portraitMargin;
       const exteriorScale = THREE.MathUtils.lerp(Math.max(1, minimumAspect / camera.aspect, .76 / availableHeight), rearScale, state.rearLens);
       // Preserve distance to the car when the viewport changes aspect ratio.
-      scene.fog.density = studioFogDensity / THREE.MathUtils.lerp(1, dolly, Math.min(1, state.frontLens + state.rearLens));
+      scene.fog.density = studioFogDensity / (inspection?.lens ? dolly : THREE.MathUtils.lerp(1, dolly, Math.min(1, state.frontLens + state.rearLens)));
       // A raised deck carries the wing up with it. Reserve room above
       // the body, while leaving photo registration and cabin optics intact.
       const rise = inspection || photoPose || selectedView === 'top' ? 0 :
@@ -1631,7 +1640,9 @@
               // Apply the articulated linkage after restoring every pivot below.
               continue;
             } else if (lift) {
-              piv.position.y += lift * opening;
+              // Draw the removable top clear of the overhanging scoop.
+              piv.position.x += 115 / 18 * THREE.MathUtils.smoothstep(opening, 0, .22);
+              piv.position.y += lift * opening * THREE.MathUtils.smoothstep(opening, .09, .38);
             } else {
               piv.rotation.z = rr.z + opening * angle;
             }
@@ -1644,6 +1655,8 @@
         moveHinge?.(-1, state.doorL, ex);
         moveHinge?.(1, state.doorR, ex);
         moveLifts?.(panels.lid.angle * state.lid, ex);
+        // Fade the near-field reflection as the scoop leaves the roof.
+        if (intakeGain) intakeGain.value = 1 - THREE.MathUtils.smoothstep(Math.max(ex,state.roof,state.lid),0,.12);
         for (const [mesh, part] of explodedParts) {
           mesh.position.copy(part.home).addScaledVector(part.offset, ex);
         }
