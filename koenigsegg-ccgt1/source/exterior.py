@@ -1261,37 +1261,276 @@ def flanks():
                     carbon,
                     [[q, (q[0], q[1], s * 756)] for q in outline + [outline[0]]],
                 )
-                patch(
+                # Carbon inner door with separate leather pads, slotted armrest and
+                # die-cast pull. Stations follow the driver's door in the launch image.
+                lining = mat("Carbon_twill_inner_door", "#25292c", 0.27, 0.31)
+                pad = mat("Door ivory leather", "#edf0ed", 0.012, 0.50)
+                rubber = mat("Door flock lining", "#111418", 0.03, 0.82)
+                alloy = mat("Brushed pull", "#aab0b5", 0.65, 0.32)
+                lever = mat("Door latch", "#434a50", 0.54, 0.34)
+
+                def depth(x, y):
+                    # All heights are measured inward from the 756 mm return plane.
+                    shoulder = 18 * bell((y - 680) / 56)
+                    bolster = 43 * bell((y - 347) / 59) * bell((x - 140) / 375)
+                    carrier = (
+                        86
+                        * ease((x - 164) / 240)
+                        * ease((754 - x) / 165)
+                        * ease((y - 290) / 110)
+                        * ease((655 - y) / 115)
+                    )
+                    reveal = 9 * bell((x + 44) / 195) * bell((y - 561) / 76)
+                    return 17 + shoulder + bolster + carrier + reveal
+
+                def card(t, f):
+                    x, y, _ = skin(t, f)
+                    edgefactor = ease(min(f * 11, (1 - f) * 10)) * ease(
+                        min(t * 17, (0.82 - t) * 15)
+                    )
+                    return x, y, s * (756 - depth(x, y) * edgefactor)
+
+                patch(D, "Door_Card", lining, card, ts, vals(0, 1, 79), s > 0)
+
+                def inner(x, y, extra=0):
+                    return x, y, s * (756 - depth(x, y) - extra)
+
+                def oval_panel(name, material, fn, outline, sections):
+                    # Ruled return with a small rolled edge. Scale factors progress
+                    # from the outer seal to the face of the upholstery.
+                    rows = []
+                    for f, h in sections:
+                        row = [fn(u * f, w * f, h) for u, w in outline]
+                        rows.append(row + [row[0]])
+                    grid(D, "Door_" + name + "__" + suffix, material, rows, s < 0)
+
+                def ellipse(name, material, cx, cy, dx, dy, power, fall, sections):
+                    def placement(u, w, h):
+                        return inner(cx + u, cy + w + fall * u, h)
+
+                    oval_panel(name, material, placement, loop2(0, 0, dx, dy, power, 56), sections)
+
+                # The upper insert tapers toward the latch. A second broad section
+                # forms the top of the handle, leaving a continuous cut-out underneath.
+                def pad_strip(name, material, stations):
+                    rows = []
+                    for x, y, h, e in stations:
+                        rows.append(
+                            [inner(x, y + h * a, e * b) for a, b in loop2(0, 0, 1, 1, 0.69, 22)]
+                        )
+                    sweep(
+                        D,
+                        "Door_" + name + "__" + suffix,
+                        material,
+                        [row if s < 0 else row[::-1] for row in rows],
+                        22,
+                    )
+
+                pad_strip(
+                    "Shoulder_pad",
+                    pad,
+                    [
+                        (-350, 690, 5, 4),
+                        (-347, 690, 15, 10),
+                        (-342, 690, 22, 12),
+                        (-331, 690, 29, 15),
+                        (-320, 690, 33, 17),
+                        (-299, 690, 36, 19),
+                        (-248, 686, 37, 22),
+                        (-192, 681, 34, 25),
+                        (-140, 676, 31, 23),
+                        (-89, 675, 27, 19),
+                        (-61, 674, 21, 15),
+                        (-49, 674, 15, 12),
+                        (-44, 674, 9, 7),
+                        (-42, 674, 3, 3),
+                    ],
+                )
+                pad_strip(
+                    "Handle_pad",
+                    pad,
+                    [
+                        (-290, 570, 3, 7),
+                        (-263, 571, 9, 13),
+                        (-209, 572, 14, 18),
+                        (-91, 577, 23, 24),
+                        (-16, 580, 29, 28),
+                        (51, 580, 34, 30),
+                        (109, 576, 31, 30),
+                        (156, 567, 25, 29),
+                        (201, 558, 19, 29),
+                        (233, 551, 13, 28),
+                        (252, 547, 9, 23),
+                    ],
+                )
+                # Small perforated grille at the top release, plus a recessed lower
+                # speaker. The perforation pattern is illustrative.
+                ellipse(
+                    "Release_recess",
+                    rubber,
+                    192,
+                    626,
+                    54,
+                    30,
+                    0.63,
+                    0.02,
+                    [(1, -2), (0.98, 3), (0.91, 6), (0.6, 6), (0.01, 5)],
+                )
+                ellipse(
+                    "Release",
+                    lever,
+                    209,
+                    628,
+                    29,
+                    17,
+                    0.59,
+                    0.13,
+                    [(1, 5), (0.99, 7), (0.91, 11), (0.65, 13), (0.02, 16)],
+                )
+                ellipse(
+                    "Release_tweeter",
+                    lever,
+                    165,
+                    626,
+                    20,
+                    24,
+                    0.87,
+                    0,
+                    [(1, 4), (0.93, 9), (0.4, 10), (0.01, 10)],
+                )
+                tube(
                     D,
-                    "Door_Card",
+                    "Door_Release_lip__",
+                    alloy,
+                    [inner(x, 641 + 0.1 * (x - 210), 15) for x in vals(187, 229, 14)],
+                    1.3,
+                    6,
+                )
+                ellipse(
+                    "Bass_surround",
                     edge,
-                    lambda t, f: (skin(t, f)[0], skin(t, f)[1], 756 * s),
-                    vals(0, 0.82, 12),
-                    vals(0, 1, 12),
-                    s > 0,
+                    40,
+                    447,
+                    126,
+                    37,
+                    0.82,
+                    0.16,
+                    [(1, 0), (0.97, 5), (0.95, 8), (0.74, 9), (0.45, 10), (0.01, 10)],
                 )
-                inset(
-                    D,
-                    "Door_Insert",
-                    mat("Door_Ivory", "#e1e4e6", 0.06, 0.5),
-                    loop2(69, 578, 248, 60, 0.55),
-                    lambda x, y, d: (x, y + 0.10 * x, s * (754 - d)),
-                    3,
+                ellipse(
+                    "Bass_mesh",
+                    rubber,
+                    40,
+                    447,
+                    119,
+                    33,
+                    0.82,
+                    0.16,
+                    [(1, 8), (0.94, 9), (0.82, 10), (0.61, 10.5), (0.3, 11), (0.01, 11.3)],
                 )
-                tube(
-                    D,
-                    "Door_Pull",
-                    metal,
-                    [(x, y, 738 * s) for x, y in [(-88, 468), (98, 527), (311, 554), (410, 605)]],
-                    13,
-                )
-                tube(
-                    D,
+                grille = []
+                holes = []
+                for cx, cy, r1, r2, step, h, fall in [
+                    (165, 626, 16, 19, 3.8, 11, 0),
+                    (40, 447, 110, 29, 6, 12, 0.16),
+                ]:
+                    for row in range(-5, 6):
+                        w = row * step * 0.85
+                        for col in range(-18, 19):
+                            u = (col + 0.5 * (row % 2)) * step
+                            if (u / r1) ** 2 + (w / r2) ** 2 >= 1:
+                                continue
+                            k = len(grille)
+                            for i in range(6):
+                                a = tau * i / 6
+                                grille.append(
+                                    inner(
+                                        cx + u + 0.275 * step * cos(a),
+                                        cy + w + u * fall + 0.275 * step * sin(a),
+                                        h,
+                                    )
+                                )
+                            holes.append(tuple(range(k, k + 6)))
+                mesh(D, "Door_Speaker_perforations", dark, grille, holes)
+                # Lower shelf, curved loop in brushed alloy and a tapered grip insert.
+                pad_strip(
                     "Armrest",
-                    carbon,
-                    [(x, y, 740 * s) for x, y in [(-114, 440), (89, 468), (257, 469), (420, 449)]],
-                    31,
+                    lining,
+                    [
+                        (-131, 396, 4, 12),
+                        (-103, 395, 14, 28),
+                        (-35, 404, 17, 32),
+                        (47, 415, 19, 38),
+                        (121, 428, 20, 43),
+                        (174, 441, 17, 45),
+                        (201, 450, 13, 41),
+                    ],
                 )
+                outline = [
+                    (-115, 405, 17, 2, 7),
+                    (-88, 404, 29, 5, 10),
+                    (-35, 409, 36, 6, 12),
+                    (46, 421, 40, 6.7, 13),
+                    (123, 434, 44, 7, 14),
+                    (160, 441, 47, 8, 15),
+                    (171, 444, 47, 8, 15),
+                    (183, 449, 48, 9, 16),
+                    (191, 453, 49, 10, 16),
+                    (206, 469, 49, 11, 16),
+                    (223, 496, 45, 11, 16),
+                    (238, 523, 40, 12, 16),
+                    (241, 530, 37, 12, 16),
+                    (242, 534, 35, 12, 16),
+                    (241, 540, 32, 12, 16),
+                    (238, 544, 30, 11, 15),
+                    (228, 550, 29, 7, 13),
+                    (195, 561, 28, 5, 12),
+                    (149, 578, 25, 4, 9),
+                    (118, 591, 21, 1, 5),
+                ]
+                sections = []
+                for j, (x, y, e, w, h) in enumerate(outline):
+                    pre = outline[max(0, j - 1)]
+                    nxt = outline[min(len(outline) - 1, j + 1)]
+                    a = atan2(nxt[1] - pre[1], nxt[0] - pre[0])
+                    sections.append(
+                        [
+                            inner(x - u * sin(a), y + u * cos(a), e + v)
+                            for u, v in loop2(0, 0, w, h, 0.66, 16)
+                        ]
+                    )
+                sweep(D, "Door_Pull", alloy, [row if s < 0 else row[::-1] for row in sections], 16)
+                # Finishing bead along the carbon sill and the cover for the folding
+                # mechanism. The cover stays with the door when it rotates clear.
+                tube(
+                    D,
+                    "Door_Card_lower_welt",
+                    edge,
+                    [inner(x, 333 - 20 * bell((x - 251) / 270), 4) for x in vals(-55, 554, 52)],
+                    2,
+                    6,
+                )
+                ellipse(
+                    "Hinge_cover",
+                    lining,
+                    472,
+                    439,
+                    171,
+                    127,
+                    0.56,
+                    0,
+                    [
+                        (1, -3),
+                        (0.985, 1),
+                        (0.94, 5),
+                        (0.86, 7),
+                        (0.72, 7),
+                        (0.5, 8),
+                        (0.27, 12),
+                        (0.02, 13),
+                    ],
+                )
+
         patch(
             B,
             "Side_Skirt",

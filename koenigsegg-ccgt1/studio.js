@@ -35,6 +35,11 @@ matchButton.addEventListener('click', () => {
   const option = angles.selectedOptions[0];
   if (!option) return;
   document.documentElement.dataset.matchView = option.label;
+  if (referenceViews.get(option.label)?.interior) {
+    delete document.documentElement.dataset.matchView;
+    location.hash='instruments';
+    return;
+  }
   location.hash = 'model';
   window.dispatchEvent(new CustomEvent('match-koenigsegg-view', {detail: option.label}));
 });
@@ -56,8 +61,8 @@ function showAngle() {
   photo.alt = 'Koenigsegg CCGT1 in Ghost Fibre, ' + option.label.toLowerCase() + ' view';
   const frame = referenceViews.get(option.label);
   const film = frame.sourceFrame;
-  document.getElementById('credit-label').textContent = film ? 'World premiere film · 2:16' : 'Images';
-  document.getElementById('credit-source').href = film || 'https://www.koenigsegg.com/model/CCGT1';
+  document.getElementById('credit-label').textContent = film ? 'World premiere film · 2:16' : frame.interior ? 'Chronocluster' : 'Images';
+  document.getElementById('credit-source').href = film || frame.sourcePhoto || 'https://www.koenigsegg.com/model/CCGT1';
   photo.width = frame.width;
   photo.height = frame.height;
   frameBox.style.setProperty('--photo-aspect', String(frame.width / frame.height));
@@ -89,7 +94,7 @@ document.getElementById('next-view').addEventListener('click', () => moveAngle(1
 async function loadAngles() {
   if (angles.length) return;
   try {
-    sourcePromise ??= fetch('./koenigsegg-views.json?v=ccgt1-6').then(response => {
+    sourcePromise ??= fetch('./koenigsegg-views.json?v=ccgt1-7').then(response => {
       if (!response.ok) throw new Error('Camera list unavailable');
       return response.json();
     });

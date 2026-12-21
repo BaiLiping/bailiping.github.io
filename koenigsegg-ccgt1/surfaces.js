@@ -97,6 +97,8 @@ export function finishSurfaces(model, length, paintGain, windowGain) {
       runningLights(m, length < 10 ? 1000 : 18);
       if (m.name === 'Glazing_skylight') intakeReflection(m,intake);
       finishGrain(m, length < 10 ? 1000 : 18);
+      if (/^(Footwell carpet|Carbon_twill_inner_cell|Carbon_twill_inner_door|Carbon_twill_cockpit|Dash Alcantara|Graphite Alcantara|Satin vent trim|Speaker shadow)/i.test(m.name))
+        cabinLight(m);
       if (paint.test(m.name) || /Carbon_twill|carbon inlet|braided cable|carbon . cockpit/i.test(m.name)) finishWeave(m, paint.test(m.name));
     }
     const glass = glazing.test(m.name);
@@ -148,6 +150,8 @@ function finishGrain(m, millimetres) {
     pitch = 1.25; strength = .135;
   } else if (/leather|vinyl|cabin_seat_insert/i.test(m.name) && !/seam|thread|welt/i.test(m.name)) {
     pitch = 1.65; strength = .105;
+  } else if (/alcantara/i.test(m.name)) {
+    pitch = 1.53; strength = .30;
   } else if (/carpet/i.test(m.name)) {
     pitch = 2.4; strength = .24;
   } else if (/Trofeo|EPDM|boot|rubber[ _]hose/i.test(m.name)) {
@@ -188,6 +192,11 @@ function finishGrain(m, millimetres) {
           float grain = weight * grainStrength * grainValue(grainPoint);
           roughnessFactor = clamp(roughnessFactor + grain, .05, 1.);
           diffuseColor.rgb *= 1. + grain;
+          ${/alcantara/i.test(m.name) ? `
+            float nap = .34*grainValue(grainPoint*.144)+.31*grainValue(grainPoint*.032);
+            diffuseColor.rgb *= 1.+nap;
+            roughnessFactor = clamp(roughnessFactor+.145*nap,.48,1.);
+          ` : ''}
         }
       }`);
   };
@@ -305,5 +314,29 @@ function intakeReflection(m,intake) {
       }
       #include <opaque_fragment>
     `);
+  };
+}
+
+// Window light falls away below the dashboard. Use the actual height of
+// the trim to keep the treatment smooth across the edge of the footwell.
+function cabinLight(m) {
+  const compile = m.onBeforeCompile;
+  const key = m.customProgramCacheKey();
+  m.customProgramCacheKey = () => key + '|interior-light';
+  m.onBeforeCompile = function(shader,renderer) {
+    compile.call(this,shader,renderer);
+    shader.vertexShader = 'varying float trimHeight;\n'+
+      shader.vertexShader.replace('#include <project_vertex>', `
+        #include <project_vertex>
+        trimHeight = (modelMatrix*vec4(transformed,1.)).y * 18.;
+      `);
+    shader.fragmentShader='varying float trimHeight;\n'+
+      shader.fragmentShader.replace('#include <opaque_fragment>', `
+        {
+          float exposed = smoothstep(145.,735.,trimHeight);
+          outgoingLight *= .14+.86*exposed;
+        }
+        #include <opaque_fragment>
+      `);
   };
 }

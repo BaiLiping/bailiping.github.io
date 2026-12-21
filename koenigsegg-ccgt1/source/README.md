@@ -2,7 +2,7 @@
 
 The [interactive model](https://bailiping.com/koenigsegg-ccgt1/) depicts Koenigsegg’s [August 2026 launch car](https://news.cision.com/koenigsegg/r/the-new-koenigsegg-ccgt1%2Cc4382728). The date in the title identifies its unveiling. The left-hand-drive configuration has the removable hardtop, silver five-spoke wheels and sequential shifter. No particular delivery market or chassis number is assumed.
 
-This is an independent reconstruction. The [manufacturer gallery](https://www.koenigsegg.com/model/CCGT1) and launch photographs guide the shell, lamps, aero parts, wheels and trim. No complete public turntable, dimensioned factory body drawing or freely reusable Koenigsegg CAD release was located. The twelve exterior views include eleven launch images and a straight-down frame from the premiere. The interior, suspension, drivetrain and gearbox references are described in [cabin notes](cabin-notes.md) and [mechanical notes](mechanical-notes.md). The launch images are credited to Koenigsegg Automotive AB.
+This is an independent reconstruction. The [manufacturer gallery](https://www.koenigsegg.com/model/CCGT1) and launch photographs guide the shell, lamps, aero parts, wheels and trim. No complete public turntable, dimensioned factory body drawing or freely reusable Koenigsegg CAD release was located. The thirteen views include eleven exterior launch images, a straight-down frame from the premiere and a close-up of the instruments. The interior, suspension, drivetrain and gearbox references are described in [cabin notes](cabin-notes.md) and [mechanical notes](mechanical-notes.md). The launch images are credited to Koenigsegg Automotive AB.
 
 ## Model and dimensions
 
@@ -23,7 +23,13 @@ Open **Controls** to choose the [left hinge](https://bailiping.com/koenigsegg-cc
 
 The door rig follows [Koenigsegg’s description](https://www.koenigsegg.com/dihedral-synchro-helix-doors) and the linkage in [EP 3 511 500 A1, figures 3c–3h](https://data.epo.org/publication-server/rest/v1.2/publication-dates/20190717/patents/EP3511500NWA1/document.pdf#page=9). The fixed base, crank and follower carry a moving bearing. The door rolls about that bearing. The dimensions, rotary drive ratio, damper and cable attachments are inferred from the launch images. The rig uses a prescribed rotation in place of a simulated gear train. Run `node source/linkage-check.mjs` from the viewer directory to compare the arm endpoints and bearing on both sides at 201 positions. This checks joint alignment only. The model has no collision solver.
 
-The Blender master contains the closed geometry at full size. The viewer drives the crank, follower and door pivots with [hinges.js](../hinges.js). The generated GLB contains the ambient occlusion attribute used by [surfaces.js](../surfaces.js). The model contains 1,698 mesh objects and 1,691,363 triangles before Draco compression.
+The Blender master contains the closed geometry at full size. The viewer drives the crank, follower and door pivots with [hinges.js](../hinges.js). The generated GLB contains the ambient occlusion attribute used by [surfaces.js](../surfaces.js). The model contains 1,920 mesh objects and 1,958,334 triangles before Draco compression.
+
+## Cabin view
+
+[Driver’s seat](https://bailiping.com/koenigsegg-ccgt1/#cabin) sets the eye in the left seat. Drag to turn your head and zoom to change the lens. Press **0** to restore the initial view. In **Controls**, choose [Dashboard](https://bailiping.com/koenigsegg-ccgt1/#cockpit), [Instruments](https://bailiping.com/koenigsegg-ccgt1/#instruments), [Centre console](https://bailiping.com/koenigsegg-ccgt1/#shifter) or [Seats and belts](https://bailiping.com/koenigsegg-ccgt1/#seats). The instruments show the car parked and the screen shows the startup emblem. These are static displays.
+
+The [instrument comparison](https://bailiping.com/koenigsegg-ccgt1/?frame=12&compare=1#koenigsegg-views) uses the factory detail photograph and the calibrated perspective of the assembled cluster. **Match in 3D** opens a slightly wider interior view so the wheel and paddles remain visible. The twelve exterior cameras remain unchanged. See [cabin notes](cabin-notes.md) for the references and reconstruction limits.
 
 ## Mechanical views
 
@@ -89,6 +95,6 @@ The [front](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg
 
 ## Photo comparison
 
-[Inventory](inventory.json) records the source URLs and original filenames used in the working archive. [Cameras](cameras.json) contains the estimated camera parameters and landmark errors in native pixels. The projection uses a centred perspective camera and a separate roll angle. The stored residuals describe the original camera calibration. The profile measurements above compare the exported geometry directly with the photograph.
+[Inventory](inventory.json) records the source URLs and original filenames used in the working archive. [Cameras](cameras.json) contains the estimated camera parameters and landmark errors in native pixels. The projection uses a centred perspective camera and a separate roll angle. The stored residuals describe the original camera calibration. The profile measurements above document the earlier exterior update.
 
-[Frame review](frame-review.json) records the inspected features and limits of each view for GLB revision d7ff7ccea948. Eight views supported the listed checks and four had limited evidence or residual alignment differences. No selected view remains pending. The 104 other records cover duplicates, alternate crops, design studies and detail references kept outside the public comparison. Use [Compare](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg-views) to inspect a view with the slider. Match in 3D carries the same pose back into the viewer.
+[Frame review](frame-review.json) records the inspected features and limits of each view for GLB revision 424744778989. Nine views supported the listed checks and four had limited evidence or residual alignment differences. No selected view remains pending. The 118 other records cover duplicates, alternate crops, design studies and detail references kept outside the public comparison. Use [Compare](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg-views) to inspect a view with the slider. Match in 3D carries the same pose back into the viewer.

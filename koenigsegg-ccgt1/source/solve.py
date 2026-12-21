@@ -433,6 +433,75 @@ def overhead_fit(xyz, target):
     )
 
 
+def cluster_camera(frame, announce=True):
+    # Approximate dial centres, bezel, wheel rim and horn pad in millimetres.
+    # Factory instrument photograph, 1090 x 654 working copy.
+    picks = [
+        ("left hub", (259, 653, -418), (242, 372)),
+        ("right hub", (259, 653, -272), (817, 372)),
+        ("left rim", (269, 696, -418), (242, 199)),
+        ("right rim", (269, 696, -272), (817, 199)),
+        ("G meter", (269, 693, -345), (544, 215)),
+        ("hub crown", (132, 683, -345), (544, 483)),
+        ("rim inner", (178, 757, -345), (545, 92)),
+    ]
+    xyz = np.array([p for k, p, q in picks])
+    target = np.array([q for k, p, q in picks])
+
+    def delta(p):
+        y, z, pitch, f = p
+        eye = np.array([-315, y, z])
+        direction = np.array([cos(pitch), sin(pitch), 0])
+        right = np.array([0, 0, 1.0])
+        up = np.cross(right, direction)
+        uv = np.stack(((xyz - eye) @ right, -(xyz - eye) @ up), axis=1) * f / ((xyz - eye) @ direction)[
+            :, None
+        ] + [545, 327]
+        return (uv - target).ravel()
+
+    result = least_squares(
+        delta, [907, -343, -0.405, 2490], bounds=([820, -351, -0.55, 1800], [939, -339, -0.28, 3000])
+    )
+    y, z, pitch, f = result.x
+    eye = np.array([-315, y, z])
+    d = (259 + 315) / cos(pitch)
+    aim = eye + np.array([cos(pitch), sin(pitch), 0]) * d
+    width, height = frame["width"], frame["height"]
+    scale = width / 1090
+    viewer = dict(
+        theta=pi,
+        phi=pi / 2 + pitch,
+        roll=0.0,
+        radius=d * 327 / (18 * f * tan(pi / 12)),
+        fov=degrees(2 * atan(327 / f)),
+        center=list(aim / 18),
+    )
+    errors = np.linalg.norm(delta(result.x).reshape(-1, 2), axis=1) * scale
+    if announce:
+        print(frame["id"], "eye", eye, "aim", aim, viewer, "median error", np.median(errors))
+    return dict(
+        viewer=viewer,
+        revision="ccgt1-chronocluster-r9",
+        solved=dict(
+            position=list(eye / 18),
+            target=list(aim / 18),
+            roll=0.0,
+            width=width,
+            height=height,
+            fy=f * scale,
+            cx=width / 2,
+            cy=height / 2,
+            crop=None,
+            projection="centred perspective",
+            units="18 mm",
+            state="parked",
+        ),
+        anchors=[n for n, p, q in picks],
+        checks=["paddle slots", "auxiliary gauges", "speedometer"],
+        residuals_px={n: round(float(err), 2) for (n, p, q), err in zip(picks, errors)},
+    )
+
+
 def solve(i, f, verbose=False):
     wh, start, anchors = picks[i]
     target = np.array(list(anchors.values()))
@@ -567,8 +636,9 @@ def solve(i, f, verbose=False):
 def main():
     inv = json.loads((ROOT / "inventory.json").read_text())
     frames = sorted((f for f in inv["frames"] if f["id"].startswith("view-")), key=lambda f: f["id"])
-    assert len(frames) == len(picks)
-    cams = {f["id"]: solve(i, f, "-v" in sys.argv) for i, f in enumerate(frames)}
+    assert len(frames) == len(picks) + 1 and frames[-1]["id"] == "view-12"
+    cams = {f["id"]: solve(i, f, "-v" in sys.argv) for i, f in enumerate(frames[:-1])}
+    cams["view-12"] = cluster_camera(frames[-1])
     listing = [
         dict(
             label=f["view"],
@@ -579,6 +649,7 @@ def main():
         )
         for f in frames
     ]
+    listing[12].update(interior=True, sourcePhoto=frames[12]["original_url"])
     listing[11]["sourceFrame"] = frames[11]["original_url"]
     (ROOT / "cameras.json").write_text(json.dumps(cams, indent=2) + "\n")
     dest = ROOT / "site" / "koenigsegg-ccgt1"

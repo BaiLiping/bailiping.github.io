@@ -972,5 +972,65 @@
       "wingL": 39.67,
       "wingR": 31.38
     }
+  },
+  "view-12": {
+    "viewer": {
+      "theta": 3.141592653589793,
+      "phi": 1.1633604073082437,
+      "roll": 0.0,
+      "radius": 17.399075400341253,
+      "fov": 15.29017811042724,
+      "center": [
+        14.38888888888889,
+        36.968433380394124,
+        -19.052666287872874
+      ]
+    },
+    "revision": "ccgt1-chronocluster-r9",
+    "solved": {
+      "position": [
+        -17.5,
+        50.731236008223576,
+        -19.052666287872874
+      ],
+      "target": [
+        14.38888888888889,
+        36.968433380394124,
+        -19.052666287872874
+      ],
+      "roll": 0.0,
+      "width": 5000,
+      "height": 3000,
+      "fy": 11174.887899663583,
+      "cx": 2500.0,
+      "cy": 1500.0,
+      "crop": null,
+      "projection": "centred perspective",
+      "units": "18 mm",
+      "state": "parked"
+    },
+    "anchors": [
+      "left hub",
+      "right hub",
+      "left rim",
+      "right rim",
+      "G meter",
+      "hub crown",
+      "rim inner"
+    ],
+    "checks": [
+      "paddle slots",
+      "auxiliary gauges",
+      "speedometer"
+    ],
+    "residuals_px": {
+      "left hub": 59.0,
+      "right hub": 11.29,
+      "left rim": 43.72,
+      "right rim": 29.02,
+      "G meter": 34.01,
+      "hub crown": 61.84,
+      "rim inner": 67.63
+    }
   }
 }

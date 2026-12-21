@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="modulepreload" href="./vendor/three-r170.js?v=ccgt1-6">
+  <link rel="modulepreload" href="./vendor/three-r170.js?v=ccgt1-7">
   <script>
     if (location.hash === '#koenigsegg-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './ccgt1.glb?v=ccgt1-6';
+    const modelFile = overrideModel || './ccgt1.glb?v=ccgt1-7';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -15,26 +15,26 @@
     preload.href = modelFile;
     document.head.append(preload);
   </script>
-  <meta name="site-map-summary" content="Inspect the CCGT1’s V8 and wiring, rotate the nine-speed gear train, and compare the model with 12 factory views including a direct overhead frame.">
+  <meta name="site-map-summary" content="Inspect the CCGT1’s V8 and wiring, rotate the nine-speed gear train, and compare the model with 13 factory views including the instruments and a direct overhead frame.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="2026 Koenigsegg CCGT1">
   <meta property="og:url" content="https://bailiping.com/koenigsegg-ccgt1/">
-  <meta property="og:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=10d4287f2a">
+  <meta property="og:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=1954ee0e82">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2026 Koenigsegg CCGT1 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2026 Koenigsegg CCGT1">
-  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=10d4287f2a">
+  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=1954ee0e82">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2026 Koenigsegg CCGT1 3D model">
   <link rel="canonical" href="https://bailiping.com/koenigsegg-ccgt1/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2026 Koenigsegg CCGT1 | Bai Liping</title>
-  <link rel="stylesheet" href="./studio.css?v=ccgt1-6">
+  <link rel="stylesheet" href="./studio.css?v=ccgt1-7">
 </head>
 <body>
-  <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">This model requires JavaScript. <a href="./preview.jpg?v=ccgt1-6">View the CCGT1 still</a> · <a href="/cars/">Back to Cars</a></p></noscript>
+  <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">This model requires JavaScript. <a href="./preview.jpg?v=ccgt1-7">View the CCGT1 still</a> · <a href="/cars/">Back to Cars</a></p></noscript>
   <header id="studio-header">
     <div class="identity"><a class="cars-back" href="/cars/" aria-label="Back to Cars">‹ Cars</a><h1>2026 Koenigsegg CCGT1</h1><span class="finish"><i aria-hidden="true"></i><span>Ghost Fibre</span></span></div>
     <nav class="mode-switch" aria-label="Model and photographs">
@@ -42,7 +42,7 @@
       <a href="#koenigsegg-views">Koenigsegg views</a>
     </nav>
   </header>
-  <section id="photo-room" aria-label="Koenigsegg exterior views" hidden>
+  <section id="photo-room" aria-label="Koenigsegg factory views" hidden>
     <figure>
       <div class="photo-frame">
         <img id="photo" width="5000" height="3000" alt="">
@@ -57,9 +57,9 @@
     </figure>
     <div id="photo-footer">
       <div class="photo-tools">
-        <button id="previous-view" type="button" aria-label="Previous exterior view">‹</button>
-        <select id="photo-angle" aria-label="Exterior camera angle"></select>
-        <button id="next-view" type="button" aria-label="Next exterior view">›</button>
+        <button id="previous-view" type="button" aria-label="Previous factory view">‹</button>
+        <select id="photo-angle" aria-label="Factory camera angle"></select>
+        <button id="next-view" type="button" aria-label="Next factory view">›</button>
         <button type="button" id="compare-view" aria-pressed="false" aria-controls="comparison-controls" disabled>Compare</button>
         <button id="match-view" type="button" disabled>Match in 3D</button>
       </div>
@@ -118,6 +118,15 @@
             <button type="button" data-panel="roof" aria-pressed="false" aria-keyshortcuts="O" disabled>Lift roof</button>
             <button type="button" data-panel="wing" aria-pressed="false" aria-keyshortcuts="A" disabled>Air brake</button>
           </div>
+          <h2 class="inspection-title">Inside the cabin</h2>
+          <div class="panel-buttons cabin-views">
+            <button type="button" data-cabin="cabin">Driver’s seat</button>
+            <button type="button" data-cabin="cockpit">Dashboard</button>
+            <button type="button" data-cabin="instruments">Instruments</button>
+            <button type="button" data-cabin="shifter">Centre console</button>
+            <button type="button" data-cabin="seats">Seats &amp; belts</button>
+            <a class="compare-dials" href="?frame=12&amp;compare=1#koenigsegg-views">Compare dials</a>
+          </div>
           <h2 class="inspection-title">Close-ups</h2>
           <div class="panel-buttons close-ups">
             <button type="button" data-detail="hinge">Left door hinge</button>
@@ -137,6 +146,7 @@
           <a class="top-view" href="?frame=11&amp;compare=1#koenigsegg-views">Compare with the factory overhead view</a>
           <p id="info">2026 CCGT1 · Ghost Fibre</p>
           <details class="notes"><summary>Gestures and shortcuts</summary>
+            <p>In Cabin view, drag to look around or select a view under Inside the cabin. Press 0 to centre it and restore zoom.</p>
             <p>Click a panel to move it. Double-click a part for x-ray. Drag an assembly to detach it. Alt-drag moves a single part. On touchscreens, hold the part before dragging.</p>
             <p>In Gear train, choose 1–9 or reverse and press Rotate. Orange shows the first stage, teal the second. The readout gives tooth counts and the input to output speed ratio before the final drive.</p>
             <p><a href="#assembly">Play the assembly sequence</a></p>
@@ -153,6 +163,10 @@
             <a href="https://data.epo.org/publication-server/rest/v1.2/publication-dates/20190717/patents/EP3511500NWA1/document.pdf#page=9">Hinge drawings · EP 3 511 500 A1</a><br>
             <a href="https://www.youtube.com/watch?v=j2LBi_krBZw&amp;t=233s">Wing, rear deck and diffuser · DragTimes</a><br>
             <a href="https://www.youtube.com/watch?v=gYQokdqN0rU&amp;t=1296s">Rear lighting sequence · Shmee150</a><br>
+            <p>The illuminated instruments and touchscreen show a parked example. The driver has the optional padded harness. The passenger uses a three-point belt.</p>
+            <a href="https://www.youtube.com/watch?v=XHf6PUsb1eE&amp;t=233s">Cockpit and ignition · Koenigsegg</a><br>
+            <a href="https://mb.cision.com/Public/18511/4382728/864d2ae9d247b030_org.png">Chronocluster · Koenigsegg</a><br>
+            <a href="https://www.youtube.com/watch?v=j2LBi_krBZw&amp;t=756s">Driver’s view · DragTimes</a><br>
             <a href="https://www.koenigsegg.com/engines">Engine hardware · Koenigsegg</a><br>
             <p>The V8 powers the rear wheels. The wheel animation shows all four tyres rolling. Gear teeth follow the example in Koenigsegg’s patent. Production ratios and wire routes are unconfirmed. Rotation illustrates steady engagement at reduced speed.</p>
             <a href="https://patents.google.com/patent/EP4191093B1/en">Multi-shaft gearbox · EP 4 191 093 B1</a><br>
@@ -164,7 +178,7 @@
             <a href="https://www.roadandtrack.com/new-cars/car-technology/a27029039/koenigsegg-jesko-engine-explained/">V8 assembly photographs · Road &amp; Track</a><br>
             <a href="https://www.koenigsegg.com/triplex">Triplex suspension · Koenigsegg</a><br>
             <a href="https://supercarblondie.com/koenigsegg-ccgt1-supercar-blondie-review/">CCGT1 engine bay · Supercar Blondie</a><br>
-            <a href="#rear">Rear three-quarter view</a> · <a href="./ccgt1.glb?v=ccgt1-6" download>Download GLB</a> · <a href="./source/CCGT1.blend?v=ccgt1-6" download>Blender master</a>
+            <a href="#rear">Rear three-quarter view</a> · <a href="./ccgt1.glb?v=ccgt1-7" download>Download GLB</a> · <a href="./source/CCGT1.blend?v=ccgt1-7" download>Blender master</a>
           </div></details>
         </section>
       </details>
@@ -172,12 +186,12 @@
     </div>
   </div>
   <script type="module">
-    import { referenceViews } from './studio.js?v=ccgt1-6';
-    import { studioLights, createStudioFloor, backdrop } from './lighting.js?v=ccgt1-6';
-    import { inspector, description as gearDescription } from './drive.js?v=ccgt1-6';
-    import { doorHinges, rearLifts } from './hinges.js?v=ccgt1-6';
-    import { finishSurfaces } from './surfaces.js?v=ccgt1-6';
-    import * as THREE from './vendor/three-r170.js?v=ccgt1-6';
+    import { referenceViews } from './studio.js?v=ccgt1-7';
+    import { studioLights, createStudioFloor, backdrop } from './lighting.js?v=ccgt1-7';
+    import { inspector, description as gearDescription } from './drive.js?v=ccgt1-7';
+    import { doorHinges, rearLifts } from './hinges.js?v=ccgt1-7';
+    import { finishSurfaces } from './surfaces.js?v=ccgt1-7';
+    import * as THREE from './vendor/three-r170.js?v=ccgt1-7';
     const { GLTFLoader, DRACOLoader } = THREE;
     const MODEL_URL = modelFile;
     const review = new URLSearchParams(location.search).get('review') === '1';
@@ -193,7 +207,7 @@
     function showFallback(message) {
       loaderEl.classList.add('failed');
       const poster = loaderEl.querySelector('img');
-      poster.src = './preview.jpg?v=ccgt1-6';
+      poster.src = './preview.jpg?v=ccgt1-7';
       poster.hidden = false;
       loadStatus.textContent = message;
       const link = document.createElement('a');
@@ -340,7 +354,11 @@
       [/Roof_Scoop/i, 'Roof scoop', 'Supplies the oil and damper coolers'],
       [/KSS_/i, 'Sequential shifter', 'Operates the nine-speed Light Speed Transmission'],
       [/Chronocluster_/i, 'Instrument cluster', 'Analogue dials with a central G-meter'],
-      [/Harness_/i, 'Seat harness', 'Six-point harness option'],
+      [/Harness_Outboard/i,'Seat belt','Three-point belt'],
+      [/Harness_/i, 'Seat harness', 'Six-point harness option for the driver'],
+      [/Console_Starter|Ignition_Toggle/i,'Ignition and start','Guarded toggle and separate starter'],
+      [/Dash_Speaker/i,'Dashboard speaker','Perforated cover'],
+      [/Pedal_/i,'Pedal box','Clutch for pulling away, brake and accelerator'],
       [/Steering_/i, 'Steering wheel', 'Paddles operate the nine-speed transmission'],
       [/Seat_/i, 'Sport bucket seat', 'Carbon-fibre shell with memory foam'],
       [/Windscreen/i, 'Windscreen', 'Wraparound glazing'],
@@ -553,6 +571,7 @@
       button.addEventListener('click', () => runCommand(button.dataset.command));
     }
     function setExplosion(amount) {
+      clearCabinHash();
       if (inspection) { leaveDetail(); state.targetRadius = exteriorView.radius; }
       if (amount > 0 && (state.interiorView || selectedView || !state.explodeTarget)) {
         selectedView = null;
@@ -757,11 +776,12 @@
         explosionButton.disabled = !pivots.Pivot_Body_Assembly;
         if (overrideModel) {
           document.querySelector('.close-ups').hidden = true;
-          document.querySelector('.inspection-title').hidden = true;
+          document.querySelectorAll('.inspection-title,.cabin-views').forEach(el=>el.hidden=true);
         }
         details = inspector({parts:allPickableMeshes, clearHover:()=>setHoverMesh(null,0,0), wake, selectView:inspectPart});
         state.loaded = true;
-        if (inspections[location.hash.slice(1)]) inspectPart(location.hash.slice(1));
+        if (Object.hasOwn(cabinViews,location.hash.slice(1))) chooseCabin(location.hash.slice(1));
+        else if (inspections[location.hash.slice(1)]) inspectPart(location.hash.slice(1));
         if (document.documentElement.dataset.matchView) matchKoenigseggView(document.documentElement.dataset.matchView);
         document.getElementById('match-view').disabled = !!overrideModel;
         document.getElementById('compare-view').disabled = !!overrideModel;
@@ -944,8 +964,8 @@
         prevPointerX = e.clientX;
         prevPointerY = e.clientY;
         if (state.interiorView) {
-          state.cabinYaw = THREE.MathUtils.clamp(state.cabinYaw + dx * 0.005, -Math.PI, Math.PI);
-          state.cabinPitch = THREE.MathUtils.clamp(state.cabinPitch + dy * 0.004, -0.98, 1.15);
+          state.cabinYaw = THREE.MathUtils.euclideanModulo(state.cabinYaw + dx * .005 + Math.PI, 2*Math.PI) - Math.PI;
+          state.cabinPitch = THREE.MathUtils.clamp(state.cabinPitch + dy * 0.004, -1.50-THREE.MathUtils.degToRad(cabinPose.pitch), 1.50-THREE.MathUtils.degToRad(cabinPose.pitch));
         } else {
           state.targetTheta -= dx * 0.0065;
           state.targetPhi = THREE.MathUtils.clamp(state.targetPhi - dy * 0.006, 0.008, Math.PI * 0.485);
@@ -1139,6 +1159,8 @@
       if (state.loaded && location.hash === '#rear') showRearView();
     });
     window.addEventListener('hashchange', () => {
+      if (Object.hasOwn(cabinViews,location.hash.slice(1))) chooseCabin(location.hash.slice(1));
+      else if (state.interiorView && location.hash === '#model') runCommand('r');
       if (inspections[location.hash.slice(1)]) inspectPart(location.hash.slice(1));
       else if (inspection && location.hash === '#model') runCommand('r');
       if (state.loaded && location.hash === '#top') showTopView();
@@ -1160,20 +1182,15 @@
         togglePanel({ '1': 'doorL', '2': 'doorR', l: 'lid', f: 'hood', o: 'roof', a: 'wing' }[k]);
       } else if (k === 'i') {
         selectedView = null;
-        // Enter at eye level and retain the current position of both doors.
-        state.interiorView = !state.interiorView;
-        if (state.interiorView) {
-          state.explodeTarget = 0.0;
-          state.xrayTarget = 0.0;
-          state.cabinYaw = state.cabinPitch = 0;
-          state.targetTheta = Math.atan2(-180, -610);
-          state.targetPhi = Math.acos(270 / (cabinRadius * 18));
-          state.targetRadius = cabinRadius;
-        } else {
-          state.targetTheta = exteriorView.theta;
-          state.targetPhi = exteriorView.phi;
-          state.targetRadius = exteriorView.radius;
+        if (!state.interiorView) {
+          chooseCabin('cabin');
+          return;
         }
+        clearCabinHash();
+        state.interiorView = false;
+        state.targetTheta = exteriorView.theta;
+        state.targetPhi = exteriorView.phi;
+        state.targetRadius = exteriorView.radius;
         wake(true);
       } else if (k === 'e') {
         setExplosion(state.explodeTarget < 0.2 ? 0.55 : (state.explodeTarget < 0.85 ? 1 : 0));
@@ -1188,6 +1205,7 @@
         state.spinMode = !state.spinMode;
         wake(true);
       } else if (k === 'r') {
+        clearCabinHash();
         setHoverMesh(null, 0, 0);
         selectedView = null;
         state.explodeTarget = 0.0;
@@ -1215,6 +1233,7 @@
         zoomTo(state.targetRadius * 1.16);
         wake(false);
       } else if (k === '0') {
+        if (state.interiorView) state.cabinYaw = state.cabinPitch = 0;
         state.targetRadius = state.interiorView ? cabinRadius : inspection?.radius ?? exteriorView.radius;
         wake(false);
       }
@@ -1245,6 +1264,8 @@
       if (!state.loaded) return;
       for (const button of panelButtons) button.setAttribute('aria-pressed', String(!!state[button.dataset.panel + 'Target']));
       barEl.classList.toggle('in-cabin', state.interiorView);
+      for (const b of document.querySelectorAll('[data-cabin]'))
+        b.setAttribute('aria-pressed',String(state.interiorView && cabinViews[b.dataset.cabin]===cabinPose));
       document.querySelector('[data-command="i"]').setAttribute('aria-pressed', String(state.interiorView));
       const showingExplosion = intro ? intro.elapsed <= introHoldMs : state.explodeTarget > 0.05;
       explosionButton.setAttribute('aria-pressed', String(showingExplosion));
@@ -1289,9 +1310,53 @@
     const FOCUS_EXTERIOR = new THREE.Vector3(4.5, 27.5, 0);
     const TOP_CENTER = new THREE.Vector3(0, 35, 0);
     const REAR_CENTER = new THREE.Vector3(-4, 33, 0);
-    const FOCUS_INTERIOR = new THREE.Vector3(300, 630, -165).divideScalar(18);
-    const cabinRadius = Math.hypot(610, 270, 180) / 18;
+    // All eye positions are in the same full-size, Y-up space as the
+    // cabin model. Zoom changes the lens while the eye stays in the car.
+    const cabinViews = {
+      cabin: {eye:[-292,863,-345], yaw:10, pitch:-23.5, vertical:64, horizontal:62},
+      cockpit: {eye:[-381,836,0], yaw:0, pitch:-11, vertical:70, horizontal:85},
+      instruments: {eye:[-315,913.16,-342.95], yaw:0, pitch:-23.345, vertical:19, horizontal:28},
+      shifter: {eye:[-239,801,-282], yaw:36, pitch:-26, vertical:63, horizontal:38},
+      seats: {eye:[438,923,0], yaw:180, pitch:-16, vertical:62, horizontal:82}
+    };
+    let cabinPose = cabinViews.cabin;
+    const cabinRadius = 36;
+    const FOCUS_INTERIOR = new THREE.Vector3();
     const cabinUp = new THREE.Vector3(0, 1, 0);
+    function chooseCabin(key) {
+      if (!state.loaded || !Object.hasOwn(cabinViews,key)) return;
+      stopIntro();
+      leaveDetail();
+      setHoverMesh(null,0,0);
+      selectedView = null;
+      state.interiorView = true;
+      state.cabinYaw = state.cabinPitch = 0;
+      state.explode = state.explodeTarget = state.xray = state.xrayTarget = 0;
+      state.cabinBlend = 1;
+      state.frontLens = state.rearLens = 0;
+      cabinPose = cabinViews[key];
+      const yaw = THREE.MathUtils.degToRad(cabinPose.yaw);
+      const pitch = THREE.MathUtils.degToRad(cabinPose.pitch);
+      const direction = new THREE.Vector3(Math.cos(pitch)*Math.cos(yaw),Math.sin(pitch),Math.cos(pitch)*Math.sin(yaw));
+      FOCUS_INTERIOR.fromArray(cabinPose.eye).divideScalar(18).addScaledVector(direction,cabinRadius);
+      state.theta = state.targetTheta = Math.atan2(-direction.z,-direction.x);
+      state.phi = state.targetPhi = Math.acos(-direction.y);
+      state.radius = state.targetRadius = cabinRadius;
+      state.targetCenter.copy(FOCUS_INTERIOR);
+      lensFov = null;
+      if (location.hash !== '#'+key) history.replaceState(null,'','#'+key);
+      updateHudText();
+      wake(true);
+    }
+    function clearCabinHash() {
+      if (Object.hasOwn(cabinViews,location.hash.slice(1))) history.replaceState(null,'','#model');
+    }
+    for (const button of document.querySelectorAll('[data-cabin]')) {
+      button.addEventListener('click',()=>{
+        document.getElementById('more').open=false;
+        chooseCabin(button.dataset.cabin);
+      });
+    }
     let wasMoving = false;
     let lastShadowTime = -Infinity;
     let shadowDirty = true;
@@ -1539,8 +1604,8 @@
       // A side-window fill reveals the grain on surfaces facing away from the windscreen.
       rimLight.intensity = THREE.MathUtils.lerp(exteriorRimGain, 1.79, state.cabinBlend);
       keyLight.intensity = THREE.MathUtils.lerp(exteriorKeyGain, 1.42, state.cabinBlend);
-      scene.environmentIntensity = exteriorEnvironmentGain + .08 * state.cabinBlend;
-      renderer.toneMappingExposure = .95 + .27 * state.cabinBlend + (inspection ? .12 : 0);
+      scene.environmentIntensity = exteriorEnvironmentGain - .23 * state.cabinBlend;
+      renderer.toneMappingExposure = .95 + .13 * state.cabinBlend + (inspection ? .12 : 0);
       // Keep the exterior lens while parts move through the assembly.
       state.frontLens = state.frontLens + (frontLensTarget() - state.frontLens) * cameraDamp;
       state.rearLens += (Number(selectedView === 'rear') - state.rearLens) * cameraDamp;
@@ -1567,7 +1632,8 @@
       const effRadius = THREE.MathUtils.lerp(assembledRadius, explodedRadius, state.explode);
       // At the driver's eye point, widen the lens on portrait screens instead of
       // backing the camera out through the seat or the rear glass.
-      const cabinLens = Math.max(Math.tan(THREE.MathUtils.degToRad(68 / 2)), Math.tan(0.60) / camera.aspect);
+      const cabinLens = Math.max(Math.tan(THREE.MathUtils.degToRad(cabinPose.vertical/2)),
+        Math.tan(THREE.MathUtils.degToRad(cabinPose.horizontal/2))/camera.aspect);
       const cabinFov = THREE.MathUtils.radToDeg(2 * Math.atan(cabinLens * Math.min(1, state.radius / cabinRadius)));
       // A matched photo keeps its camera distance and perspective on every screen.
       const targetHeight = THREE.MathUtils.lerp(photoPose ? photoFraming.height : 1 / exteriorScale, 1, state.explode);
@@ -1585,7 +1651,7 @@
       else if (camera.view?.enabled) camera.clearViewOffset();
       // Keep sub-millimetre trim and shut lines distinct in the long-lens profile.
       // Return to a short clip plane in the cockpit and during close inspection.
-      const near = THREE.MathUtils.clamp((effRadius - 185) * .19, 1, 150);
+      const near = THREE.MathUtils.lerp(THREE.MathUtils.clamp((effRadius - 185) * .19, 1, 150),.26,state.cabinBlend);
       const far = Math.max(4000, effRadius + 1200);
       if (Math.abs(camera.fov - fov) > 0.002 || Math.abs(camera.near - near) > .002 || Math.abs(camera.far - far) > 1) {
         camera.near = near;
@@ -1612,8 +1678,7 @@
       if (photoPose?.roll) camera.rotateZ(photoPose.roll);
       if (state.cabinBlend > 0.0001) {
         camera.rotateOnWorldAxis(cabinUp, state.cabinYaw * state.cabinBlend);
-        const portraitTilt = THREE.MathUtils.clamp(1 - camera.aspect, 0, 1) * 0.19;
-        camera.rotateX((state.cabinPitch - portraitTilt) * state.cabinBlend);
+        camera.rotateX(state.cabinPitch * state.cabinBlend);
       }
       // Wheel spin & steering phase
       if (state.spinMode) {
