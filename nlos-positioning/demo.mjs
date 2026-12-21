@@ -2,7 +2,7 @@ import {BS, UE, SP, TRUE_BIAS, score, grid, segments} from './model.mjs';
 import {geometry, ink, blue, sky, orange, teal, mix} from './geometry.mjs?v=3';
 import {drawHeatmap} from './heatmap.mjs';
 import {loadCase, seeds} from './trace.mjs';
-import {methods, source, inspect, download, fmt, vec, distance} from './outputs.mjs';
+import {methods, source, inspect, download, fmt, vec, distance} from './outputs.mjs?v=4';
 
 const $ = id => document.getElementById(id);
 const plot=$('plot');

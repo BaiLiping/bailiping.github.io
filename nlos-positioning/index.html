@@ -12,7 +12,7 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="preload" href="/assets/fonts/source-serif-4-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=3">
-  <script type="module" src="demo.mjs?v=3"></script>
+  <script type="module" src="demo.mjs?v=4"></script>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -27,7 +27,7 @@
     <header>
       <a href="/random-thoughts/"><svg aria-hidden="true" class="back"><use href="#arrow"/></svg>Random thoughts</a>
       <a href="https://arxiv.org/pdf/1812.05417">Paper <svg aria-hidden="true"><use href="#link"/></svg></a>
-      <a href="https://github.com/BaiLiping/NLOSPosSynInit">Python <svg aria-hidden="true"><use href="#link"/></svg></a>
+      <a href="https://github.com/BaiLiping/NLOSPosSynInit/tree/ba31519bee522d61f46c16d9b9e39e24520df012">Python <svg aria-hidden="true"><use href="#link"/></svg></a>
     </header>
     <main>
       <h1>5G positioning without line of sight</h1>
@@ -49,7 +49,7 @@
           <div id="legend"></div>
         </div>
         <div class="panel">
-          <a id="number" href="https://github.com/BaiLiping/NLOSPosSynInit/blob/master/nlos_initializer.py"></a>
+          <a id="number" href="https://github.com/BaiLiping/NLOSPosSynInit/blob/ba31519bee522d61f46c16d9b9e39e24520df012/nlos_initializer.py"></a>
           <h2 id="heading" aria-live="polite"></h2>
           <p id="prompt"></p>
           <div id="controls"></div>
@@ -72,7 +72,7 @@
       <section class="outputs" aria-labelledby="outcome-title">
         <div class="output-head">
           <h2 id="outcome-title">Returned values</h2>
-          <a id="source" href="https://github.com/BaiLiping/NLOSPosSynInit/blob/master/nlos_initializer.py">Python source <svg aria-hidden="true"><use href="#link"/></svg></a>
+          <a id="source" href="https://github.com/BaiLiping/NLOSPosSynInit/blob/ba31519bee522d61f46c16d9b9e39e24520df012/nlos_initializer.py">Python source <svg aria-hidden="true"><use href="#link"/></svg></a>
         </div>
         <pre id="call"></pre>
         <div id="values"></div>
@@ -88,9 +88,9 @@
       <details>
         <summary>Reproduce this run in Python</summary>
         <div class="notes">
-          <p>Run this command from <a href="https://github.com/BaiLiping/NLOSPosSynInit">NLOSPosSynInit</a> after installing the requirements.</p>
+          <p>This demo follows the paper’s six-step method. Use <a href="https://github.com/BaiLiping/NLOSPosSynInit/tree/ba31519bee522d61f46c16d9b9e39e24520df012">the matching Python revision</a> to reproduce it. The <a href="https://github.com/BaiLiping/NLOSPosSynInit">current project</a> uses joint optimization. Both accept the same five measurement columns.</p>
           <pre id="replay"></pre>
-          <p>The simulation creates the observations before estimation begins. The six numbered steps follow <a href="https://github.com/BaiLiping/NLOSPosSynInit/blob/master/nlos_initializer.py">NLOSInitializer</a>. Calling <code>result = solver.run()</code> returns <code>result.search</code>, <code>result.ue</code> and <code>result.scatterers</code> from steps 4–6.</p>
+          <p>The simulation creates the observations before estimation begins. The six numbered steps follow <a href="https://github.com/BaiLiping/NLOSPosSynInit/blob/ba31519bee522d61f46c16d9b9e39e24520df012/nlos_initializer.py">NLOSInitializer</a>. Calling <code>result = solver.run()</code> returns <code>result.search</code>, <code>result.ue</code> and <code>result.scatterers</code> from steps 4–6.</p>
           <p>The only known position is the base station (BS) at (0, 0, 40) m. The direct path is blocked. Each measured signal scatters once. Its delay and angles have already been grouped by path. The receiver, also called the user equipment (UE), rotates only about the vertical axis.</p>
           <p>This example uses the state in <a href="https://github.com/henkwymeersch/NLOSPosSynInit/blob/master/NLOSInitializer/main.m">main.m</a> and fixes five scatterers inside the original sampling region so the same scene can be replayed. The true UE is at (70, 0, 0) m, with heading 60° and clock bias 20 m (about 66.7 ns). The solver uses only the BS, the measurements and the search bounds.</p>
           <p>With noise on, independent Gaussian errors have standard deviations of 0.1 m for the delay in distance units and 0.01 rad for each angle. We add noise to each observation once, then sample ten perturbations around each observation. Every trial reuses the same draws. With noise off, one exact draw suffices.</p>

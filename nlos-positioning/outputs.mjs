@@ -3,7 +3,7 @@ import {SP} from './model.mjs';
 
 export const methods = ['inputs', 'build_segments', 'compare_segments', 'compute_error_metric',
   'estimate_heading_and_bias', 'estimate_ue', 'map_environment'];
-const repo = 'https://github.com/BaiLiping/NLOSPosSynInit/blob/master/';
+const repo = 'https://github.com/BaiLiping/NLOSPosSynInit/blob/ba31519bee522d61f46c16d9b9e39e24520df012/';
 const lines = [56, 79, 94, 104, 111, 162, 174];
 export const source = step => repo+'nlos_initializer.py#L'+lines[step];
 export const fmt = (x,k=2)=>(Math.abs(x)<.5*10**-k?0:x).toFixed(k).replace('-','−');
