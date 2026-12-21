@@ -109,7 +109,8 @@ can refine tracks initiated earlier in the same frame. The count model
 averages 3.4 detections per visible car per receiver per frame on the
 recorded geometry. The filter prunes tracks below 0.001 existence
 probability. Tracks still in coverage remain internal from 0.001 through
-0.7, and the replay shows them above 0.7.
+0.7, and the replay shows them above 0.7. The 100 frames contain
+1,169 reported track positions. A single track can appear in many frames.
 
 The recorded trial uses a 16 × 24 transmit array with a 10 × 10 beam sweep
 and a 4 × 8 receive array with a 4 × 8 sweep. Each of the 100 frames has
