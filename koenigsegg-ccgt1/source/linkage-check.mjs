@@ -36,3 +36,40 @@ for(const [name,s] of [['L',-1],['R',1]]){
  assert.ok(err*18 < .001);
  assert.ok(displacement.distanceTo(new Vector3(210,73,320*s))<.01);
 }
+
+// Both sides are packed into each rigid mesh. Verify the endpoints and
+// overlap independently of the rotation computed by the display code.
+const { rearLifts } = await moduleAt('../hinges.js');
+const lid=nodes.Pivot_Rear_Clam;
+lid.position.copy(rest.get(lid));
+const members=json.nodes.filter(n=>/^Rear_Lift_(Cylinder|Shaft)/.test(n.name)).map(n=>{
+  const part=new Mesh();
+  part.name=n.name;
+  return part;
+});
+assert.ok(members.some(m=>m.name.includes('Cylinder')) && members.some(m=>m.name.includes('Shaft')));
+const lift=rearLifts({Vector3, MathUtils},nodes,members);
+let pinError=0, minimumOverlap=Infinity;
+for(const sign of [-1,1]){
+  const lower=new Vector3(-936,642,sign*596).divideScalar(18);
+  const upper=new Vector3(-1307,784,sign*596).divideScalar(18);
+  for(let i=0;i<=200;i++){
+    lid.rotation.z=-.49*i/200;
+    lift(lid.rotation.z,0);
+    const target=upper.clone().sub(lid.position).applyQuaternion(lid.quaternion).add(lid.position);
+    const direction=target.clone().sub(lower).normalize();
+    const length=target.distanceTo(lower)*18;
+    minimumOverlap=Math.min(minimumOverlap, 287+326-length);
+    assert.ok(length>326 && length<613);
+    for(const part of members){
+      const shaft=part.name.includes('Shaft');
+      const p=shaft ? upper : lower;
+      const end=p.clone().applyQuaternion(part.quaternion).add(part.position);
+      const axis=upper.clone().sub(lower).normalize().applyQuaternion(part.quaternion);
+      assert.ok(axis.distanceTo(direction)<1e-6);
+      pinError=Math.max(pinError,end.distanceTo(shaft ? target : lower)*18);
+    }
+  }
+}
+assert.ok(pinError<.001);
+console.log('Rear lifts, 201 positions per side, maximum pin error (mm)',pinError,'minimum overlap (mm)',minimumOverlap);

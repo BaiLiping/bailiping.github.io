@@ -86,7 +86,7 @@ document.getElementById('next-view').addEventListener('click', () => moveAngle(1
 async function loadAngles() {
   if (angles.length) return;
   try {
-    sourcePromise ??= fetch('./koenigsegg-views.json?v=ccgt1-1').then(response => {
+    sourcePromise ??= fetch('./koenigsegg-views.json?v=ccgt1-4').then(response => {
       if (!response.ok) throw new Error('Camera list unavailable');
       return response.json();
     });

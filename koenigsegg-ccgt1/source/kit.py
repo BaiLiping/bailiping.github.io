@@ -30,7 +30,7 @@ def rig():
     pivot(B)
     pivot("Pivot_Front_Lid", B, (932, 672, 0))
     pivot("Pivot_Rear_Clam", B, (-570, 835, 0))
-    pivot("Pivot_Active_Wing", "Pivot_Rear_Clam", (-1830, 1050, 0))
+    pivot("Pivot_Active_Wing", "Pivot_Rear_Clam", (-1830, 985, 0))
     pivot("Pivot_Roof", B, (0, 1090, 0))
     for name in ["Drivetrain_Chassis", "V8_Engine", "Exhaust_System", "Interior_Cabin"]:
         pivot("Pivot_" + name)

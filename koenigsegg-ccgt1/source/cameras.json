@@ -221,33 +221,33 @@
   },
   "view-03": {
     "viewer": {
-      "theta": -2.594430189614357,
-      "phi": 1.1495870637626262,
-      "roll": -0.20379481185004653,
+      "theta": -2.5799191506881685,
+      "phi": 1.1764762028081601,
+      "roll": -0.19301028235219714,
       "center": [
-        -21.55045639644153,
-        3.3938052967043637,
-        11.02756443566753
+        -20.943465185527455,
+        5.143960174490041,
+        12.559714442638485
       ],
-      "radius": 690.3072916748293,
-      "fov": 49.357050375297
+      "radius": 696.2451355219973,
+      "fov": 52.86024677153683
     },
-    "revision": "ccgt1-stations-r6",
+    "revision": "ccgt1-rear-r7",
     "solved": {
       "position": [
-        -335.27804009692755,
-        167.98012041780177,
-        -180.09773384593666
+        -314.2263700291428,
+        149.33603780810134,
+        -171.9983154485449
       ],
       "target": [
-        -21.55045639644153,
-        3.3938052967043637,
-        11.02756443566753
+        -20.943465185527455,
+        5.143960174490041,
+        12.559714442638485
       ],
-      "roll": -0.20379481185004653,
+      "roll": -0.19301028235219714,
       "width": 4000,
       "height": 5000,
-      "fy": 5440.76045252784,
+      "fy": 5029.576031525301,
       "cx": 2000.0,
       "cy": 2500.0,
       "crop": null,
@@ -258,21 +258,28 @@
     "anchors": [
       "hubFL",
       "hubRL",
-      "lockL",
       "mirrorL",
       "mirrorR",
-      "scoop",
-      "wingL",
-      "wingR",
-      "edgeL",
-      "edgeR",
+      "lockL",
+      "ledL",
+      "frontTopL",
+      "frontBaseL",
+      "trailingTopL",
+      "trailingBaseL",
+      "frontTopR",
+      "trailingTopR",
+      "trailingBaseR",
       "light1L",
+      "light2L",
       "light3L",
       "light1R",
+      "light2R",
       "light3R",
+      "tail",
       "pipeL",
       "pipeR",
-      "tail"
+      "logotype",
+      "refL"
     ],
     "checks": [
       "arch clearance",
@@ -280,54 +287,61 @@
       "spoiler supports"
     ],
     "residuals_px": {
-      "hubFL": 2.28,
-      "hubRL": 9.11,
-      "lockL": 61.75,
-      "mirrorL": 19.16,
-      "mirrorR": 59.64,
-      "scoop": 7.4,
-      "wingL": 38.65,
-      "wingR": 39.43,
-      "edgeL": 73.72,
-      "edgeR": 19.55,
-      "light1L": 65.9,
-      "light3L": 55.32,
-      "light1R": 32.38,
-      "light3R": 27.4,
-      "pipeL": 22.54,
-      "pipeR": 9.47,
-      "tail": 31.06
+      "hubFL": 10.98,
+      "hubRL": 26.85,
+      "mirrorL": 4.18,
+      "mirrorR": 29.33,
+      "lockL": 70.8,
+      "ledL": 49.53,
+      "frontTopL": 19.84,
+      "frontBaseL": 26.01,
+      "trailingTopL": 33.87,
+      "trailingBaseL": 22.5,
+      "frontTopR": 6.2,
+      "trailingTopR": 29.65,
+      "trailingBaseR": 35.79,
+      "light1L": 29.5,
+      "light2L": 25.73,
+      "light3L": 21.11,
+      "light1R": 13.87,
+      "light2R": 15.12,
+      "light3R": 26.68,
+      "tail": 18.16,
+      "pipeL": 19.29,
+      "pipeR": 15.28,
+      "logotype": 32.86,
+      "refL": 74.56
     }
   },
   "view-04": {
     "viewer": {
-      "theta": 3.1415926921321096,
-      "phi": 1.5819375796650001,
-      "roll": -4.014768946755875e-09,
+      "theta": 3.14159223335395,
+      "phi": 1.5718003021466076,
+      "roll": 2.423109908931299e-08,
       "center": [
-        -0.025583548664680114,
-        33.96286175471024,
-        4.130482993127103e-06
+        -0.0011018826791333943,
+        32.764185930993534,
+        -4.64044119607554e-05
       ],
-      "radius": 261.2523568164212,
-      "fov": 10.262438223157108
+      "radius": 257.9528067470695,
+      "fov": 8.938703977632283
     },
-    "revision": "ccgt1-stations-r6",
+    "revision": "ccgt1-rear-r7",
     "solved": {
       "position": [
-        -779.5406938993733,
-        25.27772743653757,
-        -2.5913834971720008e-05
+        -884.2783510548815,
+        31.876393070457215,
+        0.0003252005834104457
       ],
       "target": [
-        -0.025583548664680114,
-        33.96286175471024,
-        4.130482993127103e-06
+        -0.0011018826791333943,
+        32.764185930993534,
+        -4.64044119607554e-05
       ],
-      "roll": -4.014768946755875e-09,
+      "roll": 2.423109908931299e-08,
       "width": 5000,
       "height": 3000,
-      "fy": 16704.36927623331,
+      "fy": 19190.541053236288,
       "cx": 2500.0,
       "cy": 1500.0,
       "crop": null,
@@ -336,21 +350,27 @@
       "state": "closed"
     },
     "anchors": [
-      "tail",
-      "edgeL",
-      "edgeR",
       "light1L",
-      "light1R",
+      "light2L",
       "light3L",
+      "light1R",
+      "light2R",
       "light3R",
+      "tail",
+      "ledL",
+      "ledR",
+      "trailingTopL",
+      "trailingTopR",
+      "trailingBaseL",
+      "trailingBaseR",
       "pipeL",
       "pipeR",
-      "fenceL",
-      "fenceR",
+      "sensor",
+      "logotype",
+      "refL",
+      "refR",
       "outerRL",
-      "outerRR",
-      "contactRL",
-      "contactRR"
+      "outerRR"
     ],
     "checks": [
       "arch clearance",
@@ -358,52 +378,58 @@
       "spoiler supports"
     ],
     "residuals_px": {
-      "tail": 36.9,
-      "edgeL": 15.75,
-      "edgeR": 15.75,
-      "light1L": 31.19,
-      "light1R": 31.19,
-      "light3L": 26.27,
-      "light3R": 26.27,
-      "pipeL": 18.54,
-      "pipeR": 18.54,
-      "fenceL": 66.16,
-      "fenceR": 66.16,
-      "outerRL": 10.99,
-      "outerRR": 10.99,
-      "contactRL": 14.23,
-      "contactRR": 14.23
+      "light1L": 7.62,
+      "light2L": 7.9,
+      "light3L": 10.87,
+      "light1R": 7.62,
+      "light2R": 7.9,
+      "light3R": 10.87,
+      "tail": 2.6,
+      "ledL": 6.21,
+      "ledR": 6.21,
+      "trailingTopL": 5.83,
+      "trailingTopR": 5.83,
+      "trailingBaseL": 20.96,
+      "trailingBaseR": 20.96,
+      "pipeL": 8.04,
+      "pipeR": 8.04,
+      "sensor": 30.74,
+      "logotype": 30.95,
+      "refL": 23.94,
+      "refR": 23.94,
+      "outerRL": 13.27,
+      "outerRR": 13.27
     }
   },
   "view-05": {
     "viewer": {
-      "theta": 2.1460700367883847,
-      "phi": 1.5454331899145082,
-      "roll": -0.11191419773162797,
+      "theta": 2.153951194519792,
+      "phi": 1.575461348415518,
+      "roll": -0.10685250356693607,
       "center": [
-        -7.636984633307675,
-        34.48976252388012,
-        -5.037438822980131
+        -7.692304008473643,
+        35.28327932312956,
+        -5.054299891014457
       ],
-      "radius": 472.75157954105424,
-      "fov": 34.4864675330507
+      "radius": 476.3489643066099,
+      "fov": 36.7058594096333
     },
-    "revision": "ccgt1-stations-r6",
+    "revision": "ccgt1-rear-r7",
     "solved": {
       "position": [
-        -229.61199194663487,
-        44.83998827047903,
-        337.28719475669175
+        -219.55481983858866,
+        33.48843287372377,
+        316.10187413533055
       ],
       "target": [
-        -7.636984633307675,
-        34.48976252388012,
-        -5.037438822980131
+        -7.692304008473643,
+        35.28327932312956,
+        -5.054299891014457
       ],
-      "roll": -0.11191419773162797,
+      "roll": -0.10685250356693607,
       "width": 5000,
       "height": 3000,
-      "fy": 4832.804626663777,
+      "fy": 4521.565181547262,
       "cx": 2500.0,
       "cy": 1500.0,
       "crop": null,
@@ -414,22 +440,25 @@
     "anchors": [
       "hubFR",
       "hubRR",
-      "lockR",
       "rimFtR",
       "rimFbR",
-      "rimRtR",
-      "rimRbR",
+      "lockR",
       "mirrorR",
       "scoop",
-      "wingR",
-      "wingL",
-      "edgeR",
-      "edgeL",
+      "trailingTopR",
+      "trailingBaseR",
+      "frontTopR",
+      "frontBaseR",
+      "trailingTopL",
+      "trailingBaseL",
       "light1R",
+      "light2R",
       "light3R",
-      "pipeL",
+      "tail",
+      "plate",
+      "logotype",
       "pipeR",
-      "tail"
+      "pipeL"
     ],
     "checks": [
       "arch clearance",
@@ -437,24 +466,27 @@
       "spoiler supports"
     ],
     "residuals_px": {
-      "hubFR": 0.38,
-      "hubRR": 13.33,
-      "lockR": 42.31,
-      "rimFtR": 14.68,
-      "rimFbR": 22.32,
-      "rimRtR": 14.97,
-      "rimRbR": 14.01,
-      "mirrorR": 29.02,
-      "scoop": 20.05,
-      "wingR": 65.19,
-      "wingL": 63.9,
-      "edgeR": 58.41,
-      "edgeL": 28.47,
-      "light1R": 91.94,
-      "light3R": 87.44,
-      "pipeL": 8.81,
-      "pipeR": 82.84,
-      "tail": 69.15
+      "hubFR": 8.56,
+      "hubRR": 35.82,
+      "rimFtR": 10.52,
+      "rimFbR": 11.43,
+      "lockR": 48.74,
+      "mirrorR": 37.05,
+      "scoop": 30.61,
+      "trailingTopR": 10.89,
+      "trailingBaseR": 13.94,
+      "frontTopR": 23.08,
+      "frontBaseR": 25.71,
+      "trailingTopL": 28.63,
+      "trailingBaseL": 29.38,
+      "light1R": 37.35,
+      "light2R": 39.46,
+      "light3R": 40.55,
+      "tail": 22.45,
+      "plate": 54.15,
+      "logotype": 57.18,
+      "pipeR": 39.1,
+      "pipeL": 14.09
     }
   },
   "view-06": {
@@ -599,33 +631,33 @@
   },
   "view-08": {
     "viewer": {
-      "theta": 3.1415922020268368,
-      "phi": 1.3494821161155914,
-      "roll": -1.210253691738289e-07,
+      "theta": 3.141592827805292,
+      "phi": 1.3289128635639478,
+      "roll": 3.7042946794420355e-08,
       "center": [
-        -4.413462136758034,
-        12.051258173057866,
-        -4.6759386208881794e-05
+        -5.232506037263871,
+        10.457864040500858,
+        1.8380327821153273e-05
       ],
-      "radius": 282.60521358514603,
-      "fov": 16.779548360272372
+      "radius": 287.13205304678377,
+      "fov": 17.418466055739838
     },
-    "revision": "ccgt1-stations-r6",
+    "revision": "ccgt1-rear-r7",
     "solved": {
       "position": [
-        -505.32558320593137,
-        124.75636349328084,
-        0.0001794339721193415
+        -492.85442613784124,
+        130.760961098846,
+        -6.657096821180265e-05
       ],
       "target": [
-        -4.413462136758034,
-        12.051258173057866,
-        -4.6759386208881794e-05
+        -5.232506037263871,
+        10.457864040500858,
+        1.8380327821153273e-05
       ],
-      "roll": -1.210253691738289e-07,
+      "roll": 3.7042946794420355e-08,
       "width": 5000,
       "height": 3064,
-      "fy": 10387.511721885,
+      "fy": 10000.886036063113,
       "cx": 2500.0,
       "cy": 1532.0,
       "crop": null,
@@ -634,22 +666,29 @@
       "state": "closed"
     },
     "anchors": [
-      "tail",
-      "roof",
-      "edgeL",
-      "edgeR",
-      "mirrorL",
-      "mirrorR",
       "light1L",
-      "light1R",
+      "light2L",
       "light3L",
+      "light1R",
+      "light2R",
       "light3R",
+      "tail",
+      "ledL",
+      "ledR",
+      "trailingTopL",
+      "trailingTopR",
+      "trailingBaseL",
+      "trailingBaseR",
+      "frontTopL",
+      "frontTopR",
       "pipeL",
       "pipeR",
-      "outerRL",
-      "outerRR",
-      "contactRL",
-      "contactRR"
+      "logotype",
+      "refL",
+      "refR",
+      "roof",
+      "mirrorL",
+      "mirrorR"
     ],
     "checks": [
       "arch clearance",
@@ -657,22 +696,29 @@
       "spoiler supports"
     ],
     "residuals_px": {
-      "tail": 46.36,
-      "roof": 36.03,
-      "edgeL": 28.7,
-      "edgeR": 28.7,
-      "mirrorL": 78.66,
-      "mirrorR": 78.67,
-      "light1L": 34.46,
-      "light1R": 34.46,
-      "light3L": 31.94,
-      "light3R": 31.94,
-      "pipeL": 30.66,
-      "pipeR": 30.66,
-      "outerRL": 17.09,
-      "outerRR": 17.09,
-      "contactRL": 55.05,
-      "contactRR": 55.05
+      "light1L": 17.73,
+      "light2L": 15.97,
+      "light3L": 27.45,
+      "light1R": 17.73,
+      "light2R": 15.97,
+      "light3R": 27.45,
+      "tail": 11.72,
+      "ledL": 20.63,
+      "ledR": 20.63,
+      "trailingTopL": 26.06,
+      "trailingTopR": 26.06,
+      "trailingBaseL": 34.05,
+      "trailingBaseR": 34.05,
+      "frontTopL": 17.64,
+      "frontTopR": 17.64,
+      "pipeL": 13.81,
+      "pipeR": 13.81,
+      "logotype": 8.68,
+      "refL": 8.38,
+      "refR": 8.38,
+      "roof": 18.04,
+      "mirrorL": 63.04,
+      "mirrorR": 63.04
     }
   },
   "view-09": {

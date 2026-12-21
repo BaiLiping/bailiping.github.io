@@ -117,68 +117,84 @@ picks = [
         (752, 940),
         (-133, 29, 0, 6500, 0.135),
         dict(
-            hubFL=(122, 442),
-            hubRL=(301, 547),
-            lockL=(276, 410),
-            mirrorL=(145, 404),
-            mirrorR=(386, 319),
-            scoop=(315, 329),
-            wingL=(335, 455),
-            wingR=(612, 336),
-            edgeL=(362, 453),
-            edgeR=(644, 327),
-            light1L=(405, 489),
-            light3L=(357, 502),
-            light1R=(573, 410),
-            light3R=(590, 392),
-            pipeL=(447, 567),
-            pipeR=(594, 484),
-            tail=(500, 455),
+            hubFL=(123.5, 447.0),
+            hubRL=(301.0, 550.5),
+            mirrorL=(145.0, 404.5),
+            mirrorR=(385.5, 319.5),
+            lockL=(277.0, 408.5),
+            ledL=(364.0, 450.0),
+            frontTopL=(302.5, 429.0),
+            frontBaseL=(307.5, 458.0),
+            trailingTopL=(360.0, 446.5),
+            trailingBaseL=(367.0, 481.0),
+            frontTopR=(579.0, 317.0),
+            trailingTopR=(647.5, 326.5),
+            trailingBaseR=(647.5, 352.0),
+            light1L=(405.5, 488.0),
+            light2L=(382.5, 494.0),
+            light3L=(358.0, 500.5),
+            light1R=(572.5, 409.0),
+            light2R=(580.5, 400.0),
+            light3R=(588.0, 391.0),
+            tail=(499.0, 450.5),
+            pipeL=(448.0, 566.0),
+            pipeR=(594.5, 485.5),
+            logotype=(522.0, 510.0),
+            refL=(395.0, 563.5),
         ),
     ),
     (
         (1040, 624),
         (180, 0, 0, 11000, 0.238),
         dict(
-            tail=(520, 285),
-            edgeL=(221, 168),
-            edgeR=(819, 168),
-            light1L=(343, 279),
-            light1R=(697, 279),
-            light3L=(281, 279),
-            light3R=(759, 279),
-            pipeL=(356, 403),
-            pipeR=(684, 403),
-            fenceL=(306, 468),
-            fenceR=(734, 468),
-            outerRL=(242, 377),
-            outerRR=(798, 377),
-            contactRL=(290, 475),
-            contactRR=(750, 475),
+            light1L=(344.0, 280.0),
+            light2L=(312.5, 279.5),
+            light3L=(281.0, 279.0),
+            light1R=(696.0, 280.0),
+            light2R=(727.5, 279.5),
+            light3R=(759.0, 279.0),
+            tail=(520.0, 283.5),
+            ledL=(228.5, 168.5),
+            ledR=(811.5, 168.5),
+            trailingTopL=(219.5, 154.5),
+            trailingTopR=(820.5, 154.5),
+            trailingBaseL=(219.5, 201.5),
+            trailingBaseR=(820.5, 201.5),
+            pipeL=(356.5, 403.5),
+            pipeR=(683.5, 403.5),
+            sensor=(520.0, 324.0),
+            logotype=(520.0, 377.0),
+            refL=(291.0, 378.0),
+            refR=(749.0, 378.0),
+            outerRL=(242.0, 375.5),
+            outerRR=(798.0, 375.5),
         ),
     ),
     (
         (1040, 624),
         (126, -5, -9, 7000, 0.153),
         dict(
-            hubFR=(770, 322),
-            hubRR=(445, 375),
-            lockR=(501, 267),
-            rimFtR=(765, 283),
-            rimFbR=(775, 363),
-            rimRtR=(437, 325),
-            rimRbR=(450, 423),
-            mirrorR=(669, 250),
-            scoop=(500, 236),
-            wingR=(335, 247),
-            wingL=(212, 291),
-            edgeR=(292, 246),
-            edgeL=(192, 288),
-            light1R=(317, 315),
-            light3R=(350, 308),
-            pipeL=(236, 397),
-            pipeR=(302, 388),
-            tail=(278, 328),
+            hubFR=(768.5, 323.0),
+            hubRR=(443.5, 373.5),
+            rimFtR=(764.5, 286.5),
+            rimFbR=(772.0, 363.0),
+            lockR=(500.5, 266.5),
+            mirrorR=(669.0, 249.5),
+            scoop=(500.5, 235.5),
+            trailingTopR=(291.5, 236.5),
+            trailingBaseR=(295.0, 265.0),
+            frontTopR=(377.0, 231.0),
+            frontBaseR=(380.5, 257.5),
+            trailingTopL=(190.0, 281.5),
+            trailingBaseL=(192.5, 303.0),
+            light1R=(319.0, 315.0),
+            light2R=(334.5, 311.5),
+            light3R=(351.5, 308.0),
+            tail=(277.0, 327.0),
+            plate=(257.0, 365.0),
+            logotype=(261.0, 380.0),
+            pipeR=(295.5, 391.0),
+            pipeL=(236.0, 396.5),
         ),
     ),
     (
@@ -221,22 +237,29 @@ picks = [
         (1040, 637),
         (180, 16, 0, 9800, 0.232),
         dict(
-            tail=(520, 311),
-            roof=(520, 103),
-            edgeL=(208, 206),
-            edgeR=(832, 206),
-            mirrorL=(308, 146),
-            mirrorR=(732, 146),
-            light1L=(339, 304),
-            light1R=(701, 304),
-            light3L=(274, 296),
-            light3R=(766, 296),
-            pipeL=(354, 438),
-            pipeR=(686, 438),
-            outerRL=(240, 358),
-            outerRR=(800, 358),
-            contactRL=(282, 460),
-            contactRR=(758, 460),
+            light1L=(338.0, 303.5),
+            light2L=(306.5, 300.5),
+            light3L=(273.5, 296.0),
+            light1R=(702.0, 303.5),
+            light2R=(733.5, 300.5),
+            light3R=(766.5, 296.0),
+            tail=(520.0, 310.5),
+            ledL=(215.0, 205.5),
+            ledR=(825.0, 205.5),
+            trailingTopL=(205.5, 199.0),
+            trailingTopR=(834.5, 199.0),
+            trailingBaseL=(208.5, 245.5),
+            trailingBaseR=(831.5, 245.5),
+            frontTopL=(237.5, 171.0),
+            frontTopR=(802.5, 171.0),
+            pipeL=(355.5, 437.5),
+            pipeR=(684.5, 437.5),
+            logotype=(520.0, 413.0),
+            refL=(289.0, 399.5),
+            refR=(751.0, 399.5),
+            roof=(520.0, 103.0),
+            mirrorL=(306.5, 146.0),
+            mirrorR=(733.5, 146.0),
         ),
     ),
     (
@@ -278,6 +301,43 @@ picks = [
 ]
 
 
+# Rear cameras were registered against post-process stations. The revised
+# anchors are local to those cameras so shared labels do not change the
+# other seven solved frames. Panel coordinates include the rear wrap and
+# the -107 mm wing translation. Inspection picks were transformed back to
+# the full, uncropped image coordinate system before fitting.
+rear_marks = {3, 4, 5, 8}
+rear_points = dict(
+    tail=(-2029, 685, 0),
+    plate=(-2096, 437, 0),
+    logotype=(-2078, 340, 0),
+    sensor=(-2106, 524, 0),
+    scoop=(-321, 1155, 0),
+    roof=(0, 1100, 0),
+)
+for side, s in (("L", -1), ("R", 1)):
+    for label, (x, y, z) in dict(
+        hubF=(1300, 350, 968),
+        hubR=(-1400, 367, 1002),
+        mirror=(391, 892, 1013),
+        lock=(-677, 922, 673),
+        light1=(-1995, 702, 609),
+        light2=(-1940, 703, 721),
+        light3=(-1872, 704, 833),
+        pipe=(-2115, 277, 566),
+        led=(-2234.73, 1080.75, 995),
+        trailingTop=(-2239, 1131, 1028),
+        trailingBase=(-2239, 981, 1028),
+        frontTop=(-1745, 1129, 991),
+        frontBase=(-1745, 982, 991),
+        ref=(-1900, 340, 811),
+        outerR=(-1400, 367, 1014),
+        rimFt=(1300, 614, 976),
+        rimFb=(1300, 86, 976),
+    ).items():
+        rear_points[label + side] = (x, y, s * z)
+
+
 def axes(p):
     t, e, r = p[:3]
     view = np.array([cos(e) * cos(t), sin(e), cos(e) * sin(t)])
@@ -302,7 +362,8 @@ def project(p, xyz, wh):
 def solve(i, f, verbose=False):
     wh, start, anchors = picks[i]
     target = np.array(list(anchors.values()))
-    xyz = np.array([points[name] for name in anchors])
+    locations = rear_points if i in rear_marks else points
+    xyz = np.array([locations[name] for name in anchors])
     # Wheel centres and tread positions are constrained directly by the
     # published wheelbase and tyre sizes. Other locations are estimates.
     weights = np.array(
@@ -315,13 +376,39 @@ def solve(i, f, verbose=False):
             for name in anchors
         ]
     )
-    if i == 3:
-        weights[:2] = 6
-    if i == 5:
-        weights[:2] = 6
-        weights[3:7] = 1.2
-        for n in ("wingL", "wingR", "edgeR", "edgeL"):
-            weights[list(anchors).index(n)] = 1.5
+    if i in rear_marks:
+        # Keep the hub span on both obliques. The rear-right studio image
+        # shows supports under the body, so some wheel offset remains.
+        # Prioritize the six lamp centres over the mirror bounds in the
+        # elevated rear view. Points directly visible from the back get
+        # equal weight there, including the sensor and reflector centres.
+        weights = np.array(
+            [
+                2.5
+                if n.startswith("hub")
+                else 1.0
+                if i == 4
+                else 1.35
+                if i == 8 and n.startswith("light")
+                else 0.50
+                if n.startswith(
+                    (
+                        "ref",
+                        "rim",
+                        "contact",
+                        "lock",
+                        "mirror",
+                        "roof",
+                        "scoop",
+                        "plate",
+                        "frontTop",
+                        "logotype",
+                    )
+                )
+                else 1.0
+                for n in anchors
+            ]
+        )
 
     p0 = np.r_[np.radians(start[:3]), start[3:], 0.0, 0.0]
 
@@ -336,7 +423,7 @@ def solve(i, f, verbose=False):
             [4, 1.52, 0.65, 13500 if i == 5 else 50000, 0.48, 1400, 1400],
         ),
         x_scale="jac",
-        loss="soft_l1",
+        loss="linear" if i in rear_marks else "soft_l1",
         f_scale=4,
     )
     t, e, r, d, s, x, y = res.x
@@ -389,7 +476,7 @@ def solve(i, f, verbose=False):
     )
     return dict(
         viewer=viewer,
-        revision=REV,
+        revision="ccgt1-rear-r7" if i in rear_marks else REV,
         solved=solved,
         anchors=list(anchors),
         checks=["arch clearance", "window surround", "spoiler supports"],

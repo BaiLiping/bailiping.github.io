@@ -239,69 +239,99 @@ def corner(front, s):
             ]
         )
     tread.extend((a, -d) for a, d in reversed(outer))
-    lathe(p, "Tyre_Trofeo_RS", rubber, tread, 104)
-    # Shoulder sipes follow the rounded tread rather than standing above it.
-    ridge = sorted((d, rr) for rr, d in outer if rr >= r - 22)
+    # Quarter-turn maps give eight outer crosses and fourteen finer inboard
+    # slits per repeat. The three circumferential channels stay in the mesh.
+    # Trace the staggered L cuts and fine chevrons from the open rear bay.
+    import numpy as np
 
-    def contact(y):
-        for (u, m), (v, n) in zip(ridge, ridge[1:]):
-            if abs(y) < v:
-                return m + (n - m) * max(0, (abs(y) - u) / (v - u))
-        return ridge[-1][1]
+    name = "Trofeo | tread and shoulder"
+    sole = bpy.data.materials.get(name)
+    if sole is None:
+        sole = mat(name, "#ffffff", 0.015, 0.49)
+        rows, cols = 512, 1024
+        axial, angle = np.mgrid[:rows, :cols]
+        d = (1 - 2 * (axial + 0.5) / rows) * 167.5
+        a = (angle + 0.5) * (tau * 367 / 4 / cols)
+        cut = np.zeros_like(a)
 
-    strips = []
-    faces = []
+        def sipe(repeats, path, width, depth):
+            # Distance to a polyline in millimetres on the unwrapped tyre.
+            period = tau * 367 / (4 * repeats)
+            phase = (a + period * 0.36) % period - period * 0.36
+            for (x0, y0), (x1, y1) in zip(path, path[1:]):
+                dx, dy = x1 - x0, y1 - y0
+                t = np.clip(((phase - x0) * dx + (d - y0) * dy) / (dx * dx + dy * dy), 0, 1)
+                distance = np.hypot(phase - x0 - t * dx, d - y0 - t * dy)
+                strength = np.clip((width * 0.5 + 0.55 - distance) / 1.1, 0, 1)
+                np.maximum(cut, depth * strength, out=cut)
 
-    def groove(path, width):
-        k = len(strips)
-        for t, y, scale in path:
-            radius = contact(y)
-            for x1 in (-1, 1):
-                strips.append(pol(t + x1 * width * scale / r, radius + 0.27, y))
-        for j in range(len(path) - 1):
-            q = k + j * 2
-            faces.append((q, q + 1, q + 3, q + 2))
+        sipe(8, [(0, 155), (2, 137), (4, 115), (5, 95), (6, 62)], 3.9, 2.4)
+        sipe(8, [(-7, 81), (24, 78), (26, 76), (31, 38)], 2.85, 1.9)
+        sipe(8, [(34, 28), (39, -4)], 1.55, 0.91)
+        sipe(8, [(5, -31), (11, -57), (9, -64)], 1.55, 0.87)
+        sipe(8, [(43, -30), (47, -58)], 1.45, 0.85)
+        sipe(14, [(0, -156), (1.7, -137), (2, -115), (3.3, -96)], 3.35, 2.2)
+        # Fine mould lines terminate at the edges of the rain channels.
+        for center, w in [(32.83, 3.8), (-24.29, 4.7), (-80.4, 5.1)]:
+            channel = np.clip((w + 0.4 - abs(d - center)) / 2, 0, 1)
+            np.maximum(cut, 1.55 * channel, out=cut)
 
-    for i in range(32):
-        a = tau * i / 32
-        groove(
-            [
-                (a, 0.32 * h, 0.36),
-                (a + 0.004, 0.36 * h, 0.72),
-                (a + 0.02, h - 42, 0.97),
-                (a + 0.024, h - 28, 1),
-                (a + 0.033, h - 20, 1),
-                (a + 0.039, h - 13, 0.96),
-                (a + 0.043, h - 8, 0.32),
-            ],
-            1.9,
-        )
-        groove(
-            [(a + 0.103, 0.196 * h, 1), (a + 0.093, 0.34 * h, 0.9), (a + 0.079, 0.52 * h, 0.5)],
-            1.23,
-        )
-        groove(
-            [
-                (a + 0.025, -0.18 * h, 0.8),
-                (a + 0.030, -0.23 * h, 0.97),
-                (a + 0.003, -0.44 * h, 0.85),
-            ],
-            1.42,
-        )
-    for i in range(55):
-        a = tau * i / 55
-        groove(
-            [
-                (a, -h + 8, 0.34),
-                (a + 0.005, -h + 13, 0.87),
-                (a + 0.008, -h + 20, 1),
-                (a + 0.012, -h + 28, 1),
-                (a + 0.017, -h + 42, 0.95),
-                (a + 0.02, -h * 0.59, 0.31),
-            ],
-            2.25,
-        )
-    mesh(p, "Tyre_Shoulder_sipes__" + corner, ink, strips, faces)
+        # A pair of short tread-wear bars crosses each channel. Keep the
+        # broad rubber quiet; the studio material already supplies micrograin.
+        station = np.abs(a - 367 * 0.78)
+        for centre, w in [(32.83, 3.8), (-24.29, 4.7), (-80.4, 5.1)]:
+            bars = (np.abs(d - centre) < w + 1.7) & (np.abs(station - 1.6) < 0.75)
+            cut[bars] *= 0.16
+        tone = np.clip(0.15 - 0.044 * cut, 0.026, 0.175)
+        # The tangent axes follow increasing azimuth and descending lateral
+        # station respectively. Wrap derivatives at the repeated seam.
+        du = (np.roll(cut, -1, 1) - np.roll(cut, 1, 1)) * cols / (pi * 367)
+        dv = (np.roll(cut, -1, 0) - np.roll(cut, 1, 0)) * rows / 670
+        normals = np.stack((du, dv, np.ones_like(du)), axis=2)
+        normals /= np.linalg.norm(normals, axis=2, keepdims=True)
+        for label, rgb in [
+            ("Tread compound", tone[:, :, None] * np.array([0.95, 1.0, 1.074])),
+            ("Tread relief", 0.5 + 0.5 * normals),
+        ]:
+            image = bpy.data.images.new(label, cols, rows, alpha=False)
+            image.colorspace_settings.name = "Non-Color" if label == "Tread relief" else "sRGB"
+            pixels = np.ones((rows, cols, 4), dtype=np.float32)
+            pixels[:, :, :3] = rgb
+            image.pixels.foreach_set(pixels.reshape(-1))
+            image.update()
+            image.pack()
+            tex = sole.node_tree.nodes.new("ShaderNodeTexImage")
+            tex.image = image
+            shader = sole.node_tree.nodes.get("Principled BSDF")
+            if label == "Tread relief":
+                bump = sole.node_tree.nodes.new("ShaderNodeNormalMap")
+                sole.node_tree.links.new(tex.outputs["Color"], bump.inputs["Color"])
+                sole.node_tree.links.new(bump.outputs["Normal"], shader.inputs["Normal"])
+            else:
+                sole.node_tree.links.new(tex.outputs["Color"], shader.inputs["Base Color"])
+
+    # Preserve the tyre section and facet count. Keep the UV seam at the
+    # top of the wheel and leave the separate sidewall lettering untouched.
+    count = 104
+    casing = grid(
+        p,
+        "Tyre_Trofeo_RS_" + corner,
+        sole,
+        [[pol(tau * i / count, rr, dd) for rr, dd in tread] for i in range(count)],
+        False,
+        True,
+        True,
+    )
+    layer = casing.data.uv_layers.new(name="TrofeoUV")
+    for face in casing.data.polygons:
+        row = face.index // len(tread)
+        for index in face.loop_indices:
+            i, j = divmod(casing.data.loops[index].vertex_index, len(tread))
+            u = 4 * (i if i >= row else count) / count
+            rr, dd = tread[j]
+            if rr < r - 22:
+                dd = copysign(h * 0.99, dd)
+            layer.data[index].uv = (u, 0.5 - 0.5 * dd / h)
 
     # Moulded bead rings, alternating chequer relief, two-letter index and
     # secondary sidewall type. The lettering follows the crown in two axes.

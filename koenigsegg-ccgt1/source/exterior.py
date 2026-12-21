@@ -296,10 +296,135 @@ def arch(x):
     return 126
 
 
+def tail_shift(x, y, z):
+    return (86 + 96 * ease((abs(z) - 500) / 360) * ease((y - 480) / 150)) * ease((-x - 1590) / 570)
+
+
+def tail_point(x, y, z):
+    # Work in final millimetres for the LED strip and surrounding panels.
+    # Invert the smooth wrap used to blend the older lower tub and haunches.
+    a = x - tail_shift(x, y, z)
+    for _ in range(3):
+        q = clip((-a - 1590) / 570)
+        shift = tail_shift(a, y, z)
+        gradient = (
+            1
+            - (86 + 96 * ease((abs(z) - 500) / 360) * ease((y - 480) / 150)) * 6 * q * (1 - q) / 570
+        )
+        a -= (a + shift - x) / gradient
+    return (a, y, z)
+
+
+def lamp_x(z):
+    return interp(
+        [
+            (0, -2026),
+            (360, -2023),
+            (501, -2010),
+            (609, -1973),
+            (721, -1918),
+            (833, -1852),
+            (889, -1821),
+            (920, -1809),
+        ],
+        abs(z),
+    )
+
+
+def tail_section(u):
+    # Aperture in the white rear clam. The lower return of the body follows
+    # the six buckets, then joins the clam along a single line above the arch.
+    z = 929 * u
+    end = ease((z - 853) / 45)
+    cap = 709 + 43 * ease((z - 452) / 151) + 5 * ease((z - 685) / 160)
+    sill = 660 - 10 * ease((z - 475) / 129) + 4 * ease((z - 681) / 133)
+    join = 705 - 11 * clip((z - 888) / 41)
+    return z, lerp(cap, join, end), lerp(sill, join, end)
+
+
+def tail_edge(u):
+    z, y, low = tail_section(u)
+    x = lamp_x(z)
+    lip = lerp(24, 15, ease((z - 433) / 132))
+    return (x - lip + 5 * ease((z - 850) / 67), y, z)
+
+
+def bumper(u, t, s):
+    z, cap, low = tail_section(u)
+    x = lamp_x(z)
+    # The carbon valance seats against the same datum across its entire width.
+    z1 = 878 * u
+    bottom = -2037 + 34 * u**2 + 125 * u**5
+    bend = ease((u - 0.68) / 0.34)
+    start = lerp(x + 13, tail_edge(u)[0], ease((z - 831) / 67))
+    ridge = bottom - 53 + 13 * bend
+    axial = interp(
+        [
+            (0, start),
+            (0.07, start - 18),
+            (0.17, ridge + 15),
+            (0.22, ridge + 3),
+            (0.25, ridge),
+            (0.30, ridge + 2),
+            (0.56, bottom - 34),
+            (1, bottom),
+        ],
+        t,
+    )
+    y = interp(
+        [
+            (0, low),
+            (0.07, low - 10),
+            (0.17, low - 25),
+            (0.22, low - 32),
+            (0.25, low - 37),
+            (0.30, low - 45),
+            (0.56, low - 92),
+            (1, 478),
+        ],
+        t,
+    )
+    q = lerp(t, ease(t), 0.27)
+    # Transition from pocket to rolled corner without carrying a crease
+    # vertically down the bumper. The lower curves have a common tangent.
+    axial = lerp(axial, lerp(start, bottom, q) - 25 * sin(pi * t), bend)
+    y = lerp(y, lerp(654, 478, t) + (low - 654) * (1 - t) ** 3, bend)
+    axial -= 9 * bell((u - 0.90) / 0.095) * sin(t * pi)
+    return tail_point(axial, y, s * lerp(z, z1, q))
+
+
+def quarter(x, t, s):
+    # The rail around the rear wheel shares edge stations with the tail and
+    # the diffuser. Interpolate each ring up to the wheel arch.
+    v = (x + 2135) / 325
+    X, Y, Z = wall(x, 1, s)
+    X += tail_shift(X, Y, Z)
+    x0, y0, z0 = bumper(1, t, s)
+    x0 += tail_shift(x0, y0, z0)
+    a, b, c = wall(-1810, 1, s)
+    x1 = a + 12 * t * t + tail_shift(a + 12 * t * t, lerp(b, 478, t), c)
+    endz = abs(c) - 23 * t * t - 9 * t
+    sideX = lerp(x0, x1, v)
+    sideZ = lerp(abs(z0), endz, v) + 10 * sin(pi * v)
+    edgeX, edgeY, edgeZ = wall(-2135, 1, s)
+    edgeX += tail_shift(edgeX, edgeY, edgeZ)
+    a += tail_shift(a, b, c)
+    sideX += (X - lerp(edgeX, a, v)) * max(0, 1 - t * 2) ** 2
+    sideZ += (abs(Z) - lerp(abs(edgeZ), abs(c), v) - 10 * sin(pi * v)) * max(0, 1 - t * 2) ** 2
+    sideY = lerp(y0, lerp(b, 478, t), v) + (Y - lerp(edgeY, b, v)) * max(0, 1 - t * 2) ** 2
+    return tail_point(sideX, sideY, s * sideZ)
+
+
+def rear_duct_radius(x, u):
+    return (abs((x + 1690) / 79) ** 3.6 + abs((u - 0.761) / 0.093) ** 3.6) ** (1 / 3.6)
+
+
 def lower(x):
     if x >= 820:
         return 471 + 90 * ease((2115 - x) / 1030)
     if x <= -940:
+        if x < -1720:
+            return interp([(-2135, 694), (-2050, 666), (-1810, 575), (-1720, 530)], x)
         return 478 + 66 * ease((-x - 940) / 1110)
     return 130
 
@@ -375,12 +500,49 @@ def top(x, u, s=1, dy=0):
             * 9
             * ease((2115 - x) / 109)
         )
+    if -1840 < x < -1530 and 0.62 < u < 0.91:
+        y -= 36 * ease((1.15 - rear_duct_radius(x, u)) / 0.33)
+    if -1970 < x < -1650 and u < 0.32:
+        # The centre deck rises to a forward-facing air exit.
+        y += 19 * ease((0.256 - u) / 0.104) * ease((x + 1966) / 195) * ease((-x - 1672) / 94)
+    if x < -1725:
+        rear, lip, width = tail_edge(u)
+        t = clip((x + 2135) / 410)
+        # Match the lip, then ease into the unchanged rear wheel shoulder.
+        X = wx(x, u)
+        q = ease(t)
+        X = lerp(rear + t * (352 - 236 * u**4), X + tail_shift(X, y, z), q)
+        z = lerp(width, z, q) + 17 * ease((u - 0.87) / 0.13) * sin(pi * t)
+        # Paint runs over the lamp pods with a short rolled edge at the opening.
+        outer = ease((u - 0.87) / 0.13)
+        rise = 7 * (1 - exp(-t * 40)) + 74 * t + 35 * t * outer
+        shoulder = 762 - 42 * ease((u - 0.85) / 0.173) - 23 * ease((u - 0.97) / 0.09)
+        lip = lerp(lip, shoulder, ease(t * 3.1) * ease((u - 0.843) / 0.075))
+        y = lerp(lip + rise, y, q)
+        y += 14 * bell((u - 0.715) / 0.129) * sin(t * pi)
+        y += (
+            21
+            * ease((0.278 - u) / 0.115)
+            * ease((x + 2048) / 208)
+            * ease((-x - 1672) / 94)
+            * (1 - q)
+        )
+        if 0.62 < u < 0.91:
+            y -= 36 * ease((1.15 - rear_duct_radius(x, u)) / 0.33) * (1 - q)
+        return tail_point(X, y + dy, s * z)
     return (wx(x, u), y + dy, s * z)
 
 
 def wall(x, t, s):
     X, Y, Z = top(x, 1, s)
     w = dims(x)[2]
+    if x < -1810:
+        q = (x + 2135) / 325
+        seam = lower(x)
+        join_z = 929 + q * (104 - 29 * q)
+        return tail_point(
+            X + tail_shift(X, Y, Z), lerp(Y, seam, t), s * lerp(abs(Z), join_z, sin(t * pi / 2))
+        )
     low = arch(x)
     end = lower(x)
     h = max(low, end)
@@ -400,7 +562,11 @@ def shell():
             xs = sorted(
                 set(
                     vals(x0, x1, 84)
-                    + (vals(1990, 2115, 36)[:-1] if p == F else [])
+                    + (
+                        vals(1990, 2115, 36)[:-1]
+                        if p == F
+                        else [-2134, -2132, -2129, -2125] + vals(-1801, -1578, 36)
+                    )
                     + [
                         axle + (32 + (RF if axle == XF else RR)) * cos(i * pi / 64)
                         for i in range(65)
@@ -416,6 +582,9 @@ def shell():
                 vals(0, 0.92, 64)
                 + [0.75, 0.767, 0.773, 0.774, 0.786, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 1]
             )
+
+            if p == A:
+                us = sorted(set(us + vals(0.884, 1, 24) + vals(0.638, 0.879, 32)))
 
             def fender(x, u):
                 if p == F and x < 1350:
@@ -436,7 +605,20 @@ def shell():
                     )
                 return top(x, u, s)
 
-            patch(p, name + "_Fender", paint, fender, xs, us, s == 1)
+            if p == A:
+                # The clam is one continuous surface up to the shut line.
+                grid(
+                    A,
+                    "Rear_Fender",
+                    paint,
+                    [
+                        [fender(x, u) for u in us] + [wall(x, t, s) for t in vals(0, 1, 10)[1:]]
+                        for x in xs
+                    ],
+                    s == 1,
+                )
+            else:
+                patch(p, name + "_Fender", paint, fender, xs, us, s == 1)
             if p == F:
                 # Shallow inner return below the curved wheel shoulder.
                 grid(
@@ -450,9 +632,16 @@ def shell():
                     ],
                 )
 
-            patch(
-                p, name + "_Shoulder", paint, lambda x, t: wall(x, t, s), xs, vals(0, 1, 10), s == 1
-            )
+            if p == F:
+                patch(
+                    p,
+                    name + "_Shoulder",
+                    paint,
+                    lambda x, t: wall(x, t, s),
+                    xs,
+                    vals(0, 1, 10),
+                    s == 1,
+                )
             # Lower fenders continue down to the undertray around the arched wheel opening.
             for i, side in enumerate([[x for x in xs if x < axle], [x for x in xs if x >= axle]]):
                 cols = [x for x in side if arch(x) < lower(x) + 10]
@@ -473,7 +662,19 @@ def shell():
                         Z - s * (23 * t * t + 9 * t),
                     )
 
-                patch(B, name + "_Apron", paint, valance, cols, vals(0, 1, 12), s == 1)
+                # The last section around the tail belongs to the single
+                # bumper skin in rear.py. Continue it up to the arch here.
+                if p == A and i == 0:
+                    cols = [-1810] + [x for x in cols if x > -1810]
+                patch(
+                    B,
+                    name + "_Apron",
+                    paint,
+                    valance,
+                    cols,
+                    vals(0, 1, 24 if p == A and i == 0 else 12),
+                    s == 1,
+                )
                 line(
                     B,
                     name + "_Clam_Join",
@@ -498,7 +699,11 @@ def shell():
                 B,
                 name + "_Wheelhouse",
                 dark,
-                [[a, (a[0], a[1] + 4, a[2] - s * 295)] for a in q],
+                [
+                    [a, (a[0], a[1] + 4, a[2] - s * 295)]
+                    for a in q
+                    if p != A or a[0] >= XR or a[1] >= 475
+                ],
                 s > 0,
             )
             tube(B, name + "_Arch_Bead", edge, q, 3, 6)
@@ -519,18 +724,9 @@ def shell():
                 axle - (RF if axle == XF else RR) - 54,
                 axle + (RF if axle == XF else RR) + 54,
             ):
+                if p == A and x < XR:
+                    continue
                 box(B, name + "_Bulkhead__", edge, (x, 276, 804 * s), (9, 302, 283), 4)
-            # Bridge the lower front and rear fender joins to their curved bumper surfaces.
-            if p == A:
-                grid(
-                    B,
-                    "Rear_Apron_Return",
-                    paint,
-                    [
-                        [wall(-2135, 0, s), wall(-2135, 1, s), valance(-2135, 1)],
-                        [(-1946, 605, 829 * s), (-1940, 490, 816 * s), (-1932, 479, 801 * s)],
-                    ],
-                )
         # Rear deck, shoulders and sill between the wheels.
         patch(
             A,
@@ -1039,6 +1235,10 @@ def wind(u, t, s):
     return x, y, s * u * lerp(744, 565, t)
 
 
+def intake_radius(x, z):
+    return (abs((x + 846) / 365) ** 5 + abs(z / 150) ** 5) ** 0.2
+
+
 def roof(x, u, s):
     y = interp(
         [
@@ -1059,6 +1259,16 @@ def roof(x, u, s):
     z = lerp(568, 672, a)
     y -= (34 + 16 * a) * u * u + (47 + 29 * a) * u**6
     y -= ease((-x - 420) / 400) * bell(u / 0.36) * 88
+    if x < -460:
+        y += (
+            57
+            * bell((u - 0.477) / 0.233)
+            * bell((x + 1080) / 366)
+            * ease((-460 - x) / 195)
+            * ease((x + 1570) / 190)
+        )
+        radius = intake_radius(x, z * u)
+        y -= 27 * ease((1.063 - radius) / 0.158) * ease((-460 - x) / 72)
     return x, y, s * z * u
 
 
@@ -1103,8 +1313,8 @@ def greenhouse():
                 "Removable_Hardtop" if p == R else "Rear_Haunch",
                 paint,
                 roofsurface,
-                vals(0, 1, 22),
-                vals(0, 1, 40),
+                vals(0, 1, 22 if p == R else 63),
+                vals(0, 1, 40 if p == R else 82),
                 s < 0,
             )
         line(R, "Hardtop_Seal", edge, lambda u: roof(-460, u, s), vals(0, 1, 32), 1.65)
@@ -1432,22 +1642,64 @@ def greenhouse():
     for s in (-1, 1):
 
         def scoop(x, t):
-            k = clip((-x - 321) / 641)
-            cy = 1112.13 - 280 * k * k - 105 * ease((k - 0.68) / 0.34)
+            k = clip((-x - 321) / 862)
+            # Shallow rise from the mouth into the 1160 mm roof crest.
+            peak = 6 / 56
+            fall = 1152.13 - 9 * k - 310 * k * k - 11 * ease((k - 0.76) / 0.29)
+            crown = (
+                1160 - 7.87 * (1 - k / peak) ** 2
+                if k <= peak
+                else lerp(1160, fall, ease((k - peak) / 0.315))
+            )
+            depth = 40 + 52 * k
             return (
                 x,
-                cy + (40 + 94 * k) * copysign(abs(cos(t)) ** 0.61, cos(t)),
-                s * (131 + 34 * k) * sin(t) ** 0.52,
+                crown - depth + depth * copysign(abs(cos(t)) ** 0.61, cos(t)),
+                s * (131 - 5 * k) * sin(t) ** 0.52,
             )
 
-        patch(A, "Roof_Scoop", carbon, scoop, vals(-1000, -321, 48), vals(0, pi, 18), s < 0)
+        patch(A, "Roof_Scoop", carbon, scoop, vals(-1183, -321, 56), vals(0, pi, 18), s < 0)
         grid(
             A,
             "Roof_Scoop_Return",
             carbon,
-            [[scoop(-1000, t), (-956, 848, 0)] for t in vals(0, pi, 18)],
+            [[scoop(-1183, t), (-1183, 780, 0)] for t in vals(0, pi, 18)],
         )
         line(A, "Scoop_Lip", red, lambda t: scoop(-321, t), vals(0, pi, 20), 3)
+
+    # The channel wraps round the scoop. Its seal sits on the rim while the
+    # carbon floor and cross rails are recessed in the two rear haunches.
+    def collar(x, z, d):
+        span = roof(x, 1, 1)[2]
+        return x, max(roof(x, abs(z) / span, 1)[1], top(x, abs(z) / dims(x)[2], 1)[1]) + d, z
+
+    def collar_ring(scale, dy):
+        loop = loop2(-846, 0, 365 * scale, 150 * scale, 0.4, 100)
+        return [collar(x, z, dy + 3 * ease((-x - 1090) / 100)) for x, z in loop + [loop[0]]]
+
+    grid(
+        A,
+        "Roof_Scoop_Seal",
+        edge,
+        [collar_ring(k, h) for k, h in [(1.025, 1.3), (1.014, 2.1), (1, 3)]],
+    )
+    grid(
+        A,
+        "Roof_Scoop_Bezel",
+        carbon,
+        [collar_ring(k, h) for k, h in [(1, 3), (0.987, 6), (0.958, 11), (0.908, 14), (0.888, 5)]],
+    )
+    grid(A, "Roof_Scoop_Trough", dark, [collar_ring(k, 4) for k in vals(0.89, 0.01, 17)])
+    for x in [-986, -844, -701, -579]:
+        for s in (-1, 1):
+            line(
+                A,
+                "Roof_Feed_Rail__fin",
+                carbon,
+                lambda z: collar(x, z * s, 13),
+                vals(101, 135, 8),
+                5,
+            )
     inset(
         A,
         "Roof_Scoop_Mouth",
@@ -1504,9 +1756,7 @@ def build():
         for vert in ob.data.vertices:
             q = (vert.co + off) * 1000
             if q.x < -1590:
-                aft = ease((-q.x - 1590) / 570)
-                wrap = ease((abs(q.y) - 500) / 360) * ease((q.z - 480) / 150)
-                vert.co.x += (0.086 + 0.096 * wrap) * aft
+                vert.co.x += tail_shift(q.x, q.z, q.y) * 0.001
 
 
 def badge(p, n, m, fn, t, size, redone=True):

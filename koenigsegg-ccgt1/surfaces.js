@@ -93,6 +93,7 @@ export function finishSurfaces(model, length, paintGain, windowGain) {
     }
     if (!finishes.has(m)) {
       finishes.add(m);
+      runningLights(m, length < 10 ? 1000 : 18);
       finishGrain(m, length < 10 ? 1000 : 18);
       if (paint.test(m.name) || /Carbon_twill|carbon inlet|braided cable|carbon . cockpit/i.test(m.name)) finishWeave(m, paint.test(m.name));
     }
@@ -195,7 +196,8 @@ function finishWeave(m, light) {
   const compile = m.onBeforeCompile;
   const key = m.customProgramCacheKey();
   const inlet = /^Carbon inlet/i.test(m.name);
-  m.customProgramCacheKey = () => key + (light ? '|ghost' : inlet ? '|chevron' : '|carbon');
+  const rear = /^Carbon_twill_(valance|fence|wing)$/.test(m.name);
+  m.customProgramCacheKey = () => key + (light ? '|ghost' : inlet ? '|chevron' : rear ? '|rear-carbon' : '|carbon');
   m.onBeforeCompile = function(shader, renderer) {
     compile.call(this, shader, renderer);
     shader.vertexShader = 'varying vec3 strand;\n' +
@@ -206,13 +208,60 @@ function finishWeave(m, light) {
         {
           vec2 uvTow = vec2(strand.x + strand.y * .67, strand.z - strand.y * .75);
           ${inlet ? 'uvTow = vec2(strand.x*.83 + strand.y*.55, abs(strand.z)*.74 - strand.y*.43);' : ''}
+          ${rear ? 'uvTow = vec2(strand.x*.64 + strand.y*.66, strand.z*.63);' : ''}
           float detail = 1. - smoothstep(.18, .90, length(fwidth(uvTow)));
           vec2 reps = 6.283185 * vec2(uvTow.x - uvTow.y, uvTow.x + uvTow.y);
           float thread = smoothstep(-.30,.30,sin(.5*reps.x)*cos(.5*reps.y));
           float tow = (mix(.6 * sin(reps.y), sin(reps.x), thread) + .34 * cos(.5*reps.x)) * detail;
           ${inlet ? 'tow = (.75*sin(reps.x) + .25*sin(reps.y)*cos(.5*reps.x))*detail;' : ''}
-          diffuseColor.rgb *= 1. + tow * ${light ? '.024' : inlet ? '.71' : '.55'};
-          roughnessFactor = clamp(roughnessFactor + tow * ${light ? '.013' : '.14'}, .05, 1.);
+          diffuseColor.rgb *= 1. + tow * ${light ? '.032' : inlet || rear ? '.71' : '.55'};
+          roughnessFactor = clamp(roughnessFactor + tow * ${light ? '.014' : rear ? '.20' : '.14'}, .05, 1.);
         }`);
+  };
+}
+// The local rear panel picks up the six running lights. Keep the falloff in
+// object space so the bumper and the wing can separate during disassembly.
+function runningLights(m, millimetres) {
+  if (/^(Rear_Lightguide|Tail_LED_prism)$/.test(m.name)) {
+    m.toneMapped = false;
+    m.color.setRGB(.10,.003,.008);
+    if (m.name === 'Rear_Lightguide') m.emissive.setRGB(1,.68,.59);
+    else m.emissive.setRGB(.92,.001,.005);
+    m.emissiveIntensity = 1;
+    return;
+  }
+  const wing = m.name === 'Carbon_twill_wing';
+  if (!wing && m.name !== 'Ghost_Fibre_return') return;
+  const compile = m.onBeforeCompile;
+  const key = m.customProgramCacheKey();
+  m.customProgramCacheKey = () => key + (wing ? '|wing-reflection' : '|rear-reflection');
+  m.onBeforeCompile = function(shader, renderer) {
+    compile.call(this,shader,renderer);
+    shader.uniforms.mmPerUnit = {value:millimetres};
+    shader.vertexShader = 'uniform float mmPerUnit; varying vec3 lampCoord;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nlampCoord = position * mmPerUnit;');
+    const spill = wing ? `
+      float edge = abs(lampCoord.x + 290.0);
+      float wash = 0.27 * exp(-edge * 0.018) + 1.1 * exp(-edge * 0.095);
+    ` : `
+      float z = abs(lampCoord.z);
+      float ring = clamp(floor((z-553.0)/112.0),0.,2.);
+      float offset = abs(z - 609.0 - ring * 112.0);
+      float x = -1995.0 + ring * (48.5 + 6.5 * ring) + 0.5 * (z-609.0-ring*112.0);
+      float h = 702.0 + ring - lampCoord.y;
+      float edge = length(vec2(max(0.,offset-32.), h-29.0));
+      float dist = length(vec2(edge, lampCoord.x - x + 7.0));
+      float wash = 2.0 * exp(-dist * 0.045) + 3.75 * exp(-dist*dist * .00092);
+      wash *= 1.0 - smoothstep(44., 66., offset);
+    `;
+    shader.fragmentShader = 'varying vec3 lampCoord;\n' +
+      shader.fragmentShader.replace('#include <opaque_fragment>', `
+        {
+          ${spill}
+          outgoingLight += vec3(1.,.002,.007) * wash;
+        }
+        #include <opaque_fragment>
+      `);
   };
 }

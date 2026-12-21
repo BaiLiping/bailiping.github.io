@@ -15,7 +15,7 @@ This is an independent reconstruction. The [manufacturer gallery](https://www.ko
 | Height from the ground plane | 1160 | 1160 | 0 |
 | Wheelbase | 2700 | 2700 | 0 |
 
-These measurements constrain the build. They do not independently verify the shape. Including the mirrors gives a width of 2172 mm. Tyre lettering and tread geometry reach 0.27 mm below the ground datum. Steering, door lift, panel clearances, wing rotation and the internal drivetrain are illustrative.
+These measurements constrain the build. They do not independently verify the shape. Including the mirrors gives a width of 2172 mm. The tyre casings touch the ground plane. Their colour and normal maps describe the fine cuts and tread bars. Steering, door lift, panel clearances, wing rotation and the internal drivetrain are illustrative.
 
 ## Moving doors and engine inspection
 
@@ -23,7 +23,7 @@ Open **Controls** to choose the [left hinge](https://bailiping.com/koenigsegg-cc
 
 The door rig follows [Koenigsegg’s description](https://www.koenigsegg.com/dihedral-synchro-helix-doors) and the linkage in [EP 3 511 500 A1, figures 3c–3h](https://data.epo.org/publication-server/rest/v1.2/publication-dates/20190717/patents/EP3511500NWA1/document.pdf#page=9). The fixed base, crank and follower carry a moving bearing. The door rolls about that bearing. The dimensions, rotary drive ratio, damper and cable attachments are inferred from the launch images. The rig uses a prescribed rotation in place of a simulated gear train. Run `node source/linkage-check.mjs` from the viewer directory to compare the arm endpoints and bearing on both sides at 201 positions. This checks joint alignment only. The model has no collision solver.
 
-The Blender master contains the closed geometry at full size. The viewer drives the crank, follower and door pivots with [hinges.js](../hinges.js). The generated GLB contains the ambient occlusion attribute used by [surfaces.js](../surfaces.js). The model contains 1,619 mesh objects and 1,374,842 triangles before Draco compression.
+The Blender master contains the closed geometry at full size. The viewer drives the crank, follower and door pivots with [hinges.js](../hinges.js). The generated GLB contains the ambient occlusion attribute used by [surfaces.js](../surfaces.js). The model contains 1,672 mesh objects and 1,535,102 triangles before Draco compression.
 
 ## Mechanical views
 
@@ -38,6 +38,14 @@ The Blender master contains the closed geometry at full size. The viewer drives 
 
 The mechanical study adds 36 records to the [inventory](inventory.json), including 11 CCGT1 frames at 3840 × 2160. See the [bay and assembly notes](mechanical-notes.md), [engine references](engine-notes.md), [wiring references](wiring-notes.md) and [gearing assumptions](gearbox-notes.md). The working images and downloaded videos stay outside the website. Use the source URLs and timestamps for inspection.
 
+## Rear bodywork
+
+In [Rear lights](https://bailiping.com/koenigsegg-ccgt1/#tail), inspect the six light guides, the recessed wordmark and the white return below the lamps. [Exhaust and diffuser](https://bailiping.com/koenigsegg-ccgt1/#diffuser) shows the vented tips, reflector pockets and lower fences. In the [rear three-quarter view](https://bailiping.com/koenigsegg-ccgt1/#rear), press **L** to lift the clamshell and **A** to tilt the wing. Each telescoping support turns at a lower pin and follows the upper pin on the moving cover. The mounting locations and stroke are estimates.
+
+Seven additional stills document the rear, including five 3840 × 2160 frames. The [DragTimes walkaround](https://www.youtube.com/watch?v=j2LBi_krBZw&t=233s) shows the wing mounts, intake channel, shoulder apertures, deck and lamp housings. The [Shmee150 lighting sequence](https://www.youtube.com/watch?v=gYQokdqN0rU&t=1296s) separates the dark optics from the illuminated guides. The viewer shows the lights on. Reflections, hidden ducts and diffuser depth are approximate.
+
+The [rear comparison](https://bailiping.com/koenigsegg-ccgt1/?frame=4&compare=1#koenigsegg-views) uses the factory view. Four rear cameras were refitted against the lamp centres, wing corners, exhausts and other visible landmarks. The seven other poses are unchanged. The mirrors, deck reflections and wheel position in the low right-rear photograph still differ.
+
 ## Rebuild
 
 Copy this directory into an empty working directory before running the build. It writes the master and the GLB to that directory. The supplied version used Blender 5.2.1 with Draco support. Camera fitting uses Python 3, NumPy and SciPy. Contact shading also needs DracoPy and embreex.
@@ -51,7 +59,7 @@ python3 solve.py
 blender -b -t 4 --python-exit-code 1 --python gearbox-check.py
 ```
 
-After installing the GLB in the viewer, run `node source/drive-check.mjs` and `node source/linkage-check.mjs` from the viewer directory with Node 24. The checks read the shipped GLB and exercise the same speed and hinge functions as the browser.
+After installing the GLB in the viewer, run `node source/drive-check.mjs` and `node source/linkage-check.mjs` from the viewer directory with Node 24. The checks read the shipped GLB and exercise the same speed and hinge functions as the browser. The linkage check also samples 201 positions of the rear supports and checks their alignment and remaining overlap.
 
 The Python modules separate the geometry helpers and rig, exterior, wheels and cabin, and mechanical assemblies. After reviewing the output, place the generated ccgt1.glb and koenigsegg-views.json beside the viewer HTML. Serve the site over HTTP. The preview and gallery use the repository scripts render-car-previews.py and build-cars-preview.py.
 
@@ -65,4 +73,4 @@ The [front](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg
 
 [Inventory](inventory.json) records the source URLs and original filenames used in the working archive. [Cameras](cameras.json) contains the estimated camera parameters and landmark errors in native pixels. The projection uses a centred perspective camera and a separate roll angle. Fitting residuals measure the hand-picked landmarks, not a whole-surface tolerance.
 
-[Frame review](frame-review.json) records the inspected features and limits of each view for GLB revision 0b17aa453eab. Seven views supported the listed checks and four had limited evidence or residual alignment differences. No selected view remains pending. The 71 other records cover duplicates, alternate crops, design studies and detail references kept outside the public comparison. Use [Compare](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg-views) to inspect a view with the slider. Match in 3D carries the same pose back into the viewer.
+[Frame review](frame-review.json) records the inspected features and limits of each view for GLB revision 4f3bad489cd1. Seven views supported the listed checks and four had limited evidence or residual alignment differences. No selected view remains pending. The 78 other records cover duplicates, alternate crops, design studies and detail references kept outside the public comparison. Use [Compare](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg-views) to inspect a view with the slider. Match in 3D carries the same pose back into the viewer.
