@@ -359,10 +359,84 @@ def project(p, xyz, wh):
     ) * 0.5
 
 
+# Overhead frame 3405 in the 25 fps premiere film. The baseline
+# landmarks are fixed across shape revisions. Image coordinates were
+# measured at 1920 x 800, exactly half the original size in both axes.
+plan = [
+    ("splitter", (2239, 118, 0), (1553, 403)),
+    ("nose", (2115, 373, 0), (1526, 402)),
+    ("badge", (2034, 471, 0), (1511, 402)),
+    ("screen", (1210, 717, 0), (1308, 401)),
+    ("roof", (622, 1033, 0), (1111, 401)),
+    ("channel", (311, 1092, 0), (1018, 400)),
+    ("intake", (-350, 1157, 0), (834, 399)),
+    ("collar", (-1200, 862, 0), (598, 398)),
+    ("ghost", (-1398, 827, 0), (552, 397)),
+    ("deck", (-1730, 800, 0), (464, 396)),
+    ("aft", (-2239, 1100, 0), (322, 395)),
+]
+pairs = [
+    ("flamp", (1864, 544, 700), (1452, 217), (1450, 584)),
+    ("wind", (403, 774, 747), (1075, 191), (1071, 609)),
+    ("roofCorner", (-428, 977, 552), (811, 249), (811, 550)),
+    ("hood", (1960, 538, 200), (1473, 346), (1471, 458)),
+    ("seam", (-502, 715, 946), (784, 159), (781, 652)),
+    ("arch", (1300, 695, 989), (1284, 136), (1282, 670)),
+    ("rear", (-1400, 746, 1011), (555, 134), (554, 671)),
+    ("pillar", (-677, 926, 633), (746, 241), (744, 557)),
+    ("wing", (-1745, 1129, 991), (438, 134), (436, 670)),
+]
+plan += [
+    (k + side, (x, y, z * s), pix)
+    for k, (x, y, z), a, b in pairs
+    for side, s, pix in [("L", -1, a), ("R", 1, b)]
+]
+
+picks.append(((1920, 800), (90, 90, 0.34, 24000, 0.275), {key: xy for key, point, xy in plan}))
+plan_points = {key: point for key, point, xy in plan}
+
+
+def overhead_fit(xyz, target):
+    # Near the pole, yaw and roll are coupled. Constrain the camera to
+    # a vertical orientation and regularise the slight roll of the car.
+    factors = {
+        "deck": 0.2,
+        "pillar": 0.15,
+        "rear": 0.25,
+        "wing": 0.3,
+        "wind": 0.45,
+        "screen": 0.35,
+        "ghost": 0.2,
+        "seam": 0.5,
+        "roofCorner": 0.6,
+        "intake": 0.68,
+        "collar": 0.4,
+    }
+    weights = np.array([factors.get(k.rstrip("LR"), 1) for k in plan_points])
+
+    def error(v):
+        delta = project(v, xyz, (1920, 800)) - target
+        return np.r_[
+            (delta * weights[:, None]).ravel(),
+            (v[0] - pi / 2) * 800,
+            (v[1] - pi / 2) * 700,
+            (v[2] - 0.006) * 900,
+        ]
+
+    return least_squares(
+        error,
+        [pi / 2, pi / 2, 0.006, 24000, 0.275, 79, 0],
+        bounds=([1, 1.5, -0.4, 6500, 0.23, -280, -90], [2, pi / 2, 0.4, 90000, 0.32, 280, 90]),
+        loss="soft_l1",
+        f_scale=4,
+        x_scale="jac",
+    )
+
+
 def solve(i, f, verbose=False):
     wh, start, anchors = picks[i]
     target = np.array(list(anchors.values()))
-    locations = rear_points if i in rear_marks else points
+    locations = plan_points if i == 11 else rear_points if i in rear_marks else points
     xyz = np.array([locations[name] for name in anchors])
     # Wheel centres and tread positions are constrained directly by the
     # published wheelbase and tyre sizes. Other locations are estimates.
@@ -415,16 +489,20 @@ def solve(i, f, verbose=False):
     def error(p):
         return ((project(p, xyz, wh) - target) * weights[:, None]).flatten()
 
-    res = least_squares(
-        error,
-        p0,
-        bounds=(
-            [-4, -0.52, -0.65, 3700, 0.06, -1400, -1400],
-            [4, 1.52, 0.65, 13500 if i == 5 else 50000, 0.48, 1400, 1400],
-        ),
-        x_scale="jac",
-        loss="linear" if i in rear_marks else "soft_l1",
-        f_scale=4,
+    res = (
+        overhead_fit(xyz, target)
+        if i == 11
+        else least_squares(
+            error,
+            p0,
+            bounds=(
+                [-4, -0.52, -0.65, 3700, 0.06, -1400, -1400],
+                [4, 1.52, 0.65, 13500 if i == 5 else 50000, 0.48, 1400, 1400],
+            ),
+            x_scale="jac",
+            loss="linear" if i in rear_marks else "soft_l1",
+            f_scale=4,
+        )
     )
     t, e, r, d, s, x, y = res.x
     view, right, up = axes(res.x)
@@ -439,7 +517,7 @@ def solve(i, f, verbose=False):
         radius=wh[1] / (36 * s * tan(pi / 12)),
         fov=degrees(2 * atan(f["height"] / 2 / fy)),
     )
-    if i >= 9:
+    if i in (9, 10):
         viewer["panels"] = dict(left=1, right=1)
     delta = project(res.x, xyz, wh) - target
     err = np.linalg.norm(delta, axis=1)
@@ -476,10 +554,12 @@ def solve(i, f, verbose=False):
     )
     return dict(
         viewer=viewer,
-        revision="ccgt1-rear-r7" if i in rear_marks else REV,
+        revision="ccgt1-overhead-r8" if i == 11 else "ccgt1-rear-r7" if i in rear_marks else REV,
         solved=solved,
         anchors=list(anchors),
-        checks=["arch clearance", "window surround", "spoiler supports"],
+        checks=["canopy", "hood apertures", "wing chord"]
+        if i == 11
+        else ["arch clearance", "window surround", "spoiler supports"],
         residuals_px={name: round(err[j] * scale, 2) for j, name in enumerate(anchors)},
     )
 
@@ -499,6 +579,7 @@ def main():
         )
         for f in frames
     ]
+    listing[11]["sourceFrame"] = frames[11]["original_url"]
     (ROOT / "cameras.json").write_text(json.dumps(cams, indent=2) + "\n")
     dest = ROOT / "site" / "koenigsegg-ccgt1"
     if not dest.exists():

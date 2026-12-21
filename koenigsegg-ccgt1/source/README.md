@@ -2,7 +2,7 @@
 
 The [interactive model](https://bailiping.com/koenigsegg-ccgt1/) depicts Koenigsegg’s [August 2026 launch car](https://news.cision.com/koenigsegg/r/the-new-koenigsegg-ccgt1%2Cc4382728). The date in the title identifies its unveiling. The left-hand-drive configuration has the removable hardtop, silver five-spoke wheels and sequential shifter. No particular delivery market or chassis number is assumed.
 
-This is an independent reconstruction. The [manufacturer gallery](https://www.koenigsegg.com/model/CCGT1) and launch photographs guide the shell, lamps, aero parts, wheels and trim. No complete public turntable, dimensioned factory body drawing or freely reusable Koenigsegg CAD release was located. The eleven exterior frames include studio, low-light and elevated views. The interior, suspension, drivetrain and gearbox references are described in [cabin notes](cabin-notes.md) and [mechanical notes](mechanical-notes.md). The launch images are credited to Koenigsegg Automotive AB.
+This is an independent reconstruction. The [manufacturer gallery](https://www.koenigsegg.com/model/CCGT1) and launch photographs guide the shell, lamps, aero parts, wheels and trim. No complete public turntable, dimensioned factory body drawing or freely reusable Koenigsegg CAD release was located. The twelve exterior views include eleven launch images and a straight-down frame from the premiere. The interior, suspension, drivetrain and gearbox references are described in [cabin notes](cabin-notes.md) and [mechanical notes](mechanical-notes.md). The launch images are credited to Koenigsegg Automotive AB.
 
 ## Model and dimensions
 
@@ -15,7 +15,7 @@ This is an independent reconstruction. The [manufacturer gallery](https://www.ko
 | Height from the ground plane | 1160 | 1160 | 0 |
 | Wheelbase | 2700 | 2700 | 0 |
 
-These measurements constrain the build. They do not independently verify the shape. Including the mirrors gives a width of 2172 mm. The tyre casings touch the ground plane. Their colour and normal maps describe the fine cuts and tread bars. Steering, door lift, panel clearances, wing rotation and the internal drivetrain are illustrative.
+These measurements constrain the build. They do not independently verify the shape. Including the mirrors gives a width of 2206 mm. The tyre casings touch the ground plane. Their colour and normal maps describe the fine cuts and tread bars. Steering, door lift, panel clearances, wing rotation and the internal drivetrain are illustrative.
 
 ## Moving doors and engine inspection
 
@@ -23,7 +23,7 @@ Open **Controls** to choose the [left hinge](https://bailiping.com/koenigsegg-cc
 
 The door rig follows [Koenigsegg’s description](https://www.koenigsegg.com/dihedral-synchro-helix-doors) and the linkage in [EP 3 511 500 A1, figures 3c–3h](https://data.epo.org/publication-server/rest/v1.2/publication-dates/20190717/patents/EP3511500NWA1/document.pdf#page=9). The fixed base, crank and follower carry a moving bearing. The door rolls about that bearing. The dimensions, rotary drive ratio, damper and cable attachments are inferred from the launch images. The rig uses a prescribed rotation in place of a simulated gear train. Run `node source/linkage-check.mjs` from the viewer directory to compare the arm endpoints and bearing on both sides at 201 positions. This checks joint alignment only. The model has no collision solver.
 
-The Blender master contains the closed geometry at full size. The viewer drives the crank, follower and door pivots with [hinges.js](../hinges.js). The generated GLB contains the ambient occlusion attribute used by [surfaces.js](../surfaces.js). The model contains 1,682 mesh objects and 1,608,594 triangles before Draco compression.
+The Blender master contains the closed geometry at full size. The viewer drives the crank, follower and door pivots with [hinges.js](../hinges.js). The generated GLB contains the ambient occlusion attribute used by [surfaces.js](../surfaces.js). The model contains 1,698 mesh objects and 1,691,363 triangles before Draco compression.
 
 ## Mechanical views
 
@@ -50,9 +50,19 @@ The [rear comparison](https://bailiping.com/koenigsegg-ccgt1/?frame=4&compare=1#
 
 [Profile](https://bailiping.com/koenigsegg-ccgt1/#profile) uses a long lens to show the transition from the side glass to the rear wheel opening and the raked lamp housings. [Roof and deck](https://bailiping.com/koenigsegg-ccgt1/#deck) looks into the recessed channel ahead of the raised carbon scoop. [Top](https://bailiping.com/koenigsegg-ccgt1/#top) shows the whole car. The removable panel slides forward to clear the scoop as it lifts. This path and the reflection of the inlet are illustrative.
 
-The [left profile](https://bailiping.com/koenigsegg-ccgt1/?frame=2&compare=1#koenigsegg-views), [high left](https://bailiping.com/koenigsegg-ccgt1/?frame=7&compare=1#koenigsegg-views), [high front](https://bailiping.com/koenigsegg-ccgt1/?frame=6&compare=1#koenigsegg-views) and [high rear](https://bailiping.com/koenigsegg-ccgt1/?frame=8&compare=1#koenigsegg-views) views constrain the roof and the shoulder openings. The top view interpolates between these angles. A factory orthographic plan was unavailable.
+The [left profile](https://bailiping.com/koenigsegg-ccgt1/?frame=2&compare=1#koenigsegg-views), [high left](https://bailiping.com/koenigsegg-ccgt1/?frame=7&compare=1#koenigsegg-views), [high front](https://bailiping.com/koenigsegg-ccgt1/?frame=6&compare=1#koenigsegg-views) and [high rear](https://bailiping.com/koenigsegg-ccgt1/?frame=8&compare=1#koenigsegg-views) views constrain the roof and the shoulder openings. The overhead film frame supplies a direct check of their plan positions.
 
 The [side trace](profile-check.json) gives the measured vertical difference at ten points on the scoop and the sloping roof behind it. The median absolute difference at 5000 × 3000 fell from 20 to 5 pixels at the same camera. The check covers this short run of the upper silhouette. The wing ends, rear corner curvature and underwing depth remain approximate.
+
+## Direct overhead comparison
+
+[Compare the overhead frame with the model](https://bailiping.com/koenigsegg-ccgt1/?frame=11&compare=1#koenigsegg-views). Drag the slider across the two cooling outlets, the roof and the wing. Use **Match in 3D** to move to that camera, or [open the top view](https://bailiping.com/koenigsegg-ccgt1/#top) for a closer look. The overhead view uses a long lens to minimise differences in apparent size between the raised wing and the splitter.
+
+Koenigsegg Automotive AB’s [CCGT1 world premiere](https://www.youtube.com/watch?v=XHf6PUsb1eE&t=136s) supplies the overhead comparison image. Frame 3405 at 25 fps is 136.20 seconds into the film. The gallery preserves its 3840 × 1600 dimensions, original orientation and lighting. The camera fit uses the landmarks in [solve.py](solve.py). Its distance reached the long-lens limit of the fit, so it represents an approximate projection. The model lighting, reflections, mirror tips and outer rear corners still differ. The other eleven camera poses are unchanged.
+
+The [launch close-up](https://www.youtube.com/watch?v=XHf6PUsb1eE&t=96s) shows the taper and rounded lip of the twin cooling ducts. The overhead and oblique film views support a wing blade with about 350 mm of chord between longer endplates. [James Holm’s Monterey photographs](https://carscollection.com/en/monterey-car-week-2026-part-2/) and walkarounds of the show car help check the glass, mirror housings, headlamp guides and rear duct mouths. The working archive includes 20 distinct video frames and six event photographs for this pass, plus an alternate exposure of the overhead shot. Only the single attributed factory frame was added to the public comparison.
+
+The tinted glass sits in a cut aperture and travels with the hardtop. The scoop travels with the engine cover. The [factory model page](https://www.koenigsegg.com/model/CCGT1) confirms rear-wheel drive. Wheel spin in the viewer illustrates rolling motion on all four tyres.
 
 ## Rebuild
 
@@ -79,6 +89,6 @@ The [front](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg
 
 ## Photo comparison
 
-[Inventory](inventory.json) records the source URLs and original filenames used in the working archive. [Cameras](cameras.json) contains the estimated camera parameters and landmark errors in native pixels. The projection uses a centred perspective camera and a separate roll angle. The stored residuals describe the original camera calibration. The profile measurements below compare the exported geometry directly with the photograph.
+[Inventory](inventory.json) records the source URLs and original filenames used in the working archive. [Cameras](cameras.json) contains the estimated camera parameters and landmark errors in native pixels. The projection uses a centred perspective camera and a separate roll angle. The stored residuals describe the original camera calibration. The profile measurements above compare the exported geometry directly with the photograph.
 
-[Frame review](frame-review.json) records the inspected features and limits of each view for GLB revision 42d310673332. Seven views supported the listed checks and four had limited evidence or residual alignment differences. No selected view remains pending. The 78 other records cover duplicates, alternate crops, design studies and detail references kept outside the public comparison. Use [Compare](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg-views) to inspect a view with the slider. Match in 3D carries the same pose back into the viewer.
+[Frame review](frame-review.json) records the inspected features and limits of each view for GLB revision d7ff7ccea948. Eight views supported the listed checks and four had limited evidence or residual alignment differences. No selected view remains pending. The 104 other records cover duplicates, alternate crops, design studies and detail references kept outside the public comparison. Use [Compare](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg-views) to inspect a view with the slider. Match in 3D carries the same pose back into the viewer.

@@ -52,7 +52,7 @@ const lift=rearLifts({Vector3, MathUtils},nodes,members);
 let pinError=0, minimumOverlap=Infinity;
 for(const sign of [-1,1]){
   const lower=new Vector3(-936,642,sign*596).divideScalar(18);
-  const upper=new Vector3(-1307,784,sign*596).divideScalar(18);
+  const upper=new Vector3(-1307,772,sign*596).divideScalar(18);
   for(let i=0;i<=200;i++){
     lid.rotation.z=-.49*i/200;
     lift(lid.rotation.z,0);

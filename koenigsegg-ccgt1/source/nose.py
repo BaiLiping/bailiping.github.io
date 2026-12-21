@@ -272,8 +272,8 @@ def headlight(s, fender):
         ]
         for n, m, d, r in [
             ("Channel", housing, -15, 11),
-            ("Guide", edgeglass, -8, 7.3),
-            ("DRL", drl, -4.5, 5.25),
+            ("Guide", edgeglass, -8, 8.3),
+            ("DRL", drl, -3.4, 6.85),
         ]:
             tube(
                 F,
@@ -511,12 +511,12 @@ def blades():
         (2236, 135, 282, 1660, 140, 261),
         (2239, 131, 324, 1660, 139, 307),
         (2235, 131, 413, 1660, 138, 398),
-        (2214, 131, 561, 1660, 138, 516),
-        (2174, 131, 695, 1660, 138, 643),
-        (2114, 132, 808, 1660, 140, 742),
-        (2036, 137, 905, 1660, 142, 813),
-        (1935, 143, 968, 1660, 144, 873),
-        (1831, 157, 993, 1688, 145, 914),
+        (2203, 131, 561, 1660, 138, 516),
+        (2158, 131, 695, 1660, 138, 643),
+        (2093, 132, 808, 1660, 140, 742),
+        (2009, 137, 905, 1660, 142, 813),
+        (1918, 143, 968, 1660, 144, 873),
+        (1827, 157, 993, 1688, 145, 914),
         (1741, 187, 1008, 1663, 146, 951),
         (1679, 228, 1016, 1653, 146, 975),
         (1637, 247, 1021, 1638, 148, 995),
@@ -641,7 +641,7 @@ def ducts(s, fender, wallpanel):
     # NACA ramp: nearly flush at its narrow leading end, falling into a
     # shadowed slot at the rear. The short top bridge has a rolled intake lip.
     def ramp(x, z, h=0):
-        return top(x + 57, 0.216 + z / dims(x)[2], s, h)
+        return top(x + 58, 0.212 + z / dims(x)[2], s, h)
 
     limits = [
         (1816, 26),
@@ -688,12 +688,12 @@ def ducts(s, fender, wallpanel):
 
     # A thin sculpted shoulder accent tracks the edge of the central panel.
     def crease(x, t):
-        u = (0.475 + 0.18 * ease((1920 - x) / 920)) + t * 0.006
+        u = (0.475 + 0.179 * ease((1960 - x) / 905)) + t * 0.006
         return top(
-            x, u, s, 0.6 + 2.6 * (1 - abs(t) ** 2) * ease((2116 - x) / 56) * ease((x - 1090) / 50)
+            x, u, s, 0.6 + 2.6 * (1 - abs(t) ** 2) * ease((2116 - x) / 56) * ease((x - 1347) / 96)
         )
 
-    patch(F, "Hood_Divide", paint, crease, vals(1100, 2111, 72), vals(-1, 1, 7), s > 0)
+    patch(F, "Hood_Divide", paint, crease, vals(1348, 2111, 72), vals(-1, 1, 7), s > 0)
 
     # The inward sloping recess fits on the vertical face behind the arch.
     def gill(x, y, h):
@@ -746,11 +746,13 @@ def ducts(s, fender, wallpanel):
         return (pt + origins[F]).z * 1000
 
     def ventplate(t, u, d=0):
-        x = 935 + t * 419 - u * 33
-        z = 758 + 48 * t + u * (74 + t * 30)
+        # First and last slots share a raked trailing edge. The forward
+        # slot reaches farther inboard towards the scoop's outside wall.
+        x = lerp(912, 1359, t) - u * lerp(40, 56, t)
+        z = lerp(802, 760, t) + u * lerp(79, 138, t)
         return x, sample(x, z) + d, s * z
 
-    contour = loop2(0.5, 0, 0.5, 1, 0.26, 68)
+    contour = loop2(0.5, 0, 0.5, 1, 0.21, 84)
     skin(
         F,
         "Fender_Outlet_Plate__",
@@ -763,37 +765,44 @@ def ducts(s, fender, wallpanel):
                 (0.45, 3),
                 (0.72, 3),
                 (0.93, 3),
-                (0.98, 2.1),
+                (0.98, 2.45),
                 (1, 0.4),
             ]
         ],
     )
     tube(
-        F, "Fender_Outlet_Reveal__", edge, [ventplate(a, b, 1.3) for a, b in contour], 0.95, 6, True
+        F, "Fender_Outlet_Reveal__", edge, [ventplate(a, b, 3.3) for a, b in contour], 1.45, 6, True
     )
     for j in range(6):
-        base = 0.062 + j * 0.15
+        base = 0.061 + j * 0.153
 
         def slot(u, t, d=0):
-            taper = ease((0.87 - abs(u)) / 0.48)
-            offset = t * 0.146 + (1 - taper) * 0.024
-            return ventplate(base + offset, u, 3.8 + (19 + 1.2 * j) * taper * (1 - ease(t)) + d)
+            taper = ease((0.89 - abs(u)) / 0.50)
+            offset = t * 0.132 + (1 - taper) * 0.024 + 0.018 * (u * u - 1)
+            return ventplate(
+                base + offset, u, 4.0 + (21 + 0.6 * j) * taper * (1 - ease(t**0.89)) + d
+            )
 
-        patch(F, "Fender_Louvres__", paint, slot, vals(-0.86, 0.86, 18), vals(0, 1, 10), s < 0)
+        patch(F, "Fender_Louvres__", paint, slot, vals(-0.86, 0.86, 24), vals(0, 1, 10), s < 0)
         grid(
             F,
             "Fender_Louvre_Mouth__",
             dark,
             [
-                [slot(u, 0, -1), ventplate(base + 0.04, u, 3.4), ventplate(base - 0.002, u, 3.3)]
-                for u in vals(-0.86, 0.86, 18)
+                [
+                    slot(u, 0, -1),
+                    slot(u, 0, -3),
+                    ventplate(base - 0.003, u, 4),
+                    ventplate(base - 0.026, u, 3.9),
+                ]
+                for u in vals(-0.86, 0.86, 24)
             ],
         )
         line(
             F,
             "Fender_Louvre_Lip__",
             paint,
-            lambda u: slot(u, 0.006, -0.4),
+            lambda u: slot(u, 0.006, -0.7),
             vals(-0.84, 0.84, 18),
             1.2,
         )

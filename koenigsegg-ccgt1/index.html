@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="modulepreload" href="./vendor/three-r170.js?v=ccgt1-5">
+  <link rel="modulepreload" href="./vendor/three-r170.js?v=ccgt1-6">
   <script>
     if (location.hash === '#koenigsegg-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './ccgt1.glb?v=ccgt1-5';
+    const modelFile = overrideModel || './ccgt1.glb?v=ccgt1-6';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -15,26 +15,26 @@
     preload.href = modelFile;
     document.head.append(preload);
   </script>
-  <meta name="site-map-summary" content="Inspect the CCGT1’s V8 and wiring, rotate the nine-speed gear train, and compare the model with 11 Koenigsegg launch photographs.">
+  <meta name="site-map-summary" content="Inspect the CCGT1’s V8 and wiring, rotate the nine-speed gear train, and compare the model with 12 factory views including a direct overhead frame.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="2026 Koenigsegg CCGT1">
   <meta property="og:url" content="https://bailiping.com/koenigsegg-ccgt1/">
-  <meta property="og:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=614440544e">
+  <meta property="og:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=10d4287f2a">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2026 Koenigsegg CCGT1 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2026 Koenigsegg CCGT1">
-  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=614440544e">
+  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=10d4287f2a">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2026 Koenigsegg CCGT1 3D model">
   <link rel="canonical" href="https://bailiping.com/koenigsegg-ccgt1/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2026 Koenigsegg CCGT1 | Bai Liping</title>
-  <link rel="stylesheet" href="./studio.css?v=ccgt1-5">
+  <link rel="stylesheet" href="./studio.css?v=ccgt1-6">
 </head>
 <body>
-  <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">This model requires JavaScript. <a href="./preview.jpg?v=ccgt1-5">View the CCGT1 still</a> · <a href="/cars/">Back to Cars</a></p></noscript>
+  <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">This model requires JavaScript. <a href="./preview.jpg?v=ccgt1-6">View the CCGT1 still</a> · <a href="/cars/">Back to Cars</a></p></noscript>
   <header id="studio-header">
     <div class="identity"><a class="cars-back" href="/cars/" aria-label="Back to Cars">‹ Cars</a><h1>2026 Koenigsegg CCGT1</h1><span class="finish"><i aria-hidden="true"></i><span>Ghost Fibre</span></span></div>
     <nav class="mode-switch" aria-label="Model and photographs">
@@ -63,7 +63,7 @@
         <button type="button" id="compare-view" aria-pressed="false" aria-controls="comparison-controls" disabled>Compare</button>
         <button id="match-view" type="button" disabled>Match in 3D</button>
       </div>
-      <p><span id="photo-count"></span> · CCGT1 · Images © <a href="https://www.koenigsegg.com/model/CCGT1">Koenigsegg Automotive AB</a></p>
+      <p><span id="photo-count"></span> · CCGT1 · <span id="credit-label">Images</span> © <a id="credit-source" href="https://www.koenigsegg.com/model/CCGT1">Koenigsegg Automotive AB</a></p>
     </div>
   </section>
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a Koenigsegg CCGT1"></canvas>
@@ -134,16 +134,18 @@
             <button type="button" data-detail="diffuser">Exhaust &amp; diffuser</button>
           </div>
           <a class="top-view" href="#top">View from directly above</a>
+          <a class="top-view" href="?frame=11&amp;compare=1#koenigsegg-views">Compare with the factory overhead view</a>
           <p id="info">2026 CCGT1 · Ghost Fibre</p>
           <details class="notes"><summary>Gestures and shortcuts</summary>
             <p>Click a panel to move it. Double-click a part for x-ray. Drag an assembly to detach it. Alt-drag moves a single part. On touchscreens, hold the part before dragging.</p>
             <p>In Gear train, choose 1–9 or reverse and press Rotate. Orange shows the first stage, teal the second. The readout gives tooth counts and the input to output speed ratio before the final drive.</p>
             <p><a href="#assembly">Play the assembly sequence</a></p>
             <p>D opens both doors. 1 and 2 operate them separately. F and L open the front and rear clamshells. O lifts the roof. A tilts the rear wing.</p>
-            <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · H hide controls · + and − zoom · 0 restore zoom</p>
+            <p>I cabin · E explode · X x-ray · R reset · S steer · W roll wheels · H hide controls · + and − zoom · 0 restore zoom</p>
           </details>
           <details class="notes"><summary>Model references</summary><div class="sources">
             <p>Independent reconstruction of the CCGT1 in Ghost Fibre from Koenigsegg’s photographs and specifications. The panel motions, hidden parts and drivetrain layout are approximate. The wiring follows estimated routes between the modelled connectors.</p>
+            <a href="https://www.youtube.com/watch?v=XHf6PUsb1eE&amp;t=136s">Factory overhead frame · Koenigsegg world premiere</a><br>
             <a href="https://www.koenigsegg.com/model/CCGT1">CCGT1 photographs · Koenigsegg</a><br>
             <a href="https://www.koenigsegg.com/technical-specifications-ccgt1">Technical specifications · Koenigsegg</a><br>
             <a href="https://news.cision.com/koenigsegg/r/the-new-koenigsegg-ccgt1%2Cc4382728">CCGT1 launch release · Koenigsegg</a><br>
@@ -152,7 +154,7 @@
             <a href="https://www.youtube.com/watch?v=j2LBi_krBZw&amp;t=233s">Wing, rear deck and diffuser · DragTimes</a><br>
             <a href="https://www.youtube.com/watch?v=gYQokdqN0rU&amp;t=1296s">Rear lighting sequence · Shmee150</a><br>
             <a href="https://www.koenigsegg.com/engines">Engine hardware · Koenigsegg</a><br>
-            <p>Gear teeth follow the example in Koenigsegg’s patent. Production ratios and wire routes are unconfirmed. Rotation illustrates steady engagement at reduced speed.</p>
+            <p>The V8 powers the rear wheels. The wheel animation shows all four tyres rolling. Gear teeth follow the example in Koenigsegg’s patent. Production ratios and wire routes are unconfirmed. Rotation illustrates steady engagement at reduced speed.</p>
             <a href="https://patents.google.com/patent/EP4191093B1/en">Multi-shaft gearbox · EP 4 191 093 B1</a><br>
             <a href="https://www.youtube.com/watch?v=j2LBi_krBZw&amp;t=480s">Installed engine and dampers · DragTimes</a><br>
             <a href="https://www.youtube.com/watch?v=gYQokdqN0rU&amp;t=756s">Cooler and chassis · Shmee150</a><br>
@@ -162,7 +164,7 @@
             <a href="https://www.roadandtrack.com/new-cars/car-technology/a27029039/koenigsegg-jesko-engine-explained/">V8 assembly photographs · Road &amp; Track</a><br>
             <a href="https://www.koenigsegg.com/triplex">Triplex suspension · Koenigsegg</a><br>
             <a href="https://supercarblondie.com/koenigsegg-ccgt1-supercar-blondie-review/">CCGT1 engine bay · Supercar Blondie</a><br>
-            <a href="#rear">Rear three-quarter view</a> · <a href="./ccgt1.glb?v=ccgt1-5" download>Download GLB</a> · <a href="./source/CCGT1.blend?v=ccgt1-5" download>Blender master</a>
+            <a href="#rear">Rear three-quarter view</a> · <a href="./ccgt1.glb?v=ccgt1-6" download>Download GLB</a> · <a href="./source/CCGT1.blend?v=ccgt1-6" download>Blender master</a>
           </div></details>
         </section>
       </details>
@@ -170,12 +172,12 @@
     </div>
   </div>
   <script type="module">
-    import { referenceViews } from './studio.js?v=ccgt1-5';
-    import { studioLights, createStudioFloor, backdrop } from './lighting.js?v=ccgt1-5';
-    import { inspector, description as gearDescription } from './drive.js?v=ccgt1-5';
-    import { doorHinges, rearLifts } from './hinges.js?v=ccgt1-5';
-    import { finishSurfaces } from './surfaces.js?v=ccgt1-5';
-    import * as THREE from './vendor/three-r170.js?v=ccgt1-5';
+    import { referenceViews } from './studio.js?v=ccgt1-6';
+    import { studioLights, createStudioFloor, backdrop } from './lighting.js?v=ccgt1-6';
+    import { inspector, description as gearDescription } from './drive.js?v=ccgt1-6';
+    import { doorHinges, rearLifts } from './hinges.js?v=ccgt1-6';
+    import { finishSurfaces } from './surfaces.js?v=ccgt1-6';
+    import * as THREE from './vendor/three-r170.js?v=ccgt1-6';
     const { GLTFLoader, DRACOLoader } = THREE;
     const MODEL_URL = modelFile;
     const review = new URLSearchParams(location.search).get('review') === '1';
@@ -191,7 +193,7 @@
     function showFallback(message) {
       loaderEl.classList.add('failed');
       const poster = loaderEl.querySelector('img');
-      poster.src = './preview.jpg?v=ccgt1-5';
+      poster.src = './preview.jpg?v=ccgt1-6';
       poster.hidden = false;
       loadStatus.textContent = message;
       const link = document.createElement('a');
@@ -291,6 +293,7 @@
 
     // Match the narrowest terms before the general assembly descriptions.
     const partDescriptions = [
+      [/Roof_Glass/i,'Tinted roof glass','A clear aperture above the centre console'],
       [/Roof_Channel/i,'Roof channel','Recess ahead of the raised air intake'],
       [/Rear_Haunch|Sail_Panel/i,'Engine cover','Paired ridges run down to the rear deck'],
       [/Rear_Fender/i,'Rear clamshell','Lift the cover to inspect the engine bay'],
@@ -440,7 +443,7 @@
       tail: {title:'Rear lights and active wing', theta:Math.PI, phi:1.482, radius:177, fit:1.5, focus:[-1930,610,0]},
       diffuser: {title:'Exhaust outlets and rear diffuser', theta:-2.77, phi:1.458, radius:138, fit:1.57, focus:[-1920,344,-60]},
       bay: {title:'Engine bay · rear clamshell removed', theta:Math.PI, phi:.662, radius:179, focus:[-1352,480,0], isolated:true, bay:true},
-      powertrain: {title:'V8 and Light Speed Transmission', theta:-2.16, phi:1.09, radius:178, focus:[-1020,394,0], isolated:true, coupled:true},
+      powertrain: {title:'V8 and Light Speed Transmission · rear-wheel drive', theta:-2.16, phi:1.09, radius:178, focus:[-1020,394,0], isolated:true, coupled:true},
       gearbox: {title:'Nine-speed Light Speed Transmission', theta:-2.43, phi:1.15, radius:71, focus:[-1330,322,0], isolated:true, transmission:true},
       gears: {title:'Gear train · patent example', theta:1.20, phi:1.29, radius:53, focus:[-1331,317,-23], isolated:true, transmission:true, cutaway:true},
       engine: {title:'5.0 L twin-turbo V8', theta:-2.28, phi:1.16, radius:157, focus:[-905,391,0], isolated:true},
@@ -665,7 +668,7 @@
               if (/^(Door_Glass|Quarter_Glass)/.test(obj.name)) windowParts.push({obj, key});
               if (/^Mirror_/.test(obj.name)) {
                 const side = panels[key].side;
-                const origin = new THREE.Vector3(409, 766, 835 * side).divideScalar(18).sub(restPos.get(assembly));
+                const origin = new THREE.Vector3(472, 762, 831 * side).divideScalar(18).sub(restPos.get(assembly));
                 mirrorParts.push({obj, key, side, origin, home:obj.position.clone().sub(origin)});
               }
             }
@@ -707,10 +710,16 @@
                   shared.transparent = true;
                   shared.depthWrite = false;
                   shared.forceSinglePass = true;
-                  shared.opacity = pane ? .56 : .14;
+                  const roofPane = shared.name === 'Glazing_skylight';
+                  shared.opacity = roofPane ? .76 : pane ? .65 : .11;
                   shared.roughness = pane ? .085 : .036;
                   shared.userData.cabinOpacity = pane ? .15 : .12;
-                  if (pane) shared.color.setRGB(.012, .023, .030);
+                  if (pane) shared.color.setRGB(.007, .015, .020);
+                  if (roofPane) {
+                    shared.color.setRGB(.009,.028,.03);
+                    shared.roughness = .064;
+                    shared.metalness = .39;
+                  }
                   shared.envMap = scene.environment;
                   shared.envMapIntensity = pane ? 1.73 : 1.03;
                 }
@@ -1097,7 +1106,7 @@
       state.explodeTarget = state.xrayTarget = 0;
       state.targetTheta = Math.PI / 2;
       state.targetPhi = 0;
-      state.targetRadius = 347;
+      state.targetRadius = 344;
       if (immediate) {
         state.theta = state.targetTheta;
         state.phi = state.targetPhi;
@@ -1535,7 +1544,7 @@
       // Keep the exterior lens while parts move through the assembly.
       state.frontLens = state.frontLens + (frontLensTarget() - state.frontLens) * cameraDamp;
       state.rearLens += (Number(selectedView === 'rear') - state.rearLens) * cameraDamp;
-      const presetFov = photoPose?.fov ?? (selectedView === 'rear' ? 19 : exteriorView.fov);
+      const presetFov = photoPose?.fov ?? (selectedView === 'top' ? 2.45 : selectedView === 'rear' ? 19 : exteriorView.fov);
       const targetLens = inspection?.lens ?? THREE.MathUtils.lerp(30, presetFov, Math.min(1, state.frontLens + state.rearLens));
       const opticalStep = lensFov === null ? 1 : cameraDamp;
       lensFov = THREE.MathUtils.lerp(lensFov ?? targetLens, targetLens, opticalStep);

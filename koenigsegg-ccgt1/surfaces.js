@@ -95,7 +95,7 @@ export function finishSurfaces(model, length, paintGain, windowGain) {
     if (!finishes.has(m)) {
       finishes.add(m);
       runningLights(m, length < 10 ? 1000 : 18);
-      if (m.name === 'Ghost_Fibre_roof') intakeReflection(m,intake);
+      if (m.name === 'Glazing_skylight') intakeReflection(m,intake);
       finishGrain(m, length < 10 ? 1000 : 18);
       if (paint.test(m.name) || /Carbon_twill|carbon inlet|braided cable|carbon . cockpit/i.test(m.name)) finishWeave(m, paint.test(m.name));
     }
@@ -225,6 +225,12 @@ function finishWeave(m, light) {
 // The local rear panel picks up the six running lights. Keep the falloff in
 // object space so the bumper and the wing can separate during disassembly.
 function runningLights(m, millimetres) {
+  if (m.name === 'Daylight LED') {
+    m.toneMapped = false;
+    m.emissive.setRGB(.91,.97,1);
+    m.emissiveIntensity = 1.3;
+    return;
+  }
   if (/^(Rear_Lightguide|Tail_LED_prism)$/.test(m.name)) {
     m.toneMapped = false;
     m.color.setRGB(.10,.003,.008);
@@ -245,7 +251,7 @@ function runningLights(m, millimetres) {
       shader.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\nlampCoord = position * mmPerUnit;');
     const spill = wing ? `
-      float edge = abs(lampCoord.x + 290.0);
+      float edge = abs(lampCoord.x + 217.0);
       float wash = 0.27 * exp(-edge * 0.018) + 1.1 * exp(-edge * 0.095);
     ` : `
       float z = abs(lampCoord.z);
@@ -287,8 +293,8 @@ function intakeReflection(m,intake) {
     `);
     shader.fragmentShader = 'uniform float intakeGain;\n' + varyings + shader.fragmentShader.replace('#include <opaque_fragment>', `
       {
-        if (abs(roofPoint.z)<205. && roofPoint.x>-350. && roofRay.x<-.001) {
-          float d = (-350. - roofPoint.x) / roofRay.x;
+        if (abs(roofPoint.z)<205. && roofPoint.x>-366. && roofRay.x<-.001) {
+          float d = (-366. - roofPoint.x) / roofRay.x;
           vec3 strike = roofPoint + d * roofRay;
           vec2 uv = abs(vec2(strike.z / 138., (strike.y - 1120.) / 37.));
           float r = pow(dot(uv*uv,uv*uv),.25);

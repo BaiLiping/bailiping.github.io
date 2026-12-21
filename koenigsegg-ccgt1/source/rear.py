@@ -211,36 +211,302 @@ def script(parent, name, mapper, text, width, depth, flip=False):
 
 
 def wing():
-    # Smooth pressure and suction faces. Rounded leading edge and turned-up trailing lip.
-    def foil(z, t, bottom=0):
-        camber = 1025 + 61 * t - 7 * sin(t * pi)
-        tip = (abs(z) / 1029) ** 4
-        thick = 15 * sqrt(t) + 43 * sin(t * pi) ** 0.65
-        return (-1644 - 476 * t, camber + 2 * tip - bottom * thick, z * (1 - 0.036 * (1 - t)))
+    # The 136.20 s plan and the close-up have about 350 mm of blade
+    # inside the longer endplates. Apply the 107 mm export offset once.
+    # These stations therefore become -1804 and -2154 mm in world X.
+    chord_length = 350.0
+    lead = -1697.0
 
-    ts = [0.5 - 0.5 * cos(i * pi / 40) for i in range(41)]
-    zs = vals(-1021, 1021, 32)
+    def foil(z, t, bottom=0):
+        x = lead - chord_length * t
+        # A rounded nose and shallow pressure surface feed a turned-up
+        # trailing strip. Keep the end of each rib inside the tapered plate.
+        r = sqrt(max(0, t))
+        rise = 11.2 * ease((t - 0.907) / 0.093)
+        y = 1025 + 47 * t + 4.4 * r - 1.6 * t * t + rise
+        thickness = 9.6 * t + 58 * sqrt(max(0, t * (1 - t))) * (1.73 - 0.71 * t)
+        half = 1014 - 0.074 * (x + 2128.8) + 2.0
+        return (x, y + 1.5 * (abs(z) / 1021) ** 4 - bottom * thickness, z * half / 1021)
+
+    ts = [0.5 - 0.5 * cos(i * pi / 60) for i in range(61)]
+    zs = vals(-1021, 1021, 58)
     patch(W, "Wing_Airfoil", carbon, lambda z, t: foil(z, t), zs, ts, True)
     patch(W, "Wing_Underside", wingmat, lambda z, t: foil(z, t, 1), zs, ts)
     patch(W, "Wing_Trailing_Lip", edge, lambda z, w: foil(z, 1, w), zs, [0, 1], True)
-    for r, m, n, span in ((8.5, edgeglow, "Wing_LED_Carrier", 1017), (4.8, hot, "Wing_LED", 995)):
+    # Thin return lip visible against the centre chevron of the weave.
+    patch(
+        W,
+        "Wing_Aft_Extrusion",
+        satin,
+        lambda z, t: Vector(foil(z, t)) + Vector((0, 0.48, 0)),
+        zs,
+        [0.914, 0.922, 0.931, 0.945, 0.96, 0.98, 0.994, 1.0],
+        True,
+    )
+    line(
+        W, "Wing_Lip_Seam", edge, lambda z: Vector(foil(z, 0.914)) + Vector((0, 0.30, 0)), zs, 0.63
+    )
+    # Recess the strip under the return. The narrow upper visor screens
+    # the light from directly above while leaving its rear face exposed.
+    patch(
+        W,
+        "Wing_LED_Visor",
+        carbon,
+        lambda z, h: Vector(foil(z, 1)) + Vector((-h, 0.4 - 0.06 * h, 0)),
+        zs,
+        [0, 3, 5, 7, 9.5, 10.1],
+        True,
+    )
+    for r, m, n, span in ((7.1, edgeglow, "Wing_LED_Carrier", 1017), (4.5, hot, "Wing_LED", 996)):
         line(
             W,
             n,
             m,
-            lambda z: Vector(foil(z, 1)) + Vector((-5.8 + (r - 5.5) * 1.76, -7, 0)),
-            vals(-span, span, 36),
+            lambda z: Vector(foil(z, 1)) + Vector((-5.1 + (r - 4.5) * 1.48, -8.0, 0)),
+            vals(-span, span, 48),
             r,
         )
-    script(
-        W,
-        "Wing_Lettering",
-        lambda u, v, d: Vector(foil(-u, 0.49 + v / 476)) + Vector((0, d + 1, 0)),
-        "Koenigsegg",
-        1588,
-        1.3,
-    )
-    box(W, "Wing_Servo_Panel", satin, (-1740, 991, 0), (89, 9, 94), 4, (0, 0, -0.08))
+
+    # The close-up measures about 2090 px of lettering on a 2310 px
+    # span. Profile vertices are stored in that view's pixel coordinates.
+    # The repeated e and g characters share a single traced contour.
+    outlines = {
+        "K": [
+            [
+                (875, 665),
+                (900, 442),
+                (966, 442),
+                (958, 532),
+                (1048, 442),
+                (1119, 442),
+                (1018, 546),
+                (1079, 665),
+                (1003, 665),
+                (954, 572),
+                (942, 665),
+            ]
+        ],
+        "o": [
+            [
+                (1134, 494),
+                (1126, 503),
+                (1119, 524),
+                (1107, 627),
+                (1107, 641),
+                (1112, 654),
+                (1127, 663),
+                (1153, 665),
+                (1248, 665),
+                (1267, 661),
+                (1277, 655),
+                (1287, 641),
+                (1292, 622),
+                (1303, 528),
+                (1303, 507),
+                (1299, 497),
+                (1293, 491),
+                (1276, 485),
+                (1163, 485),
+                (1145, 488),
+            ],
+            [
+                (1234, 513),
+                (1236, 515),
+                (1224, 616),
+                (1221, 622),
+                (1209, 631),
+                (1175, 632),
+                (1173, 627),
+                (1187, 527),
+                (1197, 516),
+                (1202, 514),
+            ],
+        ],
+        "e": [
+            [
+                (1357, 494),
+                (1348, 504),
+                (1342, 521),
+                (1329, 625),
+                (1329, 641),
+                (1333, 652),
+                (1340, 659),
+                (1350, 663),
+                (1382, 665),
+                (1473, 665),
+                (1490, 661),
+                (1503, 652),
+                (1512, 633),
+                (1513, 614),
+                (1448, 614),
+                (1439, 627),
+                (1428, 632),
+                (1398, 632),
+                (1396, 626),
+                (1400, 594),
+                (1404, 590),
+                (1516, 591),
+                (1518, 589),
+                (1526, 523),
+                (1525, 506),
+                (1520, 496),
+                (1509, 488),
+                (1496, 485),
+                (1390, 485),
+                (1369, 488),
+            ],
+            [
+                (1458, 514),
+                (1455, 552),
+                (1452, 559),
+                (1407, 560),
+                (1405, 558),
+                (1409, 529),
+                (1419, 517),
+                (1430, 513),
+            ],
+        ],
+        "n": [
+            [
+                (1569, 486),
+                (1548, 665),
+                (1614, 665),
+                (1628, 549),
+                (1631, 544),
+                (1657, 524),
+                (1671, 518),
+                (1679, 518),
+                (1681, 520),
+                (1664, 665),
+                (1731, 665),
+                (1748, 524),
+                (1747, 503),
+                (1742, 494),
+                (1731, 487),
+                (1720, 485),
+                (1685, 485),
+                (1662, 493),
+                (1635, 514),
+                (1633, 512),
+                (1634, 485),
+            ]
+        ],
+        "i": [[(1789, 485), (1857, 485), (1837, 665), (1769, 665)]],
+        "g": [
+            [
+                (2794, 492),
+                (2785, 501),
+                (2777, 524),
+                (2764, 624),
+                (2766, 645),
+                (2769, 651),
+                (2783, 662),
+                (2798, 665),
+                (2830, 665),
+                (2845, 662),
+                (2855, 657),
+                (2877, 636),
+                (2879, 643),
+                (2874, 685),
+                (2871, 692),
+                (2864, 693),
+                (2759, 692),
+                (2755, 724),
+                (2901, 724),
+                (2922, 718),
+                (2933, 708),
+                (2940, 692),
+                (2964, 485),
+                (2817, 485),
+            ],
+            [
+                (2891, 512),
+                (2894, 514),
+                (2883, 604),
+                (2879, 611),
+                (2860, 628),
+                (2849, 632),
+                (2835, 633),
+                (2831, 630),
+                (2844, 530),
+                (2847, 524),
+                (2859, 514),
+            ],
+        ],
+        "s": [
+            [
+                (2127, 497),
+                (2116, 513),
+                (2109, 550),
+                (2110, 570),
+                (2117, 582),
+                (2134, 591),
+                (2218, 592),
+                (2215, 616),
+                (2208, 628),
+                (2196, 632),
+                (2168, 632),
+                (2170, 614),
+                (2103, 614),
+                (2100, 641),
+                (2104, 651),
+                (2114, 660),
+                (2130, 665),
+                (2237, 665),
+                (2259, 660),
+                (2273, 651),
+                (2281, 636),
+                (2288, 587),
+                (2286, 572),
+                (2279, 565),
+                (2262, 559),
+                (2176, 559),
+                (2178, 532),
+                (2185, 519),
+                (2197, 513),
+                (2229, 513),
+                (2226, 537),
+                (2295, 537),
+                (2298, 510),
+                (2295, 497),
+                (2285, 489),
+                (2267, 485),
+                (2152, 485),
+                (2139, 489),
+            ]
+        ],
+    }
+
+    def lettering_surface(u, v, d):
+        # The measured chord coordinates of the K are about -2090..-1900.
+        z = (1920 - u) * 0.853
+        t = (780 - v) / 411.0
+        x, y, _ = foil(z, t)
+        return x, y + 0.88 + d, z
+
+    for glyph, shift in zip("Koenigsegg", (0, 0, 0, 0, 0, -887, 0, 993, -221, 0)):
+        loops = [[(x + shift, y) for x, y in a] for a in outlines[glyph]]
+        coords = [[Vector((x, y, 0)) for x, y in a] for a in loops]
+        tris = tessellate_polygon(coords)
+        corners = []
+        edges = []
+        for path in loops:
+            k = len(corners)
+            n = len(path)
+            corners.extend(path)
+            edges.extend((k + i, k + (i + 1) % n) for i in range(n))
+        count = len(corners)
+        verts = [lettering_surface(x, y, d) for d in (0, 0.48) for x, y in corners]
+        fs = [(u, v, v + count, u + count) for u, v in edges]
+        for a, b, c in tris:
+            xa, ya = corners[a]
+            xb, yb = corners[b]
+            xc, yc = corners[c]
+            if (xb - xa) * (yc - ya) - (xc - xa) * (yb - ya) > 0:
+                b, c = c, b
+            fs.extend([(a, c, b), (a + count, b + count, c + count)])
+        mesh(W, "Wing_Lettering__letter", printed, verts, fs)
+    box(W, "Wing_Servo_Panel", satin, (-1771, 995.5, 0), (89, 15, 94), 4, (0, 0, -0.08))
     for s in (-1, 1):
         # Return the endplate edge into both faces. Keep the 15 mm overall
         # thickness and the original chord, span, lettering and mounting plane.
@@ -353,8 +619,8 @@ def wing():
             profile = rounded(
                 [
                     (bx - 92, 998),
-                    (bx + 72, 1016),
-                    (bx + 83, 958),
+                    (bx + 19, 1013),
+                    (bx + 49, 958),
                     (bx + 65, 954),
                     (bx + 10, 952),
                     (bx - 32, 953),
@@ -404,7 +670,7 @@ def clam_lifts(s):
     # Twin telescoping supports. The cylinder swivels about the bolt on the
     # service panel and the polished rod follows the clamshell pin.
     base = Vector((-936, 642, s * 596))
-    end = Vector((-1307, 784, s * 596))
+    end = Vector((-1307, 772, s * 596))
     direction = (end - base).normalized()
     axis = Vector((0, 0, s))
     mount = mat("Clamshell_mount", "#626972", 0.73, 0.27)
@@ -431,7 +697,19 @@ def clam_lifts(s):
         cyl(parent, "Rear_Lift_Pin__shaft", metal, q - axis * 16, q + axis * 16, 6, 16)
         cyl(parent, "Rear_Lift_Pin__cap", edge, q - axis * 16, q - axis * 19, 5, 6)
         cyl(parent, "Rear_Lift_Socket__eye", edge, q - axis * 8, q + axis * 8, 10, 20)
-    box(A, "Rear_Lift_Reinforcement__rib", carbon, (-1307, 816, s * 596), (136, 26, 54), 10)
+
+    # Contour the reinforcement to the underside of the raised channel.
+    def pad(p, h):
+        x, z = p
+        return (x, lerp(790, top(x, z / dims(x)[2], s)[1] - 3, h), s * z)
+
+    sweep(
+        A,
+        "Rear_Lift_Reinforcement__rib",
+        carbon,
+        [[pad(p, h) for p in loop2(-1307, 596, 65, 26, 0.36, 28)] for h in (0, 1)],
+        28,
+    )
     for d1, d2, r, m in [
         (5, 38, 7, satin),
         (26, 35, 10, mount),
@@ -661,8 +939,8 @@ def tail():
         # Short black throat feeding a longer body-colour ramp. The sides
         # converge and disappear into the curved surface ahead of the lamps.
         def throat(v, q):
-            x = -1461 - 33 * v**4 - (71 - 27 * v**4) * q
-            return top(x, 0.737 + v * 0.083, s, 2 + 1.5 * sin(q * pi))
+            x = -1423 - 25 * v**4 - (39 - 20 * v**4) * q
+            return top(x, 0.749 + v * 0.097, s, 2 + 1.5 * sin(q * pi))
 
         patch(A, "Rear_NACA", dark, throat, vals(-1, 1, 44), vals(0, 1, 15), s < 0)
         line(A, "Rear_NACA_Lip", paint, lambda v: throat(v, 0), vals(-1, 1, 45), 2.6)

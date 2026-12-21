@@ -868,5 +868,109 @@
       "inletR": 10.17,
       "inletL": 10.17
     }
+  },
+  "view-11": {
+    "viewer": {
+      "theta": 1.571275022726628,
+      "phi": 2.220446049250313e-16,
+      "roll": 0.005622134300876303,
+      "center": [
+        4.856153844423928,
+        31.666666666666668,
+        0.059416266177631044
+      ],
+      "radius": 301.6418397080922,
+      "fov": 1.8522040673748965
+    },
+    "revision": "ccgt1-overhead-r8",
+    "solved": {
+      "position": [
+        4.856153844423927,
+        5031.666666666666,
+        0.05941626617904743
+      ],
+      "target": [
+        4.856153844423928,
+        31.666666666666668,
+        0.059416266177631044
+      ],
+      "roll": 0.005622134300876303,
+      "width": 3840,
+      "height": 1600,
+      "fy": 49489.8295432821,
+      "cx": 1920.0,
+      "cy": 800.0,
+      "crop": null,
+      "projection": "centred perspective",
+      "units": "18 mm",
+      "state": "closed"
+    },
+    "anchors": [
+      "splitter",
+      "nose",
+      "badge",
+      "screen",
+      "roof",
+      "channel",
+      "intake",
+      "collar",
+      "ghost",
+      "deck",
+      "aft",
+      "flampL",
+      "flampR",
+      "windL",
+      "windR",
+      "roofCornerL",
+      "roofCornerR",
+      "hoodL",
+      "hoodR",
+      "seamL",
+      "seamR",
+      "archL",
+      "archR",
+      "rearL",
+      "rearR",
+      "pillarL",
+      "pillarR",
+      "wingL",
+      "wingR"
+    ],
+    "checks": [
+      "canopy",
+      "hood apertures",
+      "wing chord"
+    ],
+    "residuals_px": {
+      "splitter": 8.81,
+      "nose": 19.53,
+      "badge": 32.8,
+      "screen": 77.7,
+      "roof": 6.6,
+      "channel": 7.67,
+      "intake": 9.9,
+      "collar": 13.78,
+      "ghost": 3.35,
+      "deck": 10.17,
+      "aft": 11.17,
+      "flampL": 15.35,
+      "flampR": 21.9,
+      "windL": 54.35,
+      "windR": 50.54,
+      "roofCornerL": 15.68,
+      "roofCornerR": 12.08,
+      "hoodL": 4.78,
+      "hoodR": 6.91,
+      "seamL": 51.07,
+      "seamR": 34.06,
+      "archL": 26.37,
+      "archR": 22.19,
+      "rearL": 30.55,
+      "rearR": 14.55,
+      "pillarL": 35.09,
+      "pillarR": 33.71,
+      "wingL": 39.67,
+      "wingR": 31.38
+    }
   }
 }

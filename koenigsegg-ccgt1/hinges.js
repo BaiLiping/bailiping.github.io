@@ -37,7 +37,7 @@ export function rearLifts(T, pivots, pieces) {
   const lid = pivots.Pivot_Rear_Clam;
   if (!members.length || !lid) return () => {};
   const base = new T.Vector3(-936,642,0).divideScalar(18);
-  const pin = new T.Vector3(-1307,784,0).divideScalar(18);
+  const pin = new T.Vector3(-1307,772,0).divideScalar(18);
   const hinge = lid.position.clone();
   const arm = pin.clone().sub(hinge);
   const axis = pin.clone().sub(base);

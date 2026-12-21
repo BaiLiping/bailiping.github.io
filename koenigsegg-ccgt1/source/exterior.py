@@ -421,6 +421,20 @@ def rear_station(x):
     )
 
 
+def deck_form(x, z):
+    # The buttresses narrow to the two wing feet, enclosing a recessed
+    # centre strip behind the intake. The same section is used on the
+    # sloping roof and the lower clamshell to blend their intersection.
+    a = abs(z)
+    ratio = clip((-x - 465) / 1300)
+    width = 480 - 139 * ratio
+    ridge = bell((a - width) / (100 - 42 * ratio))
+    trough = bell((a - width - 172) / (148 - 37 * ratio))
+    centre = bell((a - 202) / (110 - 33 * ratio))
+    blend = ease((-x - 426) / 465) * ease((x + 1900) / 386)
+    return blend * (13 * ridge - 24 * trough - 29 * centre)
+
+
 def tail_surface(x, u, s, y, z, dy):
     ox, oy, oz = tail_edge(u)
     t = clip((x + 2135) / 640)
@@ -471,20 +485,20 @@ def tail_surface(x, u, s, y, z, dy):
     deck -= 18 * bell((u - 0.442) / 0.133) * bell((x + 1666) / 258)
     deck += 10 * bell((u - 0.584) / 0.077) * bell((x + 1581) / 271)
     y = lerp(deck, y, ease((t - 0.615) / 0.385))
-    return tail_point(X, y + dy + duct_relief(x, u), z * s)
+    return tail_point(X, y + dy + duct_relief(x, u) + deck_form(X, z), z * s)
 
 
 def duct_relief(x, u):
-    if not (-1840 < x < -1365 and 0.60 < u < 0.89):
+    if not (-1840 < x < -1365 and 0.59 < u < 0.91):
         return 0
-    a = clip((-x - 1446) / 289)
-    zz = (u - 0.737) / (0.089 - 0.012 * a)
+    a = clip((-x - 1410) / 343)
+    zz = (u - 0.749) / (0.106 - 0.015 * a)
     side = ease((1.08 - abs(zz)) / 0.26)
-    ramp = ease((x + 1740) / 236)
-    feed = ease((-x - 1448 - 18 * zz**4) / 57)
+    ramp = ease((x + 1753) / 285)
+    feed = ease((-x - 1408 - 18 * zz**4) / 48)
     return (
         3.6 * bell((abs(zz) - 1.04) / 0.25) * sin(pi * a) ** 2
-        + 8.5 * bell((x + 1462 + 18 * zz**4) / 38) * side
+        + 8.5 * bell((x + 1421 + 18 * zz**4) / 38) * side
         - 48 * side * feed * ramp
     )
 
@@ -495,6 +509,64 @@ def lower(x):
     if x <= -940:
         return 478 + 66 * ease((-x - 940) / 1110)
     return 130
+
+
+def radiator_station(u):
+    # Leading edge of the aperture, in the bonnet's unwrapped grid.
+    # In the calibrated launch plan the inner radius is near x=1710 mm.
+    inner = min(1, max(0, (0.156 - u) / 0.105))
+    outer = max(0, (u - 0.150) / 0.270)
+    return 1700 - 51 * inner**2.45 - 63 * outer**2.05
+
+
+def inlet_fibre():
+    # The upper returns expose a greyer, woven finish in the launch close-up.
+    # Preserve the white perimeter and project the same graduated finish on
+    # both sides. UVs follow the panel when the clamshell is lifted or pulled.
+    import numpy as np
+
+    y, x = np.mgrid[:384, :512] + 0.5
+    x = 600 + x * (1600 / 512)
+    z = y * (1120 / 384)
+    u = z / 990
+
+    def blend(v):
+        t = np.clip(v, 0, 1)
+        return t * t * (3 - 2 * t)
+
+    nose = (
+        1700
+        - 51 * np.clip((0.156 - u) / 0.105, 0, 1) ** 2.45
+        - 63 * np.maximum(0, (u - 0.150) / 0.270) ** 2.05
+    )
+    slope = blend((x - 878) / 726)
+    edge = 0.65 - 0.075 * slope
+    sides = blend((u - 0.053) / 0.068) * blend((edge - u) / 0.192)
+    area = sides * blend((nose - x) / 54) * blend((x - 848) / 320)
+    twill = np.cos((x + z) * 0.91) * np.sin((x - z) * 0.455)
+    lum = 1 - area * (0.11 + 0.20 * slope + 0.30 * blend((x - 1319) / 273) + 0.092 * twill)
+    rgba = np.ones((384, 512, 4), dtype=np.float32)
+    rgba[:, :, :3] = np.clip(lum[:, :, None], 0.14, 1)
+    image = bpy.data.images.new("Hood cooling ramps", 512, 384, alpha=False)
+    image.pixels.foreach_set(rgba.ravel())
+    image.update()
+    image.pack()
+    m = paint.copy()
+    m.name = "Ghost_Fibre_cooling"
+    tex = m.node_tree.nodes.new("ShaderNodeTexImage")
+    tex.image = image
+    tex.extension = "EXTEND"
+    shader = m.node_tree.nodes.get("Principled BSDF")
+    m.node_tree.links.new(tex.outputs["Color"], shader.inputs["Base Color"])
+    for obj in bpy.data.objects:
+        if not obj.name.startswith("Front_Fender") or obj.parent.name != F:
+            continue
+        data = obj.data
+        data.materials[0] = m
+        layer = data.uv_layers.new(name="Cooling")
+        for loop in data.loops:
+            q = (data.vertices[loop.vertex_index].co + origins[F]) * 1000
+            layer.data[loop.index].uv = ((q.x - 600) / 1600, abs(q.y) / 1120)
 
 
 @lru_cache(None)
@@ -538,21 +610,22 @@ def top(x, u, s=1, dy=0):
             (974 + 14 * ease((1900 - x) / 485)) * (u - 0.026 * ease((u - 0.865) / 0.14)),
             ease((x - 1420) / 470),
         )
-    if 880 < x < 1660 and u < 0.74:
-        # Rounded twin tunnels widen at the screen and reduce to a narrow spine.
-        # The exit lip is rolled over a concave floor, falling away behind it.
-        q = clip((x - 1000) / 685)
-        inner = 0.045 + 0.03 * q
-        outer = 0.715 - 0.238 * q**1.8
-        edgeRadius = (
-            abs((u - (outer + inner) * 0.5) / ((outer - inner) * 0.5)) ** 4
-            + abs((x - 1170) / 501) ** 5
-        ) ** 0.25
-        dish = ease((1.0 - edgeRadius) / 0.44)
-        sidewall = ease((u - inner) / 0.128) * ease((outer - u) / 0.166)
-        depth = 136 * ease((x - 880) / 622) * ease((1660 - x) / 193)
-        y -= depth * (0.72 * sidewall + 0.28 * dish)
-        y += 9 * bell((u - outer) / 0.048) * ease((x - 880) / 380) * ease((1765 - x) / 212)
+    if 848 < x < 1730 and u < 0.75:
+        # The inboard walls start either side of the wiper plinth. The
+        # outboard radius runs back to the base of the windscreen, blending
+        # into the long crest separating each light pod from the bonnet.
+        mouth = radiator_station(u)
+        start = 1242 - 337 * (u / 0.72) ** 1.85
+        ramp = ease((x - start) / max(250, 1650 - start))
+        ramp = 0.73 * ramp + 0.27 * ease((x - 1030) / 584)
+        front = ease((mouth + 7 - x) / 105)
+        inside = 1 - bell(max(0, u - 0.041) / 0.109)
+        outside = ease((0.664 - u) / 0.392)
+        # One continuous dished surface. The return rolls steeply upward
+        # beneath the forward lip, exposing the screen from above and aft.
+        y -= 144 * ramp * inside * outside * front
+        y -= 10 * bell((u - 0.303) / 0.24) * ramp * front
+        y += 4 * bell((u - 0.644) / 0.052) * ease((x - 863) / 213) * ease((1482 - x) / 250)
     if 1380 < x < 2115:
         # Ridge between the falling central hood and the independent front pods.
         edgepos = 0.46 + 0.153 * ease((2060 - x) / 818)
@@ -570,7 +643,7 @@ def top(x, u, s=1, dy=0):
         )
     if x < -1495:
         return tail_surface(x, u, s, y, z, dy)
-    y += duct_relief(x, u)
+    y += duct_relief(x, u) + deck_form(x, z)
     return (wx(x, u), y + dy, s * z)
 
 
@@ -627,6 +700,12 @@ def shell():
 
             if p == A:
                 us = sorted(set(us + vals(0.884, 1, 24) + vals(0.638, 0.879, 32)))
+
+            if p == F:
+                # The lip needs several rows across the fillet, including the
+                # diagonal part at the outer edge of the cooling outlet.
+                xs = sorted(set(xs + vals(1435, 1722, 36)))
+                us = sorted(set(us + vals(0.042, 0.559, 36)))
 
             def fender(x, u):
                 if p == F and x < 1350:
@@ -1345,18 +1424,108 @@ def wind(u, t, s):
     # single curved header. The corners roll inboard over the A pillars.
     z = u * 513
     leading = 622 - 98 * u * u - 170 * u**5 - 104 * u**14
-    x = lerp(1210 - 567 * (1 - sqrt(1 - 0.992 * u * u)) - 130 * u * u, leading, t)
+    sill = 1279 - 678 * (1 - sqrt(1 - 0.998 * u * u)) - 143 * u**2
+    # The central bay under the carbon wiper cowl projects beyond
+    # the long arc at the base of the windscreen.
+    sill += 54 * ease((0.245 - u) / 0.153)
+    x = lerp(sill, leading, t)
     h = 1017 + 16 * (1 - u * u)
     y = lerp(717 + 27 * u * u + 35 * u**4, h, t) + 10 * sin(pi * t)
-    return x, y, s * lerp(744 * u, z, t)
+    return x, y, s * lerp(756 * u, z, t)
 
 
 def roof_channel(x, z):
-    # The leading end rounds away just ahead of the duct. Its flanks
-    # taper to the rear collar either side of the centre intake.
-    w = 153 - 6 * ease((-x - 220) / 253) + 6 * ease((-x - 725) / 435)
-    end = max((x - 132) / 179, (-x - 1095) / 120, 0)
-    return (abs(z / w) ** 3.65 + end**3.65) ** (1 / 3.65)
+    # Rounded front of the through-glass, tapering to the scoop collar.
+    half = 149 + 5 * ease((x + 430) / 409)
+    end = max((x - 130) / 167, (-x - 1090) / 120, 0)
+    return ((abs(z) / half) ** 3.4 + end**3.4) ** (1 / 3.4)
+
+
+def glass_edge(k):
+    # One half of the aperture, in plan. The aft edge is open at the
+    # transverse roof seal. Use a single curve for the flange and glass.
+    xz = [
+        (-444, 149),
+        (-428, 149),
+        (-315, 149.8),
+        (-226, 151.6),
+        (-128, 153.4),
+        (-39, 154),
+        (44, 154),
+        (106, 154),
+        (130, 154),
+    ]
+    for j in range(1, 33):
+        a = j * pi / 64
+        xz.append((130 + 167 * sin(a) ** (2 / 3.4), 154 * max(0, cos(a)) ** (2 / 3.4)))
+    return [(x * k, z * k) for x, z in xz]
+
+
+def glass_panel():
+    # The film shows the console through the roof. The opening is real
+    # geometry with a painted return, an inner seal and a single tinted pane.
+    glass = mat("Glazing_skylight", "#18343a", 0.28, 0.071, 0.73)
+
+    def height(x, z):
+        return (
+            interp(
+                [(-430, 1047), (-350, 1055), (-150, 1068), (80, 1078), (250, 1077), (300, 1073)], x
+            )
+            - 3.5 * (z / 150) ** 2
+        )
+
+    def outline(k, s, h, transition=0):
+        points = []
+        for x, z in glass_edge(k)[1:]:
+            x = max(-428, x)
+            skin = roof(x, z / roof_rail(x)[1], s)[1]
+            points.append((x, lerp(height(x, z), skin, transition) + h, s * z))
+        return points
+
+    for s in (-1, 1):
+        grid(
+            R,
+            "Roof_Channel_Wall",
+            paint,
+            [
+                outline(k, s, h, q)
+                for k, h, q in [
+                    (1.07, -1.7, 1),
+                    (1.044, 0.75, 1),
+                    (1.015, 2, 1),
+                    (1, 1, 1),
+                    (0.988, -1, 0.86),
+                    (0.982, -2, 0.54),
+                    (0.978, -3, 0),
+                ]
+            ],
+            s > 0,
+        )
+        grid(
+            R,
+            "Roof_Channel_Seal",
+            edge,
+            [
+                outline(k, s, h)
+                for k, h in [(0.985, -3), (0.981, 1.3), (0.964, 2), (0.944, 1.7), (0.94, -3)]
+            ],
+            s > 0,
+        )
+        line(
+            R,
+            "Roof_Channel_Frit",
+            edge,
+            lambda u: (-428, height(-428, u), s * u),
+            vals(0, 148, 18),
+            4,
+        )
+    rows = []
+    for x, z in glass_edge(0.957)[1:]:
+        # The pane meets the rear edge of the removable panel.
+        if x < 0:
+            x = x / 0.957
+        rows.append([(x, height(x, y), y) for y in vals(-z, z, 24)])
+    grid(R, "Roof_Glass", glass, rows, True)
 
 
 def roof(x, u, s):
@@ -1407,6 +1576,14 @@ def roof(x, u, s):
         # short, continuously curving roll above the top seal.
         y = lerp(y, nose[1] + 4 + 0.16 * (1 - u**4) * (nose[0] - x), a)
         z = lerp(z, abs(nose[2]), a)
+    y += deck_form(x, z)
+    if x < -640:
+        # Taper the return smoothly into the deck and carry the shoulder
+        # ridge forward beside the intake.
+        y -= 19 * ease((0.558 - u) / 0.27) * ease((-x - 640) / 304) * ease((x + 1430) / 302)
+        height = top(x, z / dims(x)[2], 1)[1]
+        d = y - height + 2.6
+        y = height - 2.6 + max(0, d) + max(0, 49 - abs(d)) ** 2 / 196
     return x, y, s * z
 
 
@@ -1446,7 +1623,7 @@ def greenhouse():
                 end = wind(u, 1, s)[0] if b == 1 else b
                 return roof(lerp(a, end, t), u, s)
 
-            patch(
+            panel = patch(
                 p,
                 "Removable_Hardtop" if p == R else "Rear_Haunch",
                 mat("Ghost_Fibre_roof", "#d3dae2", 0.4, 0.28) if p == R else paint,
@@ -1455,18 +1632,27 @@ def greenhouse():
                 vals(0, 1, 84),
                 s < 0,
             )
-        line(R, "Hardtop_Seal", edge, lambda u: roof(-428, u, s), vals(0, 1, 88), 1.65)
+            if p == R:
+                from nose import opening
+
+                sides = glass_edge(1)
+                opening(
+                    panel,
+                    [(x, 0, z) for x, z in sides] + [(x, 0, -z) for x, z in sides[::-1]],
+                    (0, 1),
+                )
+        line(R, "Hardtop_Seal", edge, lambda u: roof(-428, u, s), vals(0.267, 1, 72), 1.65)
 
         def window(t, f):
             a = wind(1, t, s)
-            tail = -421 + 180 * (1 - sqrt(max(0, 1 - (1 - t) ** 2)))
+            tail = -421 + 103 * (1 - sqrt(max(0, 1 - (1 - t) ** 2))) - 14 * sin(pi * t)
             x = lerp(a[0], tail, f)
             rail, width = roof_rail(lerp(250, -421, f))
             h = lerp(lerp(779, 834, f) - 10 * sin(f * pi), rail, t) + 10 * sin(t * pi) * (1 - f)
             return (
                 x,
                 h,
-                s * (lerp(744, width, t) + 18 * sin(t * pi) * f + 15 * sin(pi * f) * (1 - t)),
+                s * (lerp(756, width, t) + 18 * sin(t * pi) * f + 15 * sin(pi * f) * (1 - t)),
             )
 
         patch(
@@ -1489,9 +1675,13 @@ def greenhouse():
             k = ease((x + 873) / 445)
             b = Vector(top(x - k * 101, 0.796 - 0.022 * k, s))
             v = t - 0.128 * sin(pi * t) * ease((-x - 430) / 171)
-            return Vector(
+            pos = Vector(
                 (lerp(a.x, b.x, t), lerp(a.y, b.y, t) + 4 * sin(t * pi), lerp(a.z, b.z, v))
             )
+            # The outer return dives under the deck at the end of the
+            # buttress. Its blended edge stays clear of the shoulder ducts.
+            pos.y -= 36 * ease((-x - 854) / 280) * sin(t * pi) + 16 * ease((-x - 1080) / 274)
+            return pos
 
         patch(
             A,
@@ -1502,19 +1692,34 @@ def greenhouse():
             [2 * t - t * t for t in vals(0, 1, 29)],
             s > 0,
         )
+
+        def catch(x, u, h):
+            if u < 0:
+                q = Vector(roof(x, 1 + u * 0.36, s))
+            else:
+                q = Vector(sail(x, u))
+            return q + Vector((0, 0.81 * h, s * 0.72 * h))
+
         inset(
             A,
             "Quick_Release",
             carbon,
-            loop2(-651, 0.453, 113, 0.267, 0.78),
-            lambda x, t, d: Vector(sail(x, t)) + Vector((0, d, s * d)),
-            5,
-            2,
+            loop2(-682, 0.048, 116, 0.176, 0.78, 64),
+            catch,
+            4.7,
+            1.9,
             edge,
         )
-        for x in [-703, -602]:
-            pos = Vector(sail(x, 0.453)) + Vector((0, 8, 8 * s))
-            torus(A, "Fastener", chrome, pos, 13, 2.8, (0, 0.72, 0.69 * s), 24, 6)
+        for x in [-733, -632]:
+            pos = catch(x, 0.048, 6.1)
+            normal = Vector((-0.20, 0.75, 0.66 * s)).normalized()
+            cyl(A, "Roof_Latch__pad", edge, pos - 3 * normal, pos + normal, 16, 24)
+            torus(A, "Fastener", chrome, pos + 1.3 * normal, 12, 1.35, normal, 24, 6)
+            ux = normal.orthogonal().normalized()
+            uz = ux.cross(normal)
+            for a in vals(0, tau, 12)[:-1]:
+                pin = pos + 12 * (ux * cos(a) + uz * sin(a))
+                cyl(A, "Roof_Latch__stud", light, pin, pin + 3 * normal, 2.4, 8)
         # Compound corner below the window. The lower sweep is part of the
         # opening door while the fixed pillar runs into the engine cover.
 
@@ -1626,7 +1831,7 @@ def greenhouse():
             "Window_End_Cap",
             paint,
             [
-                [corner(1, t), top(corner(1, t).x, 0.833, s), (corner(1, t).x, 686, s * 726)]
+                [corner(1, t), top(corner(1, t).x, 0.833, s, -11), (corner(1, t).x, 686, s * 726)]
                 for t in vals(0, 1, 32)
             ],
         )
@@ -1682,16 +1887,43 @@ def greenhouse():
             vals(0, 1, 14),
             1.6,
         )
-        # Tapered teardrop mirror with an aerofoil stalk.
+
+        # Narrow, rear-swept stalk and asymmetric shell. The tapered
+        # outboard tip trails the inner portion of the mirror by 110 mm.
+        # Drape the mirror foot on the shoulder and centre its pivot
+        # on the inclined joint between the fixed shoe and folding stalk.
+        def mount(x, z):
+            a, b = 0.775, 0.999
+            for _ in range(13):
+                mid = 0.5 * (a + b)
+                if top(x, mid, 1)[2] < z:
+                    a = mid
+                else:
+                    b = mid
+            return top(x, mid, 1)[1]
+
+        for name, m, rings in [
+            ("Door_Mirror_Flange", edge, [(1, -2), (1, 1.5), (0.966, 3.8)]),
+            ("Door_Mirror_Shoe", paint, [(0.976, 2), (0.935, 6), (0.795, 11), (0.72, 16)]),
+            ("Door_Mirror_Bearing", carbon, [(0.72, 15), (0.72, 19)]),
+        ]:
+            rows = []
+            for size, height in rings:
+                row = []
+                for x, z in loop2(472, 831, 66 * size, 36 * size, 0.84, 44):
+                    y = lerp(mount(x, z), 744, ease(height / 14))
+                    row.append((x, y + height, s * z))
+                rows.append(row)
+            sweep(D, name, m, rows, 44)
         sections = [
-            (831, 424, 770, 58, 14),
-            (832, 424, 790, 56, 13),
-            (837, 424, 806, 52, 10),
-            (853, 422, 816, 51, 9),
-            (898, 416, 823, 45, 7),
-            (943, 405, 830, 40, 7),
-            (969, 391, 840, 35, 11),
-            (978, 390, 853, 32, 14),
+            (819, 472, 771, 46, 10),
+            (831, 472, 777, 47, 19),
+            (842, 464, 790, 45, 17),
+            (860, 443, 805, 38, 9),
+            (892, 413, 817, 33, 7),
+            (930, 383, 831, 28, 8),
+            (951, 367, 845, 27, 11),
+            (975, 363, 869, 24, 12),
         ]
         sweep(
             D,
@@ -1705,33 +1937,36 @@ def greenhouse():
         )
 
         def mirror(t, a):
-            # Elliptical sections gradually narrow toward the leading tip.
+            # Swept transverse sections, with the highest point above
+            # the outer end of the stalk and a slender pointed tip.
             ux = cos(t)
-            scale = sin(t) ** 0.72
-            lateral = copysign(abs(cos(a)) ** 0.81, cos(a)) * scale
-            vertical = copysign(abs(sin(a)) ** 0.78, sin(a)) * scale
+            extent = sin(t) ** 0.77
+            lateral = copysign(abs(cos(a)) ** 0.81, cos(a)) * extent
+            vertical = copysign(abs(sin(a)) ** 0.72, sin(a)) * extent
+            reach = (lateral + 1) / 2
+            x = 412 - 100 * reach + 75 * ux - 9 * vertical
             return (
-                385 + 81 * ux - 19 * vertical,
-                894 + 55 * vertical + 18 * lateral - 14 * ux - 10 * lateral * lateral,
-                s * (1014 + 72 * lateral + 5 * vertical - 7 * vertical * vertical),
+                x,
+                898 + 56 * vertical + 12 * lateral - 13 * ux - 6 * lateral * lateral,
+                s * (1024 + 77 * lateral + 5 * vertical - 8 * vertical**2),
             )
 
-        patch(D, "Mirror_Housing", paint, mirror, vals(0.001, 2.38, 34), vals(0, tau, 40), s > 0)
-        line(D, "Mirror_Seal", paint, lambda a: mirror(2.38, a), vals(0, tau, 54), 3.4)
+        patch(D, "Mirror_Housing", paint, mirror, vals(0.001, 2.24, 36), vals(0, tau, 48), s > 0)
+        line(D, "Mirror_Seal", edge, lambda a: mirror(2.24, a), vals(0, tau, 60), 2.65)
         grid(
             D,
             "Mirror_Reflector",
             chrome,
             [
                 [
-                    tuple(Vector((321, 902, s * 1014)).lerp(Vector(mirror(2.38, a)), t))
-                    for a in vals(0, tau, 40)
+                    tuple(Vector((300, 905, s * 1024)).lerp(Vector(mirror(2.24, a)), t))
+                    for a in vals(0, tau, 48)
                 ]
-                for t in vals(0, 1, 8)
+                for t in vals(0.001, 1, 8)
             ],
         )
-        ball(D, "Mirror_Indicator", edge, (351, 909, s * 1073), (19, 8, 7))
-        ball(D, "Mirror_Repeat_Lens", metal, (351, 910, s * 1076), (12, 4, 5))
+        line(D, "Mirror_Indicator", edge, lambda a: mirror(1.43, a), vals(-0.175, 0.105, 16), 2.2)
+        line(D, "Mirror_Repeat_Lens", metal, lambda a: mirror(1.43, a), vals(-0.155, 0.09, 12), 2.4)
     line(
         B,
         "Windscreen_Wiper",
@@ -1744,8 +1979,8 @@ def greenhouse():
         B,
         "Wiper_Motor",
         carbon,
-        [(1223, 720, 0), (1170, 752, 0), (1135, 771, 0), (892, 878, 0)],
-        [34, 29, 14, 6],
+        [(1334, 722, 0), (1276, 750, 0), (1187, 799, 0), (909, 913, 0)],
+        [44, 37, 15, 6],
     )
     line(
         B,
@@ -1778,52 +2013,16 @@ def greenhouse():
             vals(0, 1, 4),
         )
 
-    # Radiused duct entry carved into the white hardtop. A narrow
-    # carbon edge follows the shoulder down the sides of the channel.
+    # The roof glass sits in a return ahead of the raised intake.
     def bed(x, z, h=0):
         width = roof(x, 1, 1)[2]
         return (x, max(roof(x, abs(z) / width, 1)[1], top(x, abs(z) / dims(x)[2], 1)[1]) + h, z)
 
-    def channel(t, k):
-        x = (
-            lerp(-428, 132, t)
-            if t <= 1
-            else 132
-            + 179 * copysign(abs(sin((t - 1) * pi / 2)) ** 0.548, sin((t - 1) * pi / 2)) * k
-        )
-        width = 153 - 6 * ease((-x - 220) / 253)
-        z = width * k * (max(0, cos((t - 1) * pi / 2)) ** 0.548 if t > 1 else 1)
-        return x, z
-
-    for s in (-1, 1):
-        steps = vals(0, 1, 34) + vals(1, 2, 30)[1:]
-        grid(
-            R,
-            "Roof_Channel_Wall",
-            carbon,
-            [
-                [
-                    bed(x, z * s, h)
-                    for k, h in [(0.991, 1), (0.968, 2.2), (0.914, 1.4), (0.899, -0.6)]
-                    for x, z in [channel(t, k)]
-                ]
-                for t in steps
-            ],
-            s < 0,
-        )
-        line(
-            R,
-            "Roof_Channel_Rim",
-            paint,
-            lambda t: bed(channel(t, 1.055)[0], channel(t, 1.055)[1] * s, 1.4),
-            steps,
-            2.4,
-        )
-
+    glass_panel()
     feed = mat("Carbon inlet roof scoop", "#292d34", 0.41, 0.225)
 
     def scoop(x, t, s):
-        k = clip((-x - 350) / 826)
+        k = clip((-x - 366) / 810)
         # The mouth is the high point. A single convex arc carries the
         # crown all the way back into the recessed collar.
         h = interp(
@@ -1836,7 +2035,7 @@ def greenhouse():
                 (-666, 1124),
                 (-560, 1142),
                 (-418, 1155),
-                (-350, 1157),
+                (-366, 1157),
             ],
             x,
         )
@@ -1844,7 +2043,7 @@ def greenhouse():
         return (
             x,
             h - depth + depth * copysign(abs(cos(t)) ** 0.63, cos(t)),
-            s * (138 - 13 * ease(k)) * abs(sin(t)) ** 0.53,
+            s * (138 - 6 * ease(k)) * abs(sin(t)) ** 0.53,
         )
 
     for s in (-1, 1):
@@ -1853,7 +2052,7 @@ def greenhouse():
             "Roof_Scoop",
             feed,
             lambda x, t: scoop(x, t, s),
-            vals(-1176, -350, 78),
+            vals(-1176, -366, 78),
             vals(0, pi, 28),
             s < 0,
         )
@@ -1863,23 +2062,23 @@ def greenhouse():
             feed,
             [[scoop(-1176, t, s), (-1176, 770, 0)] for t in vals(0, pi, 28)],
         )
-        line(A, "Scoop_Lip", red, lambda t: scoop(-350, t, s), vals(0, pi, 34), 3)
+        line(A, "Scoop_Lip", red, lambda t: scoop(-366, t, s), vals(0, pi, 34), 3)
         # Inlet has a rolled mouth with a tapered carbon inner wall.
         patch(
             A,
             "Roof_Scoop_Throat",
             mat("Intake_throat", "#08090b", 0.45, 0.49),
             lambda t, d: (
-                -350 - 78 * d,
-                1119 + (scoop(-350, t, s)[1] - 1119) * (1 - 0.13 * d) - 9 * d,
-                scoop(-350, t, s)[2] * (1 - 0.036 * d),
+                -366 - 62 * d,
+                1119 + (scoop(-366, t, s)[1] - 1119) * (1 - 0.13 * d) - 9 * d,
+                scoop(-366, t, s)[2] * (1 - 0.036 * d),
             ),
             vals(0, pi, 30),
             vals(0, 1, 8),
             s > 0,
         )
         for z in [s * 55]:
-            box(A, "Roof_Scoop_Divider", edge, (-390, 1113, z), (66, 65, 3.8), 1.6)
+            box(A, "Roof_Scoop_Divider", edge, (-396, 1113, z), (57, 65, 3.8), 1.6)
     inset(
         A, "Roof_Scoop_Mouth", dark, loop2(0, 1110, 134, 35, 0.6, 64), lambda z, y, d: (-426, y, z)
     )
@@ -1922,25 +2121,62 @@ def build():
     rear.wing()
     rear.tail()
     nose.nose()
+    inlet_fibre()
     for sign in (-1, 1):
-        # Recessed core darkens toward the lower wall and follows the filleted bowl.
-        patch(
+        # Rounded apertures follow the curved return in both axes.
+        # They are slightly inset from the narrow spine at the wiper root.
+        def outlet(a, b, d=0):
+            u = 0.249 + a * 0.162
+            x = radiator_station(u) - 46 + b * 41 + 2.4 * a
+            return top(x, u, sign, d)
+
+        loop = loop2(0, 0, 1, 1, 0.61, 100)
+
+        def contour(k, d):
+            return [outlet(a * k, b * k, d) for a, b in loop + [loop[0]]]
+
+        grid(
             F,
             "Radiator_Exit",
-            carbon,
-            lambda u, q: top(1525 + q * 65 - 61 * (u - 0.28) ** 2, u, sign, 2.4),
-            vals(0.157, 0.405, 37),
-            vals(0, 1, 12),
+            dark,
+            [
+                contour(k, d)
+                for k, d in [
+                    (0.001, 2.7),
+                    (0.18, 2.7),
+                    (0.34, 2.7),
+                    (0.52, 2.7),
+                    (0.70, 2.7),
+                    (0.82, 2.7),
+                    (0.94, 2.7),
+                    (0.98, 2.7),
+                    (1, 1.1),
+                ]
+            ],
             sign < 0,
         )
-        for u in vals(0.16, 0.403, 18):
+        tube(F, "Radiator_Exit_Seal__", carbon, contour(0.994, 2.8)[:-1], 1.7, 6, True)
+        for t in range(31):
+            a = (t - 15) / 15.4
+            span = 0.98 * (1 - abs(a) ** (2 / 0.48)) ** (0.48 / 2)
+            line(
+                F,
+                "Radiator_Screen__",
+                carbon,
+                lambda b: outlet(a, b, 3.8),
+                vals(-span, span, 13),
+                0.86,
+            )
+        for t in range(9):
+            b = (t - 4) / 4.5
+            span = 0.975 * (1 - abs(b) ** (2 / 0.48)) ** (0.48 / 2)
             line(
                 F,
                 "Radiator_Screen__",
                 edge,
-                lambda x: top(x, u, sign, 4),
-                vals(1526, 1589, 10),
-                1.55,
+                lambda a: outlet(a, b, 3.84),
+                vals(-span, span, 23),
+                0.63,
             )
     # The endplates project past the launch car's rounded rear panel.
     for ob in bpy.data.objects:
