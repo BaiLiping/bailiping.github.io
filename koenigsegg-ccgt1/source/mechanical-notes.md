@@ -1,0 +1,9 @@
+# CCGT1 mechanical study
+
+The [CCGT1 technical specifications](https://www.koenigsegg.com/technical-specifications-ccgt1) identify the twin-turbo 5.0 L V8, carbon intake, dry sump, 9-speed Light Speed Transmission (LST), electronic differential, double wishbones and front and rear Triplex dampers. The [launch release](https://news.cision.com/koenigsegg/r/the-new-koenigsegg-ccgt1%2Cc4382728) describes the sequential control.
+
+The [CCGT1 open engine bay](https://supercarblondie.com/koenigsegg-ccgt1-supercar-blondie-review/) shows the carbon airboxes and bridge, pale structural tubes, upper cross damper and paired gold reservoir cylinders. The [Triplex close-ups](https://www.koenigsegg.com/triplex) help locate the springs and rockers. The Regera rear suspension illustration on that page provides an analogy only. Front mounting geometry is inferred.
+
+The [Jesko LST render set](https://www.koenigsegg.com/lst) shows the ribbed case, concentric input coupling, output flanges, compact gear train, actuator bank and differential. The [Road & Track description](https://www.roadandtrack.com/new-cars/car-technology/a28230198/koenigsegg-jesko-seven-clutch-gearbox-how-it-works/) explains how two stages on three shafts produce nine forward ratios. The CCGT1 model shows six helical gear pairs, wet clutch packs, the final drive and halfshafts schematically. Shaft spacing, tooth counts, reverse clutch, gear size and case details are illustrative. The gearbox is static. No CCGT1-specific drawing of its internals was found.
+
+V8 castings, turbo scrolls, exhaust and cooling paths, suspension mounting locations, front service compartment, inboard spring layout and tub geometry are inferred. Some adjacent hidden parts intersect. Neither pressure paths nor mechanical clearances are validated. The crank, piston assemblies, lubrication and electrical systems, reverse train and hydraulic circuits are omitted or represented by exterior details.
