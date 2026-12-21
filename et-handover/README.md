@@ -185,13 +185,13 @@ This separate 100-frame experiment uses BS0 and BS1–BS6 with the same
 25 car trajectories as the bistatic experiment. Each radar illuminates
 and receives its own reflections within its 120 m horizontal radius.
 The seven radars run independently. The 700 radar scans produced
-3,761 detections, and the sequential filter issued 1,191 track reports.
+3,810 detections, and the sequential filter issued 1,195 track reports.
 
 - [BS0 in frame 30](radar-3d.html#frame=30&bs=0&detection=0) shows
   a return near car 1. Enable **Ground truth** to see its recorded pose.
 - [Range–Doppler at BS0](radar-3d.html#frame=30&bs=0&tab=rd)
   shows the measured spectrum. Select an orange ring and use **Locate in 3D**.
-- [Two reflections in frame 54](radar-3d.html#frame=54&bs=1&detection=14)
+- [Two reflections in frame 54](radar-3d.html#frame=54&bs=1&detection=15)
   illustrate why a measured range can differ from the distance to the
   last reflection point. Use **Show path** to frame the complete route.
 
