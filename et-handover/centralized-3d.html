@@ -192,6 +192,119 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
 }
 @media(max-width:415px){.brand h1{font-size:16px}.brand #subtitle{font-size:10px}.brand{gap:6px}}
 @media(max-width:365px){.brand>svg{display:none}#frameControl label{display:none}#timeline{padding:9px}#toolbar button{padding:0 6px}#settings small{font-size:8px}}
+
+/* The replay and the top-down link schedule share the same trial header. */
+#viewTabs{display:flex;flex-shrink:0;gap:3px;padding:3px;border:1px solid #34485c;border-radius:9px;background:#0a1522}
+#viewTabs button{background:transparent;border:0;color:#a8bed2;min-height:32px;padding:0 12px;border-radius:6px}
+#viewTabs button:hover{color:white;background:#1a2a3c}
+#viewTabs [aria-selected=true]{color:#8bfbed;background:#1c4149;box-shadow:inset 0 0 0 1px #326163}
+#linksPanel{--tx:#75bdff;--rx:#ff91cc;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,29vw,425px);height:calc(100dvh - 76px);min-height:620px}
+#network{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-width:0;background:radial-gradient(ellipse at 50% 42%,#15334a,#0b1c2c 60%,#08131f)}
+#networkHead{padding:21px 26px 0}
+#networkHead h2{font-size:22px}
+#networkHead p,#linkSummary p,#stationRoles p,#sweepInfo{color:#afc3d6;font-size:13px;margin-top:4px}
+#networkChart{position:relative;min-height:0;overflow:hidden}
+#stationMap{position:absolute;width:100%;height:100%;display:block}
+#stationMap g[role=button]{cursor:pointer;outline:none}
+#stationMap text{font:650 17px "Segoe UI",Arial,sans-serif;pointer-events:none;fill:#dceaf7;text-anchor:middle;dominant-baseline:central}
+#stationMap .node circle{fill:#11283c;stroke:#7194aa;stroke-width:1.75}
+#stationMap .node.sender circle{fill:#163f63;stroke:var(--tx)}
+#stationMap .node.receiver circle{fill:#50263f;stroke:var(--rx)}
+#stationMap .node.selected circle{fill:var(--teal);stroke:var(--teal)}
+#stationMap .node.selected text{fill:#071824}
+#stationMap .node:hover circle,#stationMap .node:focus-visible circle{stroke:#fff;stroke-width:3}
+#stationMap .edge{color:#a8c9da}
+#stationMap .edge line{stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+#stationMap .edge polygon{fill:currentColor}
+#stationMap .edge .hit{stroke:transparent;stroke-width:32;pointer-events:stroke}
+#stationMap .muted{opacity:.23}
+#stationMap .edge.active line:not(.hit){stroke-width:4}
+#stationMap .edge.active{color:var(--teal)}
+#stationMap .edge:hover,#stationMap .edge:focus-visible{color:white;opacity:1}
+#stationMap .edge:hover line:not(.hit),#stationMap .edge:focus-visible line:not(.hit){stroke-width:5}
+#stationMap .node.muted:hover,#stationMap .node.muted:focus-visible{opacity:1}
+#networkKey{display:flex;justify-content:center;align-items:center;gap:24px;padding:6px 12px 19px;font-size:12px}
+#networkKey span{display:inline-flex;align-items:center;gap:7px}
+#networkKey span:before{content:"";height:9px;width:9px;border-radius:50%;background:currentColor}
+#networkKey .jointKey:before{height:13px;width:8px;transform:rotate(32deg);border:1px solid var(--teal);background:#56e6d340}
+.txKey,#slotHead span:nth-child(2){color:var(--tx)}
+.rxKey,#slotHead span:nth-child(4){color:var(--rx)}
+.jointKey{color:var(--teal)}
+#networkFoot{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:103px;padding:15px 26px;border-top:1px solid var(--edge);background:#0e1b29}
+#linkSummary strong{font-size:16px;font-weight:600}
+#openPair{background:var(--teal);border-color:transparent;color:#08212c}
+#schedulePanel{background:var(--panel);border-left:1px solid var(--edge);display:flex;flex-direction:column;min-height:0;min-width:0}
+#stationInfo,#orderHead,#sweepInfo{padding:16px 21px}
+#stationInfo,#sweepInfo{background:#122133}
+#stationInfo{border-bottom:1px solid var(--edge)}
+#stationRoles{display:grid;gap:9px;margin-top:12px}
+#stationRoles .peers{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13px}
+#stationRoles .peers>span{width:98px}
+#stationRoles button{font-size:12px;padding:0 8px;min-height:29px}
+#stationRoles .txKey button{border-color:#375d80;color:var(--tx)}
+#stationRoles .rxKey button{border-color:#75425e;color:var(--rx)}
+#stationRoles button:hover{background:#2c445a}
+#orderHead{padding-bottom:10px}
+#orderHead .group button{font-size:19px;min-height:31px;width:34px}
+#slotCount{font-size:12px;color:#c5d8e9;min-width:58px;text-align:center}
+#scheduleFrame{margin-top:11px;font-size:13px;color:var(--muted)}
+#linkFrame{min-height:29px}
+.slotColumns{display:grid;grid-template-columns:13% 24% 8% 24% 31%;text-align:center;align-items:center;padding:0 20px;gap:0}
+.slotColumns span:first-child{text-align:left;color:var(--muted)}
+.slotColumns span:last-child{text-align:right}
+#slotHead{font-size:11px;color:#aec1d6;border-block:1px solid var(--edge);background:#0c1928;padding-block:9px}
+#slotList{flex:1;overflow:auto;scrollbar-width:thin;min-height:110px}
+#slotList button{width:100%;min-height:39px;border:0;border-bottom:1px solid #223348;border-radius:0;background:none;color:var(--text);font-size:13px}
+#slotList span:nth-child(2){color:var(--tx)}
+#slotList span:nth-child(3){color:#8daac4}
+#slotList span:nth-child(4){color:var(--rx)}
+#slotList button:hover{background:#1b3045}
+#slotList button[aria-pressed=true]{background:#14343e;box-shadow:inset 3px 0 var(--teal)}
+#slotList button[aria-pressed=true] span:first-child{color:var(--teal)}
+#sweepInfo{border-top:1px solid var(--edge);font-size:12px;line-height:1.55;margin-top:0}
+#sweepInfo strong{color:var(--text);display:block;margin-bottom:4px;font-size:13px}
+@media(max-height:810px) and (min-width:901px){
+  #linksPanel{height:calc(100dvh - 65px);min-height:570px}
+  #stationInfo,#orderHead,#sweepInfo{padding-block:11px}
+  #networkHead{padding-top:12px}
+  #networkFoot{min-height:80px;padding-block:11px}
+}
+@media(min-width:1001px) and (max-width:1180px){
+  header{gap:12px;padding-inline:16px}
+  #settings{gap:14px}
+  #viewTabs button{padding-inline:9px}
+  #viewTabs svg,#radioSetup svg{display:none}
+  .brand h1{font-size:18px}
+}
+@media(max-width:1000px){
+  header{height:auto;flex-wrap:wrap;row-gap:10px;padding-block:11px}
+  #viewTabs{order:4;flex:1 0 100%}
+  #viewTabs button{flex:1}
+  #linksPanel{height:auto;min-height:0;grid-template-columns:1fr}
+  #networkChart{height:clamp(335px,82vw,560px)}
+  #networkHead{padding:16px 16px 0}
+  #networkHead h2{font-size:18px}
+  #networkFoot{padding:12px 16px;flex-wrap:wrap;min-height:0}
+  #schedulePanel{border-top:1px solid var(--edge);border-left:0}
+  #slotList{max-height:300px;flex:auto}
+  #networkKey{gap:15px;font-size:11px;padding-bottom:13px}
+  #networkKey span{gap:4px}
+  #stationInfo,#orderHead,#sweepInfo{padding:12px 16px}
+  #networkHead p{font-size:12px}
+}
+@media(min-width:901px) and (max-width:1000px){main{height:calc(100dvh - 120px)}}
+@media(max-width:680px){
+  #stationMap text{font-size:18px}
+  #networkChart{height:100vw;min-height:288px}
+  #networkKey{gap:11px}
+  #slotList button{min-height:42px}
+}
+@media(max-width:385px){
+  header:has(#radioSetup){padding-inline:9px;column-gap:3px}
+  .brand h1{font-size:15px}
+  .brand #subtitle{font-size:9px;letter-spacing:0}
+  #radioSetup{padding:0 5px}
+}
 </style>
 </head>
 <body>
@@ -204,11 +317,19 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
     </svg>
     <div><h1>Centralized GrBP-CPF</h1><p id="subtitle">Sionna RT</p></div>
   </div>
+  <div id="viewTabs" role="tablist" aria-label="Viewer">
+    <button id="replayTab" role="tab" aria-selected="true" aria-controls="replayPanel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>3D replay
+    </button>
+    <button id="linksTab" role="tab" aria-selected="false" aria-controls="linksPanel" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="12" r="2.5"/><circle cx="20" cy="12" r="2.5"/><path d="M7 12h8m-4-4 4 4-4 4"/></svg>TX / RX
+    </button>
+  </div>
   <div id="settings"></div>
   <button id="radioSetup" aria-haspopup="dialog" aria-controls="radioDialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="2"/><path d="M8 6a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14m-7-5-3 9m3-9 3 9m-5-3h4"/></svg>Radio setup</button>
   <button id="info" class="bare" title="Trial details and controls" aria-label="Trial details and controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v1"/></svg></button>
 </header>
-<main>
+<main id="replayPanel" role="tabpanel" aria-labelledby="replayTab">
 <section id="workspace">
   <div id="stage">
     <canvas id="world" aria-label="Orbit the station network in three dimensions" tabindex="0"></canvas>
@@ -341,6 +462,44 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
   <p id="explain">Orange detections use fitted 3D positions. Cyan CPF estimates lie on the XY plane. Turn on Ground truth to see car centers and trails.</p>
 </aside>
 </main>
+<section id="linksPanel" role="tabpanel" aria-labelledby="linksTab" hidden>
+  <div id="network">
+    <div class="line" id="networkHead">
+      <div><h2>Bistatic links</h2><p id="networkCount"></p></div>
+      <button id="allLinks">All links</button>
+    </div>
+    <div id="networkChart">
+      <svg id="stationMap" role="group" aria-label="Directed links between base stations, top view"></svg>
+    </div>
+    <div id="networkKey">
+      <span class="txKey">Transmitter</span><span class="rxKey">Receiver</span>
+      <span class="jointKey">Joint coverage</span>
+    </div>
+    <div id="networkFoot">
+      <div id="linkSummary" aria-live="polite"></div>
+      <button id="openPair" hidden>Show in 3D <svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <div id="schedulePanel">
+    <div id="stationInfo">
+      <div class="line"><h2>Station roles</h2><select id="stationSelect" aria-label="Focus on a station"></select></div>
+      <div id="stationRoles"></div>
+    </div>
+    <div id="orderHead">
+      <div class="line"><h2>Link order</h2>
+        <div class="group" aria-label="Step through the listed links" role="group">
+          <button id="prevSlot" aria-label="Previous slot" title="Previous slot">‹</button>
+          <span id="slotCount"></span>
+          <button id="nextSlot" aria-label="Next slot" title="Next slot">›</button>
+        </div>
+      </div>
+      <div class="line" id="scheduleFrame"><label for="linkFrame">Replay frame</label><select id="linkFrame" aria-label="Replay frame for detection counts"></select></div>
+    </div>
+    <div id="slotHead" class="slotColumns"><span>Slot</span><span>TX</span><span></span><span>RX</span><span>Detections</span></div>
+    <div id="slotList" role="group" aria-label="Transmitter to receiver by slot"></div>
+    <div id="sweepInfo"></div>
+  </div>
+</section>
 <dialog id="bounceDialog" aria-label="Sionna ray bounce view"></dialog>
 <dialog id="radioDialog" aria-labelledby="radioTitle">
   <div class="line"><h2 id="radioTitle">Radio setup</h2><button id="closeRadio" aria-label="Close radio setup">×</button></div>
@@ -353,6 +512,7 @@ table{font-size:13px;margin:10px 0;width:100%;border-collapse:collapse}th,td{tex
   <div class="line"><h2>Trial details</h2><button id="close" aria-label="Close">×</button></div>
   <p id="description"></p><div id="depthCounts"></div>
   <h3>Reading the scene</h3>
+  <p>Open <b>TX / RX</b> for the fixed schedule. Select a station to see its incoming and outgoing links. Select an arrow or a slot to see both endpoints and their shared coverage. Each link uses its own sweep of the same scene. All detections from that link belong to the receiving station.</p>
   <p>Enable <b>Scheduled TX → RX links</b> to see every scheduled pair, even during frames without detections. Arrows point from transmitter to receiver.</p>
   <p>Use <b>All TX rays</b> and <b>All RX rays</b> independently or together. They work even with orange dots hidden. Choose a station pair to isolate a link. <b>Fit rays</b> frames the complete lines. The settings persist as you step through frames.</p>
   <p>For detections and path fits, each line starts at its station and follows the measured 3D direction. Full length uses the entire clock-corrected bistatic path length for each direction. These extensions can pass beyond a car or below the XY plane. They show possible directions, not the distance to a known reflector. The fixed guide draws every direction at the same length, including fits without a positive corrected delay.</p>
@@ -4523,7 +4683,9 @@ async function start() {
   state.webgl = true;
   attachControls();
   updateHeader();
+  initSchedule();
   resize(main); resize(local);
+  const params=new URLSearchParams(location.hash.slice(1));
   const explicitRays=readRayControls();
   const initialFrame=linkFrame();
   setFrame(initialFrame??0,true);
@@ -4532,16 +4694,21 @@ async function start() {
   selectLinkedObject();
   if(explicitRays&&raySet)fitRays();
   new ResizeObserver(()=>{
+    if($('replayPanel').hidden)return;
     resize(main);resize(local);
     if(['3D','top','map'].includes(mainMode))setView(mainMode);
     else if(mainMode==='rays')fitRays();
     requestDraw();
   }).observe($('stage'));
-  new ResizeObserver(()=>{ resize(local); fitDetail();requestDraw() }).observe($('detail'));
+  new ResizeObserver(()=>{
+    if($('replayPanel').hidden)return;
+    resize(local);fitDetail();requestDraw();
+  }).observe($('detail'));
   ready=true;
   $('loading').hidden=true;
   draw();
-  if(initialFrame===null&&frames.length>1)play(true);
+  if(params.get('tab')==='links')readSchedule(params);
+  else if(initialFrame===null&&frames.length>1)play(true);
 }
 
 function range(lo,hi) {return [lo,hi]}
@@ -5563,6 +5730,7 @@ function requestDraw() {
 }
 function draw() {
   dirty=false;
+  if($('replayPanel').hidden)return;
   renderView(main); renderView(local);
   drawActivity();
   Object.assign(state,{ready:true,frameIndex:current.k,frameCount:frames.length,fitSha256:current.sha,
@@ -5689,6 +5857,11 @@ function updateAddress(){
     if($('rayLink').value!=='all')params.set('link',$('rayLink').value);
     if(measuredSource()&&$('rayLength').value==='guide')params.set('length','guide');
   }else params.set('rays','off');
+  if(!$('linksPanel').hidden){
+    params.set('tab','links');
+    if(schedule.station!==null)params.set('station',schedule.station);
+    if(schedule.slot!==null)params.set('slot',schedule.slot+1);
+  }
   const hash='#'+params;
   if(location.hash!==hash)history.replaceState(null,'',hash);
 }
@@ -5877,7 +6050,7 @@ function radioTable(r,title){
 }
 function updateHeader(){
   $('radioProfiles').innerHTML=radioTable(data.radio,'Displayed replay')+
-    (data.nextRadio?radioTable(data.nextRadio,'New settings · future captures'):'');
+    (data.nextRadio?radioTable(data.nextRadio,'Alternate settings · reference only'):'');
   if(data.trackDim===3){
     document.querySelector('h1').textContent='Centralized 3D GrBP-CPF';
     $('explain').textContent='Cyan diamonds show the estimated XYZ centers. The three rings outline the principal sections of the 95% ellipsoid. Turn on Ground truth to see the true car positions and footprints.';
@@ -6004,6 +6177,7 @@ function attachControls() {
   $('closeRadio').onclick=()=>$('radioDialog').close();
   $('close').onclick=()=>$('about').close();
   window.addEventListener('keydown',e=>{
+    if($('replayPanel').hidden||$('viewTabs').contains(e.target))return;
     if(document.querySelector('dialog[open]') || ['SELECT','INPUT'].includes(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
     if(e.key==='ArrowRight')changeFrame(current.k+1);
     else if(e.key==='ArrowLeft')changeFrame(current.k-1);
@@ -6013,13 +6187,238 @@ function attachControls() {
   });
   window.addEventListener('hashchange',()=>{
     play(false);
+    const params=new URLSearchParams(location.hash.slice(1));
+    if($('replayPanel').hidden)switchTab(false,false);
     const explicitRays=readRayControls();
     const target=linkFrame();
     setFrame(target??0,true);syncRays();selectLinkedObject();
     if(explicitRays&&raySet)fitRays();
-    if(target===null&&frames.length>1)play(true);
+    if(params.get('tab')==='links')readSchedule(params);
+    else if(target===null&&frames.length>1)play(true);
   });
 }
+
+// Slot indices follow the capture order. A scheduled pair remains in this
+// list even when the frame has no detections assigned to its receiver.
+const schedule={station:null,slot:null,links:[],nodes:[]};
+const slotNumber=i=>String(i+1).padStart(2,'0');
+const slotLabel=i=>'Slot '+slotNumber(i)+' · BS'+data.links[i][0]+' → BS'+data.links[i][1];
+function switchTab(links,write=true){
+  if(links)play(false);
+  $('replayPanel').hidden=links;
+  $('linksPanel').hidden=!links;
+  for(const [tab,active] of [[$('replayTab'),!links],[$('linksTab'),links]]){
+    tab.tabIndex=active?0:-1;
+    tab.setAttribute('aria-selected',String(active));
+  }
+  if(links)renderSchedule();
+  else{
+    resize(main);resize(local);requestDraw();
+  }
+  if(write)updateAddress();
+}
+function readSchedule(params){
+  const index=(key,offset)=>/^\d+$/.test(params.get(key))?Number(params.get(key))-offset:null;
+  const station=index('station',0),slot=index('slot',1);
+  schedule.station=stations[station]?station:null;
+  schedule.slot=data.links[slot]?slot:null;
+  if(schedule.slot!==null&&!data.links[slot].includes(schedule.station))schedule.station=null;
+  switchTab(true);
+}
+function focusSchedule(station,slot=null){
+  schedule.station=station;
+  schedule.slot=slot;
+  renderSchedule();
+  updateAddress();
+}
+function focusSlot(i){
+  focusSchedule(data.links[i].includes(schedule.station)?schedule.station:null,i);
+}
+function listedLinks(){
+  return schedule.links.filter(l=>schedule.station===null||l.tx===schedule.station||l.rx===schedule.station);
+}
+function stepSlot(delta){
+  const links=listedLinks(), index=links.findIndex(l=>l.i===schedule.slot);
+  if(!links.length)return;
+  const from=index<0&&delta<0?0:index;
+  focusSlot(links[(from+delta+links.length)%links.length].i);
+}
+function initSchedule(){
+  $('linksTab').onclick=()=>switchTab(true);
+  $('replayTab').onclick=()=>switchTab(false);
+  $('viewTabs').onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    const links=e.key==='Home'?false:e.key==='End'?true:$('linksPanel').hidden;
+    switchTab(links);
+    $(links?'linksTab':'replayTab').focus();
+  };
+  $('allLinks').onclick=()=>focusSchedule(null);
+  $('stationSelect').replaceChildren(new Option('All stations',''),...stations.map(s=>new Option('BS'+s.id,s.id)));
+  $('stationSelect').onchange=e=>focusSchedule(e.target.value===''?null:Number(e.target.value));
+  $('prevSlot').onclick=()=>stepSlot(-1);
+  $('nextSlot').onclick=()=>stepSlot(1);
+  $('linkFrame').replaceChildren(...frames.map(f=>new Option(String(f.k).padStart(2,'0')+(f.predictionOnly?'*':''),f.k)));
+  $('linkFrame').onchange=e=>{changeFrame(Number(e.target.value));renderSchedule()};
+  $('openPair').onclick=()=>{
+    const [tx,rx]=data.links[schedule.slot];
+    switchTab(false,false);
+    choose(null);
+    rayView.tx=rayView.rx=true;
+    $('raySource').value='detections';
+    $('rayLink').value=tx+'-'+rx;
+    changeRays();
+    $('replayTab').focus();
+  };
+  $('networkCount').textContent=stations.length+' stations · '+data.links.length+' directed pairs';
+  const r=data.radio;
+  $('sweepInfo').innerHTML='<strong>TX '+r.tx.beams.join(' × ')+' · RX '+r.rx.beams.join(' × ')+
+    ' beams</strong>Elevation × azimuth · '+r.pairs.toLocaleString('en-US')+' beam pairs per link. '+
+    'Each slot samples the same instant in the replay frame.';
+  buildStationMap();
+}
+
+function buildStationMap(){
+  const map=$('stationMap'), xs=stations.map(s=>s.p[0]),ys=stations.map(s=>-s.p[1]);
+  // Keep the framing fixed while stepping through the outermost links.
+  // Every overlap fits inside a disk centered at the pair midpoint with
+  // radius equal to half the chord shared by the two coverage circles.
+  const bounds=new T.Box3();
+  function include(x,y,r){
+    bounds.expandByPoint(vec(x-r,y-r));
+    bounds.expandByPoint(vec(x+r,y+r));
+  }
+  stations.forEach(({id})=>include(xs[id],ys[id],40));
+  for(const [a,b] of data.links){
+    const d=Math.hypot(xs[a]-xs[b],ys[a]-ys[b]);
+    include((xs[a]+xs[b])/2,(ys[a]+ys[b])/2,Math.sqrt(Math.max(0,data.radius**2-d*d/4))+6);
+  }
+  const size=bounds.getSize(vec());
+  map.setAttribute('viewBox',[bounds.min.x,bounds.min.y,size.x,size.y].join(' '));
+  map.innerHTML='<defs><linearGradient id="direction" gradientUnits="userSpaceOnUse" x1="30" x2="120">'+
+    '<stop stop-color="'+rayColors.tx+'"/><stop offset="1" stop-color="'+rayColors.rx+'"/></linearGradient></defs>'+
+    '<g id="jointAreas" fill="#56e6d32a" stroke="#56e6d3" stroke-width="1.5" pointer-events="none"></g>';
+  function mapButton(label,cls,transform,content,action){
+    const g=document.createElementNS(map.namespaceURI,'g');
+    g.setAttribute('transform',transform);
+    g.setAttribute('class',cls);
+    g.setAttribute('role','button');
+    g.setAttribute('aria-label',label);
+    // Matching HTML controls provide a short keyboard path through a large map.
+    g.setAttribute('tabindex','-1');
+    g.innerHTML='<title>'+label+'</title>'+content;
+    g.onclick=action;
+    g.onkeydown=e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}
+    };
+    map.append(g);
+    return g;
+  }
+  schedule.links=data.links.map(([tx,rx],i)=>{
+    const dx=xs[rx]-xs[tx],dy=ys[rx]-ys[tx],d=Math.hypot(dx,dy);
+    const transform='translate('+xs[tx]+' '+ys[tx]+') rotate('+Math.atan2(dy,dx)*360/TAU+')';
+    const line='<line x1="26" x2="'+(d-26)+'" ';
+    const edge=mapButton(slotLabel(i),'edge',transform,
+      line+'style="stroke:url(#direction)"/><polygon transform="translate('+d*.54+' 0)" points="-9,-8 9,0 -9,8"/>'+
+      line+'class="hit"/>',()=>focusSlot(i));
+    edge.dataset.slot=i+1;
+    const row=document.createElement('button');
+    row.className='slotColumns';
+    row.dataset.slot=i+1;
+    row.innerHTML='<span>'+slotNumber(i)+'</span><span>BS'+tx+'</span><span>→</span><span>BS'+rx+'</span><span></span>';
+    row.onclick=()=>focusSlot(i);
+    $('slotList').append(row);
+    return {tx,rx,i,edge,row,d,transform};
+  });
+  schedule.nodes=stations.map(({id})=>{
+    const node=mapButton('BS'+id,'node','translate('+xs[id]+' '+ys[id]+')',
+      '<circle r="27"/><text>BS'+id+'</text>',()=>focusSchedule(id));
+    node.dataset.station=id;
+    return node;
+  });
+}
+
+// In link-local XY coordinates the two equal-radius sensing disks intersect
+// on x = d/2. Draw their common area, independent of the measured returns.
+function jointArea({d,transform}){
+  const r=data.radius;
+  if(d>=2*r)return '';
+  const h=Math.sqrt(r*r-d*d/4);
+  const arc=' A '+r+' '+r+' 0 0 1 '+d/2+' ';
+  return '<path transform="'+transform+'" d="M '+d/2+' '+(-h)+arc+h+arc+(-h)+'Z"/>';
+}
+function renderSchedule(){
+  const {station,slot,links}=schedule;
+  const listed=listedLinks(),pair=links[slot],focused=station!==null;
+  const active=pair?[pair]:listed;
+  const counts=new Map();
+  for(const {tx,rx} of current.points){
+    const key=tx+'-'+rx;
+    counts.set(key,(counts.get(key)||0)+1);
+  }
+  $('stationSelect').value=station??'';
+  $('linkFrame').value=current.k;
+  $('allLinks').disabled=!focused&&!pair;
+  $('slotCount').textContent=pair?(listed.indexOf(pair)+1)+' / '+listed.length:listed.length+' links';
+  for(const link of links){
+    const {edge,row,tx,rx,i}=link;
+    const count=counts.get(tx+'-'+rx)||0;
+    row.lastElementChild.textContent=current.predictionOnly?'—':count;
+    row.setAttribute('aria-label',slotLabel(i)+', '+(current.predictionOnly?'prediction only':count+(count===1?' detection':' detections')));
+    row.hidden=!listed.includes(link);
+    edge.classList.toggle('muted',!active.includes(link));
+    edge.classList.toggle('active',active.includes(link)&&!!(pair||focused));
+    pressed(edge,link===pair);
+    pressed(row,link===pair);
+  }
+  schedule.nodes.forEach((node,id)=>{
+    const sender=active.some(l=>l.tx===id),receiver=active.some(l=>l.rx===id);
+    node.classList.toggle('selected',!pair&&station===id);
+    node.classList.toggle('sender',sender&&!receiver);
+    node.classList.toggle('receiver',receiver&&!sender);
+    node.classList.toggle('muted',!sender&&!receiver);
+    pressed(node,station===id);
+  });
+  $('jointAreas').innerHTML=pair?jointArea(pair):'';
+  $('stationRoles').replaceChildren();
+  if(focused){
+    for(const outgoing of [true,false]){
+      const group=document.createElement('div');
+      group.className='peers '+(outgoing?'rxKey':'txKey');
+      group.innerHTML='<span>'+(outgoing?'Sends to':'Receives from')+'</span>';
+      for(const {tx,rx,i} of listed.filter(l=>(outgoing?l.tx:l.rx)===station)){
+        const button=document.createElement('button');
+        button.textContent='BS'+(outgoing?rx:tx);
+        button.title=slotLabel(i);
+        button.onclick=()=>{focusSlot(i);$('slotList').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+        group.append(button);
+      }
+      $('stationRoles').append(group);
+    }
+  }else{
+    $('stationRoles').innerHTML='<p>Each neighboring pair has one fixed direction. A station can transmit on one link and receive on another. Detections belong to the receiver.</p>';
+  }
+  const n=pair?counts.get(pair.tx+'-'+pair.rx)||0:current.points.length;
+  const detections=n+(n===1?' detection':' detections');
+  const outgoing=listed.filter(l=>l.tx===station).length;
+  const title=pair?slotLabel(slot):focused?'BS'+station+' · '+outgoing+' outgoing · '+(listed.length-outgoing)+' incoming':
+    'Select a station or an arrow';
+  const note=current.predictionOnly?'Frame '+current.k+' uses prediction only. Detection counts are unavailable.':
+    pair?Number(pair.d.toFixed(2))+' m apart · '+data.radius+' m radius · '+detections+' at BS'+pair.rx+' in frame '+current.k:
+    focused?'Select a link to see its joint coverage and detections.':
+    'Arrows point from transmitter to receiver. Frame '+current.k+' has '+detections+' across '+counts.size+' of '+links.length+' scheduled links.';
+  $('linkSummary').innerHTML='<strong>'+title+'</strong><p>'+note+'</p>';
+  $('openPair').hidden=!pair;
+  $('openPair').disabled=!n;
+  $('openPair').title=n?'Isolate detection rays for this link':'No detection rays in this frame';
+  const list=$('slotList');
+  if(!pair)list.scrollTop=0;
+  else{
+    const rect=pair.row.getBoundingClientRect(),box=list.getBoundingClientRect();
+    if(rect.top<box.top||rect.bottom>box.bottom)list.scrollTop+=rect.top-box.top-(box.height-rect.height)/2;
+  }
+}
+
 start().catch(error=>{
   $('loading').textContent='Could not load the 3D replay. '+error.message+' Check WebGL 2 and browser support for gzip decompression.';
   console.error(error);
