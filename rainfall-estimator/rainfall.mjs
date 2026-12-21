@@ -1,5 +1,6 @@
 import {stations, endpoints, observations, forecast, makeWindow, total, HOUR,
   floorHour, coefficients, attenuation, rainFromLoss} from './model.mjs';
+import {apiStation, recentForecast} from './api.mjs';
 import {histogram, lossCurve} from './charts.mjs';
 
 const $ = id => document.getElementById(id);
@@ -34,7 +35,7 @@ async function getJSON(url, signal) {
 }
 
 // One request generation per station. A late reply cannot replace the next station's values.
-async function update() {
+async function update(force=false) {
   request?.abort();
   const controller = new AbortController();
   request=controller;
@@ -61,19 +62,36 @@ async function update() {
     $('amount-label').textContent='Estimated rain';
     $('detail-label').textContent='Precipitation chance';
   }
+  $('history').href='api/history/'+station.id+'.json';
+  $('history').textContent=station.name+' history (JSON)';
+  $('archive-status').textContent='';
+  let snapshot;
+  try {
+    const data=await getJSON('api/latest.json',AbortSignal.any([signal,AbortSignal.timeout(4500)]));
+    if (request!==controller) return;
+    snapshot=apiStation(data,station.id,Date.now());
+    const when=format.stamp.format(Date.parse(data.generated_at_utc));
+    $('archive-status').textContent='Last collection '+when+' (Stockholm time) · '+
+      data.history_count.toLocaleString('en-GB')+' gauge readings across '+data.stations.length+' stations.'+
+      (snapshot?'':' Checking SMHI directly because the collection is out of date.');
+  } catch {
+    if (request!==controller) return;
+    $('archive-status').textContent='The hourly API is unavailable. Checking SMHI directly.';
+  }
+  // Between hourly runs, fill only the feeds that are behind. Refresh always checks both.
   const [obsURL,fcURL] = endpoints(station);
   const timeout=setTimeout(()=>controller.abort(),12000);
   const [obsResult,fcResult]=await Promise.allSettled([
-    getJSON(obsURL,signal).then(data=>observations(data,station.id)),
-    getJSON(fcURL,signal).then(forecast)
+    (force || !snapshot || snapshot.needGauge) && getJSON(obsURL,signal).then(data=>observations(data,station.id)),
+    (force || !snapshot || snapshot.needForecast) && getJSON(fcURL,signal).then(forecast)
   ]);
   clearTimeout(timeout);
   if (request!==controller) return;
   const now=Date.now();
-  const obs=obsResult.value ?? [];
-  const fc=fcResult.value;
-  const recent = fc && fc.issued >= now - 6*HOUR && fc.issued <= now + 15*60000;
-  let next=makeWindow(obs,recent ? fc : {issued:null,rows:[]},now);
+  const obs=[...(snapshot?.obs ?? []),...(obsResult.value || [])];
+  const fc=[fcResult.value,snapshot?.fc].filter(f=>recentForecast(f,now))
+    .sort((a,b)=>b.issued-a.issued)[0];
+  let next=makeWindow(obs,fc ?? {issued:null,rows:[]},now);
   let warning='';
   let saved=false;
   const obsCount=total(next.rows.slice(0,24),'mm').count;
@@ -209,8 +227,8 @@ function switchView() {
 }
 
 for (const s of stations) $('station').add(new Option(s.name,s.id));
-$('station').addEventListener('change',update);
-$('refresh').addEventListener('click',update);
+$('station').addEventListener('change',()=>update());
+$('refresh').addEventListener('click',()=>update(true));
 $('previous').addEventListener('click',()=>selectHour(active-1));
 $('next').addEventListener('click',()=>selectHour(active+1));
 $('weather-plot').addEventListener('keydown',e=>{

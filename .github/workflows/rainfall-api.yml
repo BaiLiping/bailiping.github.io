@@ -1,0 +1,96 @@
+name: Collect SMHI rainfall
+
+on:
+  schedule:
+    # Allow time for SMHI to publish the previous hour's gauge readings.
+    - cron: '33 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/rainfall-api.yml
+      - scripts/collect-rainfall.mjs
+      - rainfall-estimator/api.mjs
+      - rainfall-estimator/model.mjs
+      - tests/rainfall*.test.mjs
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: rainfall-api
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.repository == 'BaiLiping/bailiping.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /rainfall-estimator/
+            /scripts/collect-rainfall.mjs
+            /tests/rainfall*.test.mjs
+            /lte-csi/pilots.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Test rainfall calculations, backfill, and outages
+        run: node --test tests/rainfall*.test.mjs
+      - name: Collect hourly observations and SNOW forecasts
+        run: |
+          node scripts/collect-rainfall.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+          node --test tests/rainfall-api.test.mjs
+          git diff --check
+      - name: Publish only the API files
+        run: |
+          set -euo pipefail
+          git add -- rainfall-estimator/api
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update hourly SMHI precipitation data'
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 5))
+            git fetch origin main
+            # Replay only on unrelated site edits. Never overwrite another collection.
+            if ! git diff --quiet HEAD^ origin/main -- rainfall-estimator/ scripts/collect-rainfall.mjs .github/workflows/rainfall-api.yml; then
+              echo '::error::Rainfall inputs changed during collection.'
+              exit 1
+            fi
+            git rebase --onto origin/main HEAD^
+          done
+          exit 1
+      - name: Verify the API on bailiping.com
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=rainfall-estimator/api/latest.json
+          expected=$(sha256sum "$file" | cut -d ' ' -f1)
+          builds="repos/$GITHUB_REPOSITORY/pages/builds"
+          for attempt in {1..30}; do
+            if curl --fail --silent --max-time 10 "https://bailiping.com/$file?v=$GITHUB_RUN_ID-$attempt" |
+                sha256sum | grep -q "^$expected "; then
+              echo 'Verified [live JSON](https://bailiping.com/rainfall-estimator/api/latest.json).' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            # A push with GITHUB_TOKEN does not initiate a branch-based Pages build.
+            if (( attempt == 1 || attempt == 15 )); then
+              head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+              latest=$(gh api "$builds/latest" --jq '.commit + " " + .status' || true)
+              case "$latest" in
+                "$head built"|"$head building"|"$head queued") echo "Pages is serving or building this revision." ;;
+                *) gh api --method POST "$builds" --silent ;;
+              esac
+            fi
+            sleep 15
+          done
+          echo '::error::The live rainfall API did not match the collected data.'
+          exit 1

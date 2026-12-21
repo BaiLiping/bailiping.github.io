@@ -8,6 +8,7 @@
   <meta name="referrer" content="no-referrer">
   <title>Rainfall Estimator · Bai Liping</title>
   <meta name="description" content="Explore hourly rainfall estimates and precipitation observations across Sweden using SMHI open data. Test how rain affects LTE and 5G radio links.">
+  <link rel="alternate" type="application/json" title="Hourly precipitation API" href="api/latest.json">
   <link rel="canonical" href="https://bailiping.com/rainfall-estimator/">
   <meta property="og:title" content="Rainfall Estimator · Bai Liping">
   <meta property="og:description" content="Compare Swedish gauge readings with hourly forecasts and explore rain attenuation on a radio link.">
@@ -89,6 +90,17 @@
             <tbody id="hourly"></tbody>
           </table>
         </div>
+      </details>
+      <details id="data-api">
+        <summary>Data API &amp; history</summary>
+        <p id="archive-status" role="status"></p>
+        <div class="data-links">
+          <a href="api/latest.json">Latest data (JSON)</a>
+          <a id="history" href="api/history/71420.json">Station history (JSON)</a>
+          <a href="api/observations.csv" download>All stations (CSV)</a>
+        </div>
+        <p>Every hour, the collector checks SMHI for new readings and forecasts, even when this page is closed. The latest feed covers the past 24 hours of observations and the next 24 hours of forecasts. Refresh also checks SMHI directly.</p>
+        <p>The archive contains measured precipitation, including snow as water equivalent. Each UTC start time marks one hour. Gaps mean no reading was available. A zero means the gauge recorded no precipitation.</p>
       </details>
       <details id="about">
         <summary>How this works</summary>
