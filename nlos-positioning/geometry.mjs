@@ -1,4 +1,4 @@
-import {BS, UE, SP, TRUE_ALPHA, TRUE_BIAS, segments, closest} from './model.mjs';
+import {BS, UE, SP, segments, closest} from './model.mjs';
 
 export const ink = '#091d56', blue = '#074af1', sky = '#418fff', orange = '#fa7309', teal = '#007d79';
 const rad = Math.PI / 180;
@@ -32,19 +32,19 @@ function camera(width,height,az,el,vertices,scale,step){
   const l=Math.min(...xs), r=Math.max(...xs), t=Math.min(...ys), b=Math.max(...ys);
   const dx=Math.max(1,r-l), dy=Math.max(1,b-t);
   const marginX=Math.max(46*scale, width*.115);
-  const marginY=Math.max((step===2?74:42)*scale,height*.12);
+  const marginY=Math.max((step===1?60:42)*scale,height*.12);
   const k=Math.min((width-2*marginX)/dx,(height-2*marginY)/dy);
   const project = p=>{
     const [x,y]=rotate(p);
     return [width/2+k*(x-(l+r)/2),height*.49+k*(y-(b+t)/2)];
   };
-  const lift=step===1||step===6 ? Math.max(0,61*scale-project(BS)[1]) : 0;
+  const lift=step===0||step===1||step===6 ? Math.max(0,61*scale-project(BS)[1]) : 0;
   return {project:p=>{const [x,y]=project(p);return [x,y+lift]},rotate,k};
 }
 
 function floor(W,H,cam,plane,top){
   const {project,k}=cam;
-  const step = k>3 ? 10 : k>1.5 ? 20 : 40;
+  const step = k>36 ? 1 : k>15 ? 2 : k>6 ? 5 : k>3 ? 10 : k>1.5 ? 20 : 40;
   const paths=[];
   for (let d=-600;d<=600;d+=step){
     paths.push('M'+xy(project([d,-650,plane]))+'L'+xy(project([d,650,plane])),
@@ -57,6 +57,21 @@ function floor(W,H,cam,plane,top){
     <stop offset="1" stop-color="#8ac4ff" stop-opacity=".07"/>
   </linearGradient></defs>
   <path d="${paths.join('')}" fill="none" stroke="url(#floor-color)" stroke-width="1"/>`;
+}
+
+// Project the 3D sample covariance into screen coordinates. The two
+// eigenvalues of R cov Rᵀ give the squared radii of the 1σ silhouette.
+function spreadEllipse({rotate,project,k},{mean,cov}){
+  const axes=[[1,0,0],[0,1,0],[0,0,1]].map(rotate);
+  const entry=(i,j)=>cov.reduce((sum,row,a)=>sum+axes[a][i]*
+    row.reduce((s,v,b)=>s+v*axes[b][j],0),0);
+  const xx=entry(0,0), yy=entry(1,1), xy=entry(0,1);
+  const delta=Math.hypot(xx-yy,2*xy);
+  const rx=k*Math.sqrt(Math.max(0,(xx+yy+delta)/2));
+  const ry=k*Math.sqrt(Math.max(0,(xx+yy-delta)/2));
+  const angle=Math.atan2(2*xy,xx-yy)/(2*rad);
+  const [x,y]=project(mean);
+  return tag('ellipse',`cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${angle} ${x} ${y})" fill="${teal}" fill-opacity=".08" stroke="${teal}" stroke-width="1.8" stroke-opacity=".85"`);
 }
 
 function axes(rotate,H,scale,top){
@@ -76,13 +91,21 @@ export function geometry(W,H,state){
   const {step,path,cam,split,scene,trial,pair,sample,map,best}=state;
   const top=cam.el===90;
   const scale=Math.min(1.14,Math.max(.65,W/760),H/330);
-  const splitLine=segments(scene,TRUE_ALPHA,TRUE_BIAS)[path];
-  const lines=segments(scene,trial.alpha,trial.bias,sample);
-  const gap=trial.pairs[10*sample+pair];
-  const fit=[BS,...SP,UE];
-  if(step===2) fit.splice(1,5,splitLine.start,splitLine.end);
-  if(step===3) fit.splice(1,5,...lines.flatMap(l=>[l.start,l.end]));
-  if(step===4) fit.splice(0,fit.length,...[gap.i,gap.j].flatMap(i=>[lines[i].start,lines[i].end]));
+  const lines=step>=1&&step<=3 ? segments(scene,trial.alpha,trial.bias,sample) : [];
+  const gap=step===2 ? trial.pairs[10*sample+pair] : null;
+  const ends=({start,end})=>[start,end];
+  let fit=[BS,...SP,UE], fitted;
+  if(step===1) fit=[BS,...(state.all ? lines : [lines[path]]).flatMap(ends)];
+  if(step===2) fit=[...ends(lines[gap.i]),...ends(lines[gap.j])];
+  if(step===3) fit=[UE,...lines.flatMap(ends),...trial.points];
+  if(step===5){
+    if(best.points.every(p=>Math.hypot(...p.map((x,i)=>x-best.mean[i]))<1e-6)){
+      fitted=segments(scene,best.alpha,best.bias);
+      fit=[UE,best.mean,...fitted.flatMap(ends)];
+    }else{
+      fit=[UE,best.mean,...best.points];
+    }
+  }
   const focus=state.focus??-1;
   let rays;
   if(step===6){
@@ -94,9 +117,12 @@ export function geometry(W,H,state){
       fit.push(end,other);
     }
   }
+  const bottom=Math.min(...fit.map(x=>x[2]));
+  const plane=step===5 ? bottom-(fitted?2:1) : Math.min(-15,bottom)-2;
+  const foot=([x,y])=>[x,y,plane];
+  if(step===5) fit.push(foot(UE),foot(best.mean));
   const view=camera(W,H,cam.az,cam.el,fit,scale,step);
   const P=view.project;
-  const plane=Math.min(-15,...fit.map(x=>x[2]))-2;
   let art=floor(W,H,view,plane,top);
   const size=Math.max(12,scale*16);
   const labels=[], obstacles=[];
@@ -110,15 +136,17 @@ export function geometry(W,H,state){
   function stroke(p,q,color,w,extra=''){
     art+=line(P(p),P(q),color,w*Math.max(.77,scale),extra);
   }
-  function drop(p){
-    if(!top)stroke(p,[p[0],p[1],plane],'#68aaf0',1,'stroke-dasharray="3 4" opacity=".8"');
+  function drop(p,color='#68aaf0',width=1){
+    if(!top)stroke(p,foot(p),color,width,'stroke-dasharray="3 4" opacity=".8"');
   }
   function station(){
     art+=group(P(BS),scale,tower);
+    obstacles.push([...P(BS),36*scale]);
     label(BS,'BS','tower');
   }
   function receiver(p,name='UE'){
     art+=group(P(p),scale,phone);
+    obstacles.push([...P(p),20*scale]);
     label(p,name,'phone');
   }
   function locus(i,color){
@@ -129,8 +157,8 @@ export function geometry(W,H,state){
     const [x]=P(l.end),[a]=P(l.start);
     label(l.end,'L'+(i+1),x<a?'left':'above',color===sky?'#174b99':color);
   }
-  if(step===1){
-    SP.forEach(drop);
+  if(step===0){
+    SP.forEach(p=>drop(p));
     for(const i of [...SP.keys()].filter(i=>i!==path).concat(path)){
       const color=i===path?orange:sky, w=i===path?3.3:1.55;
       stroke(BS,SP[i],color,w);
@@ -140,31 +168,63 @@ export function geometry(W,H,state){
     }
     station();
     receiver(UE);
-  }else if(step===2){
-    const {start,end}=splitLine;
+  }else if(step===1){
+    const {start,end}=lines[path];
     const sp=mix(BS,end,split), user=mix(start,end,split);
+    if(state.all)lines.forEach((l,i)=>{
+      if(i===path)return;
+      stroke(l.start,l.end,sky,1.9,'opacity=".72"');
+      mark(l.start,3.8,'white',sky);mark(l.end,3.8,'white',sky);
+      label(l.end,'L'+(i+1),'above','#174b99');
+    });
     drop(sp);drop(user);
     stroke(BS,end,'#6984ad',1.8,'stroke-dasharray="5 6"');
     stroke(start,end,blue,3.8);
     stroke(BS,sp,orange,3.1);stroke(sp,user,orange,3.1);
     mark(start,5.2,'white',blue);mark(end,5.2,'white',blue);
-    label(start,'t = 0','below',blue);label(end,'t = 1','above',blue);
-    mark(UE,distance2d(P(UE),P(user))<20*scale?26:8,'none',ink);
-    mark(sp,7,orange); station();
+    label(start,'start','below',blue);label(end,'end','above',blue);
+    station();
+    if(distance2d(P(sp),P(BS))>20*scale)mark(sp,7,orange);
     if(distance2d(P(sp),P(BS))>42*scale&&distance2d(P(sp),P(user))>34*scale)label(sp,'S'+(path+1));
-    receiver(user,'UE');
+    if(Math.min(distance2d(P(start),P(user)),distance2d(P(end),P(user)))<24*scale){
+      mark(user,10,'none',teal);
+      label(user,'UE candidate','left',teal);
+    }else receiver(user,'UE candidate');
+  }else if(step===2){
+    locus(gap.i,blue);locus(gap.j,teal);
+    stroke(gap.p,gap.q,'white',7);stroke(gap.p,gap.q,orange,4);
+    mark(gap.p,5,orange);mark(gap.q,5,orange);
+    art+=diamond(P(gap.mid),9*scale,ink);
+    label(gap.mid,gap.d<.005?'Meeting point':'Midpoint','below');
   }else if(step===3){
     lines.forEach((l,i)=>locus(i,i===path?ink:'#2876dd'));
     for(const mid of trial.points)art+=circle(P(mid),3.7*scale,orange,'white',.6);
     mark(UE,9,'none',ink);
     art+=diamond(P(trial.mean),10*scale,teal);
 
-  }else if(step===4){
-    locus(gap.i,blue);locus(gap.j,teal);
-    stroke(gap.p,gap.q,'white',7);stroke(gap.p,gap.q,orange,4);
-    mark(gap.p,5,orange);mark(gap.q,5,orange);
-    art+=diamond(P(gap.mid),9*scale,ink);
-    label(gap.mid,gap.d<.005?'Meeting point':'Midpoint','below');
+  }else if(step===5){
+    if(fitted){
+      for(const {start,end} of fitted){
+        stroke(start,end,sky,2,'opacity=".45"');
+        mark(start,3.4,'white',sky);mark(end,3.4,'white',sky);
+      }
+    }else{
+      art+=spreadEllipse(view,best);
+      drop(UE,ink,1.5);
+      if(!top)mark(foot(UE),4,'white',ink);
+    }
+    drop(best.mean,teal,1.5);
+    if(!top)mark(foot(best.mean),4,teal);
+    art+=tag('g','opacity=".85"',best.points.map(p=>circle(P(p),4.3*scale,orange,'white',.85)).join(''));
+    if(fitted)mark(best.mean,14,orange);
+    mark(UE,10,'white',ink);
+    art+=diamond(P(best.mean),11.5*scale,teal);
+    obstacles.push([...P(best.mean),12*scale]);
+    if(fitted)label(best.mean,'UE = truth','below');
+    else{
+      label(UE,'True UE','left');
+      label(best.mean,'UE estimate','below',teal);
+    }
   }else if(step===6){
     if(rays){
       stroke(BS,rays.end,blue,2,'stroke-dasharray="6 5"');
@@ -172,7 +232,6 @@ export function geometry(W,H,state){
       stroke(BS,rays.p,blue,3.2);
       stroke(best.mean,rays.q,teal,3.2);
       stroke(rays.p,rays.q,orange,3.2);
-      for(const mid of map[focus].points)art+=circle(P(mid),2*scale,'#0c8b8266');
     }
     for(const [i,s] of map.entries()){
       if(rays)continue;
@@ -188,7 +247,6 @@ export function geometry(W,H,state){
     }
     if(scene.noise)stroke(UE,best.mean,orange,2.5);
     mark(UE,10,'white',ink);
-    if(scene.noise&&!rays)art+=tag('g','opacity=".42"',best.points.map(x=>circle(P(x),2.7*scale,teal)).join(''));
     art+=diamond(P(best.mean),9*scale,blue);
     label(best.mean,'UE','below'); station();
   }
