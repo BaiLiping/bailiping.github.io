@@ -98,10 +98,18 @@ then checks controls, navigation away during loading, revisits, and print previe
 
 ## Centralized 3D replay
 
-The cover and slide 17 link to the [interactive GrBP-CPF replay](centralized-3d.html)
+The cover and slide 17 link to the [interactive 3D replay](centralized-3d.html)
 in the same tab. Browser Back returns to the presentation. The HTML is
 self-contained and includes its Three.js and Sionna notices. Its SHA-256 is
-`d160d6423ecb41c7a636d56ff4df9eed53276670e1cc826792c67523b5ad11bb`.
+`aba46c65560fc7639ad2786bf0ecacbac0a33c88320a4fb01cd52be48fe12266`.
+
+The replay opens on **CS · Sequential**. The centralized filter updates
+its tracks one receiver at a time, from BS0 to BS18. Later receivers can
+refine tracks initiated earlier in the same frame. Select **CPF · Parallel**
+to compare with posterior fusion at the same instant. For example, switch
+between [CS](centralized-3d.html#frame=28&filter=CS) and
+[CPF](centralized-3d.html#frame=28&filter=CPF) at frame 28. Both modes
+use the same detections and rays. Track IDs are specific to each filter.
 
 The recorded trial uses a 16 × 24 transmit array with a 10 × 10 beam sweep
 and a 4 × 8 receive array with a 4 × 8 sweep. Each of the 100 frames has
