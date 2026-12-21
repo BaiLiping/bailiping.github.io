@@ -149,10 +149,10 @@ export function geometry(W,H,state){
     stroke(BS,sp,orange,3.1);stroke(sp,user,orange,3.1);
     mark(start,5.2,'white',blue);mark(end,5.2,'white',blue);
     label(start,'t = 0','below',blue);label(end,'t = 1','above',blue);
-    mark(UE,8,'none',ink);
+    mark(UE,distance2d(P(UE),P(user))<20*scale?26:8,'none',ink);
     mark(sp,7,orange); station();
     if(distance2d(P(sp),P(BS))>42*scale&&distance2d(P(sp),P(user))>34*scale)label(sp,'S'+(path+1));
-    receiver(user,'UE?');
+    receiver(user,'UE');
   }else if(step===3){
     lines.forEach((l,i)=>locus(i,i===path?ink:'#2876dd'));
     for(const mid of trial.points)art+=circle(P(mid),3.7*scale,orange,'white',.6);

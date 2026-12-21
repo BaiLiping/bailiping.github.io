@@ -1,5 +1,5 @@
 import {BS, UE, SP, TRUE_ALPHA, TRUE_BIAS, makeScene, score, solve, mapScene, grid, segments} from './model.mjs';
-import {geometry, ink, blue, sky, orange, teal, mix} from './geometry.mjs';
+import {geometry, ink, blue, sky, orange, teal, mix} from './geometry.mjs?v=2';
 import {drawHeatmap} from './heatmap.mjs';
 
 const $ = id => document.getElementById(id);
@@ -20,10 +20,10 @@ const headings=['Five paths, one receiver','Split the path length','Where do the
 const descriptions=[
   'Each signal bounces once before reaching the receiver. Select a path to inspect its measurements.',
   'Subtract the 20 m clock bias and assume a 60° heading. Slide the bounce point to see all possible receiver positions on the blue segment.',
-  'Each path gives one possible receiver segment. Change the heading and clock bias to bring the five segments together.',
+  'Each segment shows where the receiver could be. Try a wrong bias. Can the segments nearly meet and still miss the receiver?',
   'Two segments can cross on screen and still miss in 3D. Their shortest gap gives a distance and its midpoint gives one receiver guess.',
   'Darker blue means closer agreement. Try a point on the map, then compare it with the best fit from the search.',
-  'Average the midpoints at the best fit. From that receiver position, trace each arrival back toward its departure ray.'
+  'Average the midpoints at the best fit. Select a scatterer to see where the departure and arrival rays come closest.'
 ];
 const topics=['What the receiver measures','Why one path gives a segment','How heading and bias change the geometry','From ten pairs to a single score','The coarse search and refinement','Position, uncertainty and scatterers'];
 $('steps').innerHTML=names.map((name,i)=>`<button data-step="${i+1}" aria-label="Step ${i+1}, ${name}"><b>${i+1}</b><span>${name}</span></button>`).join('<i></i>');
@@ -101,14 +101,17 @@ function update(){
   }else if(step===2){
     const rho=z.tau-TRUE_BIAS;
     $('split-value').textContent=fmt(100*split,1)+'%';
-    out=readout([['Corrected length ρ',m(rho)],['BS to scatterer',m(rho*split)],['Scatterer to UE',m(rho*(1-split))]]);
+    const line=segments(scene,TRUE_ALPHA,TRUE_BIAS)[path];
+    const candidate=mix(line.start,line.end,split);
+    out=readout([['Corrected length ρ',m(rho)],['BS to scatterer',m(rho*split)],['Scatterer to UE',m(rho*(1-split))]],
+      'This candidate is '+m(distance(candidate,UE))+' from the true receiver.');
   }else if(step===3||step===5){
-    $('alpha-value').textContent=angle(alpha);
-    $('bias-value').textContent=fmt(bias,1)+' m';
+    $('alpha-value').textContent=fmt(alpha,2)+'°';
+    $('bias-value').textContent=m(bias);
     $('alpha').value=alpha;
     $('bias').value=bias;
     out=step===3 ? readout([['Mean gap E',m(t.cost)],['UE error',m(distance(UE,t.mean))]],
-        scene.noise?'The lines show draw '+(state.sample+1)+'. The mean uses 100 midpoints.':'The true receiver is marked by a ring.') :
+        scene.noise?'The lines show draw '+(state.sample+1)+'. The mean uses 100 midpoints.':'Compare the mean gap between segments with the distance from the green diamond to the ring.') :
       readout([['Trial gap',m(t.cost)],['Best gap',m(best.cost)]],
         'Best fit at '+fmt(best.alpha)+'° and '+m(best.bias)+'. Step 6 uses this fit.');
   }else if(step===4){
@@ -121,7 +124,7 @@ function update(){
       out=readout([['S'+(i+1)+' (m)',vec(estimate)],['True xyz (m)',vec(SP[i])],['Point error',m(distance(estimate,SP[i]))]],
         'The rays use the mean UE position. The scatterer estimate averages 100 sampled positions.');
     }else out=readout([['UE (m)',vec(best.mean)],['Heading',fmt(best.alpha)+'°'],['Clock bias',m(best.bias)],['UE error',m(distance(UE,best.mean))]],
-      scene.noise?'The rings mark the truth. Open How it works for each scatterer’s error.':'The estimates coincide with the truth. Turn on measurement noise to see them separate.');
+      scene.noise?'Green dots show midpoint guesses. Open How it works for each scatterer’s error.':'The estimates coincide with the truth. Turn on measurement noise to see them separate.');
   }
   $('results').innerHTML=out;
   draw();
@@ -137,7 +140,7 @@ function render(){
   $('number').textContent='STEP 0'+step+' / 06';
   $('heading').textContent=headings[step-1];
   $('prompt').textContent=descriptions[step-1];
-  $('topic').textContent=topics[step-1];
+  $('topic').textContent=' '+topics[step-1];
   $('prev').hidden=step===1;
   $('next').innerHTML=step===6?'Start again '+icon('reset-icon'):'Next step '+icon('arrow');
   $('views').hidden=step===5;
