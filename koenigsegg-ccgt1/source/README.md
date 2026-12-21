@@ -23,7 +23,20 @@ Open **Controls** to choose the [left hinge](https://bailiping.com/koenigsegg-cc
 
 The door rig follows [Koenigsegg’s description](https://www.koenigsegg.com/dihedral-synchro-helix-doors) and the linkage in [EP 3 511 500 A1, figures 3c–3h](https://data.epo.org/publication-server/rest/v1.2/publication-dates/20190717/patents/EP3511500NWA1/document.pdf#page=9). The fixed base, crank and follower carry a moving bearing. The door rolls about that bearing. The dimensions, rotary drive ratio, damper and cable attachments are inferred from the launch images. The rig uses a prescribed rotation in place of a simulated gear train. Run `node source/linkage-check.mjs` from the viewer directory to compare the arm endpoints and bearing on both sides at 201 positions. This checks joint alignment only. The model has no collision solver.
 
-The Blender master contains the closed geometry at full size. The viewer drives the crank, follower and door pivots with [hinges.js](../hinges.js). The generated GLB contains the ambient occlusion attribute used by [surfaces.js](../surfaces.js). The model contains 1,194 mesh objects and 1,043,776 triangles before Draco compression.
+The Blender master contains the closed geometry at full size. The viewer drives the crank, follower and door pivots with [hinges.js](../hinges.js). The generated GLB contains the ambient occlusion attribute used by [surfaces.js](../surfaces.js). The model contains 1,619 mesh objects and 1,374,842 triangles before Draco compression.
+
+## Mechanical views
+
+| View | What to inspect |
+| --- | --- |
+| [Engine bay](https://bailiping.com/koenigsegg-ccgt1/#bay) | Rear clamshell removed. Follow the carbon ducts past the transverse damper to the cooler and gearbox cradle. |
+| [Powertrain](https://bailiping.com/koenigsegg-ccgt1/#powertrain) | Engine output, bellhousing and transmission orientation. |
+| [V8](https://bailiping.com/koenigsegg-ccgt1/#engine) | Isolated engine, turbos and intake. Remove the intake to see the runners and wiring. |
+| [Wiring](https://bailiping.com/koenigsegg-ccgt1/#wiring) | Choose original finishes, electrical branches, fuel, or oil and cooling. The colours identify the selected system. |
+| [Gearbox](https://bailiping.com/koenigsegg-ccgt1/#gearbox) | Inspect the hydraulic valve casing, use Trace leads for the actuator harness, or remove the case. |
+| [Gear train](https://bailiping.com/koenigsegg-ccgt1/#gears) | Select gear 1 through 9 or reverse, then press Rotate. Orange and teal identify the two engaged stages. The readout shows tooth counts and the ratio before the final reduction. |
+
+The mechanical study adds 36 records to the [inventory](inventory.json), including 11 CCGT1 frames at 3840 × 2160. See the [bay and assembly notes](mechanical-notes.md), [engine references](engine-notes.md), [wiring references](wiring-notes.md) and [gearing assumptions](gearbox-notes.md). The working images and downloaded videos stay outside the website. Use the source URLs and timestamps for inspection.
 
 ## Rebuild
 
@@ -35,7 +48,10 @@ blender -b CCGT1.blend --python-exit-code 1 --python dimensions.py
 mv ccgt1.glb unshaded.glb
 python3 ao.py unshaded.glb ccgt1.glb
 python3 solve.py
+blender -b -t 4 --python-exit-code 1 --python gearbox-check.py
 ```
+
+After installing the GLB in the viewer, run `node source/drive-check.mjs` and `node source/linkage-check.mjs` from the viewer directory with Node 24. The checks read the shipped GLB and exercise the same speed and hinge functions as the browser.
 
 The Python modules separate the geometry helpers and rig, exterior, wheels and cabin, and mechanical assemblies. After reviewing the output, place the generated ccgt1.glb and koenigsegg-views.json beside the viewer HTML. Serve the site over HTTP. The preview and gallery use the repository scripts render-car-previews.py and build-cars-preview.py.
 
@@ -49,4 +65,4 @@ The [front](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg
 
 [Inventory](inventory.json) records the source URLs and original filenames used in the working archive. [Cameras](cameras.json) contains the estimated camera parameters and landmark errors in native pixels. The projection uses a centred perspective camera and a separate roll angle. Fitting residuals measure the hand-picked landmarks, not a whole-surface tolerance.
 
-[Frame review](frame-review.json) records the inspected features and limits of each view for GLB revision 76d62383a927. Seven views supported the listed checks and four had limited evidence or residual alignment differences. No selected view remains pending. The 35 other records cover duplicates, alternate crops, design studies and detail references kept outside the public comparison. Use [Compare](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg-views) to inspect a view with the slider. Match in 3D carries the same pose back into the viewer.
+[Frame review](frame-review.json) records the inspected features and limits of each view for GLB revision 0b17aa453eab. Seven views supported the listed checks and four had limited evidence or residual alignment differences. No selected view remains pending. The 71 other records cover duplicates, alternate crops, design studies and detail references kept outside the public comparison. Use [Compare](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg-views) to inspect a view with the slider. Match in 3D carries the same pose back into the viewer.

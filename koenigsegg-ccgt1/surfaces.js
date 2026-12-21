@@ -194,7 +194,8 @@ function finishGrain(m, millimetres) {
 function finishWeave(m, light) {
   const compile = m.onBeforeCompile;
   const key = m.customProgramCacheKey();
-  m.customProgramCacheKey = () => key + (light ? '|ghost' : '|carbon');
+  const inlet = /^Carbon inlet/i.test(m.name);
+  m.customProgramCacheKey = () => key + (light ? '|ghost' : inlet ? '|chevron' : '|carbon');
   m.onBeforeCompile = function(shader, renderer) {
     compile.call(this, shader, renderer);
     shader.vertexShader = 'varying vec3 strand;\n' +
@@ -204,11 +205,13 @@ function finishWeave(m, light) {
         #include <roughnessmap_fragment>
         {
           vec2 uvTow = vec2(strand.x + strand.y * .67, strand.z - strand.y * .75);
+          ${inlet ? 'uvTow = vec2(strand.x*.83 + strand.y*.55, abs(strand.z)*.74 - strand.y*.43);' : ''}
           float detail = 1. - smoothstep(.18, .90, length(fwidth(uvTow)));
           vec2 reps = 6.283185 * vec2(uvTow.x - uvTow.y, uvTow.x + uvTow.y);
           float thread = smoothstep(-.30,.30,sin(.5*reps.x)*cos(.5*reps.y));
           float tow = (mix(.6 * sin(reps.y), sin(reps.x), thread) + .34 * cos(.5*reps.x)) * detail;
-          diffuseColor.rgb *= 1. + tow * ${light ? '.024' : '.55'};
+          ${inlet ? 'tow = (.75*sin(reps.x) + .25*sin(reps.y)*cos(.5*reps.x))*detail;' : ''}
+          diffuseColor.rgb *= 1. + tow * ${light ? '.024' : inlet ? '.71' : '.55'};
           roughnessFactor = clamp(roughnessFactor + tow * ${light ? '.013' : '.14'}, .05, 1.);
         }`);
   };

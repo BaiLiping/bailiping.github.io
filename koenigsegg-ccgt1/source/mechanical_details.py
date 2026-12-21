@@ -67,7 +67,7 @@ def case(name, m, p, profile, start, end, r=5):
 
 
 def assemble(x):
-    global cast, alloy, cam, steel, satin, dark, panel, machined, ceramic, housing, bronze, rubber
+    global thermal, cast, alloy, cam, steel, satin, dark, panel, machined, ceramic, housing, bronze, rubber
     cast = mat("Aluminium crankcase", "#858c91", 0.65, 0.43)
     alloy = mat("Cast aluminium ribs", "#bac1c5", 0.7, 0.39)
     cam = mat("Anodised cam cover", "#2c323b", 0.58, 0.33)
@@ -76,10 +76,11 @@ def assemble(x):
     dark = mat("Machined relief", "#101218", 0.3, 0.51)
     panel = mat("Black timing covers", "#4d545c", 0.55, 0.37)
     machined = mat("Bearing race", "#ced2d6", 0.81, 0.22)
-    ceramic = mat("Thermal barrier", "#aa815f", 0.68, 0.37)
+    ceramic = mat("Thermal barrier", "#938575", 0.7, 0.43)
     housing = mat("Compressor casting", "#91989c", 0.57, 0.44)
     bronze = mat("Turbine casting", "#865b3e", 0.6, 0.41)
     rubber = mat("Accessory belt EPDM", "#181b20", 0.14, 0.47)
+    thermal = mat("Heat shield emboss", "#ae9771", 0.76, 0.39)
     block(x)
     accessories(x)
     for s in (-1, 1):
@@ -259,31 +260,44 @@ def bank(x, s):
     )
     for h, m in [(205, panel), (216, cast), (289, panel)]:
         case("V8_Head_split", m, p, [(h, -122), (h + 5, -122), (h + 5, 122), (h, 122)], -242, 242, 3)
+    # Broad moulded carbon covers with a recessed central plug channel.
+    lid = mat("Carbon_twill_cam", "#30343a", 0.33, 0.23)
+    gold = mat("Yellow zinc fasteners", "#bea25e", 0.78, 0.26)
     case(
         "V8_Cam_covers",
-        cam,
+        lid,
         p,
         [
             (324, -122),
-            (334, -127),
-            (341, -116),
-            (345, -105),
-            (362, -96),
-            (369, -62),
-            (361, -42),
-            (350, -30),
-            (350, 30),
-            (361, 41),
-            (369, 62),
-            (363, 96),
-            (346, 106),
-            (337, 123),
-            (324, 123),
+            (336, -126),
+            (365, -117),
+            (385, -96),
+            (392, -71),
+            (389, -43),
+            (376, -35),
+            (366, -28),
+            (366, 28),
+            (376, 35),
+            (389, 43),
+            (392, 71),
+            (385, 96),
+            (365, 117),
+            (336, 126),
+            (324, 122),
         ],
-        -236,
-        236,
-        10,
+        -238,
+        238,
+        15,
     )
+    for side in (-1, 1):
+        for v, w in [(327, 125), (362, 118)]:
+            cyl(E, "V8_Cam_Lip__", panel, p(-233, v, w * side), p(233, v, w * side), 2.7, 8)
+        for j in range(5):
+            u = (j - 2) * 104
+            o = p(u, 382, side * 98)
+            band("V8_Cam_Recess", dark, o, n, 12, 8, 12)
+            band("V8_Cam_Washer", satin, o + n * 5, n, 10, 3, 12)
+            band("V8_Cam_Nut", gold, o + n * 8, n, 7, 6, 6)
     for j in range(4):
         u = (j - 1.5) * 104 + s * 11
         band("V8_Coil_Well", panel, p(u, 352, 0), n, 32, 28, 20)
@@ -302,16 +316,8 @@ def bank(x, s):
         z = 251 + 49 * h
         a = d(-228, y, z)
         b = d(233, y, z)
-        cyl(E, "V8_Cam_caps__shell", cam, a, b, 34, 24)
-        for w in (-18, -9, 0, 9, 18):
-            r = math.sqrt(34**2 - w**2)
-            v = n * r + t * w
-            cyl(E, "V8_Cam_Flutes__", panel, a + v + dx * 14, b + v - dx * 14, 2.4, 6)
         for j in range(5):
             u = (j - 2) * 104
-            o = p(u, 351, 104 * h)
-            band("V8_Cam_Boss", cam, o, n, 14, 34, 12)
-            bolt("V8_Cam", o + n * 17, n, 7)
             # Vertical ribs on the exposed upper side of each head.
             cyl(E, "V8_Head_Web__", cast, p(u, 210, h * 114), p(u, 315, h * 125), 8, 9)
         for j in (-1, 1):
@@ -321,7 +327,7 @@ def bank(x, s):
         band("V8_Cam_Plug", dark, b + dx * 10, dx, 24, 4, 22)
         bolt("V8_Cam_Plug", b + dx * 12, dx, 12)
     # Cast timing chest on each end, nested shoulder and trussed bearing pockets.
-    for end in (-1, 1):
+    for end in (-1,):
         a, b = sorted([end * 231, end * 253])
         case(
             "V8_Timing_Case",
@@ -384,79 +390,207 @@ def bank(x, s):
         b = d(u, 684, 85)
         cyl(E, "V8_Intake_connectors__", rubber, a, b, 34, 18, 38)
         band("V8_Intake_runner_clamps", steel, d(u, 619, 72), b - a, 36, 7, 18)
-    # Additional intake parting line and removable access doors.
-    for y, z, ry, rz, u in [(594, 317, 31, 56, -404)]:
-        profile = [(u + 3, 1), (u, 1), (u - 2, 0.94), (u - 2, 0.89), (u, 0.87)]
-        rows = [
-            [d(h, y + ry * r * cos(tau * i / 32), z + rz * r * sin(tau * i / 32)) for i in range(32)]
-            for h, r in profile
-        ]
-        sweep(E, "V8_Intake_Access__", panel, rows, 32, caps=False)
-        for h in (-1, 1):
-            band("V8_Intake_Countersink", cam, d(u - 2, y, z + 43 * h), dx, 9, 3, 12)
-            bolt("V8_Intake_Fastener", d(u - 4, y, z + 43 * h), -dx, 5)
 
 
 def accessories(x):
-    pulleys = [(435, 80, 42), (341, 160, 45), (307, 0, 65), (341, -160, 45), (435, -80, 42)]
+    """Asymmetric two-plane front drive from the factory Jesko V8 walk-through
+    and complete engine photograph. Pulley radii and centres estimated from both."""
+    gold = mat("Yellow zinc fasteners", "#bea25e", 0.78, 0.26)
+    acetal = mat("Anodized sheaves", "#16181b", 0.48, 0.29)
+    copper = mat("Alternator winding", "#994d2d", 0.5, 0.4)
 
-    def tangent(a, b):
-        dy = b[0] - a[0]
-        dz = b[1] - a[1]
-        return atan2(dz, dy) - acos((a[2] - b[2]) / hypot(dy, dz))
+    def p(a, y, z):
+        return Vector((x + a, y, z))
 
-    belt = []
-    for i, (y, z, r) in enumerate(pulleys):
-        entry = tangent(pulleys[i - 1], pulleys[i])
-        span = (tangent(pulleys[i], pulleys[(i + 1) % 5]) - entry) % tau
-        for j in range(13):
-            a = entry + span * j / 12
-            belt.append((y, z, r, a))
-        c = Vector((x + 247, y, z))
-        band("V8_Accessory_drive", cam, c, dx, r, 39, 36)
+    # Ribbed main timing plate, with one continuous, shallow rim around each side.
+    outline = [
+        (183, -112),
+        (212, -136),
+        (266, -204),
+        (365, -277),
+        (414, -333),
+        (502, -249),
+        (594, -133),
+        (571, -109),
+        (521, -104),
+        (478, -83),
+        (447, 0),
+        (478, 83),
+        (521, 104),
+        (571, 109),
+        (594, 133),
+        (502, 249),
+        (414, 333),
+        (365, 277),
+        (266, 204),
+        (212, 136),
+        (183, 112),
+    ]
+    case("V8_Timing_Front_Plate", cast, p, [(y, z) for y, z in outline], 231, 255, 11)
+    tube(E, "V8_Timing_Perimeter", alloy, [p(255, y, z) for y, z in outline], 4, 8, True)
+    for i in [0, 2, 4, 6, 7, 9, 11, 13, 14, 16, 18, 20]:
+        y, z = outline[i]
+        o = p(254, y, z)
+        band("V8_Timing_Tower", cast, o, dx, 13, 18, 14)
+        band("V8_Timing_Stud", gold, o + dx * 10, dx, 7, 7, 6)
+    # Three-way mounting lugs near each bank, chamfered bosses and cast ribs.
+    for sign in (-1, 1):
+        for y, z in [(477, 195), (393, 252), (520, 151)]:
+            center = p(256, y, z * sign)
+            for i in range(3):
+                a = tau * i / 3
+                cyl(
+                    E,
+                    "V8_Timing_Radial_Web__",
+                    alloy,
+                    center,
+                    center + Vector((0, 21 * cos(a), 21 * sin(a))),
+                    3,
+                    6,
+                )
+            band("V8_Timing_Boss", alloy, center, dx, 10, 15, 12)
+            band("V8_Timing_Bore", dark, center + dx * 8, dx, 5, 2, 10)
+
+    def wrap(pulleys, depth, w, profile=4):
+        # Common external tangent round consecutive wheels.
+        strips = []
+
+        def tangent(a, b):
+            dy = b[0] - a[0]
+            dz = b[1] - a[1]
+            return atan2(dz, dy) - acos((a[2] - b[2]) / hypot(dy, dz))
+
+        for i, (y, z, r) in enumerate(pulleys):
+            a = tangent(pulleys[i - 1], pulleys[i])
+            b = tangent(pulleys[i], pulleys[(i + 1) % len(pulleys)])
+            span = (b - a) % tau
+            if span > pi * 1.1:
+                span -= tau
+            for j in range(13):
+                angle = a + span * j / 12
+                strips.append(
+                    [
+                        p(depth + u, y + (r + v) * cos(angle), z + (r + v) * sin(angle))
+                        for u, v in [
+                            (-w, 1),
+                            (-w, profile),
+                            (-w + 1, profile + 1),
+                            (w - 1, profile + 1),
+                            (w, profile),
+                            (w, 1),
+                        ]
+                    ]
+                )
+        sweep(E, "V8_Drive_belt__strap", rubber, strips, len(strips[0]), closed=True, caps=False)
+        for k in (2, 3):
+            tube(E, "V8_Drive_belt_Edge__", panel, [q[k] for q in strips], 0.6, 5, True)
+
+    def pulley(o, r, finish, vented=False):
+        band("V8_Accessory_drive", acetal, o, dx, r, 19, 32)
         ring(
             "V8_Accessory_Pulley",
-            machined,
-            c,
+            finish,
+            o,
             r,
-            [(14, 1.02), (16, 1.03), (19, 1), (20, 0.93), (20, 0.77), (22, 0.72), (23, 0.70)],
-            36,
+            [(-10, 0.94), (-8, 1.03), (8, 1.03), (10, 0.98), (12, 0.81), (12, 0.68), (10, 0.6)],
+            32,
         )
-        band("V8_Accessory_drive_hubs", cast, c + dx * 20, dx, 0.71 * r, 7, 32)
-        band("V8_Accessory_drive_crown", satin, c + dx * 23, dx, 0.34 * r, 4, 22)
-        bolt("V8_Accessory_drive_hub", c + dx * 25, dx, r * 0.235)
-        for j in range(6):
-            a = tau * j / 6
-            center = c + dx * 24 + Vector((0, r * 0.45 * cos(a), r * 0.45 * sin(a)))
-            torus(E, "V8_Accessory_Countersink__", steel, center, 0.135 * r, 1.3, "x", 12, 4)
-        # Each grooved sheave has a wrap of its own.
-        for dd in (-9, -4, 1, 6, 11):
-            band("V8_Accessory_drive_ribs", panel, c + dx * dd, dx, r + 1.1, 2.1, 26)
-    # Continuous flat belt wrapped about the common external tangents.
-    strips = []
-    for y, z, r, a in belt:
-        strips.append(
-            [
-                (x + w, y + (r + v) * cos(a), z + (r + v) * sin(a))
-                for w, v in [(235, 1), (235, 4.7), (236, 5.6), (259, 5.6), (260, 4.7), (260, 1)]
-            ]
-        )
-    sweep(E, "V8_Drive_belt", rubber, strips, len(strips[0]), closed=True, caps=False)
-    for off in (237, 258):
+        for k in (-8, -4, 0, 4, 8):
+            band("V8_Accessory_drive_ribs", rubber, o + dx * k, dx, r + 1.3, 1.6, 24)
+        if vented:
+            for j in range(10):
+                a = tau * j / 10
+                t = Vector((0, cos(a), sin(a)))
+                c1 = o + t * r * 0.65 + dx * 12
+                band("V8_Accessory_Recess", dark, c1, dx, r * 0.157, 2, 10)
+        band("V8_Accessory_Hub", finish, o + dx * 12, dx, 0.39 * r, 5, 18)
+        band("V8_Accessory_Stud", gold, o + dx * 16, dx, 0.20 * r, 6, 6)
+        band("V8_Accessory_Key", dark, o + dx * 19, dx, 0.087 * r, 1.2, 6)
+
+    # Central coolant pump, tensioner and compressor. Upper vented alternator
+    # sits in front of the Y plenum in the complete Jesko power-unit portrait.
+    pulleys = [(619, 1, 29), (500, 138, 33), (296, 212, 51), (307, 0, 65), (481, -27, 62)]
+    for j, (y, z, r) in enumerate(pulleys):
+        o = p(268, y, z)
+        band("V8_Accessory_axle", cast, o - dx * 25, dx, max(22, r * 0.48), 60, 16)
+        pulley(o, r, acetal, j in (3, 4))
+    wrap(pulleys, 267, 8)
+    for j in range(4):
+        a = tau * j / 4
+        band("V8_Pump_Bolt", gold, p(284, 481 + 32 * sin(a), -27 + 32 * cos(a)), dx, 6.5, 7, 6)
+    # The second triangular belt sits ahead of the crank pulley.
+    second = [(345, -129, 26), (307, 0, 30), (255, -274, 41)]
+    for j, (y, z, r) in enumerate(second):
+        o = p(285, y, z)
+        band("V8_Accessory_Spindle", cast, o - dx * 23, dx, r * 0.6, 50, 16)
+        pulley(o, r, acetal if j == 2 else satin, j == 2)
+    wrap(second, 285, 5, 3)
+    case(
+        "V8_Accessory_Left_Stay",
+        panel,
+        p,
+        [(202, -247), (228, -305), (278, -306), (336, -132), (282, -80), (254, -124)],
+        214,
+        249,
+        8,
+    )
+    # Offset tensioner arm with polished gussets and spring drum.
+    pulley(p(270, 385, 106), 31, panel)
+    band("V8_Tensioner_Hub", alloy, p(267, 438, 213), dx, 46, 37, 28)
+    cover = [(476, 200), (463, 239), (422, 252), (367, 115), (380, 85), (403, 95)]
+    case("V8_Tensioner", alloy, p, cover, 278, 289, 11)
+    for k in (-1, 0, 1):
+        cyl(E, "V8_Tensioner_Flute__", cast, p(289, 432 + k * 12, 193), p(289, 393 + k * 6, 117), 3.7, 7)
+    band("V8_Tensioner_Cap", acetal, p(289, 438, 213), dx, 29, 5, 22)
+    band("V8_Tensioner_Insert", cast, p(293, 438, 213), dx, 21, 5, 20)
+    bolt("V8_Tensioner", p(295, 438, 213), dx, 9)
+    bolt("V8_Tensioner", p(289, 385, 106), dx, 8)
+    # The alternator has exposed ventilation slots, backing winding and bezel.
+    oc = p(228, 619, 1)
+    band("V8_Alternator_Core", dark, oc, dx, 60, 55, 32)
+    band("V8_Alternator_Windings", copper, oc + dx * 20, dx, 50, 12, 32)
+    for w in (-23, 23):
+        torus(E, "V8_Alternator_Frame__", alloy, oc + dx * w, 62, 5, "x", 40, 8)
+    for i in range(16):
+        a = tau * i / 16
+        rv = Vector((0, cos(a), sin(a)))
+        b = oc + rv * 62 + dx * 24
+        cyl(E, "V8_Alternator_Ribs__", alloy, b, oc + dx * 26 + rv * 25, 3, 7)
+        cyl(E, "V8_Alternator_Cage__", alloy, b, b - dx * 48, 3.8, 7)
+        if i % 4 == 0:
+            bolt("V8_Alternator", b, dx, 5)
+    # Vented rear face visible with the manifold pulled off.
+    band("V8_Alternator_Back", panel, oc - dx * 28, dx, 42, 6, 26)
+    band("V8_Alternator_Back_Seal", dark, oc - dx * 32, dx, 34, 4, 22)
+    band("V8_Alternator_Journal", satin, oc - dx * 34, dx, 14, 5, 16)
+    for i in range(12):
+        a = tau * i / 12
+        r = Vector((0, cos(a), sin(a)))
+        cyl(E, "V8_Alternator_Back_Ribs__", alloy, oc - dx * 26 + r * 62, oc - dx * 29 + r * 36, 3.8, 7)
+    bolt("V8_Alternator_Rear_Stud", oc - dx * 37, -dx, 9)
+    torus(E, "V8_Alternator_Ring", satin, oc + dx * 26, 44, 2.4, "x", 32, 6)
+    for s in (-1, 1):
+        cyl(E, "V8_Alternator_Bracket__", alloy, p(224, 612, 58 * s), p(236, 523, 91 * s), 12, 12)
+        bolt("V8_Alternator_Foot", p(245, 530, s * 91), dx, 8)
+    # Raised shield detail on the front of the timing case.
+    origin = p(257, 417, -176)
+    contour = [(0, 49), (-35, 33), (-30, -9), (-19, -36), (0, -55), (19, -36), (30, -9), (35, 33)]
+    tube(E, "V8_Timing_Shield", machined, [origin + Vector((0, v, u)) for u, v in contour], 2, 6, True)
+    for i, w in enumerate((31, 31, 29, 27, 24, 17, 10)):
+        y = 33 - i * 11
         tube(
             E,
-            "V8_Drive_belt_Edge__",
-            panel,
-            [(x + off, y + (r + 5.64) * cos(a), z + (r + 5.64) * sin(a)) for y, z, r, a in belt],
-            0.45,
-            5,
-            True,
+            "V8_Timing_Diamonds__",
+            alloy,
+            [
+                origin + Vector((0, y - 7, -w)),
+                origin + Vector((0, y, 0)),
+                origin + Vector((0, y - 7, w)),
+            ],
+            1.45,
+            6,
         )
-    # The belt returns behind the crank pulley to an aluminium timing plate.
-    for s in (-1, 1):
-        for y, z in ((435, 80), (341, 160)):
-            cyl(E, "V8_Accessory_bracket__", cast, (x + 224, y, z * s), (x + 221, 307, 0), 17, 12)
-            cyl(E, "V8_Accessory_axle__", satin, (x + 205, y, z * s), (x + 254, y, z * s), 22, 14)
+    cyl(E, "V8_Timing_Shield_Spine", alloy, origin - up * 52, origin + up * 47, 1.6, 7)
 
 
 def turbo(x, s):
@@ -489,7 +623,7 @@ def turbo(x, s):
         rows = []
         for j in range(49):
             t = j / 48
-            a = (pi if warm else -0.2) + s * t * tau
+            a = (pi if warm or s > 0 else 0) + s * t * tau
             l = 29 + 9 * t
             center = p(a, 0, 61 + 3 * t)
             rows.append(
@@ -556,7 +690,7 @@ def turbo(x, s):
             32,
         )
         torus(E, "V8_Turbo_bands__band", steel, o + d * 55, 47, 2, "x", 36, 6)
-        for j in range(8):
+        for j in range(8 if warm else 0):
             a = (j + 0.5) * pi / 4
             bolt("V8_Turbo_Flange", p(a, 55, 55), d, 4)
             cyl(E, "V8_Turbo_Flange_Web__", hub, p(a, 28, 57), p(a, 48, 57), 3.7, 7)
@@ -584,6 +718,78 @@ def turbo(x, s):
         band("V8_Turbo_Spindle", cast, o + d * 28, d, 13, 22, 18)
         cyl(E, "V8_Turbo_Rotor__nose", machined, o + d * 37, o + d * 43, 13, 18, 8)
         bolt("V8_Turbo_Nut", o + d * 43, d, 6)
+    # The Jesko family compressor has a circular perforated anti-surge inlet,
+    # rough-cast scroll and tangential exit visible from the front. Behind the
+    # bellmouth the pressure line turns back toward a side cooler connection.
+    gold = mat("Yellow zinc fasteners", "#bea25e", 0.78, 0.26)
+    inlet = c + dx * 54
+    for i in range(18):
+        t = tau * (i + 0.5) / 18
+        pos = inlet + Vector((55.4, 53.8 * cos(t), 53.8 * sin(t)))
+        band("V8_Turbo_Surge_Port", dark, pos, dx, 4.7, 1.1, 10)
+        torus(E, "V8_Turbo_Port_Lip__", satin, pos, 4.9, 0.75, "x", 10, 4)
+    for i in range(3):
+        t = tau * i / 3 + 0.21
+        bolt("V8_Turbo_Key", inlet + Vector((38, 72 * cos(t), 72 * sin(t))), dx, 4.7)
+    # Opposed exits reflect the handed installation on the accessory-drive photograph.
+    loc = lambda u, v, w: inlet + Vector((u, v, s * w))
+    sy = -1 if s == 1 else 1
+    exit_points = [loc(0, sy * 61, -12), loc(0, sy * 65, 31), loc(2, sy * 74, 88), loc(4, sy * 83, 131)]
+    tube(E, "V8_Turbo_Compressor_Outlet__", housing, harness.curve(exit_points, 4), 33, 22)
+    tip = exit_points[-1]
+    slope = Vector((0.02, sy * 0.19, s)).normalized()
+    for d, r, h, m in [
+        (-16, 35, 3, alloy),
+        (-6, 35, 4, satin),
+        (0, 34, 11, housing),
+        (11, 34.8, 13, rubber),
+        (21, 36, 6, steel),
+        (30, 33, 13, rubber),
+    ]:
+        band("V8_Turbo_Outlet_Collar", m, tip + d * slope, slope, r, h, 22)
+    # Ears on the outboard clamp hold the pinch bolt clear of the pipe wall.
+    q = tip + slope * 21 + dx * 36
+    box(E, "V8_Turbo_Clamp_Lug__", steel, q, (10, 22, 10), 2)
+    bolt("V8_Turbo_Clamp", q + up * 11, up, 4)
+    # Intercooler-side coupling at the outer edge of the engine assembly.
+    ring_axis = slope
+    # Roll the end of the sleeve back into the shadowed throat.
+    u = ring_axis.cross(dx).normalized()
+    sleeve = [
+        [tip + slope * h + r * (u * cos(tau * j / 24) + dx * sin(tau * j / 24)) for j in range(24)]
+        for h, r in [(36, 31), (37, 30), (38, 29), (37, 28)]
+    ]
+    sweep(E, "V8_Turbo_Coupling_Roll__", satin, sleeve, 24, caps=False)
+    band("V8_Turbo_Coupling", dark, tip + slope * 37, slope, 28, 1, 24)
+    torus(E, "V8_Turbo_Coupling_Rim__", steel, tip + slope * 37, 31, 1.4, slope, 26, 6)
+    # The thermal wrap trails the turbine backplate and leaves the shaft exposed.
+    neck = c - dx * 54
+    ring(
+        "V8_Turbo_Turbine_Blanket",
+        thermal,
+        neck,
+        1,
+        [(-32, 67), (-29, 76), (-22, 94), (-8, 100), (10, 100), (23, 94), (27, 80)],
+        32,
+    )
+    for a0 in (-22, 16):
+        torus(E, "V8_Turbo_Blanket_Tie__", satin, neck + dx * a0, 96, 2.1, "x", 36, 6)
+    for j in range(12):
+        t = tau * j / 12
+        r = Vector((0, cos(t), sin(t)))
+        tube(
+            E,
+            "V8_Turbo_Blanket_Crimp__",
+            alloy,
+            [neck + dx * i + r * v for i, v in [(-24, 94), (-12, 99), (0, 101), (12, 100), (22, 95)]],
+            1.2,
+            5,
+        )
+    for j in range(8):
+        t = tau * (j + 0.5) / 8
+        pos = neck + Vector((-55, 55 * cos(t), 55 * sin(t)))
+        band("V8_Turbo_Stud_Cap", gold, pos - dx * 3.5, dx, 4, 2, 6)
+
     # Join the four headers through a neck instead of ending at the scroll surface.
     cyl(
         E,
@@ -694,8 +900,307 @@ def headers(x, s):
             axis = (path[k + 1] - path[k - 1]).normalized()
             band("V8_Header_Heat_Tint", oxide, path[k], axis, 21.95, 6, 18)
             torus(E, "V8_Header_Weld__ring", weld, path[k], 22, 1.05, axis, 18, 5)
-    # Composite airbox end plate and sealed joints on both ducts.
-    for j in (-1, 1):
-        o = Vector((x - 399, 594 + 26 * j, s * 317))
-        band("V8_Intake_Pin", dark, o, dx, 5, 12, 10)
-        band("V8_Intake_Pin", steel, o - dx * 6, dx, 3.8, 3, 6)
+
+        # Follow each header around the bend instead of piercing one shield
+        # with all four branches. Corrugated rings describe the foil blanket.
+        start = 3
+        end = min(len(path) - 5, 17 + 2 * i)
+        jacket = path[start:end]
+        radii = [25.5 + 1.55 * (j % 2) for j in range(len(jacket))]
+        tube(E, "V8_Exhaust_Shield__", thermal, jacket, radii, 18)
+        for j in (1, len(jacket) - 2):
+            axis = (jacket[j + 1] - jacket[j - 1]).normalized()
+            band("V8_Exhaust_Strap", satin, jacket[j], axis, 27.2, 5.5, 18)
+        seam = [pt + Vector((21.5, 0, 15 * s)) for pt in jacket[2:-2]]
+        tube(E, "V8_Exhaust_Sewn_Edge__", oxide, seam, 1.1, 5)
+
+
+def inlet_assembly(x, loft, carbon, black):
+    """Match the two separate upper ducts, stepped centre saddle and hollow cooling outlets
+    visible in the CCGT1 rear-bay frames at 13:39, 13:45 and 24:55."""
+    lacquer = mat("Carbon inlet clearcoat", "#23272b", 0.38, 0.19)
+    lip = mat("Carbon inlet return", "#16191e", 0.36, 0.27)
+    cap = mat("Anodized cap", "#171a1f", 0.59, 0.26)
+    logo = mat("Ghost emblem silver", "#d2d6dc", 0.48, 0.24)
+    vx = Vector((1, 0, 0))
+
+    def point(a, y, z):
+        return Vector((x + a, y, z))
+
+    def signed(t, w):
+        return copysign(abs(t) ** w, t)
+
+    # Central spine, separate from the transverse manifold that carries the wordmark.
+    loft(
+        E,
+        "V8_Intake_roof_duct",
+        lacquer,
+        [
+            (x + u, y, 0, ry, rz)
+            for u, y, ry, rz in [
+                (-209, 719, 34, 103),
+                (-191, 726, 45, 111),
+                (-161, 734, 51, 116),
+                (-73, 743, 52, 124),
+                (74, 748, 53, 128),
+                (204, 748, 48, 124),
+                (245, 744, 43, 117),
+                (254, 742, 39, 112),
+            ]
+        ],
+        0.49,
+    )
+    for u, y, ry, rz in [(-181, 729, 49, 114), (245, 744, 44, 118)]:
+        tube(
+            E,
+            "V8_Intake_Collar__",
+            black,
+            [
+                point(u, y + ry * signed(cos(a * pi / 20), 0.49), rz * signed(sin(a * pi / 20), 0.49))
+                for a in range(40)
+            ],
+            2.1,
+            6,
+            True,
+        )
+
+    # Flanged inlet with a recessed cellular screen and a rolled black rim.
+    def mouth(u, r):
+        return [
+            point(
+                u,
+                742 + 37 * r * signed(cos(i * pi / 20), 0.54),
+                109 * r * signed(sin(i * pi / 20), 0.54),
+            )
+            for i in range(40)
+        ]
+
+    sweep(
+        E,
+        "V8_Intake_Bellmouth",
+        lip,
+        [
+            mouth(u, r)
+            for u, r in [(251, 1.05), (256, 1.04), (259, 1), (260, 0.96), (259, 0.93), (255, 0.92)]
+        ],
+        40,
+        caps=False,
+    )
+    sweep(E, "V8_Intake_Screen", dark, [mouth(254, 0.94), mouth(255, 0.94)], 40)
+    for j in range(-9, 10):
+        z = j * 10
+        h = 31 * pow(max(0, 1 - pow(abs(z) / 100, 3.8)), 0.27)
+        cyl(E, "V8_Intake_Screen_Bars__", panel, point(256, 742 - h, z), point(256, 742 + h, z), 1, 6)
+    for j in range(-2, 3):
+        v = j * 10
+        w = 95 * pow(max(0, 1 - pow(abs(v) / 33, 3.8)), 0.27)
+        cyl(E, "V8_Intake_Screen_Grid__", panel, point(256, 742 + v, -w), point(256, 742 + v, w), 1, 6)
+
+    # A shallow raised arch over the two free-standing carbon outlets. The crossing
+    # ridge and its underside are bowed vertically, so that the middle clears the cap.
+    rows = []
+    for i in range(29):
+        f = (1 - cos(pi * i / 28)) * 0.5
+        a = -394 + 205 * f
+        cy = 644 + 85 * f + 8 * sin(f * pi)
+        ry = 19 + 12 * sin(f * pi) ** 0.66
+        rz = 136 + 20 * sin(f * pi * 0.7)
+        row = []
+        for j in range(40):
+            angle = tau * j / 40
+            side = signed(sin(angle), 0.64)
+            row.append(point(a, cy + ry * signed(cos(angle), 0.64) - 15 * side**4, rz * side))
+        rows.append(row)
+    sweep(E, "V8_Intake_bridge", carbon, rows, 40)
+    tube(E, "V8_Intake_Saddle_Joint", lip, rows[-1], 2, 6, True)
+    # CCGT1 centre Ghost plate and the cast Y fitting below it.
+    o = point(-330, 555, 0)
+    cyl(E, "V8_Water_Distributor", alloy, o - up * 49, o + up * 2, 36, 22, 44)
+    ball(E, "V8_Water_Crossing", cast, o - up * 22, (42, 42, 45), 20, 11)
+    band("V8_Water_Neck", satin, o, up, 39, 6, 24)
+    band("V8_Water_Cap", cap, o + up * 21, up, 34, 45, 28)
+    for i in range(16):
+        a = tau * i / 16
+        o1 = o + Vector((32 * cos(a), 20, 32 * sin(a)))
+        band("V8_Water_Cap_Flutes", black, o1, up, 4.7, 40, 9)
+    box(E, "V8_Water_Cap_Badge", cap, o + Vector((-33, 22, 0)), (10, 52, 54), 4)
+    outline = [
+        (-21, 10),
+        (-13, 6),
+        (-10, 6),
+        (-6, 13),
+        (-3, 15),
+        (3, 15),
+        (9, 10),
+        (15, 14),
+        (19, 10),
+        (21, 6),
+        (21, -6),
+        (18, 1),
+        (15, 0),
+        (13, -5),
+        (9, -1),
+        (7, -4),
+        (9, -12),
+        (16, -23),
+        (7, -18),
+        (-1, -10),
+        (-7, -3),
+        (-9, -7),
+        (-14, -4),
+        (-11, -12),
+        (-18, -6),
+        (-21, 0),
+    ]
+    plate = [o + Vector((-39, 26 + v, u)) for u, v in outline]
+    mesh(E, "V8_Water_Cap_Ghost", logo, plate, [tuple(range(len(plate)))])
+    for s in (-1, 1):
+        vz = Vector((0, 0, s))
+
+        def p(a, y, z):
+            return point(a, y, z * s)
+
+        harness.pipe(
+            E,
+            "V8_Water_Outlet__",
+            alloy,
+            [p(-320, 539, 11), p(-324, 549, 56), p(-305, 540, 80), p(-274, 506, 97), p(-242, 462, 99)],
+            17,
+            14,
+        )
+        band("V8_Water_Outlet_Ring", satin, p(-323, 549, 43), vz, 21, 9, 16)
+        # Diagonal airboxes below the scoop. Both raised shells narrow towards
+        # the central plenum. The wide rear cap has a horizontal parting line.
+        sections = [
+            (-472, 575, 330, 2, 2),
+            (-470, 575, 330, 18, 23),
+            (-460, 577, 330, 43, 53),
+            (-438, 580, 331, 65, 75),
+            (-403, 582, 331, 79, 90),
+            (-346, 588, 330, 85, 101),
+            (-292, 598, 320, 85, 108),
+            (-238, 621, 303, 79, 110),
+            (-190, 647, 277, 67, 103),
+            (-119, 685, 231, 55, 89),
+            (-46, 713, 190, 49, 78),
+            (5, 734, 149, 43, 74),
+            (53, 748, 95, 34, 65),
+        ]
+        loft(
+            E,
+            "V8_Intake_airboxes__box",
+            lacquer,
+            [(x + u, y, s * z, a, b) for u, y, z, a, b in sections],
+            0.72,
+        )
+        for t in (-1, 1):
+            # The seam follows the broad rear mould, including the outer dome.
+            path = [p(u, y - 1, z + t * b) for u, y, z, a, b in sections[:8]]
+            harness.pipe(E, "V8_Intake_Airbox_Seam__", lip, path, 1.5, 6)
+        for u, y, z in [(-410, 593, 420), (-319, 605, 433), (-248, 623, 413)]:
+            band("V8_Intake_Screw_Seat", cap, p(u, y, z - 4), vz, 6, 10, 12)
+            bolt("V8_Intake_Screws", p(u, y, z), vz, 3.7)
+        for u, y, z, ry, rz in [(-346, 588, 330, 85, 101), (-46, 713, 190, 49, 78)]:
+            tube(
+                E,
+                "V8_Intake_Seals__",
+                lip,
+                [
+                    p(
+                        u,
+                        y + (ry + 0.5) * signed(cos(a * pi / 22), 0.72),
+                        z + (rz + 0.5) * signed(sin(a * pi / 22), 0.72),
+                    )
+                    for a in range(44)
+                ],
+                1.35,
+                6,
+                True,
+            )
+
+        # Distinct hollow rectangular downward outlets on either side of the
+        # wordmark, seen between the large diagonal boxes and the X brace.
+        def section(a, y, z, ry, rz, f=1):
+            return [
+                p(
+                    a,
+                    y + ry * f * signed(cos(tau * j / 24), 0.4) + 7 * signed(sin(tau * j / 24), 0.4),
+                    z + rz * f * signed(sin(tau * j / 24), 0.4),
+                )
+                for j in range(24)
+            ]
+
+        ends = [
+            (-487, 560, 185, 10, 34),
+            (-482, 562, 184, 11, 35),
+            (-420, 601, 166, 17, 31),
+            (-364, 636, 149, 21, 28),
+            (-307, 684, 139, 25, 30),
+            (-224, 722, 133, 22, 32),
+            (-190, 727, 134, 17, 30),
+        ]
+        duct = [section(*q) for q in ends]
+        sweep(E, "V8_Intake_Side_Outlet__", carbon, duct, 24, caps=False)
+        sweep(E, "V8_Intake_Outlet_Liner__", dark, [section(*q, 0.85) for q in ends[:3]], 24, caps=False)
+        sweep(
+            E,
+            "V8_Intake_Rolled_Outlet__",
+            lip,
+            [section(*ends[0], f) for f in (1.03, 0.82)],
+            24,
+            caps=False,
+        )
+        tube(E, "V8_Intake_Outlet_Seam__", black, duct[3], 1.6, 6, True)
+        # Coupling from the outer charge pipe to each broad inlet. A cast
+        # throttle body under the forward lip feeds a flanged split collector.
+        harness.pipe(
+            E,
+            "V8_Intake_Branch__",
+            carbon,
+            [p(49, 647, 276), p(42, 661, 246), p(38, 679, 221), p(49, 712, 174), p(55, 732, 127)],
+            48,
+            22,
+        )
+        direction = Vector((0.12, 0.52, -s)).normalized()
+        o = p(44, 666, 231)
+        for h, r, w, m in [(-7, 50, 5, satin), (0, 56, 11, cast), (10, 56, 8, alloy), (18, 52, 6, dark)]:
+            band("V8_Intake_Throttle_Body", m, o + direction * h, direction, r, w, 26)
+        cappt = o + Vector((48, 2, 8 * s))
+        box(E, "V8_Intake_Throttle_Motor__", panel, cappt, (43, 47, 63), 9)
+        for k in (-1, 1):
+            bolt("V8_Intake_Throttle_Fastening", cappt + Vector((21, 11 * k, 15 * s * k)), vx, 4)
+        # Carbon plenum under the scoop and the inner runner couplings.
+        loft(
+            E,
+            "V8_Intake_Manifold__",
+            black,
+            [
+                (x + u, y, 77 * s, r, h)
+                for u, y, r, h in [
+                    (-235, 672, 23, 41),
+                    (-211, 674, 37, 56),
+                    (-112, 680, 43, 60),
+                    (128, 685, 45, 64),
+                    (191, 679, 42, 64),
+                    (211, 676, 24, 51),
+                ]
+            ],
+            0.64,
+        )
+        harness.pipe(
+            E,
+            "V8_Intake_Manifold_Neck__",
+            carbon,
+            [
+                p(182, 679, 75),
+                p(192, 686, 132),
+                p(192, 677, 185),
+                p(182, 674, 237),
+                p(124, 666, 261),
+                p(63, 661, 242),
+            ],
+            34,
+            18,
+        )
+        for u, y, z in [(151, 672, 249), (169, 674, 244)]:
+            band("V8_Intake_Feed_Union", steel, p(u, y, z), Vector((1, 0.13, -0.29 * s)), 36, 4, 20)

@@ -38,7 +38,9 @@ def cluster(path):
             )
             else "engine"
         )
-    if re.search("Pivot_Drivetrain|Pivot_Exhaust|Hinge_|LST_", path):
+    if "/LST_" in path:
+        return "cast" if "/LST_Case" in path else "train"
+    if re.search("Pivot_Drivetrain|Pivot_Exhaust|Hinge_", path):
         return "gears"
     if "Corner_" in path:
         return "wheel"
@@ -131,6 +133,8 @@ def bake(src, dst):
             "drive": 0.083,
             "engine": 0.096,
             "gears": 0.052,
+            "train": 0.014,
+            "cast": 0.037,
             "body": 0.115,
             "wheel": 0.070,
         }[name] * units
@@ -138,7 +142,8 @@ def bake(src, dst):
         if name == "body":
             # Avoid projecting the dark cavity through a two-sided sheet.
             contact = np.minimum(contact, trace(positions, -normals, faces, reach)) * 0.95
-        contact = np.clip(contact * 1.13, 0, 1)
+        # Do not freeze the shadow of the stationary case on a rotating tooth.
+        contact = np.clip(contact * (0.74 if name == "train" else 1.13), 0, 1)
         assert np.isfinite(contact).all()
         print(name, len(contact), "mean occlusion", round(float(contact.mean()), 3), flush=True)
         for (prim, *_), lo, hi in zip(pieces, starts, starts[1:]):

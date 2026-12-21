@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="modulepreload" href="./vendor/three-r170.js?v=ccgt1-2">
+  <link rel="modulepreload" href="./vendor/three-r170.js?v=ccgt1-3">
   <script>
     if (location.hash === '#koenigsegg-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './ccgt1.glb?v=ccgt1-2';
+    const modelFile = overrideModel || './ccgt1.glb?v=ccgt1-3';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -15,26 +15,26 @@
     preload.href = modelFile;
     document.head.append(preload);
   </script>
-  <meta name="site-map-summary" content="Follow the CCGT1’s moving door hinges, explore its twin-turbo V8 and wiring, and compare the model with 11 Koenigsegg launch photographs.">
+  <meta name="site-map-summary" content="Inspect the CCGT1’s V8 and wiring, rotate the nine-speed gear train, and compare the model with 11 Koenigsegg launch photographs.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="2026 Koenigsegg CCGT1">
   <meta property="og:url" content="https://bailiping.com/koenigsegg-ccgt1/">
-  <meta property="og:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=04c4e0796c">
+  <meta property="og:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=f8bf3e1417">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2026 Koenigsegg CCGT1 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2026 Koenigsegg CCGT1">
-  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=04c4e0796c">
+  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=f8bf3e1417">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2026 Koenigsegg CCGT1 3D model">
   <link rel="canonical" href="https://bailiping.com/koenigsegg-ccgt1/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2026 Koenigsegg CCGT1 | Bai Liping</title>
-  <link rel="stylesheet" href="./studio.css?v=ccgt1-2">
+  <link rel="stylesheet" href="./studio.css?v=ccgt1-3">
 </head>
 <body>
-  <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">This model requires JavaScript. <a href="./preview.jpg?v=ccgt1-2">View the CCGT1 still</a> · <a href="/cars/">Back to Cars</a></p></noscript>
+  <noscript><p style="position:fixed;inset:0;z-index:30;background:#eceeef;padding:2em">This model requires JavaScript. <a href="./preview.jpg?v=ccgt1-3">View the CCGT1 still</a> · <a href="/cars/">Back to Cars</a></p></noscript>
   <header id="studio-header">
     <div class="identity"><a class="cars-back" href="/cars/" aria-label="Back to Cars">‹ Cars</a><h1>2026 Koenigsegg CCGT1</h1><span class="finish"><i aria-hidden="true"></i><span>Ghost Fibre</span></span></div>
     <nav class="mode-switch" aria-label="Model and photographs">
@@ -74,6 +74,35 @@
   </div>
   <div id="bar" inert>
     <p id="detail-caption" hidden></p>
+    <div id="mechanical-tools" hidden>
+      <div class="detail-actions">
+        <select id="circuits" aria-label="Highlight a system">
+          <option value="original">Original finishes</option>
+          <option value="ignition">Electrical · orange</option>
+          <option value="fuel">Fuel · teal</option>
+          <option value="fluids">Oil &amp; cooling · blue</option>
+        </select>
+        <button type="button" id="assembly-mode">Remove intake</button>
+        <span id="gear-animation" hidden>
+          <select id="ratio" aria-label="Gear selection">
+            <option value="1">Gear 1</option>
+            <option value="2">Gear 2</option>
+            <option value="3">Gear 3</option>
+            <option value="4">Gear 4</option>
+            <option value="5">Gear 5</option>
+            <option value="6">Gear 6</option>
+            <option value="7">Gear 7</option>
+            <option value="8">Gear 8</option>
+            <option value="9">Gear 9</option>
+            <option value="R">Reverse</option>
+          </select>
+          <button type="button" id="turn-gears" aria-pressed="false">Rotate</button>
+        </span>
+        <button type="button" id="valve-leads" aria-pressed="false" hidden>Trace leads</button>
+        <button type="button" id="gear-mode">See gears</button>
+      </div>
+      <output id="gear-info" aria-live="polite"></output>
+    </div>
     <p id="drag-hint"><span class="mouse">Drag the background to orbit · Scroll to zoom</span><span class="touch">Drag to orbit · Pinch to zoom</span><span class="cabin-hint mouse">Drag to look around · Scroll to zoom</span><span class="cabin-hint touch">Drag to look around · Pinch to zoom</span></p>
     <div id="tools" role="group" aria-label="Model controls">
       <button type="button" id="exploded-view" aria-pressed="false">Exploded view</button>
@@ -95,11 +124,16 @@
             <button type="button" data-detail="hinge-right">Right door hinge</button>
             <button type="button" data-detail="engine">V8 engine</button>
             <button type="button" data-detail="wiring">Wiring &amp; injectors</button>
+            <button type="button" data-detail="bay">Engine bay</button>
+            <button type="button" data-detail="powertrain">Powertrain</button>
+            <button type="button" data-detail="gearbox">Gearbox</button>
+            <button type="button" data-detail="gears">Gear train</button>
           </div>
           <a class="top-view" href="#top">View from directly above</a>
           <p id="info">2026 CCGT1 · Ghost Fibre</p>
           <details class="notes"><summary>Gestures and shortcuts</summary>
             <p>Click a panel to move it. Double-click a part for x-ray. Drag an assembly to detach it. Alt-drag moves a single part. On touchscreens, hold the part before dragging.</p>
+            <p>In Gear train, choose 1–9 or reverse and press Rotate. Orange shows the first stage, teal the second. The readout gives tooth counts and the input to output speed ratio before the final drive.</p>
             <p><a href="#assembly">Play the assembly sequence</a></p>
             <p>D opens both doors. 1 and 2 operate them separately. F and L open the front and rear clamshells. O lifts the roof. A tilts the rear wing.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · H hide controls · + and − zoom · 0 restore zoom</p>
@@ -112,10 +146,17 @@
             <a href="https://www.koenigsegg.com/dihedral-synchro-helix-doors">Dihedral door motion · Koenigsegg</a><br>
             <a href="https://data.epo.org/publication-server/rest/v1.2/publication-dates/20190717/patents/EP3511500NWA1/document.pdf#page=9">Hinge drawings · EP 3 511 500 A1</a><br>
             <a href="https://www.koenigsegg.com/engines">Engine hardware · Koenigsegg</a><br>
+            <p>Gear teeth follow the example in Koenigsegg’s patent. Production ratios and wire routes are unconfirmed. Rotation illustrates steady engagement at reduced speed.</p>
+            <a href="https://patents.google.com/patent/EP4191093B1/en">Multi-shaft gearbox · EP 4 191 093 B1</a><br>
+            <a href="https://www.youtube.com/watch?v=j2LBi_krBZw&amp;t=480s">Installed engine and dampers · DragTimes</a><br>
+            <a href="https://www.youtube.com/watch?v=gYQokdqN0rU&amp;t=756s">Cooler and chassis · Shmee150</a><br>
+            <a href="https://www.youtube.com/watch?v=LWoahd-38ec&amp;t=819s">Intake and rear bay · Top Gear</a><br>
             <a href="https://www.koenigsegg.com/lst">Light Speed Transmission · Jesko reference</a><br>
+            <a href="https://www.roadandtrack.com/car-shows/geneva-auto-show/a26635857/koenigsegg-gearbox-explanation/">Jesko actuator wiring · Road &amp; Track</a><br>
+            <a href="https://www.roadandtrack.com/new-cars/car-technology/a27029039/koenigsegg-jesko-engine-explained/">V8 assembly photographs · Road &amp; Track</a><br>
             <a href="https://www.koenigsegg.com/triplex">Triplex suspension · Koenigsegg</a><br>
             <a href="https://supercarblondie.com/koenigsegg-ccgt1-supercar-blondie-review/">CCGT1 engine bay · Supercar Blondie</a><br>
-            <a href="#rear">Rear three-quarter view</a> · <a href="./ccgt1.glb?v=ccgt1-2" download>Download GLB</a> · <a href="./source/CCGT1.blend?v=ccgt1-2" download>Blender master</a>
+            <a href="#rear">Rear three-quarter view</a> · <a href="./ccgt1.glb?v=ccgt1-3" download>Download GLB</a> · <a href="./source/CCGT1.blend?v=ccgt1-3" download>Blender master</a>
           </div></details>
         </section>
       </details>
@@ -123,11 +164,12 @@
     </div>
   </div>
   <script type="module">
-    import { referenceViews } from './studio.js?v=ccgt1-2';
-    import { studioLights, createStudioFloor, backdrop } from './lighting.js?v=ccgt1-2';
-    import { doorHinges } from './hinges.js?v=ccgt1-2';
-    import { finishSurfaces } from './surfaces.js?v=ccgt1-2';
-    import * as THREE from './vendor/three-r170.js?v=ccgt1-2';
+    import { referenceViews } from './studio.js?v=ccgt1-3';
+    import { studioLights, createStudioFloor, backdrop } from './lighting.js?v=ccgt1-3';
+    import { inspector, description as gearDescription } from './drive.js?v=ccgt1-3';
+    import { doorHinges } from './hinges.js?v=ccgt1-3';
+    import { finishSurfaces } from './surfaces.js?v=ccgt1-3';
+    import * as THREE from './vendor/three-r170.js?v=ccgt1-3';
     const { GLTFLoader, DRACOLoader } = THREE;
     const MODEL_URL = modelFile;
     const review = new URLSearchParams(location.search).get('review') === '1';
@@ -143,7 +185,7 @@
     function showFallback(message) {
       loaderEl.classList.add('failed');
       const poster = loaderEl.querySelector('img');
-      poster.src = './preview.jpg?v=ccgt1-2';
+      poster.src = './preview.jpg?v=ccgt1-3';
       poster.hidden = false;
       loadStatus.textContent = message;
       const link = document.createElement('a');
@@ -243,6 +285,12 @@
 
     // Match the narrowest terms before the general assembly descriptions.
     const partDescriptions = [
+      [/Triplex_|Suspension_Triplex/i,'Triplex damper','Transverse damper and rocker assembly'],
+      [/Damper_Wire|Chassis_Sensor_Loom|Bay_Sensor_Lead/i,'Sensor harness','Estimated electrical route'],
+      [/Damper_(Cap|Reservoir|Retainer)/i,'Damper reservoir','External reservoir and retention hardware'],
+      [/Bay_Cooler|Cooler_/i,'Rear cooling assembly','Duct, matrix and hose runs'],
+      [/Bay_Cross_Brace|Brace_|Rear_Bridge|Gearbox_Cradle/i,'Rear subframe','Cross-bracing above the transmission'],
+      [/Gearbox_Heat_Shield|Shield_Perforations/i,'Heat shield','Perforated guard behind the rear brace'],
       [/Hinge_(Link|Milled|Web|Coupler)/i, 'Dihedral hinge link', 'Parallel arms guide the door outwards and up'],
       [/Hinge_(Spindle|Bearing|Gearcase)/i, 'Door rotation bearing', 'The door turns on the moving carrier'],
       [/Hinge_/i, 'Dihedral door hinge', 'Linked door mechanism · estimated geometry'],
@@ -257,8 +305,6 @@
       [/Brake_Cooling|Rear_Brake_Duct/i, 'Brake cooling duct', 'Directs air towards the brakes'],
       [/^Brake_/i, 'Carbon-ceramic brake', '408 mm front discs · 390 mm rear discs'],
       [/Suspension|Wishbone|Damper/i, 'Suspension', 'Double wishbones and inboard dampers'],
-      [/LST_Case/i, 'Transmission housing', 'Explode the car to reveal the gear train'],
-      [/LST_/i, 'Light Speed Transmission', 'Illustrative internals · nine forward speeds'],
       [/Runner_(Flange|Seal|Throat|Port)/i, 'Intake port', 'Runner interface at the cylinder head'],
       [/Valley_Harness/i, 'Crossover harness', 'Shielded run between the cylinder banks'],
       [/V8_Coil/i, 'Ignition coil', 'One coil per spark plug'],
@@ -287,6 +333,8 @@
       return panelByNode[pivot.name];
     }
     function describePart(mesh) {
+      const drive = gearDescription(mesh.name);
+      if (drive) return {title:drive[0],spec:drive[1]};
       const match = partDescriptions.find(([pattern]) => pattern.test(mesh.name));
       // glTF node names lose Blender's dot before the three-digit copy index.
       const title = match?.[1] ?? mesh.name.replace(/^CCGT1_/, '').replace(/[_.]?\d{3}$/, '').replaceAll('_', ' ');
@@ -364,19 +412,36 @@
     const panelByNode = Object.fromEntries(Object.entries(panels).map(([key, panel]) => [panel.node, key]));
     const panelKeys = Object.keys(panels);
     const panelButtons = [...document.querySelectorAll('[data-panel]')];
+    let details;
     const inspections = Object.assign(Object.create(null), {
       hinge: {title:'Left door hinge', theta:-2.99, phi:1.415, radius:86, focus:[682,483,-956], open:'doorL'},
       'hinge-right': {title:'Right door hinge', theta:2.99, phi:1.415, radius:86, focus:[682,483,956], open:'doorR'},
+      bay: {title:'Engine bay · rear clamshell removed', theta:Math.PI, phi:.662, radius:179, focus:[-1352,480,0], isolated:true, bay:true},
+      powertrain: {title:'V8 and Light Speed Transmission', theta:-2.16, phi:1.09, radius:178, focus:[-1020,394,0], isolated:true, coupled:true},
+      gearbox: {title:'Nine-speed Light Speed Transmission', theta:-2.43, phi:1.15, radius:71, focus:[-1330,322,0], isolated:true, transmission:true},
+      gears: {title:'Gear train · patent example', theta:1.20, phi:1.29, radius:53, focus:[-1331,317,-23], isolated:true, transmission:true, cutaway:true},
       engine: {title:'5.0 L twin-turbo V8', theta:-2.28, phi:1.16, radius:157, focus:[-905,391,0], isolated:true},
-      wiring: {title:'Wiring & injectors · intake removed', theta:-1.12, phi:.84, radius:161, focus:[-870,347,-14], isolated:true, bare:true}
+      wiring: {title:'Wiring & injectors · intake removed', theta:-1.12, phi:.84, radius:169, focus:[-870,335,-14], isolated:true, bare:true}
     });
+    const detailSources = {
+      bay:['Walkaround','https://www.youtube.com/watch?v=j2LBi_krBZw&t=480s'],
+      engine:['Intake view','https://www.youtube.com/watch?v=LWoahd-38ec&t=819s'],
+      gearbox:['Jesko reference','https://www.koenigsegg.com/lst'],
+      gears:['Tooth counts','https://patentimages.storage.googleapis.com/21/5b/97/78c17ea57a4b34/EP4191093B1.pdf#page=19']
+    };
     const closeup = document.getElementById('detail-caption');
     let inspection = null;
     const hiddenForDetail = new Set();
     function leaveDetail() {
       if (!inspection) return;
+      details.close();
       for (const obj of hiddenForDetail) obj.visible = true;
+      if (inspection.isolated) {
+        for (const part of enclosedGearbox) part.visible = false;
+        gearboxExposed = false;
+      }
       hiddenForDetail.clear();
+      barEl.classList.remove('mechanical','cutaway');
       groundShadows.floor.visible = true;
       inspection = null;
       closeup.hidden = true;
@@ -388,21 +453,42 @@
       runCommand('r');
       if (location.hash !== '#' + key) history.replaceState(null, '', '#' + key);
       inspection = pose;
-      closeup.textContent = pose.title + (pose.isolated ? ' · illustrative routing' : '');
+      closeup.textContent = pose.title + (pose.bare ? ' · estimated paths' : '');
+      const source = detailSources[key];
+      if (source) {
+        const link=document.createElement('a');
+        link.href=source[1];
+        link.textContent=source[0];
+        closeup.append(' · ',link);
+      }
+      barEl.classList.toggle('mechanical', !!pose.isolated);
+      barEl.classList.toggle('cutaway', !!pose.cutaway);
       closeup.hidden = false;
       if (pose.isolated) {
-        const keep = pivots.Pivot_V8_Engine;
-        // A raised door temporarily hides its glass. Include those panes too,
-        // or the door animation can restore one over the isolated engine.
         for (const part of allPickableMeshes) {
-          const covered = /^(V8_Intake|V8_Filler|V8_Turbo_feeds|V8_Turbo_clamps|Charge_|Boost_Sensor|Sensor_)/.test(part.name);
-          if ((part.visible || /^(Door_Glass|Quarter_Glass)/.test(part.name)) && (part.parent !== keep || (pose.bare && covered))) {
-            hiddenForDetail.add(part);
+          const n = part.name;
+          const engine = part.parent === pivots.Pivot_V8_Engine;
+          const gearbox = /^LST_/.test(n);
+          const housing = /^LST_Case/.test(n);
+          const covered = /^(V8_Intake|V8_Filler|V8_Turbo_feeds|V8_Turbo_clamps|Charge_|Boost_Sensor|Sensor_)/.test(n);
+          let keep;
+          if (pose.transmission) keep = gearbox && (pose.cutaway ? !housing : housing);
+          else if (pose.coupled) keep = engine || housing;
+          else if (pose.bay) keep = !part.parent?.name.match(/^Pivot_(Rear_Clam|Active_Wing)$/)
+              && !/^(Rear_(Wheelhouse|Tub|Arch_Bead)|Rear_Cowl|Rear_Haunch|Rear_NACA|Sail_Panel|Roof_Scoop|Pylon_)/.test(n)
+              && (!gearbox || housing);
+          else keep = engine && !(pose.bare && covered);
+          if (!keep) {
+            if (part.visible || /^(Door_Glass|Quarter_Glass)/.test(n)) hiddenForDetail.add(part);
             part.visible = false;
-          }
+          } else if (pose.cutaway) part.visible = true;
         }
-        groundShadows.floor.visible = false;
+        // Keep the visibility cache and the actual gear meshes in sync. The
+        // housing may have been removed while the complete car was exploded.
+        gearboxExposed = !!pose.cutaway;
+        groundShadows.floor.visible = !!pose.bay;
       }
+      details.open(key);
       for (const panel of panelKeys) state[panel] = state[panel + 'Target'] = Number(panel === pose.open);
       state.xray = state.cabinBlend = state.explode = 0;
       state.targetCenter.fromArray(pose.focus).divideScalar(18);
@@ -577,6 +663,11 @@
                   shared.clearcoat = .65;
                   shared.clearcoatRoughness = .12;
                 }
+                if (/^Carbon inlet/i.test(shared.name)) {
+                  shared.roughness = .18;
+                  shared.clearcoat = .78;
+                  shared.clearcoatRoughness = .10;
+                }
                 if (/^Carbon_twill$/i.test(shared.name)) {
                   shared.color.setHex(0x161a21);
                   shared.metalness = .24;
@@ -630,6 +721,7 @@
           document.querySelector('.close-ups').hidden = true;
           document.querySelector('.inspection-title').hidden = true;
         }
+        details = inspector({parts:allPickableMeshes, clearHover:()=>setHoverMesh(null,0,0), wake, selectView:inspectPart});
         state.loaded = true;
         if (inspections[location.hash.slice(1)]) inspectPart(location.hash.slice(1));
         if (document.documentElement.dataset.matchView) matchKoenigseggView(document.documentElement.dataset.matchView);
@@ -904,7 +996,7 @@
     function zoomTo(radius) {
       state.targetRadius = state.interiorView
         ? THREE.MathUtils.clamp(radius, 16, cabinRadius)
-        : THREE.MathUtils.clamp(radius, inspection ? 23 : 78, 820);
+        : THREE.MathUtils.clamp(radius, inspection?.transmission ? 8 : inspection ? 19 : 78, 820);
     }
     // Wheel zoom
     canvas.addEventListener('wheel', (e) => {
@@ -1091,6 +1183,7 @@
       updateHudText();
     }
     window.addEventListener('keydown', e => {
+      if (e.target.closest?.('#mechanical-tools') && (e.key === ' ' || e.key === 'Enter' || (e.target.tagName === 'SELECT' && /^([0-9]|r|R)$/.test(e.key)))) return;
       if (carHidden() || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
       runCommand(e.key.toLowerCase());
     });
@@ -1137,6 +1230,7 @@
       if (state.interiorView) tags.push('cabin view');
       if (intro) tags.push(intro.elapsed <= introHoldMs ? 'exploded view' : 'assembling');
       else if (state.explodeTarget > 0.05) tags.push(`exploded ${Math.round(state.explodeTarget * 100)}%`);
+      if (inspection?.isolated) tags.push(inspection.title);
       if (state.hoodTarget) tags.push('front clamshell open');
       if (state.roofTarget) tags.push('roof lifted');
       if (state.wingTarget) tags.push('air brake');
@@ -1214,7 +1308,7 @@
         if (/Exhaust_(Tip|Rim|Bore|Outlet|Silencer)/.test(name)) offset.x = -17;
       } else if (parent === 'Pivot_V8_Engine') {
         if (/V8_Intake_/.test(name)) offset.y = 23;
-        else if (/^V8_Fuel_(rails|injectors|Collar)|^Fuel_Rail_|^Injector_/.test(name)) offset.y = 10;
+        else if (/^(V8_Fuel_(rails|injectors|Collar)|Injector_|Fuel_(Rail_|Pressure_|Hardline))/.test(name)) offset.y = 10;
       } else if (shell.test(parent)) {
         if (/^Headlamp|^Grille|^Splitter/.test(name)) offset.x = 23;
         else if (/Taillamp|Diffuser/.test(name)) offset.x = -22;
@@ -1352,14 +1446,15 @@
         }
       }
       // Skip the enclosed gear train while the casing is intact in the assembled car.
-      const exposeGearbox = !inspection?.isolated && (presenting || state.explode > .001 || state.explodeTarget > 0 ||
+      const exposeGearbox = !!inspection?.cutaway || (!inspection?.isolated && (presenting || state.explode > .001 || state.explodeTarget > 0 ||
         state.xray > .001 || state.xrayTarget > 0 ||
-        [...pullOffsets].some(([part, offset]) => /^LST_/.test(part.name) && (offset.cur.lengthSq() > .0001 || offset.tgt.lengthSq() > .0001)));
+        [...pullOffsets].some(([part, offset]) => /^LST_/.test(part.name) && (offset.cur.lengthSq() > .0001 || offset.tgt.lengthSq() > .0001))));
       if (gearboxExposed !== exposeGearbox) {
         gearboxExposed = exposeGearbox;
         for (const part of enclosedGearbox) part.visible = exposeGearbox;
       }
-      const continuousAnim = state.spinMode || state.steerMode;
+      const continuousAnim = state.spinMode || state.steerMode || details.spinning;
+      if (details.spinning) details.tick(dt);
       const geoMoving = state.explode !== state.explodeTarget || mechDelta > 5e-4 || pullActive || continuousAnim;
       const active = presenting || needsRender || opticsMoving || camDelta > 2e-4 || focusDelta > 1e-3 || xrayDelta > 5e-4 || geoMoving;
       const ratio = geoMoving || opticsMoving || camDelta > 2e-4 || focusDelta > 1e-3 ? motionRatio : stillRatio();
@@ -1463,7 +1558,8 @@
       const effX = THREE.MathUtils.lerp(state.targetCenter.x, assemblyView.center.x, state.explode);
       // On short landscape screens, aim the assembled exterior above the toolbar.
       const compactLift = (photoPose ? 0 : effRadius) * lensTangent / frameHeight * assemblyView.compactInset * (1 - state.explode) * (1 - state.cabinBlend);
-      const effY = THREE.MathUtils.lerp(state.targetCenter.y, assemblyView.center.y, state.explode) - compactLift + 19 * rise * (1 - state.cabinBlend);
+      const detailShift = inspection?.isolated && innerHeight > 490 ? (inspection.cutaway ? .092 : .066) : 0;
+      const effY = THREE.MathUtils.lerp(state.targetCenter.y, assemblyView.center.y, state.explode) - compactLift + 19 * rise * (1 - state.cabinBlend) - effRadius*lensTangent*detailShift/frameHeight;
       const effZ = THREE.MathUtils.lerp(state.targetCenter.z, assemblyView.center.z, state.explode);
       camera.position.set(
         effX + effRadius * Math.sin(state.phi) * Math.cos(state.theta),
