@@ -1,4 +1,4 @@
-export const backdrop = 0xf1f2f3;
+export const backdrop = 0xd8dfe5;
 
 // All viewers use the same light directions relative to the nose and driver side.
 // Preserve the exposure of each paint map and the separate inspection lighting.
@@ -45,7 +45,7 @@ export function createStudioFloor(THREE, scene, renderer, units = 1, { denseShad
 
   const span = { value: 8.0 };
   // Neutral studio sweep, measured in metres across model scales.
-  const studioFloorColor = 0xd3d6da;
+  const studioFloorColor = 0xb6c0c9;
   const horizonColor = new THREE.Color(backdrop);
   const material = new THREE.MeshBasicMaterial({
     color: studioFloorColor, toneMapped: false, fog: false,
@@ -53,7 +53,7 @@ export function createStudioFloor(THREE, scene, renderer, units = 1, { denseShad
   // A low car on a pale sweep has a darker penumbra, with the tire patch
   // still visible in the center. All three radii follow the actual footprint.
   const shade = denseShadow
-    ? '1. - exp(-1.47*contact*contact - .8*contact - 1.17*middle*middle - 1.05*middle - 1.23*broad)'
+    ? '1. - exp(-1.47*contact*contact - .8*contact - 1.65*middle*middle - 1.05*middle - 1.56*broad)'
     : 'min(.97, .35 * contact + .78 * middle + .37 * broad)';
   material.customProgramCacheKey = () => 'studio-floor-' + denseShadow;
   material.onBeforeCompile = shader => {
@@ -81,9 +81,9 @@ export function createStudioFloor(THREE, scene, renderer, units = 1, { denseShad
       vec2 uvGround = floorPosition / footprintSpan + .5;
       float edge = max(abs(uvGround.x - .5), abs(uvGround.y - .5));
       if (edge < .5) {
-        float contact = blurredFootprint(uvGround, ${denseShadow ? "0.017" : "0.025"}).r;
-        float middle = blurredFootprint(uvGround, 0.10).g;
-        float broad = blurredFootprint(uvGround, 0.31).b;
+        float contact = blurredFootprint(uvGround, ${denseShadow ? "0.013" : "0.025"}).r;
+        float middle = blurredFootprint(uvGround, 0.084).g;
+        float broad = blurredFootprint(uvGround, 0.245).b;
         float shade = ${shade};
         shade *= 1.0 - smoothstep(.47, .5, edge);
         outgoingLight *= 1.0 - shade;

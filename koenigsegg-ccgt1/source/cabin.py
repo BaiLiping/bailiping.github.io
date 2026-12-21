@@ -4,15 +4,15 @@ from kit import *
 
 def palette():
     global rubber, stamp, ink, silver, alloy, caliper, ceramic, black, carbon, white, red, suede, glow, sun, green, glass, gun, bronze
-    rubber = mat("Trofeo | rubber", "#1c1d21", 0.02, 0.58)
-    stamp = mat("Tyre | relief", "#58595c", 0.12, 0.54)
+    rubber = mat("Trofeo | rubber", "#242629", 0.015, 0.49)
+    stamp = mat("Tyre | relief", "#6c6d71", 0.06, 0.54)
     ink = mat("Deep recess", "#07090c", 0.05, 0.48)
     silver = mat("Bright machining", "#e3e7ed", 0.87, 0.23)
-    alloy = mat("Forged alloy | satin", "#b9c0c6", 0.80, 0.31)
+    alloy = mat("Forged alloy | satin", "#bfc5ca", 0.72, 0.345)
     caliper = mat("Caliper enamel", "#edf0ee", 0.31, 0.27)
-    ceramic = mat("Ceramic rotor", "#777678", 0.54, 0.48)
+    ceramic = mat("Ceramic rotor", "#787b7c", 0.36, 0.45)
     black = mat("Console | black", "#15191c", 0.18, 0.32)
-    carbon = mat("Carbon | cockpit", "#292e33", 0.33, 0.27)
+    carbon = mat("Carbon_twill_cockpit", "#292e33", 0.33, 0.27)
     white = mat("Ivory leather", "#eef0ec", 0.015, 0.48)
     red = mat("Harness | red", "#cf1425", 0.055, 0.46)
     suede = mat("Graphite Alcantara", "#27282d", 0.035, 0.7)
@@ -113,7 +113,66 @@ def legend(p, n, m, fn, t, h, bold=0.15, italic=0, spacing=0.91, flip=False):
     return mesh(p, n, m, verts, faces, False)
 
 
+def wheel_finishes():
+    """Generate the radial wear in the friction path and cap brushing once.
+    Photographs guide the finish. Only procedural maps go into the GLB."""
+    import numpy as np
+
+    rng = np.random.default_rng(20260813)
+    for name, size, finish in [
+        ("Ceramic friction track", 384, "rotor"),
+        ("Turned centre cap", 96, "cap"),
+    ]:
+        if bpy.data.materials.get(name):
+            continue
+        v, u = (np.mgrid[:size, :size] + 0.5) / size * 2 - 1
+        radius = np.hypot(u, v)
+
+        if finish == "rotor":
+            # Broad cast flecks plus fine circular micro-scratches. No painted
+            # perforations or fixed-direction specular highlights in this map.
+            specks = rng.normal(size=radius.shape)
+            patches = rng.normal(size=(size // 4, size // 4)).repeat(4, axis=0).repeat(4, axis=1)
+            patches = (patches + np.roll(patches, 1, 0) + np.roll(patches, 1, 1)) / 3
+            scratches = rng.normal(size=200)[(radius * 184).astype(int).clip(0, 199)]
+            shade = (
+                0.436
+                + 0.043 * specks
+                + 0.025 * patches
+                + 0.022 * scratches
+                + 0.019 * np.sin(radius * 217)
+            )
+            shade *= 0.64 + 0.36 * np.minimum(1, np.maximum(0, (radius - 0.55) / 0.12))
+            shade *= 0.78 + 0.22 * np.minimum(1, np.maximum(0, (1 - radius) / 0.054))
+            tint = [0.96, 0.98, 1.0]
+            m = mat(name, "#ffffff", 0.32, 0.48)
+        else:
+            shade = 0.81 + 0.034 * np.sin(radius * 103) + 0.022 * rng.normal(size=radius.shape)
+            tint = [0.97, 0.99, 1]
+            m = mat(name, "#ffffff", 0.62, 0.26)
+        pixels = np.ones((*radius.shape, 4), dtype=np.float32)
+        pixels[:, :, :3] = np.clip(shade[:, :, None] * tint, 0, 1)
+        image = bpy.data.images.new(name, size, size, alpha=False)
+        image.pixels.foreach_set(pixels.reshape(-1))
+        image.update()
+        image.pack()
+        node = m.node_tree.nodes.new("ShaderNodeTexImage")
+        node.image = image
+        shader = m.node_tree.nodes.get("Principled BSDF")
+        m.node_tree.links.new(node.outputs["Color"], shader.inputs["Base Color"])
+
+
+def mapped_face(obj, radius):
+    # Wheelspin and upright local origins both coincide with the axle.
+    data = obj.data
+    layer = data.uv_layers.new(name="SurfaceUV")
+    for loop in data.loops:
+        pos = data.vertices[loop.vertex_index].co
+        layer.data[loop.index].uv = (0.5 + 500 * pos.x / radius, 0.5 + 500 * pos.z / radius)
+
+
 def corner(front, s):
+    wheel_finishes()
     corner = ("F" if front else "R") + ("R" if s > 0 else "L")
     x, r, z = (XF, RF, ZF) if front else (XR, RR, ZR)
     p = "Pivot_WheelSpin_" + corner
@@ -146,93 +205,180 @@ def corner(front, s):
         )
 
     h = half
+    # The Trofeo RS front view shows three asymmetrically placed rain
+    # channels. Outboard is positive. Retain the wide semi-slick shoulder.
     tread = [
         (rim - 2, -lip),
         (rim - 2, lip),
         (rim + 8, lip + 2),
-        (rim + 16, h - 5),
-        (rim + 30, h - 1),
-        (rim + 48, h),
-        (r - 30, h - 1),
-        (r - 21, h - 3),
-        (r - 11, h - 9),
-        (r - 5, h - 16),
-        (r - 2, h - 27),
-        (r, h - 40),
+        (rim + 12, h - 6),
+        (rim + 15, h - 3),
+        (rim + 20, h - 3.5),
+        (rim + 30, h - 1.6),
+        (rim + 43, h),
+        (rim + 56, h - 0.3),
+        (r - 31, h - 1.8),
+        (r - 22, h - 4.1),
+        (r - 14, h - 8),
+        (r - 8, h - 13),
+        (r - 4, h - 20),
+        (r - 1.3, h - 28),
+        (r, h - 42),
     ]
-    for band in [0.44, 0.08, -0.28, -0.55]:
+    outer = tread[2:]
+    for band, span in ((0.196, 3.8), (-0.145, 4.7), (-0.48, 5.1)):
         q = band * h
         tread.extend(
-            [(r, q + 6), (r - 1, q + 4), (r - 6, q + 3), (r - 6, q - 3), (r - 1, q - 4), (r, q - 6)]
+            [
+                (r, q + span + 1),
+                (r - 0.6, q + span),
+                (r - 5.3, q + span - 1.8),
+                (r - 5.3, q - span + 1.8),
+                (r - 0.6, q - span),
+                (r, q - span - 1),
+            ]
         )
-    tread.extend((a, -d) for a, d in reversed(tread[2:12]))
-    lathe(p, "Tyre_Trofeo_RS", rubber, tread, 88)
-    # Shoulder sipes and sidewall markings.
+    tread.extend((a, -d) for a, d in reversed(outer))
+    lathe(p, "Tyre_Trofeo_RS", rubber, tread, 104)
+    # Shoulder sipes follow the rounded tread rather than standing above it.
+    ridge = sorted((d, rr) for rr, d in outer if rr >= r - 22)
+
+    def contact(y):
+        for (u, m), (v, n) in zip(ridge, ridge[1:]):
+            if abs(y) < v:
+                return m + (n - m) * max(0, (abs(y) - u) / (v - u))
+        return ridge[-1][1]
+
     strips = []
     faces = []
-    for i in range(52):
-        a = 2 * pi * i / 52
-        for sign in (-1, 1):
-            outer = h - 25
-            inner = 0.6 * h
-            pts = [
-                pol(a + u + v, R, d * sign)
-                for v in [-0.005, 0.005]
-                for u, d, R in [
-                    (0, inner, r + 0.32),
-                    (0.03, outer - 15, r + 0.32),
-                    (0.055, outer, r - 1.6),
-                    (0.07, h - 9, r - 10.4),
-                ]
-            ]
-            k = len(strips)
-            strips.extend(pts)
-            for j in range(3):
-                face = (k + j, k + j + 4, k + j + 5, k + j + 1)
-                faces.append(face if sign < 0 else face[::-1])
+
+    def groove(path, width):
+        k = len(strips)
+        for t, y, scale in path:
+            radius = contact(y)
+            for x1 in (-1, 1):
+                strips.append(pol(t + x1 * width * scale / r, radius + 0.27, y))
+        for j in range(len(path) - 1):
+            q = k + j * 2
+            faces.append((q, q + 1, q + 3, q + 2))
+
+    for i in range(32):
+        a = tau * i / 32
+        groove(
+            [
+                (a, 0.32 * h, 0.36),
+                (a + 0.004, 0.36 * h, 0.72),
+                (a + 0.02, h - 42, 0.97),
+                (a + 0.024, h - 28, 1),
+                (a + 0.033, h - 20, 1),
+                (a + 0.039, h - 13, 0.96),
+                (a + 0.043, h - 8, 0.32),
+            ],
+            1.9,
+        )
+        groove(
+            [(a + 0.103, 0.196 * h, 1), (a + 0.093, 0.34 * h, 0.9), (a + 0.079, 0.52 * h, 0.5)],
+            1.23,
+        )
+        groove(
+            [
+                (a + 0.025, -0.18 * h, 0.8),
+                (a + 0.030, -0.23 * h, 0.97),
+                (a + 0.003, -0.44 * h, 0.85),
+            ],
+            1.42,
+        )
+    for i in range(55):
+        a = tau * i / 55
+        groove(
+            [
+                (a, -h + 8, 0.34),
+                (a + 0.005, -h + 13, 0.87),
+                (a + 0.008, -h + 20, 1),
+                (a + 0.012, -h + 28, 1),
+                (a + 0.017, -h + 42, 0.95),
+                (a + 0.02, -h * 0.59, 0.31),
+            ],
+            2.25,
+        )
     mesh(p, "Tyre_Shoulder_sipes__" + corner, ink, strips, faces)
 
+    # Moulded bead rings, alternating chequer relief, two-letter index and
+    # secondary sidewall type. The lettering follows the crown in two axes.
     def sidewall(a, rr, d):
-        return pol(a, rr, h + 1.25 + d)
+        return pol(a, rr, h + 0.52 + d - 0.0019 * (rr - rim - 45) ** 2)
 
+    for radius, depth, thick in [
+        (rim + 20, h - 3.1, 0.9),
+        (rim + 23, h - 2.45, 0.82),
+        (r - 31, h - 1.8, 0.66),
+    ]:
+        lathe(
+            p,
+            "Tyre_Trofeo_RS",
+            rubber,
+            [
+                (radius - thick, depth - 0.5),
+                (radius, depth + thick),
+                (radius + thick, depth - 0.46),
+            ],
+            80,
+        )
     label = 0 if front else -1.42
-    grid(
-        p,
-        "Tyre_Label_ground__" + corner,
-        ink,
-        [
-            [sidewall(label - 0.47 + i * 0.94 / 30, r0, 0) for r0 in [rim + 30, rim + 59]]
-            for i in range(31)
-        ],
-    )
-    for a, text, material, sz in [
-        (label, "TROFEO RS", stamp, 17),
-        (0.5 * pi, "P ZERO", ink, 18),
-        (pi, "PIRELLI", ink, 14),
-        (-1.57 if front else 0, "275/35 ZR20" if front else "335/30 ZR21", ink, 12),
+    for a0, a1 in [(-0.44, 0.22), (0.24, 0.47)]:
+        grid(
+            p,
+            "Tyre_Label_ground__" + corner,
+            ink,
+            [
+                [
+                    sidewall(label + a0 + i * (a1 - a0) / 24 + 0.045 * j, rim + 29 + j * 29, 0)
+                    for j in (0, 0.5, 1)
+                ]
+                for i in range(25)
+            ],
+        )
+    for a, text, material, sz, wide, rr in [
+        (label - 0.085, "TROFEO", stamp, 15, 1.53, 44),
+        (label + 0.373, "RS", stamp, 14, 1.52, 44),
+        (0.5 * pi, "P ZERO", ink, 18, 1.2, 46),
+        (pi, "PIRELLI", ink, 14, 1.07, 46),
+        (-1.57 if front else 0, "275/35 ZR20" if front else "335/30 ZR21", ink, 11, 1.03, 43),
+        (-1.57 if front else 0, "OUTSIDE", ink, 6, 0.93, 57),
+        (0.94, "P ZERO TROFEO RS", ink, 5.2, 0.92, 32),
+        (2.31, "RADIAL TUBELESS", ink, 5, 0.9, 45),
+        (-2.39, "TROFEO RS", ink, 5, 0.92, 36),
     ]:
         legend(
             p,
             "Tyre_Relief__" + text + corner,
             material,
-            lambda u, v: sidewall(a + u / (rim + 44), rim + 44 + v, 0.7),
+            lambda u, v: sidewall(a + u * wide / (rim + rr), rim + rr + v, 0.62),
             text,
             sz,
-            0.21,
-            0.23,
-            1.1,
+            0.206 if sz > 8 else 0.164,
+            0.28 if sz > 8 else 0.12,
+            1.0,
         )
-    for i in range(5):
-        a = label - 0.55 - i * 0.116
-        grid(
-            p,
-            "Tyre_Check__" + str(i) + corner,
-            ink,
-            [
-                [sidewall(a + u + 0.032 * j, rim + 33 + j * 13, 0.2) for j in (0, 1)]
-                for u in (0, 0.075)
-            ],
-        )
+    for i in range(6):
+        a = (0 if front else 1.53) - 0.55 - i * 0.109
+        for sign in (-1, 1):
+            grid(
+                p,
+                "Tyre_Label_ground__" + str(i) + corner,
+                ink,
+                [
+                    [
+                        sidewall(
+                            a + u + 0.032 * j + (0 if sign == 1 else -0.05),
+                            rim + 44 + sign * j * (15 - i * 0.65),
+                            0.23,
+                        )
+                        for j in (0, 1)
+                    ]
+                    for u in (0, 0.075)
+                ],
+            )
     # Machined bead and stepped barrel. The rear gets the wide white insert.
     d = lip + 3
     lathe(
@@ -295,173 +441,338 @@ def corner(front, s):
             ],
             72,
         )
-    # Pair corresponding boundaries on the outer star and on its cutout.
-    # The spoke crown caves in toward the central nut and flares at the rim.
-    outside = [
-        (0, 35),
-        (13, 32.5),
-        (20.6, 28.3),
-        (29.4, 40.5),
-        (41, 56.5),
-        (55, 75.7),
-        (68, 93.6),
-        (59, 101),
-        (49, 110),
-        (40, 120),
-        (33, 134),
-        (28, 151),
-        (25, 168),
-        (23, 190),
-        (22, 210),
-        (22, 229),
-        (24, 244),
-        (21, 254),
-        (13, 254.5),
-        (0, 255),
-    ]
-    hole = [
-        (0, 49),
-        (4, 49.5),
-        (8, 51),
-        (14, 54.7),
-        (19, 58.5),
-        (23, 62),
-        (28, 66.4),
-        (33, 71),
-        (37, 75),
-        (39, 79),
-        (39, 83),
-        (37.5, 86),
-        (34, 89),
-        (30, 91),
-        (25, 92.6),
-        (20, 94),
-        (15, 95),
-        (10, 95.7),
-        (5, 96),
-        (0, 96),
-    ]
-    for k in range(2, 7):
-        outside[k] = (outside[k][1] * tan(pi / 5), outside[k][1])
-    vertices = []
-    connection = []
-    shared = {}
-    outside = outside + [(-xx, yy) for xx, yy in reversed(outside[1:-1])]
-    hole = hole + [(-xx, yy) for xx, yy in reversed(hole[1:-1])]
+
+    # Continuous five-spoke forging. A constrained triangulation fills the face
+    # around the ten through-cut windows. Both lips and walls are part of the
+    # same surface, so there is no seam where adjacent spokes share the hub.
+    def ported_plate(parent, name, material, loops, seeds, profile, height):
+        from mathutils.geometry import delaunay_2d_cdt
+
+        constraints, coords, ring_ids = [], [], []
+        for i, loop in enumerate(loops):
+            # Inset toward the surrounding material before rounding the edges.
+            q = [Vector(v) for v in loop]
+            if sum(v.x * w.y - v.y * w.x for v, w in zip(q, q[1:] + q[:1])) < 0:
+                q.reverse()
+            rim_ids = list(range(len(coords), len(coords) + len(q)))
+            constraints.append(rim_ids)
+            normals = []
+            for j, v in enumerate(q):
+                ab = (v - q[j - 1]).normalized()
+                bc = (q[(j + 1) % len(q)] - v).normalized()
+                delta = (ab + bc) / (1 + ab.dot(bc))
+                normal = Vector((delta.y, -delta.x)) * (1 if i else -1)
+                normals.append(normal)
+                coords.append(v + normal * profile[0][0])
+            ring_ids.append((q, normals))
+        coords.extend(Vector(v) for v in seeds)
+        points, _, triangles, vert_src, _, face_src = delaunay_2d_cdt(
+            coords, [], constraints, 0, 0.00001
+        )
+        faces = []
+        vertices = []
+        lookup = {}
+        for i, v in enumerate(points):
+            high, low = height(v.x, v.y)
+            vertices.extend([pt(v.x, v.y, high), pt(v.x, v.y, low)])
+            for j in vert_src[i]:
+                lookup[j] = i * 2
+        for f, source in zip(triangles, face_src):
+            if source == [0]:
+                faces.append(tuple(2 * i for i in f))
+                faces.append(tuple(2 * i + 1 for i in reversed(f)))
+        for i, (loop, normals) in enumerate(ring_ids):
+            start = [lookup[j] for j in constraints[i]]
+            previous = start
+            for inward, drop in profile[1:] + [(None, 0)]:
+                if inward is None:
+                    new = [j + 1 for j in start]
+                else:
+                    new = []
+                    for v, n in zip(loop, normals):
+                        c = v + n * inward
+                        hi, lo = height(c.x, c.y)
+                        new.append(len(vertices))
+                        vertices.append(pt(c.x, c.y, lo - drop if drop < 0 else hi - drop))
+                for j, a in enumerate(previous):
+                    k = (j + 1) % len(previous)
+                    f = (previous[k], a, new[j], new[k])
+                    faces.append(f if not i else f[::-1])
+                previous = new
+        occupied = set(v for face in faces for v in face)
+        lut = {idx: new for new, idx in enumerate(sorted(occupied))}
+        obj = mesh(
+            parent,
+            name,
+            material,
+            [vertices[j] for j in sorted(occupied)],
+            [[lut[j] for j in f] for f in faces],
+            True,
+        )
+
+        # Leave the lapped disc faces planar while rounding the bore walls.
+        if name.startswith("Brake_Rotor"):
+            mapped_face(obj, disc)
+            for face in obj.data.polygons:
+                if len(face.vertices) == 3:
+                    face.use_smooth = False
+
+    def circle(radius, n, x0=0, y0=0):
+        return [(x0 + radius * cos(tau * i / n), y0 + radius * sin(tau * i / n)) for i in range(n)]
+
+    def bezier(points, n):
+        return [
+            tuple(
+                (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t**3 * e
+                for a, b, c, e in zip(*points)
+            )
+            for t in (i / n for i in range(n))
+        ]
+
+    def turned(points, a):
+        return [
+            ((cos(a) * u + sin(a) * v) * scale, (cos(a) * v - sin(a) * u) * scale)
+            for u, v in points
+        ]
+
+    # Profile traced from the side-on studio reference, scaled by nominal wheel
+    # radius. Rear wheels are indexed half a spoke away from the front pair.
+    port = bezier([(0, 116), (65, 116), (87, 153), (123, 199)], 11)
+    port += bezier([(123, 199), (130, 209), (126, 212), (118, 216)], 5)
+    port += [(246.2 * sin(t * 0.5 / 9), 246.2 * cos(t * 0.5 / 9)) for t in range(9, 0, -1)]
+    port += [(0, 246.2)] + [(-x, y) for x, y in reversed(port[1:])]
+    aperture = bezier([(0, 51), (8, 51), (29, 67), (36, 74)], 5)
+    aperture += bezier([(36, 74), (42, 80), (40, 87), (32, 90)], 5)
+    aperture += bezier([(32, 90), (24, 94), (11, 95), (0, 95)], 5)
+    aperture += [(0, 95)] + [(-x, y) for x, y in reversed(aperture[1:])]
+    openings = [circle(255.5 * scale, 110), circle(39.8 * scale, 45)]
+    seeds = []
     for i in range(5):
         a = (i * 2 + (0 if front else 1)) * pi / 5
+        openings.extend([turned(port, a + pi / 5), turned(aperture, a)])
+        seeds += turned([(u, v) for u in (-12, 0, 12) for v in range(107, 244, 10)], a)
+        seeds += turned([(u, v) for u in (-26, 26) for v in range(105, 143, 10)], a)
+        seeds += turned([(u, v) for u in (-7, 0, 7) for v in range(47, 113, 8)], a + pi / 5)
+        seeds += turned([(0, 46), (10, 46), (-10, 46), (-21, 51), (21, 51)], a)
 
-        def spoke(u, v, d0):
-            return pt((cos(a) * u + sin(a) * v) * scale, (cos(a) * v - sin(a) * u) * scale, d0)
+    def crown(u, v):
+        rr = hypot(u, v) / scale
+        normal = atan2(u, v) - (0 if front else pi / 5)
+        across = sin(5 * normal / 2)
+        arch = exp(-(((rr - 160) / 72) ** 2))
+        hub = exp(-(((rr - 30) / 50) ** 2))
+        tip = exp(-(((rr - 247) / 8) ** 2))
+        z = d + 3.1 + 6.6 * arch - 31 * hub - 1.55 * tip - 1.6 * across**2 * arch
+        return z, z - 17 - 8 * arch - 11 * hub
 
-        rows = []
-        for (u, v), (x0, y0) in zip(outside, hole):
-            row = []
-            for t, offset in [
-                (0, -24),
-                (0, -5),
-                (0.05, -1),
-                (0.17, 0.3),
-                (0.48, 1),
-                (0.78, 0.5),
-                (0.94, -0.5),
-                (1, -3),
-                (1, -25),
-                (0.4, -28),
-            ]:
-                xx = u + t * (x0 - u)
-                yy = v + t * (y0 - v)
-                rr = sqrt(xx * xx + yy * yy)
-                height = (
-                    d
-                    + 1
-                    - 28 * max(0, (109 - rr) / 65) ** 2
-                    + 5 * math.exp(-(((rr - 124) / 62) ** 2))
-                )
-                if t == 0 and 28 <= v <= 94:
-                    offset = 0 if offset > -10 else offset
-                q = spoke(xx, yy, height + offset)
-                key = tuple(round(c, 5) for c in q)
-                if key not in shared:
-                    shared[key] = len(vertices)
-                    vertices.append(q)
-                row.append(shared[key])
-            rows.append(row)
-        for j, row in enumerate(rows):
-            nextrow = rows[(j + 1) % len(rows)]
-            for k, idx in enumerate(row):
-                if k == 0 and (2 <= j < 6 or len(rows) - 6 <= j < len(rows) - 2):
-                    continue
-                a2 = (k + 1) % len(row)
-                connection.append((idx, nextrow[k], nextrow[a2], row[a2]))
-        tube(
-            p,
-            "Spoke_Polished_edge__" + str(i) + corner,
-            silver,
-            [
-                spoke(u, v, d + 3 + 5 * math.exp(-(((v - 124) / 62) ** 2)) - 2)
-                for u, v in outside[6:33]
-            ],
-            1.7,
-            5,
-        )
-    mesh(p, "Spoke_Sculpted_alloy__" + corner, alloy, vertices, connection, True)
-    axis(p, "Centerlock_Recess", black, 46, d - 49, d - 17, 48)
-    axis(p, "Centerlock_Collar", gun, 42, d - 18, d - 10, 32)
-    axis(p, "Centerlock_Nut", ink, 34, d - 11, d - 8, 12)
-    axis(p, "Centerlock_Cap", silver, 30, d - 9, d - 5, 40)
-    # Shallow concentric turning facets on the cap.
+    ported_plate(
+        p,
+        "Spoke_Sculpted_alloy__" + corner,
+        alloy,
+        openings,
+        seeds,
+        [(2.8, 0), (1.6, 0.18), (0.55, 0.93), (0, 2.4), (0, -1.7), (0.56, -0.44)],
+        crown,
+    )
+
+    # Stepped lock collar, twelve external drive lobes, annular retainers and
+    # shallow conical centre. Machine-cut facets alternate across the cap.
+    axis(p, "Centerlock_Recess", black, 44, d - 56, d - 22, 48)
     lathe(
         p,
         "Centerlock_Reveal",
-        alloy,
-        [(30, d - 8), (31, d - 6), (31, d - 4), (29.7, d - 3.5), (29, d - 6)],
-        40,
+        silver,
+        [
+            (38, d - 21),
+            (41, d - 17),
+            (44, d - 17),
+            (46, d - 18),
+            (46, d - 20),
+            (43, d - 24),
+            (38, d - 24),
+        ],
+        60,
     )
+    lathe(
+        p,
+        "Centerlock_Collar",
+        gun,
+        [(28, d - 20), (29, d - 10), (31, d - 9), (40, d - 10), (41, d - 15), (41, d - 20)],
+        48,
+    )
+    teeth = [(i * tau / 48, (39.8, 41.4, 41.4, 39.8)[i % 4]) for i in range(48)]
     grid(
         p,
-        "Centerlock_Turned_face__" + corner,
-        caliper,
+        "Centerlock_Nut__" + corner,
+        black,
         [
-            [pol(i * tau / 20, q, d - 1.6 - 0.09 * q + 0.2 * sin(i * pi / 2)) for q in (1, 29)]
-            for i in range(20)
+            [
+                pol(t, q, z0)
+                for q, z0 in [
+                    (30, d - 15),
+                    (30, d - 10),
+                    (32, d - 7.5),
+                    (rad - 0.8, d - 7.5),
+                    (rad, d - 9),
+                    (rad, d - 17),
+                ]
+            ]
+            for t, rad in teeth
+        ],
+        False,
+        True,
+        True,
+    )
+    axis(p, "Centerlock_Cap", silver, 30, d - 11, d - 6, 40)
+    cap = grid(
+        p,
+        "Centerlock_Turned_face__" + corner,
+        bpy.data.materials["Turned centre cap"],
+        [
+            [pol(a, q, d - 2 - 0.109 * q + 1.4 * sin(2 * a) * (q / 30)) for q in (0.25, 29.9)]
+            for a in (i * tau / 48 for i in range(48))
         ],
         False,
         True,
         False,
-        False,
+        True,
     )
-    for i in range(10):
-        a = i * pi / 5
+    mapped_face(cap, 30)
+    for i in range(12):
+        a = i * pi / 6 + pi / 16
         cyl(
             p,
             "Centerlock_Pin__" + str(i) + corner,
             silver,
-            pol(a, 38, d - 10),
-            pol(a, 38, d - 7),
-            1.85,
-            6,
+            pol(a, 36.5, d - 9),
+            pol(a, 36.5, d - 6.2),
+            1.65,
+            7,
         )
-    # The brake assembly remains on the upright when the wheel is lifted off.
+    a = pi if front else pi * 0.39
+    if not front:
+        # The tyre valve is accessed through a recessed slot in the rear insert.
+        grid(
+            p,
+            "Rim_Valve__channel" + corner,
+            gun,
+            [
+                [pol(a + u, rr, d - 21 + (rr - (rim - 74)) * 0.18 + 0.75) for u in (-width, width)]
+                for rr, width in [
+                    (207, 0.02),
+                    (210, 0.04),
+                    (215, 0.052),
+                    (224, 0.052),
+                    (234, 0.052),
+                    (246, 0.049),
+                    (259, 0.048),
+                ]
+            ],
+        )
+    for radius, m, delta, end in [(9, black, -41, -21), (5.8, alloy, -21, -14), (4, ink, -14, -9)]:
+        cyl(
+            p,
+            "Rim_Valve__" + corner,
+            m,
+            pol(a, 220 * scale, d + delta),
+            pol(a, 220 * scale, d + end),
+            radius,
+            10,
+        )
+
+    # Separate annular friction plates, internal vanes and helical rows of
+    # cross-drilled holes. The upright retains the hat and brake on explosion.
     disc = 204 if front else 195
     deep = 38 if front else 34
     depth = d - 84
-    axis(b, "Brake_Hat", gun, 113, depth - 48, depth + 39)
-    axis(b, "Brake_Rotor", ceramic, disc, depth - deep, depth, 72)
-    axis(b, "Brake_Hub", gun, 42, depth + 36, depth + 47)
-    pts = []
-    faces = []
-    for i in range(32):
+    axis(b, "Brake_Hat", black, 108, depth - 48, depth + 23)
+    lathe(
+        b,
+        "Brake_Hat",
+        gun,
+        [
+            (49, depth + 24),
+            (58, depth + 27),
+            (92, depth + 27),
+            (100, depth + 23),
+            (104, depth + 10),
+            (114, depth + 6),
+            (114, depth - 12),
+            (50, depth - 15),
+        ],
+    )
+    axis(b, "Brake_Hub", gun, 47, depth + 22, depth + 47)
+    axis(b, "Brake_Hub", silver, 34, depth + 46, depth + 56)
+    axis(b, "Brake_Hub", ink, 25, depth + 55, depth + 57)
+    for i in range(12):
+        a = i * tau / 12
+        cyl(
+            b, "Brake_Hub__bolt" + corner, gun, pol(a, 78, depth + 25), pol(a, 78, depth + 32), 6, 6
+        )
+        cyl(
+            b,
+            "Brake_Hub__pin" + corner,
+            black,
+            pol(a, 78, depth + 31),
+            pol(a, 78, depth + 32.3),
+            3,
+            6,
+        )
+    drill = [circle(disc, 84), circle(109, 56)]
+    for i in range(24):
         for j in range(3):
-            a = 2 * pi * i / 32 + j * 0.039
-            rr = disc - 14 - j * 22
-            k = len(pts)
-            pts.extend(
-                pol(a + 0.016 * cos(t), rr + 2.6 * sin(t), depth + 0.5)
-                for t in (l * pi / 3 for l in range(6))
-            )
-            faces.append(tuple(range(k, k + 6)))
-    mesh(b, "Brake_Rotor_perforations__" + corner, ink, pts, faces)
+            a = tau * i / 24 + j * 0.066
+            rr = disc - 12 - j * 22
+            drill.append(circle(2.65, 7, rr * sin(a), rr * cos(a)))
+    ported_plate(
+        b,
+        "Brake_Rotor__" + corner,
+        bpy.data.materials["Ceramic friction track"],
+        drill,
+        [],
+        [(0.56, 0), (0, 0.62), (0, -0.55)],
+        lambda u, v: (depth, depth - 11),
+    )
+    axis(b, "Brake_Hat", black, disc - 2, depth - deep + 10, depth - deep + 11, 72)
+    lathe(
+        b,
+        "Brake_Rotor",
+        ceramic,
+        [
+            (109, depth - deep),
+            (109, depth - deep + 10),
+            (disc - 1, depth - deep + 10),
+            (disc, depth - deep + 9),
+            (disc, depth - deep + 1),
+            (disc - 1, depth - deep),
+        ],
+        80,
+    )
+    for i in range(34):
+        a = tau * i / 34
+        path = [(disc - 2, a), (disc - 23, a + 0.038), (disc - 53, a + 0.06), (113, a + 0.065)]
+        grid(
+            b,
+            "Brake_Vanes__" + corner,
+            ceramic,
+            [
+                [
+                    pol(a + v, rr, depth + dz)
+                    for v, dz in [
+                        (-0.013, -deep + 9),
+                        (-0.013, -10),
+                        (0.013, -10),
+                        (0.013, -deep + 9),
+                    ]
+                ]
+                for rr, a in path
+            ],
+            False,
+            False,
+            True,
+            False,
+            True,
+        )
     # Leading rear and trailing front calipers hug the disc.
     angle = s * (-1 if front else 1) * pi / 2 - s * (0.44 if front else -0.5)
 
@@ -473,8 +784,15 @@ def corner(front, s):
         (-104, 0.23),
         (-100, 0.68),
         (-90, 0.95),
-        (-70, 1),
-        (70, 1),
+        (-77, 1),
+        (-63, 1),
+        (-45, 1.03),
+        (-23, 1),
+        (0, 0.99),
+        (23, 1),
+        (45, 1.03),
+        (63, 1),
+        (77, 1),
         (90, 0.95),
         (100, 0.68),
         (104, 0.23),
@@ -497,11 +815,65 @@ def corner(front, s):
             ]
         )
     grid(b, "Brake_Caliper__" + corner, caliper, rows, False, False, True, True, True)
+    for sign in (-1, 1):
+        for u, v in [(79, -13), (81, -27)]:
+            cyl(
+                b,
+                "Brake_Hub__caliper_pin" + corner,
+                gun,
+                arc(sign * u, v, 22),
+                arc(sign * u, v, 28),
+                5,
+                8,
+            )
+            cyl(
+                b,
+                "Brake_Hat__retainer" + corner,
+                black,
+                arc(sign * u, v, 28),
+                arc(sign * u, v, 28.5),
+                2.6,
+                6,
+            )
+        tube(
+            b,
+            "Brake_Hub__braided_line" + corner,
+            gun,
+            [
+                arc(sign * u, v, w)
+                for u, v, w in [
+                    (93, -26, 14),
+                    (109, -24, 13),
+                    (113, -10, 5),
+                    (113, 6, -3),
+                    (113, 6, -38),
+                    (109, 2, -49),
+                    (96, 0, -50),
+                ]
+            ],
+            2.7,
+            6,
+        )
+        tube(
+            b,
+            "Brake_Hub__bridge" + corner,
+            alloy,
+            [
+                arc(sign * u, 8, w)
+                for u, w in [(76, -41), (80, -54), (91, -56), (97, -45), (99, -6), (90, 13)]
+            ],
+            4,
+            6,
+        )
+    for u in [-58, 0, 58] if front else [-36, 36]:
+        cyl(
+            b, "Brake_Caliper__piston" + corner, caliper, arc(u, -26, -57), arc(u, -26, -70), 24, 14
+        )
     legend(
         b,
         "Brake_Wordmark__" + corner,
         black,
-        lambda u, v: arc(u, v - 16, 29),
+        lambda u, v: arc(-u, -v - 16, 29),
         "KOENIGSEGG",
         12,
         0.19,
@@ -917,33 +1289,138 @@ def controls():
     def wheel(u, v, d):
         return X + 0.24 * v - 0.9708 * d, Y + 0.9708 * v + 0.24 * d, Z + u
 
+    # Flatten the bottom of the suede rim with a continuous-radius return.
+    # This profile carries the red thread down both grips, matching the
+    # position of the seam on the inside of the steering wheel.
     def ring(a, r=155, d=0):
-        return wheel(r * sin(a), max(8 - r, r * cos(a)), d)
+        bottom = max(0, -cos(a)) ** 22
+        return wheel(r * sin(a), r * cos(a) + bottom * 8, d)
+
+    def grip(a):
+        return 17 + 4.4 * abs(sin(a)) ** 16 + 2.6 * exp(-(((abs(a) - 1.12) / 0.12) ** 2))
 
     tube(
         C,
         "Steering_Rim",
         suede,
-        [ring(i * tau / 80) for i in range(80)],
-        [17 + 4 * (abs(sin(tau * i / 80)) ** 16) for i in range(80)],
-        12,
+        [ring(i * tau / 112) for i in range(-56, 56)],
+        [grip(i * tau / 112) for i in range(-56, 56)],
+        16,
         True,
     )
-    tube(C, "Steering_Upper_carbon", carbon, [ring(i * 0.034) for i in range(-16, 17)], 17.8, 12)
+    tube(C, "Steering_Upper_carbon", carbon, [ring(i * 0.033) for i in range(-17, 18)], 17.8, 16)
+
+    def stitch(a, u):
+        t = grip(a)
+        return ring(a, 155 - sqrt(t * t - u * u) - 0.4, u)
+
+    stitches = []
+    thread = []
+    for i in range(158):
+        a = -pi + tau * i / 158
+        if abs(a) < 0.55:
+            continue
+        slope = 1 if i % 2 else -1
+        for sign in (-1, 1):
+            k = len(stitches)
+            for x1 in (-0.003, 0.003):
+                for da, u in [(0, 2.4), (0.008, 4.2), (0.013, 6.3)]:
+                    stitches.append(stitch(a + da * slope + x1, sign * u))
+            thread.extend([(k, k + 3, k + 4, k + 1), (k + 1, k + 4, k + 5, k + 2)])
+    mesh(C, "Steering_Stitching", red, stitches, thread)
     tube(
         C,
         "Steering_Red_seam",
         red,
-        [ring(i * tau / 72, 137.6, 4.2) for i in range(73)],
-        1.3,
+        [stitch(i * tau / 112, 0) for i in range(-56, 56)],
+        0.81,
         5,
         True,
     )
     cyl(C, "Steering_Column", carbon, wheel(0, 0, -227), wheel(0, 0, 9), 58, 32, 48)
-    cyl(C, "Steering_Airbag", black, wheel(0, 0, -13), wheel(0, 0, 43), 73, 40, 67)
-    cyl(C, "Steering_Ivory_panel", white, wheel(0, 0, 43), wheel(0, 0, 48), 61, 40, 59)
-    badge("Steering_Shield", lambda x, y, d: wheel(x, y, 48.5 + d), 29, white, alloy)
+
+    # Rolled horn pad and recessed bezel.
+    def dial_profile(name, finish, profile):
+        grid(
+            C,
+            name,
+            finish,
+            [
+                [wheel(r * cos(t), r * sin(t), d) for r, d in profile]
+                for t in (tau * i / 60 for i in range(60))
+            ],
+            False,
+            True,
+            True,
+        )
+
+    dial_profile(
+        "Steering_Airbag",
+        black,
+        [
+            (1, -16),
+            (55, -16),
+            (67, -12),
+            (71, -4),
+            (71, 27),
+            (70, 37),
+            (68, 41),
+            (62, 46),
+            (55, 44),
+            (53, 18),
+            (1, 17),
+        ],
+    )
+    dial_profile(
+        "Steering_Ivory_panel",
+        white,
+        [(0.05, 48), (26, 47.6), (47, 46.6), (56, 45.8), (58, 45), (59, 42), (57, 37), (0.05, 37)],
+    )
+    dial_profile(
+        "Steering_Escutcheon__bead",
+        gun,
+        [(58, 43), (58.9, 45.4), (59.7, 45.7), (60.7, 45.3), (61.7, 43)],
+    )
+    badge("Steering_Shield", lambda x, y, d: wheel(x, y, 48.2 + d), 27, white, alloy)
     for s in (-1, 1):
+        # Tend the trim into the inner radius at the top of each grip.
+        a = 0.557 * s
+        direction = (Vector(ring(a + 0.01)) - Vector(ring(a - 0.01))).normalized()
+        torus(C, "Steering_Escutcheon__seam", gun, ring(a), 17.28, 0.6, direction, 18, 5)
+        for t in range(16):
+            ang = t * tau / 16
+            u, v = 81 * s + 12.3 * sin(ang), -32 + 12.3 * cos(ang)
+            cyl(C, "Steering_Knurl__flute", gun, wheel(u, v, 26.8), wheel(u, v, 32), 0.62, 5)
+        cyl(
+            C,
+            "Steering_Key__selector",
+            black,
+            wheel(81 * s, -32, 33.05),
+            wheel(81 * s, -32, 34.2),
+            10.4,
+            20,
+        )
+        legend(
+            C,
+            "Steering_Key_legend__mode",
+            white,
+            lambda u, v: wheel(81 * s + u, v - 32, 34.6),
+            "M" if s == -1 else "S",
+            6,
+            0.16,
+        )
+        tube(
+            C,
+            "Steering_Escutcheon__arch",
+            gun,
+            [
+                wheel((89 + 18 * bulb(cos(t), 0.4)) * s, 5 + 22 * bulb(sin(t), 0.44), 39)
+                for t in (i * tau / 24 for i in range(24))
+            ],
+            1.3,
+            5,
+            True,
+        )
         tube(
             C,
             "Steering_Spoke__" + str(s),
@@ -1193,6 +1670,23 @@ def fascia():
     for s in (-1, 1):
         for i in range(6):
             z = s * (123 + 48 * i)
+            # Louvres at the base of the windscreen. A stepped lip surrounds
+            # each slotted mouth just above the carbon scuttle.
+            loft(
+                "Dash_Demister_ducts__throat" + str(i),
+                ink,
+                [
+                    (448, 707, z, 1.3, 11),
+                    (463, 711, z, 3.8, 15),
+                    (512, 717, z, 2.1, 14),
+                    (552, 716, z, 1, 7),
+                ],
+                "front",
+                0.67,
+                10,
+            )
+            for x1, y1 in [(469, 715), (487, 717), (505, 719)]:
+                box(C, "Dash_Vent_slats__louvre", gun, (x1, y1, z), (2, 1.2, 24))
             loft(
                 "Dash_Demister_ducts__" + str(i),
                 black,
@@ -1231,6 +1725,26 @@ def fascia():
                 0.72,
                 16,
             )
+            tube(
+                C,
+                "Dash_Vent_rims__" + str(cz),
+                gun,
+                [
+                    (cx - 12, cy + 21 * bulb(sin(a), 0.73), z + 0.433 * w * bulb(cos(a), 0.73))
+                    for a in (i * tau / 30 for i in range(30))
+                ],
+                1.24,
+                5,
+                True,
+            )
+            for j in range(-3, 4):
+                box(
+                    C,
+                    "Dash_Vent_slats__ribs",
+                    gun,
+                    (cx - 13, cy, z + j * 9),
+                    (4.5, 35 - j * j * 1.24, 1.3),
+                )
             for i in range(-2, 3):
                 box(
                     C,
@@ -1272,6 +1786,21 @@ def fascia():
         0.28,
         0.18,
     )
+    # Fine upholstery seam around the passenger-side sweep.
+    for q in (-1, 1):
+        for i in range(63):
+            z1 = q * (168 + i * 6.4)
+            x1 = 369 - (abs(z1) - 286) * 0.111
+            y1 = 573 - 0.00012 * (abs(z1) - 331) ** 2
+            cyl(
+                C,
+                "Dash_Stitching__" + str(i),
+                gun,
+                (x1, y1, z1),
+                (x1 - 0.44, y1, z1 + q * 4),
+                0.6,
+                4,
+            )
     # Centre tunnel flows upward to the tilted touchscreen.
     loft(
         "Console_Tunnel",
@@ -1387,6 +1916,41 @@ def fascia():
             0.13,
         )
     # Red safety cover over the starter switch.
+    legend(
+        C,
+        "Console_Starter_script__upper",
+        white,
+        lambda u, v: (285, 677 + v, u),
+        "START",
+        4.2,
+        0.15,
+    )
+    legend(
+        C, "Console_Starter_script__lower", white, lambda u, v: (285, 670 + v, u), "STOP", 3.3, 0.15
+    )
+    # Polished glass return around the central stack.
+    tube(
+        C,
+        "Console_Bezel",
+        gun,
+        [
+            screen(97 * bulb(cos(a), 0.16), 113 * bulb(sin(a), 0.16), 22)
+            for a in (tau * i / 40 for i in range(40))
+        ],
+        1.14,
+        6,
+        True,
+    )
+    for side in (-1, 1):
+        tube(
+            C,
+            "Console_Stack_seam__" + str(side),
+            gun,
+            [screen(side * 104, v, 3) for v in [-110, -94, -80, 0, 80, 100, 110]],
+            1.9,
+            6,
+        )
+
     cyl(C, "Console_Starter", red, (303, 676, 0), (286, 676, 0), 17, 20)
     tube(
         C,
@@ -1443,6 +2007,11 @@ def fascia():
         [9, 16, 17, 17, 15, 10],
         24,
     )
+    # Etched cap and machined rings around the shifter grip.
+    torus(C, "KSS_Grip_ring__top", gun, (107, 641, 0), 15.8, 0.8, (-0.14, 0.99, 0), 24, 6)
+    torus(C, "KSS_Grip_ring__lower", gun, (116, 583, 0), 15.8, 0.8, (-0.14, 0.99, 0), 24, 6)
+    cyl(C, "KSS_Shift_cap", gun, (107, 645, 0), (107, 646.4, 0), 9.2, 24)
+    legend(C, "KSS_Engraving", white, lambda u, v: (107 + v, 646.8, u), "KSS", 4.1, 0.19, 0.16)
     cyl(C, "KSS_Dial", bronze, (78, 416, 0), (47, 416, 0), 25, 28, 21)
     cyl(C, "KSS_Dial_face", black, (47, 416, 0), (44, 416, 0), 18, 20)
     for j in range(16):

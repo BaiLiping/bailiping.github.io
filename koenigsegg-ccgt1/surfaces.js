@@ -63,7 +63,7 @@ const panels = `
   float fresnelGain = 0.04 + 0.96 * pow(1.0-saturate(dot(geometryViewDir,geometryNormal)),5.0);
   float radiance = (0.90*sideLight + 0.43*sideGlow + 0.87*overhead) *
                    studioGain * min(fresnelGain,0.51) * step(0.0,tWall);
-  reflectedLight.indirectSpecular *= 1.0 - 0.23 * flag * min(1.0,studioGain);
+  reflectedLight.indirectSpecular *= 1.0 - 0.44 * flag * min(1.0,studioGain);
   reflectedLight.indirectSpecular += vec3(0.94,0.977,1.0) * radiance;
 `;
 
@@ -94,7 +94,7 @@ export function finishSurfaces(model, length, paintGain, windowGain) {
     if (!finishes.has(m)) {
       finishes.add(m);
       finishGrain(m, length < 10 ? 1000 : 18);
-      if (paint.test(m.name) || /^Carbon_twill/i.test(m.name)) finishWeave(m, paint.test(m.name));
+      if (paint.test(m.name) || /Carbon_twill|carbon inlet|braided cable|carbon . cockpit/i.test(m.name)) finishWeave(m, paint.test(m.name));
     }
     const glass = glazing.test(m.name);
     if (!glass && !paint.test(m.name)) return;
@@ -125,7 +125,7 @@ function contactLight(material) {
     shader.fragmentShader = 'varying float localContact;\n' +
       shader.fragmentShader.replace('#include <aomap_fragment>', `
         #include <aomap_fragment>
-        reflectedLight.indirectDiffuse *= 1.0 - 0.63 * localContact;
+        reflectedLight.indirectDiffuse *= 1.0 - 0.78 * localContact;
         reflectedLight.indirectSpecular *= 1.0 - 0.75 * localContact;
         #ifdef USE_CLEARCOAT
           clearcoatSpecularIndirect *= 1.0 - 0.72 * localContact;
@@ -146,7 +146,7 @@ function finishGrain(m, millimetres) {
     pitch = 1.65; strength = .105;
   } else if (/carpet/i.test(m.name)) {
     pitch = 2.4; strength = .24;
-  } else if (/rubber[ _]hose/i.test(m.name)) {
+  } else if (/Trofeo|EPDM|boot|rubber[ _]hose/i.test(m.name)) {
     pitch = 1.15; strength = .075;
   } else return;
   const compile = m.onBeforeCompile;
@@ -206,9 +206,10 @@ function finishWeave(m, light) {
           vec2 uvTow = vec2(strand.x + strand.y * .67, strand.z - strand.y * .75);
           float detail = 1. - smoothstep(.18, .90, length(fwidth(uvTow)));
           vec2 reps = 6.283185 * vec2(uvTow.x - uvTow.y, uvTow.x + uvTow.y);
-          float tow = (sin(reps.x) + .43 * cos(reps.y)) * detail;
-          diffuseColor.rgb *= 1. + tow * ${light ? '.036' : '.235'};
-          roughnessFactor = clamp(roughnessFactor + tow * ${light ? '.022' : '.071'}, .05, 1.);
+          float thread = smoothstep(-.30,.30,sin(.5*reps.x)*cos(.5*reps.y));
+          float tow = (mix(.6 * sin(reps.y), sin(reps.x), thread) + .34 * cos(.5*reps.x)) * detail;
+          diffuseColor.rgb *= 1. + tow * ${light ? '.024' : '.55'};
+          roughnessFactor = clamp(roughnessFactor + tow * ${light ? '.013' : '.14'}, .05, 1.);
         }`);
   };
 }

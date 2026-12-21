@@ -1,5 +1,7 @@
 """CCGT1 running gear. Dimensions in millimetres. See mechanical-notes.md."""
 from kit import *
+from harness import pipe as tube
+import harness
 
 E = "Pivot_V8_Engine"
 C = "Pivot_Drivetrain_Chassis"
@@ -8,6 +10,28 @@ X = "Pivot_Exhaust_System"
 
 def loft(p, n, m, stations, power=0.72, seg=20):
     """Sculpt closed sections normal to X. Each station is x, y, z, ry, rz."""
+    if n.startswith("V8_Intake") and len(stations) > 3:
+        # Smooth stations and section radii together on the molded carbon inlets.
+        samples = []
+        for i, (a, b) in enumerate(zip(stations, stations[1:])):
+            prev = stations[max(0, i - 1)]
+            nxt = stations[min(i + 2, len(stations) - 1)]
+            d = b[0] - a[0]
+            for j in range(5):
+                t = j / 5
+                samples.append(
+                    tuple(
+                        x
+                        + (y - x) * t * t * (3 - 2 * t)
+                        + d
+                        * t
+                        * (1 - t)
+                        * ((1 - t) * (y - p) / (b[0] - prev[0]) - t * (r - x) / (nxt[0] - a[0]))
+                        for x, y, p, r in zip(a, b, prev, nxt)
+                    )
+                )
+        stations = samples + [stations[-1]]
+        seg = 44
     v = []
     f = []
 
@@ -69,12 +93,12 @@ def helix(p, n, m, a, b, radius=32, turns=7, wire=5):
     u = delta.cross(Vector((1, 0, 0))).normalized()
     v = delta.normalized().cross(u)
     points = []
-    for i in range(12 * turns + 1):
-        t = i / 12
+    for i in range(20 * turns + 1):
+        t = i / 20
         points.append(
             tuple(a + delta * (t / turns) + radius * (u * cos(t * 2 * pi) + v * sin(t * 2 * pi)))
         )
-    tube(p, n, m, points, wire, 6)
+    harness.tube(p, n, m, points, wire, 9)
 
 
 def build():
@@ -90,6 +114,7 @@ def build():
     copper = mat("Clutch friction plates", "#966c4c", 0.69, 0.36)
     gold = mat("Damper reservoir", "#d99728", 0.69, 0.28)
     engine()
+    harness.build()
     transmission()
     chassis()
     for front in (False, True):
@@ -98,46 +123,9 @@ def build():
 
 def engine():
     x = XR + 520
-    box(E, "V8_Dry_sump", cast, (x, 206, 0), (478, 70, 276), 13)
-    box(E, "V8_Lower_block", alloy, (x, 284, 0), (486, 127, 302), 14)
-    cyl(E, "V8_Crankshaft_coupling", steel, (x - 286, 307, 0), (x + 270, 307, 0), 58, 20)
-    # Ringed crank pulley and front drive.
-    for i, (y, z, r) in enumerate(
-        [(307, 0, 65), (435, -80, 42), (435, 80, 42), (341, -160, 45), (341, 160, 45)]
-    ):
-        cyl(E, "V8_Accessory_drive__pulley", black, (x + 229, y, z), (x + 267, y, z), r, 16)
-        cyl(
-            E,
-            "V8_Accessory_drive_hubs__boss",
-            alloy,
-            (x + 266, y, z),
-            (x + 270, y, z),
-            r * 0.69,
-            16,
-        )
-        cyl(E, "V8_Accessory_fasteners__center", black, (x + 270, y, z), (x + 277, y, z), 12, 6)
-    tube(
-        E,
-        "V8_Drive_belt",
-        rubber,
-        [
-            (x + 257, y, z)
-            for y, z in [
-                (245, 0),
-                (301, -180),
-                (345, -202),
-                (467, -110),
-                (473, -80),
-                (473, 80),
-                (467, 110),
-                (345, 202),
-                (301, 180),
-            ]
-        ],
-        6,
-        6,
-        True,
-    )
+    import mechanical_details
+
+    mechanical_details.assemble(x)
     # The inlet bifurcates into two rounded carbon side housings in the open-bay view.
     loft(
         E,
@@ -160,58 +148,12 @@ def engine():
     loft(E, "V8_Intake_mouth", black, [(x + 254, 751, 0, 36, 90), (x + 255, 751, 0, 36, 90)])
     seam("bridge", (x - 191, 718, 0), (57, 159))
     seam("mouth", (x + 246, 751, 0), (42, 99))
-    # Bellhousing flange and machined recesses at the rear of the engine.
-    cyl(E, "V8_Bellhousing", cast, (x - 237, 307, 0), (x - 241, 307, 0), 138, 28)
-    torus(E, "V8_Coupling_ring", alloy, (x - 242, 307, 0), 122, 10, "x", 32, 6)
-    for i in range(10):
-        a = i * pi / 5
-        cyl(
-            E,
-            "V8_Coupling_bolts__hex",
-            steel,
-            (x - 240, 307 + 96 * cos(a), 96 * sin(a)),
-            (x - 248, 307 + 96 * cos(a), 96 * sin(a)),
-            8,
-            6,
-        )
     for s in (-1, 1):
         a = (s * pi / 4, 0, 0)
-        box(E, "V8_Cylinder_banks__block", alloy, (x, 377, 117 * s), (457, 235, 220), 15, a)
-        box(E, "V8_Cylinder_heads__casting", cast, (x, 470, 208 * s), (486, 94, 260), 12, a)
-        box(E, "V8_Cam_covers__head", black, (x, 509, 247 * s), (470, 46, 232), 17, a)
-        for t in (-1, 1):
-            cyl(
-                E,
-                "V8_Cam_caps__shell",
-                cast,
-                (x - 228, 521 + 49 * t, (251 - 49 * t) * s),
-                (x + 228, 521 + 49 * t, (251 - 49 * t) * s),
-                26,
-                14,
-            )
-            for i in range(5):
-                xb = x + 104 * (i - 2)
-                cyl(
-                    E,
-                    "V8_Cam_fasteners__hex",
-                    steel,
-                    (xb, 524 + 62 * t, (255 - 62 * t) * s),
-                    (xb, 536 + 62 * t, (267 - 62 * t) * s),
-                    8,
-                    6,
-                )
         for i in range(4):
             xb = x + (i - 1.5) * 104 + s * 11
             cyl(E, "V8_Coil_packs__coil", black, (xb, 506, 245 * s), (xb, 555, 294 * s), 22, 10)
             box(E, "V8_Coil_plugs__plug", cast, (xb, 555, 294 * s), (42, 28, 52), 4, a)
-            tube(
-                E,
-                "V8_Coil_wiring__lead",
-                rubber,
-                [(xb, 555, 294 * s), (xb + 19, 548, 328 * s), (xb + 28, 514, 337 * s)],
-                5,
-                6,
-            )
             cyl(E, "V8_Fuel_injectors__feed", gold, (xb, 467, 86 * s), (xb, 542, 131 * s), 9, 8)
             tube(
                 E,
@@ -219,23 +161,6 @@ def engine():
                 cast,
                 [(xb, 478, 116 * s), (xb, 541, 84 * s), (xb, 579, 67 * s), (xb, 621, 72 * s)],
                 31,
-                10,
-            )
-            # Four swept headers per bank feeding one turbine.
-            tube(
-                E,
-                "V8_Exhaust_headers__pipe",
-                bronze,
-                [
-                    (xb, 406, 286 * s),
-                    (xb, 379, 341 * s),
-                    (xb - 18, 367, 377 * s),
-                    (xb - 38, 338, 405 * s),
-                    (xb - 62, 307, (410 + i * 27) * s),
-                    (x - 203, 279, (430 + i * 21) * s),
-                    (x - 251, 320, 462 * s),
-                ],
-                23,
                 10,
             )
         cyl(
@@ -260,15 +185,6 @@ def engine():
             8,
             6,
         )
-        cyl(
-            E,
-            "V8_Coil_harness__loom",
-            rubber,
-            (x - 204, 514, 337 * s),
-            (x + 209, 514, 337 * s),
-            10,
-            8,
-        )
         loft(
             E,
             "V8_Intake_airboxes__box",
@@ -290,23 +206,6 @@ def engine():
         )
         seam("airbox", (x - 355, 591, 301 * s), (89, 150))
         seam("neck", (x - 61, 663, 221 * s), (95, 131))
-        for t in (-1, 1):
-            cyl(
-                E,
-                "V8_Intake_fasteners__hex",
-                steel,
-                (x - 398, 594, (317 + 43 * t) * s),
-                (x - 407, 594, (317 + 43 * t) * s),
-                6,
-                6,
-            )
-        for t in (-1, 1):
-            for i in range(4):
-                xc = x + 122 * t + 33 * i
-                cyl(
-                    E, "V8_Block_studs__roller", cast, (xc, 263, 141 * s), (xc, 263, 163 * s), 12, 8
-                )
-                cyl(E, "V8_Block_nuts__hex", steel, (xc, 263, 163 * s), (xc, 263, 169 * s), 8, 6)
         tube(
             E,
             "V8_Intake_charges__hose",
@@ -319,61 +218,6 @@ def engine():
         tx = x - 231
         ty = 402
         tz = 468 * s
-        cyl(E, "V8_Turbo_shaft__axle", cast, (tx - 71, ty, tz), (tx + 83, ty, tz), 43, 14)
-        for sign, m in [(-1, bronze), (1, alloy)]:
-            k = tx + sign * 54
-            torus(
-                E,
-                "V8_Turbo_" + ("compressors" if sign == 1 else "turbines") + "__scroll",
-                m,
-                (k, ty, tz),
-                62,
-                34,
-                "x",
-                22,
-                9,
-            )
-            cyl(
-                E,
-                "V8_Turbo_flange__flange",
-                satin,
-                (k, ty, tz),
-                (k + sign * 55, ty, tz),
-                61,
-                18,
-                53,
-            )
-            cyl(
-                E,
-                "V8_Turbo_throat__throat",
-                black,
-                (k + sign * 55, ty, tz),
-                (k + sign * 56, ty, tz),
-                43,
-                16,
-            )
-            torus(E, "V8_Turbo_bands__band", steel, (k + sign * 56, ty, tz), 51, 4, "x", 18, 5)
-        for i in range(8):
-            a = i * pi / 4
-            cyl(
-                E,
-                "V8_Turbo_clips__bolt",
-                (satin if i % 2 else steel),
-                (tx - 102, ty + 56 * cos(a), tz + 56 * sin(a)),
-                (tx - 109, ty + 56 * cos(a), tz + 56 * sin(a)),
-                5,
-                6,
-            )
-        cyl(
-            E,
-            "V8_Turbo_collector__tube",
-            bronze,
-            (tx - 26, 336, tz),
-            (tx - 22, 310, tz),
-            49,
-            16,
-            57,
-        )
         tube(
             E,
             "V8_Turbo_feeds__feed",
@@ -806,9 +650,7 @@ def chassis():
             10,
         )
         for xx, yy, zz in [(-1795, 506, -221 * s), (-1540, 433, 169 * s)]:
-            cyl(
-                C, "Chassis_Rocker_seats__body", alloy, (xx, yy - 15, zz), (xx, yy + 20, zz), 30, 14
-            )
+            cyl(C, "Chassis_Rocker_seats__body", alloy, (xx, yy - 15, zz), (xx, yy + 20, zz), 30, 14)
             cyl(C, "Chassis_Rocker_bolts__head", cast, (xx, yy + 20, zz), (xx, yy + 29, zz), 15, 6)
         for xx in (922, 1195):
             cyl(C, "Chassis_Latches__latch", alloy, (xx, 449, 316 * s), (xx, 457, 316 * s), 18, 14)
@@ -861,9 +703,7 @@ def suspension(front):
         axle("clips", steel, dz, dz + 8, 43)
     helix(C, "Suspension_Triplex_spring__coil", black, (px, py, 63), (px, py, 244), 39, 7, 5)
     rack = x + 142 if front else x - 160
-    cyl(
-        C, "Suspension_Steering_rack__rack", cast, (rack, y - 28, -466), (rack, y - 28, 466), 26, 14
-    )
+    cyl(C, "Suspension_Steering_rack__rack", cast, (rack, y - 28, -466), (rack, y - 28, 466), 26, 14)
     for s in (-1, 1):
 
         def pt(xx, yy, zz):
@@ -886,9 +726,7 @@ def suspension(front):
             for b in (-1, 1):
                 inside = pt(x + a * (198 if b > 0 else 243), y + b * 112, 425)
                 outside = pt(x, y + b * 102, hub - 18)
-                cyl(
-                    C, "Suspension_Wishbones__link", satin, inside, outside, 16 if b > 0 else 21, 10
-                )
+                cyl(C, "Suspension_Wishbones__link", satin, inside, outside, 16 if b > 0 else 21, 10)
                 cyl(
                     C,
                     "Suspension_Bushings__liner",
@@ -978,9 +816,7 @@ def suspension(front):
         db = pt(px - 39, py - 58, 267)
         for t in (0.1, 0.14, 0.81, 0.92):
             d = Vector(da).lerp(Vector(db), t)
-            cyl(
-                C, "Suspension_Reservoir_clips__band", black, d, d + Vector((0, 1, 3 * s)), 23.7, 14
-            )
+            cyl(C, "Suspension_Reservoir_clips__band", black, d, d + Vector((0, 1, 3 * s)), 23.7, 14)
         cyl(C, "Suspension_Damper_shoes__collar", alloy, b, pt(px, py - 54, width - 17), 44, 14)
         cyl(C, "Suspension_Reservoirs__gas", gold, da, db, 23, 16)
         cyl(C, "Suspension_Reservoir_caps__cap", alloy, da, a, 19, 12)

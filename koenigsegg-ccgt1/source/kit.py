@@ -28,7 +28,7 @@ def rig():
     bpy.context.scene.unit_settings.system = "METRIC"
     B = "Pivot_Body_Assembly"
     pivot(B)
-    pivot("Pivot_Front_Lid", B, (820, 750, 0))
+    pivot("Pivot_Front_Lid", B, (932, 672, 0))
     pivot("Pivot_Rear_Clam", B, (-570, 835, 0))
     pivot("Pivot_Active_Wing", "Pivot_Rear_Clam", (-1830, 1050, 0))
     pivot("Pivot_Roof", B, (0, 1090, 0))
@@ -58,6 +58,9 @@ def mat(name, hexcolor, metal=0, rough=0.4, alpha=1, glow=0):
     b.inputs["Base Color"].default_value = col
     b.inputs["Metallic"].default_value = metal
     b.inputs["Roughness"].default_value = rough
+    if name.startswith(("Ghost_Fibre", "Carbon_twill", "Carbon inlet", "Glazing")):
+        b.inputs["Coat Weight"].default_value = 0.65 if name.startswith("Ghost") else 0.35
+        b.inputs["Coat Roughness"].default_value = 0.115 if name.startswith("Ghost") else 0.18
     if glow:
         b.inputs["Emission Color"].default_value = col
         b.inputs["Emission Strength"].default_value = glow
