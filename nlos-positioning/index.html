@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5G positioning without line of sight | Bai Liping</title>
+  <meta name="description" content="Step through 3D positioning and synchronization from five reflected 5G paths. Explore how heading and clock bias change the estimated receiver position and map.">
+  <link rel="canonical" href="https://bailiping.com/nlos-positioning/">
+  <meta property="og:title" content="5G positioning without line of sight">
+  <meta property="og:image" content="https://bailiping.com/assets/home/random-thoughts/nlos-positioning.webp">
+  <meta property="og:url" content="https://bailiping.com/nlos-positioning/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preload" href="/assets/fonts/source-serif-4-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="demo.mjs"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+      <symbol id="link" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+      <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.8 8"/></symbol>
+      <symbol id="orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 1v4m7 7h4"/><circle cx="21" cy="12" r="1.2" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+  <div class="page">
+    <header>
+      <a href="/random-thoughts/"><svg aria-hidden="true" class="back"><use href="#arrow"/></svg>Random thoughts</a>
+      <a href="https://arxiv.org/pdf/1812.05417">Paper <svg aria-hidden="true"><use href="#link"/></svg></a>
+      <a href="https://github.com/henkwymeersch/NLOSPosSynInit">MATLAB <svg aria-hidden="true"><use href="#link"/></svg></a>
+    </header>
+    <main>
+      <h1>5G positioning without line of sight</h1>
+      <p class="lead">Can five reflected paths reveal a receiver’s position, heading and clock bias?</p>
+      <noscript>Enable JavaScript to run the simulation. The paper and MATLAB links above also explain the method.</noscript>
+      <nav id="steps" aria-label="Walkthrough steps"></nav>
+      <section class="demo" aria-label="Interactive simulation">
+        <div class="figure">
+          <div class="toolbar">
+            <span id="hint"></span>
+            <div class="switch" id="views" role="group" aria-label="Camera">
+              <button data-view="3d" title="Reset the 3D view">3D</button>
+              <button data-view="top" title="Look straight down">Top</button>
+            </div>
+          </div>
+          <div class="stage">
+            <svg id="plot" role="img" tabindex="0" aria-label="3D path geometry" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div id="legend"></div>
+        </div>
+        <div class="panel">
+          <div id="number"></div>
+          <h2 id="heading" aria-live="polite"></h2>
+          <p id="prompt"></p>
+          <div id="controls"></div>
+          <div class="pager">
+            <button id="prev" aria-label="Previous step"><svg class="back" aria-hidden="true"><use href="#arrow"/></svg></button>
+            <button id="next" class="primary"></button>
+          </div>
+        </div>
+      </section>
+      <div class="options">
+        <strong>Measurement noise</strong>
+        <div class="switch" role="group" aria-label="Measurement noise">
+          <button data-noise="0">Off</button><button data-noise="1">On</button>
+        </div>
+        <button id="resample" hidden>New sample</button>
+        <span class="rule"></span>
+        <button id="reset"><svg aria-hidden="true"><use href="#reset-icon"/></svg>Reset</button>
+      </div>
+      <details id="math">
+        <summary>How it works<span id="topic"></span></summary>
+        <div class="notes" id="explanation"></div>
+      </details>
+      <details>
+        <summary>Simulation settings and MATLAB code</summary>
+        <div class="notes">
+          <p>The only known position is the base station (BS) at (0, 0, 40) m. The direct path is blocked. Each measured signal scatters once. Its delay and angles have already been grouped by path. The receiver, also called the user equipment (UE), rotates only about the vertical axis.</p>
+          <p>This example uses the state in <a href="https://github.com/henkwymeersch/NLOSPosSynInit/blob/master/NLOSInitializer/main.m">main.m</a> and fixes five scatterers inside the original sampling region so the same scene can be replayed. The true UE is at (70, 0, 0) m, with heading 60° and clock bias 20 m (about 66.7 ns). The solver uses only the BS, the measurements and the search bounds.</p>
+          <p>With noise on, independent Gaussian errors have standard deviations of 0.1 m for the delay in distance units and 0.01 rad for each angle. We add noise to each observation once, then sample ten perturbations around each observation. Every trial reuses the same draws. The browser uses its own seeded random generator. With noise off, one exact draw suffices.</p>
+          <p>The browser bounds the refinement to 0°–180° and −100–100 m and uses a denser grid for display. A coarse estimate can still have significant position error when the mean gap is small. This is an initializer for low-noise measurements.</p>
+          <p><a href="model.mjs">Browser implementation</a> · <a href="https://github.com/henkwymeersch/NLOSPosSynInit/tree/master/NLOSInitializer">Original MATLAB files</a></p>
+        </div>
+      </details>
+    </main>
+    <footer>Based on Henk Wymeersch’s <a href="https://arxiv.org/abs/1812.05417">A Simple Method for 5G Positioning and Synchronization without Line-of-Sight</a> (2018).</footer>
+  </div>
+</body>
+</html>
