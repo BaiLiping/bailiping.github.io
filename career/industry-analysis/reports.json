@@ -1,41 +1,143 @@
 {
   "schema_version": 1,
-  "last_checked": "2026-12-14",
+  "last_checked": "2026-12-21",
   "schedule_label": "Weekly · Monday mornings (Europe/Stockholm)",
-  "coverage_note": "Reviewed 14 December 2026 with robot localization as the leading focus. Added a cooperative radio-ranging error model, a December AMR market overview, and an industrial AI-RAN field-validation update. Technical experiments, paid-report previews, industry forecasts and vendor demonstrations are identified separately.",
+  "coverage_note": "Reviewed 21 December 2026. Added a new UWB self-calibration study, an older industrial AMR benchmark, ABI Research's December warehouse update and Omdia's 6G pilot analysis. The radio evidence, analyst previews and market forecasts are distinguished; no radio-localization market estimate was verified.",
   "latest_brief": {
-    "date": "2026-12-14",
-    "title": "Cooperative radio localization needs realistic error models",
-    "summary": "The most directly relevant new evidence is a DLR conference paper on correlated ranging errors. A December AMR forecast highlights commercial requirements for flexible navigation, while a 9 December industrial AI-RAN update illustrates networked robots rather than radio-derived localization. No new direct ISAC analyst report or radio-localization market estimate was verified in this bounded review.",
+    "date": "2026-12-21",
+    "title": "Anchor calibration and range bias matter for practical radio localization",
+    "summary": "This week's strongest new technical evidence is ScaleUWB, which self-calibrates a radio anchor network. A previously published industrial AMR benchmark supplies complementary robot-specific evidence, while ABI Research's warehouse update identifies retrofit and integration questions and Omdia reviews pre-standard 6G pilots. No new independent report sizing robot radio localization was verified.",
     "takeaways": [
       {
-        "title": "Model ranging bias and correlation, not only white noise",
-        "text": "DLR separates hardware, antenna-direction and correlated propagation biases. For cooperative localization, repeated ranges from the same link may carry less independent information than a white-noise model suggests. Its outdoor line-of-sight calibration should not be transferred directly to indoor NLOS conditions.",
+        "title": "Calibrate range biases before increasing estimator complexity",
+        "text": "ScaleUWB finds that per-anchor bias calibration contributes most to its accuracy improvement on one forest trajectory. Its 15.4 cm aligned median error is not absolute robot pose accuracy. Evaluate online-only results, edge coverage and external frame registration as separate requirements.",
         "sources": [
-          "dlr-cooperative-ranging-errors-2026",
-          "dual-fusion-uwb-imu-2026",
-          "multi-robot-radio-localization-2025"
+          "scaleuwb-anchor-calibration-2026",
+          "dlr-cooperative-ranging-errors-2026"
         ]
       },
       {
-        "title": "AMR economics reward flexible and reliable navigation",
-        "text": "Global Market Insights forecasts growth in total AMR solutions and highlights software integration and redeployment. A radio-aided system should demonstrate improved uptime and recovery against established visual, lidar and inertial navigation at acceptable installation cost.",
+        "title": "Use a real industrial AMR benchmark for deployment questions",
+        "text": "The earlier Raab study combines anchor calibration and UWB-proprioceptive fusion on a commercial mobile robot. Its public warehouse dataset offers a way to test anchor placement, odometry drift and blocked links. ABI Research's new warehouse preview makes retrofit and orchestration costs relevant commercial evaluation criteria.",
         "sources": [
-          "gmi-amr-market-2026-12",
-          "idtechex-mobile-robot-market-2026"
+          "raab-industrial-amr-uwb-2026",
+          "abi-warehouse-2h-2026"
         ]
       },
       {
-        "title": "5G industrial pilots support robot communications, not demonstrated ISAC localization",
-        "text": "Samsung's December update documents robot connectivity and edge processing at industrial sites. Test radio-derived localization separately against a connectivity-only baseline before claiming added positioning value.",
+        "title": "6G pilots are opportunities for validation, not proof of localization demand",
+        "text": "Omdia's December note describes regional pilots and prospective 6G connections. Measure the incremental localization benefit of network sensing and its cost before inferring robot adoption or sensing revenue.",
         "sources": [
-          "samsung-ai-ran-robot-pilots-2026",
+          "omdia-china-6g-pilots-2026",
           "rcrtech-isac-economics-2026"
         ]
       }
     ]
   },
   "reports": [
+    {
+      "id": "scaleuwb-anchor-calibration-2026",
+      "title": "ScaleUWB: Ultra-Wideband Localization via Incremental Anchor Self-Calibration",
+      "publisher": "arXiv / Liu et al.",
+      "publisher_type": "Research publication",
+      "scope": "Radio localization",
+      "published": "2026-12-16",
+      "url": "https://arxiv.org/abs/2612.26277",
+      "access": "Open preprint; methods, experimental setup and results reviewed",
+      "summary": [
+        "Inter-anchor ranges initialize and incrementally extend a UWB network without surveyed anchor coordinates. Robust gating limits error propagation, and staged calibration estimates individual tag-to-anchor range offsets.",
+        "In a 923-second, approximately 357 m walked forest trajectory with 16 anchors, the full method reports aligned median position error of 15.4 cm, RMSE of 19.3 cm and P95 of 36.6 cm against a backpack LiDAR-SLAM reference. The uncalibrated incremental baseline gives 24.2 cm median and 27.4 cm RMSE."
+      ],
+      "relevance": "For mobile robots, compare bias-aware anchor initialization against additional filter complexity. Separately test pose observability, map-frame registration, peripheral coverage and fusion with wheel or inertial odometry.",
+      "limitations": "Single pedestrian trajectory at one site, not an AMR trial. Requires placed UWB anchors and final offline calibration for reported full-method results. Trajectory evaluation fits time and rigid transformation with reflection allowed. No surveyed anchor ground truth, absolute heading or map-frame guarantee. Edge geometry and NLOS remain problematic.",
+      "tags": [
+        "localization",
+        "UWB",
+        "anchor calibration",
+        "ranging",
+        "NLOS",
+        "deployment cost"
+      ],
+      "added": "2026-12-21",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "raab-industrial-amr-uwb-2026",
+      "title": "Deployment-Ready UWB Localization for Industrial Ground Robots with Automatic Anchor Calibration and Terrain-Aware Fusion",
+      "publisher": "arXiv / Raab et al.",
+      "publisher_type": "Research publication",
+      "scope": "Robot localization",
+      "published": "2026-07-17",
+      "url": "https://arxiv.org/abs/2607.15807",
+      "access": "Open preprint abstract and University of Klagenfurt dataset description reviewed",
+      "summary": [
+        "Automatic calibration estimates anchor coordinates and ranging biases. A bias-aware extended Kalman filter combines UWB and onboard motion sensing for surface-constrained robots, using initial pose priors.",
+        "The associated university dataset describes 13 trajectories on a commercial AGILOX ONE in a warehouse and adjoining outdoor area, with three vehicle tags, twelve static anchors, lidar-based reference poses and wheel odometry."
+      ],
+      "relevance": "This older baseline provides a real industrial robot benchmark for comparing self-calibration, sparse anchor coverage and radio-aided odometry without equating a prototype to a deployed product.",
+      "limitations": "First posted 17 July; 3 August revision changes a figure only. Newly discovered baseline, not a December release. Abstract and dataset description only; numerical accuracy and commercial deployment economics not independently reviewed. Dataset description: https://www.aau.at/en/smart-systems-technologies/control-of-networked-systems/datasets/uwb-localization-for-an-industrial-amr/ (noncommercial dataset license).",
+      "tags": [
+        "robotics",
+        "localization",
+        "UWB",
+        "AMR",
+        "sensor fusion",
+        "anchor calibration",
+        "benchmark"
+      ],
+      "added": "2026-12-21",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "abi-warehouse-2h-2026",
+      "title": "Warehousing & Fulfillment Semiannual Update: 2H 2026",
+      "publisher": "ABI Research",
+      "publisher_type": "Independent analyst",
+      "scope": "Robotics outlook",
+      "published": "2026-12-17",
+      "url": "https://www.abiresearch.com/market-research/product/7788761-warehousing-fulfillment-semiannual-update-",
+      "access": "Public report overview reviewed; full presentation is paid",
+      "summary": [
+        "The report agenda addresses AMR and goods-to-person investment, warehouse orchestration, retrofits to existing facilities and flexible robotics financing. It also distinguishes present automation investment from technologies still suited to pilots."
+      ],
+      "relevance": "A radio-aided navigation product should quantify retrofit labor, calibration time, integration with existing fleets and portability between vendors in addition to localization error.",
+      "limitations": "The public overview describes the report's scope and questions, not its detailed answers or ROI estimates. No radio-specific market size, penetration or measured localization result is provided.",
+      "tags": [
+        "robotics",
+        "AMR",
+        "warehouse",
+        "retrofit",
+        "integration",
+        "ROI"
+      ],
+      "added": "2026-12-21",
+      "checked": "2026-12-21"
+    },
+    {
+      "id": "omdia-china-6g-pilots-2026",
+      "title": "China’s 6G pilot push: Forging early ecosystem leadership ahead of standard freeze",
+      "publisher": "Omdia / Ramona Zhao",
+      "publisher_type": "Independent analyst",
+      "scope": "6G outlook",
+      "published": "2026-12",
+      "url": "https://omdia.tech.informa.com/om149243/chinas-6g-pilot-push-forging-early-ecosystem-leadership-ahead-of-standard-freeze",
+      "access": "Accessible original analyst note reviewed; subscription may be required",
+      "summary": [
+        "Omdia describes eight provincial 6G pilots approved in November, with a 2029 target for testing solutions and applications including ISAC, advanced manufacturing and embodied intelligence.",
+        "Its December 2026 forecast projects 273 million 6G connections in China and 424 million worldwide in 2031. The analyst emphasizes execution across regions and validation of vertical-sector business models."
+      ],
+      "relevance": "Industrial pilot programs may create opportunities to test sensing-assisted localization against existing navigation and communication-only systems. Network rollout targets do not establish demand for radio-derived pose estimates.",
+      "limitations": "December publication month recorded; exact day not confirmed. November approval and launch are not December events. Forecast concerns mobile connections, not sensing revenue or robot localization. Pilots precede the final standard and do not establish deployment, accuracy or monetization.",
+      "tags": [
+        "6G",
+        "ISAC",
+        "pilots",
+        "network economics",
+        "manufacturing"
+      ],
+      "added": "2026-12-21",
+      "checked": "2026-12-21"
+    },
     {
       "id": "dlr-cooperative-ranging-errors-2026",
       "title": "A Data-Driven Radio Ranging Error Model for Cooperative Navigation",
@@ -841,13 +943,28 @@
   ],
   "updates": [
     {
+      "date": "2026-12-21",
+      "title": "UWB anchor self-calibration, industrial AMR benchmarks and 6G pilots",
+      "summary": "Reviewed releases from 11 through 21 December. Added ScaleUWB (16 December), ABI Research's warehouse update (17 December), and Omdia's December 6G pilot analysis. Also added the July Raab industrial AMR preprint as an older baseline. No new independent radio-localization market estimate or confirmed production robot radio-localization deployment was verified. Prior source check dates remain unchanged.",
+      "report_ids": [
+        "scaleuwb-anchor-calibration-2026",
+        "raab-industrial-amr-uwb-2026",
+        "abi-warehouse-2h-2026",
+        "omdia-china-6g-pilots-2026"
+      ]
+    },
+    {
       "date": "2026-12-14",
       "title": "Cooperative radio ranging errors and industrial robot integration",
-      "summary": "Reviewed releases from 5 through 14 December. Added a DLR conference paper deposited on 9 December, a December AMR market overview, and Samsung's 9 December industrial AI-RAN field-validation announcement. The AMR report's exact day is not stated. No newly published independent report specifically sizing robot radio localization or direct ISAC analyst report was verified. Prior source check dates remain unchanged.",
+      "summary": "Reviewed releases from 5 through 14 December. Added a DLR conference paper deposited on 9 December, a December AMR market overview, and Samsung's 9 December industrial AI-RAN field-validation announcement. The AMR report's exact day is not stated. No newly published independent report specifically sizing robot radio localization or direct ISAC analyst report was verified. Prior source check dates remain unchanged. Previous editorial assessment: The most directly relevant new evidence is a DLR conference paper on correlated ranging errors. A December AMR forecast highlights commercial requirements for flexible navigation, while a 9 December industrial AI-RAN update illustrates networked robots rather than radio-derived localization. No new direct ISAC analyst report or radio-localization market estimate was verified in this bounded review. DLR separates hardware, antenna-direction and correlated propagation biases. For cooperative localization, repeated ranges from the same link may carry less independent information than a white-noise model suggests. Its outdoor line-of-sight calibration should not be transferred directly to indoor NLOS conditions. Global Market Insights forecasts growth in total AMR solutions and highlights software integration and redeployment. A radio-aided system should demonstrate improved uptime and recovery against established visual, lidar and inertial navigation at acceptable installation cost. Samsung's December update documents robot connectivity and edge processing at industrial sites. Test radio-derived localization separately against a connectivity-only baseline before claiming added positioning value.",
       "report_ids": [
         "dlr-cooperative-ranging-errors-2026",
         "gmi-amr-market-2026-12",
-        "samsung-ai-ran-robot-pilots-2026"
+        "samsung-ai-ran-robot-pilots-2026",
+        "dual-fusion-uwb-imu-2026",
+        "multi-robot-radio-localization-2025",
+        "idtechex-mobile-robot-market-2026",
+        "rcrtech-isac-economics-2026"
       ]
     },
     {
