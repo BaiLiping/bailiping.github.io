@@ -101,14 +101,15 @@ then checks controls, navigation away during loading, revisits, and print previe
 The cover and slide 17 link to the [interactive 3D replay](centralized-3d.html)
 in the same tab. Browser Back returns to the presentation. The HTML is
 self-contained and includes its Three.js and Sionna notices. Its SHA-256 is
-`8c9f1659795e7408781022e1894bcdf89637e1c2af00a7a6b7838fd2de563041`.
+`919d2f8cadd07509902bf07169e58fb344cf1d687418e6fb3ea51089fa89bc31`.
 
 The replay shows **centralized sequential tracking (CS)**. The filter
 updates tracks one receiver at a time from BS0 to BS18. Later receivers
 can refine tracks initiated earlier in the same frame. The count model
 averages 3.4 detections per visible car per receiver per frame on the
-recorded geometry. The replay shows a track only when its posterior
-existence probability exceeds 0.9.
+recorded geometry. The filter prunes tracks below 0.001 existence
+probability. Tracks still in coverage remain internal from 0.001 through
+0.7, and the replay shows them above 0.7.
 
 The recorded trial uses a 16 × 24 transmit array with a 10 × 10 beam sweep
 and a 4 × 8 receive array with a 4 × 8 sweep. Each of the 100 frames has
