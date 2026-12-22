@@ -1,0 +1,17 @@
+[package]
+name = "c5nr"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+nrwave = { path = "../newmodem", features = ["small-blocks"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
