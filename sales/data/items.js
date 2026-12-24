@@ -14,6 +14,82 @@ window.SALE_DATA = {
       "phone": "",
       "items": [
         {
+          "id": "bjorkasen-laptop-stand",
+          "recordId": "manual-bjorkasen-laptop-stand",
+          "title": "IKEA BJÖRKÅSEN Laptop Stand",
+          "price": "100Kr",
+          "status": "available",
+          "quantity": 1,
+          "originalPrice": "399Kr",
+          "availableTime": "",
+          "rooms": [
+            "work",
+            "furniture"
+          ],
+          "category": "Work, Furniture",
+          "website": "https://www.ikea.com/se/sv/p/bjoerkasen-laptopstaell-antracit-20476474/",
+          "comparisonModel": "BJÖRKÅSEN in anthracite",
+          "sellingPrice": "100Kr",
+          "euroPrice": "",
+          "rmbPrice": "",
+          "description": "Brown-orange · Adjustable height 60–70 cm",
+          "notes": "The 46 × 35 cm top tilts and folds upright for storage, as shown in the photo. IKEA article 805.819.24.",
+          "imageType": "product-photo",
+          "images": [
+            "./assets/items/bjorkasen-laptop-stand.jpg"
+          ]
+        },
+        {
+          "id": "hp-swedish-keyboard",
+          "recordId": "manual-hp-swedish-keyboard",
+          "title": "HP Swedish Keyboard",
+          "price": "50Kr",
+          "status": "available",
+          "quantity": 1,
+          "originalPrice": "",
+          "availableTime": "",
+          "rooms": [
+            "electronics",
+            "work"
+          ],
+          "category": "Electronics, Work",
+          "website": "",
+          "sellingPrice": "50Kr",
+          "euroPrice": "",
+          "rmbPrice": "",
+          "description": "Wired · Nordic layout (Å, Ä, Ö)",
+          "notes": "Full-size keyboard with a separate number pad and media shortcuts.",
+          "imageType": "product-photo",
+          "images": [
+            "./assets/items/hp-swedish-keyboard.jpg"
+          ]
+        },
+        {
+          "id": "rapoo-ergonomic-keyboard",
+          "recordId": "manual-rapoo-ergonomic-keyboard",
+          "title": "Rapoo Ergonomic Keyboard",
+          "price": "100Kr",
+          "status": "available",
+          "quantity": 1,
+          "originalPrice": "",
+          "availableTime": "",
+          "rooms": [
+            "electronics",
+            "work"
+          ],
+          "category": "Electronics, Work",
+          "website": "",
+          "sellingPrice": "100Kr",
+          "euroPrice": "",
+          "rmbPrice": "",
+          "description": "Wired · Split US QWERTY layout · Wrist rest",
+          "notes": "Full-size keyboard with a number pad and dedicated media keys.",
+          "imageType": "product-photo",
+          "images": [
+            "./assets/items/rapoo-ergonomic-keyboard.jpg"
+          ]
+        },
+        {
           "id": "trofast-storage-cabin",
           "recordId": "recviXW4FQoK8G",
           "title": "TROFAST Storage Cabin",
