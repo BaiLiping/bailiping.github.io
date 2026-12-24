@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generated_at_utc": "2026-12-24T14:37:07.339Z",
-  "forecast_start_utc": "2026-12-24T14:00:00Z",
+  "generated_at_utc": "2026-12-24T15:37:39.448Z",
+  "forecast_start_utc": "2026-12-24T15:00:00Z",
   "interval_minutes": 60,
   "source": {
     "provider": "SMHI Open Data",
@@ -10,7 +10,7 @@
     "forecast": "https://opendata.smhi.se/metfcst/snow1gv1/parameters"
   },
   "history_csv_url": "/rainfall-estimator/api/observations.csv",
-  "history_count": 25221,
+  "history_count": 25229,
   "stations": [
     {
       "id": 71420,
@@ -18,18 +18,13 @@
       "lat": 57.7156,
       "lon": 11.9924,
       "history_url": "/rainfall-estimator/api/history/71420.json",
-      "history_count": 3202,
+      "history_count": 3203,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-24T14:00:00Z",
+      "latest_observation_end_utc": "2026-12-24T15:00:00Z",
       "last_backfill_utc": "2026-12-24T00:47:18.627Z",
       "unavailable_feeds": [],
-      "forecast_issued_utc": "2026-12-24T14:30:27Z",
+      "forecast_issued_utc": "2026-12-24T15:29:27Z",
       "observations": [
-        {
-          "start_utc": "2026-12-23T14:00:00Z",
-          "precipitation_mm": 1,
-          "quality": "G"
-        },
         {
           "start_utc": "2026-12-23T15:00:00Z",
           "precipitation_mm": 0.2,
@@ -144,29 +139,27 @@
           "start_utc": "2026-12-24T13:00:00Z",
           "precipitation_mm": 0,
           "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-24T14:00:00Z",
+          "precipitation_mm": 0,
+          "quality": "G"
         }
       ],
       "forecast": [
         {
-          "start_utc": "2026-12-24T14:00:00Z",
+          "start_utc": "2026-12-24T15:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
           "precipitation_chance_percent": 3
         },
         {
-          "start_utc": "2026-12-24T15:00:00Z",
-          "precipitation_mm": 0,
-          "estimated_rain_mm": 0,
-          "frozen_percent": null,
-          "precipitation_chance_percent": 0
-        },
-        {
           "start_utc": "2026-12-24T16:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": null,
-          "precipitation_chance_percent": 0
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 3
         },
         {
           "start_utc": "2026-12-24T17:00:00Z",
@@ -278,38 +271,45 @@
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 23
+          "precipitation_chance_percent": 30
         },
         {
           "start_utc": "2026-12-25T09:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 40
+          "precipitation_chance_percent": 43
         },
         {
           "start_utc": "2026-12-25T10:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 57
+          "precipitation_chance_percent": 60
         },
         {
           "start_utc": "2026-12-25T11:00:00Z",
-          "precipitation_mm": 0.1,
-          "estimated_rain_mm": 0.1,
+          "precipitation_mm": 0.2,
+          "estimated_rain_mm": 0.2,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 63
+          "precipitation_chance_percent": 57
         },
         {
           "start_utc": "2026-12-25T12:00:00Z",
           "precipitation_mm": 0.2,
           "estimated_rain_mm": 0.2,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 77
+          "precipitation_chance_percent": 73
         },
         {
           "start_utc": "2026-12-25T13:00:00Z",
+          "precipitation_mm": 0.2,
+          "estimated_rain_mm": 0.2,
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 67
+        },
+        {
+          "start_utc": "2026-12-25T14:00:00Z",
           "precipitation_mm": 0.2,
           "estimated_rain_mm": 0.2,
           "frozen_percent": 0,
@@ -323,18 +323,13 @@
       "lat": 60.7161,
       "lon": 17.1607,
       "history_url": "/rainfall-estimator/api/history/107420.json",
-      "history_count": 3151,
+      "history_count": 3152,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-24T14:00:00Z",
+      "latest_observation_end_utc": "2026-12-24T15:00:00Z",
       "last_backfill_utc": "2026-12-24T00:47:18.627Z",
       "unavailable_feeds": [],
-      "forecast_issued_utc": "2026-12-24T14:30:27Z",
+      "forecast_issued_utc": "2026-12-24T15:29:27Z",
       "observations": [
-        {
-          "start_utc": "2026-12-23T14:00:00Z",
-          "precipitation_mm": 0,
-          "quality": "G"
-        },
         {
           "start_utc": "2026-12-23T15:00:00Z",
           "precipitation_mm": 0,
@@ -449,71 +444,69 @@
           "start_utc": "2026-12-24T13:00:00Z",
           "precipitation_mm": 0,
           "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-24T14:00:00Z",
+          "precipitation_mm": 0,
+          "quality": "G"
         }
       ],
       "forecast": [
         {
-          "start_utc": "2026-12-24T14:00:00Z",
-          "precipitation_mm": 0,
-          "estimated_rain_mm": 0,
-          "frozen_percent": 0,
-          "precipitation_chance_percent": 27
-        },
-        {
           "start_utc": "2026-12-24T15:00:00Z",
-          "precipitation_mm": 0,
-          "estimated_rain_mm": 0,
+          "precipitation_mm": 0.1,
+          "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 30
+          "precipitation_chance_percent": 37
         },
         {
           "start_utc": "2026-12-24T16:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 57
+          "precipitation_chance_percent": 33
         },
         {
           "start_utc": "2026-12-24T17:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 87
+          "precipitation_chance_percent": 57
         },
         {
           "start_utc": "2026-12-24T18:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 43
+          "precipitation_chance_percent": 57
         },
         {
           "start_utc": "2026-12-24T19:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 30
+          "precipitation_chance_percent": 40
         },
         {
           "start_utc": "2026-12-24T20:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 92,
-          "precipitation_chance_percent": 33
+          "frozen_percent": 93,
+          "precipitation_chance_percent": 27
         },
         {
           "start_utc": "2026-12-24T21:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 92,
-          "precipitation_chance_percent": 33
+          "frozen_percent": 93,
+          "precipitation_chance_percent": 23
         },
         {
           "start_utc": "2026-12-24T22:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 93,
-          "precipitation_chance_percent": 3
+          "frozen_percent": null,
+          "precipitation_chance_percent": 0
         },
         {
           "start_utc": "2026-12-24T23:00:00Z",
@@ -533,8 +526,8 @@
           "start_utc": "2026-12-25T01:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 81,
-          "precipitation_chance_percent": 3
+          "frozen_percent": null,
+          "precipitation_chance_percent": 0
         },
         {
           "start_utc": "2026-12-25T02:00:00Z",
@@ -589,15 +582,15 @@
           "start_utc": "2026-12-25T09:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": null,
-          "precipitation_chance_percent": 0
+          "frozen_percent": 1,
+          "precipitation_chance_percent": 7
         },
         {
           "start_utc": "2026-12-25T10:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.099,
           "frozen_percent": 1,
-          "precipitation_chance_percent": 27
+          "precipitation_chance_percent": 33
         },
         {
           "start_utc": "2026-12-25T11:00:00Z",
@@ -608,13 +601,20 @@
         },
         {
           "start_utc": "2026-12-25T12:00:00Z",
-          "precipitation_mm": 0.4,
-          "estimated_rain_mm": 0.4,
+          "precipitation_mm": 0.5,
+          "estimated_rain_mm": 0.5,
           "frozen_percent": 0,
           "precipitation_chance_percent": 90
         },
         {
           "start_utc": "2026-12-25T13:00:00Z",
+          "precipitation_mm": 0.5,
+          "estimated_rain_mm": 0.5,
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 100
+        },
+        {
+          "start_utc": "2026-12-25T14:00:00Z",
           "precipitation_mm": 0.5,
           "estimated_rain_mm": 0.5,
           "frozen_percent": 0,
@@ -628,18 +628,13 @@
       "lat": 65.543,
       "lon": 22.124,
       "history_url": "/rainfall-estimator/api/history/162860.json",
-      "history_count": 3077,
+      "history_count": 3078,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-24T14:00:00Z",
+      "latest_observation_end_utc": "2026-12-24T15:00:00Z",
       "last_backfill_utc": "2026-12-24T00:47:18.627Z",
       "unavailable_feeds": [],
-      "forecast_issued_utc": "2026-12-24T14:30:27Z",
+      "forecast_issued_utc": "2026-12-24T15:29:27Z",
       "observations": [
-        {
-          "start_utc": "2026-12-23T14:00:00Z",
-          "precipitation_mm": 0.2,
-          "quality": "G"
-        },
         {
           "start_utc": "2026-12-23T15:00:00Z",
           "precipitation_mm": 0,
@@ -754,43 +749,41 @@
           "start_utc": "2026-12-24T13:00:00Z",
           "precipitation_mm": 0,
           "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-24T14:00:00Z",
+          "precipitation_mm": 0,
+          "quality": "G"
         }
       ],
       "forecast": [
         {
-          "start_utc": "2026-12-24T14:00:00Z",
-          "precipitation_mm": 0,
-          "estimated_rain_mm": 0,
-          "frozen_percent": 76,
-          "precipitation_chance_percent": 7
-        },
-        {
           "start_utc": "2026-12-24T15:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 64,
+          "frozen_percent": 73,
           "precipitation_chance_percent": 3
         },
         {
           "start_utc": "2026-12-24T16:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 72,
+          "frozen_percent": 77,
           "precipitation_chance_percent": 10
         },
         {
           "start_utc": "2026-12-24T17:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 75,
-          "precipitation_chance_percent": 13
+          "frozen_percent": 78,
+          "precipitation_chance_percent": 17
         },
         {
           "start_utc": "2026-12-24T18:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 82,
-          "precipitation_chance_percent": 27
+          "frozen_percent": 84,
+          "precipitation_chance_percent": 23
         },
         {
           "start_utc": "2026-12-24T19:00:00Z",
@@ -810,15 +803,15 @@
           "start_utc": "2026-12-24T21:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 87,
-          "precipitation_chance_percent": 30
+          "frozen_percent": 88,
+          "precipitation_chance_percent": 23
         },
         {
           "start_utc": "2026-12-24T22:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 90,
-          "precipitation_chance_percent": 13
+          "frozen_percent": 91,
+          "precipitation_chance_percent": 20
         },
         {
           "start_utc": "2026-12-24T23:00:00Z",
@@ -832,98 +825,105 @@
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 2,
-          "precipitation_chance_percent": 7
+          "precipitation_chance_percent": 30
         },
         {
           "start_utc": "2026-12-25T01:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 82,
-          "precipitation_chance_percent": 3
+          "frozen_percent": 83,
+          "precipitation_chance_percent": 17
         },
         {
           "start_utc": "2026-12-25T02:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 82,
-          "precipitation_chance_percent": 7
+          "precipitation_chance_percent": 10
         },
         {
           "start_utc": "2026-12-25T03:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 84,
-          "precipitation_chance_percent": 17
+          "frozen_percent": 85,
+          "precipitation_chance_percent": 23
         },
         {
           "start_utc": "2026-12-25T04:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.094,
           "frozen_percent": 6,
-          "precipitation_chance_percent": 23
+          "precipitation_chance_percent": 33
         },
         {
           "start_utc": "2026-12-25T05:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.099,
           "frozen_percent": 1,
-          "precipitation_chance_percent": 37
+          "precipitation_chance_percent": 50
         },
         {
           "start_utc": "2026-12-25T06:00:00Z",
-          "precipitation_mm": 0.1,
-          "estimated_rain_mm": 0.1,
+          "precipitation_mm": 0,
+          "estimated_rain_mm": 0,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 40
+          "precipitation_chance_percent": 30
         },
         {
           "start_utc": "2026-12-25T07:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 33
+          "precipitation_chance_percent": 23
         },
         {
           "start_utc": "2026-12-25T08:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 13,
-          "precipitation_chance_percent": 10
+          "frozen_percent": 15,
+          "precipitation_chance_percent": 20
         },
         {
           "start_utc": "2026-12-25T09:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 6,
-          "precipitation_chance_percent": 13
+          "frozen_percent": 7,
+          "precipitation_chance_percent": 10
         },
         {
           "start_utc": "2026-12-25T10:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 5,
-          "precipitation_chance_percent": 10
+          "precipitation_chance_percent": 7
         },
         {
           "start_utc": "2026-12-25T11:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 5,
-          "precipitation_chance_percent": 3
+          "precipitation_chance_percent": 7
         },
         {
           "start_utc": "2026-12-25T12:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 4,
-          "precipitation_chance_percent": 3
+          "precipitation_chance_percent": 10
         },
         {
           "start_utc": "2026-12-25T13:00:00Z",
           "precipitation_mm": 0.2,
           "estimated_rain_mm": 0.2,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 53
+          "precipitation_chance_percent": 43
+        },
+        {
+          "start_utc": "2026-12-25T14:00:00Z",
+          "precipitation_mm": 0.5,
+          "estimated_rain_mm": 0.475,
+          "frozen_percent": 5,
+          "precipitation_chance_percent": 87
         }
       ]
     },
@@ -933,18 +933,13 @@
       "lat": 55.5715,
       "lon": 13.0708,
       "history_url": "/rainfall-estimator/api/history/52350.json",
-      "history_count": 3103,
+      "history_count": 3104,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-24T14:00:00Z",
+      "latest_observation_end_utc": "2026-12-24T15:00:00Z",
       "last_backfill_utc": "2026-12-24T00:47:18.627Z",
       "unavailable_feeds": [],
-      "forecast_issued_utc": "2026-12-24T14:30:27Z",
+      "forecast_issued_utc": "2026-12-24T15:29:27Z",
       "observations": [
-        {
-          "start_utc": "2026-12-23T14:00:00Z",
-          "precipitation_mm": 0.4,
-          "quality": "G"
-        },
         {
           "start_utc": "2026-12-23T15:00:00Z",
           "precipitation_mm": 0.2,
@@ -1059,29 +1054,27 @@
           "start_utc": "2026-12-24T13:00:00Z",
           "precipitation_mm": 0,
           "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-24T14:00:00Z",
+          "precipitation_mm": 0,
+          "quality": "G"
         }
       ],
       "forecast": [
         {
-          "start_utc": "2026-12-24T14:00:00Z",
-          "precipitation_mm": 0,
-          "estimated_rain_mm": 0,
-          "frozen_percent": 0,
-          "precipitation_chance_percent": 13
-        },
-        {
           "start_utc": "2026-12-24T15:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 0,
-          "precipitation_chance_percent": 3
+          "frozen_percent": null,
+          "precipitation_chance_percent": 0
         },
         {
           "start_utc": "2026-12-24T16:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 0,
-          "precipitation_chance_percent": 3
+          "frozen_percent": null,
+          "precipitation_chance_percent": 0
         },
         {
           "start_utc": "2026-12-24T17:00:00Z",
@@ -1109,14 +1102,14 @@
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 7
+          "precipitation_chance_percent": 3
         },
         {
           "start_utc": "2026-12-24T21:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 0,
-          "precipitation_chance_percent": 3
+          "frozen_percent": null,
+          "precipitation_chance_percent": 0
         },
         {
           "start_utc": "2026-12-24T22:00:00Z",
@@ -1193,28 +1186,28 @@
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 7
+          "precipitation_chance_percent": 3
         },
         {
           "start_utc": "2026-12-25T09:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 13
+          "precipitation_chance_percent": 10
         },
         {
           "start_utc": "2026-12-25T10:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 23
+          "precipitation_chance_percent": 20
         },
         {
           "start_utc": "2026-12-25T11:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 23
+          "precipitation_chance_percent": 33
         },
         {
           "start_utc": "2026-12-25T12:00:00Z",
@@ -1229,6 +1222,13 @@
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
           "precipitation_chance_percent": 63
+        },
+        {
+          "start_utc": "2026-12-25T14:00:00Z",
+          "precipitation_mm": 0.1,
+          "estimated_rain_mm": 0.1,
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 43
         }
       ]
     },
@@ -1238,18 +1238,13 @@
       "lat": 59.3417,
       "lon": 18.0549,
       "history_url": "/rainfall-estimator/api/history/98230.json",
-      "history_count": 3180,
+      "history_count": 3181,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-24T14:00:00Z",
+      "latest_observation_end_utc": "2026-12-24T15:00:00Z",
       "last_backfill_utc": "2026-12-24T00:47:18.627Z",
       "unavailable_feeds": [],
-      "forecast_issued_utc": "2026-12-24T14:30:27Z",
+      "forecast_issued_utc": "2026-12-24T15:29:27Z",
       "observations": [
-        {
-          "start_utc": "2026-12-23T14:00:00Z",
-          "precipitation_mm": 0,
-          "quality": "G"
-        },
         {
           "start_utc": "2026-12-23T15:00:00Z",
           "precipitation_mm": 0,
@@ -1364,29 +1359,27 @@
           "start_utc": "2026-12-24T13:00:00Z",
           "precipitation_mm": 0,
           "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-24T14:00:00Z",
+          "precipitation_mm": 0,
+          "quality": "G"
         }
       ],
       "forecast": [
         {
-          "start_utc": "2026-12-24T14:00:00Z",
+          "start_utc": "2026-12-24T15:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
-          "frozen_percent": 0,
-          "precipitation_chance_percent": 33
-        },
-        {
-          "start_utc": "2026-12-24T15:00:00Z",
-          "precipitation_mm": 0,
-          "estimated_rain_mm": 0,
           "frozen_percent": 0,
           "precipitation_chance_percent": 30
         },
         {
           "start_utc": "2026-12-24T16:00:00Z",
-          "precipitation_mm": 0,
-          "estimated_rain_mm": 0,
+          "precipitation_mm": 0.1,
+          "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 30
+          "precipitation_chance_percent": 37
         },
         {
           "start_utc": "2026-12-24T17:00:00Z",
@@ -1407,49 +1400,49 @@
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 43
+          "precipitation_chance_percent": 47
         },
         {
           "start_utc": "2026-12-24T20:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 40
+          "precipitation_chance_percent": 43
         },
         {
           "start_utc": "2026-12-24T21:00:00Z",
-          "precipitation_mm": 0,
-          "estimated_rain_mm": 0,
+          "precipitation_mm": 0.1,
+          "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 43
+          "precipitation_chance_percent": 47
         },
         {
           "start_utc": "2026-12-24T22:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 7
+          "precipitation_chance_percent": 10
         },
         {
           "start_utc": "2026-12-24T23:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": null,
-          "precipitation_chance_percent": 0
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 3
         },
         {
           "start_utc": "2026-12-25T00:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": null,
-          "precipitation_chance_percent": 0
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 3
         },
         {
           "start_utc": "2026-12-25T01:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 0,
-          "precipitation_chance_percent": 3
+          "frozen_percent": null,
+          "precipitation_chance_percent": 0
         },
         {
           "start_utc": "2026-12-25T02:00:00Z",
@@ -1469,8 +1462,8 @@
           "start_utc": "2026-12-25T04:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": null,
-          "precipitation_chance_percent": 0
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 3
         },
         {
           "start_utc": "2026-12-25T05:00:00Z",
@@ -1497,8 +1490,8 @@
           "start_utc": "2026-12-25T08:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": null,
-          "precipitation_chance_percent": 0
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 3
         },
         {
           "start_utc": "2026-12-25T09:00:00Z",
@@ -1525,15 +1518,22 @@
           "start_utc": "2026-12-25T12:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": null,
-          "precipitation_chance_percent": 0
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 3
         },
         {
           "start_utc": "2026-12-25T13:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 27
+          "precipitation_chance_percent": 23
+        },
+        {
+          "start_utc": "2026-12-25T14:00:00Z",
+          "precipitation_mm": 0.1,
+          "estimated_rain_mm": 0.1,
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 40
         }
       ]
     },
@@ -1543,18 +1543,13 @@
       "lat": 59.8471,
       "lon": 17.632,
       "history_url": "/rainfall-estimator/api/history/97510.json",
-      "history_count": 3158,
+      "history_count": 3159,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-24T14:00:00Z",
+      "latest_observation_end_utc": "2026-12-24T15:00:00Z",
       "last_backfill_utc": "2026-12-24T00:47:18.627Z",
       "unavailable_feeds": [],
-      "forecast_issued_utc": "2026-12-24T14:30:27Z",
+      "forecast_issued_utc": "2026-12-24T15:29:27Z",
       "observations": [
-        {
-          "start_utc": "2026-12-23T14:00:00Z",
-          "precipitation_mm": 0,
-          "quality": "G"
-        },
         {
           "start_utc": "2026-12-23T15:00:00Z",
           "precipitation_mm": 0,
@@ -1669,57 +1664,55 @@
           "start_utc": "2026-12-24T13:00:00Z",
           "precipitation_mm": 0.5,
           "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-24T14:00:00Z",
+          "precipitation_mm": 0.4,
+          "quality": "G"
         }
       ],
       "forecast": [
         {
-          "start_utc": "2026-12-24T14:00:00Z",
-          "precipitation_mm": 0.3,
-          "estimated_rain_mm": 0.3,
-          "frozen_percent": 0,
-          "precipitation_chance_percent": 100
-        },
-        {
           "start_utc": "2026-12-24T15:00:00Z",
-          "precipitation_mm": 0.3,
-          "estimated_rain_mm": 0.3,
-          "frozen_percent": 0,
-          "precipitation_chance_percent": 97
-        },
-        {
-          "start_utc": "2026-12-24T16:00:00Z",
           "precipitation_mm": 0.2,
           "estimated_rain_mm": 0.2,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 90
+          "precipitation_chance_percent": 93
+        },
+        {
+          "start_utc": "2026-12-24T16:00:00Z",
+          "precipitation_mm": 0.4,
+          "estimated_rain_mm": 0.4,
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 87
         },
         {
           "start_utc": "2026-12-24T17:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 37
+          "precipitation_chance_percent": 83
         },
         {
           "start_utc": "2026-12-24T18:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 47
+          "precipitation_chance_percent": 80
         },
         {
           "start_utc": "2026-12-24T19:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 53
+          "precipitation_chance_percent": 50
         },
         {
           "start_utc": "2026-12-24T20:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 47
+          "precipitation_chance_percent": 43
         },
         {
           "start_utc": "2026-12-24T21:00:00Z",
@@ -1733,42 +1726,42 @@
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 7
+          "precipitation_chance_percent": 3
         },
         {
           "start_utc": "2026-12-24T23:00:00Z",
-          "precipitation_mm": 0,
-          "estimated_rain_mm": 0,
-          "frozen_percent": null,
-          "precipitation_chance_percent": 0
-        },
-        {
-          "start_utc": "2026-12-25T00:00:00Z",
-          "precipitation_mm": 0,
-          "estimated_rain_mm": 0,
-          "frozen_percent": 0,
-          "precipitation_chance_percent": 10
-        },
-        {
-          "start_utc": "2026-12-25T01:00:00Z",
-          "precipitation_mm": 0,
-          "estimated_rain_mm": 0,
-          "frozen_percent": 0,
-          "precipitation_chance_percent": 10
-        },
-        {
-          "start_utc": "2026-12-25T02:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
           "precipitation_chance_percent": 3
         },
         {
-          "start_utc": "2026-12-25T03:00:00Z",
+          "start_utc": "2026-12-25T00:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
           "precipitation_chance_percent": 7
+        },
+        {
+          "start_utc": "2026-12-25T01:00:00Z",
+          "precipitation_mm": 0,
+          "estimated_rain_mm": 0,
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 3
+        },
+        {
+          "start_utc": "2026-12-25T02:00:00Z",
+          "precipitation_mm": 0,
+          "estimated_rain_mm": 0,
+          "frozen_percent": null,
+          "precipitation_chance_percent": 0
+        },
+        {
+          "start_utc": "2026-12-25T03:00:00Z",
+          "precipitation_mm": 0,
+          "estimated_rain_mm": 0,
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 3
         },
         {
           "start_utc": "2026-12-25T04:00:00Z",
@@ -1802,15 +1795,15 @@
           "start_utc": "2026-12-25T08:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 0,
-          "precipitation_chance_percent": 3
+          "frozen_percent": null,
+          "precipitation_chance_percent": 0
         },
         {
           "start_utc": "2026-12-25T09:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 7
+          "precipitation_chance_percent": 3
         },
         {
           "start_utc": "2026-12-25T10:00:00Z",
@@ -1824,21 +1817,28 @@
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 3
+          "precipitation_chance_percent": 10
         },
         {
           "start_utc": "2026-12-25T12:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 47
+          "precipitation_chance_percent": 40
         },
         {
           "start_utc": "2026-12-25T13:00:00Z",
           "precipitation_mm": 0.2,
           "estimated_rain_mm": 0.2,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 70
+          "precipitation_chance_percent": 67
+        },
+        {
+          "start_utc": "2026-12-25T14:00:00Z",
+          "precipitation_mm": 0.4,
+          "estimated_rain_mm": 0.4,
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 83
         }
       ]
     },
@@ -1848,18 +1848,13 @@
       "lat": 57.6322,
       "lon": 11.6048,
       "history_url": "/rainfall-estimator/api/history/71380.json",
-      "history_count": 3163,
+      "history_count": 3164,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-24T14:00:00Z",
+      "latest_observation_end_utc": "2026-12-24T15:00:00Z",
       "last_backfill_utc": "2026-12-24T00:47:18.627Z",
       "unavailable_feeds": [],
-      "forecast_issued_utc": "2026-12-24T14:30:27Z",
+      "forecast_issued_utc": "2026-12-24T15:29:27Z",
       "observations": [
-        {
-          "start_utc": "2026-12-23T14:00:00Z",
-          "precipitation_mm": 0,
-          "quality": "G"
-        },
         {
           "start_utc": "2026-12-23T15:00:00Z",
           "precipitation_mm": 0,
@@ -1974,22 +1969,20 @@
           "start_utc": "2026-12-24T13:00:00Z",
           "precipitation_mm": 0,
           "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-24T14:00:00Z",
+          "precipitation_mm": 0,
+          "quality": "G"
         }
       ],
       "forecast": [
         {
-          "start_utc": "2026-12-24T14:00:00Z",
+          "start_utc": "2026-12-24T15:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
           "precipitation_chance_percent": 3
-        },
-        {
-          "start_utc": "2026-12-24T15:00:00Z",
-          "precipitation_mm": 0,
-          "estimated_rain_mm": 0,
-          "frozen_percent": null,
-          "precipitation_chance_percent": 0
         },
         {
           "start_utc": "2026-12-24T16:00:00Z",
@@ -2079,8 +2072,8 @@
           "start_utc": "2026-12-25T04:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": 0,
-          "precipitation_chance_percent": 3
+          "frozen_percent": null,
+          "precipitation_chance_percent": 0
         },
         {
           "start_utc": "2026-12-25T05:00:00Z",
@@ -2101,49 +2094,56 @@
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 27
+          "precipitation_chance_percent": 23
         },
         {
           "start_utc": "2026-12-25T08:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 37
+          "precipitation_chance_percent": 33
         },
         {
           "start_utc": "2026-12-25T09:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 47
+          "precipitation_chance_percent": 53
         },
         {
           "start_utc": "2026-12-25T10:00:00Z",
           "precipitation_mm": 0.1,
           "estimated_rain_mm": 0.1,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 60
+          "precipitation_chance_percent": 57
         },
         {
           "start_utc": "2026-12-25T11:00:00Z",
-          "precipitation_mm": 0.1,
-          "estimated_rain_mm": 0.1,
+          "precipitation_mm": 0.2,
+          "estimated_rain_mm": 0.2,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 70
+          "precipitation_chance_percent": 63
         },
         {
           "start_utc": "2026-12-25T12:00:00Z",
           "precipitation_mm": 0.2,
           "estimated_rain_mm": 0.2,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 53
+          "precipitation_chance_percent": 57
         },
         {
           "start_utc": "2026-12-25T13:00:00Z",
           "precipitation_mm": 0.2,
           "estimated_rain_mm": 0.2,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 60
+          "precipitation_chance_percent": 57
+        },
+        {
+          "start_utc": "2026-12-25T14:00:00Z",
+          "precipitation_mm": 0.1,
+          "estimated_rain_mm": 0.1,
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 53
         }
       ]
     },
@@ -2153,18 +2153,13 @@
       "lat": 57.6678,
       "lon": 18.3516,
       "history_url": "/rainfall-estimator/api/history/78400.json",
-      "history_count": 3187,
+      "history_count": 3188,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-24T14:00:00Z",
+      "latest_observation_end_utc": "2026-12-24T15:00:00Z",
       "last_backfill_utc": "2026-12-24T00:47:18.627Z",
       "unavailable_feeds": [],
-      "forecast_issued_utc": "2026-12-24T14:30:27Z",
+      "forecast_issued_utc": "2026-12-24T15:29:27Z",
       "observations": [
-        {
-          "start_utc": "2026-12-23T14:00:00Z",
-          "precipitation_mm": 0,
-          "quality": "G"
-        },
         {
           "start_utc": "2026-12-23T15:00:00Z",
           "precipitation_mm": 0,
@@ -2279,36 +2274,34 @@
           "start_utc": "2026-12-24T13:00:00Z",
           "precipitation_mm": 0,
           "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-24T14:00:00Z",
+          "precipitation_mm": 0,
+          "quality": "G"
         }
       ],
       "forecast": [
         {
-          "start_utc": "2026-12-24T14:00:00Z",
+          "start_utc": "2026-12-24T15:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
           "precipitation_chance_percent": 3
         },
         {
-          "start_utc": "2026-12-24T15:00:00Z",
+          "start_utc": "2026-12-24T16:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": null,
           "precipitation_chance_percent": 0
         },
         {
-          "start_utc": "2026-12-24T16:00:00Z",
-          "precipitation_mm": 0,
-          "estimated_rain_mm": 0,
-          "frozen_percent": 0,
-          "precipitation_chance_percent": 3
-        },
-        {
           "start_utc": "2026-12-24T17:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": 0,
-          "precipitation_chance_percent": 10
+          "precipitation_chance_percent": 3
         },
         {
           "start_utc": "2026-12-24T18:00:00Z",
@@ -2342,8 +2335,8 @@
           "start_utc": "2026-12-24T22:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
-          "frozen_percent": null,
-          "precipitation_chance_percent": 0
+          "frozen_percent": 0,
+          "precipitation_chance_percent": 3
         },
         {
           "start_utc": "2026-12-24T23:00:00Z",
@@ -2445,6 +2438,13 @@
         },
         {
           "start_utc": "2026-12-25T13:00:00Z",
+          "precipitation_mm": 0,
+          "estimated_rain_mm": 0,
+          "frozen_percent": null,
+          "precipitation_chance_percent": 0
+        },
+        {
+          "start_utc": "2026-12-25T14:00:00Z",
           "precipitation_mm": 0,
           "estimated_rain_mm": 0,
           "frozen_percent": null,
