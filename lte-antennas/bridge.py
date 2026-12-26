@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Xiaomi 15 four-receiver LTE pilot monitor. No RF or network controls.
 
-The ADB check only identifies the attached model and USB functions. It cannot
+ADB reports the USB connection and phone-level LTE signal metrics. It cannot
 read baseband I/Q. A producer with authorized modem access must supply complete
 per-tone symbols on stdin. The bridge never saves or synthesizes measurements.
 """
 import argparse
 import json
 import math
+import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import subprocess
@@ -19,9 +20,10 @@ HOST, PORT = '127.0.0.1', 8768
 LOCAL = f'http://{HOST}:{PORT}'
 SITE = 'https://bailiping.com'
 ROUTE = '/api/pilots'
-FILES = {'/': 'index.html', '/viewer.css': 'viewer.css', '/viewer.js': 'viewer.js',
+SIGNAL_ROUTE = '/api/signal'
+FILES = {'/signal.js': 'signal.js', '/example.csv': 'example.csv', '/': 'index.html', '/viewer.css': 'viewer.css', '/viewer.js': 'viewer.js',
          '/bridge.py': 'bridge.py', '/README.md': 'README.md'}
-MIME = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
+MIME = {'.csv': 'text/csv', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
         '.md': 'text/plain', '.py': 'text/plain'}
 LIMIT = 96 * 1024
 MAX_AGE = 2.0
@@ -43,6 +45,61 @@ def identify():
     if len(fields) < 3 or (fields[0] != 'Xiaomi 15' and fields[1] != 'dada'):
         return 'other-device'
     return 'adb-only' if fields[2].strip() == 'adb' else 'connected'
+
+
+# The phone filters its own output. No subscriber, cell, location or device IDs
+# are requested by the browser or included in the response.
+SIGNAL_QUERY = r"""dumpsys telephony.registry |
+grep -E '^[[:space:]]*(mServiceState=|mSignalStrength=)' |
+grep -Eo 'mChannelNumber=-?[0-9]+|mCellBandwidths=\[[0-9, ]*\]|CellSignalStrengthLte:[^{},]*' |
+grep -Eo 'mChannelNumber=-?[0-9]+|mCellBandwidths=\[[0-9, ]*\]|CellSignalStrengthLte:| (rsrp|rsrq|rssi|rssnr)=-?[0-9]+' || true
+"""
+BOUNDS = {'rsrp': (-140, -43), 'rsrq': (-34, 3), 'rssi': (-113, -51), 'rssnr': (-20, 30)}
+
+
+def signal_fields(text):
+    """Select the first valid LTE summary without merging data from two SIMs."""
+    for block in re.split(r'(?=mChannelNumber=)', text):
+        for part in block.split('CellSignalStrengthLte:')[1:]:
+            found = dict(re.findall(r'(rsrp|rsrq|rssi|rssnr)=(-?\d+)', part))
+            values = {}
+            for key, (low, high) in BOUNDS.items():
+                v = int(found.get(key, 999))
+                values[key] = v if low <= v <= high else None
+            if all(v is None for v in values.values()):
+                continue
+            ch = re.search(r'mChannelNumber=(\d+)', block)
+            bw = re.search(r'mCellBandwidths=\[(\d+)\]', block)
+            return dict(status='signal', values=values,
+                        channel=int(ch[1]) if ch and int(ch[1]) <= 262143 else None,
+                        bandwidth=int(bw[1]) / 1000 if bw and int(bw[1]) in
+                        (1400, 3000, 5000, 10000, 15000, 20000) else None)
+    return dict(status='no-lte')
+
+
+class SignalReader:
+    """Poll only in response to a viewer. Cache a single result across tabs."""
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.until = 0
+
+    def snapshot(self):
+        with self.lock:
+            if time.monotonic() < self.until:
+                return self.result
+            state = identify()
+            result = dict(usb=state, status='disconnected')
+            if state in ('connected', 'adb-only'):
+                try:
+                    output = subprocess.run(['adb', '-d', 'shell', SIGNAL_QUERY],
+                                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                            timeout=2, check=True, text=True)
+                    result.update(signal_fields(output.stdout))
+                except (OSError, subprocess.SubprocessError):
+                    result['status'] = 'unavailable'
+            self.result = result
+            self.until = time.monotonic() + 0.8
+            return result
 
 
 def number(x, low, high):
@@ -191,13 +248,14 @@ class Handler(BaseHTTPRequestHandler):
         local = self.headers.get('Sec-Fetch-Site') == 'same-origin'
         origin = self.headers.get('Origin')
         public = self.server.public and origin == SITE
-        if self.path != ROUTE or not (public or (local and origin in (None, LOCAL))):
+        if self.path not in (ROUTE, SIGNAL_ROUTE) or not (public or (local and origin in (None, LOCAL))):
             return self.send(403)
         if self.command == 'OPTIONS':
             return self.send(204, origin=origin)
         if self.headers.get_all('X-Pilot-View') != ['1']:
             return self.send(403)
-        data = json.dumps(self.server.monitor.snapshot(), allow_nan=False, separators=(',', ':'))
+        source = self.server.signal if self.path == SIGNAL_ROUTE else self.server.monitor
+        data = json.dumps(source.snapshot(), allow_nan=False, separators=(',', ':'))
         return self.send(200, data.encode(), origin=origin)
 
     do_OPTIONS = do_GET
@@ -215,6 +273,7 @@ def main():
     with ThreadingHTTPServer((HOST, PORT), Handler) as server:
         server.public = args.public_page
         server.monitor = Monitor(args.stdin)
+        server.signal = SignalReader()
         if args.stdin:
             server.monitor.snapshot()
             threading.Thread(target=server.monitor.consume, args=(sys.stdin.buffer,), daemon=True).start()

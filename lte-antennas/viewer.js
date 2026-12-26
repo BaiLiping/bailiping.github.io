@@ -1,7 +1,8 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const endpoint = 'http://127.0.0.1:8768/api/pilots';
+const endpoint = 'http://127.0.0.1:8768/api/';
+let view = 'saved';
 const palette = ['#0067ed', '#dd6000', '#008b7b', '#984bdd'];
 const marks = [
   '<circle cx="6" cy="6" r="5.2"/>',
@@ -152,10 +153,27 @@ function empty(label, message, reason) {
   render();
 }
 
+const signals = createSignalView();
 function update(data) {
   const links = {'adb-only':'Connected by ADB', connected:'Connected by USB', 'no-adb':'ADB unavailable',
     authorize:'USB authorization required', offline:'USB disconnected', 'other-device':'Different device'};
   text('link', links[data.usb] ?? 'USB unchecked');
+  if (view === 'phone') {
+    if (data.status === 'signal') {
+      signals.receive(data);
+      status('Live LTE', 'live');
+      return;
+    }
+    const reason = {
+      'no-adb':'Install Android Platform Tools on the laptop.',
+      authorize:'Unlock the phone and authorize USB debugging on this computer.',
+      offline:'Connect the Xiaomi 15 by USB. The reader will retry automatically.',
+      'other-device':'The attached phone is not recognized as a Xiaomi 15.'
+    };
+    status(data.status === 'disconnected' ? 'Waiting for USB' : 'No LTE reading', 'waiting');
+    signals.clear(reason[data.usb] ?? 'Android has no valid LTE reading right now. The reader will retry automatically.');
+    return;
+  }
   if (data.status === 'disconnected') {
     const why = {'no-adb':'Install Android Platform Tools on this computer.',
       authorize:'Unlock the phone and authorize this computer for USB debugging.',
@@ -167,7 +185,7 @@ function update(data) {
     // A reader without an input pipe only checks USB. It cannot receive a symbol.
     if (data.status === 'no-source') {
       return empty('No pilot stream', 'USB connected · No pilot source',
-        'The reader is only checking the USB connection. A separate modem tool must supply synchronized I/Q or CSI for RX0–RX3. Waiting or reconnecting USB won’t start a stream.');
+        'Live I/Q or CSI for RX0–RX3 needs a separate modem exporter. Choose Phone signal for current LTE readings or Saved RX0–RX3 for the earlier four-path reports.');
     }
     const states = {
       ended: ['Pilot input closed', 'Restart the reader with a live pilot source to resume.'],
@@ -199,7 +217,7 @@ async function poll(token) {
   controller = req;
   const deadline = setTimeout(() => req.abort(), 3100);
   try {
-    const response = await fetch(endpoint, {headers: {'X-Pilot-View':'1'}, cache:'no-store',
+    const response = await fetch(endpoint + (view === 'phone' ? 'signal' : 'pilots'), {headers: {'X-Pilot-View':'1'}, cache:'no-store',
       credentials:'omit', referrerPolicy:'no-referrer', redirect:'error',
       targetAddressSpace:'loopback', signal:req.signal});
     if (!response.ok) throw Error('Reader unavailable');
@@ -208,7 +226,11 @@ async function poll(token) {
   } catch {
     if (token === generation) {
       text('link','USB unchecked');
-      empty('Reader offline','Waiting for the local reader','Run the local reader with --public-page and allow local network access. The viewer will retry automatically.');
+      const note = 'Run the latest local reader with --public-page and allow local network access. The viewer will retry automatically.';
+      if (view === 'phone') {
+        status('Reader offline','waiting');
+        signals.clear(note);
+      } else empty('Reader offline','Waiting for the local reader',note);
     }
   } finally {
     clearTimeout(deadline);
@@ -222,6 +244,18 @@ function connect(on) {
   clearTimeout(timer);
   controller?.abort();
   $('connect').querySelector('span').textContent = on ? 'Disconnect' : 'Connect live';
+  if (view !== 'pilots') {
+    if (frame) { frame = null; paused = false; render(); }
+    const archive = view === 'saved';
+    text('link',archive ? 'Band 38' : 'USB unchecked');
+    text('ready',archive ? '4 receive paths' : 'Phone summary');
+    if (archive) { status('Saved example','off'); return; }
+    const running = on && !document.hidden;
+    status(running ? 'Checking USB' : on ? 'Suspended' : 'Disconnected',running ? 'waiting' : 'off');
+    signals.clear(running ? 'Reading the LTE signal from your phone…' : 'Choose Connect live to read this phone’s current LTE signal.');
+    if (running) poll(generation);
+    return;
+  }
   text('link','USB unchecked');
   if (on && !document.hidden) {
     empty('Checking USB','Checking the Xiaomi connection','Looking for the local pilot reader.');
@@ -235,7 +269,23 @@ function select(i) {
   tone = Math.max(0, Math.min(i, frame.tones.length - 1));
   render();
 }
-$('connect').onclick = () => connect(!watching);
+function showView(name, live) {
+  view = name;
+  for (const button of $('views').children) {
+    button.setAttribute('aria-pressed',String(button.dataset.view === name));
+  }
+  $('signals').hidden = name === 'pilots';
+  $('pilots').hidden = $('pilotHelp').hidden = name !== 'pilots';
+  if (name !== 'pilots') signals.enter(name === 'saved');
+  else signals.clear('');
+  connect(live && name !== 'saved');
+}
+for (const button of $('views').children) {
+  button.onclick = () => {
+    if (view !== button.dataset.view) showView(button.dataset.view,true);
+  };
+}
+$('connect').onclick = () => view === 'saved' ? showView('phone',true) : connect(!watching);
 $('how').onclick = () => {
   $('setup').open = true;
   $('setup').querySelector('summary').focus();
@@ -261,4 +311,10 @@ $('plot').onpointermove = e => { if (e.pointerType === 'mouse' || e.buttons) poi
 new ResizeObserver(draw).observe($('plot'));
 document.addEventListener('visibilitychange', () => { if (watching) connect(true); });
 window.addEventListener('pagehide', () => connect(false));
-connect(location.origin === 'http://127.0.0.1:8768' || location.hash === '#live');
+function openView() {
+  const local = location.origin === 'http://127.0.0.1:8768';
+  const live = location.hash === '#live' || (local && location.hash !== '#saved');
+  showView(location.hash === '#pilots' ? 'pilots' : live ? 'phone' : 'saved', true);
+}
+window.addEventListener('hashchange', openView);
+openView();

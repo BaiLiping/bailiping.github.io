@@ -29,7 +29,7 @@ button { padding: 0; border: 0; background: none; min-height: 42px; border-radiu
 a { color: var(--blue); text-underline-offset: 3px }
 button:disabled { opacity: .48; cursor: default }
 :focus-visible { outline: 3px solid #1977de; outline-offset: 3px }
-svg:not(#plot) {
+svg:not(#plot):not(#trend) {
   display: block; width: 1.16em; height: 1.16em; flex: none;
   fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
 }
@@ -82,7 +82,7 @@ h1 { font-size: clamp(2rem, 3.08vw, 2.85rem); line-height: 1.18; letter-spacing:
 .paths button[aria-pressed=false] svg:first-child, .paths button:disabled svg:first-child { filter: grayscale(1); opacity: .52 }
 .paths button:disabled .rx-name svg:last-child { visibility: hidden }
 figcaption { margin-top: clamp(11px, 1.5vh, 17px); color: #344968; font-weight: 460 }
-#plot {
+#plot, #trend {
   display: block;
   width: 100%; height: clamp(245px, 36vh, 430px);
   color: #344968; fill: currentColor;
@@ -91,7 +91,7 @@ figcaption { margin-top: clamp(11px, 1.5vh, 17px); color: #344968; font-weight: 
   overflow: visible;
 }
 
-#plot text { user-select: none; pointer-events: none }
+#plot text, #trend text { user-select: none; pointer-events: none }
 #player { gap: .85em; font-variant-numeric: tabular-nums; margin: clamp(10px, 1.8vh, 18px) 0 clamp(15px, 2.5vh, 28px) }
 #player button { min-width: 42px }
 #player svg { width: 1.26em; height: 1.26em }
@@ -179,4 +179,37 @@ th:first-child { text-align: left }
   #empty { min-height: 255px }
   .summary { gap: .3em }
   #metrics button:nth-child(2) { flex: 1.62 }
+}
+
+#views { display: flex; gap: clamp(14px, 3.2vw, 46px); border-bottom: 1px solid var(--line); margin-bottom: .3em }
+#views button { border-radius: 0; color: var(--muted); font-size: .96em; min-height: 48px; padding: .67em .22em; border-bottom: 3px solid transparent; margin-bottom: -1px }
+#views button[aria-pressed=true] { border-color: var(--blue); color: var(--blue); font-weight: 650 }
+#phoneTools, #savedInfo, #timeline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55em }
+#phoneTools { padding: .95em .18em; color: var(--muted); font-size: .94em; font-variant-numeric: tabular-nums }
+#savedInfo, #phoneInfo { font-size: .88em; color: var(--muted); margin: .9em 0 1.3em }
+#signalNotice { padding: 1.5em 0; color: var(--muted) }
+#carriers button[aria-pressed=true] { background: var(--pale); font-weight: 630 }
+#powerMetrics button[aria-pressed=true] { color: white; background: var(--navy); border-radius: 7px; box-shadow: 0 0 0 1px var(--navy) }
+#powerMetrics button { padding-inline: 1.1em }
+#levels .rx-name svg:first-child { margin: 0; visibility: visible }
+#levels.phone button[aria-pressed=true] { background: #f0f7ff; box-shadow: inset 0 -3px var(--blue) }
+#levels.phone button[aria-pressed=false] { color: var(--ink) }
+#levels.phone button { padding-block: .4em }
+#levels.phone .rx-name { gap: .42em }
+#levels.phone { padding-bottom: 0 }
+#trend { height: clamp(222px, 31vh, 360px) }
+#trend.saved { cursor: crosshair; touch-action: pan-y }
+#signalCaption { font-size: .95em; margin-bottom: .48em }
+#timeline { gap: .4em; font-variant-numeric: tabular-nums; margin-top: .5em }
+#timeline button { min-width: 42px }
+#previousReport svg { transform: rotate(180deg) }
+#report { accent-color: var(--navy); min-width: 0; flex: 1; cursor: pointer; margin: 0; height: 40px }
+#counter { min-width: 7em; text-align: right }
+@media (max-width: 800px) {
+  #powerMetrics button { padding-inline: .5em }
+  #views { gap: 0; justify-content: space-between }
+  #views button { font-size: .94em; padding-inline: .06em }
+  #phoneTools { padding: .8em .05em }
+  #timeline { font-size: .9em }
+  #trend { font-size: 12px }
 }

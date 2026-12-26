@@ -4,23 +4,25 @@
 
 ## Source code and tools
 
-- [Viewer and local reader](https://github.com/BaiLiping/bailiping.github.io/tree/main/lte-antennas) includes the [Python bridge](https://github.com/BaiLiping/bailiping.github.io/blob/main/lte-antennas/bridge.py) that checks the phone over ADB and accepts externally supplied pilot symbols.
+- [Viewer and local reader](https://github.com/BaiLiping/bailiping.github.io/tree/main/lte-antennas) includes the [Python bridge](https://github.com/BaiLiping/bailiping.github.io/blob/main/lte-antennas/bridge.py) that reads the phone’s LTE summary over ADB and accepts externally supplied pilot symbols.
 - [Qualcomm QMI Band Control](https://github.com/Fronsipswu/qcom-band-menu) provided the decoder for RSRP, RSRQ and SINR from the 36 saved four-path reports. The [0xB193 subpacket 0x19 version 66 layout](https://github.com/Fronsipswu/qcom-band-menu/blob/4da72ab90912a54b1384f7009f526884af5e9397/app/binary/qbm_layouts.h#L415-L416) defines the receiver fields.
 - [DiagNG](https://github.com/P1sec/DiagNG) and [QCSuper](https://github.com/P1sec/QCSuper) verified the saved measurement records using their [DiagNG DLF reader](https://github.com/P1sec/DiagNG/blob/4598531ee151f1a454ab474225e8c7fcab1e13b7/src/diagng/protocol/qualcomm/struct/dlf_file.py) and [QCSuper DLF reader](https://github.com/P1sec/QCSuper/blob/57fadc25dd9cc41352eb9688eca28ccaee1fe439/src/qcsuper/inputs/dlf_read.py).
 
 The saved records contain no complex pilot samples. None of these projects has provided a verified live four-receiver I/Q or CSI feed on this phone.
 
-## Current capability
+## Measurements
 
-USB status works on the connected retail phone. No supported source of simultaneous complex RX0, RX1, RX2 and RX3 pilots has been verified. This is a viewer and input validator. It cannot turn ADB power reports into I/Q or extract baseband data by itself.
+- [Phone signal](https://bailiping.com/lte-antennas/#live) reads Android’s LTE metrics roughly once a second from a USB-connected Xiaomi 15. The device filters the output to RSRP, RSRQ, RSSI, RSSNR, channel and bandwidth. The browser displays the last minute of phone-level readings. Zero is a valid value. Missing readings stay blank. Android may repeat a value between updates.
+- [Saved RX0–RX3](https://bailiping.com/lte-antennas/#saved) opens 36 anonymized Band 38 reports. Each carrier has 18 four-chain reports over 192.5 ms. The [example CSV](example.csv) contains elapsed time, carrier frequency and measurements. It contains no absolute timestamps, device or cell identifiers, location or traffic.
+- [Pilot I/Q](https://bailiping.com/lte-antennas/#pilots) requires a separate authorized source of simultaneous complex samples. There is no verified pilot exporter for this stock phone. “No pilot source” means the reader has no pilot input. “Waiting for Xiaomi pilots” means its input pipe is open but a complete symbol has yet to arrive.
 
-The viewer checks the model and USB functions while a page is visible. “No pilot source” means the reader is checking USB only. “Waiting for Xiaomi pilots” means its input pipe is open and it has yet to receive a complete symbol. The input option alone cannot acquire samples from the phone. It never writes samples to disk, enables the phone logger or changes the radio. Keep USB debugging limited to a trusted laptop.
+The reader checks the phone only in response to local requests. Live data remains on the laptop. The browser clears its history when you disconnect, leave the view or hide the tab. The reader never writes samples to disk, enables the phone logger or changes the radio. Keep USB debugging limited to a trusted laptop.
 
 ## Launch
 
 Download [bridge.py](https://bailiping.com/lte-antennas/bridge.py) and install Python 3 and Android Platform Tools. Attach one Xiaomi 15 by USB and authorize USB debugging on a trusted computer. Run `python3 bridge.py --public-page` and select **Connect live** in the [viewer](https://bailiping.com/lte-antennas/). Allow local network access if asked.
 
-The reader listens on 127.0.0.1 port 8768. The flag `--public-page` allows scripts from https://bailiping.com to read the local status and any supplied symbols. Use that option only if you trust the site. No samples are uploaded. For a fully local view, download the whole viewer folder, run `python3 bridge.py` and visit [the local page](http://127.0.0.1:8768/). Use `python3 bridge.py --check` for one USB check. Stop the foreground process with Ctrl+C.
+The reader listens on 127.0.0.1 port 8768. The flag `--public-page` allows scripts from https://bailiping.com to read the local status, phone-level LTE measurements and any supplied symbols. Use that option only if you trust the site. No samples are uploaded. For a fully local view, download the whole viewer folder, run `python3 bridge.py` and visit [the local page](http://127.0.0.1:8768/). Use `python3 bridge.py --check` for one USB check. Stop the foreground process with Ctrl+C.
 
 ## Pilot input
 

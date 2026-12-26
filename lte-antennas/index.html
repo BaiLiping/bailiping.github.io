@@ -4,18 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:8768; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' http://127.0.0.1:8768; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Xiaomi 15 · LTE Pilot Viewer</title>
-  <meta name="description" content="Inspect phase, magnitude, I and Q on four synchronized Xiaomi 15 LTE receive paths from a compatible pilot source.">
+  <meta name="description" content="Read live LTE signal strength from a Xiaomi 15, compare 36 saved four-path measurements, or inspect complex pilots from a compatible source.">
   <link rel="canonical" href="https://bailiping.com/lte-antennas/">
   <meta property="og:url" content="https://bailiping.com/lte-antennas/">
   <meta property="og:title" content="Xiaomi 15 · LTE Pilot Viewer">
-  <meta property="og:description" content="Inspect phase, magnitude, I and Q on four LTE receive paths using a compatible local pilot source.">
+  <meta property="og:description" content="Explore phone-level LTE signal readings and 36 saved reports from four receive paths.">
   <meta property="og:image" content="https://bailiping.com/assets/home/random-thoughts/lte-antennas.webp">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="viewer.css">
-  <script defer src="viewer.js?v=source-2"></script>
+  <link rel="stylesheet" href="viewer.css?v=signal-1">
+  <script defer src="signal.js?v=signal-1"></script>
+  <script defer src="viewer.js?v=signal-1"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -43,7 +44,47 @@
       </div>
     </header>
     <noscript>Enable JavaScript to check the attached Xiaomi and inspect pilots.</noscript>
-    <section aria-label="Four LTE receive paths">
+    <div id="views" role="group" aria-label="Measurement view">
+      <button data-view="phone" aria-pressed="false">Phone signal</button>
+      <button data-view="saved" aria-pressed="true">Saved RX0–RX3</button>
+      <button data-view="pilots" aria-pressed="false">Pilot I/Q</button>
+    </div>
+    <section id="signals" aria-label="LTE signal measurements">
+      <div class="toolbar" id="savedTools">
+        <div class="group" id="carriers" role="group" aria-label="Downlink frequency">
+          <button aria-pressed="true">2585.2 MHz</button>
+          <button aria-pressed="false">2605.0 MHz</button>
+        </div>
+        <div class="group" id="powerMetrics" role="group" aria-label="Measurement">
+          <button aria-pressed="true">RSRP</button>
+          <button aria-pressed="false">RSRQ</button>
+          <button aria-pressed="false">RSSI</button>
+          <button aria-pressed="false">SINR</button>
+        </div>
+      </div>
+      <div id="phoneTools" hidden>
+        <span id="carrierInfo"></span>
+        <span id="readTime"></span>
+      </div>
+      <div class="paths" id="levels" role="group" aria-label="Signal values"></div>
+      <p id="signalNotice" role="status">Loading the saved measurements…</p>
+      <figure id="signalFigure" hidden>
+        <figcaption id="signalCaption"></figcaption>
+        <svg id="trend" role="img" aria-labelledby="signalCaption"></svg>
+      </figure>
+      <div id="timeline" hidden>
+        <button id="previousReport" aria-label="Previous report"><svg aria-hidden="true"><use href="#step"/></svg></button>
+        <input type="range" min="0" max="17" id="report" value="8" aria-label="Saved report">
+        <button id="nextReport" aria-label="Next report"><svg aria-hidden="true"><use href="#step"/></svg></button>
+        <output for="report" id="counter"></output>
+      </div>
+      <div id="savedInfo">
+        <span>36 saved reports across two carriers · 18 per carrier</span>
+        <a download="lte-band-38.csv" href="example.csv">Download CSV</a>
+      </div>
+      <p id="phoneInfo" hidden>Android reports a single LTE summary for the phone. Select a metric above to see the last minute of readings. The graph clears when you leave this view.</p>
+    </section>
+    <section aria-label="Four LTE receive paths" id="pilots" hidden>
       <div class="toolbar">
         <div id="symbol">LTE downlink pilots</div>
         <div class="group" id="metrics" role="group" aria-label="Pilot component">
@@ -83,10 +124,19 @@
         </details>
       </div>
     </section>
+    <details id="meaning">
+      <summary>What the readings mean<svg aria-hidden="true"><use href="#down"/></svg></summary>
+      <div class="explain">
+        <p><strong>Phone signal</strong> reads the latest LTE values from Android about once a second. Android may repeat a measurement between updates. The chart drops old values after 60 seconds. A dash means Android supplied no valid reading.</p>
+        <p><strong>Saved RX0–RX3</strong> compares the phone’s four receive chains during an earlier Band 38 test. Each carrier has 18 reports spanning 192.5 milliseconds. Tap a point or use the slider to inspect a report. Select a receive path to hide or show it.</p>
+        <p>RSRP measures reference signal power. RSRQ describes reference signal quality. RSSI includes the total received power in the measurement bandwidth. Android reports reference signal-to-noise ratio (RSSNR) for the phone. The saved per-path SINR values compare signal power with interference and noise.</p>
+        <p><strong>Pilot I/Q</strong> needs a separate modem exporter for synchronized complex samples. The power readings contain no recoverable phase.</p>
+      </div>
+    </details>
     <details id="source-code" open>
       <summary>Source code on GitHub<svg aria-hidden="true"><use href="#down"/></svg></summary>
       <div class="explain">
-        <p>The <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/lte-antennas">viewer and local reader</a> check the Xiaomi’s USB connection through ADB. The <a href="https://github.com/BaiLiping/bailiping.github.io/blob/main/lte-antennas/bridge.py">Python reader</a> accepts live pilot samples from a separate modem exporter.</p>
+        <p>The <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/lte-antennas">viewer and local reader</a> use ADB to read the Xiaomi’s <a href="https://developer.android.com/reference/android/telephony/CellSignalStrengthLte">LTE signal summary</a>. The <a href="https://github.com/BaiLiping/bailiping.github.io/blob/main/lte-antennas/bridge.py">Python reader</a> accepts live pilot samples from a separate modem exporter.</p>
         <p>For the 36 saved four-path reports, we used <a href="https://github.com/Fronsipswu/qcom-band-menu">Qualcomm QMI Band Control</a> to decode signal power and quality for RX0–RX3. Its <a href="https://github.com/Fronsipswu/qcom-band-menu/blob/4da72ab90912a54b1384f7009f526884af5e9397/app/binary/qbm_layouts.h#L415-L416">LTE measurement layout</a> covers RSRP, RSRQ and SINR.</p>
         <p>We also checked the saved records with <a href="https://github.com/P1sec/DiagNG">DiagNG</a> and <a href="https://github.com/P1sec/QCSuper">QCSuper</a>. None of these tools supplied live four-channel I/Q or CSI from this phone.</p>
       </div>
@@ -95,18 +145,18 @@
       <summary>Local streaming requirements<svg aria-hidden="true"><use href="#down"/></svg></summary>
       <div class="explain">
         <p>Connect a Xiaomi 15 by USB to the computer showing this page. Enable USB debugging and authorize your computer. You’ll need Python 3 and <a href="https://developer.android.com/tools/releases/platform-tools">Android Platform Tools</a>.</p>
-        <p><a href="bridge.py" download>Download the local reader</a> and run <code>python3 bridge.py --public-page</code> in its folder to check USB status only. Choose <strong>Connect live</strong> here and allow local network access if prompted. If the reader is already running with that option, just choose <strong>Connect live</strong>.</p>
-        <p>Android Debug Bridge (ADB) lets the reader check the USB connection. Getting all four pilot streams requires a separate modem exporter. No compatible exporter has been verified on the stock Xiaomi 15.</p>
-        <p>For live measurements, stop the USB check first. Pipe complete symbols from a compatible exporter to <code>python3 bridge.py --public-page --stdin</code>. See the <a href="README.md">input format</a>. The input option alone cannot acquire samples from the phone. The viewer clears readings after two seconds without a complete symbol.</p>
-        <p>The reader listens on this computer only. It never starts the modem logger, changes network settings, decodes user traffic or saves samples. The browser reads the data locally. Disconnect stops polling. Press Ctrl+C in the terminal to stop the reader.</p>
+        <p><a href="bridge.py" download>Download the local reader</a> and run <code>python3 bridge.py --public-page</code> in its folder to read the phone’s LTE signal summary. Choose <strong>Connect live</strong> here and allow local network access if prompted. If the reader is already running with that option, just choose <strong>Connect live</strong>.</p>
+        <p>Android Debug Bridge (ADB) provides one phone-level reading for each metric. Getting all four pilot streams requires a separate modem exporter. No compatible exporter has been verified on the stock Xiaomi 15.</p>
+        <p>To stream complex pilots, stop the signal reader first. Pipe complete symbols from a compatible exporter to <code>python3 bridge.py --public-page --stdin</code>. See the <a href="README.md">input format</a>. The input option alone cannot acquire samples from the phone. The viewer clears readings after two seconds without a complete symbol.</p>
+        <p>The reader listens on this computer only. It never starts the modem logger, changes network settings, decodes user traffic or saves samples. The browser keeps live values on this computer. The downloadable CSV contains only the anonymized saved example. Disconnect stops polling. Press Ctrl+C in the terminal to stop the reader.</p>
       </div>
     </details>
-    <details>
+    <details id="pilotHelp" hidden>
       <summary>Reading the four receive paths<svg aria-hidden="true"><use href="#down"/></svg></summary>
       <div class="explain">
         <p>RX0–RX3 are the phone’s receiver chains. Each point is one pilot subcarrier. Select a tone to inspect the four complex values together. The chart shows I, Q, linear magnitude or phase wrapped to ±π. A missing phase at zero amplitude is shown as a dash.</p>
         <p>The table compares each chain’s phase with RX0 on the same tone. Interpreting phase differences requires a synchronized, calibrated receiver. The source must preserve that timing. The viewer cannot establish calibration from a stream.</p>
-        <p>Power reports such as RSRP contain no recoverable phase. The viewer excludes them and rejects incomplete symbols. It has no simulated or prerecorded fallback.</p>
+        <p>Power reports such as RSRP contain no recoverable phase. The pilot view rejects incomplete symbols and never substitutes saved power readings for pilot samples.</p>
       </div>
     </details>
   </main>
