@@ -83,6 +83,14 @@
         </details>
       </div>
     </section>
+    <details id="source-code" open>
+      <summary>Source code on GitHub<svg aria-hidden="true"><use href="#down"/></svg></summary>
+      <div class="explain">
+        <p>The <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/lte-antennas">viewer and local reader</a> check the Xiaomi’s USB connection through ADB. The <a href="https://github.com/BaiLiping/bailiping.github.io/blob/main/lte-antennas/bridge.py">Python reader</a> accepts live pilot samples from a separate modem exporter.</p>
+        <p>For the 36 saved four-path reports, we used <a href="https://github.com/Fronsipswu/qcom-band-menu">Qualcomm QMI Band Control</a> to decode signal power and quality for RX0–RX3. Its <a href="https://github.com/Fronsipswu/qcom-band-menu/blob/4da72ab90912a54b1384f7009f526884af5e9397/app/binary/qbm_layouts.h#L415-L416">LTE measurement layout</a> covers RSRP, RSRQ and SINR.</p>
+        <p>We also checked the saved records with <a href="https://github.com/P1sec/DiagNG">DiagNG</a> and <a href="https://github.com/P1sec/QCSuper">QCSuper</a>. None of these tools supplied live four-channel I/Q or CSI from this phone.</p>
+      </div>
+    </details>
     <details id="setup">
       <summary>Local streaming requirements<svg aria-hidden="true"><use href="#down"/></svg></summary>
       <div class="explain">

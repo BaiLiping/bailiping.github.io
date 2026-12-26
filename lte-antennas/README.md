@@ -2,6 +2,14 @@
 
 [Open the LTE Pilot Viewer](https://bailiping.com/lte-antennas/)
 
+## Source code and tools
+
+- [Viewer and local reader](https://github.com/BaiLiping/bailiping.github.io/tree/main/lte-antennas) includes the [Python bridge](https://github.com/BaiLiping/bailiping.github.io/blob/main/lte-antennas/bridge.py) that checks the phone over ADB and accepts externally supplied pilot symbols.
+- [Qualcomm QMI Band Control](https://github.com/Fronsipswu/qcom-band-menu) provided the decoder for RSRP, RSRQ and SINR from the 36 saved four-path reports. The [0xB193 subpacket 0x19 version 66 layout](https://github.com/Fronsipswu/qcom-band-menu/blob/4da72ab90912a54b1384f7009f526884af5e9397/app/binary/qbm_layouts.h#L415-L416) defines the receiver fields.
+- [DiagNG](https://github.com/P1sec/DiagNG) and [QCSuper](https://github.com/P1sec/QCSuper) verified the saved measurement records using their [DiagNG DLF reader](https://github.com/P1sec/DiagNG/blob/4598531ee151f1a454ab474225e8c7fcab1e13b7/src/diagng/protocol/qualcomm/struct/dlf_file.py) and [QCSuper DLF reader](https://github.com/P1sec/QCSuper/blob/57fadc25dd9cc41352eb9688eca28ccaee1fe439/src/qcsuper/inputs/dlf_read.py).
+
+The saved records contain no complex pilot samples. None of these projects has provided a verified live four-receiver I/Q or CSI feed on this phone.
+
 ## Current capability
 
 USB status works on the connected retail phone. No supported source of simultaneous complex RX0, RX1, RX2 and RX3 pilots has been verified. This is a viewer and input validator. It cannot turn ADB power reports into I/Q or extract baseband data by itself.
