@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:8768; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Xiaomi 15 · LTE Pilot Viewer</title>
+  <meta name="description" content="Inspect phase, magnitude, I and Q on four synchronized Xiaomi 15 LTE receive paths from a compatible pilot source.">
+  <link rel="canonical" href="https://bailiping.com/lte-antennas/">
+  <meta property="og:url" content="https://bailiping.com/lte-antennas/">
+  <meta property="og:title" content="Xiaomi 15 · LTE Pilot Viewer">
+  <meta property="og:description" content="Inspect phase, magnitude, I and Q on four LTE receive paths using a compatible local pilot source.">
+  <meta property="og:image" content="https://bailiping.com/assets/home/random-thoughts/lte-antennas.webp">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="viewer.css">
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></symbol>
+    <symbol id="radio" viewBox="0 0 24 24">
+      <path d="M12 12v10M7.75 5.75a6 6 0 0 0 0 8.5m8.5 0a6 6 0 0 0 0-8.5M5 3a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/>
+      <circle cx="12" cy="10" r="1.7" fill="currentColor"/>
+    </symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M1 12Q12 -3 23 12 12 27 1 12Z"/><circle cx="12" cy="12" r="3.1"/></symbol>
+    <symbol id="off" viewBox="0 0 24 24"><path d="m3 3 18 18M9 5Q17 3 23 12q-1 2-4 4M5 8l-4 4q7 10 16 6m-7-8a3.1 3.1 0 0 0 4 4"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m3 8 9 9 9-9"/></symbol>
+    <symbol id="step" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  </svg>
+  <main>
+    <nav>
+      <a href="https://bailiping.com/random-thoughts/"><svg aria-hidden="true"><use href="#back"/></svg>Random Thoughts</a>
+      <span class="source" id="source" role="status">Disconnected</span>
+      <button id="connect" class="primary"><svg aria-hidden="true"><use href="#radio"/></svg><span>Connect live</span></button>
+    </nav>
+    <header>
+      <h1>LTE Pilot Viewer</h1>
+      <div class="summary">
+        <p>Xiaomi 15 <b>·</b> <span id="link">USB unchecked</span></p>
+        <span id="ready">0 of 4 paths</span>
+      </div>
+    </header>
+    <noscript>Enable JavaScript to check the attached Xiaomi and inspect pilots.</noscript>
+    <section aria-label="Four LTE receive paths">
+      <div class="toolbar">
+        <div id="symbol">LTE downlink pilots</div>
+        <div class="group" id="metrics" role="group" aria-label="Pilot component">
+          <button aria-pressed="true">Phase</button>
+          <button aria-pressed="false">Magnitude</button>
+          <button aria-pressed="false">I</button>
+          <button aria-pressed="false">Q</button>
+        </div>
+      </div>
+      <div class="paths" id="paths" role="group" aria-label="Receive paths"></div>
+      <div id="empty" role="status">
+        <svg aria-hidden="true"><use href="#radio"/></svg>
+        <h2 id="message">Waiting for Xiaomi pilots</h2>
+        <p id="reason">Connect the local reader to check your phone.</p>
+        <button id="how">Check the requirements</button>
+      </div>
+      <div id="reading" hidden>
+        <figure>
+          <figcaption id="caption"></figcaption>
+          <svg id="plot" role="img" aria-labelledby="caption" aria-describedby="description"></svg>
+          <span class="sr" id="description"></span>
+        </figure>
+        <div id="player">
+          <button id="hold" class="primary">Pause</button>
+          <button id="prev" aria-label="Previous tone"><svg aria-hidden="true"><use href="#step"/></svg></button>
+          <button id="next" aria-label="Next tone"><svg aria-hidden="true"><use href="#step"/></svg></button>
+          <input type="range" min="0" max="0" id="scrub" aria-label="Pilot tone" value="0">
+          <output for="scrub" id="position"></output>
+        </div>
+        <p id="sample"></p>
+        <details id="numbers">
+          <summary>Selected pilot values<svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <div class="scroll"><table>
+            <thead><tr><th>Path</th><th>I</th><th>Q</th><th>Magnitude</th><th>Phase (rad)</th><th>Phase vs RX0 (rad)</th></tr></thead>
+            <tbody id="values"></tbody>
+          </table></div>
+        </details>
+      </div>
+    </section>
+    <details id="setup">
+      <summary>Local streaming requirements<svg aria-hidden="true"><use href="#down"/></svg></summary>
+      <div class="explain">
+        <p>Connect a Xiaomi 15 by USB to the computer showing this page. Enable USB debugging and authorize your computer. You’ll need Python 3 and <a href="https://developer.android.com/tools/releases/platform-tools">Android Platform Tools</a>.</p>
+        <p><a href="bridge.py" download>Download the local reader</a> and run <code>python3 bridge.py --public-page</code> in its folder. Choose <strong>Connect live</strong> here and allow local network access if prompted. If the reader is already running with that option, just choose <strong>Connect live</strong>.</p>
+        <p>Android Debug Bridge (ADB) lets the reader check the USB connection. Getting all four pilot streams requires a separate modem exporter. No compatible exporter has been verified on the stock Xiaomi 15.</p>
+        <p>With a compatible exporter, pipe complete symbols to <code>python3 bridge.py --public-page --stdin</code>. See the <a href="README.md">input format</a>. The viewer clears readings after two seconds without a complete symbol.</p>
+        <p>The reader listens on this computer only. It never starts the modem logger, changes network settings, decodes user traffic or saves samples. The browser reads the data locally. Disconnect stops polling. Press Ctrl+C in the terminal to stop the reader.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Reading the four receive paths<svg aria-hidden="true"><use href="#down"/></svg></summary>
+      <div class="explain">
+        <p>RX0–RX3 are the phone’s receiver chains. Each point is one pilot subcarrier. Select a tone to inspect the four complex values together. The chart shows I, Q, linear magnitude or phase wrapped to ±π. A missing phase at zero amplitude is shown as a dash.</p>
+        <p>The table compares each chain’s phase with RX0 on the same tone. Interpreting phase differences requires a synchronized, calibrated receiver. The source must preserve that timing. The viewer cannot establish calibration from a stream.</p>
+        <p>Power reports such as RSRP contain no recoverable phase. The viewer excludes them and rejects incomplete symbols. It has no simulated or prerecorded fallback.</p>
+      </div>
+    </details>
+  </main>
+</body>
+</html>

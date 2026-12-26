@@ -1,0 +1,182 @@
+:root {
+  color-scheme: light;
+  --ink: #081e40;
+  --muted: #435570;
+  --line: #cfdae7;
+  --edge: #afc0d5;
+  --navy: #052753;
+  --blue: #005dcc;
+  --pale: #d7eaff;
+
+  font: 16px/1.45 system-ui, sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+* { box-sizing: border-box }
+body, h1, p, figure, button { margin: 0 }
+[hidden], .icons { display: none !important }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+main {
+  width: min(91.5%, 1360px);
+  margin: auto;
+  padding: clamp(12px, 1.55vh, 20px) 0 22px;
+  font-size: clamp(1rem, 1.37vw, 1.265rem);
+  letter-spacing: -.012em;
+}
+button, a, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+button, summary { font: inherit; letter-spacing: inherit; font-weight: 550; color: inherit; transition: background .12s }
+button { padding: 0; border: 0; background: none; min-height: 42px; border-radius: 6px }
+a { color: var(--blue); text-underline-offset: 3px }
+button:disabled { opacity: .48; cursor: default }
+:focus-visible { outline: 3px solid #1977de; outline-offset: 3px }
+svg:not(#plot) {
+  display: block; width: 1.16em; height: 1.16em; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+}
+nav, nav a, button, .summary, .source, .toolbar, .group, .rx-name,
+#player, summary { display: flex; align-items: center }
+button { justify-content: center; gap: .65em }
+button:enabled:hover, summary:hover { background: #f1f6fc }
+nav a { gap: .55em; font-weight: 500; text-decoration: none; min-height: 40px }
+nav a:hover { text-decoration: underline }
+.primary { padding: .35em .93em; color: #fff; background: var(--navy); font-weight: 540 }
+.primary:enabled:hover { background: #104585 }
+#connect svg { width: 1.26em; height: 1.26em }
+.source { margin-left: auto; margin-right: 1.45em; gap: .68em; font-weight: 440; color: var(--muted) }
+.source::before { content: ""; width: .56em; height: .56em; border-radius: 50%; background: #929eac }
+.source[data-state=live]::before { background: #00866c }
+.source[data-state=waiting]::before { background: #c67605 }
+header { padding: clamp(10px, 2.1vh, 23px) .24em clamp(10px, 1.95vh, 20px); border-bottom: 1px solid var(--line) }
+h1 { font-size: clamp(2rem, 3.08vw, 2.85rem); line-height: 1.18; letter-spacing: -.042em; font-weight: 720 }
+.summary, .toolbar, summary { justify-content: space-between; gap: .6em }
+.summary { margin-top: .13em; font-size: 1.055em }
+.summary b { padding: 0 .45em; color: var(--muted); font-weight: inherit }
+.toolbar { padding: clamp(14px, 2.25vh, 24px) 0; flex-wrap: wrap }
+.group { border-radius: 8px; border: 1px solid var(--edge); background: white; font-size: .98em; min-width: 0 }
+.group button { padding: .35em 1.45em; min-width: 0; border-radius: 0; font-weight: 460; line-height: 1.5 }
+.group button + button { border-left: 1px solid var(--edge) }
+.group button:first-child { border-radius: 7px 0 0 7px }
+.group button:last-child { border-radius: 0 7px 7px 0 }
+.group button:only-child { border-radius: 7px }
+#metrics button { width: 5.4em; padding-inline: .5em }
+#metrics button[aria-pressed=true] { color: white; border-color: var(--navy); background: var(--navy); font-weight: 630; border-radius: 7px; box-shadow: 0 0 0 1px var(--navy) }
+.paths { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: .32em 0 clamp(12px, 2vh, 21px); border-bottom: 1px solid var(--line) }
+.paths button {
+  display: block;
+  text-align: left;
+  border-radius: 0;
+  padding: 0 8%;
+  min-width: 0;
+  font-weight: 600;
+}
+.paths button + button { border-left: 1px solid var(--line) }
+.paths button:first-child { padding-left: .48em }
+.paths button:last-child { padding-right: .55em }
+.rx-name { font-size: 1.075em; gap: .68em; min-height: 1.55em }
+.rx-name svg:last-child { margin-left: auto; width: 1.08em; color: var(--muted) }
+.rx-name svg:first-child { width: 1.05em; height: 1.05em; stroke: none }
+.value { display: flex; gap: .5em; align-items: baseline; margin-top: .28em; white-space: nowrap; padding-left: .14em }
+.value strong { font-variant-numeric: tabular-nums; font-size: clamp(1.7rem, 3vw, 2.8rem); line-height: 1.21; letter-spacing: -.045em; font-weight: 680 }
+.value small { font-size: 1.17em; color: var(--muted); font-weight: 440 }
+.paths button[aria-pressed=false], .paths button:disabled { color: #62728b; opacity: 1 }
+.paths button[aria-pressed=false] svg:first-child, .paths button:disabled svg:first-child { filter: grayscale(1); opacity: .52 }
+.paths button:disabled .rx-name svg:last-child { visibility: hidden }
+figcaption { margin-top: clamp(11px, 1.5vh, 17px); color: #344968; font-weight: 460 }
+#plot {
+  display: block;
+  width: 100%; height: clamp(245px, 36vh, 430px);
+  color: #344968; fill: currentColor;
+  font-size: clamp(13px, 1.125vw, 17px);
+  font-variant-numeric: tabular-nums;
+  overflow: visible;
+}
+
+#plot text { user-select: none; pointer-events: none }
+#player { gap: .85em; font-variant-numeric: tabular-nums; margin: clamp(10px, 1.8vh, 18px) 0 clamp(15px, 2.5vh, 28px) }
+#player button { min-width: 42px }
+#player svg { width: 1.26em; height: 1.26em }
+#prev svg { transform: rotate(180deg) }
+#scrub { min-width: 0; flex: 1; cursor: pointer; height: 36px; accent-color: var(--navy); margin: 0 }
+#position { text-align: right; min-width: 7.3em }
+details { border-top: 1px solid var(--line) }
+details:last-child { border-bottom: 1px solid var(--line) }
+summary { padding: .58em .3em .58em 0; font-size: 1.02em; list-style: none }
+summary::-webkit-details-marker { display: none }
+details[open] summary svg { transform: rotate(180deg) }
+.explain { max-width: 81ch; font-size: clamp(.98rem, 1.25vw, 1.14rem); color: var(--muted); padding: .3em .2em .9em; line-height: 1.6 }
+.explain p { margin-bottom: .72em }
+code { font-size: .92em; padding: 2px 5px; background: #edf3fa; border-radius: 4px; color: var(--ink); overflow-wrap: anywhere }
+@media (max-width: 940px) {
+  main { width: 94% }
+  .group button { padding-inline: .95em }
+  .paths button { padding: 0 5% }
+  .value { gap: .34em }
+  .value small { font-size: 1em }
+  #metrics button { width: 4.7em }
+}
+@media (max-width: 740px) {
+  main { width: 92%; font-size: .94rem }
+  nav { flex-wrap: wrap; row-gap: 4px }
+  nav a { gap: .32em; font-size: .95em }
+  #connect { padding-inline: .75em; margin-left: auto; gap: .46em }
+  .source { order: 3; width: 100%; margin: .4em 0 0; font-size: .92em; gap: .47em }
+  h1 { font-size: clamp(1.68rem, 6.8vw, 2rem) }
+  header { padding: 5px 0 11px }
+  .summary { font-size: .9em; flex-wrap: wrap; gap: 0 1em; margin-top: .24em }
+  .summary b { padding: 0 .11em }
+  .toolbar { padding: 14px 0 10px; gap: 10px }
+  .group { width: 100% }
+  .group button, #metrics button { flex: 1; padding-inline: .3em; font-size: 1em; min-height: 39px }
+  .paths { grid-template-columns: repeat(2, 1fr); gap: 0; padding: 0 0 7px }
+  .paths button, .paths button:first-child, .paths button:last-child { padding: 6px 9% }
+  .paths button:nth-child(odd) { border-left: 0; padding-left: 2% }
+  .paths button:nth-child(even) { padding-right: 2% }
+  .rx-name { font-size: 1em; gap: .44em }
+  .rx-name svg:last-child { width: 1.25em; height: 1.25em }
+  .value { margin-top: .08em; padding-left: 0 }
+  .value strong { font-size: clamp(1.38rem, 6.2vw, 1.74rem) }
+  figcaption { font-size: .94em }
+  #plot { height: clamp(225px, 31vh, 350px); font-size: 12px }
+  #player { gap: .3em; margin: 8px 0 16px; font-size: .92em }
+  #player button { padding: 0; min-width: 36px }
+  #position { min-width: 6.84em }
+  summary { min-height: 48px }
+}
+@media (max-width: 375px) {
+  main { font-size: .86rem }
+  #position { font-size: .95em }
+  #connect { padding-inline: .52em }
+}
+#ready { color: var(--muted); font-variant-numeric: tabular-nums }
+#symbol { color: #344968; font-weight: 500; font-size: .95em }
+#metrics button:nth-child(2) { width: 7em }
+#metrics button:nth-child(n+3) { width: 3.4em }
+#empty {
+  min-height: clamp(258px, 38vh, 430px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(20px, 4vh, 52px) 2%;
+}
+#empty svg { color: #36567a; width: 2em; height: 2em; margin-bottom: .85em; stroke-width: 1.6 }
+h2 { font-size: 1.36em; letter-spacing: -.025em; font-weight: 670; margin: 0 0 .36em }
+#reason { color: var(--muted); max-width: 58ch; font-size: .97em; margin: 0 auto .65em; line-height: 1.55 }
+#how { color: var(--blue); padding: 0 .6em; font-size: .94em }
+#sample { margin: 0 0 1.2em; color: var(--muted); font-size: .88em }
+#numbers { border-bottom: 0 }
+.scroll { overflow-x: auto; margin: .5em 0 1.25em }
+table { width: 100%; font-size: .92em; text-align: right; border-collapse: collapse; font-variant-numeric: tabular-nums }
+th, td { padding: .5em; border-bottom: 1px solid var(--line); white-space: nowrap }
+th:first-child { text-align: left }
+#plot { cursor: crosshair; touch-action: pan-y }
+#hold { min-width: 5.3em }
+@media (max-width: 740px) {
+  #hold { min-width: 4.7em !important }
+  #symbol { font-size: .94em }
+  #position { min-width: 5.5em }
+  #empty { min-height: 255px }
+  .summary { gap: .3em }
+  #metrics button:nth-child(2) { flex: 1.62 }
+}
