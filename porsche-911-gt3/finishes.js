@@ -559,6 +559,17 @@ const paint = `
   reflectedLight.indirectDiffuse *= 1.-.65*creaseShade*cornerMask;
   illumination = mix(illumination,topBankLight,cornerMask);
 
+  // A pair of narrow overhead panels run lengthwise above the
+  // front fenders. Their reflections taper across the bonnet crown
+  // and disappear when the surface rolls over the headlamp openings.
+  float forward = smoothstep(770.,1280.,body.x)*(1.-smoothstep(1930.,2230.,body.x));
+  float wingCrown = smoothstep(.54,.91,n.y)*smoothstep(310.,610.,abs(body.z));
+  float ceilingEdge = abs(abs(top.y)-.64);
+  float dif = min(.086,.5*fwidth(ceilingEdge));
+  float overheadBank = (1.-smoothstep(.021,.12+dif,ceilingEdge)) * smoothstep(.15,.43,ray.y);
+  float daylight = smoothstep(.0,.28,ray.y)*(1.-smoothstep(.68,.96,ray.y));
+  illumination += gt3Panels.x*forward*wingCrown*(.046*daylight+.22*overheadBank)
+                * (.45+.55*(1.-facing));
   // Reflection of the outboard mirror housing.
   float closed = gt3Panels.x * (p.z < 0. ? gt3Panels.y : gt3Panels.z);
   vec3 mirrorRadius = vec3(161.,146.,139.);
@@ -685,6 +696,13 @@ function pane(quarter, doorPane, rear) {
         strength *= 1.-.96*back;
       `}
     `}
+    ${!side && !rear ? `
+      // The windscreen sees the upper diffusers through its upper
+      // half. Preserve an unobstructed view from the driver's seat.
+      float archFall = smoothstep(853.,1249.,p.y);
+      strength += .082*archFall*smoothstep(.03,.61,ray.y)*(1.-smoothstep(.3,.8,ray.z));
+      extraAlpha += .10*archFall;
+    ` : ''}
     float exterior = gt3Panels.w;
     paneAlpha += exterior*(1.-paneAlpha)*min(.86,extraAlpha)*smoothstep(.05,.125,diffuseColor.a);
     vec3 paneRadiance = totalSpecular * ${side ? '.08' : '.175'} + strength*vec3(.72,.884,1.05);

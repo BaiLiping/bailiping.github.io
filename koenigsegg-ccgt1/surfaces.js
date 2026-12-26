@@ -208,8 +208,15 @@ function finishWeave(m, light) {
   const compile = m.onBeforeCompile;
   const key = m.customProgramCacheKey();
   const inlet = /^Carbon inlet/i.test(m.name);
+  const blade = /^Carbon_twill_(rocker|splitter)$/.test(m.name);
+  if (blade) {
+    m.metalness = .38;
+    m.roughness = .31;
+    m.clearcoat = .54;
+    m.clearcoatRoughness = .15;
+  }
   const rear = /^Carbon_twill_(valance|fence|wing)$/.test(m.name);
-  m.customProgramCacheKey = () => key + (light ? '|ghost' : inlet ? '|chevron' : rear ? '|rear-carbon' : '|carbon');
+  m.customProgramCacheKey = () => key + (light ? '|ghost' : blade ? '|blade-twill' : inlet ? '|chevron' : rear ? '|rear-carbon' : '|carbon');
   m.onBeforeCompile = function(shader, renderer) {
     compile.call(this, shader, renderer);
     shader.vertexShader = 'varying vec3 strand;\n' +
@@ -219,6 +226,7 @@ function finishWeave(m, light) {
         #include <roughnessmap_fragment>
         {
           vec2 uvTow = vec2(strand.x + strand.y * .67, strand.z - strand.y * .75);
+          ${blade ? 'uvTow = vec2(strand.x*.83, strand.z*.76 - strand.y*.86);' : ''}
           ${inlet ? 'uvTow = vec2(strand.x*.83 + strand.y*.55, abs(strand.z)*.74 - strand.y*.43);' : ''}
           ${rear ? 'uvTow = vec2(strand.x*.64 + strand.y*.66, strand.z*.63);' : ''}
           float detail = 1. - smoothstep(.18, .90, length(fwidth(uvTow)));
@@ -226,8 +234,8 @@ function finishWeave(m, light) {
           float thread = smoothstep(-.30,.30,sin(.5*reps.x)*cos(.5*reps.y));
           float tow = (mix(.6 * sin(reps.y), sin(reps.x), thread) + .34 * cos(.5*reps.x)) * detail;
           ${inlet ? 'tow = (.75*sin(reps.x) + .25*sin(reps.y)*cos(.5*reps.x))*detail;' : ''}
-          diffuseColor.rgb *= 1. + tow * ${light ? '.079' : inlet || rear ? '.71' : '.55'};
-          roughnessFactor = clamp(roughnessFactor + tow * ${light ? '.026' : rear ? '.20' : '.14'}, .05, 1.);
+          diffuseColor.rgb *= 1. + tow * ${light ? '.079' : blade ? '.84' : inlet || rear ? '.71' : '.55'};
+          roughnessFactor = clamp(roughnessFactor + tow * ${light ? '.026' : blade ? '.18' : rear ? '.20' : '.14'}, .05, 1.);
         }`);
   };
 }

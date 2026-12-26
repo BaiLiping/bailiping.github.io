@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#koenigsegg-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './ccgt1.glb?v=59448060de21';
+    const modelFile = overrideModel || './ccgt1.glb?v=0c2d91b3d7c6';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -19,14 +19,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2026 Koenigsegg CCGT1">
   <meta property="og:url" content="https://bailiping.com/koenigsegg-ccgt1/">
-  <meta property="og:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=ec99f18394">
+  <meta property="og:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=fc44e39fad">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2026 Koenigsegg CCGT1 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2026 Koenigsegg CCGT1">
-  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=ec99f18394">
+  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-ccgt1/preview.jpg?v=fc44e39fad">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2026 Koenigsegg CCGT1 3D model">
   <link rel="canonical" href="https://bailiping.com/koenigsegg-ccgt1/" />
   <link rel="icon" href="/favicon.ico" />
@@ -178,7 +178,7 @@
             <a href="https://www.roadandtrack.com/new-cars/car-technology/a27029039/koenigsegg-jesko-engine-explained/">V8 assembly photographs · Road &amp; Track</a><br>
             <a href="https://www.koenigsegg.com/triplex">Triplex suspension · Koenigsegg</a><br>
             <a href="https://supercarblondie.com/koenigsegg-ccgt1-supercar-blondie-review/">CCGT1 engine bay · Supercar Blondie</a><br>
-            <a href="#rear">Rear three-quarter view</a> · <a href="./ccgt1.glb?v=59448060de21" download>Download GLB</a> · <a href="./source/CCGT1.blend?v=989c1f8cb952" download>Blender master</a>
+            <a href="#rear">Rear three-quarter view</a> · <a href="./ccgt1.glb?v=0c2d91b3d7c6" download>Download GLB</a> · <a href="./source/CCGT1.blend?v=d084aceeb2e6" download>Blender master</a>
           </div></details>
         </section>
       </details>
@@ -190,7 +190,7 @@
     import { studioLights, createStudioFloor, backdrop } from './lighting.js?v=ccgt1-7';
     import { inspector, description as gearDescription } from './drive.js?v=ccgt1-7';
     import { doorHinges, rearLifts } from './hinges.js?v=ccgt1-7';
-    import { finishSurfaces } from './surfaces.js?v=c69d0abe7c8c';
+    import { finishSurfaces } from './surfaces.js?v=9e37af87d491';
     import * as THREE from './vendor/three-r170.js?v=ccgt1-7';
     const { GLTFLoader, DRACOLoader } = THREE;
     const MODEL_URL = modelFile;

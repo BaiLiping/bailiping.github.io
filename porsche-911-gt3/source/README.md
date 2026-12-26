@@ -18,7 +18,8 @@ python3 ../assets/car-detail/porsche-openings/nose.py upper.glb nose.glb
 python3 source/surface.py nose.glb front.glb
 python3 source/coachwork.py front.glb pre-contact.glb
 python3 ../assets/car-detail/bake-contact.py pre-contact.glb shaded.glb
-python3 source/optics.py gt3 shaded.glb porsche_911_gt3_992_2.glb
+python3 source/optics.py gt3 shaded.glb lamps.glb
+python3 source/light_guides.py gt3 lamps.glb porsche_911_gt3_992_2.glb
 python3 source/check_front.py porsche_911_gt3_992_2.glb
 python3 source/check_rear.py porsche_911_gt3_992_2.glb
 ```
@@ -64,7 +65,7 @@ The [first studio view](https://bailiping.com/porsche-911-gt3/?frame=0&compare=1
 
 ## Rear bodywork and side profile
 
-[coachwork.py](coachwork.py) reads the unshaded `front.glb` and checks its SHA-256 digest. It works in millimeters, with X forward, Y left and Z up. It writes replacement surfaces in the local coordinates of the original pivots. To edit this pass alone, keep `front.glb` and rerun the last five commands.
+[coachwork.py](coachwork.py) reads the unshaded `front.glb` and checks its SHA-256 digest. It works in millimeters, with X forward, Y left and Z up. It writes replacement surfaces in the local coordinates of the original pivots. To edit this pass alone, keep `front.glb` and rerun the last six commands.
 
 - [quarters.py](quarters.py) fits a smooth cubic spline across each rear fender. The window sill, door cut, wheel opening and lamp sweep share this surface. Transverse sections control the roll from the rear pillars out over the tires. [fastback.py](fastback.py) adjusts the roof rails, rear glass rise and plan view. [glazing.py](glazing.py) follows the opening with the panes, black surround and heater wires.
 - [flanks.py](flanks.py), [flanks_profile.py](flanks_profile.py), [flanks_glass.py](flanks_glass.py) and [flanks_mirrors.py](flanks_mirrors.py) fit the doors, sills, windshield, side glass, handles and mirrors.
@@ -85,9 +86,23 @@ Run [optics.py](optics.py) after the visibility bake. To edit this final pass on
 
 ```sh
 git show bcaa8fee9:porsche-911-gt3/porsche_911_gt3_992_2.glb > shaded.glb
-python3 porsche-911-gt3/source/optics.py gt3 shaded.glb gt3.glb
+python3 porsche-911-gt3/source/optics.py gt3 shaded.glb lamps.glb
+python3 porsche-911-gt3/source/light_guides.py gt3 lamps.glb gt3.glb
 ```
 
 [Front view 21](../?frame=21&compare=1#porsche-views) sets the rounded projector rim and running-light spacing. Check the depth of the central optic and the trailing marks from [view 0](../?frame=0&compare=1#porsche-views) and [view 18](../?frame=18&compare=1#porsche-views). The bowls, glass coating and castings behind the cover are inferred. Their reflections depend on the viewer lighting.
 
 [Profile 3](../?frame=3&compare=1#porsche-views) and [profile 16](../?frame=16&compare=1#porsche-views) show how the brake discs and calipers sit behind the spokes. The viewer retains its black wheels and yellow ceramic brake calipers. Porsche's configurator shows the silver and red combination. The rotor now has dark through-bores and a vented outer edge. The 64 ventilation vanes, piston reliefs and bleed fittings are visual estimates. Each rotor turns with the corresponding wheel. The bridge details stay on the upright.
+
+## Fitting the light guides
+
+[light_guides.py](light_guides.py) fits a continuous extrusion to each half of the four-point signature described in [Porsche’s design notes](https://newsroom.porsche.com/en/press-kits/911-GT3/Aerodynamics-and-design.html). Each end widens into a pad and has two thin returns set back in the housing. The GT3 keeps its existing opening, clear outer cover and moving assemblies. The viewer adds reflections across the windscreen, lens and fender crowns.
+
+To run this step alone from the site root, use the shaded optics from the previous revision.
+
+```sh
+git show c710f37:porsche-911-gt3/porsche_911_gt3_992_2.glb > lamps.glb
+python3 porsche-911-gt3/source/light_guides.py gt3 lamps.glb gt3.glb
+```
+
+[Front view 21](../?frame=21&compare=1#porsche-views) sets the driver-side pad locations. Four centroids of bright pixels in a 100 × 95 window beginning at (1313, 611) were checked at 2048 × 1152. Median offset from the configurator image fell from 2.39 to 0.61 pixels. The largest fell from 4.20 to 0.87 pixels. The test divides the crop 50 pixels across and 40 pixels down, then uses pixels with all three RGB values above 206. Brightness and camera registration affect this measurement. It measures the light signature only. The cover curvature, internal refraction and reflector depth remain approximations.

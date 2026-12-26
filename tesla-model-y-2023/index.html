@@ -17,7 +17,7 @@
     window.addEventListener('hashchange', openTechnicalBookmark);
     if (location.hash === '#tesla-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './model-y.glb?v=0e8195583ccd';
+    const modelFile = overrideModel || './model-y.glb?v=14ae08e67336';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -28,14 +28,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2023 Tesla Model Y">
   <meta property="og:url" content="https://bailiping.com/tesla-model-y-2023/">
-  <meta property="og:image" content="https://bailiping.com/tesla-model-y-2023/preview.jpg?v=5187235d5d">
+  <meta property="og:image" content="https://bailiping.com/tesla-model-y-2023/preview.jpg?v=0fc654b35f">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2023 Tesla Model Y 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2023 Tesla Model Y">
-  <meta name="twitter:image" content="https://bailiping.com/tesla-model-y-2023/preview.jpg?v=5187235d5d">
+  <meta name="twitter:image" content="https://bailiping.com/tesla-model-y-2023/preview.jpg?v=0fc654b35f">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2023 Tesla Model Y 3D model">
   <link rel="canonical" href="https://bailiping.com/tesla-model-y-2023/" />
   <link rel="icon" href="/favicon.ico" />
@@ -87,7 +87,7 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 2023 Tesla Model Y"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=5187235d5d" width="1200" height="630" alt="Front three-quarter view of the 2023 Tesla Model Y 3D model" decoding="async">
+    <img src="./preview.jpg?v=0fc654b35f" width="1200" height="630" alt="Front three-quarter view of the 2023 Tesla Model Y 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
 
@@ -126,7 +126,7 @@
             <a href="./benchmark.html">Photo benchmark and factory measurements</a><br>
             <a href="https://www.carla.se/bil/tesla-model-y-2023-daanvk29io6g00dg9r90">2023 blue studio car · Carla / Spinio</a><br>
             <a href="https://static.nhtsa.gov/odi/tsbs/2023/MC-10247399-9999.pdf#page=264">2023 Model Y Owner’s Manual · Dimensions (PDF)</a><br>
-            <a href="model-y.glb?v=0e8195583ccd" download>Refined 3D model (GLB)</a><br>
+            <a href="model-y.glb?v=14ae08e67336" download>Refined 3D model (GLB)</a><br>
             <a href="editable-model.zip" download>Base Blender model and exporter</a><br>
             <a href="exterior-refinement.zip" download>Exterior refinement scripts</a><br>
             <a href="./mechanical-source.zip?v=d15907b33ed3" download>Drive unit and wiring scripts</a><br>
@@ -559,7 +559,7 @@
                 }
                 if (NAME_PATTERNS.paintMatRe.test(shared.name)) {
                   shared.envMap = scene.environment;
-                  shared.envMapIntensity = 2.40;
+                  shared.envMapIntensity = 2.07;
                   shared.customProgramCacheKey = () => 'modely-coat';
                   shared.onBeforeCompile = shader => {
                     // Occlusion carried by the panel vertices also attenuates
@@ -586,7 +586,7 @@
                   shared.transparent = true;
                   shared.depthWrite = false;
                   shared.color.setRGB(0.006, 0.010, 0.015);
-                  shared.opacity = roofPane ? 0.96 : rearPrivacy ? 0.80 : doorPane ? 0.49 : 0.55;
+                  shared.opacity = roofPane ? 0.955 : rearPrivacy ? 0.847 : doorPane ? 0.595 : 0.56;
                   shared.roughness = roofPane ? 0.06 : 0.085;
                   shared.clearcoat = 0.62;
                   shared.clearcoatRoughness = 0.04;
@@ -594,7 +594,7 @@
                   shared.userData.cabinOpacity = roofPane ? 0.36 : rearPrivacy ? 0.32 : 0.22;
                   shared.envMap = scene.environment;
                   shared.envMapRotation.copy(scene.environmentRotation);
-                  shared.envMapIntensity = roofPane ? 0.42 : rearPrivacy ? 0.62 : 0.76;
+                  shared.envMapIntensity = roofPane ? 0.39 : rearPrivacy ? 0.52 : 0.57;
                   shared.customProgramCacheKey = () => 'modely-window-fresnel';
                   shared.onBeforeCompile = shader => {
                     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
@@ -602,7 +602,12 @@
                       float grazing = pow(1.0 - facing, 5.0);
                       float paneAlpha = mix(diffuseColor.a, 1.0, grazing * smoothstep(0.1,0.4,diffuseColor.a));
                       vec3 reflection = totalSpecular + clearcoatSpecularDirect + clearcoatSpecularIndirect;
+                      // Preserve the soft blue-green tint of the laminated windshield.
                       vec3 transmittedTint = totalDiffuse * diffuseColor.a;
+                      vec3 ray = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal),viewMatrix);
+                      float high = smoothstep(.20,.94,ray.y);
+                      transmittedTint += vec3(.007,.015,.017) * high * diffuseColor.a;
+                      reflection *= mix(.69,1.,grazing);
                       gl_FragColor = vec4((transmittedTint + reflection * smoothstep(0.05,0.30,diffuseColor.a)) /
                         max(paneAlpha, 0.05), paneAlpha);
                     `);

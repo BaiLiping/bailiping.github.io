@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#chevrolet-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './corvette_zr1x_2027.glb?v=019cb1f384d3';
+    const modelFile = overrideModel || './corvette_zr1x_2027.glb?v=4deaff43358c';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -18,14 +18,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2027 Chevrolet Corvette ZR1X">
   <meta property="og:url" content="https://bailiping.com/chevrolet-corvette-zr1x/">
-  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=fa22180550">
+  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=49d781e9ec">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2027 Chevrolet Corvette ZR1X 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2027 Chevrolet Corvette ZR1X">
-  <meta name="twitter:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=fa22180550">
+  <meta name="twitter:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=49d781e9ec">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2027 Chevrolet Corvette ZR1X 3D model">
   <link rel="canonical" href="https://bailiping.com/chevrolet-corvette-zr1x/" />
   <link rel="icon" href="/favicon.ico" />
@@ -71,7 +71,7 @@
   <canvas id="stage" aria-describedby="drag-hint" tabindex="0" aria-label="Interactive 3D Corvette ZR1X. Use arrow keys to orbit, and plus or minus to zoom."></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader">
-    <img id="model-preview" src="./preview.jpg?v=fa22180550" alt="Front three-quarter view of the Torch Red ZR1X model" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+    <img id="model-preview" src="./preview.jpg?v=49d781e9ec" alt="Front three-quarter view of the Torch Red ZR1X model" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -119,7 +119,7 @@
             <a href="./cameras.json?v=8a2ecb2ae082">Saved photo cameras</a><br>
             <a href="./editable-zr1x.zip" download>Original Blender model and build scripts</a><br>
             <a href="./exterior-source.zip?v=febe051a0a44" download>Exterior refinement scripts and fit checks</a><br>
-            <a href="./mechanical-source.zip?v=eff627b90664" download>Mechanical detail scripts</a> · <a href="./wheel-finish.py" download>Wheel and cabin refinement script</a> · <a href="./corvette_zr1x_2027.glb?v=019cb1f384d3" download>Download GLB</a>
+            <a href="./mechanical-source.zip?v=eff627b90664" download>Mechanical detail scripts</a> · <a href="./wheel-finish.py" download>Wheel and cabin refinement script</a> · <a href="./nose-fit.py" download>Front fascia script</a> · <a href="./corvette_zr1x_2027.glb?v=4deaff43358c" download>Download GLB</a>
           </div></details>
         </section>
       </details>
@@ -742,7 +742,7 @@
                   shared.envMap = scene.environment;
                   shared.envMapRotation.copy(scene.environmentRotation);
                   shared.envMapIntensity = 1.45;
-                  shared.customProgramCacheKey = () => 'zr1x-headlight-clear-cover-v1';
+                  shared.customProgramCacheKey = () => 'zr1x-headlight-clear-cover-v2';
                   shared.onBeforeCompile = (shader) => {
                     shader.fragmentShader = shader.fragmentShader.replace(
                       '#include <opaque_fragment>',
@@ -751,8 +751,17 @@
                       vec3 lensSpec = totalSpecular + clearcoatSpecularDirect + clearcoatSpecularIndirect;
                       float specLuma = max( max( lensSpec.r, lensSpec.g ), lensSpec.b );
                       float xrayScale = smoothstep( 0.0, 0.08, diffuseColor.a );
-                      float coverAlpha = clamp( diffuseColor.a + ( 0.20 * lensFresnel + 0.49 * specLuma ) * xrayScale, diffuseColor.a, 0.82 );
+                      // Curved covers catch the tall side bank, while the
+                      // upper edge reflects the white ceiling in a low view.
+                      vec3 reflected = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+                      float grazing = 1. - smoothstep(.10,.71,lensNdotV);
+                      float sky = smoothstep(-.4,.51,reflected.y);
+                      float wall = 1. - smoothstep(.16,.66,abs(reflected.y-.36));
+                      float bank = smoothstep(.28,.92,abs(reflected.z)) * wall;
+                      float coverAlpha = clamp(diffuseColor.a + ( .27*lensFresnel + .49*specLuma + .095*grazing + .14*bank ) * xrayScale, diffuseColor.a, .82 );
                       vec3 coverColor = ( totalDiffuse * diffuseColor.a + ( lensSpec * 0.73 + vec3( 0.70, 0.78, 0.88 ) * ( 0.11 * lensFresnel ) ) * xrayScale ) / max( coverAlpha, 0.06 );
+                      coverColor += vec3(.90,.947,1.) * xrayScale *
+                        (.042*sky + .147*bank + .11*grazing*(.5+.5*sky)) / max(coverAlpha,.06);
                       gl_FragColor = vec4( coverColor, coverAlpha );`
                     );
                   };
@@ -767,6 +776,10 @@
                   shared.envMap = scene.environment;
                   shared.envMapIntensity = 2.75;
                   shared.roughness = .54;
+                }
+                if (shared.name === 'Satin graphite front bridge') {
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = 2.45;
                 }
                 const paint = shared.name === 'Mat_Torch_Red_GKZ';
                 if (paint || shared.vertexColors) {

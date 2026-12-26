@@ -142,6 +142,20 @@ def bake(src, dst):
         if name == "body":
             # Avoid projecting the dark cavity through a two-sided sheet.
             contact = np.minimum(contact, trace(positions, -normals, faces, reach)) * 0.95
+            # The cooler mouths have a deeper cavity than the 115 mm
+            # short-range trace. Sample a second visibility radius on the
+            # side returns, fading back to the short trace at the windows.
+            x, y, z = (positions / units).T
+            def feather(t):
+                t = np.clip(t, 0, 1)
+                return t * t * (3 - 2 * t)
+            mask = (feather((abs(z) - .68) / .055) * feather((x + 1.03) / .12)
+                    * feather((.36 - x) / .49) * feather((y - .118) / .09)
+                    * feather((.765 - y) / .15))
+            long_reach = .38 * units
+            distant = np.minimum(trace(positions, normals, faces, long_reach),
+                                 trace(positions, -normals, faces, long_reach))
+            contact += mask * np.clip(distant - contact, 0, .52) * 1.24
         # Do not freeze the shadow of the stationary case on a rotating tooth.
         contact = np.clip(contact * (0.74 if name == "train" else 1.13), 0, 1)
         assert np.isfinite(contact).all()

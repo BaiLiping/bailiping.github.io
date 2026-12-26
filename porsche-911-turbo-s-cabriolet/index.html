@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#porsche-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './porsche.glb?v=5cdea4b96960';
+    const modelFile = overrideModel || './porsche.glb?v=15394d01f92f';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -19,14 +19,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2027 Porsche 911 Turbo S Cabriolet (992.2)">
   <meta property="og:url" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/">
-  <meta property="og:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/preview.jpg?v=35a403ff60">
+  <meta property="og:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/preview.jpg?v=b4f0bc79a2">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2027 Porsche 911 Turbo S Cabriolet (992.2) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2027 Porsche 911 Turbo S Cabriolet (992.2)">
-  <meta name="twitter:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/preview.jpg?v=35a403ff60">
+  <meta name="twitter:image" content="https://bailiping.com/porsche-911-turbo-s-cabriolet/preview.jpg?v=b4f0bc79a2">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2027 Porsche 911 Turbo S Cabriolet (992.2) 3D model">
   <link rel="canonical" href="https://bailiping.com/porsche-911-turbo-s-cabriolet/" />
   <link rel="icon" href="/favicon.ico" />
@@ -83,7 +83,7 @@
   <canvas id="stage" tabindex="0" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 2027 Porsche 911 Turbo S Cabriolet"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=35a403ff60" width="1200" height="630" alt="Front three-quarter view of the 2027 Porsche 911 Turbo S Cabriolet (992.2) 3D model" decoding="async">
+    <img src="./preview.jpg?v=b4f0bc79a2" width="1200" height="630" alt="Front three-quarter view of the 2027 Porsche 911 Turbo S Cabriolet (992.2) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -119,7 +119,7 @@
           </details>
           <details class="notes"><summary>Model references</summary><div class="sources">
             <p>This 992.2 Turbo S Cabriolet pairs Gentian Blue Metallic (1A) with the blue fabric roof (7V). Porsche’s <a href="?frame=62#porsche-views">high rear view</a> and <a href="?frame=63#porsche-views">side profile</a> show this combination. The other exterior photos show the black roof. The studio finish approximates the paint in these photos and varies with the viewing angle. The dimensions follow the October 2025 EU technical sheet. Trim and model years vary by market. The internal PDK gears use earlier 992.1 diagrams as a guide. The engine castings, wiring, concealed brake parts and seat contours are approximate.</p>
-            <a href="./source/turbo-s-cabriolet.blend?v=d27523d296bd" download>Base Blender model</a> · <a href="./porsche.glb?v=5cdea4b96960" download>GLB</a> · <a href="./source/rebuild.zip?v=2e121cac04f5" download>Rebuild source</a> · <a href="./source/curve-review.json?v=e7ac9a153932">Silhouette measurements</a> · <a href="./review.html">Earlier black-roof review</a><br>
+            <a href="./source/turbo-s-cabriolet.blend?v=d27523d296bd" download>Base Blender model</a> · <a href="./porsche.glb?v=15394d01f92f" download>GLB</a> · <a href="./source/rebuild.zip?v=2e121cac04f5" download>Rebuild source</a> · <a href="./source/curve-review.json?v=e7ac9a153932">Silhouette measurements</a> · <a href="./review.html">Earlier black-roof review</a><br>
             <a href="#rear">Rear three-quarter view</a> · <a href="?frame=63&amp;compare=1#porsche-views">Compare side profile</a> · <a href="?frame=62&amp;compare=1#porsche-views">Compare rear three-quarter</a> · <a href="https://configurator.porsche.com/en-US/mode/model/992652?options=1A.7V&amp;viz-mode=3d&amp;prs-environment=Whiteroom+Porsche">Compare on Porsche’s configurator</a><br>
             <a href="https://newsroom.porsche.com/en/press-kits/pfv-porsche-911-turbo-s.html">911 Turbo S Press Kit &amp; Powertrain Illustrations · Porsche Newsroom</a><br>
             <a href="https://newsroom.porsche.com/dam/jcr%3Aba520cc9-70d6-4b3b-91f0-514c4b1aa3c7/pag-911-turbo-s-cabriolet-en.pdf">911 Turbo S Cabriolet Technical Data · Porsche AG (PDF)</a><br>
@@ -942,7 +942,7 @@
                   shared.envMap = scene.environment;
                   shared.envMapRotation.copy(scene.environmentRotation);
                   shared.envMapIntensity = 0.97;
-                  shared.customProgramCacheKey = () => backlight ? 'tsc-backlight' : 'tsc-window-fresnel';
+                  shared.customProgramCacheKey = () => backlight ? 'tsc-backlight' : 'tsc-window-fresnel-2';
                   shared.onBeforeCompile = shader => {
                     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
                       float facing = saturate(abs(dot(geometryNormal,geometryViewDir)));
@@ -967,7 +967,16 @@
                         float windscreen = smoothstep(.15,.55,abs(glazingN.x));
                         float screen = exp(-8.*(panelRay.z+.18)*(panelRay.z+.18));
                         float scatter = .004 + .014*canopy + windscreen*canopy*(.007+.031*screen);
-                        reflection *= 1.-.42*windscreen;
+                        // The side flags meet the glazing below the taller
+                        // roof panel. Let its reflection trail away on the
+                        // near edge while retaining detail on the far edge.
+                        float panelFall = smoothstep(-.52,.62,panelRay.z);
+                        float sideCanopy = (1.-windscreen)*smoothstep(.2,.81,abs(panelRay.z));
+                        float inside = smoothstep(.18,.48,diffuseColor.a);
+                        reflection *= 1.-.36*windscreen;
+                        reflection += vec3(.095,.116,.147) * canopy * panelFall * windscreen * inside;
+                        reflection += vec3(.018,.021,.028)*sideCanopy*inside;
+                        paneAlpha += (1.-paneAlpha)*.09*sideCanopy*inside;
                         float sideLight = smoothstep(.46,1.,abs(panelRay.z));
                         reflection += vec3(.12,.16,.22) * canopy * sideLight * windscreen;
                         reflection += vec3(.75,.87,1.) * scatter * smoothstep(.21,.39,diffuseColor.a);
@@ -1029,8 +1038,13 @@
                       vec3 reflected = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
                       float highBank = smoothstep(.47, .995, reflected.y);
                       float sheet = highBank * (1.0 - smoothstep(.14, .7, abs(reflected.z + .45)));
-                      float sky = .018 + .026 * highBank + .095 * sheet;
-                      vec3 skylight = sky * vec3(.73,.835,1.02);
+                      float glancing = 1. - smoothstep(.13,.74,lensNdotV);
+                      float flag = exp(-8.5*pow(abs(reflected.z-.27),2.));
+                      float sky = .018 + .040 * highBank + .118 * sheet;
+                      sky += .148*glancing*(.23+.77*flag) + .040*flag*highBank;
+                      float housingEdge = smoothstep(.18,.67,glancing);
+                      coverAlpha += (1.-coverAlpha)*housingEdge*.095*xrayScale;
+                      vec3 skylight = sky * mix(vec3(.81,.825,1.),vec3(.69,.93,1.04),glancing);
                       coverColor += skylight * xrayScale / max(coverAlpha,.08);
                       gl_FragColor = vec4( coverColor, coverAlpha );`
                     );

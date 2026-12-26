@@ -23,7 +23,7 @@ Open **Controls** to choose the [left hinge](https://bailiping.com/koenigsegg-cc
 
 The door rig follows [Koenigsegg’s description](https://www.koenigsegg.com/dihedral-synchro-helix-doors) and the linkage in [EP 3 511 500 A1, figures 3c–3h](https://data.epo.org/publication-server/rest/v1.2/publication-dates/20190717/patents/EP3511500NWA1/document.pdf#page=9). The fixed base, crank and follower carry a moving bearing. The door rolls about that bearing. The dimensions, rotary drive ratio, damper and cable attachments are inferred from the launch images. The rig uses a prescribed rotation in place of a simulated gear train. Run `node source/linkage-check.mjs` from the viewer directory to compare the arm endpoints and bearing on both sides at 201 positions. This checks joint alignment only. The model has no collision solver.
 
-The Blender master contains the closed geometry at full size. The viewer drives the crank, follower and door pivots with [hinges.js](../hinges.js). The generated GLB contains the ambient occlusion attribute used by [surfaces.js](../surfaces.js). The model contains 1,934 mesh objects and 1,997,994 triangles before Draco compression.
+The Blender master contains the closed geometry at full size. The viewer drives the crank, follower and door pivots with [hinges.js](../hinges.js). The generated GLB contains the ambient occlusion attribute used by [surfaces.js](../surfaces.js). The model contains 1,934 mesh objects and 2,022,273 triangles before Draco compression.
 
 ## Cabin view
 
@@ -99,6 +99,12 @@ The [front](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg
 The profile and high front views constrain the revised mirror housings, folded stalks and twin latch plate. The upper front arch follows the same section for the painted edge and liner. Its nominal crown clearance drops from 32 to 18 mm. At 5000 × 3000, the median projected arch edge over columns 1550–1589 moves from row 1510 to 1520. This is a measurement of the model change at a fixed camera.
 
 The rim windows now have a separate machined bevel. The lamp cover scatters light around the six guide paths in the viewer. The rear corner of the cover clears the outer light guide. The glass reflections and the spectrum of the lamps are estimates.
+
+## Quarter panel and cooling
+
+The [front-left photograph](https://bailiping.com/koenigsegg-ccgt1/?frame=1&compare=1#koenigsegg-views) shows the width of the intake, which is difficult to judge in profile. The revised return leads to a transverse cooler with fins trimmed to the inside rim. At row 2400 on that 3837 × 4796 view, the span between the first and last visible duct pixels grew from 51 to 189 pixels at the same camera. The grille and lower fillet remain estimates.
+
+The brake duct is cut through both the side skirt and rear quarter panel. The carbon sill and the footwell lining follow its recessed shape. A second 380 mm visibility trace estimates light inside the opening. The front brake inlets now have stepped rims, stone guards and separate splitter brackets. The [manufacturer description](https://www.koenigsegg.com/model/CCGT1) and [Monterey photography](https://carscollection.com/en/monterey-car-week-2026-part-2/) inform the details and material finishes.
 
 ## Photo comparison
 

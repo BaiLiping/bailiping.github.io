@@ -33,3 +33,24 @@ The Civic viewer also tunes the windshield reflection, wheel lacquer, fog panel 
 * Honda. The [Honda stills and manufacturer orbit](../../../honda-civic-type-r/model/inventory.json) guide the lamp cells, fog trim, blade line and glazing. The US amber marker is retained. The [2020–21 front disc specification](https://paragonbrakes.com/honda/civic-type-r/fk8.html) supports a plain, floating 350 × 32 mm rotor with pillar ventilation. Three rows of forty posts are a modeling estimate. The fins behind the lower mesh, optical layers and hidden optical depths are inferred.
 
 The daytime lenses are shaded for display. Light output, thermal performance, and mechanical clearances are outside this visual review.
+
+## Production bumper and glass pass
+
+The next revision uses the first-pass GLBs from `c710f37`. Reuse the virtual environment above to regenerate the three files separately from that build.
+
+```sh
+for spec in ford:ford-f150-raptor-r/ford_f150_raptor_r.glb tesla:tesla-model-y-2023/model-y.glb fk8:honda-civic-type-r/honda_civic_type_r.glb
+do
+  file=${spec#*:}
+  car=${spec%%:*}
+  git show "c710f37:$file" > "$work/$car-first.glb"
+  "$python" "$tools/fascia.py" "$car" "$work/$car-first.glb" "$work/${file##*/}"
+  "$python" "$tools/verify.py" "$work/$car-first.glb" "$work/${file##*/}"
+done
+```
+
+The [Rapid Red 2024 Raptor R](https://bringatrailer.com/listing/2024-ford-f-150-raptor-r-25/) shows the exposed rolled steel guard below the tow hooks, five dark recesses, the empty plate bracket towers and the two separate fog positions on each side. The model keeps its lit amber signature and bed cover. The [Ford specifications](https://media.ford.com/content/dam/fordmedia/North%20America/US/product/2024/f150/2024%20Ford%20Raptor%20and%20Raptor%20R%20Tech%20Specs.pdf) support retaining the existing 37-inch package dimensions. A different model year's configurator image is insufficient evidence to lower the truck.
+
+The [2023 Long Range in Deep Blue](https://carsandbids.com/auctions/KYdZbOm0/2023-tesla-model-y-long-range-awd) supplies a US view of the smooth front without a plate. The deformation tapers out at the seams. The tow-eye outline moves with its painted cover. The intake has rolled edges on its six cross members and separate corner lamp cells. The gallery viewer also adjusts the two cars' glass response and the Model Y's blue finish.
+
+The [2020 US Civic Type R Touring](https://bringatrailer.com/listing/2020-honda-civic-type-r-touring/) shows the rolled fog bezel and inset lamp in white. [The 2021 Boost Blue car](https://bringatrailer.com/listing/2021-honda-civic-type-r-touring-5/) confirms the recess depth from oblique views. The pocket dimensions and internal reflectors are approximations. The lower painted shelf still has a more uneven transition than the photographed car.

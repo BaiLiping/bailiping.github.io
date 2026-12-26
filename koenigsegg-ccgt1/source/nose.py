@@ -330,9 +330,9 @@ def bumper(s):
         # At Z=450 the lower return curves down into the brake duct pod.
         # The outer edge meets the same lower station as the side apron.
         z = abs(Z)
-        pod = ease((z - 432) / 62)
+        pod = ease((z - 446) / 48)
         corner = ease((z - 665) / 283)
-        lower = 269 - 44 * pod + 15 * corner
+        lower = 274 - 51 * pod + 15 * corner
         xret = lerp(36, 15, pod)
 
         x = X + 1.1 * sin(pi * t) - xret * t * t * 0.45 - xret * 0.55 * t**8
@@ -379,7 +379,7 @@ def bumper(s):
         return (x + d, y, z)
 
     def ring(k, d):
-        return [port(u, v, d) for u, v in loop2(0, 0, 114 * k, 45 * k, 0.75, 56)]
+        return [port(u, v, d) for u, v in loop2(0, 0, 116 * k, 47.5 * k, 0.74, 72)]
 
     opening(ob, ring(1, 0), (1, 2))
     skin(
@@ -414,6 +414,11 @@ def bumper(s):
             ]
         ],
     )
+    # The narrow polished return catches light at the outer edge of
+    # the carbon socket. A separate dark channel rings the stone guard.
+    tube(B, "Brake_Cooling_Rim__", mat("Smoked metal rim", "#757981", .82,.21),
+         ring(.948,2.4),1.35,8,True)
+    tube(B, "Brake_Cooling_Seat__", edge,ring(.875,-5.7),2.1,8,True)
     skin(
         B,
         "Brake_Cooling_Duct__",
@@ -426,9 +431,9 @@ def bumper(s):
         "Brake_Cooling_Stone_Guard__",
         mat("Intake mesh", "#252a31", 0.39, 0.51),
         lambda u, v, d: port(u, v, d - 55),
-        94,
-        34,
-        6.6,
+        93,
+        37,
+        9.8,
         4,
     )
     for z in (344, 871):
@@ -492,23 +497,26 @@ def bumper(s):
         ],
     )
     # The central vertical rib and the shaded radiator mesh visible inside.
-    box(B, "Grille_Support__", carbon, (2026, 217, s * 3), (31, 119, 6), 2.7)
+    box(B, "Grille_Support__", carbon, (2024, 216, s * 2.4), (29, 123, 4.8), 1.8)
+    for y in (172, 267):
+        box(B, "Grille_Bracket__", carbon, (2026,y,s*9),(34,5,18),1.5)
+        cyl(B,"Grille_Fastener__",metal,(2037,y+1,s*11),(2037,y+4.4,s*11),2.3,8)
     for i in range(10):
         y = 159 + i * 9
         cyl(B, "Grille_Radiator_Fins__", edge, (1942, y, 0), (1934, y, s * 399), 1.25, 5)
 
 
 def blades():
-    carbon = mat("Carbon_twill_splitter", "#10131a", 0.67, 0.43)
+    carbon = mat("Carbon_twill_splitter", "#20232a", 0.47, 0.265)
     # The leading edge is one continuously rounded profile. The upper face
     # rolls gently into a thick undertray instead of terminating in a sheet.
     # Stations run from the centre to the outside of each tyre.
     lower = [
         (2217, 158, 0, 1660, 156, 0),
         (2218, 158, 170, 1660, 156, 156),
-        (2222, 157, 221, 1660, 155, 207),
-        (2229, 148, 253, 1660, 150, 240),
-        (2236, 135, 282, 1660, 140, 261),
+        (2222, 154, 221, 1660, 155, 207),
+        (2229, 143, 253, 1660, 150, 240),
+        (2236, 133, 282, 1660, 140, 261),
         (2239, 131, 324, 1660, 139, 307),
         (2235, 131, 413, 1660, 138, 398),
         (2203, 131, 561, 1660, 138, 516),
@@ -582,7 +590,7 @@ def blades():
                 for f in (1, 0.83, 0.62, 0.44, 0.28, 0.17, 0.10, 0.065, 0.04, 0.021, 0.009, 0.002):
                     q = coord(f)
                     if main:
-                        q.y = lerp(q.y - 10, 103, ease(f / 0.117))
+                        q.y = lerp(q.y - 8, 102, ease(f / 0.185))
                     else:
                         q.y -= 8
                     section.append(q)
@@ -626,7 +634,7 @@ def blades():
         "Splitter_Insignia",
         lambda u, v, d: (2168 - v, 164.75 + 0.081 * v + d, -u),
         "CCGT1",
-        202,
+        198,
         1.3,
     )
     for n, r, a, b, m in [

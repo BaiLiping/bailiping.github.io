@@ -20,7 +20,8 @@ python3 "$WEB"/../assets/car-detail/fair-panels.py detail.glb panels.glb
 python3 "$WEB"/../assets/car-detail/porsche-cabin/restraints.py panels.glb cabin.glb
 python3 "$WEB"/../assets/car-detail/porsche-openings/openings.py cabin.glb pre-contact.glb
 python3 "$WEB"/../assets/car-detail/bake-contact.py pre-contact.glb shaded.glb
-python3 "$WEB"/../porsche-911-gt3/source/optics.py turbo shaded.glb porsche.glb
+python3 "$WEB"/../porsche-911-gt3/source/optics.py turbo shaded.glb lamps.glb
+python3 "$WEB"/../porsche-911-gt3/source/light_guides.py turbo lamps.glb porsche.glb
 ```
 
 Blender writes the editable, meter-scale master to `blender/out/final.blend` and the uncompressed viewer model to `blender/out/final.glb`. The Node script compresses the mesh geometry with Draco and writes `detail.glb` in the archive root. The panel smoothing step writes `panels.glb`. The cabin step adds four parked belts and adjusts the seats, inserts and trim. It accepts either the smoothed model or the exact GLB from d3f2288 and writes `cabin.glb`. The opening panel step adds the jambs, lid liners, filler hardware and hinge data to `pre-contact.glb`. The final script stores a per-vertex shading attribute in `porsche.glb`. The contact pass preserves the geometry of `pre-contact.glb`. The viewer supplies its own lighting, material adjustments, camera controls and assembly animation.
@@ -118,9 +119,21 @@ The last step in the build uses [optics.py](../../porsche-911-gt3/source/optics.
 
 ```sh
 git show bcaa8fee9:porsche-911-turbo-s-cabriolet/porsche.glb > shaded.glb
-python3 porsche-911-gt3/source/optics.py turbo shaded.glb turbo.glb
+python3 porsche-911-gt3/source/optics.py turbo shaded.glb lamps.glb
+python3 porsche-911-gt3/source/light_guides.py turbo lamps.glb turbo.glb
 ```
 
 The two pairs of light modules sit under the four running-light strips. [View 35](../?frame=35&compare=1#porsche-views) shows the lower reflector texture and the space between the five air guides on each side. [View 0](../?frame=0&compare=1#porsche-views) shows how the guide edges nearly close the apparent gaps in front of the radiator. The vane sections, emitter spacing and internal reflections are visual approximations.
 
 The raised blue top has a separate UV layout and a repeating basket weave. Compare [view 62](../?frame=62&compare=1#porsche-views) and [view 63](../?frame=63&compare=1#porsche-views) for the transition from the crown to the sides. The weave scale and thread pattern are inferred. The folded cover retains its existing finish.
+
+## Cooling flap spacing
+
+[Porsche’s technical description](https://newsroom.porsche.com/en/press-kits/pfv-porsche-911-turbo-s/Body%2C-aerodynamics-and-design.html) identifies the five visible vertical cooling flaps in each inlet. [light_guides.py](../../porsche-911-gt3/source/light_guides.py) shapes each blade separately, models the end-tank return and adds the lower carrier, spindle collars and outer cap. To repeat this step alone, run the following from the site root.
+
+```sh
+git show c710f37:porsche-911-turbo-s-cabriolet/porsche.glb > lamps.glb
+python3 porsche-911-gt3/source/light_guides.py turbo lamps.glb turbo.glb
+```
+
+At 3840 × 2160 in [the first studio frame](../?frame=0&compare=1#porsche-views), a 275 × 50 region beginning at (1480, 1430) shows the radiator fins through the blade gaps. The two middle gaps now measure 14 and 16 pixels against 15 and 14 in the configurator. Both previously measured 6 pixels. A vertical intensity standard deviation above 4.5 identifies the exposed fin rows. The inner gap still shows about 5 pixels of fins where Porsche’s image shows little detail. The model captures a single flap setting. Actual flap positions change with cooling demand.

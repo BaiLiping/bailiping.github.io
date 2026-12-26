@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 
-import acura, common, crv, em2, query
+import acura, common, crv, em2, query, finishing
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import tangents
@@ -28,6 +28,13 @@ def main(dest):
             entrypoint()
             if key == "acura":
                 tangents.apply(path, path)
+            # Process the exported assembly in its actual decoder order.
+            # The next pass retains each original pivot and its local transform.
+            (query.BASELINES / (key + ".glb")).write_bytes(path.read_bytes())
+            model = query.Editor(key)
+            finish = {"acura": finishing.acura, "crv": finishing.crv, "civic": finishing.civic}
+            finish[key](model)
+            common.save(model, key)
             print(hashlib.sha256(path.read_bytes()).hexdigest(), rel)
 
 

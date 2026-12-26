@@ -8,7 +8,19 @@ Run the following commands at the root of a site checkout. Use Python with NumPy
 
 ```sh
 git show bcaa8fee9:toyota-mr2-supercharged/toyota_mr2_aw11_sc.glb > shaded.glb
-python3 toyota-mr2-supercharged/source/rolling.py shaded.glb aw11.glb
+python3 toyota-mr2-supercharged/source/rolling.py shaded.glb wheels.glb
+python3 toyota-mr2-supercharged/source/pod_details.py wheels.glb aw11.glb
 ```
 
 Keep the shared [mesh writer](../../assets/car-detail/american-cabin/mesh.py) and [tangent-frame helper](../../porsche-911-gt3/source/tangent_mesh.py) with this script. The output preserves the four spin pivots, steering assemblies, opening panels and both engine configurations. For surface inspection, import the GLB in Blender and use 18 mm per scene unit. The viewer adds the final brushed aluminum reflections and pinstripe depth adjustment.
+
+## Retractable headlights and front apron
+
+[pod_details.py](pod_details.py) works in the raised headlight frame, then rotates the rolled rims, rubber seals, mounting screws and fluted glass details back into each original 52-degree hinge. The lower tray stays on the body. The joining strip follows the center section of the front lip.
+
+```sh
+git show c710f37:toyota-mr2-supercharged/toyota_mr2_aw11_sc.glb > wheels.glb
+python3 toyota-mr2-supercharged/source/pod_details.py wheels.glb aw11.glb
+```
+
+The [stationary front photograph](https://bringatrailer.com/wp-content/uploads/2021/05/1620610576f55fe17fd4f2fdeBaTMR2-82-scaled.jpg) shows the unlit reflectors. The [moving three-quarter photograph](https://bringatrailer.com/wp-content/uploads/2021/05/16206097754f2fdec297dc7BaTMR2-4-scaled.jpg) shows the beams and amber lamps illuminated. The viewer reproduces that lighting when matching the moving photograph. Ordinary panel controls retain the unlit state. The tint across the top of the windshield follows the glass in the [closed front view](https://bringatrailer.com/wp-content/uploads/2021/05/1620609870427da6BaTMR2-13-scaled.jpg). The reflector pattern and shade band are estimates under studio lighting. A [second Super Red car](https://bringatrailer.com/listing/1988-toyota-mr2-19/) provides a separate check on the retractable arrangement and front lip.

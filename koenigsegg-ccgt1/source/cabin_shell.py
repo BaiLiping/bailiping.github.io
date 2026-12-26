@@ -367,7 +367,7 @@ def footwells():
             sideweave,
             [
                 [
-                    (x, h, s * (z - 24 * ease((x - 200) / 154)))
+                    (x, h, s * (z - 24 * ease((x - 200) / 154) - 43 * ease((-x-70)/295) * ease((z-632)/104)))
                     for z, h in [
                         (538, 172),
                         (579, 180),

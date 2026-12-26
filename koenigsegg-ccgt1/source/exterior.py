@@ -914,9 +914,9 @@ def side(x, t, s):
     height = interp(
         [
             (-990, 488),
-            (-769, 591),
-            (-628, 585),
-            (-390, 535),
+            (-799, 591),
+            (-658, 585),
+            (-418, 535),
             (-128, 458),
             (149, 352),
             (410, 251),
@@ -929,15 +929,25 @@ def side(x, t, s):
     )
     # Wide, ruled curvature between the shoulder peak and the rolled sill.
     fraction = clip((height - y) / max(10, height - level))
-    depth = 162 * ease((483 - x) / 1040) * ease((x + 818) / 234)
-    upper = ease((height - y) / 34)
-    turn = lerp(0.18 * upper + 0.82 * fraction**0.78, fraction, 0.25)
-    z -= depth * turn * ease((y - level + 44) / 72)
-    z += 3.5 * bell((height - y + 14) / 34) * ease((380 - x) / 700) * ease((x + 913) / 207)
-    z += 8 * bell((y - 216) / 26) * bell((x + 419) / 595)
-    # Shallow, tapering NACA inlet in the sill.
-    ramp = clip((-x - 676) / 200)
-    z -= 32 * ramp**1.5 * ease((910 + x) / 43) * ease((72 * ramp + 9 - abs(y - 282)) / 19)
+    # The NACA feed is a deep side channel. The profile constrains X/Y
+    # at the two lips. Their Z separation is measured in the front-left
+    # view, where the rear wall, screen and sill must all remain visible.
+    centre = -553 - .61 * (y - 281)
+    back = ease((x - centre + 55) / 118)
+    upper = ease((height - y) / 41)
+    depth = 172 * ease((418 - x) / 888)
+    turn = (.285 * upper + .715 * fraction**.91)
+    z -= depth * turn * ease((y - level + 52) / 67) * back
+    z += 3.2 * bell((height - y + 14) / 34) * ease((380 - x) / 700) * ease((x + 913) / 207)
+    # Round the inside of the forward lip. At the other edge of the
+    # opening the body flows out to the full width of the quarter panel.
+    weight = ease((591-y)/115) * ease((y-225)/77)
+    opening_zone = ease((x+960)/184) * ease((-x-275)/241) * ease((height+17-y)/78)
+    local_z = lerp(970 - 14 * ease((385-y)/110), 749 + 42*ease((y-427)/130), back)
+    z = lerp(z,local_z,weight*opening_zone)
+    z += 4 * bell((y - 218) / 33) * bell((x + 419) / 595)
+    # Keep a faired parent surface for the cut-through brake duct.
+    # The duct ramp is built independently between its two rolled edges.
     if x < -869:
         # Match the leading arch return in both height and slope.
         f = ease((-869 - x) / 71)
@@ -978,8 +988,8 @@ def aperture(a):
     k = cos(a)
     h = q
     z = clip((h + 1) * 0.5)
-    mid = interp([(0, -529), (0.10, -553), (0.4, -608), (0.73, -658), (0.90, -696), (1, -737)], z)
-    x = mid + (95 + 18 * h) * k + 12 * k * k
+    mid = interp([(0, -551), (0.10, -575), (0.4, -631), (0.73, -690), (0.90, -728), (1, -749)], z)
+    x = mid + (88 + 19 * h) * k + 9 * k * k
     return x, 434 + 149 * h
 
 
@@ -1004,52 +1014,48 @@ def outer_duct(s):
         return side(lerp(-940, doorbox(b)[0], c), b, s)
 
     rows = [[ring(u, t, f) for u, t in boundary + boundary[:1]] for f in vals(0, 1, 47)]
-    grid(B, "Intake_Surround", paint, rows, s < 0)
+    surround = grid(B, "Intake_Surround", paint, rows, s < 0)
     rim = rows[-1]
 
     def throat(q, t):
         x, y, z = q
-        return (lerp(x, x - 73, t), lerp(y, 434 + 0.94 * (y - 434), t), lerp(z, s * 768, t))
+        # The cooler is transverse. The old Z-constant screen was
+        # edge-on from the forward quarter and hid behind the intake.
+        yy = 432 + .92*(y-432)
+        zz = 849 + .92*(abs(z)-849)
+        xx = -766 - .35*(yy-432) + .13*(zz-849)
+        return (lerp(x,xx,t),lerp(y,yy,t),s*lerp(abs(z),zz,t))
 
-    grid(
-        B,
-        "Intake_Return",
-        mat("Intake_shadow", "#0b0c11", 0.84, 0.58),
-        [[throat(q, t) for q in rim] for t in (0, 0.04, 0.16, 0.55, 1)],
-        s < 0,
-    )
-    tube(B, "Quarter_Intake_Bead", paint, rim[:-1], 1.65, 8, True)
-    inner = [throat(q, 1) for q in rim]
-    grid(B, "Side_Intake", dark, [[q, (-716, 434, s * 766)] for q in inner])
-    for j in range(25):
-        a = (j - 12) / 12
-        h = 123 * sqrt(1 - 0.92 * a * a)
-        line(
-            B,
-            "Intake_Fins__",
-            mat("Cooling matrix", "#35373a", 0.27, 0.46),
-            lambda y: (-703 + 88 * a + 0.54 * (434 - y), y, 771 * s),
-            [434 - h, 434 + h],
-            1.44,
-        )
-    for i in range(7):
-        y = 434 + 33 * (i - 3)
-        w = 88 * sqrt(1 - ((y - 416) / 132) ** 2)
-        line(
-            B,
-            "Intake_Grille__",
-            edge,
-            lambda x: (x + 0.54 * (434 - y), y, 773 * s),
-            [-703 - w, -703 + w],
-            1.5,
-        )
-
+    grid(B, "Intake_Return", mat("Intake_shadow", "#171b1e", .27, .45),
+         [[throat(q,t) for q in rim] for t in (0,.025,.11,.44,.81,1)], s<0)
+    tube(B, "Quarter_Intake_Bead", paint, rim[:-1], 2.45, 10, True)
+    inner = [throat(q,1) for q in rim]
+    grid(B,"Side_Intake",dark,[[q,(-766,432,849*s)] for q in inner])
+    # Clip each fin to the true inner rim by intersecting the YZ loop.
+    def fin(x,y,z):
+        return (-766-.35*(y-432)+.13*(z-849)+x, y, s*z)
+    core=mat("Heat exchanger foil","#53575b",.48,.43)
+    for j in range(32):
+        z=769+j*5.25
+        ys=[]
+        for a,b in zip(inner,inner[1:]):
+            if min(abs(a[2]),abs(b[2]))<=z<max(abs(a[2]),abs(b[2])):
+                ys.append(lerp(a[1],b[1],(z-abs(a[2]))/(abs(b[2])-abs(a[2]))))
+        if len(ys)>=2 and max(ys)-min(ys)>12:
+            low,high=min(ys)+4,max(ys)-4
+            grid(B,"Intake_Fins__",core,
+                 [[fin(x,y,z+dz) for x,dz in ((.1,-.82),(3.8,-.72),(4,.72),(.1,.82))]
+                  for y in (low,high)],s>0)
+    for j in range(7):
+        y=333+29*j
+        line(B,"Intake_Grille__",edge,lambda z:fin(5,y,z),[777,918],1.2)
     def quarter_join(x):
         y = lerp(478, 481, (x + 940) / 211)
         a, b, z = side(x, 0.82 * (top(x, 1, s)[1] - y) / (top(x, 1, s)[1] - seam_height(x)), s)
         return a, b, z + s * 2
 
-    line(B, "Quarter_Shutline", edge, quarter_join, vals(-940, -719, 36), 1.48)
+    line(B, "Quarter_Shutline", edge, quarter_join, vals(-940, -757, 36), 1.48)
+    return surround
 
 
 def flanks():
@@ -1090,7 +1096,7 @@ def flanks():
 
             ts = [0.82 * (2 * t - t * t) for t in vals(0, 1, 71)]
             if i == 0:
-                outer_duct(s)
+                rear_quarter = outer_duct(s)
             else:
                 patch(p, name, paint, skin, ts, vals(0, 1, [36, 92, 24][i]), s < 0)
             if i == 1:
@@ -1148,10 +1154,10 @@ def flanks():
                     carbon,
                     [
                         [
-                            (x, 223, s * 850),
-                            (x, 241, s * 819),
-                            (x, 255, s * 767),
-                            (x, 301, s * 725),
+                            (x, 223, s * (848 - 112*ease((92-x)/319))),
+                            (x, 241, s * (817 - 91*ease((92-x)/319))),
+                            (x, 255, s * (763 - 55*ease((92-x)/319))),
+                            (x, 301, s * (725 - 39*ease((92-x)/319))),
                             (x, 302, s * 659),
                         ]
                         for x in vals(-240, 561, 15)
@@ -1534,7 +1540,7 @@ def flanks():
                     ],
                 )
 
-        patch(
+        lower_skirt = patch(
             B,
             "Side_Skirt",
             paint,
@@ -1553,66 +1559,69 @@ def flanks():
             q = side(x, t, s)
             return x, y, q[2] + s * d
 
-        # Small triangular brake duct with a rolled upper cut and a recessed exit.
-        naca = [
-            (-695, 284),
-            (-730, 294),
-            (-803, 335),
-            (-843, 357),
-            (-856, 358),
-            (-863, 349),
-            (-863, 229),
-            (-859, 221),
-            (-849, 218),
-            (-811, 233),
-            (-734, 273),
-        ]
-        inset(
-            B,
-            "Rear_Brake_Vent",
-            mat("Duct_inside", "#bfc6ce", 0.36, 0.41),
-            naca,
-            recess,
-            6,
-            1.9,
-            paint,
-        )
-        line(B, "Brake_Duct_Opening", carbon, lambda y: recess(-861, y, 3), vals(225, 348, 24), 5.4)
-        line(B, "Rear_Brake_Lip", paint, lambda y: recess(-881, y, 1), vals(211, 342, 36), 3.7)
-        for k in range(8):
-            line(
-                B,
-                "Rear_Brake_Fins__",
-                edge,
-                lambda x: recess(x, 227 + k * 14, 4),
-                vals(-868, -860, 3),
-                1.1,
-            )
-        # Small inboard duct surround with the woven face visible at grazing angles.
-        line(B, "Sill_Highlight", metal, lambda x: recess(x, 172, 3), vals(-926, 614, 36), 2.3)
+        # In profile the shallow brake ramp ends immediately ahead of
+        # the rear wheel. Cut through both patches at their shared seam
+        # so the lip and recessed screen remain visible from below.
+        from nose import opening
+        corners = [(-772, 298), (-911, 358), (-921, 356), (-926, 346),
+                   (-926, 221), (-920, 212), (-914, 212), (-774, 286)]
+        def moulded(k, d):
+            result = []
+            for i,b in enumerate(corners):
+                a, c = corners[i-1], corners[(i+1) % len(corners)]
+                for t in vals(0, 1, 10)[:-1]:
+                    # Quadratic tangential transition at each corner.
+                    p = [b[j] + .1*((1-t)**2*(a[j]-b[j]) + t*t*(c[j]-b[j])) for j in (0,1)]
+                    result.append((lerp(-867, p[0], k), lerp(286,p[1], k)))
+                for t in vals(.10, .90, 14)[:-1]:
+                    result.append((lerp(-867,lerp(b[0],c[0],t),k),
+                                   lerp(286,lerp(b[1],c[1],t),k)))
+            return [recess(x,y,d(x) if callable(d) else d) for x,y in result]
+        lip = moulded(1,0)
+        for obj in [lower_skirt, rear_quarter]:
+            opening(obj,lip,(0,2))
+        def sink(x):
+            return 5 + 43*clip((-x-762)/155)**1.85
+        rings = [moulded(k,h) for k,h in [
+            (1.11, .38),(1.045,.76),(1.01,.92),(.98, -.22),(.959,-2.7),
+            (.942,lambda x: -sink(x)*.63), (.915,lambda x: -sink(x)*.91),
+            (.88,lambda x:-sink(x)), (.72,lambda x:-sink(x)), (.5,lambda x:-sink(x)),
+            (.18,lambda x:-sink(x)), (.001,lambda x:-sink(x))]]
+        grid(B,"Rear_Brake_Vent",paint,[r+[r[0]] for r in rings],s<0)
+        # Recessed mouth with separate vertical wall and slim stone guard.
+        def mouth(u,v):
+            x=-917+u*7
+            y=284+v*(50-5*u)
+            base=recess(x,y,0)
+            return x,y,base[2]-s*(9+u*36)
+        patch(B,"Brake_Duct_Opening",dark,mouth,vals(0,1,10),vals(-1,1,24))
+        for j in range(10):
+            line(B,"Rear_Brake_Fins__",edge,
+                 lambda u: Vector(mouth(u,-.86+j*.19))+Vector((.85,0,1.0*s)),vals(.12,.95,6),.84)
+        line(B, "Sill_Highlight", edge, lambda x: recess(x, 172, 2), vals(-926, 614, 74), 1.7)
 
         # Continuous radius along the lower edge instead of a flat slab.
         def rail(x, t):
-            z = 936 + 56 * ease((-x - 222) / 716) + 48 * ease((x - 393) / 425)
+            z = 939 + 52 * ease((-x - 222) / 716) + 45 * ease((x - 393) / 425)
             return (
                 x,
-                132 + 28 * copysign(abs(sin(t)) ** 0.61, sin(t)),
+                135 + 31 * copysign(abs(sin(t)) ** 0.61, sin(t)) + 15 * bell((x+627)/179) * max(0, sin(t)),
                 s * (z - 104 + 104 * copysign(abs(cos(t)) ** 0.65, cos(t))),
             )
 
-        patch(B, "Side_Splitter", carbon, rail, vals(-961, 903, 44), vals(0, tau, 22))
-        line(B, "Sill_Edge", edge, lambda x: rail(x, -0.48), vals(-962, 904, 45), 3)
+        patch(B, "Side_Splitter", mat("Carbon_twill_rocker", "#252932", .51, .245), rail, vals(-1000, 920, 81), vals(0, tau, 22))
+        line(B, "Sill_Edge", edge, lambda x: rail(x, -0.48), vals(-1000, 920, 81), 3)
         # Rounded carbon side fence, tucked against the leading edge of the sill.
         for j in (0, 1):
 
             def fence(x, t):
-                y = 143 + 318 * ease((x - 517) / 221) - 30 * ease((x - 875) / 30)
-                z = 941 + 39 * ease((x - 484) / 210) + 3 * sin(t * pi) - 7 * j
+                y = 143 + 312 * ease((x - 476) / 242) - 30 * ease((x - 875) / 30)
+                z = 943 + 36 * ease((x - 484) / 210) + 3 * sin(t * pi) - 7 * j
                 return x, lerp(112, y, t), s * z
 
-            patch(B, "Side_Winglet", carbon, fence, vals(430, 901, 45), vals(0, 1, 9), s < 0)
+            patch(B, "Side_Winglet", carbon, fence, vals(430, 913, 69), vals(0, 1, 9), s < 0)
             if j == 0:
-                line(B, "Side_Winglet_Bead", carbon, lambda x: fence(x, 1), vals(430, 901, 45), 4)
+                line(B, "Side_Winglet_Bead", carbon, lambda x: fence(x, 1), vals(430, 913, 69), 4)
         for x in (820,):
             grid(
                 B,
