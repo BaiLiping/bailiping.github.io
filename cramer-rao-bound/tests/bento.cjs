@@ -19,6 +19,18 @@ async function labFrame(page){
  return page.locator('.crb-lab-frame').elementHandle().then(h=>h.contentFrame());
 }
 async function range(frame,id,value){await frame.locator('#'+id).fill(String(value));await frame.locator('#'+id).dispatchEvent('input');}
+// The deck scales its iframe. Convert frame-local CSS coordinates to
+// the actual on-screen center before clicking a control.
+async function clickControl(page,frame,selector){
+ const node=frame.locator(selector);
+ await node.scrollIntoViewIfNeeded();
+ const point=await node.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return {x:(r.x+r.width/2)/innerWidth,y:(r.y+r.height/2)/innerHeight};
+ });
+ const box=await page.locator('.crb-lab-frame').boundingBox();
+ await page.mouse.click(box.x+point.x*box.width,box.y+point.y*box.height);
+}
 (async()=>{
  fs.mkdirSync(out,{recursive:true});
  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});
@@ -58,27 +70,34 @@ async function range(frame,id,value){await frame.locator('#'+id).fill(String(val
     if(lab==='gaussian-lab'){
      const initial=(await state()).mc;
      close(initial.variance,.256984597853496);
-     await range(frame,'mc-n',64);check(await frame.locator('#mc-crb').innerText()==='0.0625','n64 CRB');
+     await clickControl(page,frame,'#mc-64');check(await frame.locator('#mc-crb').innerText()==='0.0625','n64 CRB');
      await range(frame,'mc-sigma',4);await frame.locator('#mc-estimator').selectOption('first');
      check(await frame.locator('#mc-exact').innerText()==='16.0000','Discarding data changes estimator variance');
      await frame.locator('#mc-n').press('ArrowRight');
      check((await state()).mc.n===65,'Slider arrow keys adjust the experiment');
      check(new URL(page.url()).hash==='#/8','Slider keys do not navigate the deck');
-     await frame.locator('#mc-reset').click();assert.deepEqual((await state()).mc,initial);
+     await clickControl(page,frame,'#mc-reset');assert.deepEqual((await state()).mc,initial);
     }else if(lab==='bias-lab'){
      close((await state()).bias.mse,.10043125);
-     await frame.locator('[data-bias-preset="far"]').click();close((await state()).bias.mse,.885625);
-     await frame.locator('[data-bias-preset="constant"]').click();close((await state()).bias.variance,0);
+     close((await state()).bias.crossover,Math.sqrt(.25*1.55/.45));
+     check((await frame.locator('#bias-bound-note').innerText()).includes('0.928'),'Crossover is visible');
+     await clickControl(page,frame,'[data-bias-preset="far"]');close((await state()).bias.mse,.885625);
+     await clickControl(page,frame,'[data-bias-preset="constant"]');close((await state()).bias.variance,0);
      check((await frame.locator('#bias-chart').innerText()).includes('Point mass'),'Zero factor is a point mass');
-     await frame.locator('#bias-reset').click();
+     await clickControl(page,frame,'#bias-reset');
     }else{
      close((await state()).geometry.peb,.625);
-     await frame.locator('[data-geom-preset="cluster"]').click();const known=(await state()).geometry.peb;
-     await frame.locator('#geom-bias').check();check((await state()).geometry.peb>=known,'Nuisance offset loses information');
-     await frame.locator('[data-geom-preset="collinear"]').click();check((await state()).geometry.rank===1,'Singular geometry flagged');
+     await clickControl(page,frame,'#geom-bias');
+     close((await state()).geometry.peb,.625);
+     await clickControl(page,frame,'#geom-bias');
+     await clickControl(page,frame,'[data-geom-preset="cluster"]');const known=(await state()).geometry.peb;
+     await clickControl(page,frame,'#geom-bias');close(known,1.3198956801177042);
+     close((await state()).geometry.peb,13.613980638510885);
+     check((await frame.locator('#geom-status').innerText()).includes('13.614'),'Reports both offset cases');
+     await clickControl(page,frame,'[data-geom-preset="collinear"]');check((await state()).geometry.rank===1,'Singular geometry flagged');
      check((await state()).geometry.covariance===null,'No finite inverse at rank deficiency');
-     await frame.locator('#geom-reset').click();await range(frame,'geom-x',-4);await range(frame,'geom-y',-3);
-     check((await state()).geometry.invalid,'Coincidence flagged');await frame.locator('#geom-reset').click();
+     await clickControl(page,frame,'#geom-reset');await range(frame,'geom-x',-4);await range(frame,'geom-y',-3);
+     check((await state()).geometry.invalid,'Coincidence flagged');await clickControl(page,frame,'#geom-reset');
      await frame.locator('#geometry-chart').scrollIntoViewIfNeeded();
      const local=await frame.locator('#geometry-chart svg').evaluate(e=>{const matrix=e.getScreenCTM();return [[380,180],[420,140]].map(p=>{const q=new DOMPoint(...p).matrixTransform(matrix);return {x:q.x,y:q.y};});});
      const box=await page.locator('.crb-lab-frame').boundingBox();const scale=box.width/await frame.evaluate(()=>innerWidth);
@@ -89,8 +108,14 @@ async function range(frame,id,value){await frame.locator('#'+id).fill(String(val
      check(new URL(page.url()).hash==='#/16','Editing geometry does not navigate parent');
     }
     await page.screenshot({path:path.join(out,`${lab}-${width}.png`)});
-    // Escape from an input opens the ordinary deck overview and unloads the lab.
+    // Escape hands focus back. Page keys always navigate, even in a slider.
     await frame.locator(lab==='gaussian-lab'?'#mc-n':lab==='bias-lab'?'#bias-alpha':'#geom-x').press('Escape');
+    await page.waitForFunction(()=>document.activeElement?.classList.contains('reveal'));
+    check(await page.locator('iframe').count()===1,'Escape retains the current lab');
+    await frame.locator(lab==='gaussian-lab'?'#mc-n':lab==='bias-lab'?'#bias-alpha':'#geom-x').press('PageUp');
+    await page.waitForFunction(i=>document.querySelector('section.present .bento-slide')?.dataset.slideId===window.bento.doc.slides[i-1].id,index);
+    await go(page,index);await labFrame(page);
+    await page.keyboard.press('o');
     await page.waitForSelector('.reveal.overview');
     check(await page.locator('iframe').count()===0,'Overview removes the iframe');
     check(await page.locator('.reveal').evaluate(e=>document.activeElement===e),'Overview restores focus to deck');
@@ -98,7 +123,7 @@ async function range(frame,id,value){await frame.locator('#'+id).fill(String(val
     if(width===390){
      await page.getByRole('button',{name:'Next →',exact:true}).click();
     }else{
-     const resumed=await labFrame(page);await resumed.locator('.plot-card:visible').click({position:{x:5,y:5}});await page.keyboard.press('ArrowRight');
+     const resumed=await labFrame(page);await clickControl(page,resumed,'.plot-card:visible .legend');await page.keyboard.press('ArrowRight');
     }
     await page.waitForFunction(i=>document.querySelector('section.present .bento-slide')?.dataset.slideId===window.bento.doc.slides[i+1].id,index);
     check(await page.locator('iframe').count()===0,'Navigation removes the iframe');

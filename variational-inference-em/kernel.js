@@ -25,7 +25,7 @@
   const QN = 281, QE = [], QW = [];
   (function () { let s = 0; for (let j = 0; j < QN; j++) { const e = -7 + 14 * j / (QN - 1), w = Math.exp(-.5 * e * e); QE.push(e); QW.push(w); s += w; } for (let j = 0; j < QN; j++) QW[j] /= s; })();
   function revKL(m, ls, T) { const s = Math.exp(ls); let e = 0; for (let j = 0; j < QN; j++) e += QW[j] * tLogp(m + s * QE[j], T); return -ls - .5 - .5 * LOG2PI - e; }
-  function revGrad(m, ls, T, eps) {            // pathwise gradient of KL(q||p); eps omitted = exact quadrature
+  function revGrad(m, ls, T, eps) {            // pathwise gradient of KL(q||p); eps omitted = deterministic quadrature
     const s = Math.exp(ls); let gm = 0, gs = 0;
     if (eps) { for (const e of eps) { const g = tDlogp(m + s * e, T); gm -= g; gs -= g * s * e; } gm /= eps.length; gs /= eps.length; }
     else for (let j = 0; j < QN; j++) { const g = tDlogp(m + s * QE[j], T); gm -= QW[j] * g; gs -= QW[j] * g * s * QE[j]; }
@@ -40,7 +40,7 @@
     const s2 = Math.exp(2 * ls), clip = (v, c) => Math.max(-c, Math.min(c, v));
     return [m + clip(-eta * s2 * g[0], .6), Math.max(LS_MIN, Math.min(LS_MAX, ls + clip(-eta * g[1] / 2, .3)))];
   }
-  function descend(m, ls, T, dir, H) {         // exact gradient with backtracking: objective never rises
+  function descend(m, ls, T, dir, H) {         // deterministic gradient with backtracking: objective never rises
     const f = dir === 'rev' ? (a, b) => revKL(a, b, T) : (a, b) => fwdKL(a, b, T, H);
     const g = dir === 'rev' ? revGrad(m, ls, T) : fwdGrad(m, ls, T), f0 = f(m, ls);
     let eta = .35;

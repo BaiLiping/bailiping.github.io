@@ -136,17 +136,42 @@ and vendor or standards context, with original dates and access limitations. See
 [the industry analysis documentation](career/industry-analysis/README.md)
 for the data schema and publishing checks.
 
+## Random thoughts presentations
+
+The [collection](random-thoughts/) includes 11 browser presentations with 47 embedded experiments. The examples use local calculations, seeded simulations or published results. Readers can use them without attaching a sensor. The category also lists separate tools and signal viewers.
+
+- [Learning Latent Fields](latent-field-tracking/README.md) compares beam peaks with a complex-array likelihood and demonstrates online power-field learning. The 28 slides separate the two synthetic experiments from the results of Wei, Rao and Meyer.
+- [The Score Kalman Filter](score-kalman-filter/README.md) uses 48 slides and eight experiments to connect score fitting, Stein closure and nonlinear tracking. The fit reports the reference error separately from the equation residual.
+- [Cramér–Rao Bound](cramer-rao-bound/README.md) uses 23 slides and three experiments on averaging, shrinkage and localization geometry. Its offline package includes the reading guide, PDF, PowerPoint and presenter notes.
+- [Message Passing for Multitarget Tracking](message-passing-tracking/README.md) follows Figure 4 of Meyer et al. through 20 slides and four experiments. Compare the BP result after each sweep with the probabilities from all seven assignments.
+- [Factor Graphs and Sum-Product](factor-graphs/README.md) works through a lamp, switches and sensors in 20 slides and four experiments. Compare two sensor models, sum over all 32 settings and trace the five message rounds in Figure 7.
+- [Max Entropy Moment Kalman Filter](mem-kf/README.md) uses 28 slides and four experiments to examine reconstruction, prediction, conditioning and a filtering sequence on a finite grid.
+- [One Filter, Many Derivations](kalman-filter-derivations/README.md) compares six views of Kalman filtering in 35 slides and nine experiments. The worked example tracks a water level through three missing readings and compares each update with a batch solution.
+- [Likelihood and Density](likelihood-vs-density/README.md) uses 25 slides and three comparisons to show what changes when the data, sensor gain or prior changes.
+- [Variational Inference](variational-inference/README.md) covers mean-field inference, coordinate ascent and stochastic gradients in 15 slides. The mixture experiment shows the lower bound and log likelihood after every half-step.
+- [Variational Inference and EM](variational-inference-em-slides/README.md) links from the [animated companion](variational-inference-em/). The 26 slides use a correlated Gaussian and a mixture model to distinguish variational inference from EM.
+- [Monte Carlo Sampling](sampling-playground/README.md) compares seven seeded samplers in 27 slides. The particle filter has an exact Kalman reference.
+
+To rebuild from the repository root, build Kalman first and VI and EM before the two graph lessons. The deck builders reuse these presentation shells. Each linked guide lists the relevant model and browser tests.
+
+```sh
+node kalman-filter-derivations/build-bento.mjs
+node variational-inference-em-slides/build.mjs
+for deck in factor-graphs message-passing-tracking latent-field-tracking score-kalman-filter mem-kf likelihood-vs-density
+do
+  node "$deck/build.mjs"
+done
+node variational-inference/build-bento.mjs
+node sampling-playground/build-bento.mjs
+python3 cramer-rao-bound/build.py
+node --test tests/random-thoughts-slides.test.mjs
+```
+
 ## Structure
 
 - `/jpda-slides/` teaches joint probabilistic data association in 18 slides. Three inline experiments cover a shared return, the seven possible assignments of two returns, and the effect of association uncertainty on the state estimate. See the [slide guide](jpda-slides/README.md) and [full lab](jpda/README.md).
 
-- `/kalman-filter-derivations/` compares six views of Kalman filtering in 35 slides and nine inline experiments. The [worked example](kalman-filter-derivations/README.md) tracks a water level through three missing sensor readings and checks each update against a batch solution.
-
-- `/score-kalman-filter/` is a 48-slide visual introduction to the Score Kalman filter. Eight experiments connect the shape of a belief to score matching, Stein closure and nonlinear tracking. See the [lesson guide](score-kalman-filter/README.md) for the numerical assumptions and rebuild steps.
-
 - `/gaussian-splatting-training/` is a 39-slide Bento lesson on the original 3DGS photometric loss, alpha-compositing gradients, continuous optimization, adaptive density control and joint pose–splat estimation. The joint section compares the original photometric objective with MonoGS tracking and mapping losses, traces gradients into pose and splat parameters, and explains differentiability limits and gauge freedoms. Three labs fit anisotropic 2D splats, test depth with a second view, and jointly fit a planar camera and splat centers. The pixel inspector compares each loss term’s contribution to an opacity derivative with the full-image update. It is listed under SLAM and complements the existing `/3dgs/` overview. Build commands and numerical checks are in `gaussian-splatting-training/README.md`.
-
-- `/latent-field-tracking/` is a paper walkthrough of Wei, Rao and Meyer, arXiv:2610.38898v1, with embedded complex-array likelihood and online power-field learning demos. It is listed under Random thoughts. The browser examples are simplified teaching models, distinct from the paper's tracker and benchmark experiments. Build instructions and numerical checks are in `latent-field-tracking/README.md`.
 
 - `/porsche-911-gt3/` is the interactive 911 GT3 model. The folder is a verbatim copy of `web/` in `BaiLiping/Porsche911_3D_Print`; change it there and copy it here. Its header tabs are **3D model**, **Porsche views**, **Engine lab** (`#engine-lab`) and **Transmission lab** (`#transmission-lab`). The two lab tabs load `/engine-lab/` and `/transmission-lab/` in a frame the first time they are opened. The car opens exploded and then assembles; reduced-motion visitors see it assembled.
 
@@ -158,14 +183,8 @@ for the data schema and publishing checks.
 
 - `/transmission-lab/` compares the six-speed manual and automatic seven-speed PDK of the 2025 Porsche 911 GT3. The two cutaways assemble on entry, then cycle through the gears together. A synchronized hydraulic cross-section follows the clutch pedal and can be operated independently. It is the Transmission lab tab of `/porsche-911-gt3/`, forwards there when opened on its own and is excluded from the sitemap. Its 3D views reuse the Three.js bundle and assembly timing in `engine-lab/`.
 
-- `/cramer-rao-bound/` is a 23-slide offline-capable presentation on the Cramér–Rao Bound, with live Gaussian-sampling, bias–variance, and localization-geometry labs, presenter notes, PDF and PowerPoint downloads. It is listed under Random thoughts and is separate from the radio-measurements CRB deck. Build and test commands are in `cramer-rao-bound/README.md`.
-
 
 - `/snapshot-radio-slam/` is a 25-slide Bento reading of Shen et al., arXiv:2607.04847v2, with three embedded views of a 3D equation lab. It explains the conditional position/clock pseudoinverse, nonlinear orientation search, robust consensus, physical refinement, and QAIC. The live lab exposes its measured snapshot, actual stacked matrix, SVD modes, and local SO(3) updates. It is listed under SLAM.
-
-- `/message-passing-tracking/` walks through Figure 4 in Meyer et al. (2018) in 20 slides. Four experiments follow a sensor scan, trace one exchange, inspect every message and check the results against all seven assignments. See the [worked example](message-passing-tracking/study.html). It is listed under Random thoughts.
-
-- `/factor-graphs/` is a 20-slide guide to *Factor Graphs and the Sum-Product Algorithm*. Four interactive examples use a lamp, switches and sensors to explain marginalization, a factor message, the check over all 32 settings and the five rounds in Figure 7. It is listed under Random thoughts.
 
 - `/` is the main website entry point.
 - For topics with both slides and an article, the homepage lists the deck. Companion articles appear on each deck's
@@ -231,8 +250,6 @@ for the data schema and publishing checks.
 - `/cir-to-taps/` is an interactive communication-basics lab showing how continuous-delay channel paths become discrete complex channel taps, plus a status-labeled, field-level inventory of the radio-SLAM experiment data and its estimator boundary.
 - `/variational-inference/` is a 15-slide interactive Bento deck on ELBOs, mean-field inference, coordinate ascent, and stochastic gradients, with a deterministic step-by-step EM experiment.
 - `/advanced-state-representations/` is a 43-slide interactive Bento deck on manifold-valued states, Lie-group optimization, splines, and sparse continuous-time Gaussian processes, with seven deterministic live labs.
-- `/sampling-playground/` is a 27-slide interactive Bento deck on Monte Carlo sampling (Gibbs, Metropolis–Hastings, HMC, slice, rejection, importance sampling, and a particle filter checked against the exact Kalman filter), with seven seeded live labs. It is listed under Random thoughts and generated by `sampling-playground/build-bento.mjs` in the shared slide system used by `/radar-slam/`; build and QA commands are in `sampling-playground/README.md`.
-
 ## Edit sale items
 
 Update `sales/data/items.js`. The data is grouped by seller:

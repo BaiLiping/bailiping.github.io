@@ -4,7 +4,7 @@
   else root.FactorBP = api;
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
-  const defaults = Object.freeze({ a: 0.3, b: 0.6, q: 0.85 });
+  const defaults = Object.freeze({ a: 0.3, b: 0.6, q: 0.85, conditional: false });
   const variables = ['x1', 'x2', 'x3', 'x4', 'x5'];
   const scopes = { A: ['x1'], B: ['x2'], C: ['x1', 'x2', 'x3'], D: ['x3', 'x4'], E: ['x3', 'x5'] };
   const edges = Object.entries(scopes).flatMap(([f, xs]) => xs.map(x => [f, x]));
@@ -58,8 +58,12 @@
     if (f === 'A') return x.x1 ? p.a : 1 - p.a;
     if (f === 'B') return x.x2 ? p.b : 1 - p.b;
     if (f === 'C') return x.x3 === (x.x1 ^ x.x2) ? p.q : 1 - p.q;
-    if (f === 'D') return tables.D[x.x3][x.x4];
-    if (f === 'E') return tables.E[x.x3][x.x5];
+    if (f === 'D' || f === 'E') {
+      const row = tables[f][x.x3], entry = row[f === 'D' ? x.x4 : x.x5];
+      // A conditional sensor law is a different factor. Changing one scale
+      // per row changes the lamp marginal, even when no reading is observed.
+      return p.conditional ? entry / (row[0] + row[1]) : entry;
+    }
     throw new Error(`Unknown factor ${f}`);
   }
   function assignments(xs) {

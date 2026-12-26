@@ -1,5 +1,5 @@
 // Sampling deck in the site's shared Bento slide system (see radar-slam/bento-deck.mjs).
-// Every number quoted on a slide is computed here from model.js, the same code the live labs run.
+// Compute all reported simulation outcomes with the same model.js used by the labs.
 import S from './model.js';
 const C={paper:'#F7F5EF',panel:'#FFFEFB',ink:'#203129',muted:'#66756E',rule:'#D8DED7',green:'#2F6B4F',soft:'#E7F0EA',rust:'#A94F2A',warm:'#F5E8DF',blue:'#496E87',cool:'#E7EEF3',amber:'#986B22'};
 const serif="Georgia, 'Times New Roman', serif",sans="Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",mono="'SFMono-Regular', Consolas, monospace";
@@ -26,7 +26,7 @@ const refs={
  V21:['Vehtari et al. 2021','https://arxiv.org/abs/1903.08008','Rank-normalization, folding, and localization: an improved R-hat for assessing convergence of MCMC. Bayesian Analysis 16(2).'],
  SP:['Original Sampling Playground','https://sampling-playground.sugary-book-2058.chatgpt.site/','The interactive page this deck was adapted from; samplers re-implemented and re-verified here.']
 };
-const source=(...keys)=>keys.map(k=>`<a href="${refs[k][1]}" target="_blank" rel="noopener">${refs[k][0]}</a>`).join(' · ');
+const source=(...keys)=>keys.map(k=>`<a href="${refs[k][1]}">${refs[k][0]}</a>`).join(' · ');
 
 /* ---------------- numbers from the model ---------------- */
 const f2=v=>v.toFixed(2),f1=v=>v.toFixed(1),pct=v=>Math.round(100*v)+'%',neg=s=>String(s).replace('-','−');
@@ -38,12 +38,13 @@ const long=Object.fromEntries(['gibbs','mh','hmc','slice'].map(m=>{
  const ess=S.essGeyer(xs),evals=moves.reduce((a,v)=>a+v.evals,0)+(m==='hmc'?moves.length:0);
  return [m,{acc:moves.filter(v=>v.accepted).length/LONG,essPerK:1000*ess/LONG,evalsPerMove:evals/LONG,essPerKEval:1000*ess/evals}];
 }));
-const rej={sup:S.supRatio(),lab:S.makeRejection().draw(1000).stats()};
-const imp={frac:1/S.weightSecondMoment(),narrow:S.weightSecondMoment(0,.5),lab:S.makeImportance().draw(1000).stats()};
+const rej={sup:S.supRatio(),lab:S.makeRejection().draw(1000).stats(),broken:S.makeRejection({slack:.6}).draw(1000).stats()};
+const short=(method,settings)=>{
+ const run=S.runChain(method,{steps:S.CHAIN.shown,...settings});
+ return {kept:run.moves.filter(m=>m.accepted).length,densities:run.cost.density};
+};
+const imp={frac:1/S.weightSecondMoment(),narrow:S.weightSecondMoment(0,.5),thin:S.makeImportance({s:.5}).draw(1000).stats(),lab:S.makeImportance().draw(1000).stats()};
 imp.z=(imp.lab.est-S.TRUE_MEAN)/imp.lab.se;
-// Two-sided normal tail probability via the Abramowitz–Stegun erfc approximation.
-const tail=z=>{const x=Math.abs(z)/Math.SQRT2,k=1/(1+.3275911*x);return k*(.254829592+k*(-.284496736+k*(1.421413741+k*(-1.453152027+k*1.061405429))))*Math.exp(-x*x);};
-imp.p=tail(imp.z);
 // Calibration of the ± interval over 400 other seeds of the same 1,000-draw run.
 imp.outside=Array.from({length:400},(_,i)=>{const s=S.makeImportance({seed:i+1}).draw(1000).stats();return Math.abs(s.est-S.TRUE_MEAN)/s.se>2;}).filter(Boolean).length/400;
 const smc={steady:S.kalmanSteadySd(),half:S.makeFilter().run().stats(),never:S.makeFilter({rule:'never'}).run().stats(),big:S.makeFilter({N:200}).run().stats()};
@@ -80,168 +81,168 @@ function liveSlide(intro,section,title,prompt,fallbackTitle,notes,src,plainTitle
  const id=intro+'-live';
  add(id,section+' · experiment',title,prompt,[
   box('fallback-bg',72,180,1136,475,C.panel,C.rule),
-  {id:'fallback',type:'image',x:73,y:181,w:1134,h:473,src:`fallback/${intro}.png`,fit:'contain',alt:`${fallbackTitle}: initial state of the live lab`},
+  {id:'fallback',type:'image',x:72,y:180,w:1136,h:475,src:`fallback/${intro}.png`,fit:'contain',alt:`${fallbackTitle}: initial state of the live lab`},
   box('live-demo-mount',72,180,1136,475,'rgba(255,255,255,0)','rgba(255,255,255,0)',{opacity:0})
  ],`${fallbackTitle}. ${notes} Direct lab: /sampling-playground/live/?demo=${intro}. Page Up / Page Down navigate from inside the lab; Escape returns focus to the presentation.`,src);
  live.push({introSlide:intro,slide:id,demo:intro,title:plainTitle});
 }
 
 /* ---------------- 1 · cover ---------------- */
-add('overview','Sampling / a field guide','See how samplers think.','Seven Monte Carlo methods, each running live on a target you can see.',[
+add('overview','Sampling / a field guide','See how samplers think.','Use seven interactive experiments to compare sampling error with computational cost.',[
  text('hero',72,200,690,120,`How do I draw from ${I(R`\pi`)}?<br><span style="color:#2F6B4F">What does each draw cost?</span>`,{fontFamily:serif,fontSize:48,fontWeight:700,lineHeight:1.1}),
- text('cover-copy',74,340,680,92,'Four chain samplers on one correlated Gaussian, then rejection, importance weights and a particle filter—each checked against a known answer.',{fontSize:21,color:C.muted}),
+ text('cover-copy',74,340,680,92,'Compare four chains on one Gaussian. Then estimate a mixture mean and track a moving state against an exact Kalman reference.',{fontSize:21,color:C.muted}),
  ...[['01','Chains','gibbs'],['02','Weights','importance'],['03','Choosing','compare']].flatMap(([n,t,link],i)=>[box('cover-card-'+i,72+i*227,452,210,104,i===1?C.cool:C.soft),text('cover-card-'+i+'-label',90+i*227,470,176,68,n+'<br><b>'+t+'</b>',{fontSize:18,link})]),
  box('cover-route',790,188,418,445,C.panel,C.rule),
  ...[['01','The idea & the targets','idea'],['02','Gibbs & Metropolis–Hastings','gibbs'],['03','HMC & slice sampling','hmc'],['04','Four chains, measured','scorecard'],['05','Rejection, importance, SMC','rejection'],['06','Choose & diagnose','compare']].map(([n,t,link],i)=>text('route-'+n,816,218+i*62,363,38,`<span style="color:#A94F2A">${n}</span> &nbsp; ${t} →`,{fontSize:18,link})),
  text('cover-boundary',74,582,690,20,'SLIDE COUNT',{fontSize:12,fontFamily:mono,color:C.green}),
- text('cover-companion',74,608,690,24,`Bai Liping · adapted from the <a href="${refs.SP[1]}" target="_blank" rel="noopener">original Sampling Playground</a> · reviewed 24 Sep 2026`,{fontSize:14,color:C.muted})
+ text('cover-companion',74,608,690,24,`Bai Liping · adapted from the <a href="${refs.SP[1]}">original Sampling Playground</a>`,{fontSize:14,color:C.muted})
 ],'Every lab is the real algorithm with a fixed seed, so the fallback image, a remount and the numbers on the slides agree. Advance normally: each live lab loads on the slide after its introduction.','SAMPLING · A FIELD GUIDE');
 
 /* ---------------- 2 · contents (entries added after every slide exists) ---------------- */
-add('contents','Contents','What’s inside.','Every entry opens its slide. Each live lab follows its introduction.',[],'Every entry is a link, and the number is the page you will land on.','SAMPLING · CONTENTS');
+add('contents','Contents','What’s inside.','Select a topic to jump to its introduction. Advance one slide to run the experiment.',[],'Every entry is a link, and the number is the page you will land on.','SAMPLING · CONTENTS');
 
 /* ---------------- 3–5 · idea, families, chain target ---------------- */
-eqTwo('idea','01 · the idea','A sampler turns an integral into an average.','The cloud of samples stands in for the distribution; methods differ in how they produce it.',
+eqTwo('idea','01 · the idea','A sampler turns an integral into an average.','To estimate a mean, average the sampled values. With unequal weights, use a weighted average.',
  ['MONTE CARLO IN ONE LINE',M(R`\mathbb E_\pi[f]=\int f(x)\,\pi(x)\,dx\;\approx\;\frac1N\sum_{n=1}^{N}f\big(x^{(n)}\big)\quad\text{or}\quad\sum_{n=1}^{N}\bar w_n\,f\big(x^{(n)}\big)`),150],
- ['WHAT YOU USUALLY HAVE',`An unnormalized density ${I(R`\tilde\pi(x)=Z\,\pi(x)`)} whose constant ${I('Z')} is unknown.<br><br>Every method here touches ${I(R`\tilde\pi`)} only through ratios, conditionals, gradients or self-normalized weights, so ${I('Z')} cancels or never appears.`],
+ ['WHAT YOU USUALLY HAVE',`An unnormalized density ${I(R`\tilde\pi(x)=Z\,\pi(x)`)} whose constant ${I('Z')} is unknown.<br><br>Ratios and normalized weights cancel that constant. Rejection sampling instead requires an upper envelope for the density you can evaluate.`],
  ['WHAT COUNTS AS A SAMPLE',`<b>Chain</b> · correlated draws; average after burn-in.<br><b>Exact draws</b> · independent, equally weighted.<br><b>Weighted draws</b> · independent, unequal weights ${I(R`\bar w_n`)}.<br><b>Particles</b> · a weighted population moved through time.`],
- 'The two estimators on the band: plain averages for chains and exact draws, self-normalized weighted averages for importance sampling and particle filters. The Markov-chain average is consistent under ergodicity; the self-normalized estimator is consistent but slightly biased for finite N.',source('O13'),'A sampler turns an integral into an average');
+ 'The two estimators on the band: plain averages for chains and exact draws, self-normalized weighted averages for importance sampling and particle filters. For integrable functions, ergodic chains give consistent averages. With proposal support covering the target, self-normalized importance estimates are consistent but can have appreciable finite-sample bias.',source('O13'),'A sampler turns an integral into an average');
 
-add('families','01 · the atlas','Seven methods, two families.','They return different objects, so they fail in different ways.',[
- ...panel('chain',72,186,558,447,'CHAIN SAMPLERS · ONE STATE AT A TIME',`<b>Gibbs</b> — exact conditional draws, one coordinate at a time.<br><br><b>Metropolis–Hastings</b> — propose, then accept or stay.<br><br><b>Hamiltonian Monte Carlo</b> — gradient-guided trajectories.<br><br><b>Slice</b> — uniform draws under the density curve.<br><br><span style="color:#66756E">Output: a correlated Markov chain whose stationary distribution is ${I(R`\pi.`)}</span>`,{fill:C.soft,size:21}),
+add('families','01 · the atlas','Seven methods, two ways to sample.','A chain reuses its last state. The other methods generate proposals or maintain a population of particles.',[
+ ...panel('chain',72,186,558,447,'CHAIN SAMPLERS · ONE STATE AT A TIME',`<b>Gibbs</b> — exact conditional draws, one coordinate at a time.<br><br><b>Metropolis–Hastings</b> — propose, then accept or stay.<br><br><b>Hamiltonian Monte Carlo</b> — gradient-guided trajectories.<br><br><b>Slice</b> — choose a height, then move inside its slice.<br><br><span style="color:#66756E">Output: a sequence of states with updates that preserve ${I(R`\pi.`)}</span>`,{fill:C.soft,size:21}),
  ...panel('population',650,186,558,447,'POPULATION METHODS · MANY DRAWS AT ONCE',`<b>Rejection</b> — keep proposals that land under the target.<br><br><b>Importance</b> — keep every proposal and reweight it.<br><br><b>Sequential Monte Carlo</b> — propagate, weight and resample a particle population.<br><br><span style="color:#66756E">Output: exact independent draws, weighted draws, or a weighted population that tracks a sequence of targets.</span>`,{size:21,accent:C.rust})
-],'Chain samplers are judged by mixing: how quickly correlated draws forget their start and cover the target. Population methods are judged by weight balance or acceptance. Both families end with diagnostics.',source('MH53','GG84','O13'),'Seven methods, two families');
+],'Chain samplers are judged by mixing: how quickly correlated draws forget their start and cover the target. Population methods are judged by weight balance or acceptance. Both families end with diagnostics.',source('MH53','GG84','O13'),'Seven methods, two ways to sample');
 
-eqTwo('target','02 · the chain target','One narrow ridge for all four chains.','A correlated Gaussian is easy to check against—and hard for coordinate-wise moves.',
+eqTwo('target','02 · the chain target','One narrow ridge for all four chains.','Correlation makes the distribution narrow across its diagonal. The same geometry affects each sampler differently.',
  ['THE CHAIN TARGET',M(R`\pi(x)\propto\exp\!\left(-\tfrac12\,x^{\mathsf T}\Sigma^{-1}x\right),\qquad \Sigma=\begin{bmatrix}1&\rho\\ \rho&1\end{bmatrix},\qquad \rho=${rho}`),150],
- ['WHAT EACH SAMPLER USES',`Gibbs uses the conditionals ${I(R`x_1\mid x_2\sim\mathcal N(\rho x_2,\,1-\rho^2)`)}.<br>HMC uses the gradient ${I(R`\nabla\log\pi(x)=-\Sigma^{-1}x`)}.<br>Metropolis–Hastings and slice sampling only evaluate ${I(R`\tilde\pi`)}.<br><br>Contours in the labs are Mahalanobis radii 1 and 2: they enclose 39% and 86% of the mass.`],
- ['WHY IT IS HARD',`Along the ridge the standard deviation is ${I(R`\sqrt{1+\rho}=${f2(geo.ridge)}`)}; across it only ${I(R`\sqrt{1-\rho}=${f2(geo.across)}`)}.<br><br>Axis-aligned moves have conditional width ${I(R`\sqrt{1-\rho^2}=${f2(geo.cond)}`)}, so they must zig-zag.<br><br>Every chain starts at ${I('(-2.35,\\,-2.05)')}, ${f2(geo.start)} Mahalanobis units out along the ridge.`],
+ ['WHAT EACH SAMPLER USES',`Gibbs uses the conditionals ${I(R`x_1\mid x_2\sim\mathcal N(\rho x_2,\,1-\rho^2)`)}.<br>HMC uses the gradient ${I(R`\nabla\log\pi(x)=-\Sigma^{-1}x`)}.<br>Metropolis–Hastings and slice sampling only evaluate ${I(R`\tilde\pi`)}.<br><br>The two bold contours enclose about 39% and 86% of the probability mass.`],
+ ['WHY IT IS HARD',`Along the ridge the standard deviation is ${I(R`\sqrt{1+\rho}=${f2(geo.ridge)}`)}; across it only ${I(R`\sqrt{1-\rho}=${f2(geo.across)}`)}.<br><br>Axis-aligned moves have conditional width ${I(R`\sqrt{1-\rho^2}=${f2(geo.cond)}`)}, so they must zig-zag.<br><br>Every chain starts at ${I('(-2.35,\\,-2.05)')}, ${f2(geo.start)} Mahalanobis units from the center.`],
  'Marginal variances are one; the correlation is set by the slider in every chain lab. A Mahalanobis radius r in two dimensions encloses probability 1 − exp(−r²/2).',source('GG84','N11'),'One narrow ridge for all four chains',{size:18});
 
 /* ---------------- 6–8 · Gibbs ---------------- */
-eqTwo('gibbs','03 · gibbs sampling','Gibbs: condition, then draw.','Replace one coordinate at a time with an exact draw from its full conditional.',
- ['ONE MOVE = ONE EXACT CONDITIONAL DRAW',M(R`x_1'\sim\mathcal N\!\left(\rho\,x_2,\;1-\rho^2\right),\qquad x_2'\sim\mathcal N\!\left(\rho\,x_1',\;1-\rho^2\right)`),140],
+eqTwo('gibbs','03 · gibbs sampling','Gibbs redraws one coordinate at a time.','Two consecutive moves form one sweep. The second uses the first move’s new value.',
+ ['ONE SWEEP · TWO CONDITIONAL DRAWS',M(R`x_1'\sim\mathcal N\!\left(\rho\,x_2,\;1-\rho^2\right),\qquad x_2'\sim\mathcal N\!\left(\rho\,x_1',\;1-\rho^2\right)`),140],
  ['KEY IDEA',`Freeze every coordinate but one and redraw it from its full conditional ${I(R`\pi(x_j\mid x_{-j}).`)}<br><br>Nothing is rejected and there is no step size to tune. The lab alternates ${I('x_1')} and ${I('x_2')} (a systematic scan).`],
- ['WHAT TO WATCH NEXT',`Moves are horizontal or vertical, about ${I(R`\pm2\sqrt{1-\rho^2}=\pm${f2(2*geo.cond)}`)} wide. The green bell is the conditional being sampled.<br><br>Raise ${I(R`\rho`)} to 0.95: the bell narrows to ${I(R`\pm${f2(2*Math.sqrt(1-.95*.95))}`)} while the ridge stays long, so progress slows even though every draw is accepted.`],
- 'Gibbs needs full conditionals that are available and cheap to sample. Blocking correlated coordinates or reparameterizing removes the zig-zag. The lab numbers the first twelve moves.',source('GG84'),'Gibbs: condition, then draw');
-liveSlide('gibbs','03 · gibbs sampling','Gibbs: condition, then draw.',`Step the chain and watch the green conditional it draws from; then drag ${I(R`\rho`)} toward 0.95.`,'Gibbs sampling on the correlated Gaussian','Twelve moves are shown at the start; Step adds one coordinate update. Work is counted in conditional draws.',source('GG84'));
+ ['WHAT TO WATCH NEXT',`The green curve shows the conditional density. Its standard deviation is ${I(R`\sqrt{1-\rho^2}=${f2(geo.cond)}`)}.<br><br>At ${I(R`\rho=0.95`)}, it falls to ${I(f2(Math.sqrt(1-.95*.95)))}. Each draw is exact, but the chain moves slowly along the ridge.`],
+ 'Gibbs needs full conditionals that are available and cheap to sample. Blocking correlated coordinates or reparameterizing removes the zig-zag. The lab numbers the first twelve moves.',source('GG84'),'Gibbs redraws one coordinate at a time');
+liveSlide('gibbs','03 · gibbs sampling','Gibbs redraws one coordinate at a time.',`Choose Show 120 moves. Compare ${I(R`\rho=0.10`)} and ${I(R`\rho=0.95`)}. How does the mean squared jump change?`,'Gibbs sampling on the correlated Gaussian','Twelve moves are shown at the start; Step adds one coordinate update. Work is counted in conditional draws.',source('GG84'));
 
-add('gibbs-mh','03 · gibbs sampling','Gibbs is Metropolis–Hastings that never rejects.','Propose from the exact conditional and the acceptance ratio cancels to one.',[
- ...panel('gm-eq',72,186,1136,214,'ONE CANCELLATION',M(R`q(x'\mid x)=\pi(x_j'\mid x_{-j})\,\mathbb 1[x'_{-j}=x_{-j}],\qquad \pi(x)=\pi(x_j\mid x_{-j})\,\pi(x_{-j})`)+M(R`\frac{\pi(x')\,q(x\mid x')}{\pi(x)\,q(x'\mid x)}=\frac{\pi(x_j'\mid x_{-j})\,\pi(x_{-j})\;\pi(x_j\mid x_{-j})}{\pi(x_j\mid x_{-j})\,\pi(x_{-j})\;\pi(x_j'\mid x_{-j})}=1`),{fill:C.soft,size:19,top:42,body:{align:'center'}}),
- ...panel('gm-left',72,418,558,215,'WHY IT MATTERS','The exact conditional already proposes in the right proportion, so there is nothing left to correct. That is the whole difference between Gibbs and a general Metropolis–Hastings update.',{size:20}),
- ...panel('gm-right',650,418,558,215,'THE PRICE','The full conditional must be available and sampleable. Correlation is not removed—only rejection is. When conditionals are awkward, a Metropolis step inside Gibbs is common.',{size:20,accent:C.rust})
-],'The proposal changes only coordinate j; the indicator keeps the others fixed. Using the factorization of π, every term cancels. Metropolis-within-Gibbs replaces an unavailable conditional draw with an MH update for that coordinate.',source('H70','GG84'),'Gibbs is Metropolis–Hastings that never rejects');
+add('gibbs-mh','03 · gibbs sampling','Why a Gibbs update always accepts.','Propose from the exact conditional and the acceptance ratio cancels to one.',[
+ ...panel('gm-eq',72,186,1136,214,'ONE CANCELLATION',M(R`x'_{-j}=x_{-j},\qquad q_j(x'_j\mid x)=\pi(x_j'\mid x_{-j}),\qquad \pi(x)=\pi(x_j\mid x_{-j})\,\pi(x_{-j})`)+M(R`\frac{\pi(x')\,q_j(x_j\mid x')}{\pi(x)\,q_j(x'_j\mid x)}=\frac{\pi(x_j'\mid x_{-j})\,\pi(x_{-j})\;\pi(x_j\mid x_{-j})}{\pi(x_j\mid x_{-j})\,\pi(x_{-j})\;\pi(x_j'\mid x_{-j})}=1`),{fill:C.soft,size:19,top:42,body:{align:'center'}}),
+ ...panel('gm-left',72,418,558,215,'WHY IT MATTERS','Forward and reverse conditional densities cancel with the corresponding factors in the target. For this single-coordinate update, the acceptance probability is one.',{size:20}),
+ ...panel('gm-right',650,418,558,215,'THE PRICE','The conditional must be easy to sample. When it is difficult, a Metropolis step can update the same coordinate, now with possible rejections.',{size:20,accent:C.rust})
+],'This ratio is evaluated on the proposed coordinate only. Every other coordinate stays fixed. Using the factorization of π, every term cancels. Metropolis-within-Gibbs replaces an unavailable conditional draw with an MH update for that coordinate.',source('H70','GG84'),'Why a Gibbs update always accepts');
 
 /* ---------------- 9–10 · MH ---------------- */
-eqTwo('mh','04 · metropolis–hastings','Metropolis–Hastings: propose, then judge.','Any proposal becomes a valid sampler once an acceptance step corrects it.',
+eqTwo('mh','04 · metropolis–hastings','Metropolis–Hastings can stay put.','The acceptance test preserves the target. The proposal still needs to reach all relevant regions.',
  ['ACCEPT OR STAY',M(R`\alpha(x\to x')=\min\!\left(1,\;\frac{\tilde\pi(x')\,q(x\mid x')}{\tilde\pi(x)\,q(x'\mid x)}\right),\qquad x'=x+\sigma\varepsilon,\;\;\varepsilon\sim\mathcal N(0,I)`),140],
  ['KEY IDEA',`For the symmetric random walk the ${I('q')} terms cancel: uphill moves are always accepted, downhill moves with probability ${I(R`\tilde\pi(x')/\tilde\pi(x)`)}.<br><br>A rejection repeats the current state—that repeat is part of the sample. Only ratios of ${I(R`\tilde\pi`)} are needed.`],
- ['WHAT TO WATCH NEXT',`The dashed circle is ${I(R`2\sigma`)} around the current state; rust rings are rejected proposals.<br><br>Shrink ${I(R`\sigma`)} to 0.15: nearly everything is accepted, but the chain crawls. Grow it to 2.5: most proposals leave the ridge and are rejected. Default ${I(R`\sigma=${S.CHAIN.mh.sigma}`)}.`],
- 'Acceptance in the lab is the fraction of proposals accepted; the start point is not counted. For a random-walk proposal the best acceptance rate depends on dimension; there is no universal target.',source('MH53','H70'),'Metropolis–Hastings: propose, then judge');
-liveSlide('mh','04 · metropolis–hastings','Metropolis–Hastings: propose, then judge.',`Step until you see a rejection, then compare ${I(R`\sigma=0.15`)} with ${I(R`\sigma=2.5`)}.`,'Random-walk Metropolis–Hastings on the correlated Gaussian','Each move costs one density evaluation. Rejected proposals stay on the plot as faint rings.',source('MH53','H70'));
+ ['WHAT TO WATCH NEXT',`The dashed circle marks radius ${I(R`2\sigma`)} around the previous state. Rust rings show rejected proposals.<br><br>In the first ${S.CHAIN.shown} moves, ${I(R`\sigma=0.15`)} accepts ${short('mh',{sigma:.15}).kept} proposals. At ${I(R`\sigma=2.5`)}, only ${short('mh',{sigma:2.5}).kept} are accepted. Compare the distance traveled too.`],
+ 'Acceptance in the lab is the fraction of proposals accepted; the start point is not counted. For a random-walk proposal the best acceptance rate depends on dimension; there is no universal target.',source('MH53','H70'),'Metropolis–Hastings can stay put');
+liveSlide('mh','04 · metropolis–hastings','Metropolis–Hastings can stay put.',`Compare ${I(R`\sigma=0.15`)} and ${I(R`\sigma=2.50`)} at 12 moves. Watch acceptance and mean squared jump as you vary the scale.`,'Random-walk Metropolis–Hastings on the correlated Gaussian','Each move costs one density evaluation. Rejected proposals stay on the plot as faint rings.',source('MH53','H70'));
 
 /* ---------------- 11–12 · HMC ---------------- */
-eqTwo('hmc','05 · hamiltonian monte carlo','HMC: follow the gradient, then correct.','Momentum and simulated dynamics turn many gradient evaluations into one distant proposal.',
+eqTwo('hmc','05 · hamiltonian monte carlo','HMC corrects a simulated trajectory.','Hamiltonian Monte Carlo (HMC) draws fresh momentum, simulates a path and tests its endpoint.',
  ['SIMULATE, THEN ACCEPT BY ENERGY',M(R`H(x,p)=-\log\tilde\pi(x)+\tfrac12\,p^{\mathsf T}p,\qquad p\sim\mathcal N(0,I),\qquad \alpha=\min\!\left(1,\;e^{-\Delta H}\right)`),140],
  ['LEAPFROG',`${M(R`p\leftarrow p+\tfrac{\varepsilon}{2}\nabla\log\tilde\pi(x),\;\;x\leftarrow x+\varepsilon p,\;\;p\leftarrow p+\tfrac{\varepsilon}{2}\nabla\log\tilde\pi(x)`)}Repeated ${I('L')} times. Leapfrog is reversible and volume-preserving, so only the energy error ${I(R`\Delta H`)} enters the test. Lab: ${I(R`\varepsilon=${S.CHAIN.hmc.eps},\;L=${S.CHAIN.hmc.L}`)}.`],
- ['WHAT TO WATCH NEXT',`The amber path is the latest trajectory; its ${I(R`\Delta H`)} is printed at the end.<br><br>Raise ${I(R`\varepsilon`)}: the energy error grows and rejections appear. Beyond ${I(R`\varepsilon=2\sqrt{1-\rho}\approx${f2(geo.stable)}`)} leapfrog is unstable on this target. NUTS chooses the path length automatically.`],
- 'Stability limit: for a Gaussian with unit mass, leapfrog is stable when ε is below twice the smallest standard deviation, here 2·sqrt(1−ρ). The lab keeps L fixed at 9; NUTS (Hoffman & Gelman) removes the need to choose L.',source('N11','HG14'),'HMC: follow the gradient, then correct');
-liveSlide('hmc','05 · hamiltonian monte carlo','HMC: follow the gradient, then correct.',`Step and watch each trajectory, then push ${I(R`\varepsilon`)} past ${f2(geo.stable)}.`,'Hamiltonian Monte Carlo on the correlated Gaussian','Each move costs nine gradient evaluations and one density. The status line warns when ε exceeds the leapfrog stability limit.',source('N11','HG14'));
+ ['WHAT TO WATCH NEXT',`The amber path is the latest proposal. A large positive energy error makes rejection likely.<br><br>For this Gaussian the stability limit is ${I(R`2\sqrt{1-\rho}\approx${f2(geo.stable)}`)}. At step size 0.72, ${short('hmc',{eps:.72}).kept} of the first ${S.CHAIN.shown} trajectories are accepted.`],
+ 'Stability limit: for a Gaussian with unit mass, leapfrog is stable when ε is below twice the smallest standard deviation, here 2·sqrt(1−ρ). The lab keeps L fixed at 9; NUTS (Hoffman & Gelman) removes the need to choose L.',source('N11','HG14'),'HMC corrects a simulated trajectory');
+liveSlide('hmc','05 · hamiltonian monte carlo','HMC corrects a simulated trajectory.',`Keep ${I(R`\rho=${rho}`)} fixed. Change the step size from 0.16 to 0.72. What happens to the energy error and the blue chain?`,'Hamiltonian Monte Carlo on the correlated Gaussian','Each move costs nine gradient evaluations and one density. The status line warns when ε exceeds the leapfrog stability limit.',source('N11','HG14'));
 
 /* ---------------- 13–14 · slice ---------------- */
-eqTwo('slice','06 · slice sampling','Slice: sample uniformly under the curve.','An auxiliary height turns density evaluation into a uniform draw.',
- ['TWO UNIFORM DRAWS',M(R`u\sim\mathcal U\big(0,\,\tilde\pi(x)\big),\qquad x'\sim\mathcal U\big\{x:\tilde\pi(x)\ge u\big\}`),130],
- ['STEP OUT, THEN SHRINK',`Place a width-${I('w')} bracket at random around ${I('x')}; step it out until both ends leave the slice, with a budget of ${I(`m=${S.CHAIN.slice.m}`)} widths split at random between the sides.<br><br>Draw uniformly inside; after each miss, shrink the bracket toward ${I('x')}. The lab updates one coordinate at a time, ${I(`w=${S.CHAIN.slice.w}`)}.`],
- ['WHAT TO WATCH NEXT',`The green band is the exact slice; the grey bracket is what stepping out found; rust crosses are misses.<br><br>Nothing is rejected: misses cost density evaluations instead. Try ${I('w=0.3')} (more stepping out) and ${I('w=4')} (more shrinking). The move adapts; the zig-zag remains.`],
- 'Stepping out follows Neal (2003), Fig. 3: J = floor(mV), K = (m − 1) − J. The random split keeps the update reversible when the budget binds. Shrinkage needs no extra acceptance test with stepping out.',source('N03'),'Slice: sample uniformly under the curve');
-liveSlide('slice','06 · slice sampling','Slice: sample uniformly under the curve.',`Step and read each bracket and miss; then compare ${I('w=0.3')} with ${I('w=4')}.`,'Coordinate-wise slice sampling on the correlated Gaussian','Work is counted in density evaluations, including those spent stepping out and shrinking.',source('N03'));
+eqTwo('slice','06 · slice sampling','Slice sampling uses a random height.','Draw a height under the current density, then move one coordinate within the admissible interval.',
+ ['HEIGHT AND ADMISSIBLE SET · HOLD THE OTHER COORDINATES FIXED',M(R`u\sim\mathcal U\big(0,\,\tilde\pi(x)\big),\qquad S_j(u)=\{v:\tilde\pi(v,x_{-j})\ge u\},\qquad x'_j\in S_j(u)`),130],
+ ['STEP OUT, THEN SHRINK',`Place a width-${I('w')} bracket randomly around the current coordinate. Expand until each side exits the slice or exhausts its random share of a ${S.CHAIN.slice.m}-width budget.<br><br>Draw uniformly in the bracket. After a miss, shrink that side and retry.`],
+ ['WHAT TO WATCH NEXT',`The gray bracket can cover only part of the green slice. Rust crosses show misses.<br><br>At ${I('w=0.3')}, the first ${S.CHAIN.shown} moves cost ${short('slice',{w:.3}).densities} density evaluations. At ${I('w=4')}, they cost ${short('slice',{w:4}).densities}. Compare the number of misses too.`],
+ 'Stepping out follows Neal (2003), Fig. 3: J = floor(mV), K = (m − 1) − J. The random split keeps the update reversible when the budget binds. Shrinkage needs no extra acceptance test with stepping out.',source('N03'),'Slice sampling uses a random height');
+liveSlide('slice','06 · slice sampling','Slice sampling uses a random height.',`Compare widths 0.3 and 4 at 12 moves. Which uses fewer density evaluations? Step once to inspect the bracket.`,'Coordinate-wise slice sampling on the correlated Gaussian','Work is counted in density evaluations, including those spent stepping out and shrinking.',source('N03'));
 
 /* ---------------- 15 · scorecard ---------------- */
 const L=long;
-add('scorecard','07 · four chains, measured','High acceptance is not fast mixing.',`Seeded runs at ${I(`\\rho=${rho}`)}: ${LONG.toLocaleString('en-US')} moves after ${BURN.toLocaleString('en-US')} burn-in. Effective sample size of ${I('x_1')} by Geyer’s initial monotone sequence.`,[
- nativeTable('score',72,186,1136,262,['Sampler','One move','Work per move','Acceptance','ESS per 1,000 moves','ESS per 1,000 evaluations'],[
-  ['Gibbs','one coordinate','1 conditional draw',pct(L.gibbs.acc),Math.round(L.gibbs.essPerK),Math.round(L.gibbs.essPerKEval)],
+add('scorecard','07 · four chains, measured','How much information does each move add?',`Seeded runs at ${I(`\\rho=${rho}`)}: ${LONG.toLocaleString('en-US')} moves after ${BURN.toLocaleString('en-US')} burn-in. Effective sample size of ${I('x_1')} by Geyer’s initial monotone sequence.`,[
+ nativeTable('score',72,186,1136,262,['Sampler','One move','Work per move','Accepted','ESS per 1,000 moves','ESS per 1,000 evaluations'],[
+  ['Gibbs','one coordinate','1 conditional draw','direct draw',Math.round(L.gibbs.essPerK),Math.round(L.gibbs.essPerKEval)],
   ['Metropolis–Hastings','both coordinates','1 density',pct(L.mh.acc),Math.round(L.mh.essPerK),Math.round(L.mh.essPerKEval)],
   ['HMC (ε = 0.16, L = 9)','both coordinates','9 gradients + 1 density',pct(L.hmc.acc),Math.round(L.hmc.essPerK),Math.round(L.hmc.essPerKEval)],
-  ['Slice (w = 1.7)','one coordinate',`${f1(L.slice.evalsPerMove)} densities (average)`,pct(L.slice.acc),Math.round(L.slice.essPerK),Math.round(L.slice.essPerKEval)]
+  ['Slice (w = 1.7)','one coordinate',`${f1(L.slice.evalsPerMove)} densities (average)`,'retry until inside',Math.round(L.slice.essPerK),Math.round(L.slice.essPerKEval)]
  ].map(r=>r.map(String)),{columns:[1.35,1.05,1.45,.8,1,1.1],fontSize:16,padY:12}),
- ...panel('score-move',72,466,558,167,'PER MOVE',`HMC mixes about ${Math.round(L.hmc.essPerK/L.gibbs.essPerK)}× faster than Gibbs and ${Math.round(L.hmc.essPerK/L.mh.essPerK)}× faster than random-walk Metropolis. Gibbs and slice accept everything and still zig-zag.`,{fill:C.soft,size:18}),
- ...panel('score-work',650,466,558,167,'PER EVALUATION · AND IN HIGH DIMENSION',`In 2-D a gradient costs about one density, and Gibbs leads per evaluation. The gradient pays off as dimension grows: random-walk Metropolis work scales as ${I('d^2')}, HMC as ${I('d^{5/4}.')}`,{size:18,accent:C.rust})
-],'The lab shows a lag-1 ESS proxy on a short chain; this table uses long runs and Geyer’s estimator instead, so the numbers differ. Evaluation counts treat a conditional draw, a density and a gradient as one unit each, a fair approximation for this 2-D Gaussian only. The scaling statement is Neal (2011), section 4.4, for targets of independent Gaussian-like components.',source('N11','V21'),'High acceptance is not fast mixing');
+ ...panel('score-move',72,466,558,167,'PER MOVE',`For the first coordinate in this seeded run, HMC yields about ${Math.round(L.hmc.essPerK/L.gibbs.essPerK)} times the effective sample size of Gibbs and ${Math.round(L.hmc.essPerK/L.mh.essPerK)} times that of random-walk Metropolis.`,{fill:C.soft,size:18}),
+ ...panel('score-work',650,466,558,167,'PER EVALUATION','Gibbs leads if we count a conditional draw, a density call and a gradient call equally. Their runtimes can differ. Time the actual model before choosing.',{size:18,accent:C.rust})
+],'The table estimates effective sample size (ESS) for the first coordinate, including repeated states. The short labs report mean squared jump distance, the average squared Euclidean displacement per move, including zero on rejection. A large jump alone cannot certify mixing. Geyer’s paired-autocovariance estimate is a diagnostic here, especially for alternating-coordinate chains.',source('N11','V21'),'How much information does each move add?');
 
 /* ---------------- 16–17 · rejection ---------------- */
-eqTwo('rejection','08 · rejection sampling',`Rejection: keep what lands under ${I(R`\pi`)}.`,'Exact, independent draws—as long as the envelope really covers the target.',
+eqTwo('rejection','08 · rejection sampling',`Rejection sampling needs a valid envelope.`,'A high acceptance rate can be misleading if the envelope misses a peak.',
  ['KEEP A DRAW IF IT LANDS UNDER THE TARGET',M(R`x\sim q,\quad u\sim\mathcal U(0,1),\quad\text{keep }x\text{ if }u\le\frac{\tilde\pi(x)}{M\,q(x)},\qquad\text{valid when }\tilde\pi(x)\le M\,q(x)\;\;\forall x`),130],
- ['THE POPULATION TARGET',`${M(R`\pi(x)=0.55\,\mathcal N(-1.35,0.6^2)+0.45\,\mathcal N(1.15,0.45^2)`)}Proposal ${I(R`q=\mathcal N(0,1.5^2)`)}. The tightest constant is ${I(R`M=\sup\pi/q=${f2(rej.sup)}`)}, so the acceptance rate is ${I(R`1/M=${pct(1/rej.sup).replace('%','\\%')}.`)}`],
- ['WHAT TO WATCH NEXT',`Blue points are kept; their histogram matches ${I(R`\pi`)}. The lab starts after 1,000 proposals: ${pct(rej.lab.acceptance)} kept.<br><br>Loosen the envelope: acceptance falls as ${I('1/M')}, exactness stays. Push the slack below 1: the envelope dips under ${I(R`\pi`)} (shaded) and the kept draws follow ${I(R`\min(\pi,Mq)`)} instead.`],
- 'With a normalized target the acceptance probability is exactly 1/M; with an unnormalized one it is Z/M. The narrowest proposal allowed in the lab is s = 0.8: below the widest component standard deviation 0.6 no finite envelope exists.',source('O13'),`Rejection: keep what lands under ${I(R`\pi`)}`);
-liveSlide('rejection','08 · rejection sampling',`Rejection: keep what lands under ${I(R`\pi`)}.`,`Loosen the envelope, then push its slack below 1 and compare the histogram with ${I(R`\pi`)}.`,'Rejection sampling on the two-bump target','Draw 25 adds 25 proposals. The shaded region appears only when the envelope is invalid.',source('O13'),'Rejection: keep what lands under π.');
+ ['THE POPULATION TARGET',`${M(R`\pi(x)=0.55\,\mathcal N(x\mid-1.35,0.6^2)+0.45\,\mathcal N(x\mid1.15,0.45^2)`)}Proposal ${I(R`q=\mathcal N(0,1.5^2)`)}. The tightest constant is ${I(R`M=\sup\pi/q=${f2(rej.sup)}`)}, so the acceptance rate is ${I(R`1/M=${pct(1/rej.sup).replace('%','\\%')}.`)}`],
+ ['WHAT TO WATCH NEXT',`With the tight envelope, the lab keeps ${rej.lab.kept} of 1,000 proposals. Doubling the slack halves the expected acceptance rate.<br><br>At slack 0.6 it keeps ${rej.broken.kept}. The kept density is now proportional to ${I(R`\min(\pi,Mq)`)}. Its peaks are clipped.`],
+ 'With a normalized target the acceptance probability is exactly 1/M; with an unnormalized one it is Z/M. The narrowest proposal allowed in the lab is s = 0.8: below the widest component standard deviation 0.6 no finite envelope exists.',source('O13'),`Rejection sampling needs a valid envelope`);
+liveSlide('rejection','08 · rejection sampling',`Rejection sampling needs a valid envelope.`,`Set slack to 2, then 0.6. Compare acceptance and the kept histogram. Add 1,000 draws to see the bias more clearly.`,'Rejection sampling on the two-bump target','Draw 25 adds 25 proposals. The shaded region appears only when the envelope is invalid. The green dashed density uses the numerically integrated mass of the clipped target.',source('O13'),'Rejection sampling needs a valid envelope.');
 
 /* ---------------- 18–19 · importance ---------------- */
-eqTwo('importance','09 · importance sampling','Importance sampling: reweight every draw.','Weights repair the mismatch between an easy proposal and the target.',
+eqTwo('importance','09 · importance sampling','Importance sampling reweights every draw.','The proposal must cover the target. Poor overlap can leave a few draws carrying most of the weight.',
  ['WEIGHT, SELF-NORMALIZE, CHECK THE BALANCE',M(R`w_n=\frac{\tilde\pi(x_n)}{q(x_n)},\;\;x_n\sim q,\qquad \hat\mu=\frac{\sum_n w_n f(x_n)}{\sum_n w_n},\qquad \mathrm{ESS}=\frac{\left(\sum_n w_n\right)^2}{\sum_n w_n^2}`),140],
- ['KEY IDEA',`Every draw is kept. Self-normalizing removes ${I('Z')}, at the cost of a small finite-sample bias.<br><br>For ${I(R`q=\mathcal N(0,1.5^2)`)} the large-sample ESS fraction is ${I(R`1/\mathbb E_q[w^2]=${pct(imp.frac).replace('%','\\%')}`)}: a weight-degeneracy diagnostic, not a general function-specific standard-error guarantee.`],
- ['WHAT TO WATCH NEXT',`After 1,000 draws: ESS ${Math.round(imp.lab.ess)}, ${I(R`\hat\mu=${neg(imp.lab.est.toFixed(3))}\pm${imp.lab.se.toFixed(3)}`)} vs ${neg(S.TRUE_MEAN.toFixed(3))}—${f1(imp.z)} standard errors off, a ${(100*imp.p).toFixed(1)}% event (${pct(imp.outside)} of 400 other seeds land beyond 2). Press New seed.<br><br>Narrow ${I('q')} below ${I(R`s=0.6`)}: weights become unbounded; ${I(R`\mathbb E_q[w^2]\approx${(imp.narrow/1e5).toFixed(1)}\times10^5`)} at ${I('s=0.5')}, infinite below ${I(R`0.6/\sqrt2.`)}`],
- 'The ± value is the delta-method standard error of the self-normalized estimate (Owen, eq. 9.9). The default seed is kept from the original page; its unlucky first 1,000 draws are left in on purpose. Kish ESS is a weight-balance diagnostic, not a guarantee for every function f (Owen, eq. 9.13–9.14). The proposal needs tails at least as heavy as the target’s.',source('O13'),'Importance sampling: reweight every draw',{size:18});
-liveSlide('importance','09 · importance sampling','Importance sampling: reweight every draw.',`Narrow the proposal below ${I('s=0.6')}, then shift its mean; watch the stems and the ESS.`,'Importance sampling on the two-bump target','Draw 40 adds 40 weighted draws. Stem height is relative to the largest weight.',source('O13'));
+ ['KEY IDEA',`Normalizing the weights cancels ${I('Z')}. The resulting estimate can be biased at finite sample sizes.<br><br>For this normalized mixture and ${I(R`q=\mathcal N(0,1.5^2)`)}, the weight ESS fraction approaches ${I(R`1/\mathbb E_q[w^2]\approx${pct(imp.frac).replace('%','\\%')}`)}. This measures weight balance.`],
+ ['WHAT TO WATCH NEXT',`At 1,000 draws, the weighted mean is ${neg(imp.lab.est.toFixed(3))}. The exact mean is ${neg(S.TRUE_MEAN.toFixed(3))}. Try New seed to see the variation.<br><br>With the original seed, narrowing the proposal from 1.50 to 0.50 cuts weight ESS from ${Math.round(imp.lab.ess)} to ${Math.round(imp.thin.ess)}. At width 0.40 the weight variance is infinite.`],
+ `Kish ESS is a weight-balance diagnostic, not a general function-specific standard-error guarantee (Owen, eqs. 9.13–9.14). The default mean is ${f1(imp.z)} estimated standard errors from the truth. Of 400 other seeds, ${pct(imp.outside)} fall outside two estimated standard errors. At width 0.50, the second weight moment is about ${Math.round(imp.narrow).toLocaleString('en-US')}. It diverges at or below 0.6 divided by the square root of two.`,source('O13'),'Importance sampling reweights every draw',{size:18});
+liveSlide('importance','09 · importance sampling','Importance sampling reweights every draw.',`Set the width to 0.50, then 0.40. Watch the largest weight and the estimated mean. Try New seed.`,'Importance sampling on the two-bump target','Draw 40 adds 40 weighted draws. Stem height is relative to the largest weight.',source('O13'));
 
 /* ---------------- 20–21 · SMC ---------------- */
-eqTwo('smc','10 · sequential monte carlo','SMC: propagate, weight, resample.','A weighted particle population follows a posterior that changes with every observation.',
+eqTwo('smc','10 · sequential monte carlo','A particle filter tracks a moving state.','Sequential Monte Carlo (SMC) propagates and reweights particles. Resampling is optional at each step.',
  ['BOOTSTRAP PARTICLE FILTER',M(R`x_t^{(i)}\sim p\big(x_t\mid x_{t-1}^{(i)}\big),\qquad w_t^{(i)}\propto w_{t-1}^{(i)}\,p\big(y_t\mid x_t^{(i)}\big),\qquad\text{resample when }\mathrm{ESS}_t\lt N/2`),130],
- ['THIS MODEL HAS AN EXACT ANSWER',`${M(R`x_t=0.92\,x_{t-1}+0.45\,\varepsilon_t,\qquad y_t=x_t+0.5\,\nu_t`)}Linear and Gaussian, so the Kalman filter gives the exact posterior (steady-state sd ${f2(smc.steady)}). The particle filter can be checked against it: that gap is pure Monte Carlo error.`],
- ['WHAT TO WATCH NEXT',`Rust dashes: exact Kalman mean. Blue: the ${S.SSM.N}-particle mean. Default run: ${smc.half.resamples} resamplings in 60 steps, error vs the exact mean ${f2(smc.half.mcError)}.<br><br><b>Never resample</b>: ESS collapses to ${f1(smc.never.ess)} and the error grows to ${f2(smc.never.mcError)}. <b>200 particles</b>: ${f2(smc.big.mcError)}.`],
- `Systematic resampling. The world (hidden state and observations) has its own seed, so changing N or the resampling rule changes only the filter. Resampling adds noise at the current step but prevents weight degeneracy later; ESS-triggered resampling is a common compromise. Each resampling keeps about ${pct(smc.half.distinct)} distinct parents here; process noise restores diversity. Tracking RMSE ${f2(smc.half.rmse)} vs ${f2(smc.half.exactRmse)} for the exact filter on this run.`,source('GSS93','DJ11'),'SMC: propagate, weight, resample');
-liveSlide('smc','10 · sequential monte carlo','SMC: propagate, weight, resample.',`Run to ${I('t=60')}, then switch to “never” resample; vary ${I('N')} and compare with the exact mean.`,'Bootstrap particle filter on a linear-Gaussian model','Advance t processes one observation. Green ESS bars mark steps that resampled.',source('GSS93','DJ11'));
+ ['THIS MODEL HAS AN EXACT ANSWER',`${M(R`x_t=0.92\,x_{t-1}+0.45\,\varepsilon_t,\qquad y_t=x_t+0.5\,\nu_t`)}Independent standard normal noises and ${I(R`x_0\sim\mathcal N(0,0.8^2)`)} give an exact Gaussian filtering posterior. Compare the particle mean with the Kalman mean.`],
+ ['WHAT TO WATCH NEXT',`Across 60 observations the ${S.SSM.N}-particle run resamples ${smc.half.resamples} times. Its root mean squared difference from the Kalman mean is ${f2(smc.half.mcError)}.<br><br>Without resampling the final ESS falls to ${f1(smc.never.ess)} and the error reaches ${f2(smc.never.mcError)}. With the default rule and 200 particles it is ${f2(smc.big.mcError)}.`],
+ `Systematic resampling. The world (hidden state and observations) has its own seed, so changing N or the resampling rule changes only the filter. Resampling adds noise at the current step but prevents weight degeneracy later; ESS-triggered resampling is a common compromise. Each resampling keeps about ${pct(smc.half.distinct)} distinct parents here; process noise restores diversity. Tracking RMSE ${f2(smc.half.rmse)} vs ${f2(smc.half.exactRmse)} for the exact filter on this run.`,source('GSS93','DJ11'),'A particle filter tracks a moving state');
+liveSlide('smc','10 · sequential monte carlo','A particle filter tracks a moving state.',`Choose Finish to 60, then Never. Compare the ESS bars and RMS error. Restore the half-ESS rule and try 200 particles.`,'Bootstrap particle filter on a linear-Gaussian model','Advance t processes one observation. Green ESS bars mark steps that resampled.',source('GSS93','DJ11'));
 
 /* ---------------- 22–24 · compare, choose, diagnose ---------------- */
-add('compare','11 · compare','Seven samplers, side by side.','What each needs, what it returns, and how it typically fails.',[
+add('compare','11 · compare','Seven samplers, side by side.','The same target can support several methods. Compare the requirements and failure modes.',[
  nativeTable('compare-table',72,186,1136,440,['Method','Needs','Returns','Signature strength','Typical failure'],[
   ['Gibbs','Sampleable full conditionals','Correlated chain','No rejection, no step size','Slow zig-zag under correlation'],
-  ['Metropolis–Hastings','Density ratios','Correlated chain','Works with almost any proposal','Random-walk crawl or many rejections'],
+  ['Metropolis–Hastings','Target and proposal ratios','Correlated chain','Flexible proposal choice','Random-walk crawl or many rejections'],
   ['HMC / NUTS','Density and gradients','Correlated chain','Long, informed moves in high dimension','Bad geometry, divergences'],
   ['Slice','Density evaluations','Correlated chain','Adapts its own step scale','Costly stepping out and shrinking'],
-  ['Rejection','An envelope M·q ≥ π','Exact independent draws','Exact and simple','Acceptance vanishes with a loose envelope or dimension'],
-  ['Importance','Proposal density and target','Weighted independent draws','Parallel and reusable','Weight collapse from light-tailed q'],
+  ['Rejection','A valid upper envelope','Exact independent draws','Exact and simple','Acceptance vanishes with a loose envelope or dimension'],
+  ['Importance','Proposal density and target','Weighted independent draws','Parallel and reusable','A few weights dominate'],
   ['SMC','Transition, likelihood, resampling','Weighted particle population','Online and multimodal','Degeneracy, particle impoverishment']
  ],{columns:[1.15,1.3,1.2,1.35,1.5],fontSize:15,padY:11})
 ],'Correlated chains need burn-in and mixing diagnostics. Exact draws need none. Weighted draws and particles need weight diagnostics.',source('O13','N11','DJ11'),'Seven samplers, side by side');
 
-add('choose','11 · choose','Choose by what your problem gives you.','Start from the access you have to the target, not from which sampler sounds sophisticated.',[
+add('choose','11 · choose','Choose a sampler for the model.','Identify which quantities are easy to compute or sample.',[
  nativeTable('choose-table',72,186,1136,384,['If you have…','Try first','Why'],[
-  ['Closed-form conditionals (e.g. a conjugate hierarchical model)','Gibbs','Exact conditionals need no tuning; block or reparameterize if the chain zig-zags.'],
-  ['A smooth, differentiable posterior in many dimensions','NUTS / HMC','Gradients avoid random-walk behaviour; NUTS sets the path length.'],
-  ['Only an unnormalized density','Metropolis–Hastings or slice','Needs only density evaluations; improve the proposal from structure.'],
-  ['A hidden state with observations arriving over time','Sequential Monte Carlo','Particles propagate, reweight and resample with each observation.'],
-  ['One expectation and a proposal with heavier tails than the target','Importance sampling','Independent weighted draws parallelize; monitor the weight ESS.']
+  ['Easy draws from full conditionals','Gibbs','Direct updates need no acceptance test. Block correlated variables.'],
+  ['A smooth, differentiable posterior in many dimensions','NUTS / HMC','Gradients guide longer moves. NUTS adapts path length.'],
+  ['Only an unnormalized density','Metropolis–Hastings or slice','Try a symmetric random walk or choose a slice width.'],
+  ['A hidden state with observations arriving over time','Sequential Monte Carlo','Propagate, reweight and resample when needed.'],
+  ['One expectation and a proposal with heavier tails than the target','Importance sampling','Run independent draws in parallel and check weight concentration.']
  ],{columns:[1.6,.95,2],fontSize:16,padY:11}),
- ...callout('choose-note',72,586,1136,50,`Whatever you choose, verify it: several chains, trace plots, effective sample size, ${I(R`\widehat R`)}—and weight balance for weighted methods.`,{fill:C.cool,stroke:C.blue,size:17})
-],'These are starting points, not rules. Many practical samplers combine them: Metropolis-within-Gibbs, HMC inside SMC samplers, importance-weighted resampling.',source('HG14','V21'),'Choose by what your problem gives you');
+ ...callout('choose-note',72,586,1136,50,`Check chains with trace plots and ${I(R`\widehat R`)}. Check weighted samples for dominant weights and missing regions.`,{fill:C.cool,stroke:C.blue,size:17})
+],'These are starting points, not rules. Many practical samplers combine them: Metropolis-within-Gibbs, HMC inside SMC samplers, importance-weighted resampling.',source('HG14','V21'),'Choose a sampler for the model');
 
-four('diagnostics','12 · diagnose','Never stop at “it ran”.','Four checks that matter after sampling.',[
- ['01 · BURN-IN','Early draws remember the arbitrary start. Discarding them removes initialization bias—but cannot repair a chain that never mixed.'],
- ['02 · MIXING','Run several chains from dispersed starts. Slow wandering, sticky runs or chains that disagree mean the sample is incomplete.'],
- ['03 · EFFECTIVE SAMPLE SIZE',`Converts correlated or weighted draws into an approximate count of independent ones. Vehtari et al. recommend ESS above 400 for reliable summaries.`],
- ['04 · CONVERGENCE',`Rank-normalized ${I(R`\widehat R`)} below 1.01 supports—but does not prove—that the chains reached the same target.`,C.warm,C.rust]
-],'The thresholds are those recommended by Vehtari et al. (2021): rank-normalized split-R-hat below 1.01 and bulk and tail ESS above 400, using at least four chains. For importance sampling and particle filters, also watch the largest normalized weight.',source('V21'),'Never stop at “it ran”');
+four('diagnostics','12 · diagnose','Check convergence and precision.','These checks apply to Markov chains. Weighted samples require separate diagnostics.',[
+ ['01 · BURN-IN','Discarding early draws can reduce initialization bias. It cannot fix a chain trapped in one region.'],
+ ['02 · MIXING','Run at least four chains from dispersed starts. Inspect traces for long plateaus and disagreement between chains.'],
+ ['03 · EFFECTIVE SAMPLE SIZE',`Check bulk and tail ESS separately. A total of 400 is a starting point. Use Monte Carlo error to judge precision for your estimate.`],
+ ['04 · CONVERGENCE',`Aim for rank-normalized split ${I(R`\widehat R`)} below 1.01, including the folded check. All chains could still miss the same mode.`,C.warm,C.rust]
+],'The thresholds are those recommended by Vehtari et al. (2021): rank-normalized split-R-hat below 1.01 and bulk and tail ESS above 400, using at least four chains. For importance sampling and particle filters, also watch the largest normalized weight.',source('V21'),'Check convergence and precision');
 
 /* ---------------- 25–27 · connections, takeaways, references ---------------- */
-add('connections','13 · on this site','Where these samplers show up.','Three other notes use the same ideas; the links open in this tab.',[
+add('connections','13 · on this site','Related examples on this site.','Explore measurement partitions, weighted hypotheses and a related optimization method.',[
  ...[['EXTENDED-OBJECT TRACKING','/eo-mtt/','MCMC over partitions','The partition toolbox runs a Metropolis–Hastings-style split/merge chain and a Gibbs-style sampler over measurement partitions. Mixing and multiple-chain checks apply unchanged.'],
-     ['BP VS PMBM','/bp-vs-pmbm/','Weighted hypotheses','PMBM keeps a weighted set of global association hypotheses; practical implementations generate high-weight children by ranked assignment or sampling. These are hypothesis weights, not importance weights.'],
-     ['FRAME REGISTRATION','/frame-registration/','Annealing as continuation','The annealed soft-target heuristic widens, then narrows, a Gaussian kernel—an optimization cousin of the tempering sequences used by SMC samplers.']
+     ['BP VS PMBM','/bp-vs-pmbm/','Weighted hypotheses','PMBM assigns weights to global hypotheses. The weights represent association probabilities. Some implementations use sampling to generate candidates.'],
+     ['FRAME REGISTRATION','/frame-registration/','Annealing as continuation','A broad kernel makes the initial fit less sensitive to correspondences. Narrowing it refines the alignment. Tempered SMC also uses intermediate targets.']
  ].flatMap(([label,href,t,body],i)=>[...panel('conn-'+i,72+i*382,186,358,447,label,`<b>${t}</b><br><br>${body}`,{fill:i===0?C.soft:C.panel,size:19}),text('conn-link-'+i,94+i*382,585,314,26,`<a href="${href}">Open ${href} →</a>`,{fontSize:15,fontWeight:700,color:C.green})])
-],'These are connections of technique, not claims that the other pages implement the samplers in this deck.','SAMPLING · CONNECTIONS','Where these samplers show up');
+],'These are connections of technique, not claims that the other pages implement the samplers in this deck.','SAMPLING · CONNECTIONS','Related examples on this site');
 
-four('takeaways','14 · takeaways','What to keep.','Four distinctions to carry into any sampling problem.',[
+four('takeaways','14 · takeaways','What to check before trusting an estimate.','Use these four checks when applying a sampler to new data.',[
  ['1 · MATCH THE METHOD TO YOUR ACCESS','Conditionals → Gibbs. Gradients → HMC/NUTS. Densities only → Metropolis–Hastings or slice. A good proposal → importance sampling. A sequence → SMC.'],
- ['2 · ACCEPTANCE IS NOT EFFICIENCY',`Gibbs and slice accept every move and still zig-zag. Compare effective sample size per unit of work.`],
- ['3 · WEIGHTS NEED TAILS','An importance proposal lighter-tailed than the target gives unbounded or infinite-variance weights. Watch the ESS and the largest weight.'],
- ['4 · CHECK AGAINST A KNOWN ANSWER','Test a sampler where the answer is exact—a Gaussian, a mixture, a Kalman filter—before trusting it where it is not.',C.warm,C.rust]
-],'Each takeaway maps to a lab: the scorecard for point 2, the importance lab for point 3, and the exact Kalman reference in the particle-filter lab for point 4.','SAMPLING · SUMMARY','What to keep');
+ ['2 · COMPARE COSTS',`Gibbs can accept every update and still move slowly. Compare effective sample size per second for the quantity you need.`],
+ ['3 · CHECK PROPOSAL TAILS','Light proposal tails can produce unbounded weights. In the mixture lab, widths 0.50 and 0.40 have finite and infinite weight variance respectively.'],
+ ['4 · CHECK AGAINST A KNOWN ANSWER','Start with a known Gaussian moment, a mixture mean or a Kalman reference. Repeat with fresh seeds to see how much the result varies.',C.warm,C.rust]
+],'Each takeaway maps to a lab: the scorecard for point 2, the importance lab for point 3, and the exact Kalman reference in the particle-filter lab for point 4.','SAMPLING · SUMMARY','What to check before trusting an estimate');
 
-add('references','Reference desk','Read the methods. Know the simplifications.','Primary sources for the algorithms; the labs are independent teaching implementations.',[
- ...Object.entries(refs).map(([k,r],i)=>text('ref-'+k,72+(i%2)*578,184+Math.floor(i/2)*62,548,56,`<b>${r[0]}</b> · ${r[2]} ↗`,{fontSize:13.5,lineHeight:1.3,link:r[1]})),
- ...panel('scope',72,554,1136,88,'SCOPE',`Implemented: Gibbs, random-walk MH, fixed-length HMC, stepping-out slice, rejection, self-normalized importance sampling and a bootstrap particle filter with an exact Kalman reference. Not implemented: NUTS, adaptation, multiple-chain ${I(R`\widehat R`)}.`,{size:14,top:38})
+add('references','Reference desk','Sources and scope.','Select a citation to open the source. All seven labs use synthetic examples.',[
+ ...Object.entries(refs).map(([k,r],i)=>text('ref-'+k,72+(i%2)*578,184+Math.floor(i/2)*62,548,56,`<b>${r[0]}</b> · ${r[2]} ↗`,{fontSize:14.5,lineHeight:1.25,link:r[1]})),
+ ...panel('scope',72,555,1136,91,'SCOPE','The labs use fixed tuning and a single run. NUTS, adaptation and multiple-chain diagnostics appear only in the discussion.',{size:16,top:39})
 ],'All labs use fixed seeds; New seed draws a fresh one. The deck was adapted from the original Sampling Playground; its chain samplers keep that page’s constants, and the slice sampler now follows Neal’s randomized stepping-out budget.',source('SP'),'References');
 
 /* ---------------- assembly ---------------- */

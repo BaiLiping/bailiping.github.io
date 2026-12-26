@@ -197,3 +197,19 @@ html.is-bento-embedded .control-rail { padding: 11px 13px 10px; gap: 8px; }
   .canvas-wrap { height: 70vw; min-height: 300px; }
   .demo-footer { flex-direction: column; }
 }
+
+.button-row.extra { align-items:center; }
+.button-row.extra .button { font-size:12px; min-height:29px; padding:4px 8px; }
+#seed-id { margin-left:auto; color:var(--muted); font:600 10.5px ui-monospace, monospace; }
+.legend i.cross { width:auto; height:auto; background:none!important; font:bold 15px/1 system-ui; }
+.legend i.cross::before { content:'×'; }
+html.is-bento-embedded .control-rail { gap:7px; }
+html.is-bento-embedded .method-copy h2 { font-size:19px; }
+html.is-bento-embedded .method-copy p:last-child { font-size:12.5px; line-height:1.32; }
+@media (max-width:800px){
+ .button-row { flex-wrap:wrap; }
+ .button { padding:6px 9px; }
+ .stage-bar h2 { white-space:normal; }
+ .control-rail, .stage-card { padding:10px; }
+ .demo-shell { padding:12px; }
+}

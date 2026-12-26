@@ -56,7 +56,7 @@ const printPages=deck.slides.map((s,i)=>`<div class="bp-page"><div class="bp-sta
   const html=e.html.replaceAll('{{page}}',String(i+1)).replaceAll('{{pages}}',String(deck.slides.length));
   return `<div class="bento-el-text" style="${styleAttr({...base,display:'flex','flex-direction':'column','justify-content':e.valign==='middle'?'center':'flex-start'})}"><div class="bento-text-inner" style="font-size:${e.fontSize}px;font-family:${e.fontFamily.replaceAll('"','&quot;')};font-weight:${e.fontWeight};color:${e.color};text-align:${e.align};line-height:${e.lineHeight};letter-spacing:${e.letterSpacing||0}px;width:100%">${html}</div></div>`;
  }).join('')}</div></div>`).join('');
-html=installExtensionAssets(html).replace(/[ \t]+$/gm,'');
+html=installExtensionAssets(html).replace('https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js','../et-handover/assets/vendor/mathjax-3.2.2-tex-svg-full.js').replace(/[ \t]+$/gm,'');
 html=html.replace('</head>',`<style>
 body .bento-present-overlay .reveal .slide-number{display:none!important}
 .companion-demo-stage::before{display:none}
@@ -67,7 +67,7 @@ html=html.replace('</body>',`<div id="bento-print">${printPages}</div>\n</body>`
 // Keep every compressed Bento runtime byte from the existing deck.
 const template=readFileSync(new URL('../variational-inference-em-slides/index.html',import.meta.url),'utf8');
 for(const id of ['bento-rt','bento-rt-css']){const re=new RegExp(`<script[^>]*id="${id}"[^>]*>([\\s\\S]*?)<\\/script>`);if(html.match(re)?.[1]!==template.match(re)?.[1])throw new Error('Runtime changed: '+id);}
-writeFileSync(here+'index.html',withAuthoring(html, import.meta.url));
+writeFileSync(here+'index.html',withAuthoring(html, import.meta.url, {documentLinks:true}));
 // A normal-flow reading/print page retains complete static content if a lab fails.
 globalThis.FactorBP=BP;
 const model=BP.run();
@@ -94,7 +94,7 @@ const notes={
     <p>Each ${math(R`\mathbf x_a`)} contains only the variables used by factor ${math('a')}. In the middle sum, every variable other than ${math('x_i')} runs through all its possible values.</p>`,
   'factor-message-live':table(['Pair',math('f_A'),math('f_B'),math('f_C')+' for on','On product','Off product'],switchRows),
   'beliefs-live':table(['Branch','Off entry','On entry','Off product so far','On product so far'],BP.combine(model).map(row=>[math('f_'+row.from),...row.message.map(fixed),...row.weights.map(fixed)]))+
-    '<p>The sensor tables give joint weights for each pair of states. Their row sums can favor one lamp state even when neither reading is fixed. Dividing each row by its own sum would change this model.</p>',
+    '<p>In the original model the sensor factors have unequal row sums. The alternative model divides each row by its own sum, so each sensor sends [1, 1] when its reading is unknown. The lamp then has on probability 0.528. A row-specific rescaling changes the model. A common scale on a whole factor cancels when we normalize.</p>',
   'schedule-live':table(['Round','Messages sent','New exact marginals'],scheduleRows),
   summary:table(['Variable','Meaning','Weight at 0','Weight at 1','Probability of 1'],jointRows),
   'tree-exactness':display(R`g_i(t)=\prod_{f\in N(x_i)}\mu_{f\to x_i}(t)`),
@@ -139,6 +139,6 @@ th{background:var(--soft)}td,th{text-align:left;padding:9px 14px;border-bottom:1
 @media(max-width:700px){body{padding:10px}article{padding:15px}.block,p{font-size:17px}h2{font-size:26px}nav{grid-template-columns:1fr}td,th{padding:6px}.math-display{font-size:18px}}
 @media print{body{padding:0;background:white}header{display:none}article{border:0;break-before:page;margin:0;max-width:none;padding:0;break-inside:auto}article:first-child{break-before:auto}a{color:inherit;text-decoration:none}.block,p{font-size:15px;line-height:1.35}.math-display{padding:3px;margin:7px auto;font-size:17px;overflow:visible}.math-display svg{max-width:100%}.diagram{max-width:450px}table{font-size:14px}td,th{padding:5px}}
 </style><script>window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']]},svg:{fontCache:'local'},startup:{typeset:false}};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script><script defer src="../assets/mathjax-dynamic.js"></script></head>
+<script defer src="../et-handover/assets/vendor/mathjax-3.2.2-tex-svg-full.js"></script><script defer src="../assets/mathjax-dynamic.js"></script></head>
 <body><header><a href="./">← Interactive slides</a><a href="#contents">Contents</a><a href="/">All topics</a></header><main>${sections}</main></body></html>`);
 console.log(`Built ${deck.slides.length} slides, ${inlineLiveMap.length} adjacent live pairs and the reading page.`);

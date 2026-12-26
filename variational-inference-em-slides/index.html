@@ -170,7 +170,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "A common language for posterior approximation and latent-variable learning.",
+     "html": "How does the same bound help us infer a hidden label and learn a mixture model?",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -470,11 +470,11 @@
      "type": "text",
      "x": 75,
      "y": 590,
-     "w": 1125,
-     "h": 40,
+     "w": 560,
+     "h": 35,
      "rotation": 0,
      "opacity": 1,
-     "html": "TWO LIVE LABS   ·   Mean-field geometry ↗",
+     "html": "26 SLIDES · 2 LIVE LABS · Mean-field geometry ↗",
      "fontSize": 13,
      "fontFamily": "'SFMono-Regular', Consolas, monospace",
      "fontWeight": 400,
@@ -482,7 +482,7 @@
      "align": "left",
      "valign": "top",
      "lineHeight": 1.4,
-     "link": "mean-field-live"
+     "link": "gaussian"
     },
     {
      "id": "cover-em-link",
@@ -501,7 +501,7 @@
      "align": "left",
      "valign": "top",
      "lineHeight": 1.4,
-     "link": "em-live"
+     "link": "gmm-sheet"
     },
     {
      "id": "cover-animated",
@@ -512,7 +512,7 @@
      "h": 24,
      "rotation": 0,
      "opacity": 1,
-     "html": "ANIMATED VERSION OF THESE SLIDES ↗",
+     "html": "SEVEN COMPANION EXPERIMENTS ↗",
      "fontSize": 13,
      "fontFamily": "'SFMono-Regular', Consolas, monospace",
      "fontWeight": 400,
@@ -679,7 +679,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "Keep the data, latent variables, model parameters, and variational parameters distinct.",
+     "html": "In a mixture, a label is hidden. A component mean is a parameter to learn.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -731,7 +731,7 @@
      "h": 349,
      "rotation": 0,
      "opacity": 1,
-     "html": "\u003cspan class=\"math-tex math-inline\">\\(x\\)\u003c/span>: observed data, held fixed.\u003cbr>\u003cbr>\u003cspan class=\"math-tex math-inline\">\\(z\\)\u003c/span>: unobserved variables.\u003cbr>\u003cbr>\u003cspan class=\"math-tex math-inline\">\\(\\theta\\)\u003c/span>: model parameters.\u003cbr>\u003cbr>\u003cspan class=\"math-tex math-inline\">\\(q_\\lambda(z)\\)\u003c/span>: trial distribution, indexed by variational parameters \u003cspan class=\"math-tex math-inline\">\\(\\lambda\\)\u003c/span>.",
+     "html": "\u003cspan class=\"math-tex math-inline\">\\(x\\)\u003c/span> denotes the observed data.\u003cbr>\u003cbr>\u003cspan class=\"math-tex math-inline\">\\(z\\)\u003c/span> represents the hidden labels.\u003cbr>\u003cbr>\u003cspan class=\"math-tex math-inline\">\\(\\theta\\)\u003c/span> collects the model parameters, such as the means.\u003cbr>\u003cbr>\u003cspan class=\"math-tex math-inline\">\\(q_\\lambda(z)\\)\u003c/span> is a trial distribution for the labels, indexed by \u003cspan class=\"math-tex math-inline\">\\(\\lambda\\)\u003c/span>.",
      "fontSize": 19,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -912,7 +912,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "The ELBO is an identity before it is a bound",
+     "html": "The KL divergence measures the gap.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -930,7 +930,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "Expand the reverse KL divergence; isolate the observed-data log-likelihood.",
+     "html": "Expand the reverse Kullback–Leibler (KL) divergence to isolate the log evidence.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -982,7 +982,7 @@
      "h": 349,
      "rotation": 0,
      "opacity": 1,
-     "html": "The evidence lower bound (ELBO) combines expected log joint density with entropy.\u003cbr>\u003cbr>Its gap to log evidence is a nonnegative KL divergence.\u003cbr>\u003cbr>For fixed \u003cspan class=\"math-tex math-inline\">\\(\\theta\\)\u003c/span>, maximizing the ELBO is exactly the same optimization as minimizing that KL.",
+     "html": "The evidence lower bound (ELBO) combines expected log joint density with entropy.\u003cbr>\u003cbr>It touches the log evidence when the trial distribution equals the posterior.\u003cbr>\u003cbr>For fixed \u003cspan class=\"math-tex math-inline\">\\(\\theta\\)\u003c/span>, maximizing the ELBO is exactly the same optimization as minimizing that KL.",
      "fontSize": 19,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -1163,7 +1163,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Jensen reaches the same lower bound",
+     "html": "Jensen’s inequality gives the same bound.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -1181,7 +1181,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "Move a concave logarithm outside an expectation, in the correct direction.",
+     "html": "The log of an average is at least the average of the logs.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -1233,7 +1233,7 @@
      "h": 349,
      "rotation": 0,
      "opacity": 1,
-     "html": "Write the evidence integral as an expectation under \u003cspan class=\"math-tex math-inline\">\\(q\\)\u003c/span>. This step is exact when \u003cspan class=\"math-tex math-inline\">\\(q\\)\u003c/span> covers the support of the posterior.\u003cbr>\u003cbr>Concavity of log then gives a lower bound.\u003cbr>\u003cbr>The bound is tight at the exact posterior—not at a point estimate of \u003cspan class=\"math-tex math-inline\">\\(z\\)\u003c/span>.",
+     "html": "Write the evidence integral as an expectation under \u003cspan class=\"math-tex math-inline\">\\(q\\)\u003c/span>. This step is exact when \u003cspan class=\"math-tex math-inline\">\\(q\\)\u003c/span> covers the support of the posterior.\u003cbr>\u003cbr>Concavity of log then gives a lower bound.\u003cbr>\u003cbr>At the exact posterior, the ratio is constant wherever the posterior is positive. Jensen then gives equality.",
      "fontSize": 19,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -1414,7 +1414,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "ELBO · the equations to keep",
+     "html": "Read the ELBO in four ways.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -1432,7 +1432,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "One identity; three equivalent readings.",
+     "html": "Use the first row to evaluate the bound and the second to interpret the gap.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -1769,7 +1769,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Replace an intractable posterior by an optimization",
+     "html": "Choose a family and fit its best member.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -1787,7 +1787,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "The approximation is the family restriction—not the ELBO identity.",
+     "html": "A restricted family can leave a gap even at its global optimum.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -1839,7 +1839,7 @@
      "h": 349,
      "rotation": 0,
      "opacity": 1,
-     "html": "Hold \u003cspan class=\"math-tex math-inline\">\\(\\theta\\)\u003c/span> fixed. Search only within a tractable family \u003cspan class=\"math-tex math-inline\">\\(\\mathcal F\\)\u003c/span>.\u003cbr>\u003cbr>A richer family can represent more dependence, but is often harder to optimize.\u003cbr>\u003cbr>Reverse KL penalizes placing mass where the target density is small. “Mode-seeking” is a tendency, not a universal theorem.",
+     "html": "Hold \u003cspan class=\"math-tex math-inline\">\\(\\theta\\)\u003c/span> fixed. Search only within a tractable family \u003cspan class=\"math-tex math-inline\">\\(\\mathcal F\\)\u003c/span>.\u003cbr>\u003cbr>A richer family can represent more dependence, but is often harder to optimize.\u003cbr>\u003cbr>Reverse KL penalizes mass in low-density regions. A single fitted Gaussian may favor one of two separated modes.",
      "fontSize": 19,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -2020,7 +2020,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Optimize one variational factor at a time",
+     "html": "Optimize one variational factor at a time.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -2038,7 +2038,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "Hold all other factors fixed; collect terms that depend on the current factor.",
+     "html": "Freeze the other factors and average the log joint over them.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -2271,7 +2271,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Mean-field VI · equation sheet",
+     "html": "Exact coordinate steps cannot lower the ELBO.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -2289,7 +2289,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "Coordinate ascent variational inference (CAVI).",
+     "html": "Coordinate ascent variational inference (CAVI) uses the newest factors throughout each sweep.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -2626,7 +2626,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Mean-field loses correlation—and can lose variance",
+     "html": "Independence can shrink the fitted variances.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -2644,7 +2644,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "A correlated Gaussian makes the restriction exactly calculable.",
+     "html": "A product approximation cannot tilt its contours to match a correlated Gaussian.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -2696,7 +2696,7 @@
      "h": 349,
      "rotation": 0,
      "opacity": 1,
-     "html": "Take a zero-mean, unit-marginal-variance Gaussian with correlation \u003cspan class=\"math-tex math-inline\">\\(\\rho\\)\u003c/span>.\u003cbr>\u003cbr>Approximate it by a product of two Gaussians.\u003cbr>\u003cbr>The optimal mean is correct, but each variational variance is \u003cspan class=\"math-tex math-inline\">\\(1-\\rho^2\\)\u003c/span> rather than 1.\u003cbr>\u003cbr>This is an exact result for this example, not a universal VI variance guarantee.",
+     "html": "Each true marginal has variance 1. The reverse-KL fit uses two independent Gaussians with variance \u003cspan class=\"math-tex math-inline\">\\(1-\\rho^2\\)\u003c/span>.\u003cbr>\u003cbr>At \u003cspan class=\"math-tex math-inline\">\\(\\rho=0.8\\)\u003c/span> this gives \u003cb>0.36\u003c/b> for each variance. The fitted means are still exact.\u003cbr>\u003cbr>\u003cb>Next\u003c/b> · Compare the contours at zero correlation and at 0.9.",
      "fontSize": 19,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -2748,7 +2748,7 @@
      "h": 349,
      "rotation": 0,
      "opacity": 1,
-     "html": "\u003cspan class=\"math-tex math-display\">\\[\\begin{gathered}p(z\\mid x)=\\mathcal N\\!\\left(0,\\begin{bmatrix}1&\\rho\\\\\\rho&1\\end{bmatrix}\\right),\\quad |\\rho|\u003c1\\\\[9pt]\\Lambda=\\Sigma^{-1},\\quad q^*=\\mathcal N\\!\\left(0,\\operatorname{diag}(\\Lambda_{11}^{-1},\\Lambda_{22}^{-1})\\right)\\\\[9pt]v_1^*=v_2^*=1-\\rho^2,\\qquad\\mathrm{KL}_{\\min}=-\\tfrac12\\log(1-\\rho^2)\\end{gathered}\\]\u003c/span>",
+     "html": "\u003cspan class=\"math-tex math-display\">\\[\\begin{gathered}p(z\\mid x)=\\mathcal N(0,\\Sigma),\\quad \\Sigma=\\begin{bmatrix}1&\\rho\\\\\\rho&1\\end{bmatrix},\\quad |\\rho|\u003c1\\\\[9pt]\\Lambda=\\Sigma^{-1},\\quad q^*=\\mathcal N\\!\\left(0,\\operatorname{diag}(\\Lambda_{11}^{-1},\\Lambda_{22}^{-1})\\right)\\\\[9pt]v_1^*=v_2^*=1-\\rho^2,\\qquad\\mathrm{KL}_{\\min}=-\\tfrac12\\log(1-\\rho^2)\\end{gathered}\\]\u003c/span>",
      "fontSize": 21,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -2877,7 +2877,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Watch the independence assumption reshape uncertainty",
+     "html": "Independence can shrink the fitted variances.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -2895,7 +2895,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "Move correlation; compare exact contours, mean-field VI, and the product of exact marginals.",
+     "html": "Choose 0, then 0.9. Compare the variance bars. Start from the offset and update each factor in turn.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -2976,6 +2976,32 @@
      "link": "overview"
     },
     {
+     "id": "fallback",
+     "type": "image",
+     "x": 72,
+     "y": 180,
+     "w": 1136,
+     "h": 475,
+     "src": "fallback/meanfield.png",
+     "fit": "contain",
+     "alt": "Mean-field Gaussian geometry · initial state"
+    },
+    {
+     "id": "live-demo-mount",
+     "type": "shape",
+     "shape": "rect",
+     "x": 72,
+     "y": 180,
+     "w": 1136,
+     "h": 475,
+     "fill": "transparent",
+     "stroke": "transparent",
+     "strokeWidth": 1,
+     "radius": 14,
+     "rotation": 0,
+     "opacity": 0
+    },
+    {
      "id": "slide-number",
      "type": "text",
      "x": 937,
@@ -3024,7 +3050,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "EM learns parameters through a posterior over hidden data",
+     "html": "EM learns from soft assignments.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -3042,7 +3068,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "The E-step is a distributional expectation—not filling in a single best latent value.",
+     "html": "The E-step averages the complete-data log joint over possible labels.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -3275,7 +3301,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "E tightens the bound. M raises it.",
+     "html": "E closes the gap. M refits the parameters.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -3293,7 +3319,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "Two coordinate optimizations of the same ELBO.",
+     "html": "Both steps optimize the same ELBO. Either step can leave it unchanged.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -3345,7 +3371,7 @@
      "h": 349,
      "rotation": 0,
      "opacity": 1,
-     "html": "\u003cb>E-step:\u003c/b> hold parameters fixed; select the exact posterior. The KL gap closes.\u003cbr>\u003cbr>\u003cb>M-step:\u003c/b> hold that distribution fixed; maximize the expected complete-data log joint.\u003cbr>\u003cbr>The old entropy is constant in the M-step.",
+     "html": "\u003cb>E-step\u003c/b>\u003cbr>Fix the parameters and compute the exact posterior. The KL gap closes.\u003cbr>\u003cbr>\u003cb>M-step\u003c/b>\u003cbr>Freeze that distribution and maximize the expected complete-data log joint. The entropy term stays constant.",
      "fontSize": 19,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -3526,7 +3552,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Why exact EM cannot lower the likelihood",
+     "html": "Exact EM cannot lower the likelihood.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -3544,7 +3570,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "The bound touches at the old parameters and lies below at the new parameters.",
+     "html": "The bound touches the likelihood at the old parameters and never exceeds it at the new ones.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -3596,7 +3622,7 @@
      "h": 349,
      "rotation": 0,
      "opacity": 1,
-     "html": "\u003cb>First inequality:\u003c/b> an ELBO never exceeds the log evidence.\u003cbr>\u003cbr>\u003cb>Second inequality:\u003c/b> the M-step does not lower the bound.\u003cbr>\u003cbr>\u003cb>Equality:\u003c/b> the exact E-step made the old bound tight.\u003cbr>\u003cbr>Monotonicity does not guarantee the global maximum.",
+     "html": "\u003cb>Read from the bottom up.\u003c/b>\u003cbr>\u003cbr>The E-step made the old bound tight.\u003cbr>\u003cbr>The M-step cannot lower the bound.\u003cbr>\u003cbr>The new log likelihood is at least the new bound. The fit may still be local.",
      "fontSize": 19,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -3777,7 +3803,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "EM · equation sheet",
+     "html": "Choose the objective for the M-step.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -3795,7 +3821,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "Learning a point estimate of the model parameters.",
+     "html": "Generalized EM permits an improving step. MAP-EM adds a parameter prior.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -4132,7 +4158,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Gaussian mixtures: assignments are the missing data",
+     "html": "The missing data are the component labels.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -4150,7 +4176,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "Each observation belongs to a component, but its component label is hidden.",
+     "html": "Knowing the labels would turn the log of a mixture into a sum of selected log densities.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -4202,7 +4228,7 @@
      "h": 349,
      "rotation": 0,
      "opacity": 1,
-     "html": "\u003cspan class=\"math-tex math-inline\">\\(z_i\\sim\\operatorname{Categorical}(\\pi)\\)\u003c/span>, with \u003cspan class=\"math-tex math-inline\">\\(\\sum_k\\pi_k=1\\)\u003c/span>.\u003cbr>\u003cbr>\u003cspan class=\"math-tex math-inline\">\\(x_i\\mid z_i=k\\sim\\mathcal N(\\mu_k,\\Sigma_k)\\)\u003c/span>.\u003cbr>\u003cbr>Observations are independent given the parameters.\u003cbr>\u003cbr>The latent assignment converts log-sum into a sum of selected log densities.",
+     "html": "\u003cspan class=\"math-tex math-inline\">\\(z_i\\sim\\operatorname{Categorical}(\\pi)\\)\u003c/span>, with \u003cspan class=\"math-tex math-inline\">\\(\\sum_k\\pi_k=1\\)\u003c/span>.\u003cbr>\u003cbr>\u003cspan class=\"math-tex math-inline\">\\(x_i\\mid z_i=k\\sim\\mathcal N(\\mu_k,\\Sigma_k)\\)\u003c/span>.\u003cbr>\u003cbr>Observations are independent given the parameters.\u003cbr>\u003cbr>With parameters fixed, each label depends only on its own observation.",
      "fontSize": 19,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -4383,7 +4409,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Responsibilities are soft assignments",
+     "html": "Responsibilities are soft assignments.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -4401,7 +4427,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "Use Bayes’ rule, then evaluate the expected complete-data log-likelihood.",
+     "html": "Bayes’ rule gives a probability for each possible label.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -4453,7 +4479,7 @@
      "h": 349,
      "rotation": 0,
      "opacity": 1,
-     "html": "\u003cspan class=\"math-tex math-inline\">\\(r_{ik}\\)\u003c/span> is the posterior probability that point \u003cspan class=\"math-tex math-inline\">\\(i\\)\u003c/span> belongs to component \u003cspan class=\"math-tex math-inline\">\\(k\\)\u003c/span>.\u003cbr>\u003cbr>Every row sums to one.\u003cbr>\u003cbr>Compute scores in log space and normalize with log-sum-exp.\u003cbr>\u003cbr>Do not replace responsibilities by hard nearest-centre labels.",
+     "html": "\u003cspan class=\"math-tex math-inline\">\\(r_{ik}\\)\u003c/span> is the posterior probability that point \u003cspan class=\"math-tex math-inline\">\\(i\\)\u003c/span> belongs to component \u003cspan class=\"math-tex math-inline\">\\(k\\)\u003c/span>.\u003cbr>\u003cbr>Each row sums to one. A point with probabilities 0.7 and 0.3 contributes to both components.\u003cbr>\u003cbr>Compute log scores and normalize with log-sum-exp to avoid underflow.",
      "fontSize": 19,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -4634,7 +4660,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Gaussian-mixture EM · equation sheet",
+     "html": "Fit a Gaussian mixture one half-step at a time.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -4652,7 +4678,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "All quantities on the right use the same frozen responsibilities.",
+     "html": "The M-step uses the soft counts from E. In the next experiment, both variances start at 0.64.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -4989,7 +5015,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Step through a Gaussian mixture, one half-step at a time",
+     "html": "Fit a Gaussian mixture one half-step at a time.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -5007,7 +5033,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "E changes responsibilities. M changes the model. Watch the ELBO gap close and reopen.",
+     "html": "Click E-step, then M-step. Compare the gap after each. Choose identical means and repeat to test symmetry.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -5088,6 +5114,32 @@
      "link": "overview"
     },
     {
+     "id": "fallback",
+     "type": "image",
+     "x": 72,
+     "y": 180,
+     "w": 1136,
+     "h": 475,
+     "src": "fallback/em.png",
+     "fit": "contain",
+     "alt": "Gaussian-mixture EM · initial state"
+    },
+    {
+     "id": "live-demo-mount",
+     "type": "shape",
+     "shape": "rect",
+     "x": 72,
+     "y": 180,
+     "w": 1136,
+     "h": 475,
+     "fill": "transparent",
+     "stroke": "transparent",
+     "strokeWidth": 1,
+     "radius": 14,
+     "rotation": 0,
+     "opacity": 0
+    },
+    {
      "id": "slide-number",
      "type": "text",
      "x": 937,
@@ -5136,7 +5188,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Same bound does not mean the same task",
+     "html": "Which quantities do we optimize?",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -5154,7 +5206,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "Distinguish exact EM, variational EM, and fully Bayesian variational inference.",
+     "html": "Distinguish a fixed parameter, a fitted value and a distribution over possible values.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -5204,7 +5256,7 @@
          "html": "VI, fixed model"
         },
         {
-         "html": "\u003cspan class=\"math-tex math-inline\">\\(q\\in\\mathcal F\\)\u003c/span>; \u003cspan class=\"math-tex math-inline\">\\(\\theta\\)\u003c/span> fixed"
+         "html": "Trial distribution only"
         },
         {
          "html": "Approximate latent posterior"
@@ -5217,10 +5269,10 @@
          "html": "Exact EM"
         },
         {
-         "html": "Unrestricted \u003cspan class=\"math-tex math-inline\">\\(q\\)\u003c/span>; point \u003cspan class=\"math-tex math-inline\">\\(\\theta\\)\u003c/span>"
+         "html": "All label distributions and model parameters"
         },
         {
-         "html": "Exact E-step posterior; parameter point estimate"
+         "html": "Exact E-step and a parameter estimate"
         }
        ]
       },
@@ -5230,10 +5282,10 @@
          "html": "Variational EM"
         },
         {
-         "html": "Restricted \u003cspan class=\"math-tex math-inline\">\\(q\\)\u003c/span>; point \u003cspan class=\"math-tex math-inline\">\\(\\theta\\)\u003c/span>"
+         "html": "Restricted label distribution and model parameters"
         },
         {
-         "html": "Approximate E-step; parameter point estimate"
+         "html": "Approximate E-step and a parameter estimate"
         }
        ]
       },
@@ -5243,10 +5295,10 @@
          "html": "Bayesian VI"
         },
         {
-         "html": "\u003cspan class=\"math-tex math-inline\">\\(q(z,\\theta)\\)\u003c/span> under a parameter prior"
+         "html": "Joint trial distribution over labels and parameters"
         },
         {
-         "html": "Approximate joint posterior, including parameter uncertainty"
+         "html": "Approximate joint posterior including parameter uncertainty"
         }
        ]
       }
@@ -5403,7 +5455,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "When the E-step is approximate, the guarantee changes",
+     "html": "An approximate E-step changes the guarantee.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -5421,7 +5473,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "Coordinate ascent still raises the ELBO; it need not raise the exact likelihood.",
+     "html": "The likelihood can fall even as the ELBO rises.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -5473,7 +5525,7 @@
      "h": 349,
      "rotation": 0,
      "opacity": 1,
-     "html": "Optimize \u003cspan class=\"math-tex math-inline\">\\(q\\in\\mathcal F\\)\u003c/span> instead of using the exact posterior.\u003cbr>\u003cbr>The E-step no longer necessarily closes the gap.\u003cbr>\u003cbr>If each block update improves its objective, the same ELBO is nondecreasing.\u003cbr>\u003cbr>The true likelihood can fall if the KL gap shrinks by more than the ELBO rises.",
+     "html": "Optimize \u003cspan class=\"math-tex math-inline\">\\(q\\in\\mathcal F\\)\u003c/span> instead of using the exact posterior.\u003cbr>\u003cbr>The E-step no longer necessarily closes the gap.\u003cbr>\u003cbr>If each block update improves its objective, the same ELBO is nondecreasing.\u003cbr>\u003cbr>If the bound gains 1 nat and the gap shrinks by 2 nats, log likelihood falls by 1 nat.",
      "fontSize": 19,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -5654,7 +5706,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Put a posterior over parameters, not just a point estimate",
+     "html": "Bayesian VI estimates parameter uncertainty.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -5672,7 +5724,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "The joint model now includes a parameter prior.",
+     "html": "A prior turns the model parameters into additional unknowns with a posterior distribution.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -5724,7 +5776,7 @@
      "h": 349,
      "rotation": 0,
      "opacity": 1,
-     "html": "Introduce \u003cspan class=\"math-tex math-inline\">\\(p(\\theta)\\)\u003c/span> and approximate \u003cspan class=\"math-tex math-inline\">\\(p(z,\\theta\\mid x)\\)\u003c/span>.\u003cbr>\u003cbr>One possible restriction is \u003cspan class=\"math-tex math-inline\">\\(q(z,\\theta)=q(z)q(\\theta)\\)\u003c/span>.\u003cbr>\u003cbr>Both updates optimize distributions.\u003cbr>\u003cbr>As \u003cspan class=\"math-tex math-inline\">\\(q(\\theta)\\)\u003c/span> narrows to a point, its entropy stops depending on where the point is; dropping it leaves MAP-EM.",
+     "html": "Introduce \u003cspan class=\"math-tex math-inline\">\\(p(\\theta)\\)\u003c/span> and approximate \u003cspan class=\"math-tex math-inline\">\\(p(z,\\theta\\mid x)\\)\u003c/span>.\u003cbr>\u003cbr>One possible restriction is \u003cspan class=\"math-tex math-inline\">\\(q(z,\\theta)=q(z)q(\\theta)\\)\u003c/span>.\u003cbr>\u003cbr>Both updates optimize distributions.\u003cbr>\u003cbr>For continuous parameters, a point mass has infinite KL to a continuous posterior. MAP-EM instead optimizes a point estimate.",
      "fontSize": 19,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -5905,7 +5957,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Bayesian mixture · one concrete CAVI update",
+     "html": "Uncertain means change label probabilities.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -5923,7 +5975,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "Known component weights and observation variance; uncertain component means.",
+     "html": "With known weights and noise variance, the expected squared error includes uncertainty about each mean.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -6260,7 +6312,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "No closed-form update? Optimize the same ELBO.",
+     "html": "Estimate a gradient through a random draw.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -6278,7 +6330,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "A parameterized variational family permits gradient-based inference.",
+     "html": "For a differentiable sampling transform, hold the noise fixed as you differentiate.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -6330,7 +6382,7 @@
      "h": 349,
      "rotation": 0,
      "opacity": 1,
-     "html": "For continuous latent variables, write a sample as a differentiable transform of parameter-free noise.\u003cbr>\u003cbr>Differentiate the Monte Carlo objective through the transform.\u003cbr>\u003cbr>Use positive scale parameterizations.\u003cbr>\u003cbr>A noisy gradient step does not guarantee an ELBO increase on every iteration.",
+     "html": "For a Gaussian, draw \u003cspan class=\"math-tex math-inline\">\\(\\varepsilon\\sim\\mathcal N(0,1)\\)\u003c/span> and set \u003cspan class=\"math-tex math-inline\">\\(z=\\mu+\\exp(a)\\varepsilon\\)\u003c/span>.\u003cbr>\u003cbr>The exponential keeps the scale positive. Differentiate through the transform and average over draws.\u003cbr>\u003cbr>Sampling noise can lower the ELBO on individual steps.",
      "fontSize": 19,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -6511,7 +6563,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Five mistakes worth preventing",
+     "html": "Five checks for a mixture fit.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -6529,7 +6581,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "A higher objective is useful only when the objective and the model are correctly identified.",
+     "html": "Look at assignments, component variances and the objective each algorithm actually optimizes.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -6762,7 +6814,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Choose the unknown you want to optimize",
+     "html": "Choose a method by the unknowns.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -6780,7 +6832,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "The ELBO unifies the calculations without erasing their differences.",
+     "html": "With a fixed model, raising the bound reduces the gap. When parameters change, the log evidence can move too.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -6796,7 +6848,7 @@
      "x": 72,
      "y": 181,
      "w": 1136,
-     "h": 123,
+     "h": 146,
      "fill": "#FFFEFB",
      "stroke": "#D8DED7",
      "strokeWidth": 1,
@@ -6829,7 +6881,7 @@
      "x": 94,
      "y": 238,
      "w": 1092,
-     "h": 50,
+     "h": 73,
      "rotation": 0,
      "opacity": 1,
      "html": "\u003cspan class=\"math-tex math-display\">\\[\\log p_\\theta(x)=\\underbrace{\\mathbb E_q\\log p_\\theta(x,z)+H(q)}_{\\mathcal L(q,\\theta)}+\\mathrm{KL}(q\\Vert p_\\theta(z\\mid x))\\]\u003c/span>",
@@ -6885,33 +6937,33 @@
          "html": "VI / CAVI"
         },
         {
-         "html": "\u003cspan class=\"math-tex math-inline\">\\(q_j\\propto\\exp\\{\\mathbb E_{-j}\\log p\\}\\)\u003c/span>"
+         "html": "Update one factor using the others."
         }
        ]
       },
       {
        "cells": [
         {
-         "html": "Learn parameters with an exact E-step?"
+         "html": "Learn with an exact E-step?"
         },
         {
          "html": "EM"
         },
         {
-         "html": "\u003cspan class=\"math-tex math-inline\">\\(q=p_\\theta(z\\mid x)\\)\u003c/span>; maximize expected log joint"
+         "html": "Average over labels, then refit parameters."
         }
        ]
       },
       {
        "cells": [
         {
-         "html": "Exact E-step is unavailable?"
+         "html": "Need a cheaper E-step?"
         },
         {
          "html": "Variational EM"
         },
         {
-         "html": "Restrict q; alternate bound improvements"
+         "html": "Restrict the family and optimize the bound."
         }
        ]
       },
@@ -6924,7 +6976,7 @@
          "html": "Bayesian VI"
         },
         {
-         "html": "Approximate \u003cspan class=\"math-tex math-inline\">\\(p(z,\\theta\\mid x)\\)\u003c/span>"
+         "html": "Fit a joint posterior approximation."
         }
        ]
       }
@@ -7063,7 +7115,7 @@
      "h": 58,
      "rotation": 0,
      "opacity": 1,
-     "html": "Foundations and further reading",
+     "html": "Foundations and further reading.",
      "fontSize": 38,
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontWeight": 700,
@@ -7081,7 +7133,7 @@
      "h": 44,
      "rotation": 0,
      "opacity": 1,
-     "html": "Primary sources, plus explicitly labeled analytical and synthetic examples.",
+     "html": "Select a citation to open the paper.",
      "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
@@ -7311,14 +7363,15 @@
      "h": 32,
      "rotation": 0,
      "opacity": 1,
-     "html": "Labs: seeded synthetic data and exact Gaussian identities. No external data, API keys, or training service.",
-     "fontSize": 14,
+     "html": "Seven more experiments · Compare hard and soft assignments or see the likelihood fall in variational EM ↗",
+     "fontSize": 16,
      "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
      "fontWeight": 400,
      "color": "#2F6B4F",
      "align": "left",
      "valign": "top",
-     "lineHeight": 1.4
+     "lineHeight": 1.4,
+     "link": "https://bailiping.com/variational-inference-em/"
     },
     {
      "id": "chrome-rule",
@@ -7431,9 +7484,13 @@
 @keyframes bsAuto{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#bento-splash,#bento-splash *,.bs-mark:after{animation-duration:.01ms;animation-delay:0ms;animation-iteration-count:1}}
     </style>
-  
+
+
+
+
+
     <script>(()=>{const routes={"overview":0,"setup":1,"elbo":2,"jensen":3,"elbo-sheet":4,"vi":5,"cavi":6,"cavi-sheet":7,"gaussian":8,"mean-field-live":9,"em":10,"em-steps":11,"monotonicity":12,"em-sheet":13,"gmm":14,"responsibilities":15,"gmm-sheet":16,"em-live":17,"comparison":18,"vem":19,"bayesian":20,"bayesian-sheet":21,"gradients":22,"pitfalls":23,"summary":24,"references":25};function routeToSlide(){let r;try{r=decodeURIComponent(location.hash.replace(/^#\/?/,''));}catch{return;}if(r&&!/^\d+$/.test(r)&&Number.isInteger(routes[r]))history.replaceState(null,'',location.pathname+location.search+'#/'+routes[r]);}addEventListener('hashchange',routeToSlide);routeToSlide();})();</script>
-      <style id="deck-math-style">
+    <style id="deck-math-style">
       .math-tex{position:relative;white-space:nowrap}
       .math-inline{display:inline-block;vertical-align:-.14em;line-height:1}
       .math-display{display:flex;width:100%;height:100%;align-items:center;justify-content:center;line-height:1}
@@ -7462,9 +7519,10 @@
         }
       };
     </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
+    <script defer src="../mpc-detection-to-bounce-count-slides/assets/vendor/mathjax-3.2.2-tex-svg-full.js"></script>
     <script defer src="../assets/mathjax-dynamic.js?v=2"></script>
   <link rel="stylesheet" href="../assets/deck-theme.css">
+<style>body .bento-present-overlay .reveal .slide-number{display:none!important}</style>
 </head>
   <body>
     <div id="bento-splash" aria-hidden="true">
@@ -7528,7 +7586,7 @@
   "sandbox": "allow-scripts",
   "hideSource": true,
   "readyMessage": true,
-  "unloadWhenHidden": false
+  "unloadWhenHidden": true
  },
  {
   "introSlide": "gmm-sheet",
@@ -7548,28 +7606,11 @@
   "sandbox": "allow-scripts",
   "hideSource": true,
   "readyMessage": true,
-  "unloadWhenHidden": false
+  "unloadWhenHidden": true
  }
 ]
 </script>
     <script src="../assets/bento-inline-live.js"></script>
   <script src="../assets/slide-annotations.js"></script>
-<script>
-(()=>{
-  function restoreTableMath(){
-    let changed=false;
-    document.querySelectorAll('.bento-cell-inner span:not(.math-tex)').forEach(node=>{
-      const source=node.textContent.trim();
-      const inline=source.startsWith('\\(')&&source.endsWith('\\)');
-      const display=source.startsWith('\\[')&&source.endsWith('\\]');
-      if(inline||display){node.classList.add('math-tex',inline?'math-inline':'math-display');changed=true;}
-    });
-    if(changed)window.typesetDynamicMath?.();
-  }
-  new MutationObserver(restoreTableMath).observe(document.documentElement,{childList:true,subtree:true});
-  document.addEventListener('DOMContentLoaded',restoreTableMath,{once:true});
-  restoreTableMath();
-})();
-</script>
-</body>
+<script data-bento-links src="../assets/bento-document-links.js"></script><script data-bento-print src="../radar-slam/print.js"></script></body>
 </html>

@@ -20,7 +20,7 @@
  * posterior moment-recovery procedure.
  */
 
-const DEFAULTS = Object.freeze({ a: 0.35, b: -1.3, c: 0.25, y: 1.1, R: 0.45 });
+const DEFAULTS = Object.freeze({ a: 0.35, b: -1.3, c: 0, z: 1.1, R: 0.7 });
 
 function quarticParameters({ a, b, c }) {
   if (!(a > 0) || ![a, b, c].every(Number.isFinite)) throw new Error('The quartic coefficient a must be positive.');
@@ -157,7 +157,7 @@ function steinClosure(knownMoments, lambda, maxOrder = 8) {
 
 /** Eqs. (13)-(14) for y=x+v, v~N(0,R). Exactly one likelihood factor. */
 function gaussianObservationUpdate(priorLambda, y, R) {
-  if (!(R > 0) || !Number.isFinite(y)) throw new Error('Measurement variance R must be positive.');
+  if (!(R > 0) || !Number.isFinite(R) || !Number.isFinite(y)) throw new Error('Use a finite reading and a finite positive variance.');
   return [priorLambda[0] - y / R, priorLambda[1] + 1 / (2 * R), priorLambda[2], priorLambda[3]];
 }
 
@@ -166,43 +166,43 @@ function gaussianObservationUpdate(priorLambda, y, R) {
 const labs = {
   shape: {
     intro:'two-doors',short:'Two doors',title:'Can the average put you in the wrong place?',
-    prompt:'Switch between one peak and two. Compare the chance of finding the target in the shaded strip.',
-    method:'The green curve is a symmetric quartic density. The blue Gaussian gets its exact mean and variance from the green curve. The shaded strip extends 0.4 units either side of zero. Both probabilities are integrals over that same interval. The fourth moment provides a clue that the shapes differ.'
+    prompt:'Compare the shaded strip from −0.4 to 0.4. Choose One peak, then Two peaks. Do equal means and variances imply equal probabilities?',
+    method:'The green quartic and blue Gaussian have the same mean and variance at each setting. Integrate both over the strip from −0.4 to 0.4. For Two peaks, those probabilities are 10.3% and 25.3%. The fourth moments below distinguish the two shapes.'
   },
   probe: {
     intro:'score',short:'Probe',title:'Which way is uphill?',
-    prompt:'Move the probe across a peak. Watch the sign change.',
-    method:'The orange tangent shows the slope of the density. Divide that slope by the density to get the score. At a peak the score changes from positive to negative. At a valley the change is reversed.'
+    prompt:'Choose Peak, then Valley. Both scores are zero. Choose Slope and multiply the heights by 5 to test whether the score changes.',
+    method:'The orange tangent measures change in density per unit of position. Divide that slope by the height to get the score. At a peak the score changes from positive to negative. At a valley the change is reversed. Multiplying by five produces an unnormalized curve with the same score.'
   },
   balance: {
     intro:'gaussian-numbers',short:'Balance',title:'Where do the two scores cancel?',
-    prompt:'Move the observation, then increase its noise. Watch the posterior peak and the zero crossing below.',
+    prompt:'Keep the reading at 1.20. Choose Precise, then Noisy. The posterior mean moves from 1.17 toward the prior mean of 0.50.',
     method:'The orange line describes the observation. Low noise makes it steep. The green line describes the prior. Their sum crosses zero at the mean of the updated Gaussian, which is also its peak. This equivalence holds for the Gaussian example.'
   },
   score: {
     intro:'quartic-matrix',short:'Fit',title:'Can seven moments recover the curve?',
-    prompt:'Switch the fit from quadratic to quartic. Which one can follow both peaks?',
-    method:'Numerical integration gives us seven input moments for a known quartic density, including unit mass. The solver receives only those numbers. The dashed curve shows what the fitted score implies. The quartic fit can recover this particular family exactly up to numerical error. A small residual alone cannot guarantee a good fit to a different family.'
+    prompt:'Choose Quartic. Both fits solve their own equations. Only one drops the root mean square score error from 1.797 to zero.',
+    method:'The quadratic fit uses moments through degree two. The quartic fit uses moments through degree six. Each minimizes its own score-matching objective. Since we know the reference curve, we can also measure the root mean square difference between its score and the fit under that curve. The quartic reproduces this example up to rounding. A small equation residual alone cannot certify that match.'
   },
   closure: {
     intro:'quartic-closure',short:'Closure',title:'Can the score supply a missing moment?',
-    prompt:'Withhold the seventh and eighth moments. Use the fitted score to recover them, then change the tilt.',
+    prompt:'Choose Recover both moments, then raise Tilt. The seventh moment starts at zero and grows as weight shifts to the right.',
     method:'The green values use only the first seven entries of the moment list and the fitted score. The comparison values come from separate numerical integration. Symmetry forces odd moments to vanish. A tilt exposes the sign of the seventh moment. The recurrence works here because the quartic family generated the inputs.'
   },
   update: {
     intro:'scalar-update',short:'Update',title:'Which door does the measurement favor?',
-    prompt:'Move the reading from the left door to the right. Turn up the noise until both doors are plausible again.',
+    prompt:'Choose Right door and raise the noise variance from 0.70 to 2.50. The probability on the right drops from 96.0% to 75.3%.',
     method:'At each position, the blue score is the sum of the prior score and the likelihood score. Only two energy coefficients change. The posterior density and displayed probabilities use numerical integration for comparison. Controls always start from the same prior and apply the observation at most once.'
   },
   recovery: {
     intro:'posterior-recovery',short:'Recovery',title:'Does a solved equation guarantee a good estimate?',
-    prompt:'Compare two ways of recovering a Gaussian mean. Change the reading and check which answer moves toward it.',
-    method:'This is the counterexample in Appendix D, generalized to a movable reading. The prior and observation variances are both one. The analytic Gaussian solution uses the constant and linear Stein tests. Dropping the constant test and setting the unknown third moment to zero can give a wrong answer with zero equation residual. The paper uses analytic recovery for this case.'
+    prompt:'Choose Right, Center and Left. Compare the residuals of the retained equations with the error on the omitted constant test.',
+    method:'This adapts Appendix D to a movable reading. The prior and observation variances are both one. The truncated equations omit the constant test and set the third moment to zero. Their residual can vanish even when the expected score fails the omitted test. The actual filter uses analytic recovery for a Gaussian.'
   },
   track: {
     intro:'algorithm',short:'Track',title:'Follow one observation through the filter.',
-    prompt:'Step through a scan, then skip the reading at scan 4. How does the uncertainty change?',
-    method:'A scalar teaching example uses nonlinear drift, additive noise and eight fixed position readings. It integrates four centered moments with a frozen cubic score fit for closure. It uses Stein tests of degrees zero through three for recovery, then recenters all moments. This choice differs from the directional tests in the paper. The blue curve is a fitted score field. A cubic energy generally has no normalized density on the real line.'
+    prompt:'Advance to step 4, then choose Skip scan 4. Compare the variance with and without the reading of 0.43.',
+    method:'This scalar example evolves the mean and three central moments through eight fixed readings. During prediction a cubic energy supplies a local score field for closure. A nonzero leading cubic term cannot define a normalized density on the full real line. Recovery uses test powers zero through three, including a constant test. The paper uses a different set of directional tests.'
   }
 };
 
@@ -226,7 +226,7 @@ function mass(density,lo,hi) {
 function normal(mean,variance) {
   return x=>Math.exp(-((x-mean)**2)/(2*variance))/Math.sqrt(2*Math.PI*variance);
 }
-function belief(state) {
+function belief(state=DEFAULTS) {
   const lambda=quarticParameters(state);
   const prior=referenceQuadrature(lambda);
   const density=x=>referenceDensity(prior,x);
@@ -239,6 +239,19 @@ function belief(state) {
   const posterior=referenceQuadrature(gaussianObservationUpdate(fit.lambda,state.z,state.R));
   return {lambda,prior,density,m,variance,gaussian,fit,closure,fitted,posterior};
 }
+// The synthetic quartic supplies a known reference score. Integrate the
+// squared polynomial difference using the raw moments of that reference.
+// This check is separate from the residual of the fitted normal equations.
+function compareFits({m,variance,lambda,fit},order) {
+  if(order!==2&&order!==4)throw new RangeError('Choose degree 2 or 4.');
+  const coefficients=order===2?[-m[1]/variance,1/(2*variance),0,0]:fit.lambda;
+  const delta=coefficients.map((x,i)=>(i+1)*(x-lambda[i]));
+  let squared=0;
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++)squared+=delta[i]*delta[j]*m[i+j];
+  const residual=fit.A.slice(0,order).map((r,i)=>
+    r.reduce((total,x,j)=>total+x*coefficients[j],0)-fit.rhs[i]);
+  return {coefficients,rms:Math.sqrt(Math.max(0,squared)),maxResidual:Math.max(...residual.map(Math.abs))};
+}
 function balance(z,R) {
   const prior=x=>(.5-x)/2, observation=x=>(z-x)/R;
   const variance=1/(.5+1/R);
@@ -249,7 +262,9 @@ function recovery(z) {
   // With score z - 2x, the directional equations after setting m3=0 are
   // 2m2 - z m1 = 1 and -z m2 = 2m1. Compare to the analytic solution.
   const second=2/(4+z*z);
-  return {mean:z/2,second,truncated:-z*second/2};
+  const truncated=-z*second/2;
+  const residual=Math.max(Math.abs(2*second-z*truncated-1),Math.abs(-z*second-2*truncated));
+  return {mean:z/2,second,truncated,residual,constantResidual:Math.abs(z-2*truncated)};
 }
 
 // track.mjs
@@ -331,7 +346,7 @@ function drawPlots(root, plots) {
   plots.forEach((spec,i) => {
     const figure = root.children[i];
     const keys = spec.series.filter(s=>s.name).map(s =>
-      `<span><i style="border-color:${color(s.color)};border-top-style:${s.dash?'dashed':'solid'}"></i>${s.name}</span>`).join('');
+      `<span><i class="${s.scatter?'point-key':''}" style="border-color:${color(s.color)};border-top-style:${s.dash?'dashed':'solid'}"></i>${s.name}</span>`).join('');
     figure.firstChild.innerHTML = `<h3>${spec.title}</h3>${keys ? `<div class="keys">${keys}</div>` : ''}`;
     renderChart(figure.lastChild, spec, i);
   });
@@ -340,7 +355,7 @@ function drawPlots(root, plots) {
 function renderChart(node, spec, id) {
   const {width:w, height:h} = node.getBoundingClientRect();
   if (w < 100 || h < 60) return;
-  const left=w<470?39:51, right=w-21, top=10, bottom=h-29;
+  const left=w<470?41:51, right=w-26, top=10, bottom=h-29;
   const [a,b]=spec.range;
   const data = spec.series.map(s => s.points || samples(a,b,360).map(x=>[x,s.fn(x)]));
   const ys = data.flatMap(points => points.map(p=>p[1]));
@@ -397,7 +412,7 @@ function renderChart(node, spec, id) {
 // app.js
 const $ = id => document.getElementById(id);
 const fmt = (x,n=2) => (Math.abs(x)<.5*10**(-n)?0:x).toFixed(n).replace('-','−');
-const signed = x => (x>=.005?'+':'')+fmt(x);
+const signed = x => (x>1e-10?'+':'')+fmt(x,Math.abs(x)>1e-10&&Math.abs(x)<.005?4:2);
 const big = (name,value,compact=false) => `<div class="key">${name}</div><div class="big ${compact?'compact':''}">${value}</div>`;
 const row = (key,value) => `<div class="row"><span>${key}</span><b class="num">${value}</b></div>`;
 const range = (id,label,min,max,step=.05,n=2) => `<label class="control">${label}
@@ -408,7 +423,7 @@ const set = patch => { Object.assign(state,patch); render(); };
 const curve = (fn,color,name,props) => ({fn,color,name,...props});
 const arrow = x => `<svg aria-hidden="true" viewBox="0 0 42 24"><path d="M2 12H39 M28 2L39 12L28 22" fill="none" stroke="currentColor" stroke-width="3" transform="rotate(${x<0?180:0} 21 12)"/></svg>`;
 
-const base={...DEFAULTS,c:0,z:1.10};
+const base={...DEFAULTS};
 const presets=actions(['two-wells','Two peaks'],['one-well','One peak']);
 const shapeButtons={'two-wells':()=>set({a:.35,b:-1.3,c:0}),'one-well':()=>set({a:.35,b:.8,c:0})};
 const shapes=range('a','Tail strength',.15,.8)+range('b','Well shape',-2,2,.1)+range('c','Tilt',-1,1);
@@ -417,7 +432,7 @@ const plot=(title,range,series,props={})=>({title,range,series,...props});
 const densityPlot=(range,series,props)=>plot('Probability density',range,series,{positive:true,...props});
 const table=(heads,rows)=>`<table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const list=(array,decimals=2)=>array.map(v=>fmt(v,decimals)).join('  ·  ');
-const percent=x=>fmt(100*x,1)+'%';
+const percent=x=>x>.9995?'>99.9%':x<.0005?'<0.1%':fmt(100*x,1)+'%';
 const detailMoments=m=>table(m.slice(0,7).map((_,i)=>'Order '+i),[m.slice(0,7).map(x=>fmt(x,4))]);
 const windowFor=({a,b})=>{
   const bound=Math.max(2,Math.ceil(Math.sqrt((Math.sqrt(b*b+12*a)-b)/(2*a))*2)/2);
@@ -433,13 +448,14 @@ const moreViews={
     buttons:shapeButtons,
     inspect(s) {
       const {density,gaussian,m,variance}=belief(s);
+      select('one-well',s.b===.8);select('two-wells',s.b===-1.3);
       const range=[-4,4];
       const center=fn=>percent(mass(fn,-.4,.4));
       return {
-        plots:[densityPlot(range,[curve(density,'green','Actual belief',{fill:true}),curve(gaussian,'blue','Gaussian',{dash:true})],
+        plots:[densityPlot(range,[curve(density,'green','Quartic',{fill:true}),curve(gaussian,'blue','Gaussian',{dash:true})],
           {band:[-.4,.4],description:'Green and blue share mean and variance. The shaded interval surrounds the midpoint.'})],
-        answer: big('Chance in the shaded strip',center(density))+
-          row('Gaussian prediction',center(gaussian))+row('Both means','0.00')+row('Both variances',fmt(variance))+
+        answer: big('Quartic · shaded strip',center(density))+
+          row('Gaussian · same strip',center(gaussian))+row('Both means','0.00')+row('Both variances',fmt(variance))+
           `<p>${s.b<0?'Two peaks surround a valley. The Gaussian puts its peak in the middle.':'Both curves now peak at the center. Their tails still differ.'}</p>`,
         detail:table(['Shape','Mean','Variance','Fourth moment'],[['Quartic','0',fmt(variance,4),fmt(m[4],4)],['Gaussian','0',fmt(variance,4),fmt(3*variance**2,4)]])
       };
@@ -470,11 +486,12 @@ const moreViews={
     controls:actions(['quad','Quadratic'],['quart','Quartic'])+shapes+presets,
     buttons:{...shapeButtons,quad:()=>set({order:2}),quart:()=>set({order:4})},
     inspect(s) {
-      const {m,variance,density,gaussian,lambda,fit,fitted}=belief(s);
+      const reference=belief(s);
+      const {m,density,gaussian,lambda,fit,fitted}=reference;
       const q=s.order===2;
       select('quad',q);select('quart',!q);
       const range=windowFor(s);
-      const coefficients=q?[-m[1]/variance,1/(2*variance),0,0]:fit.lambda;
+      const {coefficients,rms,maxResidual}=compareFits(reference,s.order);
       const options={dash:true};
       const data=fit.A.slice(0,s.order).map((r,i)=>[...r.slice(0,s.order),fit.rhs[i]].map(x=>fmt(x,3)));
       return {
@@ -482,16 +499,17 @@ const moreViews={
           densityPlot(range,[curve(density,'green','Reference',{fill:true}),curve(q?gaussian:x=>referenceDensity(fitted,x),'rust','Fit',options)]),
           plot('Score',range,[curve(x=>score(lambda,x),'green','Reference'),curve(x=>score(coefficients,x),'rust','Fit',options)])
         ],
-        answer:`<div class="key">Fitted coefficients</div><p class="num">${list(coefficients.slice(0,s.order))}</p>
-          <p>${q?'A straight score can cross zero only once. Turn on the quartic fit.':'A cubic score can cross zero three times. Here the dashed and solid curves coincide.'}</p>`,
-        detail:`<h3>Input moments</h3>${detailMoments(m)}<h3>Linear system</h3>`+
+        answer:row('RMS score error',fmt(rms,3))+row('Equation residual',maxResidual.toExponential(1))+
+          `<p>${q?'A straight score fits only one Gaussian peak. Try Quartic.':'The cubic score matches this quartic reference.'}</p>`,
+        detail:`<h3>Fitted energy coefficients</h3><p class="num">${list(coefficients.slice(0,s.order),5)}</p>
+          <h3>Input moments</h3>${detailMoments(m.slice(0,2*s.order-1))}<h3>Linear system</h3>`+
           table([...data.map((_,i)=>'Column '+(i+1)),'Right side'],data)+
-          `<p>Largest absolute residual &nbsp; ${Math.max(...data.map((_,i)=>Math.abs(fit.A[i].reduce((sum,c,j)=>sum+c*coefficients[j],0)-fit.rhs[i]))).toExponential(2)}</p>`
+          `<p>Largest absolute residual &nbsp; ${maxResidual.toExponential(2)}</p>`
       };
     }
   },
   closure:{
-    defaults:{...base,c:.25,reveal:false},
+    defaults:{...base,reveal:false},
     title:'Missing moments',
     controls:shapes+actions(['solve','Recover both moments']),
     buttons:{solve:()=>set({reveal:!state.reveal})},
@@ -514,20 +532,20 @@ const moreViews={
         answer:`<div class="key">Stein calculation</div>`+
           row('Seventh moment',s.reveal?fmt(closure.moments[7],4):'?')+
           row('Eighth moment',s.reveal?fmt(closure.moments[8],4):'?')+
-          (s.reveal?row('Largest error',error.toExponential(1))+`<p>Set the tilt to zero. Symmetry cancels the odd moments.</p>`:
+          (s.reveal?row('Largest error',error.toExponential(1))+`<p>${s.c?'Return Tilt to zero to restore symmetry.':'Symmetry cancels odd moments. Now add a tilt.'}</p>`:
             '<p>Use orders zero to six. The orange points are held back to check the solve.</p>'),
         detail:detailMoments(m)+table(['Order','Reference','Stein calculation'],reference.map(([k,v])=>[k,fmt(v,6),s.reveal?fmt(closure.moments[k],6):'?']))
       };
     }
   },
   update:{
-    defaults:{...base,R:.7,applied:true},
+    defaults:{...base,applied:true},
     title:'One observation',
-    controls:sensor+range('c','Prior tilt',-1,1)+(document.documentElement.classList.contains('is-bento-embedded')?'':range('a','Tail strength',.15,.8)+range('b','Well shape',-2,2,.1))+actions(['left','Left door'],['right','Right door'])+actions(['apply-update','Show prior only']),
+    controls:sensor+range('c','Prior tilt',-1,1)+actions(['left','Left door'],['right','Right door'])+actions(['apply-update','Show prior only']),
     buttons:{left:()=>set({z:-1.35,applied:true}),right:()=>set({z:1.35,applied:true}),'apply-update':()=>set({applied:!state.applied})},
     inspect(s) {
       const {fit,density,posterior,prior}=belief(s);
-      const bound=Math.max(2.6,windowFor(s)[1]);
+      const bound=Math.max(3,windowFor(s)[1]);
       const range=[-bound,bound], shown=s.applied?posterior:prior;
       $('apply-update').textContent=s.applied?'Show prior only':'Apply observation';
       const densities=[curve(density,'green','Prior',{fill:true})];
@@ -541,8 +559,9 @@ const moreViews={
           densityPlot(range,densities,{marks:[{x:s.z}],title:'Density and reading'}),
           plot('Scores',range,scores)
         ],
-        answer:big('Chance on the right',percent(mass(x=>referenceDensity(shown,x),0,shown.radius)),true)+
-          `<p>${s.applied?'The orange marker is the reading. Add its score to the green curve.':'Only the prior is active. The dashed line shows what the reading would add.'}</p>`,
+        answer:big(s.applied?'Posterior · right side':'Prior · right side',percent(mass(x=>referenceDensity(shown,x),0,shown.radius)),true)+
+          (s.applied?row('Before reading',percent(mass(density,0,prior.radius))):'')+
+          `<p>${s.applied?'Orange marks the reading. Blue adds its score once.':'Only the prior is active. The dashed line shows what the reading would add.'}</p>`,
         detail:table(['Energy term','Prior','Change','Result'],fit.lambda.map((x,i)=>[i+1,fmt(x,4),fmt(shown.lambda[i]-x,4),fmt(shown.lambda[i],4)]))+
           `<p>Reference mean ${fmt(shown.moments[1],4)} · Variance ${fmt(shown.moments[2]-shown.moments[1]**2,4)}</p>`
       };
@@ -554,7 +573,7 @@ const moreViews={
     controls:range('z','Reading',-2,2)+actions(['negative','Left'],['zero','Center'],['positive','Right']),
     buttons:{negative:()=>set({z:-1}),zero:()=>set({z:0}),positive:()=>set({z:1})},
     inspect({z}) {
-      const {mean,truncated}=recovery(z);
+      const {mean,truncated,residual,constantResidual}=recovery(z);
       const point=(x,color)=>({x,y:normal(mean,.5)(x),color});
       return {
         plots:[
@@ -563,9 +582,9 @@ const moreViews={
           plot('Mean vs. reading',[-2,2],[curve(x=>x/2,'green','Exact'),curve(x=>recovery(x).truncated,'rust','Truncated',{dash:true})],
             {marks:[{x:z,y:mean,color:'green'},{x:z,y:truncated,color:'rust'}]})
         ],
-        answer:big('Exact mean',fmt(mean))+row('Truncated mean',fmt(truncated))+row('Error',fmt(Math.abs(mean-truncated)))+
-          `<p>${z===0?'Both means agree at zero. Try moving the reading off center.':'The truncated answer moves the wrong way. Its two equations still balance exactly.'}</p>
-          <p class="small">The SKF uses the exact Gaussian answer here.</p>`
+        answer:big('Exact mean',fmt(mean))+row('Truncated mean',fmt(truncated))+row('Retained residual',fmt(residual,3))+row('Omitted test error',fmt(constantResidual,3))+
+          `<p>${z===0?'Both means agree at zero. Try moving the reading off center.':'The truncated estimate moves the wrong way. The omitted test detects the error.'}</p>
+          <p class="small">The filter uses the exact Gaussian mean.</p>`
       };
     }
   },
@@ -599,18 +618,19 @@ const moreViews={
         plot('Variance by scan',[0,8],[{name:'After prediction',color:'blue',points:[[0,steps[0].start[2]],...steps.slice(0,scan).map((s,k)=>[k+1,s.pred[2]])],dots:true},
           {name:'After update',color:'green',points:[[0,steps[0].start[2]],...past.map((s,k)=>[k+1,s.state[2]])],dots:true}],{positive:true}):
         plot('Local score',range,scores,{ticks:[range[0],s.pred[1]-.35,s.pred[1],s.pred[1]+.35,range[1]]});
-      const step=['Predict','Fit the score','Add the reading','Recover moments'];
+      const step=['Predict','Fit the score','Add the reading',s.z===null?'Keep prediction':'Recover and recenter'];
       const messages=[
-        'Propagate the four moments. Process noise spreads the possible positions.',
+        'Predict the mean and three central moments. The dotted segment shows the predicted motion.',
         'Fit the green score using only the predicted moments. No reading has entered yet.',
         s.z===null?'No reading arrives. The predicted score stays unchanged.':`The reading is ${fmt(s.z)}. Add its orange slope to the green score to get the blue one.`,
-        s.z===null?'Keep the prediction. Restore the reading to see how much it reduces uncertainty.':'Solve for the new moments and shift their center. Carry them into the next prediction.'
+        scan===4?'Compare the two scan 4 outcomes. Only one uses the reading of 0.43.':'Solve for the new moments and shift their center. Carry them into the next prediction.'
       ];
       return {
         plots:[plot('Position by scan',[0,8],series,{limits:[-1,1],marks:[{x:scan,color:'blue'}]}),second],
         answer:`<div class="key">${stage+1} / 4 · ${step[stage]}</div><p>${messages[stage]}</p>`+
-          row(end?'Updated mean':'Predicted mean',fmt(shown[1],3))+row('Variance',fmt(shown[2],4))+
-          row('Third central moment',fmt(shown[3],5)),
+          row(end&&s.z!==null?'Updated mean':'Predicted mean',fmt(shown[1],3))+row('Variance',fmt(shown[2],4))+
+          (end&&scan===4?row(skip?'Variance with reading':'Variance if skipped',fmt(track(!skip)[3].state[2],4))
+            :row('Third central moment',fmt(shown[3],5))),
         detail:table(['Scan','Reading','Predicted mean','Updated mean','Variance'],steps.map((s,j)=>[j+1,s.z===null?'Missing':fmt(s.z),fmt(s.pred[1],4),fmt(s.state[1],4),fmt(s.state[2],4)]))
       };
     }
@@ -622,25 +642,25 @@ const views = {
   probe: {
     defaults:{x:.7,scale:1},
     title:'Probe position',
-    controls: range('x','Probe position',-2,2,.001)+actions(['peak','Peak'],['valley','Valley'],['slope','Slope'])+actions(['scale','Multiply heights by 5']),
+    controls: range('x','Probe position',-2,2,.001,3)+actions(['peak','Peak'],['valley','Valley'],['slope','Slope'])+actions(['scale','Multiply heights by 5']),
     buttons:{scale:()=>set({scale:state.scale===1?5:1}),peak:()=>set({x:PEAK}),valley:()=>set({x:0}),slope:()=>set({x:.7})},
     inspect({x,scale}) {
       $('scale').textContent=scale===1?'Multiply heights by 5':'Restore original heights';
       const {density,slope,derivative}=probe(x);
-      const atPeak = Math.abs(Math.abs(x)-PEAK)<.0006;
+      const atPeak = Math.abs(Math.abs(x)-PEAK)<1e-10;
       const explanation = x===0?'This is a valley. Moving either way increases the density.':
         atPeak?'This is a peak. Moving either way decreases the density.':
         `Move ${slope>0?'right':'left'} to find higher density.`;
       const common={range:[-2,2],draggable:true};
       return {
         plots:[
-          {...common,title:scale===1?'Probability density':'Scaled density',positive:true,series:[curve(x=>probe(x).density*scale,'green',scale===1?null:'Scaled',{fill:true}),
+          {...common,title:scale===1?'Probability density':'Unnormalized height',positive:true,series:[curve(x=>probe(x).density*scale,'green',scale===1?null:'Scaled',{fill:true}),
               ...(scale===1?[]:[curve(x=>probe(x).density,'blue','Original',{dash:true})])],
             marks:[{x,y:density*scale,slope:derivative*scale}],description:'Two equal peaks with a valley at zero. Drag the orange point or use the slider.'},
           {...common,title:'Score',series:[curve(x=>probe(x).slope,'blue')],marks:[{x,y:slope}],
             description:'Log-density slope changes sign at each peak and at the valley.'}
         ],
-        answer: big('Local score',signed(slope)+(Math.abs(slope)>.004?arrow(slope):''))+
+        answer: big('Local score',signed(slope)+(Math.abs(slope)>1e-10?arrow(slope):''))+
           `<p>${explanation}</p><p class="small">Height &nbsp; ${fmt(scale*density,3)} · Slope &nbsp; ${fmt(scale*derivative,3)}<br>${scale===1?'Divide the slope by the height.':'Both scale together. Their ratio stays fixed.'}</p>`
       };
     }

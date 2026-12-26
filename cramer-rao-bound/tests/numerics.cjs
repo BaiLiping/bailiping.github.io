@@ -20,6 +20,19 @@ close(g.a,64/9);close(g.b,0);close(g.c,4);close(g.peb,.625);ok(g.rank===2);
 close(g.covariance[0],.140625);close(g.covariance[2],.25);
 close(M.rangeFisher(anchors,[0,0],1.2).peb,1.25);
 close(M.rangeFisher(anchors,[0,0],.6,true).peb,.625);
+// A fixed shrinkage weight wins exactly between the two crossings.
+for(const alpha of [0,.1,.55,.95,.99]){
+ const {crossover}=M.shrinkage(alpha,0,2,16);
+ for(const sign of [-1,1]){
+  close(M.shrinkage(alpha,sign*crossover,2,16).mse,.25);
+  ok(M.shrinkage(alpha,sign*crossover*.99,2,16).mse<.25);
+  ok(M.shrinkage(alpha,sign*crossover*1.01,2,16).mse>.25);
+ }
+}
+ok(M.shrinkage(1,1,2,16).crossover===null);
+const coincidentDirections=[[-1,0],[-2,0],[-3,0],[-4,0]];
+ok(M.rangeFisher(coincidentDirections,[0,0],.6,true).rank===0);
+ok(M.rangeFisher(coincidentDirections,[0,0],.6,false).rank===1);
 const angle=.72,R=p=>[p[0]*Math.cos(angle)-p[1]*Math.sin(angle),p[0]*Math.sin(angle)+p[1]*Math.cos(angle)];
 const rotated=M.rangeFisher(anchors.map(R),[0,0],.6);close(rotated.peb,g.peb);close(rotated.hi,g.hi);close(rotated.lo,g.lo);
 const shift=p=>[p[0]+1.4,p[1]-2.1];close(M.rangeFisher(anchors.map(shift),shift([0,0]),.6).peb,g.peb);

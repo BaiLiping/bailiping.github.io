@@ -10,3 +10,19 @@ test('Schur elimination, batch, Kalman filtering and RTS agree',()=>{for(const l
 test('future data changes past smoothing, never past filtering',()=>{const a=model.chain({last:-2}),b=model.chain({last:4});for(let i=0;i<3;i++){near(a.filtered[i],b.filtered[i]);assert.ok(Math.abs(a.smoothed[i]-b.smoothed[i])>.01);}});
 test('invalid variances fail explicitly',()=>{assert.throws(()=>model.scalar(0,0,0,1),RangeError);assert.throws(()=>model.variational({sigma:0}),RangeError);assert.throws(()=>model.chain({Q:-1}),RangeError);});
 test('six group summaries, nine labs, retained equations and correct adjacency',async()=>{const guide=await import('../family-guide.mjs'),{deck,inlineLiveMap}=await import('../bento-deck.mjs');assert.equal(guide.groups.length,6);for(const g of guide.groups){assert.equal(g.rows.length,5);assert.ok(g.boundary&&g.demo&&g.contrast);}assert.equal(deck.slides.length,35);assert.equal(inlineLiveMap.length,9);assert.equal(new Set(deck.slides.map(s=>s.id)).size,deck.slides.length);assert.equal(deck.slides[0].id,'overview');assert.equal(deck.slides[1].id,'family-comparison');for(const s of deck.slides){assert.ok(s.notes);assert.equal(new Set(s.elements.map(e=>e.id)).size,s.elements.length,`${s.id}: duplicate element`);}for(const e of inlineLiveMap){const i=deck.slides.findIndex(s=>s.id===e.slide);assert.equal(i,e.slideIndex);assert.equal(deck.slides[i-1].id,e.introSlide);const m=deck.slides[i].elements.find(n=>n.id==='live-demo-mount');assert.ok(m);near(m.x,e.bounds.x);near(m.y,e.bounds.y);near(m.w,e.bounds.width);near(m.h,e.bounds.height);}for(const id of['tracking','tracking-live','conditioning-bridge','covariance-identities','boundaries','model-live','mse-live','implementations-live'])assert.ok(deck.slides.some(s=>s.id===id));for(const g of guide.groups){assert.ok(deck.slides.some(s=>s.id==='group-'+g.id));assert.ok(inlineLiveMap.some(e=>e.slide===(g.id==='numerical'?'implementations-live':g.id+'-lab')));}const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8'),json=JSON.parse(html.match(/<script type="application\/bento\+json" id="bento-doc">([\s\S]*?)<\/script>/)[1]);assert.equal(json.slides.length,35);assert.ok(html.includes('Many Derivations'));assert.ok(html.includes('family-comparison'));});
+test('two-point Bayes estimator uses distinguishable sums, with a tie at equal variances',()=>{
+ for(const R of [.1,1,3.95,4]) {
+  const b=model.mse({shape:'two-point',R}),g=model.mse({R});
+  near(b.value,g.value); near(g.bayesRisk,b.minimum);
+  near(b.bayesRisk,R===4?2:0);
+  assert.equal(new Set(b.outcomes.map(x=>x.innovation)).size,R===4?3:4);
+  for (const o of b.outcomes) near(o.estimate,o.innovation===0?0:o.e);
+ }
+});
+test('guided checkpoints agree with their default controls',()=>{
+ const b=model.bayes({z:1}),kl=model.variational(),chain=model.chain();
+ near(b.mean,1.588,.0005);near(b.affine.mean,.813,.0005);
+ near(model.wls().newton,1.322,.0005);
+ near(model.variational({mu:kl.post.mean}).gap,1.586,.0005);
+ near(chain.lastMean,1.918,.0005);
+});

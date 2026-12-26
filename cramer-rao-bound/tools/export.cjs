@@ -17,11 +17,13 @@ const screenshots=value('--screenshots',path.join(output,'slides'));
   await page.goto(source.href);
   await page.waitForFunction(()=>window.bento?.doc);
   await page.locator('img').evaluateAll(images=>Promise.all(images.map(im=>im.decode())));
+  await page.evaluate(()=>document.fonts.ready);
   await page.pdf({path:path.join(output,'Cramer-Rao-Bound.pdf'),printBackground:true,preferCSSPageSize:true});
   const slides=await page.evaluate(()=>window.bento.doc.slides);
   for(let i=0;i<slides.length;i++){
    await page.evaluate(i=>{location.hash='#/'+i;},i);
    await page.waitForFunction(id=>document.querySelector('section.present .bento-slide')?.dataset.slideId===id,slides[i].id);
+   await page.evaluate(()=>document.fonts.ready);
    await page.locator('section.present .bento-slide').screenshot({path:path.join(screenshots,`slide-${String(i+1).padStart(2,'0')}.png`)});
   }
   fs.writeFileSync(path.join(output,'bento-slides.json'),JSON.stringify(slides,null,2));

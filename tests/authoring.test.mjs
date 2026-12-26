@@ -127,3 +127,13 @@ test('a read-only deck can print every slide without changing other decks using 
   assert.equal(withAuthoring(printed,import.meta.url,{printSlides:true}),printed);
   assert.equal(withAuthoring(printed,import.meta.url),withAuthoring(shell(base()),import.meta.url));
 });
+
+test('document links and print support stay local to the deck requesting them',()=>{
+  const shellHTML=shell(base()), options={documentLinks:true,printSlides:true};
+  const both=withAuthoring(shellHTML,import.meta.url,options);
+  assert.equal(both.match(/data-bento-links/g).length,1);
+  assert.equal(withAuthoring(both,import.meta.url,options),both);
+  assert.equal(withAuthoring(both,import.meta.url,{printSlides:true}),
+               withAuthoring(shellHTML,import.meta.url,{printSlides:true}));
+  assert.equal(withAuthoring(both,import.meta.url),withAuthoring(shellHTML,import.meta.url));
+});

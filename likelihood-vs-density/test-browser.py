@@ -10,8 +10,19 @@ import os
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'test-results' / 'likelihood-vs-density'
+OUT = Path(os.environ.get('LIKELIHOOD_QA_DIR', '/tmp/likelihood-vs-density-qa'))
 OUT.mkdir(parents=True, exist_ok=True)
+
+def click_lab(page, iframe, frame, selector):
+    # The iframe is inside Bento's scaled slide. Convert CSS coordinates
+    # to the center of the control in the actual viewport.
+    pos = frame.locator(selector).evaluate('''el => {
+        const r = el.getBoundingClientRect()
+        return [(r.left+r.width/2)/innerWidth,(r.top+r.height/2)/innerHeight]
+    }''')
+    box = iframe.bounding_box()
+    page.mouse.click(box['x'] + pos[0]*box['width'], box['y'] + pos[1]*box['height'])
+
 
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *_args):
@@ -50,16 +61,41 @@ try:
                 frame = iframe.content_frame
                 frame.locator('#metrics .metric').first.wait_for()
                 page.wait_for_function('(id) => document.querySelector(`[data-slide-id="${id}"] iframe`)?.dataset.ready === "true"', arg=slide['id'])
+                baseline = frame.locator('.metric b').all_text_contents()
+                click_lab(page, iframe, frame, '#compare')
+                after = frame.locator('.metric b').all_text_contents()
+                if slide['id'] == 'coin-lab':
+                    assert baseline[-1] == '0.117' and after[-1] == '0.267'
+                elif slide['id'] == 'gaussian-lab':
+                    assert baseline[:3] == ['1','0.5','0.35'] and after[:3] == ['1','1','0.7']
+                else:
+                    assert baseline[:3] == ['0.5','0.7','0.667'] and after[:3] == ['0.5','0.7','0.567']
+                frame.locator('#reset').press('Enter')
+                assert baseline == frame.locator('.metric b').all_text_contents()
                 dims = frame.locator('body').evaluate('(b)=>({w:b.scrollWidth,h:b.scrollHeight,iw:innerWidth,ih:innerHeight})')
                 assert dims['w'] <= dims['iw'] + 1 and dims['h'] <= dims['ih'] + 1, dims
             report['slides'].append(slide['id'])
             page.screenshot(path=str(OUT / f'slide-{i+1:02d}.png'))
+        # Print the entire deck with the three default-state images.
+        page.evaluate('window.dispatchEvent(new Event("beforeprint"))')
+        pages = page.locator('#bento-print .bp-page')
+        assert pages.count() == len(doc['slides'])
+        assert pages.locator('iframe').count() == 0
+        assert pages.locator('img').count() == 3
+        page.evaluate('window.dispatchEvent(new Event("afterprint"))')
         # Named route and iframe-to-deck navigation; slider arrows must stay local.
         page.goto(base + '#coin-lab', wait_until='networkidle')
         page.wait_for_selector('section.present [data-slide-id="coin-lab"]')
         frame = page.locator('section.present iframe').content_frame
         frame.locator('#theta').press('ArrowRight')
         assert page.locator('section.present [data-slide-id="coin-lab"]').count() == 1
+        frame.locator('#theta').press('Escape')
+        page.wait_for_function('document.activeElement?.classList.contains("reveal")')
+        frame.locator('#theta').press('PageUp')
+        page.wait_for_selector('section.present [data-slide-id="coin"]')
+        page.keyboard.press('PageDown')
+        page.wait_for_selector('section.present [data-slide-id="coin-lab"] iframe')
+        frame = page.locator('section.present iframe').content_frame
         frame.locator('body').evaluate('(b)=>{b.tabIndex=-1;b.focus()}')
         frame.locator('body').press('PageDown')
         page.wait_for_selector('section.present [data-slide-id="gaussian"]')
@@ -72,6 +108,9 @@ try:
                     for bound in ['min', 'max']:
                         slider.evaluate('(el,k)=>{el.value=el[k];el.dispatchEvent(new Event("input",{bubbles:true}))}', bound)
                         assert 'NaN' not in page.locator('#plots').inner_html()
+                        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+                        if mode != 'gaussian':
+                            assert int(page.locator('#k').input_value()) <= int(page.locator('#n').input_value())
                 page.locator('#reset').click()
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
                 if mode == 'prior':

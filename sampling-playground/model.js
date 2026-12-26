@@ -18,7 +18,7 @@ function rng(seed){
  };
 }
 // randn(r): one standard-normal draw by Box–Muller. Takes a PRNG, returns a float.
-function randn(r){const a=Math.max(r(),1e-9),b=Math.max(r(),1e-9);return Math.sqrt(-2*Math.log(a))*Math.cos(TAU*b);}
+function randn(r){const a=Math.max(r(),Number.MIN_VALUE),b=r();return Math.sqrt(-2*Math.log(a))*Math.cos(TAU*b);}
 function normalPdf(x,mu,sd){const z=(x-mu)/sd;return Math.exp(-.5*z*z)/(sd*Math.sqrt(TAU));}
 
 /* ---------------- chain target: correlated bivariate Gaussian ---------------- */
@@ -50,12 +50,12 @@ function runChain(method,o={}){
    const to=axis==='x'?{x:v,y:cur.y}:{x:cur.x,y:v};
    cost.conditional++;
    move={axis,mean,sd:condSd,from:cur,to,accepted:true,evals:1};
-   cur=to;curLog=logPi(cur,rho);
+   cur=to;
   }else if(method==='mh'){
    // Symmetric Gaussian random walk; the Hastings ratio reduces to a density ratio.
    const prop={x:cur.x+sigma*randn(r),y:cur.y+sigma*randn(r)},lp=logPi(prop,rho);
    cost.density++;
-   const logA=lp-curLog,accepted=Math.log(Math.max(r(),1e-9))<logA;
+   const logA=lp-curLog,accepted=Math.log(Math.max(r(),Number.MIN_VALUE))<logA;
    move={from:cur,proposal:prop,alpha:Math.min(1,Math.exp(logA)),accepted,to:accepted?prop:cur,evals:1};
    if(accepted){cur=prop;curLog=lp;}
   }else if(method==='hmc'){
@@ -72,28 +72,30 @@ function runChain(method,o={}){
    p.x+=eps/2*g.x;p.y+=eps/2*g.y;
    const lq=logPi(q,rho);cost.density++;
    const h0=-curLog+(p0.x*p0.x+p0.y*p0.y)/2,h1=-lq+(p.x*p.x+p.y*p.y)/2;
-   const dH=h1-h0,accepted=Number.isFinite(dH)&&Math.log(Math.max(r(),1e-9))<-dH;
+   const dH=h1-h0,accepted=Number.isFinite(dH)&&Math.log(Math.max(r(),Number.MIN_VALUE))<-dH;
    move={from:cur,proposal:q,path,dH,alpha:Number.isFinite(dH)?Math.min(1,Math.exp(-dH)):0,accepted,to:accepted?q:cur,evals:L};
    if(accepted){cur=q;curLog=lq;curGrad=g;}
   }else if(method==='slice'){
    // Neal (2003): stepping out with a total budget of m widths split at random, then shrinkage.
    const axis=n%2?'y':'x',x0=axis==='x'?cur.x:cur.y,before=cost.density;
    const at=v=>{cost.density++;return logPi(axis==='x'?{x:v,y:cur.y}:{x:cur.x,y:v},rho);};
-   const level=curLog+Math.log(Math.max(r(),1e-9));
+   const level=curLog+Math.log(Math.max(r(),Number.MIN_VALUE));
    let lo=x0-w*r(),hi=lo+w,J=Math.floor(m*r()),K=m-1-J;
    while(J>0&&at(lo)>level){lo-=w;J--;}
    while(K>0&&at(hi)>level){hi+=w;K--;}
    const bracket=[lo,hi],misses=[];
    let v=x0;
-   for(let k=0;k<200;k++){
+   // Shrink until a point on the slice is found. Never mark a capped retry as a draw.
+   for(;;){
     const t=lo+r()*(hi-lo);
-    if(at(t)>=level){v=t;break;}
+    const lp=at(t);
+    if(lp>=level){v=t;curLog=lp;break;}
     misses.push(t);
     if(t<x0)lo=t;else hi=t;
    }
    const to=axis==='x'?{x:v,y:cur.y}:{x:cur.x,y:v};
    move={axis,from:cur,to,level,bracket,final:[lo,hi],misses,accepted:true,evals:cost.density-before};
-   cur=to;curLog=logPi(cur,rho);
+   cur=to;
   }else throw new Error('Unknown chain method '+method);
   moves.push(move);
   points.push({...cur});
@@ -133,26 +135,60 @@ function piX(x){return MIX.reduce((s,c)=>s+c.w*normalPdf(x,c.mu,c.sd),0);}
 const TRUE_MEAN=MIX.reduce((s,c)=>s+c.w*c.mu,0);
 function qX(x,m=POP.proposal.m,s=POP.proposal.s){return normalPdf(x,m,s);}
 
-// supRatio(m, s): the tightest envelope constant sup π/q, found on a fine grid and refined by
-// golden-section search. Infinite when q's tails are lighter than a mixture component's.
+// For each component the ratio to q is a scaled Gaussian in x when s > sd.
+// Its maximum lies at the vertex. The mixture maximum must lie between those
+// vertices. Refine the peaks in log space to avoid losing the far tail.
 function supRatio(m=POP.proposal.m,s=POP.proposal.s){
- if(s<=Math.max(...MIX.map(c=>c.sd)))return Infinity;
- const f=x=>piX(x)/qX(x,m,s);
- let best=-1,at=0;
- for(let x=-12;x<=12;x+=.002){const v=f(x);if(v>best){best=v;at=x;}}
- let a=at-.004,b=at+.004;const phi=(Math.sqrt(5)-1)/2;
- for(let i=0;i<60;i++){const c=b-phi*(b-a),d=a+phi*(b-a);if(f(c)>f(d))b=d;else a=c;}
- return Math.max(best,f((a+b)/2));
+ if(MIX.some(c=>s<c.sd||(s===c.sd&&m!==c.mu)))return Infinity;
+ const peaks=MIX.map(c=>{
+  const diff=s*s-c.sd*c.sd;
+  if(!diff)return {logPeak:Math.log(c.w),at:m,precision:0};
+  return {logPeak:Math.log(c.w*s/c.sd)+(c.mu-m)**2/(2*diff),
+   at:(s*s*c.mu-c.sd*c.sd*m)/diff,precision:diff/(s*s*c.sd*c.sd)};
+ });
+ const ratio=x=>peaks.reduce((sum,c)=>sum+Math.exp(c.logPeak-.5*c.precision*(x-c.at)**2),0);
+ const left=Math.min(...peaks.map(c=>c.at)),right=Math.max(...peaks.map(c=>c.at));
+ const step=(right-left)/256;
+ let best=Math.max(ratio(left),ratio(right));
+ const phi=(Math.sqrt(5)-1)/2;
+ for(let i=1;i<256;i++){
+  const x=left+i*step;
+  if(ratio(x)<ratio(x-step)||ratio(x)<ratio(x+step))continue;
+  let a=x-step,b=x+step;
+  for(let j=0;j<55;j++){
+   const c=b-phi*(b-a),d=a+phi*(b-a);
+   if(ratio(c)>ratio(d))b=d;else a=c;
+  }
+  best=Math.max(best,ratio((a+b)/2));
+ }
+ return best;
 }
-// weightSecondMoment(m, s): E_q[w²] = ∫π²/q by quadrature; Infinity when the integral diverges.
+
+// Exact E_q[w²] = integral of π²/q. Each product of two Gaussian densities
+// is a Gaussian with variance v times their overlap. Integrate its ratio to q.
 function weightSecondMoment(m=POP.proposal.m,s=POP.proposal.s){
  if(s<=Math.max(...MIX.map(c=>c.sd))/Math.SQRT2)return Infinity;
- // Log-space integrand 2·log π − log q avoids 0·∞ in the far tails.
- const logPiX=x=>{const t=MIX.map(c=>Math.log(c.w)-.5*((x-c.mu)/c.sd)**2-Math.log(c.sd*Math.sqrt(TAU)));const top=Math.max(...t);return top+Math.log(t.reduce((a,v)=>a+Math.exp(v-top),0));};
- const logQ=x=>-.5*((x-m)/s)**2-Math.log(s*Math.sqrt(TAU));
- let sum=0;const h=.001;
- for(let x=-60;x<=60;x+=h)sum+=Math.exp(2*logPiX(x)-logQ(x))*h;
- return sum;
+ let result=0;
+ for(const a of MIX)for(const b of MIX){
+  const va=a.sd**2,vb=b.sd**2,sum=va+vb;
+  const v=va*vb/sum,mu=(a.mu*vb+b.mu*va)/sum;
+  const diff=s*s-v;
+  const overlap=normalPdf(a.mu,b.mu,Math.sqrt(sum));
+  result+=a.w*b.w*overlap*Math.sqrt(TAU/diff)*s*s*Math.exp((mu-m)**2/(2*diff));
+ }
+ return result;
+}
+
+// The invalid-envelope experiment keeps draws with density proportional to
+// min(π,Mq). Numerically integrate its mass for the plotted conditional density.
+function clippedMass(m,s,M){
+ const dx=.002;
+ let mass=0;
+ for(let i=-5000;i<5000;i++){
+  const x=(i+.5)*dx;
+  mass+=Math.min(piX(x),M*qX(x,m,s))*dx;
+ }
+ return mass;
 }
 
 // makeRejection(options): rejection sampler with envelope M = slack · sup π/q. Options: m, s, slack, seed.
@@ -160,9 +196,12 @@ function weightSecondMoment(m=POP.proposal.m,s=POP.proposal.s){
 function makeRejection(o={}){
  const m=o.m??POP.proposal.m,s=o.s??POP.proposal.s,slack=o.slack??1,seed=o.seed??POP.seed;
  const r=rng(seed),sup=supRatio(m,s),M=slack*sup,draws=[];
- return {m,s,slack,sup,M,draws,
+ if(!(M>0&&Number.isFinite(M)))throw new RangeError('The proposal needs a finite positive envelope');
+ const valid=slack>=1,mass=valid?1:clippedMass(m,s,M);
+ return {m,s,slack,sup,M,valid,mass,draws,
+  keptDensity(x){return Math.min(piX(x),M*qX(x,m,s))/mass;},
   draw(k){for(let i=0;i<k;i++){const x=m+s*randn(r),u=r()*M*qX(x,m,s);draws.push({x,u,ok:u<=piX(x)});}return this;},
-  stats(){const kept=draws.filter(d=>d.ok).length;return {n:draws.length,kept,acceptance:draws.length?kept/draws.length:NaN,predicted:1/M};}};
+  stats(){const kept=draws.filter(d=>d.ok).length;return {n:draws.length,kept,acceptance:draws.length?kept/draws.length:NaN,predicted:mass/M};}};
 }
 
 // makeImportance(options): self-normalized importance sampler. Options: m, s, seed.
@@ -227,7 +266,7 @@ function makeFilter(o={}){
     const u0=r()/N,picked=[],seen=new Set();let c=ws[0],i=0;
     for(let k=0;k<N;k++){const u=u0+k/N;while(u>c&&i<N-1){i++;c+=ws[i];}picked.push(xs[i]);seen.add(i);}
     xs=picked;logw=new Array(N).fill(0);distinct=seen.size;
-   }else logw=ws.map(v=>Math.log(Math.max(v,1e-300)));
+   }else logw=logw.map(v=>v-top-Math.log(sum));
    history.push({t:t+1,y,truth:world.truth[t],mean,ess,resampled:resample,distinct,particles:snapshot,exact:exact[t].mean,exactSd:exact[t].sd});
    return true;
   },

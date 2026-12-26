@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'..','..');
 const qa=process.env.KALMAN_QA_DIR || path.join(root,'kalman-qa');
 fs.mkdirSync(qa,{recursive:true});
 // Preserve the generated preview for independent inspection even after failure.
-for(const folder of ['kalman-filter-derivations','assets'])fs.cpSync(path.join(root,folder),path.join(qa,'preview',folder),{recursive:true});
+for(const folder of ['kalman-filter-derivations','assets','mpc-detection-to-bounce-count-slides/assets/vendor'])fs.cpSync(path.join(root,folder),path.join(qa,'preview',folder),{recursive:true});
 const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://local').pathname));if(!f.startsWith(root+path.sep)){res.writeHead(403);return res.end();}if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!fs.existsSync(f)){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'}[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);});
 (async()=>{await new Promise(resolve=>server.listen(8092,'127.0.0.1',resolve));const browser=await chromium.launch({headless:true,channel:process.env.PLAYWRIGHT_CHANNEL});let current;const messages=[];try{
  // Capture print figures from exactly the same deterministic renderers as the frames.
@@ -23,12 +23,15 @@ const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+decodeURI
   current=null;
  }
  for(const mode of ['bayes','mse','wls','kl','graphs']){
-  const p=current=await browser.newPage({viewport:{width:1132,height:492}}),errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log('PAGEERROR',mode,e.message);});p.on('console',m=>{if(m.type()==='error'){messages.push(m.text());console.log('CONSOLE',mode,m.text());}});
+  const p=current=await browser.newPage({viewport:{width:1132,height:492},deviceScaleFactor:2}),errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log('PAGEERROR',mode,e.message);});p.on('console',m=>{if(m.type()==='error'){messages.push(m.text());console.log('CONSOLE',mode,m.text());}});
   const response=await p.goto(`http://127.0.0.1:8092/kalman-filter-derivations/live/families.html?demo=${mode}&embed=region`);assert.equal(response.status(),200);
-  await p.screenshot({path:path.join(qa,`${mode}-initial.png`)});
+  await p.waitForFunction(()=>window.KalmanFamilyLab);
+  await p.evaluate(()=>document.fonts.ready);
+  const target=process.env.KALMAN_UPDATE_FALLBACKS==='1'?path.join(__dirname,'..','fallback',mode+'.png'):path.join(qa,mode+'-initial.png');
+  await p.screenshot({path:target});
   console.log('STARTUP',mode,JSON.stringify(await p.evaluate(()=>({ready:document.readyState,api:typeof KalmanFamilies,lab:typeof KalmanFamilyLab,body:document.body.innerText.slice(0,500),scripts:[...document.scripts].map(s=>s.src)}))));
   await p.waitForFunction(()=>window.KalmanFamilyLab,undefined,{timeout:5000});
-  if(mode==='mse'){await p.selectOption('#shape','two-point');await p.click('[data-action="optimum"]');assert.ok(Math.abs(await p.evaluate(()=>KalmanFamilyLab.getResult().cross))<1e-10);}
+  if(mode==='mse'){await p.selectOption('#shape','two-point');assert.equal(await p.evaluate(()=>KalmanFamilyLab.getResult().bayesRisk),0);await p.click('[data-action="optimum"]');assert.ok(Math.abs(await p.evaluate(()=>KalmanFamilyLab.getResult().cross))<1e-10);}
   if(mode==='wls'){
    assert.equal(await p.inputValue('#R'),'0.5625');
    assert.equal(await p.textContent('#out-R'),'0.5625');
@@ -37,9 +40,19 @@ const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+decodeURI
   }
   if(mode==='kl'){await p.click('[data-action="mean"]');assert.ok(await p.evaluate(()=>KalmanFamilyLab.getResult().gap)>.1);await p.click('[data-action="posterior"]');assert.ok(Math.abs(await p.evaluate(()=>KalmanFamilyLab.getResult().gap))<1e-10);}
   if(mode==='graphs'){await p.click('[data-action="all"]');assert.equal(await p.evaluate(()=>KalmanFamilyLab.getResult().active.length),1);}
-  assert.deepEqual(errors,[],mode);const sizes=await p.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,panels:[...document.querySelectorAll('aside,.stage')].map(e=>({height:e.clientHeight,scroll:e.scrollHeight}))}));assert.ok(sizes.width<=sizes.viewport);console.log('LAB',mode,JSON.stringify(sizes));
+  assert.deepEqual(errors,[],mode);const sizes=await p.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,panels:[...document.querySelectorAll('aside,.stage')].map(e=>({height:e.clientHeight,scroll:e.scrollHeight}))}));assert.ok(sizes.width<=sizes.viewport);assert.ok(sizes.panels.every(p=>p.scroll<=p.height+1));console.log('LAB',mode,JSON.stringify(sizes));
   await p.screenshot({path:path.join(qa,`${mode}.png`)});await p.click('[data-action="reset"]');await p.close();current=null;
  }
+ const precision=current=await browser.newPage({viewport:{width:1132,height:494}});
+ await precision.goto('http://127.0.0.1:8092/kalman-filter-derivations/live/?demo=equivalence&embed=region');
+ await precision.locator('#eq-stress').click();
+ assert.equal(await precision.inputValue('#eq-condition'),'7');
+ assert.equal(await precision.inputValue('#eq-digits'),'6');
+ await precision.waitForFunction(()=>document.querySelector('#status').textContent.includes('separate'));
+ assert.ok(await precision.locator('.control-panel').evaluate(e=>e.scrollHeight<=e.clientHeight+1));
+ await precision.locator('#eq-reset').click();
+ assert.equal(await precision.inputValue('#eq-digits'),'16');
+ await precision.close();current=null;
  const p=current=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log('DECKERROR',e.message);});
  await p.goto('http://127.0.0.1:8092/kalman-filter-derivations/#family-comparison');await p.waitForFunction(()=>location.hash==='#/1');
  assert.equal(await p.evaluate(()=>JSON.parse(document.getElementById('bento-doc').textContent).slides.length),35);
@@ -82,6 +95,13 @@ const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+decodeURI
    await page.waitForSelector('section.present [data-slide-id="tracking"]');
    assert.equal(await page.locator('iframe[src]').count(),0);
   }else{
+   // The scalar fallback is taller than the phone viewport. The lab must
+   // become ready without scrolling past that fallback first.
+   await page.goto('about:blank');
+   await page.goto('http://127.0.0.1:8092/kalman-filter-derivations/#/3');
+   await page.waitForSelector('section.present iframe[data-ready="true"]',{timeout:6000});
+   await page.frameLocator('section.present iframe').locator('#scalar-swap').click();
+   assert.match(await page.frameLocator('section.present iframe').locator('#scalar-gain').innerText(),/0.23585/);
    await page.locator('#kalman-navigation button[value="overview"]').click();
    await page.waitForFunction(()=>document.querySelector('.reveal-scroll').scrollTop===0);
   }

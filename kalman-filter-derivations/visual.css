@@ -142,5 +142,32 @@ body .bento-present-overlay .reveal .slide-number { display: none !important; }
   .reveal-scroll .companion-demo-slide :is([data-el-id="slide-title"],[data-el-id="live-title"],[data-el-id="guide-title"]) .bento-text-inner {font-size:22px!important}
   .reveal-scroll .companion-demo-slide :is([data-el-id="slide-subtitle"],[data-el-id="guide-subtitle"],[data-el-id="live-prompt"]) .bento-text-inner {font-size:14px!important}
   .reveal-scroll .companion-demo-stage {position:relative; flex:1; inset:auto!important; width:100%!important; height:auto!important; min-height:260px}
+  /* A tall fallback can push its iframe below the viewport. In that case
+     Chrome defers the first animation frame and Bento never gets ready. Keep
+     the invisible loading frame in view, then reflow once the lab is ready. */
+  .reveal-scroll .companion-demo-slide:not(:has(iframe[data-ready=true])) .companion-demo-stage {
+    position:absolute; inset:120px 0 auto!important; height:60%!important;
+  }
   .reveal-scroll .scrollbar {display:none}
 }
+
+/* Preserve legibility at deck scale and distinguish equal curves by line style. */
+.kf-family-lab .legend { font-size:12px; }
+.kf-family-lab .metric small { font-size:12px; }
+.kf-family-lab .legend .dash::before {
+  background:repeating-linear-gradient(90deg,var(--mark) 0 5px,transparent 5px 8px);
+}
+.kf-family-lab .legend .circle::before {
+  width:9px; height:9px; border-radius:50%; border:2px solid var(--mark); background:none;
+}
+.kf-family-lab .legend .cross::before {
+  content:'+'; color:var(--mark); background:none; height:auto; width:auto;
+  font:700 17px/1 ui-monospace,monospace;
+}
+.kf-family-lab.embed aside h1 {display:none;}
+.kf-family-lab.embed aside .note {font-size:12px;}
+.kf-family-lab.embed .stage {gap:8px;}
+.kf-family-lab.embed .stage .explain {font-size:13px;}
+.kf-family-lab.embed .stage #extra:empty {display:none;}
+.kf-family-lab.embed .graph-stage .plot {height:137px;}
+.kf-family-lab.embed .graph-stage .matrix td {padding-block:2px;}

@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {balance, belief, mass, PEAK, probe, recovery} from '../score-kalman-filter/live/experiments.mjs';
-import {DEFAULTS, referenceDensity, score} from '../score-kalman-filter/live/model.mjs';
+import {balance, belief, compareFits, mass, PEAK, probe, recovery} from '../score-kalman-filter/live/experiments.mjs';
+import {DEFAULTS, gaussianObservationUpdate, referenceDensity, score} from '../score-kalman-filter/live/model.mjs';
 import {track} from '../score-kalman-filter/live/track.mjs';
 import {labs} from '../score-kalman-filter/live/labs.mjs';
 import {deck, inlineLiveMap} from '../score-kalman-filter/bento-deck.mjs';
@@ -85,4 +85,39 @@ test('the nonlinear recursion matches the Python SKF and leaves a missed scan un
   assert.deepEqual(skipped[3].state,steps[3].pred);
   assert(skipped[3].state[2]>steps[3].state[2]);
   close(steps.at(-1).state[2],.0243618368354);
+});
+
+test('both fitted systems solve accurately, but only the quartic matches the reference score',()=>{
+  close(compareFits(belief(),2).rms,1.7974243378);
+  assert.throws(()=>compareFits(belief(),3),RangeError);
+  for(const a of [.15,.35,.8])for(const b of [-2,-1.3,2])for(const c of [-1,0,1]){
+    const ref=belief({...DEFAULTS,a,b,c});
+    for(const degree of [2,4]){
+      const {coefficients,rms,maxResidual}=compareFits(ref,degree);
+      const integral=mass(x=>ref.density(x)*(score(coefficients,x)-score(ref.lambda,x))**2,-ref.prior.radius,ref.prior.radius);
+      close(rms,Math.sqrt(integral),1e-8);
+      close(maxResidual,0,1e-9);
+      if(degree===4)close(rms,0,1e-9);
+      else assert.ok(rms>0);
+    }
+  }
+});
+
+test('printed checkpoints follow the lab controls',()=>{
+  close(balance(1.2,.1).mean,1.17,.005);
+  close(balance(1.2,2.5).mean,.81,.005);
+  for (const [R,expected] of [[.7,.960],[2.5,.753]]) {
+    const {posterior:p}=belief({...DEFAULTS,z:1.35,R});
+    close(mass(x=>referenceDensity(p,x),0,p.radius),expected,.0005);
+  }
+  close(belief().closure.moments[8],31.27,.005);
+  for(const z of [-2,-1,0,.7,1,2]){
+    const result=recovery(z);
+    close(result.residual,0);
+    close(result.constantResidual,2*Math.abs(result.truncated-result.mean));
+  }
+  close(recovery(1).constantResidual,1.4);
+  close(track()[3].state[2],.0297,.00005);
+  close(track(true)[3].state[2],.0476,.00005);
+  for(const R of [0,-1,Infinity,NaN])assert.throws(()=>gaussianObservationUpdate([0,1,0,0],1,R));
 });

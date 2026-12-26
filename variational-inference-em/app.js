@@ -141,8 +141,8 @@
   s1.init = function () { this.x = .4; this.q = [.25, .25, .25, .25]; this.stage = 0; $('#x1').value = this.x; this.say('Start with no opinion: <b>q is uniform</b>. The ELBO sits below the ceiling, and the hatched gap is the KL from q to the true posterior. Press Play, or drag the four sliders.'); };
   s1.stages = [
     { q: s => s.post(s.x), say: 'Move q onto the <b>true posterior</b>. The gap closes: the ELBO now equals log p(x). The ceiling did not move.' },
-    { q: s => s.mapQ(), say: 'Bet everything on the <b>single most likely cause</b>. The energy goes up, the entropy drops to zero, and the ELBO falls back below the ceiling.' },
-    { q: s => s.post(s.x), say: 'Back to the posterior. It is the best trade between energy and entropy, and the only q with no gap.' },
+    { q: s => s.mapQ(), say: 'Bet everything on the <b>single most likely cause</b>. The expected log joint increases, the entropy drops to zero, and the ELBO falls back below the ceiling.' },
+    { q: s => s.post(s.x), say: 'Back to the posterior. It is the optimum of expected log joint plus entropy, and the only q with no gap.' },
     { x: 2.6, say: 'Now change the <b>data</b>. The ceiling itself moves, and the old q is no longer the posterior, so a gap opens. In EM the same thing happens when the parameters change.' },
     { q: s => s.post(s.x), say: 'Refit q to the new posterior and the gap closes again. That refit is an E-step. Drag the sliders to try your own q.' }
   ];
@@ -190,7 +190,7 @@
         { y: (yP + yL) / 2, text: 'KL gap ' + f(Math.max(0, t.kl)), hide: yL - yP < 15 },
         { y: yL + 11, at: yL + 11, text: 'ELBO = ' + f(t.elbo) + (t.elbo < lo ? ' (below the scale)' : ''), c: C.approx, w: 650 },
         { y: (yL + yE) / 2, text: '+ entropy ' + f(t.entropy), hide: yE - yL < 46 },
-        { y: yE + 11, at: yE + 11, text: 'energy ' + f(t.energy) + (low ? ' (below the scale)' : ''), c: C.ink }
+        { y: yE + 11, at: yE + 11, text: 'log joint avg ' + f(t.energy) + (low ? ' (below the scale)' : ''), c: C.ink }
       ], x1 + 16, 12, H - 14);
     }
   };
@@ -202,7 +202,7 @@
   }));
   $$('[data-q]', s1.el).forEach(b => b.addEventListener('click', () => {
     s1.user(); const kind = b.dataset.q, q1 = kind === 'uniform' ? [.25, .25, .25, .25] : kind === 'map' ? s1.mapQ() : s1.post(s1.x), q0 = s1.q.slice();
-    s1.say(kind === 'post' ? 'q is the true posterior: no gap, ELBO = log p(x).' : kind === 'map' ? 'All mass on the most likely cause: highest energy, zero entropy, and a gap of −log of that cause’s posterior probability.' : 'Uniform q: the most entropy possible, paid for with low energy.');
+    s1.say(kind === 'post' ? 'q is the true posterior: no gap, ELBO = log p(x).' : kind === 'map' ? 'All mass on the most likely cause: highest expected log joint, zero entropy, and a gap of −log of that cause’s posterior probability.' : 'Uniform q maximises entropy. Compare its bound with the exact posterior.');
     s1.tween(500, u => { s1.q = q0.map((v, k) => lerp(v, q1[k], u)); });
   }));
   $('#x1').addEventListener('input', e => { s1.user(); s1.x = Number(e.target.value); const t = s1.terms(); s1.say(`Moving x moves the ceiling: log p(x) = <b>${f(t.logpx)}</b>. Your q did not change, so the gap is now <b>${f(Math.max(0, t.kl))}</b>.`); s1.draw(); });
@@ -215,7 +215,7 @@
     this.sep = Number($('#sep2').value); $('#sep2o').textContent = f(this.sep, 1); this.T = K.target(this.sep); this.H = K.tEntropy(this.T);
     this.dir = radio('dir2', this.el); this.mode = radio('grad2', this.el); $$('input[name=grad2]', this.el).forEach(i => i.disabled = this.dir === 'fwd');
     this.m = this.start.m; this.ls = this.start.ls; this.hist = [this.kl()]; this.it = 0; this.zs = []; this.rnd = K.rng(11); this.ups = 0;
-    this.say(this.dir === 'rev' ? 'q starts wide. Each step follows the gradient of <b>KL(q‖p)</b>. Watch the grey penalty strip: it is large wherever q has mass and the target has none.' : 'Each step follows the gradient of <b>KL(p‖q)</b>. The penalty is now large wherever the target has mass and q has none.');
+    this.say(this.dir === 'rev' ? 'Minimise <b>KL(q‖p)</b>. The grey curve shows where the fitted density exceeds or falls below the target, weighted by q.' : 'Minimise <b>KL(p‖q)</b>. A low fitted density in a high-probability region of the target is costly.');
   };
   s2.step = async function () {
     const stoch = this.dir === 'rev' && this.mode !== 'exact'; let more = true;
@@ -227,13 +227,19 @@
   };
   s2.exactEnd = function () { let p = { m: this.start.m, ls: this.start.ls, f: 0 }; for (let i = 0; i < 400; i++) { p = K.descend(p.m, p.ls, this.T, 'rev'); if (p.moved < 1e-5) break; } return p.f; };
   s2.finish = function (k, stoch) {
-    const s = Math.exp(this.ls), T = this.T, tail = '';
-    if (this.dir === 'fwd') { this.say(`Moment matching: q takes the target’s overall mean <b>${f(this.m)}</b> and spread <b>${f(s)}</b>. It covers both bumps and puts mass in the empty middle. KL(p‖q) = <b>${f(k, 3)}</b>.`); return; }
-    const right = Math.abs(this.m - T.mu[1]) < .6 && s < 1.1, left = Math.abs(this.m - T.mu[0]) < .6 && s < 1.1;
-    if (stoch) { this.say(`After ${this.it} noisy steps q is ${right ? 'hovering around the <b>right bump</b>' : left ? 'hovering around the <b>left bump</b>' : 'still moving'}: KL = <b>${f(k, 3)}</b>, against ${f(this.exactEnd(), 3)} where the exact gradient settles from the same start. The KL went <b>up on ${this.ups} of ${this.it} steps</b>. Each step uses an unbiased but noisy gradient, so progress holds only on average.`); return; }
-    this.say((right ? `q locked onto the <b>right bump</b> (65% of the mass) and ignores the left one. KL = <b>${f(k, 3)}</b>, close to −log 0.65 = 0.431: the price of the missing bump. Click on the left bump to start there.`
-      : left ? `q locked onto the <b>left bump</b>, which holds only 35% of the mass. This is a worse local optimum: KL = <b>${f(k, 3)}</b>, against about 0.43 on the right. The objective cannot see that from here.`
-      : `At this separation one broad q covers both bumps: m = <b>${f(this.m)}</b>, s = <b>${f(s)}</b>, KL = <b>${f(k, 3)}</b>. Increase the separation and it will pick a side.`) + tail);
+    const s = Math.exp(this.ls);
+    if (this.dir === 'fwd') {
+      const moments = K.tMoments(this.T);
+      this.say(`Fitted mean <b>${f(this.m)}</b> and SD <b>${f(s)}</b>. The target has mean ${f(moments.mean)} and SD ${f(Math.sqrt(moments.var))}. Forward KL is ${f(k, 4)} nats.`);
+      return;
+    }
+    if (stoch) {
+      this.say(`Reverse KL reached <b>${f(k, 4)}</b> nats. The deterministic fit from this start gives ${f(this.exactEnd(), 4)}. KL rose on <b>${this.ups} of ${this.it}</b> noisy steps.`);
+      return;
+    }
+    const focused = this.sep > 1 && s < 1.1 && Math.abs(this.m) > this.sep / 2;
+    const diagnosis = focused ? `The fit favours the <b>${this.m > 0 ? 'right' : 'left'} peak</b>. Click the other peak to restart there.` : 'Compare the fitted width with the distance between the two component means.';
+    this.say(`Reverse KL reached <b>${f(k, 4)}</b> nats. Fitted mean ${f(this.m)}, SD ${f(s)}. ${diagnosis}`);
   };
   s2.draw = function () {
     const T = this.T, s = Math.exp(this.ls), m = this.m, lq = z => K.logN(z, m, s * s), lp = z => K.tLogp(z, T), zr = [-6, 6];
@@ -265,7 +271,7 @@
   s3.init = function () {
     this.rho = Number($('#rho3').value); $('#rho3o').textContent = f(this.rho, 2);
     this.m = this.start ? this.start.slice() : [2, 2 * (this.rho < 0 ? -1 : 1)]; this.v = [1, 1]; this.path = [this.m.slice()]; this.next = 0; this.slice = null; this.updates = 0;
-    this.say('q starts off-centre with unit variances. Each update changes <b>one factor only</b>: it reads the slice of the target at the other factor’s current mean and copies its centre and width.');
+    this.say('Both factors start with unit variance. Update <b>one factor at a time</b> while keeping the other fixed.');
   };
   s3.step = async function () {
     this.gap = Math.max(110, 330 * Math.pow(.85, this.updates)); const j = this.next, nv = K.mfCavi(this.rho, this.m, this.v, j), m0 = this.m.slice(), v0 = this.v.slice(), k0 = K.mfKL(this.rho, m0, v0); this.slice = { j, at: m0[1 - j] };
@@ -274,7 +280,7 @@
     const ok = await this.tween(Math.max(260, 620 * Math.pow(.88, this.updates)), u => { this.m[j] = lerp(m0[j], nv.m[j], u); this.v[j] = lerp(v0[j], nv.v[j], u); });
     if (!ok) return false; this.m = nv.m; this.v = nv.v; this.path.push(this.m.slice()); this.next = 1 - j; this.updates++; this.slice = null;
     const k = K.mfKL(this.rho, this.m, this.v), best = K.mfBest(this.rho), more = this.updates < 2 || (k - best > 2e-3 && this.updates < 80);
-    if (!more) this.say(`Converged after <b>${this.updates} updates</b>. q has the right centre, but each variance is <b>${f(this.v[0])}</b> where the true marginal variance is 1. The remaining KL, <b>${f(best, 3)}</b>, cannot be removed by any factorised q.`);
+    if (!more) this.say(`After <b>${this.updates} updates</b>, both fitted variances are <b>${f(this.v[0], 3)}</b>. The true marginal variance is 1. KL is ${f(k, 3)} nats, with a minimum of <b>${f(best, 3)}</b> for independent factors.`);
     else this.say($('.say', this.el).innerHTML + ` KL fell by ${f(k0 - k, 3)} to <b>${f(k, 3)}</b>.`);
     this.draw(); return more;
   };
@@ -388,16 +394,20 @@
       const r0 = this.r, soft = K.gmmE(this.X, this.M), r1 = this.hard ? K.gmmHard(soft) : soft;
       const ok = await this.tween(dur, u => { this.rD = r0.map((row, i) => row.map((v, k) => lerp(v, r1[i][k], u))); }); if (!ok) return false;
       this.r = r1; this.rD = r1; this.next = 'M'; const m = Object.assign(K.gmmMetrics(this.X, this.M, r1), { kind: 'E' }); this.hist.push(m);
-      this.say(this.hard ? `<b>E-step</b> (winner takes all): the ELBO rose to ${f(m.elbo / N, 3)}, but it still sits <b>${f((m.ll - m.elbo) / N, 3)}</b> below the likelihood. A one-hot q is not the posterior, so the gap stays open.`
+      this.say(this.hard ? `<b>E-step</b> (winner takes all): the ELBO is ${f(m.elbo / N, 3)}, but it still sits <b>${f((m.ll - m.elbo) / N, 3)}</b> below the likelihood. A one-hot q is not the posterior, so the gap stays open.`
         : `<b>E-step</b>: points recoloured. The likelihood did not move (${f(m.ll / N, 3)}); the ELBO rose by ${f((m.elbo - last.elbo) / N, 3)} and now <b>touches it</b>.`);
       this.draw(); return true;
     }
     const M0 = this.copy(this.M), M1 = K.gmmM(this.X, this.r, this.M);
     const ok = await this.tween(dur * 1.25, u => { this.MD = { weight: M0.weight.map((v, k) => lerp(v, M1.weight[k], u)), mean: M0.mean.map((p, k) => p.map((v, j) => lerp(v, M1.mean[k][j], u))), cov: M0.cov.map((c, k) => c.map((v, j) => lerp(v, M1.cov[k][j], u))) }; }); if (!ok) return false;
     this.M = M1; this.MD = this.copy(M1); this.next = 'E'; this.iter++; const m = Object.assign(K.gmmMetrics(this.X, M1, this.r), { kind: 'M' }); this.hist.push(m);
-    const dl = (m.ll - last.ll) / N, more = Math.abs(dl) > 2e-5 && this.iter < 70;
+    const dl = (m.ll - last.ll) / N, delta = this.hard ? (m.elbo - last.elbo) / N : dl, more = Math.abs(delta) > 2e-5 && this.iter < 70;
     if (more) this.say(`<b>M-step</b> ${this.iter}: ellipses refit to the frozen colours. ELBO ${sg((m.elbo - last.elbo) / N)}, likelihood ${sg(dl)}` + (dl < -1e-9 ? ' — <b>the likelihood fell</b>, which exact EM never allows.' : '.') + ` Gap reopened: ${f((m.ll - m.elbo) / N, 3)}.`);
-    else { const good = m.ll / N > -3.2; this.say(`Converged after <b>${this.iter} iterations</b> at ${f(m.ll / N, 3)} nats per point. ` + (this.hard ? `A gap of ${f((m.ll - m.elbo) / N, 3)} is still open. ` + (S => `Soft EM from the same start ends at ${f(S, 3)}` + (S - m.ll / N > .005 ? `, <b>${f(S - m.ll / N, 3)} higher</b>.` : ', about the same this time.'))(this.softFinal()) : good ? 'Each component sits on one cluster. Try “New start”, or “Winner takes all”.' : 'This is a <b>worse local maximum</b>: two components share one cluster, and the third covers the other two. Other starts reach −3.163.')); }
+    else {
+      const stop = this.iter === 70 ? 'Reached the iteration limit' : 'Reached the stopping tolerance';
+      const compare = this.hard ? `Soft EM from the same start gives ${f(this.softFinal(), 3)}.` : 'Choose New start to compare the fit on the same points.';
+      this.say(`${stop} after <b>${this.iter} iterations</b>. Log likelihood is ${f(m.ll / N, 3)} nats per point and the KL gap is ${f((m.ll - m.elbo) / N, 3)}. ${compare}`);
+    }
     this.draw(); return more;
   };
   s5.draw = function () {
@@ -413,7 +423,7 @@
       seg(g, F.box.l, F.box.b, F.box.r, F.box.b, C.muted, 1);
       if (n <= 27) h.forEach((m, i) => txt(g, i ? m.kind : '0', F.X(i), F.box.b + 14, { a: 'center', size: 10.5, c: m.kind === 'E' ? C.ink : C.muted, w: m.kind === 'E' ? 700 : 400 })); else gridX(g, F, 6, { d: 0 });
       txt(g, n <= 27 ? 'half-steps: E = assignments, M = parameters' : 'half-step', (F.box.l + F.box.r) / 2, H - 5, { a: 'center', size: 11 });
-      const yv = v => F.Y(Math.max(v, lo - pad)), L = h.map((m, i) => [F.X(i), yv(m.ll / N)]), E = h.map((m, i) => [F.X(i), yv(m.elbo / N)]), under = h.some(m => m.elbo / N < lo - pad);
+      const yv = v => F.Y(v), L = h.map((m, i) => [F.X(i), yv(m.ll / N)]), E = h.map((m, i) => [F.X(i), yv(m.elbo / N)]), under = h.some(m => m.elbo / N < lo - pad);
       clipBox(g, F); path(g, E, { c: C.approx, w: 2 }); path(g, L, { c: C.exact, w: 2 }); g.restore();
       const rr = n > 40 ? 2 : 3.2; h.forEach((m, i) => { if (m.elbo / N >= lo - pad) dot(g, E[i][0], E[i][1], rr, C.approx, n <= 40); if (m.ll / N >= lo - pad) dot(g, L[i][0], L[i][1], rr, C.exact, n <= 40); });
       if (under) txt(g, '↓ the first values are below this scale', F.box.l + 8, F.box.b - 8, { size: 11, halo: true });
@@ -448,7 +458,7 @@
     this.q = q1; this.qD = q1; this.next = 'M'; this.iter++; const l = this.ll(this.w), e = K.s6Bound(this.x, q1, this.w) / N; this.trail.push([this.w, l]);
     const dl = l - this.base.l, de = e - this.base.e, more = Math.abs(this.w - this.prev) > 1.5e-3 && this.iter < 80;
     if (this.mode === 'vem') this.say(more ? `<b>E-step</b>: refit the factorised q at w = ${f(this.w, 3)}. Since the start the ELBO is ${sg(de)} and the likelihood is <b>${sg(dl)}</b> nats per observation.`
-      : `Settled at <b>w = ${f(this.w, 3)}</b>, the peak of the orange curve. The likelihood peak is at w = ${f(this.wM, 3)}. ` + (dl < -1e-4 ? `The ELBO rose at every step (${sg(de)} in total) while the likelihood <b>fell</b> by ${f(-dl, 3)}.` : `Likelihood and ELBO both rose from this start, but the method stops short of the likelihood peak, ${f(this.ll(this.wM) - l, 3)} nats per observation below it.`));
+      : `Stopped at <b>w = ${f(this.w, 3)}</b>. The orange curve peaks at ${f(this.wV, 3)}. The likelihood peak is at w = ${f(this.wM, 3)}. ` + (dl < -1e-4 ? `The ELBO gained ${f(de, 3)} in total while the log likelihood <b>fell</b> by ${f(-dl, 3)}.` : `The fit ends ${f(this.ll(this.wM) - l, 3)} nats per observation below the likelihood peak.`));
     else this.say(more ? `<b>E-step</b>: exact posterior at w = ${f(this.w, 3)}; the gap is closed again. Likelihood since the start: ${sg(dl)}.` : `Exact EM converged at <b>w = ${f(this.w, 3)}</b>; the likelihood peak is at ${f(this.wM, 3)}. Switch to the factorised E-step to see where that one ends up.`);
     this.draw(); return more;
   };
@@ -499,13 +509,13 @@
     this.m = u1.m; this.v = u1.v; this.mu = em.mu; this.D.m = u1.m.slice(); this.D.v = u1.v.slice(); this.D.mu = em.mu.slice(); this.next = 'r'; this.iter++;
     const e = K.s7Elbo(this.x, this.r, this.m, this.v), more = e - this.elbo > 1e-4 && this.iter < 40; this.elbo = e;
     const sd = this.v.map(Math.sqrt), odds = Math.exp(-(this.v[0] - this.v[1]) / (2 * K.S7.s2));
-    this.say(more ? `Update <b>q(means)</b>: each bell moves to the weighted mean of its points and narrows to sd ${f(sd[0])} and ${f(sd[1])}. ELBO ${f(e, 2)}.`
-      : `Converged after ${this.iter} rounds. The small cluster’s mean is known to within <b>±${f(sd[0])}</b>, the large one to <b>±${f(sd[1])}</b>; EM reports ${f(this.mu[0])} and ${f(this.mu[1])} with no width. The v<sub>k</sub> term multiplies the small cluster’s odds for a borderline point by <b>${f(odds)}</b>. Move the slider to change the amount of data.`);
+    this.say(more ? `Update <b>q(means)</b>: combine the prior and the weighted data. The fitted standard deviations are ${f(sd[0])} and ${f(sd[1])}. ELBO ${f(e, 2)}.`
+      : `After ${this.iter} rounds the fitted standard deviations are <b>${f(sd[0])}</b> and <b>${f(sd[1])}</b>. EM estimates the means as ${f(this.mu[0])} and ${f(this.mu[1])}. Uncertainty multiplies the assignment odds for A versus B by <b>${f(odds)}</b> at fixed mean values.`);
     this.draw(); return more;
   };
   s7.draw = function () {
     const D = this.D, x = this.x, Nk = [0, 1].map(k => D.r.reduce((s, row) => s + row[k], 0)), sd = D.v.map(Math.sqrt), cols = [C.c1, C.alt], rgbs = [C.c1Rgb, C.altRgb];
-    $('#chips7').innerHTML = `<span><i class="sw dotm" style="--c:${C.c1}"></i>A: mean ${f(D.m[0])} ± <b>${f(sd[0])}</b>, N<sub>A</sub> = ${f(Nk[0], 1)}</span><span><i class="sw dotm" style="--c:${C.alt}"></i>B: mean ${f(D.m[1])} ± <b>${f(sd[1])}</b>, N<sub>B</sub> = ${f(Nk[1], 1)}</span><span>EM: ${f(D.mu[0])} and ${f(D.mu[1])}, no width</span>`;
+    $('#chips7').innerHTML = `<span><i class="sw dotm" style="--c:${C.c1}"></i>A: mean ${f(D.m[0])} ± <b>${f(sd[0])}</b>, N<sub>A</sub> = ${f(Nk[0], 1)}</span><span><i class="sw dotm" style="--c:${C.alt}"></i>B: mean ${f(D.m[1])} ± <b>${f(sd[1])}</b>, N<sub>B</sub> = ${f(Nk[1], 1)}</span><span>EM estimates ${f(D.mu[0])} and ${f(D.mu[1])}</span>`;
     { const { g, W, H } = ctx(this.cv('c7a')), xr = [-7, 7], base = H - 26, F = frame({ l: 8, r: W - 8, t: 30, b: H * .50 }, xr, [0, 1.06]);
       txt(g, 'Belief about each cluster mean', 8, 13, { size: 11.5 });
       path(g, fn(F, z => Math.exp(-.5 * z * z / K.S7.t2), xr[0], xr[1], 120), { c: C.muted, w: 1.4, dash: [5, 4] });
@@ -519,8 +529,9 @@
       gridX(g, F, 5, { vals: [1, 3, 10, 30, 100, 300].map(L), fmt: v => String(Math.round(Math.pow(10, v))) }); txt(g, 'points assigned to the cluster', (F.box.l + F.box.r) / 2, H - 6, { a: 'center', size: 11 });
       seg(g, F.box.l, F.Y(3), F.box.r, F.Y(3), C.muted, 1.2, [5, 4]); txt(g, 'prior width', F.box.r, F.Y(3) - 6, { a: 'right', size: 11 });
       path(g, fn(F, t => 1 / Math.sqrt(1 / K.S7.t2 + Math.pow(10, t) / K.S7.s2), L(.4), L(300), 120), { c: C.ink, w: 2 });
-      txt(g, 'EM: zero width', F.box.l + 6, F.Y(0) - 6, { size: 11 });
-      [0, 1].forEach(k => { const px = F.X(L(clamp(Nk[k], .4, 300))), py = F.Y(Math.min(3.3, sd[k])); dot(g, px, py, 6, cols[k]); txt(g, (k ? 'B' : 'A') + '  ±' + f(sd[k]), px + 10, py - 8, { c: C.ink, w: 650, halo: true }); }); }
+      txt(g, 'EM gives point estimates', F.box.l + 6, F.Y(0) - 6, { size: 11 });
+      [0, 1].forEach(k => { const px = F.X(L(clamp(Nk[k], .4, 300))), py = F.Y(Math.min(3.3, sd[k])); dot(g, px, py, 6, cols[k]); const left = px > W - 82 || (k === 0 && Math.abs(sd[0]-sd[1]) < .2);
+        txt(g, (k ? 'B' : 'A') + '  ±' + f(sd[k]), px + (left ? -9 : 9), py + (k === 1 && py < 48 ? 16 : -9), { a:left?'right':'left', c: C.ink, w: 650, halo: true }); }); }
   };
   $('#n7').addEventListener('input', () => s7.restart());
 

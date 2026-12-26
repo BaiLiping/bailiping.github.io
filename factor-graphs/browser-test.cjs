@@ -90,6 +90,15 @@ const out=process.env.BP_QA_DIR||'/tmp/factor-graphs-qa';fs.mkdirSync(out,{recur
    const detail=await combine.locator('#case-detail .formula [data-latex]').getAttribute('data-latex');
    assert.equal(Number(detail.split('=').at(-1)),Number(row.weight.toFixed(6)));
  }
+ await combine.locator('#sensor-mode').selectOption('conditional');
+ for(let i=1;i<=5;i++){
+   await combine.locator('[data-phase="'+i+'"]').click();await checkLab(combine);
+   if(i===4)assert.match(await combine.locator('#lamp-probability').textContent(),/52.8%/);
+ }
+ assert.equal(await combine.locator('.cases button').count(),32);
+ assert.match(await combine.locator('#case-detail .formula [data-latex]').getAttribute('data-latex'),/frac/);
+ await page.screenshot({path:out+'/conditional.png'});
+ await combine.locator('#reset').click();assert.equal(await combine.locator('#sensor-mode').inputValue(),'weights');
  await navigate(ids.indexOf('schedule'));assert.ok(!page.frames().some(f=>f.url().includes('embed=region')),'Intro must not mount a live frame');
  await page.keyboard.press('ArrowRight');await page.waitForSelector('iframe[src*="demo=schedule"]');
  let frame=await mounted('schedule');

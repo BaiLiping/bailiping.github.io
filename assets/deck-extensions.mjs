@@ -4,6 +4,8 @@ const home = { label: 'All topics', href: '/' };
 export const deckExtensions = {
   'message-passing-tracking': {
     label: 'Message passing for multitarget tracking',
+    title: 'Check a tracking update by hand',
+    intro: 'Trace the seven assignments, then compare the same message rules on a tree.',
     resources: [
       { title: 'Worked example and calculations', href: '/message-passing-tracking/study.html', description: 'Check the first exchange, the seven assignments and the four existence probabilities in a printable guide.' },
       { title: 'Factor graphs and the sum-product algorithm', href: '/factor-graphs/', description: 'Practice the same rules on a tree, where a full pass gives exact probabilities.' }
@@ -11,6 +13,8 @@ export const deckExtensions = {
   },
   'factor-graphs': {
     label: 'Factor graphs',
+    title: 'From the lamp to a tracking problem',
+    intro: 'Check the 32 lamp settings, then follow messages around a graph with cycles.',
     resources: [
       { title: 'Worked calculations and reading notes', href: '/factor-graphs/study.html', description: 'Review the lamp example, both message rules and the numerical checks on one printable page.' },
       { title: 'Message passing for multitarget tracking', href: '/message-passing-tracking/', description: 'Follow messages between tracks and measurements in a data association problem.' }
@@ -25,6 +29,8 @@ export const deckExtensions = {
   },
   'score-kalman-filter': {
     label: 'The Score Kalman Filter',
+    title: 'Check the score fit and the filter update',
+    intro: 'Use the derivations alongside the eight experiments to compare residuals, score errors and posterior estimates.',
     resources: [
       { title: 'Reading notes', href: '/score-kalman-filter/study.html', description: 'Read the worked examples, speaker notes and source links at your own pace.' },
       { title: 'Interactive experiments', href: '/score-kalman-filter/live/', description: 'Explore the eight experiments together, with extra numerical details below the plots.' }
@@ -91,9 +97,9 @@ export function applyDeckExtensions(doc, path) {
     notes: `Extensions to the ${config.label} slides. Companion pages: ${config.resources.map(r => r.href).join(', ')}.`,
     elements: [
       text('deck-extension-kicker', 72, 35, 1136, 22, config.label.toUpperCase() + ' / EXTENSIONS', 12, { color: accent, fontWeight: 700 }),
-      text('deck-extension-title', 72, 80, 1136, 70, 'Continue beyond the slides', 40, { fontFamily: headingFont, fontWeight: 700 }),
+      text('deck-extension-title', 72, 80, 1136, 70, config.title ?? 'Continue beyond the slides', 40, { fontFamily: headingFont, fontWeight: 700 }),
       rect('deck-extension-rule', 72, 165, 1136, 1, '#d8dedf'),
-      text('deck-extension-intro', 72, 192, 1136, 42, 'Extended explanations, worked examples, and supporting material.', 21, { color: '#596d70' }),
+      text('deck-extension-intro', 72, 192, 1136, 42, config.intro ?? 'Extended explanations, worked examples, and supporting material.', 21, { color: '#596d70' }),
       ...config.resources.flatMap((resource, i) => {
         const y = 268 + i * 154;
         return [

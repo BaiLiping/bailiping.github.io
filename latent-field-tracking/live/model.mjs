@@ -49,11 +49,24 @@ export function covarianceLab({separation=14,snr=8,snapshots=32,seed=7}={}){
   const posterior=normalizeLogWeights(logLikelihood),mi=posterior.indexOf(Math.max(...posterior));
   const covariance=covarianceMatrix(sources,noise,sensors),sampleRe=Array.from({length:sensors},()=>Array(sensors).fill(0)),sampleIm=sampleRe.map(row=>row.slice());
   for(let i=0;i<sensors;i++)for(let j=0;j<sensors;j++)for(const z of samples){sampleRe[i][j]+=(z.re[i]*z.re[j]+z.im[i]*z.im[j])/snapshots;sampleIm[i][j]+=(z.im[i]*z.re[j]-z.re[i]*z.im[j])/snapshots;}
-  const intensityPosterior=Array(angles.length).fill(1/angles.length);
+  // The comparison *models* independent channels by zeroing the off-diagonal
+  // entries of Σ. Equal-magnitude steering makes their variances constant.
+  // The joint distribution of powers in the original model need not be flat.
+  const variance=noise+sources.reduce((s,v)=>s+v.power,0)/sensors;
+  const diagonalLL=-snapshots*(sensors*Math.log(PI*variance)+sampleRe.reduce((s,row,i)=>s+row[i],0)/variance);
+  const diagonalLogLikelihood=angles.map(()=>diagonalLL);
+  const intensityPosterior=normalizeLogWeights(diagonalLogLikelihood);
   const mean=dot(angles,posterior),sd=Math.sqrt(dot(angles.map(x=>(x-mean)**2),posterior));
-  return{angles,beam,beamRaw,posterior,intensityPosterior,mapAngle:angles[mi],trueAngles,covarianceRe:covariance.re,covarianceIm:covariance.im,sampleRe,sampleIm,samples,noise,sensors,snapshots,seed,snr,separation,logLikelihood,phaseInformation:Math.max(...logLikelihood)-Math.min(...logLikelihood),posteriorPeak:posterior[mi],posteriorMean:mean,posteriorSD:sd};
+  return{angles,beam,beamRaw,posterior,intensityPosterior,diagonalLogLikelihood,mapAngle:angles[mi],trueAngles,covarianceRe:covariance.re,covarianceIm:covariance.im,sampleRe,sampleIm,samples,noise,sensors,snapshots,seed,snr,separation,logLikelihood,phaseInformation:Math.max(...logLikelihood)-Math.min(...logLikelihood),posteriorPeak:posterior[mi],posteriorMean:mean,posteriorSD:sd};
 }
 
+// The two endpoints lack a neighbor on one side. Count interior maxima only.
+export function beamPeaks(scan,threshold){
+  return scan.angles.filter((angle,i)=>{
+    const y=scan.beam;
+    return i>0&&i<y.length-1&&y[i]>=threshold&&y[i]>y[i-1]&&y[i]>=y[i+1];
+  });
+}
 const X=linspace(-.92,.92,81),T=linspace(-5,4.5,49),G=T.map(Math.exp),STEP=1.7/80;
 const priorMu=Math.log(2),priorSigma=1.1;
 const basis=c=>[1,c,Math.sin(PI*c),Math.cos(2*PI*c)];
@@ -91,7 +104,7 @@ export class LearningLab {
     // Tikhonov regularization about the context-free initial mean, not truth.
     this.A=Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>i===j?12:0));this.b=[12*priorMu,0,0,0];
     this.pLearned=normalizeLogWeights(X.map(x=>normalLog(x,-.7,.18)));this.pFixed=this.pLearned.slice();
-    this.xTruth=-.85;this.xLearned=meanOf(this.pLearned);this.xFixed=this.xLearned;this.context=this.xLearned;this.mu=priorMu;this.sigma=priorSigma;this.samplePower=0;this.boundaryMass=0;
+    this.xTruth=-.85;this.xLearned=meanOf(this.pLearned);this.xFixed=this.xLearned;this.context=this.xLearned;this.mu=priorMu;this.expectedLogPower=null;this.sigma=priorSigma;this.samplePower=0;this.boundaryMass=0;
     return this.getState();
   }
   step(){
@@ -114,7 +127,7 @@ export class LearningLab {
     this.sigma=priorSigma;
     this.mu=mu;
     const qLearned=filter(predLearned,samples,this.noise,mu,this.sigma),qFixed=filter(predFixed,samples,this.noise,priorMu,priorSigma);
-    this.pLearned=qLearned.px;this.pFixed=qFixed.px;this.xLearned=meanOf(this.pLearned);this.xFixed=meanOf(this.pFixed);this.boundaryMass=qLearned.logPowerBoundaryMass;
+    this.expectedLogPower=qLearned.elog;this.pLearned=qLearned.px;this.pFixed=qFixed.px;this.xLearned=meanOf(this.pLearned);this.xFixed=meanOf(this.pFixed);this.boundaryMass=qLearned.logPowerBoundaryMass;
     if(this.options.learning){
       // Exact regularized M-step for μθ(c)=φ(c)ᵀβ with fixed per-step σ.
       // Known existence gives weight one. Posterior targets and contexts stay frozen.
@@ -126,8 +139,8 @@ export class LearningLab {
   getState(){
     const powerGrid=linspace(.02,14,200),mu=this.options.learning?dot(basis(this.context),this.beta):priorMu;
     const currentSigma=priorSigma;
-    return{frame:this.frame,cycle:this.cycle,xTruth:this.xTruth,xLearned:this.xLearned,xFixed:this.xFixed,context:this.context,mu,sigma:currentSigma,priorMu,priorSigma,truthMu:trueMu(this.context),truthSigma:trueSigma,trace:this.trace.slice(),
-      field:linspace(-.85,.85,101).map(x=>({x,truth:Math.exp(trueMu(x)+trueSigma**2/2),learned:Math.exp((this.options.learning?dot(basis(x),this.beta):priorMu)+currentSigma**2/2),fixed:Math.exp(priorMu+priorSigma**2/2),medianTruth:Math.exp(trueMu(x)),medianLearned:Math.exp(this.options.learning?dot(basis(x),this.beta):priorMu),medianFixed:Math.exp(priorMu)})),
+    return{frame:this.frame,cycle:this.cycle,xTruth:this.xTruth,xLearned:this.xLearned,xFixed:this.xFixed,context:this.context,mu,previousMu:this.mu,expectedLogPower:this.expectedLogPower,sigma:currentSigma,priorMu,priorSigma,truthMu:trueMu(this.context),truthSigma:trueSigma,trace:this.trace.slice(),
+      field:linspace(X[0],X.at(-1),101).map(x=>({x,truth:Math.exp(trueMu(x)+trueSigma**2/2),learned:Math.exp((this.options.learning?dot(basis(x),this.beta):priorMu)+currentSigma**2/2),fixed:Math.exp(priorMu+priorSigma**2/2),medianTruth:Math.exp(trueMu(x)),medianLearned:Math.exp(this.options.learning?dot(basis(x),this.beta):priorMu),medianFixed:Math.exp(priorMu)})),
       powerGrid,pdfLearned:powerGrid.map(g=>lognormalPDF(g,mu,currentSigma)),pdfFixed:powerGrid.map(g=>lognormalPDF(g,priorMu,priorSigma)),pdfTruth:powerGrid.map(g=>lognormalPDF(g,trueMu(this.context),trueSigma)),
       positionGrid:X.slice(),posteriorLearned:this.pLearned.slice(),posteriorFixed:this.pFixed.slice(),samplePower:this.samplePower,rmseLearned:this.frame?Math.sqrt(this.sumErrorLearned/this.frame):0,rmseFixed:this.frame?Math.sqrt(this.sumErrorFixed/this.frame):0,
       trainingCount:this.trainingCount,seed:this.options.seed,snr:this.options.snr,learning:this.options.learning,noise:this.noise,beta:this.beta.slice(),boundaryMass:this.boundaryMass,snapshots:3,sensors:4};

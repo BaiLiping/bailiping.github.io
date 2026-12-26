@@ -62,39 +62,17 @@ html=html.replace(/<link rel="canonical"[^>]*>/,'<link rel="canonical" href="htt
 html=html.replace(/<meta name="description"[^>]*>\s*/,'');
 html=html.replace('./assets/vendor/mathjax-3.2.2-tex-svg-full.js','../mpc-detection-to-bounce-count-slides/assets/vendor/mathjax-3.2.2-tex-svg-full.js');
 const routes=Object.fromEntries(deck.slides.map((s,i)=>[s.id,i]));
-// The bundled Bento runtime routes data-link values only to slide IDs.
-// Restore ordinary navigation for the deck's explicit external URLs.
-const externalLinksScript=`(()=>{
- const external=el=>{const url=el?.dataset.link;return url&&/^https?:\\/\\//i.test(url)?url:null;};
- const decorate=()=>document.querySelectorAll('[data-link]').forEach(el=>{if(external(el)){el.setAttribute('role','link');el.setAttribute('tabindex','0');}});
- document.addEventListener('click',event=>{
-  const el=event.target.closest?.('[data-link]');const url=external(el);if(!url)return;
-  event.preventDefault();event.stopPropagation();
-  if(event.ctrlKey||event.metaKey||event.shiftKey)window.open(url,'_blank','noopener');else location.assign(url);
- },true);
- document.addEventListener('keydown',event=>{if(event.key==='Enter'&&external(event.target)){event.preventDefault();event.target.click();}},true);
- new MutationObserver(decorate).observe(document.documentElement,{childList:true,subtree:true});
- decorate();
-})();`;
-const equationCSS=`.bento-slide .math-display{height:auto!important;min-height:0;margin:.48em 0;line-height:1.08}.bento-slide .math-display:first-child{margin-top:.1em}.bento-slide .math-display:last-child{margin-bottom:.1em}.bento-slide .bento-text-inner{overflow:visible;text-rendering:optimizeLegibility}.bento-slide p{margin:.5em 0}.bento-slide p:first-child{margin-top:0}.bento-slide p:last-child{margin-bottom:0}.bento-slide .math-inline{white-space:normal}.companion-demo-stage:not(:has(iframe[data-ready=true])){opacity:0;pointer-events:none}.companion-demo-stage::before{display:none}.bento-slide a:focus-visible{outline:3px solid #2F6B4F;outline-offset:3px}`;
+const equationCSS=`.reveal .slide-number{display:none!important}.bento-slide .math-display{height:auto!important;min-height:0;margin:.48em 0;line-height:1.08}.bento-slide .math-display:first-child{margin-top:.1em}.bento-slide .math-display:last-child{margin-bottom:.1em}.bento-slide .bento-text-inner{overflow:visible;text-rendering:optimizeLegibility}.bento-slide p{margin:.5em 0}.bento-slide p:first-child{margin-top:0}.bento-slide p:last-child{margin-bottom:0}.bento-slide .math-inline{white-space:normal}.companion-demo-stage:not(:has(iframe[data-ready=true])){opacity:0;pointer-events:none}.companion-demo-stage::before{display:none}.bento-slide a:focus-visible{outline:3px solid #2F6B4F;outline-offset:3px}`;
 html=html.replace('</head>',`<meta name="description" content="Explore the Score Kalman Filter with ${inlineLiveMap.length} interactive experiments, from the slope of a probability curve to a complete prediction and measurement update.">
-<meta name="score-kalman-revision" content="2026-12-14-v2">
+<meta name="score-kalman-revision" content="2026-12-26">
 <style id="score-kalman-layout">${equationCSS}
-#phone-reader{display:none}
-@media screen and (max-width:700px) and (orientation:portrait){
-  #phone-reader[data-id]{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));inset-inline:24px;
-    display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px 17px;
-    color:#203129;z-index:2147483646;font:16px/1.3 system-ui,sans-serif}
-  #phone-reader strong{flex-basis:100%;text-align:center;font:700 21px/1.14 'Source Serif 4',Georgia,serif}
-  #phone-reader a{padding:10px 0;color:#2f6b4f;text-underline-offset:4px}
-}
 </style>
+<link rel="stylesheet" href="./phone.css">
 <script defer src="./phone.js"></script>
 <style>.bento-slide [data-link][role="link"]{cursor:pointer}.bento-slide [data-link][role="link"]:focus-visible{outline:3px solid #2F6B4F;outline-offset:3px}</style>
-<script id="score-kalman-external-links">${externalLinksScript}</script>
 <script>(()=>{const routes=${JSON.stringify(routes)};function route(){let r;try{r=decodeURIComponent(location.hash.replace(/^#\\/?/,''));}catch{return;}if(Object.hasOwn(routes,r))history.replaceState(null,'',location.pathname+location.search+'#/'+routes[r]);}addEventListener('hashchange',route);route();})();</script>
 </head>`);
-writeFileSync(resolve(here,'index.html'),withAuthoring(installExtensionAssets(html), import.meta.url));
+writeFileSync(resolve(here,'index.html'),withAuthoring(installExtensionAssets(html), import.meta.url, {printSlides:true,documentLinks:true}));
 writeFileSync(resolve(here,'deck.json'),JSON.stringify(deck,null,2)+'\n');
 writeFileSync(resolve(here,'live-demos.json'),JSON.stringify(inlineLiveMap,null,2)+'\n');
 

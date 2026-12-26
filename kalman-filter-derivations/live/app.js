@@ -120,7 +120,7 @@
         rangeControl('prior-sigma', `Prior standard deviation ${tex`\sigma_p`}`, .2, 3, .05, 1.35, '1.35'),
         rangeControl('measurement', `Measurement ${tex`z`}`, -4, 4, .1, 2.1, '2.1'),
         rangeControl('measurement-sigma', `Measurement standard deviation ${tex`\sigma_r`}`, .2, 3, .05, .75, '0.75'),
-        '<div class="button-row"><button id="scalar-reset" type="button">Reset</button><button id="scalar-swap" class="primary" type="button">Swap certainty</button></div>'
+        '<div class="button-row"><button id="scalar-reset" type="button">Reset</button><button id="scalar-swap" class="primary" type="button">Swap uncertainty</button></div>'
       ].join(''),
       stageTitle: 'POSTERIOR DENSITY AND NUMERICAL AGREEMENT',
       stageBody: `
@@ -323,8 +323,8 @@
       setMath(document.getElementById('geo-mean'), String.raw`\begin{bmatrix}${mathNumber(mp[0], 3)}&${mathNumber(mp[1], 3)}\end{bmatrix}^{\mathsf{T}}`, true)
       document.getElementById('geo-area').textContent = `${fmt(100 * areaRatio, 2)}% remains`
       document.getElementById('geo-copy').textContent = gainAngleSine > .15
-        ? 'The gain tilts away from the normal because of the shape or orientation of the prior ellipse.'
-        : 'For this measurement direction, the gain is nearly parallel to the measurement normal. Alignment alone does not imply weak prior correlation.'
+        ? 'The dashed line is perpendicular to the sensor strip. The gain tilts with the prior ellipse.'
+        : 'The gain nearly follows the dashed normal. Rotate the sensor to test a different direction.'
       setStatus(shell.status, 'posterior remains positive definite', 'good')
       draw()
     }
@@ -721,19 +721,20 @@
     const shell = createShell({
       accent: COLORS.violet,
       eyebrow: 'MATRIX IDENTITIES · FINITE PRECISION',
-      title: 'Same target, different arithmetic',
-      intro: 'QR starts from covariance factors and the other paths start from matrices. We round to significant digits and compare with a double-precision covariance update.',
+      title: 'Rounding errors',
+      intro: 'QR starts from factors. The other methods start from covariance matrices.',
       controls: [
         `<div class="control"><div class="control-head"><label for="eq-n">State dimension ${tex`n`}</label></div><select id="eq-n"><option>2</option><option selected>3</option><option>4</option></select></div>`,
         `<div class="control"><div class="control-head"><label for="eq-m">Measurement dimension ${tex`m`}</label></div><select id="eq-m"><option selected>1</option><option>2</option><option>3</option></select></div>`,
         rangeControl('eq-condition', 'Prior condition number', 0, 8, .5, 3, '10^3'),
         rangeControl('eq-digits', 'Simulated significant digits', 5, 16, 1, 16, 'native double'),
-        '<div class="button-row"><button id="eq-benign" type="button">Benign case</button><button id="eq-random" class="primary" type="button">New problem</button></div>'
+        '<div class="button-row"><button id="eq-reset" type="button">Reset</button><button id="eq-stress" class="primary" type="button">Stress case</button></div>',
+        '<div class="button-row"><button id="eq-benign" type="button">Benign case</button><button id="eq-random" type="button">New problem</button></div>'
       ].join(''),
       stageTitle: 'DIFFERENCE FROM NATIVE-DOUBLE REFERENCE',
       stageBody: `
         <div class="eq-layout">
-          <p class="review-numerics-note">${mathHtml(String.raw`P_s=(P+P^\mathsf{T})/2`)}. QR symmetry is enforced by mirroring. ${mathHtml(String.raw`\Delta`)} is the largest entrywise difference across the toy mean and covariance.</p>
+          <p class="review-numerics-note">${mathHtml(String.raw`P_s=(P+P^\mathsf{T})/2`)}. QR mirrors its covariance to enforce symmetry. ${mathHtml(String.raw`\Delta`)} is the largest entrywise difference across the mean and covariance.</p>
           <div class="eq-grid" id="eq-grid"></div>
           <div class="matrix-strip">
             <div class="matrix-card"><strong>Reference posterior covariance ${tex`P^+`}</strong><pre id="eq-posterior">—</pre></div>
@@ -767,7 +768,7 @@
       }
       const values = [
         [mathHtml(String.raw`\max\Delta`), diagnostics.delta, tone(diagnostics.delta)],
-        ['symmetry', diagnostics.symmetry, tone(diagnostics.symmetry)],
+        ['asymmetry', diagnostics.symmetry, tone(diagnostics.symmetry)],
         [mathHtml(String.raw`\lambda_{\min}(P_s)`), diagnostics.minEigen, tone(diagnostics.minEigen, 'eigen')]
       ]
       return `<article class="eq-card ${extraClass}">
@@ -826,7 +827,17 @@
     condition.addEventListener('input', regenerate)
     digits.addEventListener('input', evaluate)
     document.getElementById('eq-random').addEventListener('click', () => { seed = (seed + 7919) >>> 0; regenerate() })
-    document.getElementById('eq-benign').addEventListener('click', () => { condition.value = 1; digits.value = 16; seed = 1949; regenerate() })
+    function preset(exponent, precision) {
+      nSelect.value = '3'
+      mSelect.value = '1'
+      condition.value = exponent
+      digits.value = precision
+      seed = 1949
+      regenerate()
+    }
+    document.getElementById('eq-reset').addEventListener('click', () => preset(3, 16))
+    document.getElementById('eq-stress').addEventListener('click', () => preset(7, 6))
+    document.getElementById('eq-benign').addEventListener('click', () => preset(1, 16))
     regenerate()
   }
 

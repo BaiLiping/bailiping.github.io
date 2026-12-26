@@ -81,7 +81,7 @@ const mathHead = String.raw`    <style id="deck-math-style">
         }
       };
     </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
+    <script defer src="../mpc-detection-to-bounce-count-slides/assets/vendor/mathjax-3.2.2-tex-svg-full.js"></script>
     <script defer src="../assets/mathjax-dynamic.js?v=2"></script>`;
 
 const docPattern = /(<script type="application\/bento\+json" id="bento-doc">\s*)[\s\S]*?(\s*<\/script>)/;
@@ -127,7 +127,7 @@ let html = template
 if (!html.includes(liveStylesheet)) html = html.replace(canonical, `${canonical}\n    ${liveStylesheet}`);
 if (!html.includes('id="deck-math-style"')) html = html.replace('</head>', `${mathHead}\n  </head>`);
 html = html.replace('<style id="deck-math-style">', () =>
-  '<link rel="stylesheet" href="visual.css?v=20261214">\n' + routeScript + '\n    <style id="deck-math-style">');
+  '<link rel="stylesheet" href="visual.css?v=20261226">\n' + routeScript + '\n    <style id="deck-math-style">');
 if (!html.includes('const routes =') || html.includes('frame-registration') || !html.includes(canonical) || !html.includes(pageDescription)) {
   throw new Error('Check the host template, routes and metadata');
 }

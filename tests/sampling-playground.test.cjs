@@ -124,3 +124,40 @@ test('deck: numbers, live pairs and contents are generated from the model', asyn
   assert.ok(numbers.long.hmc.essPerK > numbers.long.gibbs.essPerK && numbers.long.gibbs.essPerK > numbers.long.mh.essPerK);
   assert.ok(!/\\\\[\(\[][^\\]*<[A-Za-z]/.test(html), 'a < inside math would be parsed as an HTML tag');
 });
+
+test('invalid rejection envelopes predict clipped mass and a normalized kept density', () => {
+  const sampler = S.makeRejection({slack:.6});
+  const stats = sampler.draw(50000).stats();
+  assert.ok(sampler.mass < 1);
+  assert.ok(Math.abs(stats.predicted - stats.acceptance) < .01);
+  assert.ok(stats.predicted < 1 / sampler.M);
+  let integral = 0;
+  for (let x = -8; x < 8; x += .001) integral += sampler.keptDensity(x) * .001;
+  assert.ok(Math.abs(integral - 1) < 1e-5);
+  for (const s of [.8, 1.5, 3]) {
+    const M = S.supRatio(0,s);
+    for (let x = -10; x <= 10; x += .005) assert.ok(S.piX(x) <= M * S.qX(x,0,s) * (1+1e-9));
+  }
+  assert.ok(Number.isFinite(S.supRatio(-1.35,.6)));
+  assert.throws(()=>S.makeRejection({s:.5}),RangeError);
+});
+
+test('the closed-form second moment agrees with quadrature and the exact boundary', () => {
+  for (const [m,s] of [[0,1.5],[-.6,1],[.2,.5]]) {
+    let second = 0;
+    for (let x = -15; x <= 15; x += .002) second += .002 * S.piX(x)**2 / S.qX(x,m,s);
+    assert.ok(Math.abs(second / S.weightSecondMoment(m,s) - 1) < 1e-8);
+  }
+  assert.equal(S.weightSecondMoment(0,.6/Math.SQRT2),Infinity);
+  assert.ok(Number.isFinite(S.weightSecondMoment(0,.45)));
+});
+
+test('slider experiments reproduce the changes in the first twelve moves', () => {
+  const short = (method, opts) => S.runChain(method,{steps:12,...opts});
+  const kept = (method, opts) => short(method, opts).moves.filter(m=>m.accepted).length;
+  assert.equal(kept('mh',{sigma:.15}),10);
+  assert.equal(kept('mh',{sigma:2.5}),2);
+  assert.equal(kept('hmc',{eps:.72}),0);
+  assert.equal(short('slice',{w:.3}).cost.density,86);
+  assert.equal(short('slice',{w:4}).cost.density,57);
+});

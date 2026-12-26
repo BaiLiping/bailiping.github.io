@@ -33,13 +33,13 @@ export function applyMathReview(slides, helpers) {
   after('model-live', sheet({
     id: 'assumptions-prediction', family: 'Shared setup',
     title: 'What is assumed, and why prediction works',
-    context: `Write ${tex`Z_{k-1}=z_{1:k-1}`}. The exact Bayesian statements use the full linear–Gaussian model, not Gaussian noise alone.`,
+    context: `Write ${tex`Z_{k-1}=z_{1:k-1}`}. Exact Gaussian filtering also requires a Gaussian initial state and linear dynamics and measurements.`,
     accent: C.green, soft: C.greenSoft,
     panels: [
       { title: 'Initial state and independence', body: lines(
         tex`x_0\sim\mathcal N(m_0^+,P_0^+)`,
         tex`w_k\sim\mathcal N(0,Q_k),\quad v_k\sim\mathcal N(0,R_k)`,
-        muted('All variables in the collection of initial state and noises are mutually independent.'),
+        muted('The initial state and all disturbances are mutually independent.'),
         muted('Known deterministic matrices and inputs; finite second moments.')
       ), fontSize: 15, lineHeight: 1.43 },
       { title: 'Conditioning hidden by the superscripts', body: paras(
@@ -83,13 +83,13 @@ export function applyMathReview(slides, helpers) {
       { title: 'The normalization is the evidence', body: paras(
         tex`p(z\mid Z_{k-1})=\mathcal N(z;Hm^-,S)`,
         tex`p^+(x)=\frac{p(z\mid x)p^-(x)}{p(z\mid Z_{k-1})}`,
-        muted('For fixed model matrices, the observed innovation changes the mean, not the posterior covariance.')
+        muted('Holding the model fixed, the innovation moves the mean. The covariance depends only on the model.')
       ), fontSize: 15 }
     ],
     notes: 'Reference [1], Gaussian-conditioning identity and Chapter 4. All quantities are conditioned on the previous observations. The conditioning formula only requires S invertible; the information-form bridge additionally requires P and R invertible. To verify the gain identity, JPHᵀS⁻¹ = Hᵀ[I + R⁻¹HPHᵀ]S⁻¹ = HᵀR⁻¹. These are algebraic identities, not different statistical models.'
   }));
 
-  edit('mse', 'slide-title', 'Affine minimum-MSE estimation');
+  edit('mse', 'slide-title', 'Why can a reading of x change y?');
   edit('mse', 'slide-subtitle', 'Choose the gain within an affine estimator. Gaussianity is not needed for this restricted optimum.');
   edit('mse', 'mse-right-body', paras(
     `For a scalar measurement ${tex`H=h^\mathsf T`}, the correction follows ${tex`r=P^-h`}, not generally ${tex`h`}.`,
@@ -105,7 +105,7 @@ export function applyMathReview(slides, helpers) {
   after('mse-equations', sheet({
     id: 'covariance-identities', family: 'Family 02',
     title: 'Covariance identities, with their conditions',
-    context: `Assume ${tex`\operatorname{Cov}(e^-,v)=0`}. For a fixed gain, ${tex`e(K)=(I-KH)e^- - Kv`}; the error covariance follows directly.`,
+    context: `Assume ${tex`\operatorname{Cov}(e^-,v)=0`}. For a fixed gain, the updated error is ${tex`e(K)=(I-KH)e^- - Kv`}.`,
     accent: C.blue, soft: C.blueSoft,
     panels: [
       { title: 'Joseph form: any fixed gain', body: paras(
@@ -163,8 +163,8 @@ export function applyMathReview(slides, helpers) {
     lines(tex`A=UT,\quad U^\mathsf TU=I,\quad Tm^+=U^\mathsf Tb`, tex`P^+=(T^\mathsf TT)^{-1}=T^{-1}T^{-\mathsf T}`),
     muted(`Use triangular solves; ${tex`\kappa_2(A^\mathsf TA)=\kappa_2(A)^2`}.`)
   ), { fontSize: 15.3, lineHeight: 1.36 });
-  note('implementations', 'Reference [8]. This is a square-root information least-squares update, using a thin QR factorization with upper-triangular nonsingular T. The order T⁻¹T⁻ᵀ in the existing slide was already correct. The LQR dual uses A_c=Fᵀ, B_c=Hᵀ, Q_c=Q, R_c=R; finite-horizon recursions run in opposite time directions. A constant-gain claim requires a convergent time-invariant Riccati recursion, not merely constant F,H,Q,R.');
-  edit('implementations-live', 'live-prompt', 'Raise the condition number and lower the precision. The demo rounds to significant digits and uses native double precision as its reference.', { fontSize: 14.2 });
+  note('implementations', 'Reference [8]. This is a square-root information least-squares update, using a thin QR factorization with upper-triangular nonsingular T. Use two triangular solves in the order shown. The LQR dual uses A_c=Fᵀ, B_c=Hᵀ, Q_c=Q, R_c=R; finite-horizon recursions run in opposite time directions. A constant-gain claim requires a convergent time-invariant Riccati recursion, not merely constant F,H,Q,R.');
+  edit('implementations-live', 'live-prompt', 'Choose Stress case. Increase the digits and compare errors against the double-precision covariance update.', { fontSize: 14.2 });
   note('implementations-live', 'The reference is the native-double covariance update, not an exact-arithmetic oracle. QR starts from precomputed covariance factors, while the other paths start from covariance matrices. QR covariance symmetry is enforced by mirroring the Gram matrix; it is not independent evidence of accuracy. The reported minimum eigenvalue is that of the symmetric part.');
 
   after('implementations-live', sheet({
@@ -185,14 +185,14 @@ export function applyMathReview(slides, helpers) {
         tex`m^+=m^-+K(z-Hm^-)`,
         tex`P^+=P^- - C_{xz}S^{-1}C_{xz}^\mathsf T`
       ), fontSize: 14.6, lineHeight: 1.5 },
-      { title: 'Singular priors are not invalid priors', body: paras(
+      { title: 'A singular prior can still be conditioned', body: paras(
         tex`P^-\succeq0,\ R\succ0\ \Longrightarrow\ S\succ0`,
         muted('Gaussian conditioning still works. The state may live on a lower-dimensional affine support.'),
         muted(`Do not use ${tex`(P^-)^{-1}`}, a log determinant, or an ordinary density on the full space without adapting the representation.`)
       ), fontSize: 15 },
       { title: 'Bayes and unrestricted KL still agree', body: paras(
         tex`F(q)=D_{\rm KL}(q\Vert p^+)-\log p(z)`,
-        muted('This identity survives nonlinear likelihoods and non-Gaussian priors, provided the posterior is proper.'),
+        muted('This identity holds for finite positive evidence and well-defined KL and loss terms, including nonlinear models.'),
         muted('What generally fails is Gaussian closure and the equality of MAP, posterior mean, and affine optimum.')
       ), fontSize: 15 }
     ],
@@ -200,5 +200,5 @@ export function applyMathReview(slides, helpers) {
   }));
 
   edit('equivalence', 'equiv-outside-body', 'For non-Gaussian noise, the best affine estimate, mode and posterior mean may differ.<br><br>Correlation changes the covariance blocks. Nonlinearity can break Gaussian closure. Unrestricted KL updating with log loss still recovers Bayes.', { fontSize: 15, lineHeight: 1.4 });
-  note('equivalence', 'The four families are an editorial organization, not four independent estimators or an exhaustive classification. In particular, the unrestricted KL objective is a variational characterization of Bayes, and information form and Gaussian conditioning are algebraic representations of it. Preserve the distinction between statistical assumptions and numerical algorithms.');
+  note('equivalence', 'Bayes and unrestricted log-loss updating give the same posterior. Information form and Gaussian conditioning express that answer in different coordinates. The final two groups show how to compute it.');
 }

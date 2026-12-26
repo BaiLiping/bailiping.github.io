@@ -8,11 +8,11 @@
   <title>Sampling Lab · Bai Liping</title>
   <meta name="description" content="Seven seeded Monte Carlo samplers running live: Gibbs, Metropolis–Hastings, HMC, slice, rejection, importance sampling and a particle filter.">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261226">
   <link rel="stylesheet" href="../../assets/interactive-slide-system.css">
   <script src="../../assets/interactive-slide-system.js"></script>
-  <script src="../model.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="../model.js?v=20261226" defer></script>
+  <script src="app.js?v=20261226" defer></script>
   <script src="../../assets/bento-inline-frame.js" defer></script>
 </head>
 <body data-bento-live-app data-interactive-slides="sampling">
@@ -64,13 +64,18 @@
           <button class="button" id="reset" type="button" title="Reset to the seeded start">Reset</button>
           <button class="button" id="reseed" type="button" title="Draw a new random seed">New seed</button>
         </div>
+        <div class="button-row extra">
+          <button class="button" id="finish" type="button">Finish</button>
+          <button class="button" id="defaults" type="button" title="Restore sliders, seed and initial progress">Defaults</button>
+          <output id="seed-id" aria-label="Run seed"></output>
+        </div>
         <dl class="metrics" id="metrics" aria-label="Current result"></dl>
         <div class="legend" id="legend" aria-label="Plot legend"></div>
       </aside>
     </div>
 
     <footer class="demo-footer interactive-slide-footer">
-      <p>Everything drawn is computed by the sampler in <code>../model.js</code>; nothing is animated separately.</p>
+      <p>Reset rewinds the current run. Defaults restores the original settings and seed.</p>
       <p>Inside the slides: Page Up / Page Down navigate, <kbd>Esc</kbd> returns focus.</p>
     </footer>
   </main>

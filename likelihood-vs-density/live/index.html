@@ -1,3 +1,127 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Likelihood & Density — Live Experiments</title><link rel="icon" href="data:,"><style>
 :root{color-scheme:light;--bg:#fffefb;--ink:#203129;--muted:#66756e;--line:#d8ded7;--green:#2f6b4f;--rust:#a94f2a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:18px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}h1{font:700 28px/1.2 Georgia,serif;margin:0}a{color:var(--green)}button,select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:5px 10px;background:#e7f0ea;color:var(--green);cursor:pointer}.controls{display:flex;gap:20px;flex-wrap:wrap;margin:5px 0 12px;align-items:end}.control{flex:1;min-width:130px}label{display:flex;justify-content:space-between;gap:5px;font-size:13px}output{font-weight:700}input{width:100%;accent-color:var(--green);margin:7px 0 0}.metrics{display:flex;gap:10px;margin:6px 0 11px}.metric{flex:1;border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:13px;background:#f7f5ef}.metric b{margin-left:7px;color:var(--green)}.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.plots.three{grid-template-columns:repeat(3,minmax(0,1fr))}.plot{min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px 10px 0;overflow:hidden}.plot h2{font-size:14px;margin:0 0 4px}.plot svg{display:block;width:100%;height:240px}.caption{color:var(--muted);font-size:12px;margin:10px 0 0}.embed main{padding:10px 12px}.embed header{display:none}.embed .plot svg{height:220px}.embed .controls{margin-top:0}.embed .caption{margin-top:7px}.embed .metrics{margin-bottom:9px}@media(max-width:650px){.plots,.plots.three{grid-template-columns:1fr}.control{min-width:110px}.controls{gap:10px}.metrics{flex-wrap:wrap}.metric{flex-basis:40%}.plot svg,.embed .plot svg{height:220px}header{align-items:start;flex-wrap:wrap}main{padding:12px}}
-</style></head><body><main><header><h1>Likelihood & Density</h1><nav><select id="demo" aria-label="Experiment"><option value="coin">Coin</option><option value="gaussian">Gaussian sensor</option><option value="prior">Prior → posterior</option></select> <a href="../">Slides</a></nav></header><div class="controls" id="controls"></div><div class="metrics" id="metrics" aria-live="polite"></div><div class="plots" id="plots"></div><p class="caption" id="caption"></p></main><script type="module" src="app.mjs"></script></body></html>
+.actions{display:flex;gap:8px;align-items:center}#compare{background:var(--green);color:white;border-color:var(--green)}button:hover{filter:brightness(.93)}button:focus-visible,input:focus-visible{outline:2px solid #a94f2a;outline-offset:3px}.caption{font-size:14px;color:#42574e}.metrics{font-variant-numeric:tabular-nums}.metric b{font-size:16px}.control label,.plot h2{font-size:15px}.embed .plot svg{height:232px}.plot svg{max-height:52vw}
+@media(max-width:850px){.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.controls{gap:12px}.control{min-width:145px}.metric b{display:block;margin-left:0}.actions{width:100%}}
+@media(max-width:355px){.controls{display:grid;grid-template-columns:1fr}.actions{flex-wrap:wrap}}
+</style></head><body><main><header><h1>Likelihood & Density</h1><nav><select id="demo" aria-label="Experiment"><option value="coin">Coin</option><option value="gaussian">Gaussian sensor</option><option value="prior">Prior → posterior</option></select> <a href="../">Slides</a></nav></header><div class="controls" id="controls"></div><div class="metrics" id="metrics" aria-live="polite"></div><div class="plots" id="plots"></div><p class="caption" id="caption"></p></main><script type="module">
+/** Deterministic numerical examples. No random draws or external dependencies. */
+const check=(ok,msg)=>{if(!ok)throw new RangeError(msg)};
+export function normal(x,mean=0,sd=1){check(sd>0&&Number.isFinite(sd),'sd must be positive and finite');return Math.exp(-.5*((x-mean)/sd)**2)/(sd*Math.sqrt(2*Math.PI));}
+export function choose(n,k){check(Number.isInteger(n)&&n>=0&&Number.isInteger(k)&&k>=0&&k<=n,'invalid binomial counts');let c=1;for(let i=1;i<=Math.min(k,n-k);i++)c=c*(n-i+1)/i;return c;}
+export function binomial(n,k,t){check(t>=0&&t<=1,'theta must be in [0,1]');return choose(n,k)*t**k*(1-t)**(n-k);}
+export function betaPdf(t,a,b){check(Number.isInteger(a)&&Number.isInteger(b)&&a>=1&&b>=1,'integer positive beta shapes required');check(t>=0&&t<=1,'theta must be in [0,1]');return (a+b-1)*choose(a+b-2,a-1)*t**(a-1)*(1-t)**(b-1);}
+export function coin(n,k,a=1,b=1){choose(n,k);check(n>0,'positive sample size required');betaPdf(.5,a,b);return {mle:k/n,alpha:a+k,beta:b+n-k,mean:(a+k)/(a+b+n),area:1/(n+1)};}
+export function integrate(f,a,b,n=4000){check(n>0&&Number.isInteger(n)&&b>a,'invalid quadrature grid');let s=(f(a)+f(b))/2;for(let i=1;i<n;i++)s+=f(a+(b-a)*i/n);return s*(b-a)/n;}
+export function gaussianUpdate(m0,p0,y,r){check(p0>0&&r>0,'variances must be positive');const p=1/(1/p0+1/r);return {mean:p*(m0/p0+y/r),variance:p};}
+
+// Integrate a Binomial PMF against an integer-shape Beta prior analytically.
+// The ratio avoids quadrature errors when most mass lies near an endpoint.
+export function betaBinomial(n,k,a,b) {
+  const {alpha,beta}=coin(n,k,a,b);
+  const inverseBeta=(u,v)=>(u+v-1)*choose(u+v-2,u-1);
+  return choose(n,k)*inverseBeta(a,b)/inverseBeta(alpha,beta);
+}
+
+// Give a unit the same length on both axes. Show the observation, candidate,
+// and at least four kernel widths on each side of both maxima.
+export function sensorComparison(theta,obs,gain,sigma) {
+  check(gain>0 && [theta,obs,gain,sigma].every(Number.isFinite),'invalid sensor parameters');
+  const mean=gain*theta, mle=obs/gain, width=sigma/gain;
+  const span=Math.max(4*sigma,4*width,Math.abs(obs-mean)*1.09,Math.abs(theta-mle)*1.09);
+  return {mean,mle,width,span,peak:normal(0,0,sigma),height:normal(obs,mean,sigma),area:1/gain};
+}
+
+
+const params=new URLSearchParams(location.search);
+const mode=['coin','gaussian','prior'].includes(params.get('demo'))?params.get('demo'):'coin';
+document.documentElement.classList.toggle('embed',params.has('embed'));
+const $=id=>document.getElementById(id);
+const fmt=x=>Math.abs(x)<.001&&x!==0?x.toExponential(2):Number(x.toFixed(3)).toString();
+$('demo').value=mode;
+$('demo').onchange=e=>{location.search='?demo='+e.target.value};
+const counts=[['n','Flips',1,30,1,10],['k','Heads observed',0,10,1,7]];
+const defs={
+  coin:[['theta','Candidate θ',0,1,.01,.5],...counts],
+  gaussian:[['theta','Candidate θ',-3,3,.1,1],['y','Observed y',-3,3,.1,1.5],['gain','Gain b',.5,3,.1,2],['sigma','Noise σ',.3,2,.1,.7]],
+  prior:[...counts,['alpha','Prior α',1,12,1,1],['beta','Prior β',1,12,1,1]]
+}[mode];
+$('controls').innerHTML=defs.map(([id,label,min,max,step,value])=>
+  `<div class="control"><label for="${id}">${label}<output id="${id}-value" for="${id}">${value}</output></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></div>`
+).join('')+'<div class="actions"><button id="compare" type="button"></button><button id="reset" type="button">Reset</button></div>';
+const read=()=>Object.fromEntries(defs.map(([id])=>[id,Number($(id).value)]));
+const metric=(label,value)=>`<div class="metric">${label}<b>${value}</b></div>`;
+const green='#2f6b4f',rust='#a94f2a',blue='#496e87';
+
+// Actual heights throughout. The Gaussian panels share both scales. In the
+// count chart, the first and last bars occupy complete, integer-centered bins.
+function chart(title,xlabel,ylabel,lo,hi,fn,{bars=false,mark=null,chosen=null,peak=null,color=green}={}){
+  const W=mode==='prior'?375:500,H=255,L=54,R=27,T=25,B=44,w=W-L-R,h=H-T-B;
+  const pts=bars?Array.from({length:hi-lo+1},(_,i)=>[lo+i,fn(lo+i)]):
+    Array.from({length:401},(_,i)=>{const x=lo+(hi-lo)*i/400;return [x,fn(x)]});
+  const ymax=(peak??Math.max(...pts.map(p=>p[1])))*1.14;
+  const pad=bars ? .5 : 0,x=v=>L+w*(v-lo+pad)/(hi-lo+2*pad),y=v=>T+h*(1-v/ymax);
+  const info=mark!==null?` Marked value ${fmt(mark)}, height ${fmt(fn(mark))}.`:
+    chosen!==null?` Selected count ${chosen}, probability ${fmt(fn(chosen))}.`:'';
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}. Horizontal axis ${xlabel}. Vertical axis ${ylabel}.${info}"><text x="${L}" y="14" font-size="14" fill="#51645b">${ylabel}</text>`;
+  for(let i=0;i<=2;i++){const v=ymax*i/2;s+=`<path d="M${L},${y(v)}H${W-R}" stroke="#d8ded7"/><text x="${L-7}" y="${y(v)+4}" text-anchor="end" font-size="13" fill="#51645b">${fmt(v)}</text>`;}
+  s+=`<path d="M${L},${T}V${T+h}H${W-R}" fill="none" stroke="#66756e"/>`;
+  if(bars){
+    const bw=Math.min(w/(hi-lo+1)*.72,44);
+    for(const [v,p]of pts)s+=`<rect x="${x(v)-bw/2}" y="${y(p)}" width="${bw}" height="${T+h-y(p)}" fill="${v===chosen?rust:color}" opacity=".87"/>`;
+    s+=`<circle cx="${x(chosen)}" cy="${y(fn(chosen))}" r="4" fill="${rust}"/>`;
+  }else{
+    const line=pts.map(([a,b],i)=>(i?'L':'M')+x(a).toFixed(2)+','+y(b).toFixed(2)).join(' ');
+    s+=`<path d="${line}V${T+h}H${L}Z" fill="${color}" opacity=".09"/><path d="${line}" fill="none" stroke="${color}" stroke-width="3"/>`;
+  }
+  if(mark!==null){
+    const v=fn(mark);
+    s+=`<path d="M${x(mark)},${T+h}V${y(v)}" stroke="${rust}" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${x(mark)}" cy="${y(v)}" r="5" fill="${rust}" stroke="white"/>`;
+  }
+  const ticks=bars?Array.from({length:hi+1},(_,k)=>k).filter(k=>hi<=12||k%5===0&&Math.abs(k-chosen)>1&&hi-k>1||k===chosen||k===hi):[lo,(hi+lo)/2,hi];
+  for(const v of ticks)s+=`<text x="${x(v)}" y="${T+h+18}" text-anchor="middle" font-size="13" fill="${v===chosen?rust:'#51645b'}">${fmt(v)}</text>`;
+  s+=`<text x="${L+w/2}" y="${H-4}" text-anchor="middle" font-size="15" fill="#203129">${xlabel}</text></svg>`;
+  return `<section class="plot"><h2>${title}</h2>${s}</section>`;
+}
+function render(){
+  if($('n'))$('k').max=$('n').value;
+  const v=read();
+  for(const [id]of defs)$(id+'-value').textContent=fmt(v[id]);
+  $('plots').classList.toggle('three',mode==='prior');
+  if(mode==='coin'){
+    const {n,k,theta}=v,c=coin(n,k),pmf=j=>binomial(n,j,theta),like=t=>binomial(n,k,t);
+    const sum=Array.from({length:n+1},(_,i)=>pmf(i)).reduce((a,b)=>a+b,0);
+    const peak=Math.max(like(c.mle),...Array.from({length:n+1},(_,i)=>pmf(i)));
+    $('compare').textContent=theta===.7?'Set θ = 0.5':'Set θ = 0.7';
+    $('plots').innerHTML=chart(`Head counts at θ = ${fmt(theta)}`,'Possible heads K','Probability mass',0,n,pmf,{bars:true,chosen:k,peak})+
+      chart(`Likelihood for ${k} heads in ${n} flips`,'Candidate θ','Likelihood',0,1,like,{mark:theta,peak});
+    $('metrics').innerHTML=metric('Sum over K',fmt(sum))+metric('Area over θ',fmt(c.area))+metric('Best fit θ',fmt(c.mle))+metric('Selected probability',fmt(like(theta)));
+    $('caption').textContent=`Both dots show P(K = ${k}) at θ = ${fmt(theta)}. Move θ to change the bars. Change the observed count to shift the likelihood peak.`;
+  }else if(mode==='gaussian'){
+    const {theta,y:obs,gain:b,sigma:s}=v;
+    const {mean,mle,width,span,peak,height,area}=sensorComparison(theta,obs,b,s);
+    $('compare').textContent=b===1?'Set gain to 2':'Set gain to 1';
+    $('plots').innerHTML=chart(`Sampling density at θ = ${fmt(theta)}`,'Possible measurement y','Density in y',mean-span,mean+span,y=>normal(y,mean,s),{mark:obs,peak})+
+      chart(`Likelihood for y = ${fmt(obs)}`,'Candidate θ','Likelihood',mle-span,mle+span,t=>normal(obs,b*t,s),{mark:theta,peak});
+    $('metrics').innerHTML=metric('Full area in y','1')+metric('Full area in θ',fmt(area))+metric('Width σ / b',fmt(width))+metric('Best fit y / b',fmt(mle));
+    $('caption').textContent=`Both dots have height ${height<1e-300?'< 1e-300':fmt(height)}. Each plot shows the same horizontal span. Doubling the gain halves the likelihood width.`;
+  }else{
+    const {n,k,alpha:a,beta:b}=v,c=coin(n,k,a,b);
+    $('compare').textContent=a===10&&b===10?'Use Beta(1, 1)':'Use Beta(10, 10)';
+    $('plots').innerHTML=chart(`Prior · Beta(${a}, ${b})`,'Parameter θ','Density',0,1,t=>betaPdf(t,a,b),{color:blue})+
+      chart(`Likelihood · ${k} heads in ${n} flips`,'Parameter θ','Likelihood',0,1,t=>binomial(n,k,t))+
+      chart(`Posterior · Beta(${c.alpha}, ${c.beta})`,'Parameter θ','Density',0,1,t=>betaPdf(t,c.alpha,c.beta),{mark:c.mean});
+    $('metrics').innerHTML=metric('Prior mean',fmt(a/(a+b)))+metric('Best fit k / n',fmt(c.mle))+metric('Posterior mean',fmt(c.mean))+metric('Evidence P(K = k)',fmt(betaBinomial(n,k,a,b)));
+    $('caption').textContent=`The dot marks the posterior mean. Change only the prior and the middle curve stays fixed. Each plot uses its own vertical scale.`;
+  }
+}
+for(const [id]of defs)$(id).addEventListener('input',render);
+$('compare').onclick=()=>{
+  const v=read();
+  if(mode==='coin')$('theta').value=v.theta===.7 ? .5 : .7;
+  else if(mode==='gaussian')$('gain').value=v.gain===1?2:1;
+  else $('alpha').value=$('beta').value=v.alpha===10&&v.beta===10?1:10;
+  render();
+};
+$('reset').onclick=()=>{for(const[id,,min,max,,value]of defs){$(id).max=max;$(id).min=min;$(id).value=value;}render();};
+render();
+</script><script defer src="../../assets/bento-inline-frame.js"></script></body></html>

@@ -23,20 +23,22 @@ Every mathematical object is labeled by its varying argument. A Gaussian-looking
 2. `live/?demo=gaussian`: compare the sampling density and likelihood for `Y | theta ~ Normal(b theta, sigma^2)`. The former has unit area in the measurement; the latter has area `1/b` in the parameter, for positive gain.
 3. `live/?demo=prior`: change a Beta prior while keeping the observed counts fixed. The posterior changes; the likelihood does not.
 
-Plots use their own labeled vertical scales and show actual heights, not unit-peak rescalings. Gaussian area metrics refer to the full real line; displayed windows omit tails. The finite-range Beta controls use positive integer shape parameters. Examples are deterministic calculations, not empirical calibration studies.
+Use the green comparison button in each experiment. With seven heads in ten flips, changing the candidate from 0.5 to 0.7 raises the probability of the observed count from 0.117 to 0.267. In the Gaussian lab, changing the gain from 1 to 2 halves both the likelihood width and its area. In the prior lab, switching from Beta(1, 1) to Beta(10, 10) moves the posterior mean from 0.667 to 0.567 without moving the likelihood.
+
+Both coin plots share a height scale. The Gaussian panels share a horizontal span and height scale. Each of the three prior-lab plots has its own vertical scale. All plots report actual heights. Gaussian area metrics refer to the full real line; displayed windows omit tails. The finite-range Beta controls use positive integer shape parameters. Examples are deterministic calculations, not empirical calibration studies.
 
 ## Files and dependencies
 
 - `bento-deck.mjs`: slide content, notes, primary source links, and three inline-live map entries.
 - `build.mjs`: packages the slide document and unchanged shared Bento engine, then applies saved visual edits. `boot.mjs` is the previous browser-build entry point.
-- `index.html`: generated presentation, including the shared engine, MathJax, and inline-live styles. MathJax is pinned to 3.2.2 on jsDelivr.
+- `index.html`: generated presentation, including the shared engine, MathJax, and inline-live styles. The site serves its local MathJax 3.2.2 bundle.
 - `fallback/`: initial-state lab screenshots for the editor and static presentation.
 - `math.mjs`: numerical kernels without external dependencies.
-- `live/`: responsive standalone/embedded experiments.
+- `live/template.html.in` and `live/app.mjs` supply the markup and interaction logic. The build inlines the model and app in `live/index.html`, so a script-only iframe can run without cross-origin imports.
 - `test.mjs`: mathematical and document-structure regression tests.
 - `test-browser.py`: full-checkout HTTP/Bento integration regression.
 
-The website version requires the repository's shared assets. Serve the **repository root**, not this folder in isolation. The Kalman deck supplies the unchanged engine at build time. Named routes such as `#likelihood`, `#bayes`, and `#fusion` are supported. The lab sandbox includes same-origin access because its ES modules import local numerical modules.
+The website version requires the repository's shared assets. Serve the **repository root**, not this folder in isolation. The Kalman deck supplies the unchanged engine at build time. Named routes such as `#likelihood`, `#bayes`, and `#fusion` are supported. Escape returns focus to the slide. Page Up and Page Down also work from sliders. Browser printing uses the initial state of each experiment.
 
 ## Validation
 
@@ -49,9 +51,7 @@ python likelihood-vs-density/test-browser.py
 
 The browser test requires Python Playwright and its Chromium installation. `CHROMIUM` can specify a browser executable.
 
-Preparation checks passed: nine Node tests against the actual authored deck; 50 mathematical expressions compiled to SVG; all 25 slides rendered in a standalone preview with no detected overflow or JavaScript errors; all three experiments checked at 1132 x 448 and 390 x 844, including 44 total control-endpoint edits, reset, and prior/likelihood invariance. Mobile demos intentionally scroll vertically.
-
-**The full shared Bento-runtime HTTP regression has not been run in the preparation environment.** The offline preview uses a separate lightweight viewer with pre-rendered equations and inlined experiments. Its successful checks do not establish end-to-end compatibility with the deployed Bento runtime. Run the full-checkout browser test before merging.
+The browser regression serves the repository over HTTP. It visits all 25 slides, waits for rendered equations and frames, tests the comparison buttons and reset, then exercises the direct labs on desktop and phone. Set `LIKELIHOOD_QA_DIR` to choose where to write its screenshots.
 
 ## Sources
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
 <title>One Bound, Two Algorithms: Variational Inference &amp; EM | Bai Liping</title>
-<meta name="description" content="Seven animated demonstrations of the ELBO, reverse and forward KL, mean-field coordinate ascent, EM as bound chasing, Gaussian mixtures, variational EM and Bayesian VI. Every control re-runs the computation in the browser.">
+<meta name="description" content="Seven animated demonstrations of the ELBO, reverse and forward KL, mean-field coordinate ascent, EM and the bound, Gaussian mixtures, variational EM and Bayesian VI. Every control re-runs the computation in the browser.">
 <link rel="canonical" href="https://bailiping.com/variational-inference-em/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Bai Liping">
@@ -58,20 +58,20 @@ p{margin:0} a{color:inherit} b,strong{font-weight:650}
 <header class="top">
   <p class="eyebrow">Variational inference &amp; expectation–maximization</p>
   <h1>One bound, two algorithms</h1>
-  <p class="lede">Seven animated demonstrations of the evidence lower bound, variational inference and the EM algorithm. Each one plays when it scrolls into view, and every slider or button re-runs the real computation in your browser. The same material is also available as a <a href="/variational-inference-em-slides/" style="white-space:nowrap">26-slide deck</a>.</p>
+  <p class="lede">Explore the evidence lower bound (ELBO) in seven experiments. Pause any animation to step through the calculation, or open the <a href="/variational-inference-em-slides/" style="white-space:nowrap">26-slide deck</a>.</p>
   <noscript><p class="lede"><strong>The figures on this page are computed and drawn in the browser, so they need JavaScript.</strong></p></noscript>
   <ul class="toc" aria-label="Contents">
     <li><a href="#identity"><b>1</b>The identity</a></li>
     <li><a href="#kl-direction"><b>2</b>Fitting q</a></li>
     <li><a href="#mean-field"><b>3</b>Mean-field</a></li>
-    <li><a href="#em-bound"><b>4</b>EM as bound chasing</a></li>
+    <li><a href="#em-bound"><b>4</b>EM and the bound</a></li>
     <li><a href="#mixture"><b>5</b>A mixture</a></li>
     <li><a href="#variational-em"><b>6</b>Variational EM</a></li>
     <li><a href="#bayesian"><b>7</b>Bayesian VI</a></li>
     <li><a href="#map"><b>→</b>Map</a></li>
     <li><a href="#references"><b>→</b>References</a></li>
   </ul>
-  <p class="key"><span><i class="sw line" style="--c:var(--exact)"></i>Blue is always the exact thing: the true posterior, the log-likelihood.</span><span><i class="sw line" style="--c:var(--approx)"></i>Orange is always our approximation: q and its ELBO.</span></p>
+  <p class="key"><span><i class="sw line" style="--c:var(--exact)"></i>Blue marks the target or log likelihood.</span><span><i class="sw line" style="--c:var(--approx)"></i>Orange marks the fitted distribution or its ELBO.</span></p>
 </header>
 
 <style>
@@ -134,8 +134,8 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
 <section class="scene" id="identity">
   <header>
     <p class="eyebrow">1 · The identity</p>
-    <h2>One number, split two ways</h2>
-    <p class="lede">A model with four possible hidden causes \(z\) produced one observation \(x\). The evidence \(\log p(x)\) is a single fixed number. Any guess \(q(z)\) about the cause splits that number into a part you can compute, the ELBO, and a part you cannot, the KL distance from \(q\) to the true posterior.</p>
+    <h2>How much of the log evidence does the ELBO explain?</h2>
+    <p class="lede">One observation \(x\) has four possible causes. Choose <b>uniform</b> and then <b>true posterior</b>. The log evidence stays fixed while the KL divergence falls to zero. Now move the observation to change the log evidence itself.</p>
   </header>
   <div class="stage">
     <div class="figs two">
@@ -155,7 +155,7 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
       </figure>
     </div>
     <div class="ledger" id="led1">
-      <div><span>energy E<sub>q</sub>[log p(x, z)]</span><b id="l1e">–</b></div><i>+</i>
+      <div><span>expected log joint</span><b id="l1e">–</b></div><i>+</i>
       <div><span>entropy H(q)</span><b id="l1h">–</b></div><i>=</i>
       <div><span>ELBO</span><b id="l1l">–</b></div><i>+</i>
       <div><span>KL(q ‖ posterior)</span><b id="l1k">–</b></div><i>=</i>
@@ -172,11 +172,11 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
     <p class="say" aria-live="polite"></p>
   </div>
   <div class="after">
-    <div class="formula">\[\begin{aligned}\log p_\theta(x)={}&\underbrace{\mathbb E_q\!\left[\log p_\theta(x,z)\right]}_{\text{energy}}+\underbrace{H(q)}_{\text{entropy}}\\&+\underbrace{\mathrm{KL}\!\left(q\,\Vert\,p_\theta(z\mid x)\right)}_{\ge 0}\end{aligned}\]<p>The first two terms are the ELBO \(\mathcal L(q,\theta)\).</p></div>
+    <div class="formula">\[\begin{aligned}\log p_\theta(x)={}&\underbrace{\mathbb E_q\!\left[\log p_\theta(x,z)\right]}_{\text{expected log joint}}+\underbrace{H(q)}_{\text{entropy}}\\&+\underbrace{\mathrm{KL}\!\left(q\,\Vert\,p_\theta(z\mid x)\right)}_{\ge 0}\end{aligned}\]<p>The first two terms are the ELBO \(\mathcal L(q,\theta)\).</p></div>
     <ul class="notice">
       <li>Changing \(q\) never moves the ceiling. Raising the ELBO and shrinking the KL are the same act.</li>
-      <li>The ELBO needs only the joint \(p(x,z)\), never the normaliser \(p(x)\). That is why it stays computable when the posterior is not.</li>
-      <li>Betting everything on the best single cause maximises the energy and loses all the entropy. The posterior is the balance between the two.</li>
+      <li>The ELBO needs only the joint \(p(x,z)\), never the normaliser \(p(x)\). Its expectation may still require sampling.</li>
+      <li>Betting everything on the best single cause maximises the expected log joint and gives zero entropy. The posterior is the balance between the two.</li>
     </ul>
   </div>
 </section>
@@ -185,8 +185,8 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
 <section class="scene" id="kl-direction">
   <header>
     <p class="eyebrow">2 · Variational inference</p>
-    <h2>Fitting q is an optimisation, and the direction of the KL sets its character</h2>
-    <p class="lede">Now the posterior has two bumps and \(q\) is restricted to a single Gaussian, so the gap cannot close. Variational inference minimises \(\mathrm{KL}(q\Vert p)\), which punishes \(q\) for putting mass where \(p\) has none. The opposite direction, \(\mathrm{KL}(p\Vert q)\), punishes \(q\) for missing mass.</p>
+    <h2>Reverse the KL and compare the fit</h2>
+    <p class="lede">Fit one Gaussian to a mixture with means \(-a\) and \(+a\). Try both KL directions at \(a=2.4\), then reduce \(a\). Click either peak to test how the starting point affects the result.</p>
   </header>
   <div class="stage">
     <div class="figs two">
@@ -197,31 +197,32 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
       </figure>
       <figure>
         <canvas id="c2b" role="img" aria-label="KL divergence after each optimisation step"></canvas>
-        <figcaption><b>KL after each step</b>, in nats. Lower is better; zero is unreachable with one Gaussian unless the bumps merge.</figcaption>
+        <figcaption><b>KL after each step</b>, in nats. The components have different variances, so even coincident means leave a small gap.</figcaption>
       </figure>
     </div>
     <div class="controls">
       <button class="btn primary" data-act="play">Play</button>
+      <button class="btn" data-act="step">One update</button>
       <button class="btn" data-act="reset">Reset</button>
       <span class="seg" role="radiogroup" aria-label="Direction of the KL divergence">
-        <label><input type="radio" name="dir2" value="rev" checked>KL(q‖p): what VI minimises</label>
-        <label><input type="radio" name="dir2" value="fwd">KL(p‖q)</label>
+        <label><input type="radio" name="dir2" value="rev" checked>KL(q‖p) · reverse</label>
+        <label><input type="radio" name="dir2" value="fwd">KL(p‖q) · forward</label>
       </span>
       <span class="seg" role="radiogroup" aria-label="Gradient">
-        <label><input type="radio" name="grad2" value="exact" checked>Exact gradient</label>
+        <label><input type="radio" name="grad2" value="exact" checked>Deterministic gradient</label>
         <label><input type="radio" name="grad2" value="mc10">10 samples</label>
         <label><input type="radio" name="grad2" value="mc1">1 sample</label>
       </span>
-      <label class="field">bump separation <input type="range" id="sep2" min="0" max="3" step="0.1" value="2.4"><output id="sep2o">2.4</output></label>
+      <label class="field">half-separation a <input type="range" id="sep2" min="0" max="3" step="0.1" value="2.4"><output id="sep2o">2.4</output></label>
     </div>
     <p class="say" aria-live="polite"></p>
   </div>
   <div class="after">
-    <div class="formula">\[z=m+s\,\varepsilon,\quad \varepsilon\sim\mathcal N(0,1)\]\[\begin{aligned}\nabla_{m,s}\,\mathcal L=\mathbb E_{\varepsilon}\big[\nabla_{m,s}\big(&\log p(m+s\varepsilon)\\&-\log q(m+s\varepsilon)\big)\big]\end{aligned}\]<p>The reparameterisation trick: sample the noise, then differentiate through the transform. With “10 samples” or “1 sample” the expectation is replaced by an average.</p></div>
+    <div class="formula">\[z=m+s\,\varepsilon,\quad \varepsilon\sim\mathcal N(0,1)\]\[\begin{aligned}\nabla_{m,s}\,\mathcal L=\mathbb E_{\varepsilon}\big[\nabla_{m,s}\big(&\log p(m+s\varepsilon)\\&-\log q(m+s\varepsilon)\big)\big]\end{aligned}\]<p>The reverse-KL fit differentiates through the draw. Compare quadrature with one or ten samples. The forward-KL gradient uses exact moments.</p></div>
     <ul class="notice">
-      <li>Bumps far apart: \(\mathrm{KL}(q\Vert p)\) locks onto one bump and ignores the other. Which bump depends on the start, and the two answers are not equally good.</li>
-      <li>Bumps close together: the same objective spreads over both. “Mode-seeking” is a tendency of this direction, with no guarantee behind it.</li>
-      <li>With sampled gradients the trace jitters. A single step can make the objective worse even though the method works on average.</li>
+      <li>Reverse KL penalises mass in low-density regions. For separated peaks a single Gaussian can settle on either one.</li>
+      <li>Forward KL fits the target mean and variance. It spreads across both peaks even when the valley is deep.</li>
+      <li>Sampled gradients can increase KL on individual steps. The deterministic fit uses backtracking to avoid increases in its numerical objective.</li>
     </ul>
   </div>
 </section>
@@ -231,14 +232,14 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
   <header>
     <p class="eyebrow">3 · Mean-field and coordinate ascent</p>
     <h2>The price of assuming independence</h2>
-    <p class="lede">The target is a correlated Gaussian over two hidden variables. The family is every product \(q(z_1)\,q(z_2)\). Coordinate ascent (CAVI) updates one factor at a time, and each update copies the slice of the target taken at the other factor’s current mean.</p>
+    <p class="lede">Fit two independent factors to a correlated Gaussian. At \(\rho=0.8\), choose <b>One update</b> twice. Both variances fall from 1 to 0.36. Compare with \(\rho=0\), where independence holds exactly.</p>
   </header>
   <div class="stage">
     <div class="figs two">
       <figure>
         <canvas id="c3a" class="tall click" role="img" aria-label="Contours of the correlated target, the factorised q, and the zig-zag path of coordinate ascent"></canvas>
         <div class="legend"><span><i class="sw line" style="--c:var(--exact)"></i>target p(z₁, z₂)</span><span><i class="sw line" style="--c:var(--approx)"></i>q(z₁)·q(z₂) and its path</span><span><i class="sw dash" style="--c:var(--alt)"></i>product of the exact marginals</span><span><i class="sw dash" style="--c:var(--muted)"></i>lines the means bounce between</span></div>
-        <figcaption>Contours at two standard deviations. The curves on the axes are the marginals: the shadows each distribution casts. Click to restart q from that point.</figcaption>
+        <figcaption>Each Gaussian contour encloses about 86.5% of its mass. The curves along the axes are marginal densities. Click to move the starting point.</figcaption>
       </figure>
       <figure>
         <canvas id="c3b" role="img" aria-label="ELBO scale: the ceiling at zero, the best level any factorised q can reach, and the current ELBO"></canvas>
@@ -257,9 +258,9 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
   <div class="after">
     <div class="formula">\[\log q_j^{\text{new}}(z_j)=\mathbb E_{q_{-j}}\!\left[\log p(x,z)\right]+\text{const}\]\[\text{here: }\;q_1\leftarrow\mathcal N\!\left(\rho\,m_2,\;1-\rho^2\right)\]\[\mathrm{KL}_{\min}=\tfrac12\log\frac{1}{1-\rho^2}\]</div>
     <ul class="notice">
-      <li>The path bounces between two lines, and each bounce shrinks the error by a factor \(\rho\). Strong correlation means slow convergence.</li>
-      <li>\(q\) ends with the right centre and the width of a <em>slice</em>, \(1-\rho^2\), where the true marginal, the <em>shadow</em>, has width 1. In this example mean-field under-reports the variance.</li>
-      <li>The ELBO stops short of the ceiling for every factorised \(q\). The dashed product of the exact marginals has the right shadows, but it minimises the other direction, \(\mathrm{KL}(p\Vert q)\).</li>
+      <li>In this Gaussian example, each coordinate update uses the conditional distribution at the other factor’s current mean.</li>
+      <li>A full sweep multiplies the second mean by \(\rho^2\). Convergence slows as \(|\rho|\) approaches 1.</li>
+      <li>For nonzero correlation, the best reverse-KL fit has variance \(1-\rho^2\) in each factor. Forward KL instead gives the product of the exact marginals.</li>
     </ul>
   </div>
 </section>
@@ -268,15 +269,15 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
 <section class="scene" id="em-bound">
   <header>
     <p class="eyebrow">4 · Expectation–maximisation</p>
-    <h2>Touch the likelihood, climb the bound, repeat</h2>
-    <p class="lede">Learning adds a parameter. Here there is one unknown, the centre \(\theta\) of a narrow signal cluster sitting on a broad background. The hidden variable for each point is whether it belongs to the signal. The blue curve is the log-likelihood we want to climb. The orange curve is the ELBO for the current soft assignments, viewed as a function of \(\theta\).</p>
+    <h2>Why exact EM can stop at a smaller peak</h2>
+    <p class="lede">Estimate the centre \(\theta\) of a narrow signal on a broad background. Each point has a hidden signal or background label. Compare the two preset starts and watch the orange bound touch the blue log likelihood after E.</p>
   </header>
   <div class="stage">
     <div class="figs even">
       <figure>
         <canvas id="c4a" role="img" aria-label="Data points coloured by their probability of belonging to the signal cluster, with the signal and background densities"></canvas>
         <div class="legend"><span><i class="sw line" style="--c:var(--alt)"></i>signal cluster, centre θ</span><span><i class="sw line" style="--c:var(--muted)"></i>broad background</span><span><i class="sw dotm" style="--c:var(--alt)"></i>point assigned to the signal</span><span><i class="sw dotm" style="--c:var(--dot)"></i>to the background</span></div>
-        <figcaption>Synthetic data: 60 points, seeded. The E-step recolours the points.</figcaption>
+        <figcaption>The 60 synthetic points contain two clusters. The fitted model allows one narrow signal and a broad background.</figcaption>
       </figure>
       <figure>
         <canvas id="c4b" class="click" role="img" aria-label="Log-likelihood as a function of theta, with the current lower bound touching it"></canvas>
@@ -302,9 +303,9 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
   <div class="after">
     <div class="formula">\[\textbf{E: }\; q^{(t)}(z)=p_{\theta^{(t)}}(z\mid x)\]\[\textbf{M: }\; \theta^{(t+1)}=\arg\max_\theta\,\mathbb E_{q^{(t)}}\!\left[\log p_\theta(x,z)\right]\]\[\begin{aligned}\ell(\theta^{(t+1)})&\ge\mathcal L(q^{(t)},\theta^{(t+1)})\\&\ge\mathcal L(q^{(t)},\theta^{(t)})=\ell(\theta^{(t)})\end{aligned}\]</div>
     <ul class="notice">
-      <li><b>E-step:</b> with \(\theta\) fixed, set \(q\) to the exact posterior. The orange curve rises until it touches the blue one at the current \(\theta\).</li>
-      <li><b>M-step:</b> with \(q\) fixed, jump to the top of the orange curve. The blue curve is above it everywhere, so the likelihood went up too.</li>
-      <li>Start at \(\theta=-1\): EM stops on the small cluster. The guarantee is that the likelihood never falls; it does not promise the best peak.</li>
+      <li><b>E-step</b> · Compute each signal probability at fixed \(\theta\). The bound now touches the log likelihood at that centre.</li>
+      <li><b>M-step</b> · Keep the probabilities fixed and move to their weighted mean. The bound cannot fall, so neither can the log likelihood.</li>
+      <li>Starting at \(\theta=-1\) leads to the smaller peak. Monotonicity alone gives no global guarantee.</li>
     </ul>
   </div>
 </section>
@@ -313,15 +314,15 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
 <section class="scene" id="mixture">
   <header>
     <p class="eyebrow">5 · Gaussian mixture</p>
-    <h2>The same two steps on a full mixture</h2>
-    <p class="lede">Three Gaussian components in the plane, with unknown weights, centres and shapes. The E-step recolours the points with soft assignments \(r_{ik}\). The M-step moves and reshapes each ellipse using those frozen colours.</p>
+    <h2>Soft or hard assignments?</h2>
+    <p class="lede">Fit three Gaussian components to 180 points. Step once to recolour the points and again to refit the ellipses. Switch to <b>Winner takes all</b> and compare the gap between the two curves.</p>
   </header>
   <div class="stage">
     <div class="figs even">
       <figure>
         <canvas id="c5a" class="tall" role="img" aria-label="Scatter of data points coloured by soft assignment, with one ellipse per mixture component"></canvas>
         <div class="chips" id="chips5"></div>
-        <figcaption>Synthetic data: 180 points, seeded. A point’s colour is the mix of the three component colours in proportion to its responsibilities.</figcaption>
+        <figcaption>Point colours mix in proportion to the label probabilities. Each fitted covariance has eigenvalues of at least 0.02 to prevent collapse.</figcaption>
       </figure>
       <figure>
         <canvas id="c5b" class="tall" role="img" aria-label="Log-likelihood and ELBO after each E and M half-step"></canvas>
@@ -344,9 +345,9 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
   <div class="after">
     <div class="formula">\[r_{ik}\propto\pi_k\,\mathcal N(x_i\mid\mu_k,\Sigma_k)\]\[N_k=\sum_i r_{ik},\qquad\pi_k=\frac{N_k}{N}\]\[\mu_k=\frac{1}{N_k}\sum_i r_{ik}x_i\]\[\Sigma_k=\frac{1}{N_k}\sum_i r_{ik}(x_i-\mu_k)(x_i-\mu_k)^{\mathsf T}\]</div>
     <ul class="notice">
-      <li>In the trace, each E-step lifts the ELBO onto the likelihood without moving the likelihood. Each M-step raises both and reopens a gap.</li>
-      <li>“Winner takes all” gives every point to its most likely component. That is a restricted E-step: the gap never closes, and the fit often ends lower.</li>
-      <li>“New start” changes the initial centres. Most starts reach the same fit; some stop at a worse one with two components sharing a cluster.</li>
+      <li>With soft assignments, E closes the KL gap at fixed log likelihood. M can reopen it.</li>
+      <li>Hard assignment picks the most probable component. This restriction can leave a gap even after E and removes the likelihood guarantee.</li>
+      <li>Try <b>New start</b> to change the initial centres while keeping all observations fixed.</li>
     </ul>
   </div>
 </section>
@@ -355,8 +356,8 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
 <section class="scene" id="variational-em">
   <header>
     <p class="eyebrow">6 · Variational EM</p>
-    <h2>With a restricted E-step you climb a different curve</h2>
-    <p class="lede">A constructed example. Each observation is the sum of two hidden sources with a shared gain \(w\), plus unit noise: \(x=w\,(z_1+z_2)+\varepsilon\). Seeing the sum makes the sources negatively correlated in the posterior, more strongly as \(w\) grows. A factorised \(q\) cannot represent that, so its best ELBO sits below the likelihood by a gap that depends on \(w\).</p>
+    <h2>When a better bound gives a worse likelihood</h2>
+    <p class="lede">Two independent standard normal sources and independent standard normal noise give \(x=w(z_1+z_2)+\varepsilon\), with \(w\ge 0\). Start at the likelihood peak. Compare a factorised E-step with an exact one.</p>
   </header>
   <div class="stage">
     <div class="figs even">
@@ -392,9 +393,9 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
   <div class="after">
     <div class="formula">\[q^{(t)}=\arg\max_{q\in\mathcal F}\mathcal L(q,\theta^{(t)})\]\[\theta^{(t+1)}=\arg\max_\theta\mathcal L(q^{(t)},\theta)\]\[\Delta\ell=\Delta\mathcal L+\Delta\mathrm{KL}\]<p>\(\mathcal F\) is the restricted family, here all \(q(z_1)\,q(z_2)\).</p></div>
     <ul class="notice">
-      <li>Variational EM is exact EM run on the orange curve. Its peak is at a smaller \(w\) than the likelihood’s peak.</li>
-      <li>Start at the likelihood peak with a factorised E-step: every step raises the ELBO and <em>lowers</em> the likelihood, because the gap shrinks faster than the ELBO rises.</li>
-      <li>The estimate is pulled toward parameters where the approximation is tight. Turner and Sahani (2011) analyse this bias in time-series models.</li>
+      <li>The posterior correlation is \(-w^2/(1+w^2)\). An independent fit loses more information as the gain increases.</li>
+      <li>For these data the log likelihood peaks at \(w\approx1.395\), while the best factorised ELBO peaks at \(w\approx1.051\).</li>
+      <li>From the likelihood peak the restricted fit improves its ELBO while losing log likelihood. The KL gap shrinks by more than the ELBO rises.</li>
     </ul>
   </div>
 </section>
@@ -403,19 +404,19 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
 <section class="scene" id="bayesian">
   <header>
     <p class="eyebrow">7 · Bayesian variational inference</p>
-    <h2>A distribution over the parameters as well</h2>
-    <p class="lede">Put a prior on each cluster mean and let \(q\) cover the means along with the assignments. EM returns one number per mean. Variational inference returns a bell curve for each, and its width says how much the data leave undetermined.</p>
+    <h2>How uncertain are the component means?</h2>
+    <p class="lede">Give each mean a Gaussian prior and fit a distribution over both means and labels. Compare 12 points with 240. The smaller cluster has fewer effective observations, so its fitted mean usually stays more uncertain.</p>
   </header>
   <div class="stage">
     <div class="figs two">
       <figure>
         <canvas id="c7a" role="img" aria-label="Data points coloured by assignment, with the approximate posterior over each cluster mean drawn above and EM's point estimates marked"></canvas>
         <div class="legend"><span><i class="sw soft" style="--c:var(--c1)"></i>q(μ<sub>A</sub>), small cluster</span><span><i class="sw soft" style="--c:var(--alt)"></i>q(μ<sub>B</sub>), large cluster</span><span><i class="sw dash" style="--c:var(--muted)"></i>prior on each mean</span><span>▲ EM’s point estimates</span></div>
-        <figcaption>Curves are scaled to equal height so that width is what you compare. Known: equal weights, unit noise.</figcaption>
+        <figcaption>The fit assumes equal weights and unit noise. The synthetic data deliberately contain five times as many points from B. Each curve is scaled to the same height.</figcaption>
       </figure>
       <figure>
         <canvas id="c7b" role="img" aria-label="Standard deviation of q for each cluster mean against the number of points assigned to that cluster"></canvas>
-        <figcaption><b>Width of q(μ) against points assigned.</b> The curve is the update on the left; the two dots are the clusters now.</figcaption>
+        <figcaption><b>Width of q(μ) against points assigned.</b> The line gives the updated standard deviation for an effective count. Dots show the current fit.</figcaption>
       </figure>
     </div>
     <div class="chips" id="chips7"></div>
@@ -430,9 +431,9 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
   <div class="after">
     <div class="formula">\[q(\mu_k)=\mathcal N(m_k,v_k)\]\[v_k=\Big(\tfrac{1}{\tau_0^{2}}+\tfrac{N_k}{\sigma^2}\Big)^{-1}\]\[m_k=v_k\Big(\tfrac{m_0}{\tau_0^{2}}+\tfrac{1}{\sigma^2}\sum_i r_{ik}x_i\Big)\]\[r_{ik}\propto\pi_k\exp\!\Big[-\frac{(x_i-m_k)^2+v_k}{2\sigma^2}\Big]\]</div>
     <ul class="notice">
-      <li>With few points the bells are wide. With many they collapse onto EM’s marks: EM is what this method becomes once \(q(\mu)\) is squeezed to a point.</li>
+      <li>With more data the fitted distributions narrow. EM returns point estimates and does not report posterior standard deviations.</li>
       <li>The extra \(v_k\) in the assignment update is what plugging in a point estimate leaves out. A cluster whose mean is uncertain claims borderline points less eagerly.</li>
-      <li>Both blocks are distributions now, so the guarantee is the one from demonstration 3: each update raises the ELBO.</li>
+      <li>Each exact coordinate update preserves or raises the Bayesian ELBO. Its fitted spread can still miss posterior uncertainty.</li>
     </ul>
   </div>
 </section>
@@ -454,16 +455,16 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
 <section class="scene" id="map">
   <header>
     <p class="eyebrow">Map</p>
-    <h2>Four methods, one objective</h2>
-    <p class="lede">All four raise the same ELBO. They differ in what \(q\) is allowed to be and in what happens to \(\theta\).</p>
+    <h2>Which objective improves?</h2>
+    <p class="lede">Each method uses a lower bound. The model, the allowed distributions and the update rule determine what improves.</p>
   </header>
   <div class="scroll"><table class="tbl">
-    <thead><tr><th>Method</th><th>q over the hidden z</th><th>Parameters θ</th><th>What is guaranteed to rise</th><th>Shown in</th></tr></thead>
+    <thead><tr><th>Method</th><th>q over the hidden z</th><th>Parameters θ</th><th>What cannot decrease</th><th>Shown in</th></tr></thead>
     <tbody>
-      <tr><td>Variational inference</td><td>best member of a restricted family</td><td>fixed</td><td>the ELBO</td><td>2, 3</td></tr>
+      <tr><td>Variational inference</td><td>restricted family</td><td>fixed</td><td>ELBO under exact CAVI. No per-step guarantee for noisy gradients or forward-KL fits.</td><td>2, 3</td></tr>
       <tr><td>Exact EM</td><td>the exact posterior</td><td>a point, optimised</td><td>the ELBO and the likelihood</td><td>4, 5</td></tr>
-      <tr><td>Variational EM</td><td>best member of a restricted family</td><td>a point, optimised</td><td>the ELBO only; the likelihood can fall</td><td>5 (winner takes all), 6</td></tr>
-      <tr><td>Bayesian VI</td><td>restricted family</td><td>a distribution q(θ)</td><td>the ELBO</td><td>7</td></tr>
+      <tr><td>Variational EM</td><td>best member of a restricted family</td><td>a point, optimised</td><td>ELBO for improving block updates. Likelihood can fall.</td><td>5 (winner takes all), 6</td></tr>
+      <tr><td>Bayesian VI</td><td>restricted family</td><td>a distribution q(θ)</td><td>Bayesian ELBO under exact CAVI</td><td>7</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -488,7 +489,7 @@ input[type=range]{accent-color:var(--ink);width:150px;max-width:44vw}
 <script src="./vendor/katex/katex.min.js"></script>
 <script src="./vendor/katex/auto-render.min.js"></script>
 <script>renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});</script>
-<script src="./kernel.js"></script>
-<script src="./app.js"></script>
+<script src="./kernel.js?v=20261226"></script>
+<script src="./app.js?v=20261226"></script>
 </body>
 </html>

@@ -15,11 +15,40 @@
   reader.append(title, read, controls);
 
 
+  // A fractional scroll offset can put long-deck links on the previous
+  // slide. Resolve explicit routes to the target page's actual top edge.
+  const indexes = new Map(deck.slides.map((slide,i)=>[slide.id,i]));
+  let requested = portrait.matches ? location.hash : '';
+  function position(view, route) {
+    const id = route.replace(/^#\/?/,'');
+    const index = indexes.has(id) ? indexes.get(id) : Number(id);
+    const pages = view?.querySelectorAll('.scroll-page');
+    if (!pages || pages.length !== deck.slides.length || !pages[index]) return false;
+    view.scrollTo({top:pages[index].offsetTop,behavior:'instant'});
+    return true;
+  }
+  window.addEventListener('hashchange',()=>{
+    if (!portrait.matches) return;
+    requested=location.hash;
+    schedule();
+  });
+  document.addEventListener('click',event=>{
+    if (!portrait.matches) return;
+    const target=event.target.closest?.('[data-link]')?.dataset.link;
+    const view=document.querySelector('.bento-present-overlay .reveal-scroll:not(.overview)');
+    if (!indexes.has(target) || !position(view,target)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    requested='';
+    history.replaceState(history.state,'','#/'+indexes.get(target));
+  },true);
   function sync() {
     if (!portrait.matches) return;
     const overlay = document.querySelector('.bento-present-overlay');
     if (!overlay) return;
     if (reader.parentElement !== overlay) overlay.append(reader);
+    const scroller=overlay.querySelector('.reveal-scroll.ready:not(.overview)');
+    if (requested && position(scroller,requested)) requested='';
     const visible = [...overlay.querySelectorAll('section.present .bento-slide')];
     const distance = item => {
       const rect = item.getBoundingClientRect();

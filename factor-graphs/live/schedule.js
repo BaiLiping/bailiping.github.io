@@ -7,8 +7,8 @@ window.ScheduleLesson = (() => {
   const stories=[
     '',
     'The two leaf factors send their switch weights. Unknown sensors send [1, 1], so both readings count.',
-    'The switches pass their weights to the middle. Both sensor factors add across rows and send two totals.',
-    'The lamp now has all three inputs. Select its circle to see how the three messages give its probability.',
+    'The switches pass their weights to the middle. Each sensor factor sums its columns within each row.',
+    'The switch message reaches the lamp. Select its circle to see the exact probability.',
     'Both switches now have exact probabilities. Each reply to a sensor factor leaves out that factor’s own input.',
     'Both sensors receive their last inputs. All five variables now have exact marginals.'
   ];
@@ -40,7 +40,7 @@ window.ScheduleLesson = (() => {
     const inputRows=b.received.map(m=>`<tr><td>${M(mu(m.from,m.to))}</td><td>${fmt(m.values[0])}</td><td>${fmt(m.values[1])}</td></tr>`).join('');
     const heading=b.complete?'All incoming messages have arrived.':`${b.received.length} of ${b.received.length+b.missing.length} incoming messages have arrived.`;
     const waiting=b.missing.length?`Waiting for ${b.missing.map(m=>M(mu(m.from,m.to))).join(', ')}.`:'Every factor is now represented exactly once.';
-    return `<table class="belief-calculation"><caption>${heading}</caption><thead><tr><th>Incoming message</th><th>${M(`${tex(b.variable)}=0`)}</th><th>${M(`${tex(b.variable)}=1`)}</th></tr></thead><tbody>${inputRows||'<tr><td colspan="3">No incoming messages; start from [1, 1].</td></tr>'}</tbody><tfoot><tr><td>MULTIPLY EACH COLUMN</td><td>${fmt(b.raw[0])}</td><td>${fmt(b.raw[1])}</td></tr></tfoot></table><p class="waiting">${waiting}</p>`;
+    return `<table class="belief-calculation"><caption>${heading}</caption><thead><tr><th>Incoming message</th><th>${M(`${tex(b.variable)}=0`)}</th><th>${M(`${tex(b.variable)}=1`)}</th></tr></thead><tbody>${inputRows||'<tr><td colspan="3">No inputs yet. Start from [1, 1].</td></tr>'}</tbody><tfoot><tr><td>MULTIPLY EACH COLUMN</td><td>${fmt(b.raw[0])}</td><td>${fmt(b.raw[1])}</td></tr></tfoot></table><p class="waiting">${waiting}</p>`;
   }
   return {stories,equation,calculation,reason,beliefCalculation,fmt,tex,mu};
 })();

@@ -70,15 +70,15 @@ function live(id,demo,prompt,alt,notes) {
 
 
 slide('overview','Message passing / a field guide','Message passing for multitarget tracking.',
-  'A guided reading of Figure 4 and Section IX-A in Meyer et al. (2018).',[],
+  'A two-track example of belief propagation (BP) in Figure 4 of Meyer et al. (2018).',[],
   'One sensor has returned two measurements. Follow a single scan through the two-cell teaching model. The paper supplies the graph and algorithm. The example and numbers are ours.');
 slide('contents','A guide to the examples','Follow one scan from prediction to belief.',
-  'Choose a topic or use the arrow keys. Each lab starts on the slide after its introduction.',[],
+  'Each lab starts from the same two readings. Follow them through a prediction, a message exchange and an exact check.',[],
   'Every experiment opens with the same readings. In the full graph, use Page Up and Page Down to change slides. Escape returns focus to the deck.');
 
 // The position strip uses exactly the coordinates of the finite model.
 slide('scan','01 · The observation','Which track produced the first reading?',
-  'One sensor reports two positions. A track can produce at most one reading, and a reading can have only one source.',[
+  'In this point-target model, each track produces at most one reading per scan. Each reading has one source.',[
   box('scan-picture',72,184,666,347),label('scan-id',97,204,530,'TWO TRACKS · TWO POSSIBLE POSITIONS'),
   ...['Left cell','Right cell'].map((name,i)=>T('cell-'+i,236+308*i,251,156,31,name,18,{align:'center',fontWeight:600})),
   ...['Track 1','Track 2'].flatMap((name,j)=>{
@@ -95,24 +95,24 @@ slide('scan','01 · The observation','Which track produced the first reading?',
   ...r.z.flatMap((z,i)=>[B('reading-'+i,313+z*308,424,4,36,C.rust),
     T('reading-text-'+i,268+z*308,392,94,29,`R${i+1} · ${z.toFixed(2)}`,16,{align:'center',fontWeight:700,color:C.rust})]),
   ...panel('scan-prior',758,184,450,163,'BEFORE THIS SCAN',
-    'Track 1 was probably on the left. The missing 10% is the chance it was absent. Track 2 had a 20% chance of being absent.',C.soft,19),
+    'Track 1 favored the left cell and track 2 favored the right. The missing 10% and 20% are their chances of being absent.',C.soft,19),
   ...panel('scan-options',758,363,450,168,'WHAT COULD EXPLAIN A READING?',
-    'Either track could have moved. A reading could also come from a newly detected target or from clutter, a false alarm.',C.panel,19),
+    'Either track could have moved. A reading could also be clutter (a false alarm) or the first detection of a new target.',C.panel,19),
   ...band('scan-try',550,'<b>Try it next.</b> Put the two readings at the same position. Can the tracker still tell which reading came from track 1?',C.cool)
 ],'The bars show the previous unconditional probabilities at the two cells. The sensor has continuous noise, so it can return a position between the cells. We use reading and measurement interchangeably. R1 and R2 label observations, not the right cell.','pp. 236–243');
-live('scan','scan','Use Next step to follow the green track. At Associate, choose Together and compare the two reading columns.',
+live('scan','scan','Choose Associate, then Together. Compare the two reading columns within each row. Switch to Apart and check track 1 again.',
   'Predicted detection densities for two tracks, readings at 0.30 and 0.62, and the previous state probabilities.',
-  'The curves are the joint density of a detection and its location for each existing track, averaged over the prediction. The area over the real line equals predicted existence times detection probability. The curves are a preview and stay fixed when the reading moves. At equal readings the track gives the two labels equal probability. Update distinguishes detecting a particular reading from existing.');
+  'The curves are the joint density of a detection and its location for each existing track, averaged over the prediction. The area over the real line equals predicted existence times detection probability. The curves are a preview and stay fixed when the reading moves. At Together, the two distinct labels share the same position, so each receives 38.29% from track 1. At Apart, the first reading receives 58.35%. These are three-sweep BP estimates. Update also counts a present but missed track.');
 
 slide('graph','02 · Figure 4, redrawn','Read the factor graph from the outside in.',
-  'The previous scan is summarized on the left. The middle of the graph connects every legacy track to every measurement.',[
+  'The two beliefs on the left summarize the previous scan. In the center, each track connects to both readings.',[
   box('graph-bg',72,184,1136,363),label('previous-label',96,202,160,'PREVIOUS'),
   label('legacy-label',293,202,417,'LEGACY TRACKS'),label('new-label',862,202,313,'POSSIBLE NEW TARGETS',C.blue),
   ...graph(113,190,1050),
   ...band('legend',568,'Circles represent variables. Green squares describe motion and survival. Peach squares score observations or enforce agreement between the two sides.',C.soft,19)
 ],'This is the current time slice of Figure 4 on printed page 242. The two previous beliefs stand in for the earlier slice. Crossed lines are separate edges. Only a square or circle creates a node. Each reading has its own new-target branch.','Figure 4 · p. 242');
 slide('variables','02 · The variables','A missed detection can still leave a track present.',
-  'A legacy track is one carried over from the previous scan. Its state and its measurement assignment answer different questions.',[
+  'A legacy track comes from the previous scan. A zero assignment can mean either absence or a missed detection.',[
   box('state-bg',72,184,534,356),label('state-label',96,203,461,'STATE AND EXISTENCE'),
   equation('state',94,242,488,69,R`y=(x,r),\qquad r\in\{0,1\}`,28),
   T('legacy-meaning',97,333,475,90,`The position ${I('x')} matters when ${I('r=1')}. The variable ${I(R`\underline y^j`)} describes legacy track ${I('j')}.`,21),
@@ -124,20 +124,20 @@ slide('variables','02 · The variables','A missed detection can still leave a tr
   ...band('candidate-not-target',559,`<b>Example.</b> If ${I('a^1=2')}, then ${I('b^2=1')}. Track 2 can take reading 1 or have no reading at all.`,C.cool)
 ],'The zero values have different meanings. Track 1 can be absent or missed when its choice is zero. Reading 1 with a zero owner was not generated by either legacy track. The new-target factor separates birth from clutter.','pp. 236–243');
 slide('teaching-model','02 · The numerical example','Predict motion and survival in two cells.',
-  'The paper uses continuous positions. This example replaces each integral with a sum over two positions and one absent state.',[
+  'This example replaces continuous positions with two cells and combines all absent states into one.',[
   box('prior-bg',72,184,536,353),label('prior-head',96,203,454,'PREVIOUS BELIEFS'),
   equation('discrete-states',90,250,500,56,R`y\in\{\varnothing,L,R\},\quad x_L=0,\quad x_R=1`,23),
   equation('priors',88,324,508,100,R`\begin{aligned}\widetilde f_-^1&=[0.10,\ 0.80,\ 0.10]\\\widetilde f_-^2&=[0.20,\ 0.15,\ 0.65]\end{aligned}`,23),
   T('state-order',98,446,475,75,'Each row gives probabilities in the order absent, left and right.',20),
   box('transition-bg',625,184,583,353),label('trans-head',649,203,498,'TRANSITION PROBABILITIES'),
   equation('transition',638,248,555,126,R`F=\begin{pmatrix}1&0&0\\0.05&0.8075&0.1425\\0.05&0.1425&0.8075\end{pmatrix}`,25),
-  T('matrix-order',652,396,523,104,'Read across a row from an old state to each new one. A track survives with probability 0.95 and, given survival, stays in its cell with probability 0.85.',19),
+  T('matrix-order',652,396,523,104,'Rows are old states and columns are new states. A present track survives with probability 0.95. Given survival, it stays in its cell with probability 0.85.',19),
   box('predict-bg',72,555,1136,88,C.soft),label('predict-head',97,589,309,'PREDICTED TRACK 1'),
   equation('prediction',355,566,812,64,R`\alpha_1=\widetilde f_-^1 F=[0.145,\ 0.66025,\ 0.19475]`,25)
 ],'Rows and columns are ordered absent, left, right. The absent entry aggregates the normalized dummy state density. The probability of moving from left to right is 0.95 times 0.15. An absent legacy candidate stays absent. New detections have separate branches.','Eqs. (54)–(55), (76)–(77)');
 
 slide('weights','02 · Local evidence','Turn a predicted position into a reading weight.',
-  'The sensor reports positions 0.30 and 0.62. Its Gaussian noise has standard deviation 0.35. Detection probability is 0.85.',[
+  'The readings are 0.30 and 0.62. Noise is Gaussian with standard deviation 0.35. A present track is detected with probability 0.85.',[
   box('q-bg',72,184,584,351),label('q-label',96,204,500,'LEGACY TRACK · SCORE EACH CHOICE'),
   equation('q-definition',81,236,566,164,R`q^j(y,a)=\begin{cases}\mathbf1[a=0]&y=\varnothing\\1-p_D&y\ne\varnothing,\ a=0\\p_D L_a(x)/\lambda_c&y\ne\varnothing,\ a>0\end{cases}`,21),
   equation('beta-rule',95,401,530,68,R`\beta_j(a)=\sum_y q^j(y,a)\alpha_j(y)`,21),
@@ -150,7 +150,7 @@ slide('weights','02 · Local evidence','Turn a predicted position into a reading
 ],'For an absent legacy target, the only possible assignment is zero. For a present target, the positive choices have likelihood-ratio weights. The new-target rate already counts detections, so do not multiply by detection probability again. The unit contribution to the new branch when a legacy target owns the reading is the absent state.','Eqs. (72)–(74), (78)–(79)');
 
 slide('association','03 · One exchange','How much does track 1 favor reading 1?',
-  'A message compares one match with all alternatives. The receiving track or reading must agree about that match.',[
+  'The first message is a ratio. Compare the weight for reading 1 with the combined weight of no reading and reading 2.',[
   box('choices-bg',72,184,525,348),label('choices-label',97,205,470,'TRACK 1 · LOCAL WEIGHTS'),
   ...['No reading','Reading 1','Reading 2'].flatMap((name,i)=>{
     const y=265+i*65,color=i===1?C.green:C.blue;
@@ -161,27 +161,27 @@ slide('association','03 · One exchange','How much does track 1 favor reading 1?
   box('claim-bg',615,184,593,348,C.soft),label('ratio-label',640,205,531,'INITIAL MESSAGE · MATCHING ENTRY'),
   equation('initial-rule',633,245,552,90,R`\varphi^{[0]}_{1,1}(1)=\frac{\beta_1(1)}{\beta_1(0)+\beta_1(2)}`,25),
   equation('initial-value',637,348,547,85,R`\approx\frac{${fixed(r.beta[0][1])}}{${fixed(r.beta[0][0])}+${fixed(r.beta[0][2])}}\approx ${fixed(trace.start)}`,24,C.green),
-  T('ratio-note',642,453,529,72,'The other entries scale to 1. This ratio uses full precision and can exceed 1.',19),
-  ...band('correction',552,`The <b>2019 errata</b> correct the scalar initialization on page 232. Summing every nonmatching choice gives the same ratio as the vector rule in equation (29).`,C.cool,19)
+  T('ratio-note',642,453,529,72,'The two nonmatching entries scale to 1. The matching entry is a ratio and can exceed 1.',19),
+  ...band('correction',552,`The <b>2019 errata</b> correct page 232. Including every nonmatching choice gives the ratio implied by equation (29).`,C.cool,19)
 ],'For the selected match, only reading 1 is compatible. For a nonmatch both no reading and reading 2 are compatible. Divide the entire vector by this latter sum. Scaling by a common positive constant preserves the normalized belief. The original scalar expression after (31) omitted the other positive choices. See the authors’ errata, page 1.','p. 232 · Eq. (29) and 2019 errata');
-live('association','pair','Follow the orange arrow. At Reply and Revise, look for the green input and the message left out of the calculation.',
+live('association','pair','Compare Claim and Revise. Why does the ratio rise from 1.2512 to 1.8829? Trace the green reply from reading 2.',
   'Track 1 sends its first ratio to reading 1, using no reading and reading 2 as alternatives.',
-  'The first two steps show messages computed in parallel. Each line in this close-up abbreviates a consistency factor and both its edges. For a reply, the reading uses the competing track. For a revised claim, the track uses the other reading. Only the matching entry is shown, all other entries are one.');
+  'The first two steps show messages computed in parallel. Each line in this close-up abbreviates a consistency factor and both its edges. For a reply, the reading uses the competing track. For a revised claim, the track uses the other reading. The reply discounts the competing alternative in the denominator. The displayed value is the matching entry. All other entries are one.');
 
 
 slide('rules','03 · Inside the association loop','Leave out the neighbor receiving the message.',
-  'Each consistency factor accepts a pair of choices if both sides agree on the match or both agree that it did not occur.',[
+  'The factor accepts two choices only when the track and the reading agree about their match.',[
   box('psi-bg',72,184,1136,98,C.soft),
   equation('psi-rule',87,195,1104,71,R`\Psi^{j,m}(a,b)=\mathbf1\big[(a=m)\Longleftrightarrow(b=j)\big]`,27),
   box('nu-bg',72,300,1136,139),label('nu-head',96,318,820,'FIRST · READING TO TRACK'),
   equation('nu-rule',92,342,1096,79,R`\nu^{[\ell]}_{m,j}(a)\propto\sum_b\Psi^{j,m}(a,b)\,\xi_m(b)\!\prod_{i\ne j}\varphi^{[\ell-1]}_{i,m}(b)`,24),
   box('phi-bg',72,456,1136,139),label('phi-head',96,474,820,'THEN · TRACK TO READING'),
   equation('phi-rule',92,493,1096,87,R`\varphi^{[\ell]}_{j,m}(b)\propto\sum_a\Psi^{j,m}(a,b)\,\beta_j(a)\!\prod_{n\ne m}\nu^{[\ell]}_{n,j}(a)`,24),
-  T('excluded-meaning',75,615,1131,35,'Each product excludes the recipient. Each sum keeps only the choices that satisfy the consistency factor.',17,{color:C.muted})
+  T('excluded-meaning',75,615,1131,35,'Each product excludes the incoming message on the return edge. The consistency factor still applies.',17,{color:C.muted})
 ],'One full sweep updates the four reading-to-track messages in parallel, then the four track-to-reading messages. The nonmatching entries are equal, so a single ratio is sufficient. The two forms are equivalent up to a common scale.','Eqs. (27)–(31) · pp. 232–233');
 
-slide('schedule','03 · The full Figure 4 walkthrough','Walk the graph one message at a time.',
-  'Only the association block repeats. The remaining messages carry the result back to the state variables within this scan.',[
+slide('schedule','03 · The full Figure 4 walkthrough','Follow a message through the graph.',
+  'Only the association block repeats. The return messages carry the result to the state variables.',[
   box('schedule-bg',72,184,723,353),label('schedule-head',97,204,640,'READING 1 SENDS A REPLY TO TRACK 1'),
   ...graph(94,247,678,'nu'),
   T('schedule-hint',99,484,665,40,'The orange path follows one pair. The other pairs update in parallel.',17,{color:C.muted}),
@@ -192,13 +192,13 @@ slide('schedule','03 · The full Figure 4 walkthrough','Walk the graph one messa
   }),
   ...band('watch',559,'<b>Try it next.</b> Choose Associate to revisit the first ratio. Select output 0 to see the two terms in its denominator. Then choose Beliefs to inspect each candidate.',C.soft,19)
 ],'Equation (79) evaluates the new-target branch. Each sweep starts with nu, then calculates phi. Kappa and iota return all incoming consistency messages to q and v respectively. Gamma and varsigma carry those results to the track states. The demonstration uses the single-sensor schedule in Section IX-A.');
-live('schedule','schedule','Choose Next message or jump to a stage. Select a track, a reading and an output entry to see which terms contribute.',
+live('schedule','schedule','Choose Beliefs, then New. Set Expected new detections to zero. What happens to both new candidates and the two legacy tracks?',
   'The first message sends the previous belief for track 1 to its transition factor.',
   'The three default sweeps yield seventeen steps. The selected path is orange and incoming evidence is green. The graph exposes all entries, including the zero association. Try reducing expected new detections to zero. Both new candidates then have zero existence. Escape restores slide focus.');
 
 const candidates=[...r.legacy.map((v,j)=>['Legacy '+(j+1),v,r.exact.legacy[j]]),...r.newTargets.map((v,m)=>['New '+(m+1),v,r.exact.newTargets[m]])];
-slide('beliefs','04 · The result','Existence includes more than one assignment.',
-  'Track 1 could have produced either reading or survived without a detection. Sum its left and right probabilities to find its existence.',[
+slide('beliefs','04 · The result','A track can exist without owning a reading.',
+  'Sum the probabilities of the left and right cells. Each possible location includes a chance of going undetected.',[
   box('outputs',72,184,519,344,C.soft),label('outputs-label',97,204,465,'NORMALIZE ACROSS THREE STATES'),
   equation('legacy-belief',90,250,481,54,R`\widetilde f(\underline y^j)\propto\alpha_j(\underline y^j)\gamma_j(\underline y^j)`,23),
   equation('new-belief',90,321,481,51,R`\widetilde f(\overline y^m)\propto\varsigma_m(\overline y^m)`,23),
@@ -212,12 +212,12 @@ slide('beliefs','04 · The result','Existence includes more than one assignment.
       T('belief-bp-'+i,819,y,173,40,pct(1-v[0]),21,{align:'right',color:C.green,fontWeight:700}),
       T('belief-exact-'+i,1002,y,173,40,pct(1-e[0]),21,{align:'right',color:C.blue,fontWeight:700})];
   }),
-  ...band('belief-boundary',549,`After three sweeps, BP gives track 1 a <b>${pct(r.da.aBeliefs[0][1])}</b> chance of producing reading 1 and a <b>${pct(1-r.legacy[0][0])}</b> chance of existing. The exact column sums over all valid assignments in this model.`,C.cool,19)
+  ...band('belief-boundary',549,`<b>Track 1 after three BP sweeps.</b> Reading 1 (${pct(r.da.aBeliefs[0][1])}), reading 2 (${pct(r.da.aBeliefs[0][2])}) and a missed detection (${pct(trace.miss)}) together give <b>${pct(1-r.legacy[0][0])}</b> existence.`,C.cool,19)
 ],'The table gives probabilities of existing after the scan. The legacy and new state updates are (83)–(86). Each row is a different event, so the four existence probabilities need not sum to one. Exact inference here is for the finite model with its specified prior beliefs, not a measure of real-world accuracy.','Eqs. (81)–(86) · p. 243');
 
 const matches=r.exact.rows.filter(row=>row.a[0]===1);
 slide('exact','04 · An independent check','Count the seven possible assignments.',
-  'Each track has three choices. Two combinations would give the same reading to both tracks, which the model forbids.',[
+  'Three choices per track give nine pairs. Exclude the two conflicts and normalize the seven remaining weights.',[
   box('exact-grid',72,184,595,359),label('exact-head',96,204,540,'TRACK 1 DOWN · TRACK 2 ACROSS'),
   ...['None','Reading 1','Reading 2'].flatMap((n,i)=>[
     T('col-'+i,246+i*135,247,130,31,n,17,{color:C.blue,fontWeight:650,align:'center'}),
@@ -230,15 +230,15 @@ slide('exact','04 · An independent check','Count the seven possible assignments
   box('sum-bg',686,184,522,359,C.soft),label('sum-head',711,204,460,'WHEN DOES TRACK 1 OWN READING 1?'),
   T('sum-why',711,256,469,90,'Read across the middle row. Track 2 either has no reading or takes reading 2.',21),
   equation('sum',702,357,489,76,R`${matches.map(row=>fixed(row.probability)).join('+')}\approx ${pct(r.exact.aBeliefs[0][1]).replace('%',R`\%`)}`,23),
-  T('sum-meaning',711,449,464,67,'The other five valid cells describe different choices for track 1.',19),
-  ...band('exact-note',560,'<b>Try it next.</b> Pick any valid cell. Follow its weight through normalization, then compare its row total with BP as you increase the sweep count.',C.cool,19)
+  T('sum-meaning',711,449,464,67,'The other five valid cells give track 1 either reading 2 or no reading.',19),
+  ...band('exact-note',560,'<b>Try it next.</b> Choose the top row for no reading. Can the BP estimate settle without reaching the exact row sum?',C.cool,19)
 ],'The seven joint weights are products of the two beta and two xi entries consistent with the chosen track assignments. Normalize by their sum. Each unclaimed reading includes both new-target and clutter contributions. The middle row gives an association probability, distinct from track existence.','Eq. (80) · p. 243');
-live('exact','exact','Choose a cell and use Next step. At Compare, change the sweep count and watch which result stays fixed.',
+live('exact','exact','Choose Compare, then a top-row cell. Change BP sweeps from 1 to 12. Does the gap to the exact probability vanish?',
   'A three-by-three grid lists seven valid joint assignments and two conflicts.',
-  'The tuple gives the choices of tracks 1 and 2, respectively. For the default selection both readings are assigned. Select a different row to change the marginal event. More BP iterations need not reduce the discrepancy monotonically.');
+  'The tuple gives the choices of tracks 1 and 2, respectively. For the default selection both readings are assigned. Select a different row to change the marginal event. The top row is the event that track 1 produces no reading. Its exact probability is 26.89%. At sweep 1 BP gives 26.06%, and by sweep 12 it settles near 28.79%. The gap need not shrink as the messages settle.');
 
 slide('next-scan','05 · Across time','Retained candidates enter the next scan together.',
-  'The algorithm carries the updated beliefs forward. It does not send messages backward through earlier scans.',[
+  'This filtering schedule passes the updated beliefs forward. Earlier scans stay fixed.',[
   box('legacy-bg',72,184,535,163),label('legacy-box',98,206,459,'UPDATED LEGACY TRACKS'),
   equation('legacy-outputs',97,248,482,70,R`\widetilde f(\underline y_k^1),\quad\widetilde f(\underline y_k^2)`,28),
   box('new-bg',72,366,535,163),label('new-box',98,388,459,'POSSIBLE NEW TARGETS',C.blue),
@@ -246,21 +246,21 @@ slide('next-scan','05 · Across time','Retained candidates enter the next scan t
   T('forward-arrow',608,326,96,79,'→',44,{color:C.green,align:'center'}),
   box('next-tint',705,184,503,345,C.soft),label('next-title',731,206,442,'PREDICT EACH RETAINED TRACK'),
   equation('next-states',721,256,470,89,R`\alpha_{k+1}^j(y')=\sum_y f(y'\mid y)\widetilde f_k^j(y)`,21),
-  T('next-explain',731,378,450,121,'Both groups become legacy candidates. They use the same motion and survival model at the next scan.',21),
+  T('next-explain',731,378,450,121,'Every retained candidate becomes a legacy track. Apply the same motion and survival model to each.',21),
   ...band('declaration',552,'A tracker can declare likely targets and prune unlikely ones using existence thresholds. We keep all four candidates visible in this example.',C.cool,19)
 ],'Section IX-A6 describes declaration, estimation and pruning. A new candidate is a hypothesis, not a confirmed target. Without pruning these four candidates provide the four legacy inputs to the following scan. The equation uses the finite-state approximation of the demo.','pp. 236–237, 243–244');
 slide('scalability','05 · Takeaways','Local messages replace a global assignment sum.',
-  'The two-track example lets us enumerate the answer. Larger problems have many more joint choices.',[
+  'Two tracks and two readings give seven valid assignments. Four of each already give 209.',[
   ...panel('local',72,184,556,333,'WORK PER ASSOCIATION SWEEP',
-    'A pair sends a ratio in each direction. Reusing shared sums makes each sweep proportional to the number of track–reading pairs.',C.soft,22),
+    `Each pair sends a ratio in both directions. Reuse shared sums across ${I('n_p')} tracks and ${I('n_m')} readings.`,C.soft,22),
   equation('pair-cost',90,401,518,80,R`O(n_p n_m)\quad\text{per sweep}`,27),
   ...panel('limits',647,184,561,333,'WHAT THE COST LEAVES OUT',
     'More sweeps cost more time. Predicting states and evaluating likelihoods also take work.<br><br>On this graph, a loop can leave a gap between a stable BP estimate and the exact probability.',C.panel,21),
   ...band('takeaway',539,'<b>Keep the questions separate.</b> Which reading belongs to a track? Does the track exist? Where could it be? The graph connects all three through the local factors.',C.cool,20)
-],'The work estimate assumes the scalar ratio implementation with shared sums and positive denominators. It covers the association sweep, not the entire tracker or the illustrative exact reference. Particle counts, gating and the state model affect total cost.','Section VI-B · pp. 232–234');
+],'For four tracks and four readings, count assignments with zero through four matches. The counts are 1, 16, 72, 96 and 24. The work estimate assumes the scalar ratio implementation with shared sums and positive denominators. It covers the association sweep, not the entire tracker or the illustrative exact reference. Particle counts, gating and the state model affect total cost.','Section VI-B · pp. 232–234');
 
 slide('references','Sources and scope','Read Figure 4 alongside the authors’ correction.',
-  'The paper supplies the factor graph and update rules. The two-cell model, parameter values and numerical results are teaching examples.',[
+  'The paper supplies the graph and update rules. The two cells, numerical inputs and results belong to this example.',[
   box('paper-panel',72,184,1136,207),
   T('paper-title',98,207,1078,46,'Message Passing Algorithms for Scalable Multitarget Tracking',28,{fontFamily:serif,fontWeight:700,link:paperURL}),
   T('authors',98,267,1068,36,'Florian Meyer, Thomas Kropfreiter, Jason L. Williams, Roslyn A. Lau, Franz Hlawatsch, Paolo Braca and Moe Z. Win.',18),
@@ -299,7 +299,7 @@ const first=deck.slides[0].elements;
 first.push(
   T('claim',72,190,617,65,'Which track produced',47,{fontFamily:serif,fontWeight:700,lineHeight:1.13}),
   T('cover-answer',72,248,617,65,'the first reading?',47,{fontFamily:serif,fontWeight:700,lineHeight:1.13,color:C.green}),
-  T('cover-copy',74,344,574,110,'Start with two uncertain tracks and two sensor readings. Follow one message, then check its effect against all seven possible assignments.',22,{color:C.muted}),
+  T('cover-copy',74,344,574,110,'Two tracks compete for two readings. Follow their messages and check the resulting probabilities against all seven valid assignments.',22,{color:C.muted}),
   ...[['01','Follow a scan','scan'],['02','Trace a message','association'],['03','Check the result','exact']].flatMap(([n,copy,id],j)=>{
     const x=72+[0,193,407][j],w=[178,199,196][j];
     return [box('chapter-'+j,x,467,w,91,[C.soft,C.cool,C.soft][j]),

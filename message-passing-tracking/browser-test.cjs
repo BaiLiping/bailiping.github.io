@@ -71,6 +71,8 @@ const close=(a,b,tolerance=.00006)=>assert.ok(Math.abs(a-b)<tolerance,`${a} != $
     for(const n of [1,3,12]){
      await f.locator('#iterations').selectOption(String(n));await checkGuided(f);
      assert.match(await f.locator('.grid-key').textContent(),/Exact 52.18%/);
+     assert.equal(await f.locator('[data-sweep]').count(),12);
+     assert.equal(await f.locator('[data-sweep="'+n+'"]').getAttribute('r'),'5');
      assert.ok((await f.locator('.grid-key').textContent()).includes('BP '+(100*M.run({iterations:n}).da.aBeliefs[0][1]).toFixed(2)+'%'));
     }
    }

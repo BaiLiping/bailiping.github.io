@@ -92,3 +92,18 @@ test('Independent integer-weight enumeration reproduces all 32 example weights a
     for(const state of [0,1])close(model.beliefs[v][state],sums[i][state]/135840);
   }
 });
+test('Conditional rows remove the lamp bias from unknown sensors',()=>{
+  for(const p of [{},{a:0,b:1,q:.99},{a:.32,b:.76,q:.54}]){
+    const r=BP.run({...p,conditional:true});
+    for(const f of ['D','E'])assert.deepEqual(r.messages[f+'>x3'].values,[1,1]);
+    close(r.exact.z,1);
+    assert.ok(r.maxError<1e-12);
+    r.messages['C>x3'].values.forEach((v,i)=>close(r.beliefs.x3[i],v));
+    for (const [i,row] of BP.run(p).exact.rows.entries()) {
+      // Divide the original joint weights by both lamp-specific row sums.
+      close(r.exact.rows[i].weight,row.weight/(row.x.x3?15:12));
+    }
+  }
+  close(BP.run({conditional:true}).beliefs.x3[1],.528);
+  close(BP.run().beliefs.x3[1],7.92/13.584);
+});

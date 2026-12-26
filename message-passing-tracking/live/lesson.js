@@ -8,19 +8,19 @@ window.TrackingLesson=(()=>{
   let title,description,equation,rows,headers,vector,labels=Y,footer,note,source,domain='State',output;
   if(id==='prior'){
    title=`Previous track ${j+1} → transition factor`;
-   description='Start with the previous belief. The three entries give probabilities for absence, the left cell and the right cell.';
+   description='Before this scan, how likely was each state? The three probabilities sum to one.';
    equation=R`\widetilde f_-^{${j+1}}(y_-)\approx p(y_-\mid z_{1:k-1})`;
-   vector=M.priors[j];headers=['Previous state','Probability'];rows=vector.map((v,y)=>[T(Y[y]),fmt(v)]);note='State order: absent, left cell, right cell. All numbers in this demo are chosen teaching data.';source='Fig. 4; before Eq. (76)';
+   vector=M.priors[j];headers=['Previous state','Probability'];rows=vector.map((v,y)=>[T(Y[y]),fmt(v)]);note='The states are absent, left and right. The two-cell model uses illustrative data.';source='Fig. 4 · before Eq. (76)';
   }else if(id==='predict'){
    title=`Transition factor → legacy state ${j+1}`;
    description='For each destination state, sum over all previous states. A track that disappears adds to the absent state.';
    equation=R`${alpha}(y)=\sum_{y_-}f^{${j+1}}(y\mid y_-)\widetilde f_-^{${j+1}}(y_-)`;
-   headers=['Old state','Prior','Transition','Product'];rows=M.priors[j].map((v,y)=>[T(Y[y]),fmt(v),fmt(M.transition[y][entry]),fmt(v*M.transition[y][entry])]);vector=r.alpha[j];footer=['SUM',fmt(vector[entry])];note='Survival = 0.95. A surviving target stays in its cell with probability 0.85; otherwise it switches cells.';source='Eqs. (76)–(77)';
+   headers=['Old state','Prior','Transition','Product'];rows=M.priors[j].map((v,y)=>[T(Y[y]),fmt(v),fmt(M.transition[y][entry]),fmt(v*M.transition[y][entry])]);vector=r.alpha[j];footer=['SUM',fmt(vector[entry])];note='Survival is 95%. Given survival, a target stays in its cell with probability 85% and switches with probability 15%.';source='Eqs. (76)–(77)';
   }else if(id==='copy'){
    title=`Legacy state ${j+1} → local factor`;
    description='A variable multiplies its other incoming messages. Here there is only the prediction, so it passes through unchanged.';
    equation=R`\mu_{\underline y^{${j+1}}\to ${Q}}(y)=${alpha}(y)`;
-   vector=r.alpha[j];headers=['State','Incoming prediction','Outgoing'];rows=vector.map((v,y)=>[T(Y[y]),fmt(v),fmt(v)]);note=`Exclude ${T(gamma)} from ${T(Q)} to avoid counting the current readings twice.`;source='Fig. 4; SPA variable rule';
+   vector=r.alpha[j];headers=['State','Incoming prediction','Outgoing'];rows=vector.map((v,y)=>[T(Y[y]),fmt(v),fmt(v)]);note=`Exclude ${T(gamma)} from ${T(Q)} to avoid counting the current readings twice.`;source='Fig. 4 · SPA variable rule';
   }else if(id==='beta'){
    title=`Local factor → target association ${j+1}`;
    description='Hold one association choice fixed and sum out state and existence. This creates a weight for each possible measurement.';
@@ -28,7 +28,7 @@ window.TrackingLesson=(()=>{
    labels=['0','1','2'];domain='Association';vector=r.beta[j];headers=['State',T(alpha),T(Q),'Product'];rows=r.alpha[j].map((w,y)=>[T(Y[y]),fmt(w),fmt(r.q[j][y][entry]),fmt(w*r.q[j][y][entry])]);footer=['SUM',fmt(vector[entry])];note='Entry 0 covers both absence and a missed detection. Entries 1 and 2 name the readings. These weights can exceed one.';source='Eq. (78)';
   }else if(id==='xi'){
    title=`New-target factor → measurement association ${m+1}`;
-   description='Sum over the possible new target. No prior message enters this leaf; its identity message is 1.';
+   description='Sum over new-target states. The factor already includes the location prior, so the leaf sends ones.';
    equation=R`${xi}(b)=\sum_{\bar y}v^{${m+1}}(\bar y,b)`;
    labels=['0','1','2'];domain='Association';vector=r.xi[m];headers=['New state','Local factor','Contribution'];rows=r.v[m].map((row,y)=>[T(Y[y]),fmt(row[entry]),fmt(row[entry])]);footer=['SUM',fmt(vector[entry])];note='Entry 0 allows clutter or a new target. Entries 1 and 2 assign this reading to a legacy track, so the new target must be absent.';source='Eqs. (73)–(74), (79)';
   }else if(['initial','phi','nu'].includes(id)){
@@ -42,8 +42,8 @@ window.TrackingLesson=(()=>{
    headers=[T(toB?'a':'b'),T(local),T(otherLabel),T(R`\Psi`),'Product'];
    rows=base.map((w,s)=>{const valid=toB?M.psi(j,m,s,entry):M.psi(j,m,entry,s);return [s,fmt(w),fmt(other[s]),valid,fmt(w*other[s]*valid)];});
    labels=['0','1','2'];domain=toB?'Output b':'Output a';vector=detail.values;footer=['RAW SUM',fmt(detail.raw[entry])];
-   note=`Divide the raw sum ${fmt(detail.raw[entry])} by ${fmt(detail.scale)} to get ${fmt(vector[entry])}. `+(id==='initial'?'The divisor includes no reading and the other reading, as required by the 2019 correction.':`Leave out ${T(P)} and use the other ${toB?'reading':'track'}’s message.`);
-   source=id==='initial'?'Eq. (29) · 2019 errata':toB?'Eq. (27); normalized as in §VI-B':'Eq. (28); normalized as in §VI-B';
+   note=`Divide the raw sum ${fmt(detail.raw[entry])} by ${fmt(detail.scale)} to get ${fmt(vector[entry])}. `+(id==='initial'?'The divisor includes no reading and the other reading, as required by the 2019 correction.':`Apply ${T(P)}, excluding the reply from ${toB?'reading '+(m+1):'track '+(j+1)}.`);
+   source=id==='initial'?'Eq. (29) · 2019 errata':toB?'Eq. (27) · §VI-B scaling':'Eq. (28) · §VI-B scaling';
   }else if(id==='kappa'||id==='iota'){
    const aSide=id==='kappa';vector=aSide?r.da.kappa[j]:r.da.iota[m];labels=['0','1','2'];domain='Entry';
    title=aSide?`Target association ${j+1} → local factor`:`Measurement association ${m+1} → new-target factor`;
@@ -64,7 +64,7 @@ window.TrackingLesson=(()=>{
    description='Normalize across absent, left and right states. Sum the two present-state entries to obtain existence probability.';
    equation=old?R`\widetilde f(\underline y^{${j+1}})\propto ${alpha}(y)${gamma}(y)`:R`\widetilde f(\overline y^{${m+1}})\propto ${zeta}(\bar y)`;
    headers=['State','Raw weight','BP','Exact'];rows=post.map((w,y)=>[T(Y[y]),fmt(prior[y]*update[y]),fmt(w),fmt(exact[y])]);footer=['Existence', '—',fmt(1-post[0]),fmt(1-exact[0])];
-   note=`The existence estimates differ by ${fmt(100*Math.abs(post[0]-exact[0]))} percentage points. More sweeps can stabilize messages while leaving a gap.`;source='Eqs. (83)–(86); exact check over 7 matchings';
+   note=`BP and enumeration differ by ${fmt(100*Math.abs(post[0]-exact[0]))} percentage points in existence. ${old?"A missed target can still be present.":r.p.birth?"Set expected new detections to zero.":"With no new detections, this candidate must be absent."}`;source='Eqs. (83)–(86) · 7 matchings';
   }
   output=labels.map((label,i)=>({label:T(label),value:fmt(vector[i])}));
   return {title,description,equation:T(equation),table:table(headers,rows,footer),vector:output,note,source,domain,labels,normalized:id==='prior'||id==='predict'||id==='copy'||id==='belief'};

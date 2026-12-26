@@ -20,12 +20,12 @@ The first four groups cover probability, projection, weighted least squares and 
 
 - Scalar fusion compares equivalent mean formulas for a direct observation.
 - Bayes compares a two-component prior and a Gaussian with the same prior mean and variance.
-- Projection relates minimum expected error to zero error–innovation covariance.
+- Projection compares the best affine risk with the risk of conditional expectation. With two-point errors of variances 4 and 1, all four innovations identify the prior error. At equal variances, zero innovation is ambiguous.
 - Geometry shows the measurement normal, correction and covariance ellipses.
 - Weighted least squares shows a Newton step. The default variance 0.5625 equals the square of the scalar lab’s sensor standard deviation 0.75.
 - Variational updating separates the mean and variance terms of the Gaussian KL gap.
 - Elimination compares the batch solution, filtering, and Rauch–Tung–Striebel smoothing.
-- Numerical forms compare covariance, information, Joseph and QR updates with simulated rounding. The reference is a double-precision covariance calculation.
+- Numerical forms compare covariance, information, Joseph and QR updates with simulated rounding. Select **Stress case** to compare six-digit rounding at a prior condition number of ten million. The reference is a double-precision covariance calculation.
 - Tracking brings prediction and correction together over 14 time steps.
 
 ## Editing and verification
@@ -38,7 +38,7 @@ node --test kalman-filter-derivations/tests/*.test.cjs
 node kalman-filter-derivations/tests/browser-smoke.cjs
 ```
 
-The browser checks use Playwright with Chromium. Set PLAYWRIGHT_CHANNEL=chrome to use installed Chrome, KALMAN_QA_DIR to select a scratch directory, and KALMAN_UPDATE_FALLBACKS=1 to refresh the three print figures when changing the renderers.
+The browser checks use Playwright with Chromium. Set PLAYWRIGHT_CHANNEL=chrome to use installed Chrome, KALMAN_QA_DIR to select a scratch directory, and KALMAN_UPDATE_FALLBACKS=1 to refresh the eight print figures when changing the renderers.
 
 - Edit the slides and live mappings in `bento-deck.mjs`, the equation sheets in `math-review.mjs`, the group catalogue and order in `family-guide.mjs`, and the cover and comparison in `visual-polish.mjs`.
 - `visual.css` and `deck-ui.js` handle presentation styling, portrait layout, navigation and browser print. `index.html` is generated. The legacy presentation stays separate.

@@ -210,8 +210,8 @@ function overviewSlide() {
 
 function modelSlide() {
   const elements = [
-    ...heading('Shared setup · experiment introduction', 'The model and the common recursion', 'Start with a Gaussian state. The initial state and all process and sensor noises are mutually independent.', C.green),
-    ...panel('model-dynamics', 72, 180, 354, 176, 'LINEAR–GAUSSIAN MODEL', mathLines(
+    ...heading('Shared setup · experiment introduction', 'How much weight should one reading get?', 'Start with a Gaussian state. The initial state and all process and sensor noises are mutually independent.', C.green),
+    ...panel('model-dynamics', 72, 180, 354, 190, 'LINEAR–GAUSSIAN MODEL', mathLines(
       tex`x_k = F_k x_{k-1} + B_k u_k + w_k`,
       tex`z_k = H_k x_k + v_k`,
       `${tex`w_k \sim \mathcal{N}(0,Q_k)`}, ${tex`v_k \sim \mathcal{N}(0,R_k)`}`,
@@ -219,13 +219,13 @@ function modelSlide() {
     ), {
       accent: C.green, fill: C.greenSoft, stroke: C.green, fontFamily: SERIF, fontSize: 16, lineHeight: 1.28
     }),
-    ...panel('model-predict', 463, 180, 354, 176, 'PREDICT', mathLines(
+    ...panel('model-predict', 463, 180, 354, 190, 'PREDICT', mathLines(
       tex`m_k^- = F_k m_{k-1}^+ + B_k u_k`,
       tex`P_k^- = F_k P_{k-1}^+ F_k^\mathsf{T} + Q_k`
     ), {
       accent: C.blue, fill: C.blueSoft, stroke: C.blue, fontFamily: SERIF, fontSize: 20, lineHeight: 1.65
     }),
-    ...panel('model-correct', 854, 180, 354, 176, 'CORRECT', mathLines(
+    ...panel('model-correct', 854, 180, 354, 190, 'CORRECT', mathLines(
       tex`\nu_k = z_k - H_k m_k^-`,
       tex`S_k = H_k P_k^- H_k^\mathsf{T} + R_k`,
       tex`K_k = P_k^- H_k^\mathsf{T} S_k^{-1}`,
@@ -300,10 +300,10 @@ function scalarLiveSlide() {
     text('live-eyebrow', 74, 37, 870, 21, 'SHARED MODEL · LIVE EXPERIMENT', {
       fontSize: 10, fontFamily: MONO, fontWeight: 900, color: C.green, letterSpacing: 1.45
     }),
-    text('live-title', 74, 66, 1050, 48, 'Make the common posterior move.', {
+    text('live-title', 74, 66, 1050, 48, 'How much weight should one reading get?', {
       fontSize: 36, fontFamily: SERIF, fontWeight: 700, lineHeight: 1.05
     }),
-    text('live-prompt', 74, 116, 1080, 28, 'Swap the two standard deviations. The posterior mean moves closer to the more precise source.', {
+    text('live-prompt', 74, 116, 1080, 28, 'Choose Swap uncertainty. The gain falls from 0.764 to 0.236 while the posterior standard deviation stays fixed.', {
       fontSize: 15, color: C.muted
     }),
     ...scalarFallback(),
@@ -359,9 +359,9 @@ function bayesSlide() {
     formula: texBlock`p_k^-(x)=\int p(x\mid x')p_{k-1}^+(x')\,dx' \qquad p_k^+(x)\propto p(z_k\mid x)p_k^-(x)`,
     leftTitle: 'ONE OPERATION · THREE ALGEBRAIC VIEWS',
     leftBody: '<b>Completing the square</b> reads off mean and covariance.<br><br><b>Information form</b> adds quadratic coefficients.<br><br><b>Joint conditioning</b> reads the conditional Gaussian blocks.',
-    rightTitle: 'WHAT HAS BEEN CONSOLIDATED',
-    rightBody: '<b>HMM forward recursion</b> and recursive Bayesian filtering use the same predict–update schedule.<br><br><b>GP conditioning</b> uses the same Gaussian identity; an arbitrary GP need not have a finite Markov realization.',
-    note: 'Distinctive output: the entire posterior—not only a point estimate. Under the stated model this is the exact Bayesian filter.',
+    rightTitle: 'RELATED MODELS',
+    rightBody: '<b>HMM forward recursion</b> and recursive Bayesian filtering use the same predict–update schedule.<br><br><b>GP conditioning</b> uses the same Gaussian identity; only some Gaussian processes admit a finite Markov representation.',
+    note: 'The Gaussian posterior gives both the conditional mean and the uncertainty around it.',
     accent: C.green,
     soft: C.greenSoft,
     notes: 'Introduce Bayes as distribution computation. Completing the square, information addition, and Gaussian conditioning are algebraic views of one posterior. Emphasize the model boundary: exactness comes from linear–Gaussian closure.'
@@ -397,10 +397,10 @@ function leastSquaresSlide() {
     subtitle: 'Penalize disagreement with the prediction and observation, each weighted by inverse uncertainty.',
     formula: texBlock`\phi(x)=\tfrac12\lVert x-m^-\rVert_{(P^-)^{-1}}^2+\tfrac12\lVert z-Hx\rVert_{R^{-1}}^2`,
     leftTitle: 'STATISTICAL INTERPRETATIONS',
-    leftBody: '<b>MAP:</b> this is the negative Gaussian log posterior; its mode equals its mean.<br><br><b>BLUE:</b> the same generalized least-squares algebra applies to independent unbiased observations of a fixed state—but the experiment differs.',
-    rightTitle: 'ALGORITHMS · NOT NEW PRINCIPLES',
+    leftBody: '<b>MAP:</b> the cost equals the negative Gaussian log posterior up to a constant. Mean and mode coincide.<br><br><b>BLUE:</b> the same algebra combines unbiased observations of a fixed state with uncorrelated errors.',
+    rightTitle: 'SOLVING THE SYSTEM',
     rightBody: `<b>RLS</b> updates the normal equations as observations arrive; the static case has ${tex`F=I`} and ${tex`Q=0`}.<br><br><b>Square-root / QR</b> solves the whitened system without forming its normal matrix.`,
-    note: 'BLUE requires a random unbiased observation of a fixed state. A fixed Bayesian prior mean is not unbiased for every possible state.',
+    note: 'A prior mean is fixed before the observation. Treating it as a noisy unbiased measurement requires a different experiment.',
     accent: C.rust,
     soft: C.rustSoft,
     notes: 'Frame least squares as state-vector optimization. Separate the MAP experiment from the BLUE experiment even though their linear algebra matches. Reserve RLS and QR for implementation, not additional derivation families.'
@@ -415,11 +415,11 @@ function klSlide() {
     title: 'KL variational updating',
     subtitle: 'Penalize departure from the prior while rewarding densities that explain the new observation.',
     formula: texBlock`q_\star=\underset{q\ge 0,\;\int q=1}{\operatorname{arg\,min}}\left\{D_{\mathrm{KL}}(q\Vert p^-)+\mathbb{E}_q[-\log p(z\mid x)]\right\}`,
-    leftTitle: 'DIFFERENT FROM LEAST SQUARES',
-    leftBody: 'Least squares varies a state or mean. This problem varies the <b>full density</b>, including covariance.<br><br>In the Gaussian reduction, the entropy term determines covariance instead of collapsing the answer to a point.',
-    rightTitle: 'WHAT HAS BEEN CONSOLIDATED',
-    rightBody: '“Minimum surprise” and relative-entropy language belong here only when the objective or constraints are explicit.<br><br>The displayed likelihood-loss objective recovers Bayes exactly; related maximum-entropy formulations use constraints.',
-    note: 'Minimizing KL to the prior alone returns the prior. The likelihood/loss—or a specified observation constraint—is indispensable.',
+    leftTitle: 'OPTIMIZE A DENSITY',
+    leftBody: 'Vary the <b>whole density</b>. In the Gaussian case, optimize its mean and covariance.<br><br>The entropy term prevents collapse. The optimum balances entropy against the curvature of the log posterior.',
+    rightTitle: 'RELATED MODELS',
+    rightBody: 'With negative log likelihood as the loss, minimizing the objective gives the exact posterior.<br><br>A different loss changes the update. A restricted family can also exclude the true posterior.',
+    note: 'Remove the likelihood term and the optimum is the prior. Only the data term introduces the new reading.',
     accent: C.violet,
     soft: C.violetSoft,
     notes: 'State the optimization variable clearly: a whole density. Derive the exact minimizer by rewriting the objective as KL to the posterior plus a constant. Correct the common misconception that KL-to-prior alone performs an update.'
@@ -453,7 +453,7 @@ function equationSheetSlide({ id, family, title, context, panels, accent, soft, 
 function bayesEquationsSlide() {
   return equationSheetSlide({
     id: 'bayes-equations', family: 'Family 01', title: 'Gaussian Bayes · equations',
-    context: `One correction: ${tex`x\sim\mathcal{N}(m^-,P^-)`}, ${tex`z=Hx+v`}, ${tex`v\sim\mathcal{N}(0,R)`}, independent; ${tex`P^-\succ0`} and ${tex`R\succ0`}.`,
+    context: `For ${tex`z=Hx+v`}, assume independent ${tex`x\sim\mathcal{N}(m^-,P^-)`} and ${tex`v\sim\mathcal{N}(0,R)`} with ${tex`P^-\succ0`} and ${tex`R\succ0`}.`,
     accent: C.green, soft: C.greenSoft,
     panels: [
       { title: 'Multiply Gaussian factors', body: mathParagraphs(
@@ -487,7 +487,7 @@ function bayesEquationsSlide() {
 function mseEquationsSlide() {
   return equationSheetSlide({
     id: 'mse-equations', family: 'Family 02', title: 'Minimum-MSE estimation · equations',
-    context: `Let ${tex`e^-=x-m^-`}, ${tex`\nu=z-Hm^-`}, ${tex`S=HP^-H^\mathsf{T}+R`}; ${tex`e^-`} and ${tex`v`} are zero-mean and uncorrelated, and ${tex`S\succ0`}.`,
+    context: `Let ${tex`e^-=x-m^-`}, ${tex`\nu=z-Hm^-`} and ${tex`S=HP^-H^\mathsf{T}+R\succ0`}. Assume ${tex`e^-`} and ${tex`v`} have zero mean and zero cross-covariance.`,
     accent: C.blue, soft: C.blueSoft,
     panels: [
       { title: 'Error for an arbitrary gain', body: mathParagraphs(
@@ -515,7 +515,7 @@ function mseEquationsSlide() {
 function leastSquaresEquationsSlide() {
   return equationSheetSlide({
     id: 'least-squares-equations', family: 'Family 03', title: 'Weighted least squares · equations',
-    context: `One correction: ${tex`x\sim\mathcal{N}(m^-,P^-)`}, ${tex`z=Hx+v`}, ${tex`v\sim\mathcal{N}(0,R)`}, independent; ${tex`P^-\succ0`} and ${tex`R\succ0`}.`,
+    context: `For ${tex`z=Hx+v`}, assume independent ${tex`x\sim\mathcal{N}(m^-,P^-)`} and ${tex`v\sim\mathcal{N}(0,R)`} with ${tex`P^-\succ0`} and ${tex`R\succ0`}.`,
     accent: C.rust, soft: C.rustSoft,
     panels: [
       { title: 'Objective', body: mathParagraphs(
@@ -552,7 +552,7 @@ function leastSquaresEquationsSlide() {
 function klEquationsSlide() {
   return equationSheetSlide({
     id: 'kl-equations', family: 'Family 04', title: 'KL variational updating · equations',
-    context: `One correction: ${tex`x\sim\mathcal{N}(m^-,P^-)`}, ${tex`z=Hx+v`}, ${tex`v\sim\mathcal{N}(0,R)`}, independent; optimize over ${tex`q\ge0`} with ${tex`\int q=1`}.`,
+    context: `For ${tex`z=Hx+v`} with independent Gaussian state and noise, optimize over densities ${tex`q\ge0`} with ${tex`\int q=1`}.`,
     accent: C.violet, soft: C.violetSoft,
     panels: [
       { title: 'Optimize over densities', body: mathParagraphs(
@@ -612,8 +612,8 @@ function geometryLiveSlide() {
     notes: 'The geometry experiment mounts automatically. Rotate H, increase R, and vary ρ. Relate the gain vector to the state–innovation cross-covariance. Press Escape to return focus to Bento; Page Up returns to the minimum-MSE introduction.',
     elements: [
       text('live-eyebrow', 74, 37, 870, 21, 'MINIMUM-MSE · LIVE EXPERIMENT', { fontSize: 10, fontFamily: MONO, fontWeight: 900, color: C.blue, letterSpacing: 1.45 }),
-      text('live-title', 74, 66, 1050, 48, 'Rotate the measurement. Watch uncertainty contract.', { fontSize: 34, fontFamily: SERIF, fontWeight: 700, lineHeight: 1.05 }),
-      text('live-prompt', 74, 116, 1080, 28, `Vary ${tex`H`}, ${tex`R`}, and correlation. Cross-covariance decides how scalar evidence spreads through the state.`, { fontSize: 15, color: C.muted }),
+      text('live-title', 74, 66, 1050, 48, 'Why can a reading of x change y?', { fontSize: 34, fontFamily: SERIF, fontWeight: 700, lineHeight: 1.05 }),
+      text('live-prompt', 74, 116, 1080, 28, `Set the angle to ${tex`0^\circ`}. Move the correlation through zero. The second gain component changes sign.`, { fontSize: 15, color: C.muted }),
       ...geometryFallback(),
       shape('live-demo-mount', 'rect', LIVE_BOUNDS.x, LIVE_BOUNDS.y, LIVE_BOUNDS.width, LIVE_BOUNDS.height, { fill: 'rgba(255,255,255,0)', stroke: 'rgba(255,255,255,0)', strokeWidth: 0, opacity: 0 }),
       ...chrome('Minimum-MSE · live', C.blue)
@@ -623,8 +623,8 @@ function geometryLiveSlide() {
 
 function graphsSlide() {
   return equationSheetSlide({
-    id: 'graphs', family: 'Computational notes', title: 'Gaussian elimination · the computational form',
-    context: `${tex`a\sim\mathcal{N}(m_a,P_a)`}, ${tex`b=Fa+w`}, ${tex`z=Hb+v`}; independent ${tex`w\sim\mathcal{N}(0,Q)`}, ${tex`v\sim\mathcal{N}(0,R)`}, with ${tex`P_a,Q,R\succ0`}.`,
+    id: 'graphs', family: 'Computational notes', title: 'Eliminating the previous state',
+    context: `For ${tex`b=Fa+w`} and ${tex`z=Hb+v`}, take independent ${tex`a\sim\mathcal{N}(m_a,P_a)`}, ${tex`w\sim\mathcal{N}(0,Q)`} and ${tex`v\sim\mathcal{N}(0,R)`} with ${tex`P_a,Q,R\succ0`}.`,
     accent: C.gold, soft: C.goldSoft,
     panels: [
       { title: 'Write the joint canonical Gaussian', body: mathParagraphs(
@@ -653,7 +653,7 @@ function graphsSlide() {
 
 function implementationsSlide() {
   const elements = [
-    ...heading('Numerical forms · experiment introduction', 'Numerical forms and control duality', 'The estimator is fixed. Arithmetic path, conditioning, and factorization determine numerical behavior.', C.violet),
+    ...heading('Numerical forms · experiment introduction', 'What changes when arithmetic is rounded?', 'The estimator is fixed. Arithmetic path, conditioning, and factorization determine numerical behavior.', C.violet),
     ...panel('impl-qr', 72, 184, 552, 300, 'SQUARE ROOT / QR', mathParagraphs(
       tex`P^-=L_pL_p^\mathsf{T},\qquad R=L_rL_r^\mathsf{T}`,
       tex`A=\begin{bmatrix}L_p^{-1}\\L_r^{-1}H\end{bmatrix},\qquad b=\begin{bmatrix}L_p^{-1}m^-\\L_r^{-1}z\end{bmatrix}`,
@@ -726,7 +726,7 @@ function precisionLiveSlide() {
     notes: 'The finite-precision experiment mounts automatically. Raise the condition number and reduce significant digits. Compare error, symmetry, and minimum eigenvalue for each formulation. Press Escape to return focus to Bento; Page Up returns to the implementation introduction.',
     elements: [
       text('live-eyebrow', 74, 37, 870, 21, 'NUMERICAL FORMS · LIVE EXPERIMENT', { fontSize: 10, fontFamily: MONO, fontWeight: 900, color: C.violet, letterSpacing: 1.45 }),
-      text('live-title', 74, 66, 1050, 48, 'Stress the arithmetic, not the estimator.', { fontSize: 35, fontFamily: SERIF, fontWeight: 700, lineHeight: 1.05 }),
+      text('live-title', 74, 66, 1050, 48, 'What changes when arithmetic is rounded?', { fontSize: 35, fontFamily: SERIF, fontWeight: 700, lineHeight: 1.05 }),
       text('live-prompt', 74, 116, 1080, 28, 'Increase conditioning and lower precision. Exact identities separate for numerical—not statistical—reasons.', { fontSize: 15, color: C.muted }),
       ...precisionFallback(),
       shape('live-demo-mount', 'rect', LIVE_BOUNDS.x, LIVE_BOUNDS.y, LIVE_BOUNDS.width, LIVE_BOUNDS.height, { fill: 'rgba(255,255,255,0)', stroke: 'rgba(255,255,255,0)', strokeWidth: 0, opacity: 0 }),
@@ -745,7 +745,7 @@ function equivalenceSlide() {
     ['NUMERICAL FORMS', 'stable computation', C.gold, C.goldSoft]
   ];
   const elements = [
-    ...heading('Synthesis', 'When do the six views agree?', 'Under the linear–Gaussian model, the families agree. Outside it, the distinctions matter.', C.rust),
+    ...heading('Synthesis', 'When do the six views agree?', 'With positive-definite prior and noise covariance, all six views give the same linear–Gaussian update.', C.rust),
     ...panel('equiv-linear', 72, 184, 552, 190, 'UNDER THE LINEAR–GAUSSIAN MODEL', `<span style="font-size:24px;font-weight:700">${tex`\operatorname{posterior\ mean}=\mathrm{MAP}=\mathrm{LMMSE}`}</span><br><br>Bayes computes the posterior. Projection and least squares recover its mean. Information, graph elimination, and QR reorganize the computation. KL expresses the posterior variationally.`, { accent: C.green, fill: C.greenSoft, stroke: C.green, fontSize: 14.5, lineHeight: 1.42 }),
     ...panel('equiv-outside', 656, 184, 552, 190, 'OUTSIDE THAT MODEL', 'With non-Gaussian noise, LMMSE need not equal the posterior mean; MAP need not equal it either.<br><br>Correlated noises require modified cross-covariances. Nonlinear models do not preserve the exact equivalences.', { accent: C.rust, fill: C.rustSoft, stroke: C.rust, fontSize: 15.5, lineHeight: 1.46 }),
     card('equiv-choice-card', 72, 402, 1136, 206, C.panel, C.violet, 14),
@@ -776,7 +776,7 @@ const trackingTitle = 'Tracking through a sensor outage.';
 
 function trackingSlides() {
   const subtitle = 'A gauge measures the water level in a tank. What happens when it misses three readings on a fixed schedule?';
-  const prompt = 'Move from step 8 to 9 to see the correction. Restore readings 6–8 and compare the gain at step 9.';
+  const prompt = 'At step 9, restore readings 6–8. Why does the filter give less weight to the same 15.2 cm reading?';
   const source = () => {
     const footer = chrome('Tracking');
     Object.assign(footer.find(e => e.id === 'chrome-section'), {
@@ -794,7 +794,7 @@ function trackingSlides() {
       ...heading('Worked example · random walk', trackingTitle, subtitle),
       ...panel('track-model', 72, 179, 360, 230, '01 · MODEL THE LEVEL', mathParagraphs(
         mathLines(tex`x_k=x_{k-1}+w_k`, tex`z_k=x_k+v_k`),
-        'Start at 10 cm with variance 0.64. The changes in level and the sensor errors are independent, zero-mean Gaussian variables.'
+        'Start at 10 cm with a standard deviation of 0.8 cm. Both noises are independent, centered Gaussians.'
       ), { fontSize: 17, lineHeight: 1.4 }),
       ...panel('track-predict', 448, 179, 364, 230, '02 · PREDICT AT EVERY STEP', mathParagraphs(
         mathLines(tex`m_k^-=m_{k-1}^+`, tex`P_k^-=P_{k-1}^++Q`),
@@ -851,7 +851,7 @@ function referencesSlide() {
     ['[10]', 'Kalata & Priemer (1979)', 'Linear prediction, filtering, and smoothing: an information-theoretic approach.', 'https://doi.org/10.1016/0020-0255(79)90039-2']
   ];
   const elements = [
-    ...heading('Sources', 'Foundations and further reading', 'Sources for the four derivation principles and the two computational viewpoints.', C.green),
+    ...heading('Sources', 'Foundations and further reading', 'Use these readings to check the four derivations, Gaussian elimination and finite-precision updates.', C.green),
   ];
   refs.forEach(([number, author, title, link], index) => {
     const col = index % 2;
@@ -870,7 +870,7 @@ function referencesSlide() {
   );
   return {
     id: 'references', background: C.paper, transition: 'none',
-    notes: 'Use these sources to mark the boundary between the original results and the editorial consolidation. The citations are clickable in Bento. End by repeating that algorithms and identities should not be counted as independent filters.',
+    notes: 'Open the references to check a particular derivation. For the outage example, contrast a scheduled gap with the random dropouts in the paper by Sinopoli and colleagues.',
     elements
   };
 }

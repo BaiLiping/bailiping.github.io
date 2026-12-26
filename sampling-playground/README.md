@@ -33,13 +33,14 @@ cover counts and page numbers are derived from the slide list at build time.
   --force-device-scale-factor=2 --window-size=1136,475
   --screenshot=sampling-playground/fallback/gibbs.png
   "http://localhost:8000/sampling-playground/live/?demo=gibbs&embed=region"`.
-- `print.js`: routes the browser Print command through Bento's print pages.
+- The shared print adapter renders a page for each slide with the saved initial experiment.
 
-Corrections relative to the earlier page: the slice sampler now uses Neal's
-randomized stepping-out budget (J = floor(mV), K = m − 1 − J); MH acceptance no
-longer counts the start point; contours are true Mahalanobis radii (39% and 86%
-of the mass) drawn at the samples' scale; the chain comparison reports cost per
-move and long-run Geyer ESS instead of a lag-1 proxy alone; the importance-sampling
-z-score is reported from the model (the old page said 1.9; it was 1.8); the particle
-filter is checked against the exact Kalman posterior; and the "on this site"
-connections no longer overstate what the linked pages implement.
+## Reproducible experiments
+
+**Reset** rewinds the current seed and settings. **Defaults** restores the initial seed, settings and progress. Changing a parameter repeats the experiment to the same point. Use **Show 120 moves** or **Finish to 60** for a full run. The two independent samplers can add 1,000 draws at a time.
+
+- The four chain labs report mean squared Euclidean jump distance, including zero movement for a rejection. The scorecard separately estimates the effective sample size for the first coordinate using 20,000 retained moves. It counts calls to densities, gradients and conditional samplers separately from elapsed time.
+- The slice sampler uses Neal’s random split of a 20-width expansion budget. Shrinkage retries count towards work.
+- Rejection with slack below one draws from a density proportional to the minimum of the target and the envelope. The dashed green curve and expected acceptance use numerical integration of that clipped mass.
+- The importance lab computes the second moment of the weights by integrating each Gaussian product divided by the proposal. Weight ESS measures concentration. The uncertainty of the weighted mean depends on the function being estimated.
+- The particle filter displays pre-resampling ESS and the root mean squared difference from the exact Kalman mean. The world seed stays fixed when filter settings change.

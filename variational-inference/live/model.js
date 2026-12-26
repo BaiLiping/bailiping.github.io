@@ -7,7 +7,6 @@
   'use strict';
 
   const TAU = 2 * Math.PI;
-  const MIN_WEIGHT = 1e-9;
 
   function mulberry32(seed) {
     let value = seed >>> 0;
@@ -70,11 +69,10 @@
 
   function eStep(data, params, sigma) {
     return data.map(({ x }) => {
-      const logA = Math.log(Math.max(MIN_WEIGHT, params.weights[0])) + logNormal(x, params.means[0], sigma);
-      const logB = Math.log(Math.max(MIN_WEIGHT, params.weights[1])) + logNormal(x, params.means[1], sigma);
+      const logA = Math.log(params.weights[0]) + logNormal(x, params.means[0], sigma);
+      const logB = Math.log(params.weights[1]) + logNormal(x, params.means[1], sigma);
       const normalizer = logSumExp2(logA, logB);
-      const first = Math.exp(logA - normalizer);
-      return [first, 1 - first];
+      return [Math.exp(logA - normalizer), Math.exp(logB - normalizer)];
     });
   }
 
@@ -88,16 +86,16 @@
         sums[component] += value * x;
       }
     });
-    const means = counts.map((count, component) => sums[component] / Math.max(MIN_WEIGHT, count));
+    const means = counts.map((count, component) => count ? sums[component] / count : 0);
     const weights = counts.map(count => count / data.length);
-    if (means[0] <= means[1]) return { means, weights };
-    return { means: [means[1], means[0]], weights: [weights[1], weights[0]] };
+    // Keep component identities aligned with the frozen responsibility columns.
+    return { means, weights };
   }
 
   function logLikelihood(data, params, sigma) {
     return data.reduce((total, { x }) => {
-      const logA = Math.log(Math.max(MIN_WEIGHT, params.weights[0])) + logNormal(x, params.means[0], sigma);
-      const logB = Math.log(Math.max(MIN_WEIGHT, params.weights[1])) + logNormal(x, params.means[1], sigma);
+      const logA = Math.log(params.weights[0]) + logNormal(x, params.means[0], sigma);
+      const logB = Math.log(params.weights[1]) + logNormal(x, params.means[1], sigma);
       return total + logSumExp2(logA, logB);
     }, 0);
   }
@@ -106,9 +104,10 @@
     return data.reduce((total, { x }, index) => {
       let value = total;
       for (let component = 0; component < 2; component += 1) {
-        const r = Math.max(MIN_WEIGHT, responsibilities[index][component]);
+        const r = responsibilities[index][component];
+        if (r === 0) continue; // continuous extension of r log r
         value += r * (
-          Math.log(Math.max(MIN_WEIGHT, params.weights[component])) +
+          Math.log(params.weights[component]) +
           logNormal(x, params.means[component], sigma) -
           Math.log(r)
         );

@@ -17,8 +17,8 @@
 
 #gaussian-lab-root .lab-chart{height:245px}
 #gaussian-lab-root .plot-card .lab-note{margin:5px 0!important}
-:root{--paper:#fff;--panel:#fff;--ink:#16273e;--muted:#596d80;--line:#d8e1e9;--teal:#087f68;--tealsoft:#edf7f3;--blue:#2766b1;--bluesoft:#edf3fa;--rust:#b96815;--rustsoft:#fff4e7}
-html,body{font-family:Arial,Helvetica,sans-serif;background:#f2f6fa}
+:root{--paper:#f7f5ef;--panel:#fffefb;--ink:#203129;--muted:#617067;--line:#d8ded7;--teal:#2f6b4f;--tealsoft:#e7f0ea;--blue:#496e87;--bluesoft:#e7eef3;--rust:#a94f2a;--rustsoft:#f5e8df}
+html,body{font-family:Arial,Helvetica,sans-serif;background:#e6e2d8}
 .slide h1,.slide h2,h3,.big-number,.metric strong,.metric-strip strong{font-family:Arial,Helvetica,sans-serif}
 .slide h2{font-size:36px;font-weight:700;letter-spacing:-.6px}
 .slide h1{font-weight:700}h3{font-size:24px;font-weight:700;letter-spacing:0}
@@ -26,13 +26,41 @@ html,body{font-family:Arial,Helvetica,sans-serif;background:#f2f6fa}
 .reading .slide{height:auto;min-height:720px}.reading .body{min-height:485px}.reading .card{overflow:visible}
 @media(max-width:700px){.reading .body{min-height:0}.reading .slide{min-height:0}.reading .slide h2{font-size:30px}}
 @media print{.reading .slide{height:720px;min-height:0}.reading .body{min-height:0}}
+
+.slide h1,.slide h2,h3{font-family:Georgia,serif}
+.card{border-radius:14px}
+.lab .button-row{gap:5px}
+.lab .button-row button{padding:7px 8px}
+.lab .status{font-size:13px;font-variant-numeric:tabular-nums}
+.lab .legend{font-size:13px}
+.lab .metric label{font-size:10px}
+.lab .metric small{font-size:11px}
+.lab .metric label,.lab .kicker{font-family:ui-monospace,Menlo,monospace}
+.lab .metric label{min-height:16px}
+.lab .mini-matrix{font-variant-numeric:tabular-nums}
+#geometry-chart [data-point]:focus-visible{outline:2px solid var(--teal)}
+
+@media(max-width:700px){
+ .lab .legend{column-gap:12px;row-gap:5px;font-size:12px}
+ .lab .chart svg text{font-size:20px}
+ .lab .chart #geometry-clip text{font-size:16px}
+ .lab #geometry-chart svg text{font-size:17px}
+ .lab #geometry-chart svg g[data-point] text{font-size:21px}
+ .lab #bias-bars svg text{font-size:18px}
+ .lab .chart svg text[text-anchor="end"]{font-size:16px}
+ .lab #bias-chart,.lab #gaussian-lab-root .lab-chart{height:150px!important}
+ .lab #bias-bars{height:65px!important}
+ .lab #mc-chart{height:150px!important}
+ .lab #geometry-chart{height:190px!important}
+ .lab #geometry-chart [data-point] text{paint-order:stroke;stroke:#fffefb;stroke-width:3}
+}
 html,body{height:auto;min-height:100%;background:#fff}
 [hidden]{display:none!important}.lab-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);font-size:14px}
 .lab-nav nav{display:flex;gap:8px}.lab-nav button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
 .lab-main{max-width:1200px;margin:auto;padding:22px}.lab-main h1{font-size:28px;margin:0 0 10px}.lab-intro{font-size:16px;color:var(--muted);margin-bottom:22px}
 .lab{grid-template-columns:minmax(0,1fr) 305px;height:auto;align-items:start}.lab .card{overflow:visible}.lab .plot-card{min-height:430px}.lab .control-card{height:auto}
 .embedded .lab-nav,.embedded h1,.embedded .lab-intro{display:none}.embedded .lab-main{padding:18px}
-.lab-main .card{background:#f8fafc}.lab-main .plot-card{background:white}.metric strong{font-size:24px}
+.lab-main .card{background:#f7f5ef}.lab-main .plot-card{background:white}.metric strong{font-size:24px}
 /* The slide uses its own heading and fits both experiment columns in its body. */
 .inline-slide .lab-main{max-width:none;padding:0}
 .inline-slide .lab{grid-template-columns:minmax(0,1fr) 340px;gap:18px}
@@ -51,7 +79,19 @@ html,body{height:auto;min-height:100%;background:#fff}
 .inline-slide #geometry-lab-root .control-card .lab-note{font-size:11px!important;margin:5px 0 7px!important}
 @media(max-width:700px){.lab-main,.embedded .lab-main{padding:12px}.lab{grid-template-columns:minmax(0,1fr);gap:14px}.lab-nav{padding:12px;flex-wrap:wrap}.lab-nav nav{order:3;width:100%}.lab-nav nav button{flex:1}.lab .plot-card{min-height:0}.lab .control-card{padding:20px}.geom-chart{height:260px}.lab-chart{height:240px}.metrics{gap:6px}.metric{padding:7px}.metric strong{font-size:20px}.lab .control .labelrow{font-size:15px}.lab input[type=range]{height:28px}.lab button{min-height:38px}.lab .lab-note{font-size:13px!important}.mini-matrix{font-size:12px!important}.legend{gap:10px}}
 @media(max-width:700px){.inline-slide .lab{grid-template-columns:minmax(0,1fr);gap:14px}.inline-slide .lab .plot-card{height:auto;padding:12px}.inline-slide .lab .control-card{padding:16px}.inline-slide .lab .control-card p{font-size:14px}.inline-slide .metrics{gap:6px}.inline-slide .metric{padding:6px}.inline-slide .metric strong{font-size:20px}.inline-slide .geom-chart{height:240px}.inline-slide #gaussian-lab-root .lab-chart{height:220px}.inline-slide #geometry-lab-root .control-card .control{margin-bottom:10px}}
-</style></head><body data-mode="lab"><header class="lab-nav"><a href="../index.html">← Slides</a><nav aria-label="Choose an experiment"><button data-lab="gaussian-lab" type="button">Sampling</button><button data-lab="bias-lab" type="button">Bias</button><button data-lab="geometry-lab" type="button">Geometry</button></nav><a href="../guide/index.html">Full guide →</a></header><main class="lab-main"><article data-lab-panel="gaussian-lab" hidden><h1>Can you reach the precision floor?</h1><p class="lab-intro">Change the experiment, repeat it, and compare empirical spread with the exact bound.</p><div class="lab" id="gaussian-lab-root"><div class="card plot-card"><div class="kicker">Sampling distribution · one estimate per trial</div><div class="chart lab-chart" id="mc-chart" role="img" aria-label="Histogram of simulated estimates with exact Gaussian reference curves"></div><div class="legend"><span>Simulated estimates</span><span class="teal">Efficient mean reference</span><span class="rust">Chosen estimator, exact</span></div><div class="metrics"><div class="metric"><label>Empirical variance</label><strong id="mc-emp">—</strong><small>across repeated trials</small></div><div class="metric"><label>Exact estimator variance</label><strong id="mc-exact">—</strong><small>theoretical, not fitted</small></div><div class="metric"><label>Unbiased CRB</label><strong id="mc-crb">—</strong><small>σ² / n, using all data</small></div></div><p class="lab-note" id="mc-status" aria-live="polite"></p><p class="lab-note">A simulated variance slightly below the CRB is Monte Carlo fluctuation, not a violation.</p></div><div class="card control-card"><div class="kicker">Independent N(μ, σ²) data</div><label class="control"><span class="labelrow">Samples per trial, n <output id="mc-n-out">16</output></span><input id="mc-n" type="range" min="1" max="128" step="1" value="16"></label><label class="control"><span class="labelrow">Measurement noise, σ <output id="mc-sigma-out">2.0</output></span><input id="mc-sigma" type="range" min="0.5" max="4" step="0.1" value="2"></label><label class="control"><span class="labelrow">Estimator</span><select id="mc-estimator"><option value="mean">Sample mean · use all data</option><option value="first">First observation · discard the rest</option></select></label><label class="control"><span class="labelrow">Random seed</span><input id="mc-seed" type="number" min="1" max="999999" value="42"></label><div class="button-row"><button id="mc-one">+1 trial</button><button class="primary" id="mc-more">+1,000 trials</button><button id="mc-reset">Reset</button></div><div class="status" id="mc-ratio"></div><p>Truth μ = 1 stays fixed.<br>Parameter changes replay 2,000 trials from the chosen seed.</p></div></div></article><article data-lab-panel="bias-lab" hidden><h1>Can you “beat” the bound by shrinking toward zero?</h1><p class="lab-intro">Watch the variance fall, then move the true mean away from the shrinkage target.</p><div class="lab" id="bias-lab-root"><div class="card plot-card"><div class="kicker">Exact sampling distributions · no Monte Carlo</div><div class="chart" style="height:204px" id="bias-chart" role="img" aria-label="Exact sampling distributions of the sample mean and a shrinkage estimator"></div><div class="legend"><span class="teal">Unbiased sample mean</span><span class="rust">Shrinkage estimator</span><span class="ink">True μ</span></div><div class="chart" style="height:86px" id="bias-bars" role="img" aria-label="Variance and squared bias make up the mean squared error"></div><div class="metrics"><div class="metric"><label>Variance</label><strong id="bias-var">—</strong><small>α²σ² / n</small></div><div class="metric"><label>Squared bias</label><strong id="bias-sq">—</strong><small>(1 − α)²μ²</small></div><div class="metric"><label>Total MSE</label><strong id="bias-mse">—</strong><small>variance + squared bias</small></div></div></div><div class="card control-card"><div class="kicker">Tα = α X̄ · target = 0</div><label class="control"><span class="labelrow">Keep-data factor, α <output id="bias-alpha-out">0.55</output></span><input id="bias-alpha" type="range" min="0" max="1" step="0.01" value="0.55"></label><label class="control"><span class="labelrow">True mean, μ <output id="bias-mu-out">0.35</output></span><input id="bias-mu" type="range" min="-3" max="3" step="0.05" value="0.35"></label><div class="button-row"><button data-bias-preset="near">Near target</button><button data-bias-preset="far">Far from target</button><button data-bias-preset="unbiased">No shrinkage</button><button data-bias-preset="constant">Always zero</button><button id="bias-reset">Reset</button></div><p>n = 16 and σ = 2, so the unbiased variance bound is <strong>0.25</strong>.</p><div class="status" id="bias-verdict" aria-live="polite"></div><p id="bias-bound-note"></p><p class="lab-note">Fixed α; no prior is assumed. A lower MSE here is a pointwise bias–variance tradeoff, not a violation of the unbiased CRB.</p></div></div></article><article data-lab-panel="geometry-lab" hidden><h1>Move the sensors. Reshape the bound.</h1><p class="lab-intro">Drag any anchor or the target. The Fisher matrix and its inverse update immediately.</p><div class="lab" id="geometry-lab-root"><div class="card plot-card"><div class="kicker">Known anchors · local information at the true target</div><div class="chart geom-chart" id="geometry-chart" role="group" aria-label="Draggable four-anchor ranging scene with a local Cramer Rao covariance ellipse"></div><div class="legend"><span class="blue">Anchors A1–A4</span><span class="rust">True target P</span><span class="teal">CRB ellipse</span></div><p class="lab-note" id="geometry-caption">Unit-Mahalanobis CRB ellipse; not a confidence region.</p></div><div class="card control-card compact"><div class="button-row" style="margin-top:0"><button data-geom-preset="surround">Surround</button><button data-geom-preset="cluster">Cluster</button><button data-geom-preset="collinear">Collinear</button></div><label class="control"><span class="labelrow">Range noise, σ (m)<output id="geom-sigma-out">0.60</output></span><input id="geom-sigma" type="range" min="0.1" max="2" step="0.05" value="0.6"></label><label class="check"><input id="geom-bias" type="checkbox"><span>Also estimate a common range offset β</span></label><label class="control"><span class="labelrow">Select / move without dragging</span><select id="geom-selected"><option value="4">Target P</option><option value="0">Anchor A1</option><option value="1">Anchor A2</option><option value="2">Anchor A3</option><option value="3">Anchor A4</option></select></label><label class="control"><span class="labelrow">x (m)<output id="geom-x-out">0.00</output></span><input id="geom-x" type="range" min="-5.5" max="5.5" step="0.05" value="0"></label><label class="control"><span class="labelrow">y (m)<output id="geom-y-out">0.00</output></span><input id="geom-y" type="range" min="-3.5" max="3.5" step="0.05" value="0"></label><div class="mini-matrix" id="geom-matrix"></div><div class="status" id="geom-status" aria-live="polite"></div><p class="lab-note" id="geom-eigen"></p><button class="small" id="geom-reset">Reset all</button></div></div></article></main><script>/* Pure numerical core. No DOM, network, or third-party dependencies. */
+
+.inline-slide .lab .plot-card{background:#fffefb}
+.inline-slide .lab .control-card{background:#f7f5ef}
+.inline-slide .lab .button-row{margin:8px 0}
+.inline-slide .lab .button-row button{font-size:13px}
+.inline-slide .lab .control-card .kicker{font-size:11px}
+.inline-slide .lab .control-card label,.inline-slide .lab .control-card .labelrow{font-size:14px}
+.inline-slide .lab .status{margin:7px 0;padding:7px 9px}
+.inline-slide #geometry-lab-root .control-card .mini-matrix{font-size:12px}
+.inline-slide #geometry-lab-root .control-card .control{margin-bottom:3px}
+.inline-slide #geometry-lab-root .geom-chart{height:320px}
+@media(max-width:700px){.inline-slide #geometry-lab-root .geom-chart{height:235px}.lab .control-card .mini-matrix{font-size:11px!important}.lab .metric label{font-size:9px;overflow-wrap:anywhere}.lab .metric{min-width:0}.lab .metric strong{font-size:18px}}
+</style></head><body data-mode="lab"><header class="lab-nav"><a href="../index.html">← Slides</a><nav aria-label="Choose an experiment"><button data-lab="gaussian-lab" type="button">Sampling</button><button data-lab="bias-lab" type="button">Bias</button><button data-lab="geometry-lab" type="button">Geometry</button></nav><a href="../guide/index.html">Full guide →</a></header><main class="lab-main"><article data-lab-panel="gaussian-lab" hidden><h1>How much does averaging help?</h1><p class="lab-intro">Set the sample size to 64. Then choose First observation. Which variance stays at 0.0625?</p><div class="lab" id="gaussian-lab-root"><div class="card plot-card"><div class="kicker">Sampling distribution · one estimate per trial</div><div class="chart lab-chart" id="mc-chart" role="img" aria-label="Histogram of simulated estimates with exact Gaussian reference curves"></div><div class="legend"><span>Simulated estimates</span><span class="teal">Exact sample mean</span><span class="rust">Exact selected estimator</span></div><div class="metrics"><div class="metric"><label>Empirical variance</label><strong id="mc-emp">—</strong><small>across repeated trials</small></div><div class="metric"><label>Exact estimator variance</label><strong id="mc-exact">—</strong><small>from the model</small></div><div class="metric"><label>Unbiased CRB</label><strong id="mc-crb">—</strong><small>σ² / n, using all data</small></div></div><p class="lab-note" id="mc-status" aria-live="polite"></p><p class="lab-note">Finite runs fluctuate. Compare exact variance with the bound.</p></div><div class="card control-card"><div class="kicker">Independent N(μ, σ²) data</div><label class="control"><span class="labelrow">Samples per trial, n <output id="mc-n-out">16</output></span><input id="mc-n" type="range" min="1" max="128" step="1" value="16"></label><label class="control"><span class="labelrow">Measurement noise, σ <output id="mc-sigma-out">2.0</output></span><input id="mc-sigma" type="range" min="0.5" max="4" step="0.1" value="2"></label><label class="control"><span class="labelrow">Estimator</span><select id="mc-estimator"><option value="mean">Sample mean · use all data</option><option value="first">First observation · discard the rest</option></select></label><label class="control"><span class="labelrow">Random seed</span><input id="mc-seed" type="number" min="1" max="999999" value="42"></label><div class="button-row"><button id="mc-64">n = 64</button><button id="mc-one" aria-label="Add one trial">+1</button><button class="primary" id="mc-more">+1,000 trials</button><button id="mc-reset">Reset</button></div><div class="status" id="mc-ratio"></div><p>Each change replays 2,000 trials at μ = 1.</p></div></div></article><article data-lab-panel="bias-lab" hidden><h1>When does shrinkage reduce mean squared error?</h1><p class="lab-intro">Compare Near zero and Far from zero. The variance stays fixed. Watch the squared bias and total error change.</p><div class="lab" id="bias-lab-root"><div class="card plot-card"><div class="kicker">Exact sampling distributions · no Monte Carlo</div><div class="chart" style="height:204px" id="bias-chart" role="img" aria-label="Exact sampling distributions of the sample mean and a shrinkage estimator"></div><div class="legend"><span class="teal">Unbiased sample mean</span><span class="rust">Shrinkage estimator</span><span class="ink">True μ</span></div><div class="chart" style="height:86px" id="bias-bars" role="img" aria-label="Variance and squared bias make up the mean squared error"></div><div class="metrics"><div class="metric"><label>Variance</label><strong id="bias-var">—</strong><small>α²σ² / n</small></div><div class="metric"><label>Squared bias</label><strong id="bias-sq">—</strong><small>(1 − α)²μ²</small></div><div class="metric"><label>Total MSE</label><strong id="bias-mse">—</strong><small>variance + squared bias</small></div></div></div><div class="card control-card"><div class="kicker">Shrink the sample mean toward zero</div><label class="control"><span class="labelrow">Weight on the mean, α <output id="bias-alpha-out">0.55</output></span><input id="bias-alpha" type="range" min="0" max="1" step="0.01" value="0.55"></label><label class="control"><span class="labelrow">True mean, μ <output id="bias-mu-out">0.35</output></span><input id="bias-mu" type="range" min="-3" max="3" step="0.05" value="0.35"></label><div class="button-row"><button data-bias-preset="near">Near zero</button><button data-bias-preset="far">Far from zero</button><button data-bias-preset="unbiased">No shrinkage</button><button data-bias-preset="constant">Always zero</button><button id="bias-reset">Reset</button></div><p>n = 16 and σ = 2, so the unbiased variance bound is <strong>0.25</strong>.</p><div class="status" id="bias-verdict" aria-live="polite"></div><p id="bias-bound-note"></p><p class="lab-note">The weight stays fixed when comparing true means. The sample mean has MSE 0.25 everywhere.</p></div></div></article><article data-lab-panel="geometry-lab" hidden><h1>How does anchor placement affect accuracy?</h1><p class="lab-intro">Select Cluster and toggle the unknown offset. Repeat with Surround. Compare the position error bounds.</p><div class="lab" id="geometry-lab-root"><div class="card plot-card"><div class="kicker">Known anchors · local information at the true target</div><div class="chart geom-chart" id="geometry-chart" role="group" aria-label="Draggable four-anchor ranging scene with a local Cramer Rao covariance ellipse"></div><div class="legend"><span class="blue">Anchors A1–A4</span><span class="rust">True target P</span><span class="teal">CRB ellipse</span></div><p class="lab-note" id="geometry-caption">The ellipse shows a local covariance bound. It has no assigned coverage probability.</p></div><div class="card control-card compact"><div class="button-row" style="margin-top:0"><button data-geom-preset="surround">Surround</button><button data-geom-preset="cluster">Cluster</button><button data-geom-preset="collinear">Collinear</button></div><label class="control"><span class="labelrow">Range noise, σ (m)<output id="geom-sigma-out">0.60</output></span><input id="geom-sigma" type="range" min="0.1" max="2" step="0.05" value="0.6"></label><label class="check"><input id="geom-bias" type="checkbox"><span>Unknown common range offset β</span></label><label class="control"><span class="labelrow">Point to move</span><select id="geom-selected"><option value="4">Target P</option><option value="0">Anchor A1</option><option value="1">Anchor A2</option><option value="2">Anchor A3</option><option value="3">Anchor A4</option></select></label><label class="control"><span class="labelrow">x (m)<output id="geom-x-out">0.00</output></span><input id="geom-x" type="range" min="-5.5" max="5.5" step="0.05" value="0"></label><label class="control"><span class="labelrow">y (m)<output id="geom-y-out">0.00</output></span><input id="geom-y" type="range" min="-3.5" max="3.5" step="0.05" value="0"></label><div class="mini-matrix" id="geom-matrix"></div><div class="status" id="geom-status" aria-live="polite"></div><p class="lab-note" id="geom-eigen"></p><button class="small" id="geom-reset">Reset all</button></div></div></article></main><script>/* Pure numerical core. No DOM, network, or third-party dependencies. */
 (function (root) {
   'use strict';
   function rng(seed) {
@@ -87,6 +127,8 @@ html,body{height:auto;min-height:100%;background:#fff}
   function shrinkage(alpha, mu, sigma, n, anchor = 0) {
     const v = sigma * sigma / n, bias = (1 - alpha) * (anchor - mu);
     return { expectation: alpha * mu + (1 - alpha) * anchor, bias,
+      // Equality with the sample mean occurs at |mu-anchor| = crossover.
+      crossover: alpha===1 ? null : Math.sqrt(v*(1+alpha)/(1-alpha)),
       variance: alpha * alpha * v, mse: alpha * alpha * v + bias * bias,
       unbiasedCRB: v, biasedVarianceBound: alpha * alpha * v };
   }
@@ -99,12 +141,21 @@ html,body{height:auto;min-height:100%;background:#fff}
   function rangeFisher(anchors, target, sigma, unknownBias = false) {
     if (!(sigma > 0) || anchors.length < 1) throw new Error('Invalid range model');
     let a = 0, b = 0, c = 0, ux = 0, uy = 0;
+    const directions = [];
     for (const p of anchors) {
       const dx = target[0] - p[0], dy = target[1] - p[1], r = Math.hypot(dx, dy);
-      if (r < 0.08) return { invalid: true, reason: 'Target too close to an anchor: range derivative undefined at coincidence.' };
-      const x = dx / r, y = dy / r; a += x*x; b += x*y; c += y*y; ux += x; uy += y;
+      if (r < 0.08) return { invalid: true, reason: 'Separate the target and anchor by at least 0.08 m.' };
+      const x = dx / r, y = dy / r;
+      directions.push([x,y]);
+      if (unknownBias) { ux += x; uy += y; }
     }
-    if (unknownBias) { a -= ux * ux / anchors.length; b -= ux * uy / anchors.length; c -= uy * uy / anchors.length; }
+    // With an unknown common offset, the Schur complement is the Gram
+    // matrix of centered directions. Center first to avoid subtracting
+    // nearly equal large terms for near-parallel ranges.
+    for (const [dx,dy] of directions) {
+      const x=dx-ux/anchors.length, y=dy-uy/anchors.length;
+      a += x*x; b += x*y; c += y*y;
+    }
     const w = 1 / (sigma * sigma); a *= w; b *= w; c *= w;
     const e = eigen2(a,b,c), tol = Math.max(1e-12, e.hi * 1e-10);
     const rank = (e.hi > tol ? 1 : 0) + (e.lo > tol ? 1 : 0);
@@ -123,9 +174,9 @@ html,body{height:auto;min-height:100%;background:#fff}
   'use strict';
   const M = window.CRBMath;
   const $ = id => document.getElementById(id);
-  const C = {ink:'#16273e',muted:'#596d80',line:'#d8e1e9',teal:'#087f68',tealsoft:'#edf7f3',blue:'#2766b1',bluesoft:'#edf3fa',rust:'#b96815',rustsoft:'#fff4e7',paper:'#ffffff'};
+  const C = {ink:'#203129',muted:'#617067',line:'#d8ded7',teal:'#2f6b4f',tealsoft:'#e7f0ea',blue:'#496e87',bluesoft:'#e7eef3',rust:'#a94f2a',rustsoft:'#f5e8df',paper:'#fffefb'};
   const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const fmt = (x,d=3) => !Number.isFinite(x) ? '∞' : x !== 0 && Math.abs(x) < 0.001 ? x.toExponential(2) : x.toFixed(d);
+  const fmt = (x,d=3) => !Number.isFinite(x) ? '∞' : Math.abs(x)<1e-14 ? (0).toFixed(d) : Math.abs(x)<.5*10**(-d) ? x.toExponential(1) : x.toFixed(d);
   const svg = (w,h,b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" aria-hidden="true">${b}</svg>`;
   const txt=(x,y,s,opts={})=>`<text x="${x}" y="${y}" fill="${opts.color||C.muted}" font-family="Arial,Helvetica,sans-serif" font-size="${opts.size||14}" text-anchor="${opts.anchor||'start'}"${opts.weight?' font-weight="'+opts.weight+'"':''}>${esc(s)}</text>`;
   const line=(x1,y1,x2,y2,color=C.line,width=1,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}"${dash?' stroke-dasharray="'+dash+'"':''}/>`;
@@ -156,7 +207,7 @@ html,body{height:auto;min-height:100%;background:#fff}
       if(name==='hero'){
         const nrm=M.normalGenerator(1945),W=535,H=470,mid=292;
         b+=`<rect x="10" y="7" width="510" height="450" rx="20" fill="${C.tealsoft}"/>`;
-        b+=txt(39,43,'SAME TRUTH · LESS SPREAD',{size:11,color:C.teal,weight:700});
+        b+=txt(39,43,'SAMPLE MEANS · NOISE σ = 2',{size:11,color:C.teal,weight:700});
         b+=line(mid,68,mid,348,C.teal,1.4,'5 5');
         [4,16,64].forEach((n,i)=>{const y=111+102*i;b+=line(115,y,482,y,'#b9cfc6');b+=txt(38,y-6,'n = '+n,{size:17,color:C.ink,serif:true});b+=txt(38,y+16,'SD '+fmt(2/Math.sqrt(n),2),{size:11});for(let j=0;j<130;j++){const x=mid+(2/Math.sqrt(n))*65*nrm();const yy=y+7*nrm();if(x>110&&x<490)b+=circle(x,yy,2.6,i===1?C.blue:C.teal);}});
         b+=txt(mid,375,'True μ',{size:15,anchor:'middle',color:C.teal});
@@ -165,7 +216,7 @@ html,body{height:auto;min-height:100%;background:#fff}
       }
       if(name==='overlap'){
         const W=535,H=285,X=x=>45+(x+4)/8*465;
-        [[1.45,117,'Noisier observations'],[.42,264,'Cleaner observations']].forEach(([sd,base,label])=>{
+        [[1.45,117,'Noisier readings · σ = 1.45'],[.42,264,'Cleaner readings · σ = 0.42']].forEach(([sd,base,label])=>{
           b+=txt(45,base-99,label,{size:14,color:C.ink});b+=line(45,base,510,base);
           [0,1].forEach((mu,k)=>{let pts=Array.from({length:251},(_,i)=>{let x=-4+8*i/250;return[X(x),base-92*pdf(x,mu,sd)];});b+=path([[45,base],...pts,[510,base]],'none',0,(k?C.rust:C.teal)+'1b')+path(pts,k?C.rust:C.teal,2.5);b+=txt(X(mu),base+16,k?'θ + δ':'θ',{size:12,anchor:'middle',color:k?C.rust:C.teal});});
         });el.innerHTML=svg(W,H,b);return;
@@ -174,7 +225,7 @@ html,body{height:auto;min-height:100%;background:#fff}
         const W=520,H=215,l=35,r=498,base=174,X=x=>l+(x+3)/6*(r-l);
         b+=txt(l,17,'Likelihood / maximum',{size:12})+line(l,base,r,base);
         [1.4,.48].forEach((sd,k)=>{let pts=Array.from({length:251},(_,i)=>{let x=-3+6*i/250;return[X(x),base-131*Math.exp(-.5*(x/sd)**2)];});b+=path(pts,k?C.teal:C.blue,3);});
-        b+=txt(X(0),201,'Candidate parameter θ',{anchor:'middle',size:13})+txt(320,78,'Sharper → more information',{color:C.teal,size:12,anchor:'middle'});
+        b+=txt(X(0),201,'Candidate parameter θ',{anchor:'middle',size:13})+txt(490,18,'Gaussian location model',{color:C.teal,size:13,anchor:'end'});
         el.innerHTML=svg(W,H,b);return;
       }
       if(name==='scaling'){
@@ -185,7 +236,7 @@ html,body{height:auto;min-height:100%;background:#fff}
         b+=path(values.map(n=>[X(n),Y(4/n)]),C.teal,3)+path(values.map(n=>[X(n),Y(2/Math.sqrt(n))]),C.rust,3);
         [4,16,64].forEach(n=>{b+=circle(X(n),Y(4/n),4,C.teal);b+=circle(X(n),Y(2/Math.sqrt(n)),4,C.rust);});
         b+=txt(l,12,'Bound · log scale',{size:12})+txt((l+r)/2,344,'Independent samples n · log scale',{size:12,anchor:'middle'});
-        b+=txt(310,93,'SD: 2 / √n',{color:C.rust,size:16})+txt(310,223,'Variance: 4 / n',{color:C.teal,size:16});
+        b+=txt(310,93,'SD = 2 / √n',{color:C.rust,size:16})+txt(310,223,'Variance = 4 / n',{color:C.teal,size:16});
         el.innerHTML=svg(W,H,b);return;
       }
       if(name==='bias-cloud'){
@@ -228,11 +279,15 @@ html,body{height:auto;min-height:100%;background:#fff}
   function resetMC(){mc.n=16;mc.sigma=2;mc.seed=42;mc.estimator='mean';$('mc-n').value=16;$('mc-sigma').value=2;$('mc-seed').value=42;$('mc-estimator').value='mean';replayMC();}
   function renderMC(){
     const v=mc.sigma**2/mc.n,exact=mc.estimator==='mean'?v:mc.sigma**2,sd=Math.sqrt(exact),lo=mc.mu-4*sd,hi=mc.mu+4*sd;
+    // Keep bin width tied to the selected estimator. Preserve the baseline
+    // axis when averaging more data so the narrowing is actually visible.
     const bins=37,counts=Array(bins).fill(0),dx=(hi-lo)/bins;let tails=0;
     mc.values.forEach(x=>{let k=Math.floor((x-lo)/dx);if(k<0||k>=bins)tails++;else counts[k]++;});
     const hist=counts.map(c=>c/(mc.values.length*dx));
     const ymax=Math.max(...hist,1/Math.sqrt(2*Math.PI*v),1/Math.sqrt(2*Math.PI*exact))*1.14;
-    const P=plot(755,265,lo,hi,ymax);let b=P.out;
+    const halfSpan=Math.max(2,4*sd);
+    const P=plot(755,265,mc.mu-halfSpan,mc.mu+halfSpan,ymax);
+    let b=P.out;
     hist.forEach((y,i)=>b+=`<rect x="${P.X(lo+i*dx)+.4}" y="${P.Y(y)}" width="${Math.max(0,P.X(lo+dx)-P.X(lo)-.8)}" height="${P.b-P.Y(y)}" fill="${C.blue}" opacity=".56" rx="1"/>`);
     b+=density(P,mc.mu,Math.sqrt(v),C.teal,{width:3})+density(P,mc.mu,sd,C.rust,{dash:'6 4',width:2.2});
     b+=line(P.X(mc.mu),P.t,P.X(mc.mu),P.b,C.ink,1,'3 4')+txt(P.X(mc.mu)+8,P.t+13,'True μ = 1',{size:12,color:C.ink});
@@ -240,13 +295,16 @@ html,body{height:auto;min-height:100%;background:#fff}
     const st=M.statistics(mc.values,mc.mu);
     $('mc-emp').textContent=fmt(st.variance,4);$('mc-exact').textContent=fmt(exact,4);$('mc-crb').textContent=fmt(v,4);
     $('mc-n-out').textContent=mc.n;$('mc-sigma-out').textContent=fmt(mc.sigma,1);
-    $('mc-status').textContent=`${st.count.toLocaleString()} trials · seed ${mc.seed} · empirical bias ${fmt(st.bias,4)} · ${tails} estimates outside plot. Each trial draws ${mc.n} new measurements.`;
-    $('mc-ratio').textContent=`Exact efficiency: ${fmt(100*v/exact,mc.estimator==='mean'?0:1)}%. SD floor: ${fmt(Math.sqrt(v),3)}. ${mc.estimator==='mean'?'The sample mean attains the bound.':'Unused measurements do not reduce this estimator’s variance.'}`;
+    $('mc-status').textContent=`${st.count.toLocaleString()} trials · seed ${mc.seed} · empirical bias ${fmt(st.bias,4)} · ${tails} beyond the histogram’s ±4 SD range.`;
+    $('mc-ratio').textContent=`Efficiency ${fmt(100*v/exact,exact===v?0:1)}% · SD bound ${fmt(Math.sqrt(v),3)}. ${mc.n===1?'Both rules use the only observation.':mc.estimator==='mean'?'The mean attains the bound. Its two curves coincide.':`One reading has ${mc.n} times the variance of the mean.`}`;
+    const remaining = 20000-st.count;
+    $('mc-more').textContent=remaining>0?'+'+Math.min(1000,remaining).toLocaleString('en-US')+(remaining===1?' trial':' trials'):'Limit reached';
     $('mc-one').disabled=$('mc-more').disabled=mc.values.length>=20000;
   }
   ['mc-n','mc-sigma'].forEach(id=>$(id).addEventListener('input',()=>{mc.n=+$('mc-n').value;mc.sigma=+$('mc-sigma').value;replayMC();}));
   $('mc-estimator').addEventListener('change',()=>{mc.estimator=$('mc-estimator').value;replayMC();});
   $('mc-seed').addEventListener('change',()=>{mc.seed=Math.min(999999,Math.max(1,Math.trunc(+$('mc-seed').value)||42));$('mc-seed').value=mc.seed;replayMC();});
+  $('mc-64').addEventListener('click',()=>{$('mc-n').value=64;mc.n=64;replayMC();});
   $('mc-one').addEventListener('click',()=>simulate(1));$('mc-more').addEventListener('click',()=>simulate(1000));$('mc-reset').addEventListener('click',resetMC);
   // ----- Lab 2: analytic bias/variance trade-off; alpha=0 is a point mass -----
   const bias={alpha:.55,mu:.35};
@@ -255,7 +313,7 @@ html,body{height:auto;min-height:100%;background:#fff}
     const ymax=(sd>0?Math.max(pdf(d.expectation,d.expectation,sd),pdf(bias.mu,bias.mu,.5)):pdf(bias.mu,bias.mu,.5))*1.13;
     const P=plot(755,224,-4.6,4.6,ymax);let b=P.out+density(P,bias.mu,.5,C.teal,{fill:true});
     if(sd>0)b+=density(P,d.expectation,sd,C.rust,{fill:true});
-    else {const x=P.X(0);b+=line(x,P.b,x,P.t+8,C.rust,3)+`<path d="M${x},${P.t+8} l-5,10 h10 Z" fill="${C.rust}"/>`;b+=txt(x+12,P.t+17,'Point mass at 0',{color:C.rust,size:13});}
+    else {const x=P.X(0);b+=line(x,P.b,x,P.t+8,C.rust,3)+`<path d="M${x},${P.t+8} l-5,10 h10 Z" fill="${C.rust}"/>`;b+=txt(x-12,P.t+35,'Point mass at 0',{anchor:'end',color:C.rust,size:13});}
     b+=line(P.X(bias.mu),P.t,P.X(bias.mu),P.b,C.ink,1.3,'4 4')+txt(Math.min(P.r-40,P.X(bias.mu)+7),P.t+13,'True μ',{color:C.ink,size:12});
     $('bias-chart').innerHTML=svg(755,224,b);
     const W=755,H=108,l=115,r=731,max=Math.max(.25,d.mse)*1.3,X=x=>l+x/max*(r-l);let bars='';
@@ -269,9 +327,12 @@ html,body{height:auto;min-height:100%;background:#fff}
     $('bias-var').textContent=fmt(d.variance,4);$('bias-sq').textContent=fmt(d.bias*d.bias,4);$('bias-mse').textContent=fmt(d.mse,4);
     $('bias-alpha-out').textContent=fmt(bias.alpha,2);$('bias-mu-out').textContent=fmt(bias.mu,2);
     const equal=Math.abs(d.mse-.25)<1e-10;
-    $('bias-verdict').textContent=equal?'MSE equals the unbiased CRB.':d.mse<.25?'MSE is below 0.25 here. Bias changes which bound applies.':'Bias now outweighs the variance reduction: MSE exceeds 0.25.';
+    const change=100*Math.abs(d.mse-.25)/.25;
+    const percent=change<.1?'<0.1':fmt(change,1);
+    $('bias-verdict').textContent=equal?'Same MSE as the sample mean.':d.mse<.25?`MSE is ${percent}% lower than for the sample mean.`:`MSE is ${percent}% higher than for the sample mean.`;
     $('bias-verdict').classList.toggle('warn',d.mse>.25+1e-10);
-    $('bias-bound-note').textContent=`Biased variance bound = α² / Iₙ = ${fmt(d.biasedVarianceBound,4)}. This estimator attains that bound, too.`;
+    const comparison=d.crossover===null?'No shrinkage. Both estimators coincide.':`Shrinkage helps when |μ| < ${fmt(d.crossover)} (rounded).`;
+    $('bias-bound-note').textContent=`Variance bound at this weight = ${fmt(d.biasedVarianceBound,4)}. ${comparison}`;
   }
   function setBias(alpha,mu){bias.alpha=alpha;bias.mu=mu;$('bias-alpha').value=alpha;$('bias-mu').value=mu;renderBias();}
   ['bias-alpha','bias-mu'].forEach(id=>$(id).addEventListener('input',()=>{bias.alpha=+$('bias-alpha').value;bias.mu=+$('bias-mu').value;renderBias();}));
@@ -297,7 +358,7 @@ html,body{height:auto;min-height:100%;background:#fff}
       const r1=1/Math.sqrt(f.hi),r2=1/Math.sqrt(f.lo),c=Math.cos(f.angle),s=Math.sin(f.angle);
       const points=Array.from({length:361},(_,i)=>{let t=i*Math.PI/180;let x=geom.target[0]+r1*Math.cos(t)*c-r2*Math.sin(t)*s,y=geom.target[1]+r1*Math.cos(t)*s+r2*Math.sin(t)*c;if(Math.abs(x)>8.5||Math.abs(y)>4)outside=true;return[gx(x),gy(y)];});
       b+=path(points,C.teal,2.5,C.teal+'25');
-    }else if(!f.invalid){
+    }else if(!f.invalid&&f.rank===1){
       const c=Math.cos(f.angle+Math.PI/2),s=Math.sin(f.angle+Math.PI/2),p=geom.target;
       b+=line(gx(p[0]-30*c),gy(p[1]-30*s),gx(p[0]+30*c),gy(p[1]+30*s),C.rust,2.2,'8 5');
     }
@@ -308,15 +369,24 @@ html,body{height:auto;min-height:100%;background:#fff}
       b+=circle(x,y,20,'transparent');if(geom.selected===i)b+=circle(x,y,15,'none',col,1.5);
       if(i===4)b+=`<path d="M${x},${y-9} L${x+9},${y} L${x},${y+9} L${x-9},${y} Z" fill="${col}"/>`;
       else b+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="3" fill="${col}"/>`;
-      b+=txt(x+18,y-13,name,{size:15,color:col,weight:600})+'</g>';
+      // Put labels on the outside of the anchor layout. Offset the two
+      // lower labels down so the clustered preset stays legible.
+      const left=i!==4&&p[0]<geom.target[0];
+      const down=i!==4&&p[1]<geom.target[1]&&y<310;
+      b+=txt(x+(left?-17:17),y+(down?20:-12),name,{size:15,color:col,weight:600,anchor:left?'end':'start'})+'</g>';
     });
     $('geometry-chart').innerHTML=svg(W,H,b).replace('aria-hidden="true"','role="group" aria-label="Draggable range geometry"');
-    const label=geom.unknownBias?'Jₑ':'J';
-    $('geom-matrix').textContent=f.invalid?'Derivative unavailable':`${label} [m⁻²] = [ ${fmt(f.a,2).padStart(6)}  ${fmt(f.b,2).padStart(6)} ]\n           [ ${fmt(f.b,2).padStart(6)}  ${fmt(f.c,2).padStart(6)} ]`;
-    $('geom-status').textContent=f.invalid?f.reason:f.rank<2?`Rank ${f.rank}/2 · no finite ordinary 2D CRB.`:`PEB = ${fmt(f.peb,3)} m · condition ${fmt(f.condition,1)}`;
+    const label=geom.unknownBias?'Je':'J ';
+    const entry=x=>Math.abs(x)<1e-12?'0.00':fmt(x,Math.abs(x)<.01?4:2);
+    $('geom-matrix').textContent=f.invalid?'Near an anchor':`${label} [m⁻²] = [ ${entry(f.a).padStart(7)}  ${entry(f.b).padStart(7)} ]\n           [ ${entry(f.b).padStart(7)}  ${entry(f.c).padStart(7)} ]`;
+    const known=geom.unknownBias?M.rangeFisher(geom.anchors,geom.target,geom.sigma):f;
+    const comparison=geom.unknownBias?`Known ${fmt(known.peb)} m → unknown ${fmt(f.peb)} m`:`${fmt(f.peb)} m · condition ${fmt(f.condition,1)}`;
+    $('geom-status').textContent=f.invalid?f.reason:f.rank<2?`Rank ${f.rank}/2 · no finite ordinary 2D CRB.`:`PEB · ${comparison}`;
     $('geom-status').classList.toggle('warn',f.invalid||f.rank<2||f.condition>1000);
     $('geom-eigen').textContent=f.invalid?'Move the target or anchor apart.':`Information eigenvalues: ${fmt(f.hi,3)}, ${fmt(f.lo,3)} m⁻². ${geom.unknownBias?'Unknown offset eliminated by Schur complement.':'Common offset is known.'}`;
-    $('geometry-caption').textContent=f.invalid?'The range derivative is undefined at coincidence; this demo flags distances below 0.08 m.':f.rank<2?'Dashed direction: locally unobserved. No pseudoinverse is presented as a finite full-state bound.':outside?'Unit-Mahalanobis CRB ellipse extends beyond the view (clipped). Not a confidence region.':'Unit-Mahalanobis CRB ellipse; not a confidence region. Geometry is evaluated at the true target.';
+    const ellipse='Unit-radius ellipse in information coordinates. It shows a local bound, without a confidence level.';
+    const rankMessage=f.rank===0?'All position directions are unobserved to first order.':'The dashed line marks the direction with no first-order information.';
+    $('geometry-caption').textContent=f.invalid?'At coincidence, the range derivative is undefined. This example excludes distances below 0.08 m.':f.rank<2?rankMessage:outside?'The unit-radius ellipse extends outside this view. The position error bound uses the full ellipse.':ellipse;
     syncGeomInputs();
   }
   function geomPreset(name){geom.anchors=presets[name].map(p=>p.slice());geom.target=[0,0];geom.selected=4;renderGeom();}
@@ -328,7 +398,7 @@ html,body{height:auto;min-height:100%;background:#fff}
   $('geom-reset').addEventListener('click',()=>{geom.sigma=.6;geom.unknownBias=false;$('geom-sigma').value=.6;$('geom-bias').checked=false;geomPreset('surround');});
   let dragging=false;
   $('geometry-chart').addEventListener('pointerdown',e=>{const hit=e.target.closest('[data-point]');if(!hit)return;geom.selected=+hit.dataset.point;dragging=true;$('geometry-chart').setPointerCapture(e.pointerId);e.preventDefault();renderGeom();});
-  $('geometry-chart').addEventListener('pointermove',e=>{if(!dragging)return;const plotSVG=$('geometry-chart').querySelector('svg');const matrix=plotSVG.getScreenCTM();if(!matrix)return;const local=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());const x=local.x,y=local.y;const p=selectedPoint();p[0]=Math.max(-5.5,Math.min(5.5,(x-380)/40));p[1]=Math.max(-3.5,Math.min(3.5,(180-y)/40));renderGeom();});
+  $('geometry-chart').addEventListener('pointermove',e=>{if(!dragging)return;const plotSVG=$('geometry-chart').querySelector('svg');const matrix=plotSVG.getScreenCTM();if(!matrix)return;const local=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());const x=local.x,y=local.y;const p=selectedPoint();p[0]=Math.max(-5.5,Math.min(5.5,Math.round((x-380)/2)/20));p[1]=Math.max(-3.5,Math.min(3.5,Math.round((180-y)/2)/20));renderGeom();});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>$('geometry-chart').addEventListener(ev,()=>dragging=false));
   $('geometry-chart').addEventListener('keydown',e=>{const hit=e.target.closest('[data-point]');if(!hit||!e.key.startsWith('Arrow'))return;geom.selected=+hit.dataset.point;const p=selectedPoint();const d=e.shiftKey?.5:.1;if(e.key==='ArrowLeft')p[0]-=d;if(e.key==='ArrowRight')p[0]+=d;if(e.key==='ArrowUp')p[1]+=d;if(e.key==='ArrowDown')p[1]-=d;p[0]=Math.max(-5.5,Math.min(5.5,p[0]));p[1]=Math.max(-3.5,Math.min(3.5,p[1]));e.preventDefault();e.stopPropagation();renderGeom();$('geometry-chart').querySelector(`[data-point="${geom.selected}"]`).focus();});
   const state=()=>({mc:{n:mc.n,sigma:mc.sigma,seed:mc.seed,estimator:mc.estimator,...M.statistics(mc.values,mc.mu)},bias:{...bias,...M.shrinkage(bias.alpha,bias.mu,2,16)},geometry:{anchors:geom.anchors.map(p=>p.slice()),target:geom.target.slice(),sigma:geom.sigma,unknownBias:geom.unknownBias,...geom.result}});
@@ -346,15 +416,18 @@ html,body{height:auto;min-height:100%;background:#fff}
       document.querySelectorAll('[data-lab-panel]').forEach(el=>{el.hidden=el.dataset.labPanel!==active;});
       document.querySelectorAll('[data-lab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.lab===active)));
     }
-    document.querySelectorAll('[data-lab]').forEach(button=>button.addEventListener('click',()=>show(button.dataset.lab)));
+    document.querySelectorAll('[data-lab]').forEach(button=>button.addEventListener('click',()=>{show(button.dataset.lab);if(location.protocol!=='file:')history.replaceState(null,'','?lab='+active);}));
     replayMC();renderBias();renderGeom();show(active);
     window.CRBDeck={go:show,state:()=>({current:active,...state()})};
     addEventListener('keydown',event=>{
       if(!embedded)return;
       const send=data=>parent.postMessage(data,location.protocol==='file:'?'*':location.origin);
-      if(event.key==='Escape'){event.preventDefault();send({type:inline?'crb-overview':'crb-back'});}
+      if(event.key==='Escape'){event.preventDefault();send({type:inline?'crb-focus':'crb-back'});return;}
+      if(inline && ['PageUp','PageDown'].includes(event.key)){
+        event.preventDefault();send({type:'crb-nav',direction:event.key==='PageUp'?-1:1});return;
+      }
       if(!inline||event.target.closest('input,select,textarea,button,[data-point]')||event.ctrlKey||event.metaKey||event.altKey)return;
-      const direction=['ArrowLeft','PageUp'].includes(event.key)?-1:['ArrowRight','PageDown'].includes(event.key)?1:0;
+      const direction=['ArrowLeft','ArrowUp'].includes(event.key)?-1:['ArrowRight','ArrowDown',' '].includes(event.key)?1:0;
       if(direction){event.preventDefault();send({type:'crb-nav',direction});}
     });
     parent.postMessage({type:'crb-ready'},location.protocol==='file:'?'*':location.origin);

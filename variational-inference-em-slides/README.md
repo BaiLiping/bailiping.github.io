@@ -10,16 +10,18 @@ The deck derives the ELBO from KL and Jensen, derives mean-field coordinate upda
 
 ## Interactive examples
 
-- `live/?demo=meanfield`: a normalized correlated Gaussian target, current mean-field Gaussian, product of exact marginals, marginal-variance comparison, exact reverse KL, and sequential CAVI. The default view is the optimum; **Start CAVI from offset** begins the iteration. Correlation changes reset the objective. Contours have Mahalanobis radius 2, not 95% probability coverage.
+- `live/?demo=meanfield`: a normalized correlated Gaussian target, current mean-field Gaussian, product of exact marginals, marginal-variance comparison, exact reverse KL, and sequential CAVI. The default view is the optimum; **Start from offset** begins the iteration. Correlation changes reset the objective. Contours have Mahalanobis radius 2, not 95% probability coverage.
 - `live/?demo=em`: a seeded, one-dimensional, two-component Gaussian mixture. The **E-step** changes responsibilities only; the **M-step** changes parameters only. The likelihood, ELBO, and their exact KL gap are displayed per observation. Controls vary data separation, initialization, seed, and whether variances are learned. Identical means deliberately expose a symmetric fixed point.
 
 Data are synthetic, with 120 observations, generating weights 0.4/0.6, and standard deviation 0.8. Fixed-variance EM uses variance 0.64. When variances are learned, the explicit constraint is variance >= 0.09; the clipped weighted-residual update is the exact one-dimensional constrained M-step. These are teaching examples, not empirical performance claims.
 
-The browser code has no external numerical dependencies, data services, keys, or telemetry. Classic scripts are intentional: they work in the host's opaque-origin `allow-scripts` iframe sandbox. MathJax and the Bento host assets follow the existing site's setup. Math rendering therefore still needs the existing CDN dependency.
+The browser code has no external numerical dependencies, data services, keys, or telemetry. Classic scripts are intentional: they work in the host's opaque-origin `allow-scripts` iframe sandbox. MathJax and the Bento host assets follow the existing site's setup. The site serves its pinned MathJax 3.2.2 bundle locally.
 
 ## Editing and rebuilding
 
 Edit `bento-deck.mjs` for content and `live/` for the examples. Do not manually edit generated `index.html`.
+
+The cover links to each experiment’s introduction. The following slide mounts its lab over a printable screenshot. To refresh the images, capture `live/?demo=meanfield&embed=region` and `live/?demo=em&embed=region` at 1136 × 475 CSS pixels with a 2× device scale, saving to `fallback/meanfield.png` and `fallback/em.png`. The table cells use plain text and the equation panels use MathJax.
 
 ```sh
 node variational-inference-em-slides/tests.mjs
@@ -34,7 +36,7 @@ For browser validation, in a separate shell while the local server is running:
 ```sh
 pip install playwright==1.55.0 Pillow==11.3.0
 python -m playwright install chromium
-python variational-inference-em-slides/browser-test.py
+python variational-inference-em-slides/browser-test.py  # PW_CHANNEL=chrome uses installed Chrome
 ```
 
 `.github/workflows/build-vi-em.yml` runs syntax checks, numerical tests, a browser pass through all slides, both interactive controls, sandbox loading, and mobile layouts. It uploads screenshots and reports, then commits only the generated presentation after success. The homepage card is maintained separately. GitHub Pages uses the repository's existing deployment configuration.

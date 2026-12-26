@@ -102,3 +102,18 @@ test('No association edge passes through an unrelated factor or variable',()=>{
   }
  }
 });
+test('The sweep plot follows its selected event and retains a fixed exact reference',()=>{
+ for(const z2 of [-.2,.3,.62,1,1.2]) for(const choice of [0,1,2]){
+  const r=M.run({z2});
+  const history=M.sweepHistory(r,choice);
+  assert.equal(history.length,12);
+  for(const h of history){
+   close(h.estimate,M.run({z2,iterations:h.sweep}).da.aBeliefs[0][choice]);
+   close(h.exact,r.exact.aBeliefs[0][choice]);
+   close(h.gap,100*(h.estimate-h.exact));
+  }
+ }
+ const none=M.sweepHistory(M.run(),0);
+ assert.ok(none[0].gap<0 && none[11].gap>1.8);
+ close(none[10].estimate,none[11].estimate,1e-8);
+});

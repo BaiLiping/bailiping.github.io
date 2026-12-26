@@ -4,7 +4,7 @@ html,body{height:auto;min-height:100%;background:#fff}
 .lab-main{max-width:1200px;margin:auto;padding:22px}.lab-main h1{font-size:28px;margin:0 0 10px}.lab-intro{font-size:16px;color:var(--muted);margin-bottom:22px}
 .lab{grid-template-columns:minmax(0,1fr) 305px;height:auto;align-items:start}.lab .card{overflow:visible}.lab .plot-card{min-height:430px}.lab .control-card{height:auto}
 .embedded .lab-nav,.embedded h1,.embedded .lab-intro{display:none}.embedded .lab-main{padding:18px}
-.lab-main .card{background:#f8fafc}.lab-main .plot-card{background:white}.metric strong{font-size:24px}
+.lab-main .card{background:#f7f5ef}.lab-main .plot-card{background:white}.metric strong{font-size:24px}
 /* The slide uses its own heading and fits both experiment columns in its body. */
 .inline-slide .lab-main{max-width:none;padding:0}
 .inline-slide .lab{grid-template-columns:minmax(0,1fr) 340px;gap:18px}
@@ -23,3 +23,15 @@ html,body{height:auto;min-height:100%;background:#fff}
 .inline-slide #geometry-lab-root .control-card .lab-note{font-size:11px!important;margin:5px 0 7px!important}
 @media(max-width:700px){.lab-main,.embedded .lab-main{padding:12px}.lab{grid-template-columns:minmax(0,1fr);gap:14px}.lab-nav{padding:12px;flex-wrap:wrap}.lab-nav nav{order:3;width:100%}.lab-nav nav button{flex:1}.lab .plot-card{min-height:0}.lab .control-card{padding:20px}.geom-chart{height:260px}.lab-chart{height:240px}.metrics{gap:6px}.metric{padding:7px}.metric strong{font-size:20px}.lab .control .labelrow{font-size:15px}.lab input[type=range]{height:28px}.lab button{min-height:38px}.lab .lab-note{font-size:13px!important}.mini-matrix{font-size:12px!important}.legend{gap:10px}}
 @media(max-width:700px){.inline-slide .lab{grid-template-columns:minmax(0,1fr);gap:14px}.inline-slide .lab .plot-card{height:auto;padding:12px}.inline-slide .lab .control-card{padding:16px}.inline-slide .lab .control-card p{font-size:14px}.inline-slide .metrics{gap:6px}.inline-slide .metric{padding:6px}.inline-slide .metric strong{font-size:20px}.inline-slide .geom-chart{height:240px}.inline-slide #gaussian-lab-root .lab-chart{height:220px}.inline-slide #geometry-lab-root .control-card .control{margin-bottom:10px}}
+
+.inline-slide .lab .plot-card{background:#fffefb}
+.inline-slide .lab .control-card{background:#f7f5ef}
+.inline-slide .lab .button-row{margin:8px 0}
+.inline-slide .lab .button-row button{font-size:13px}
+.inline-slide .lab .control-card .kicker{font-size:11px}
+.inline-slide .lab .control-card label,.inline-slide .lab .control-card .labelrow{font-size:14px}
+.inline-slide .lab .status{margin:7px 0;padding:7px 9px}
+.inline-slide #geometry-lab-root .control-card .mini-matrix{font-size:12px}
+.inline-slide #geometry-lab-root .control-card .control{margin-bottom:3px}
+.inline-slide #geometry-lab-root .geom-chart{height:320px}
+@media(max-width:700px){.inline-slide #geometry-lab-root .geom-chart{height:235px}.lab .control-card .mini-matrix{font-size:11px!important}.lab .metric label{font-size:9px;overflow-wrap:anywhere}.lab .metric{min-width:0}.lab .metric strong{font-size:18px}}

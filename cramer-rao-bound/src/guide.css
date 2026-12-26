@@ -1,5 +1,5 @@
-:root{--paper:#fff;--panel:#fff;--ink:#16273e;--muted:#596d80;--line:#d8e1e9;--teal:#087f68;--tealsoft:#edf7f3;--blue:#2766b1;--bluesoft:#edf3fa;--rust:#b96815;--rustsoft:#fff4e7}
-html,body{font-family:Arial,Helvetica,sans-serif;background:#f2f6fa}
+:root{--paper:#f7f5ef;--panel:#fffefb;--ink:#203129;--muted:#617067;--line:#d8ded7;--teal:#2f6b4f;--tealsoft:#e7f0ea;--blue:#496e87;--bluesoft:#e7eef3;--rust:#a94f2a;--rustsoft:#f5e8df}
+html,body{font-family:Arial,Helvetica,sans-serif;background:#e6e2d8}
 .slide h1,.slide h2,h3,.big-number,.metric strong,.metric-strip strong{font-family:Arial,Helvetica,sans-serif}
 .slide h2{font-size:36px;font-weight:700;letter-spacing:-.6px}
 .slide h1{font-weight:700}h3{font-size:24px;font-weight:700;letter-spacing:0}
@@ -7,3 +7,31 @@ html,body{font-family:Arial,Helvetica,sans-serif;background:#f2f6fa}
 .reading .slide{height:auto;min-height:720px}.reading .body{min-height:485px}.reading .card{overflow:visible}
 @media(max-width:700px){.reading .body{min-height:0}.reading .slide{min-height:0}.reading .slide h2{font-size:30px}}
 @media print{.reading .slide{height:720px;min-height:0}.reading .body{min-height:0}}
+
+.slide h1,.slide h2,h3{font-family:Georgia,serif}
+.card{border-radius:14px}
+.lab .button-row{gap:5px}
+.lab .button-row button{padding:7px 8px}
+.lab .status{font-size:13px;font-variant-numeric:tabular-nums}
+.lab .legend{font-size:13px}
+.lab .metric label{font-size:10px}
+.lab .metric small{font-size:11px}
+.lab .metric label,.lab .kicker{font-family:ui-monospace,Menlo,monospace}
+.lab .metric label{min-height:16px}
+.lab .mini-matrix{font-variant-numeric:tabular-nums}
+#geometry-chart [data-point]:focus-visible{outline:2px solid var(--teal)}
+
+@media(max-width:700px){
+ .lab .legend{column-gap:12px;row-gap:5px;font-size:12px}
+ .lab .chart svg text{font-size:20px}
+ .lab .chart #geometry-clip text{font-size:16px}
+ .lab #geometry-chart svg text{font-size:17px}
+ .lab #geometry-chart svg g[data-point] text{font-size:21px}
+ .lab #bias-bars svg text{font-size:18px}
+ .lab .chart svg text[text-anchor="end"]{font-size:16px}
+ .lab #bias-chart,.lab #gaussian-lab-root .lab-chart{height:150px!important}
+ .lab #bias-bars{height:65px!important}
+ .lab #mc-chart{height:150px!important}
+ .lab #geometry-chart{height:190px!important}
+ .lab #geometry-chart [data-point] text{paint-order:stroke;stroke:#fffefb;stroke-width:3}
+}

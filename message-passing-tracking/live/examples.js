@@ -50,7 +50,7 @@ window.TrackingExamples=(()=>{
     const guide=[
       ['Where were the tracks?', 'Track 1 was probably in the left cell. Track 2 favored the right. Each could also have been absent.',
        R`P_-(\text{track 1 exists})=0.80+0.10=0.90`,
-       'The curves preview where each track could produce a reading in this scan. Both curves reach the two orange markers.'],
+       'The curves predict detection density. The orange markers show the two readings.'],
       ['Allow motion and disappearance', 'A track survives with probability 0.95. If it survives, it stays in its cell 85% of the time and switches cells 15% of the time.',
        R`P(\text{track 1 survives})=0.90\times0.95=${fixed(1-a[0],3)}`,
        `Track 1 now has ${percent(a[1])} on the left and ${percent(a[2])} on the right. Moving a reading leaves this prediction unchanged.`],
@@ -59,7 +59,7 @@ window.TrackingExamples=(()=>{
        'These are relative weights. The first column includes both an absent track and a present track the sensor missed.'],
       ['Let the tracks compete', 'Only one track can own a reading. After three sweeps of belief propagation (BP), multiply the local weights by the replies and normalize each row.',
        R`\widetilde P(a^1=1)\approx\frac{${fixed(w[1])}}{${fixed(M.sum(w))}}\approx ${percentTex(prob[1])}`,
-       r.p.z2===.3?'The two readings are identical. Each track gives them equal probability, even though the tracks have different predictions.':
+       r.p.z2===.3?'The two readings are identical. Within each row the last two probabilities match. The tracks still have different predictions.':
        `Set the readings to “Together”. The two reading columns will agree within each row. Track 1 currently gives reading 2 a probability of ${percent(prob[2])}.`],
       ['Does track 1 still exist?', 'Average over its possible assignments and normalize the three state weights. A missed detection can still leave a track present.',
        R`\widetilde P(r^1=1)\approx ${fixed(post[1])}+${fixed(post[2])}\approx ${percentTex(1-post[0])}`,
@@ -100,13 +100,13 @@ window.TrackingExamples=(()=>{
     const guide=[
       ['Start with track 1', 'For reading 1, compare a match with both alternatives. Track 1 could have no reading, or it could have produced reading 2.',
        R`\frac{${fixed(a[1])}}{${fixed(a[0])}+${fixed(a[2])}}\approx ${fixed(t.start)}`,
-       'The ratio can exceed one. The 2019 errata confirm that both alternatives count. Calculations use unrounded values.'],
-      ['What does track 2 say?', 'The second track sends its own ratio to reading 1. It also has two alternatives, no reading or reading 2.',
+       'The ratio can exceed one. Move reading 2 and watch the denominator change. All calculations use full precision.'],
+      ['What does track 2 say?', 'Track 2 also compares reading 1 with the combined weight of no reading and reading 2.',
        R`\frac{${fixed(b[1])}}{${fixed(b[0])}+${fixed(b[2])}}\approx ${fixed(t.rival)}`,
        'These first messages are computed in parallel. Moving reading 2 changes the alternatives even though reading 1 stays fixed.'],
       ['Send a reply to track 1', 'Reading 1 weighs track 1 against clutter, a new target and the competing claim from track 2. It leaves out track 1’s own message.',
        R`\nu^{[1]}_{1,1}(1)\approx\frac{1}{${fixed(xi)}+${fixed(t.rival)}}\approx ${fixed(t.reply)}`,
-       `The first term is 1 for clutter plus ${fixed(xi-1)} for a new target. The reply downweights a match with reading 1.`],
+       `The first term includes 1 for clutter plus ${fixed(xi-1)} for a new target. The reply downweights a match with reading 1.`],
       ['Update the outgoing claim', 'Track 1 uses the reply from reading 2. It excludes the reply from reading 1 because that is where this message is going.',
        R`\frac{${fixed(a[1])}}{${fixed(a[0])}+${fixed(a[2])}\times ${fixed(t.other)}}\approx ${fixed(t.updated)}`,
        `Reading 2 now looks less available. The ratio for reading 1 rises from ${fixed(t.start)} to ${fixed(t.updated)}. This completes the first sweep.`],
@@ -121,6 +121,23 @@ window.TrackingExamples=(()=>{
     return [visual,explain(...guide[step])];
   }
 
+  function convergence(r,row) {
+    const history=M.sweepHistory(r,row);
+    const limit=Math.max(.1,Math.ceil(Math.max(...history.map(h=>Math.abs(h.gap)))*10)/10);
+    const X=n=>55+(n-1)*30, Y=g=>58-g*36/limit;
+    const points=history.map(h=>X(h.sweep)+','+Y(h.gap)).join(' ');
+    const selected=history[r.p.iterations-1];
+    const signed=v=>(v>0?'+':'')+fixed(v,3);
+    return `<svg class="sweep-history" viewBox="0 0 405 124" role="img"
+      aria-label="BP minus exact probability, in percentage points. ${history.map(h=>'Sweep '+h.sweep+' '+signed(h.gap)).join('. ')}">
+      ${label(3,12,'BP minus exact · percentage points',gray,'','start')}
+      ${[-limit,0,limit].map(g=>line(55,Y(g),385,Y(g),g?rule:blue,g?1:1.6,g?'':'stroke-dasharray="4 3"')+label(46,Y(g)+4,g===0?'0':fixed(g,1),g?gray:blue,'','end')).join('')}
+      ${line(X(selected.sweep),22,X(selected.sweep),94,rust,1.3,'stroke-dasharray="3 3"')}
+      <polyline stroke="${green}" stroke-width="2.3" fill="none" points="${points}"/>
+      ${history.map(h=>`<circle data-sweep="${h.sweep}" cx="${X(h.sweep)}" cy="${Y(h.gap)}" r="${h===selected?5:3}" fill="${h===selected?rust:green}"><title>Sweep ${h.sweep} · BP ${percent(h.estimate)} · ${signed(h.gap)} pp</title></circle>`+label(X(h.sweep),114,h.sweep,h===selected?rust:gray)).join('')}
+      ${label(2,114,'Sweep',gray,'','start')}
+    </svg>`;
+  }
   function exact(r,t,{step,row,col}){
     const picked=t.matrix[row][col],p=r.exact.aBeliefs[0][row],bp=r.da.aBeliefs[0][row];
     const valid=t.matrix[row].filter(Boolean),choices=['no reading','reading 1','reading 2'];
@@ -131,7 +148,7 @@ window.TrackingExamples=(()=>{
     const guide=[
       ['Remove two conflicts','Each track can have no reading, reading 1 or reading 2. A reading can belong to at most one track.',
        R`3\times 3-2=7\ \text{valid assignments}`,
-       'Both tracks can have no reading. Any unclaimed reading may be clutter or a new target. Pick a green or white cell to follow one assignment.'],
+       'Both tracks can have no reading. An unclaimed reading may be clutter or a new target. Pick any valid cell.'],
       ['Weigh the selected assignment',`${event} and track 2 has ${choices[col]}. Multiply the two track weights and the two reading weights.`,
        R`${product}\approx ${fixed(picked.weight)}`,
        `Each claimed reading contributes 1. ${picked.b.includes(0)?'Each unclaimed reading adds a new-target possibility to its clutter weight.':'Here both readings are claimed by existing tracks.'} The numbers shown are rounded.`],
@@ -141,9 +158,6 @@ window.TrackingExamples=(()=>{
       ['Add the highlighted row',`${event}. Allow every compatible choice for track 2. Adding the ${valid.length===2?'two':'three'} highlighted cells gives a marginal probability.`,
        R`${sum}\approx ${percentTex(p)}`,
        'Select a cell in a different row to ask a different question about track 1. The excluded cells contribute zero.'],
-      ['Compare with belief propagation',`${event} with probability ${percent(p)} by enumeration. After ${r.p.iterations} ${r.p.iterations===1?'sweep':'sweeps'}, BP gives ${percent(bp)}.`,
-       R`|${percentTex(bp)}-${percentTex(p)}|\approx ${fixed(Math.abs(bp-p)*100,2)}\ \text{pp}`,
-       'Change the sweep count. Only the BP estimate moves. The gap, in percentage points, can persist even after the messages settle.']
     ];
     const grid=t.matrix.map((cells,j)=>`<div class="row">${j?'Reading '+j:'None'}</div>${cells.map((v,m)=>{
       if(!v)return '<div class="impossible" aria-label="Conflict">×<small>Conflict</small></div>';
@@ -152,8 +166,13 @@ window.TrackingExamples=(()=>{
     }).join('')}`).join('');
     const visual=`<div class="eyeline">Track 1 ↓ &nbsp; <span class="track2">Track 2 →</span><span class="right">${['Assignments','Joint weights','Probabilities','Row sum','Exact probabilities'][step]}</span></div>
       <div class="match-grid"><span></span>${['None','Reading 1','Reading 2'].map(n=>`<div class="col">${n}</div>`).join('')}${grid}</div>
-      <div class="grid-key">${step>=3?`<b>${event}</b> · Exact ${percent(p)}${step===4?' · BP '+percent(bp):''}`:step===0?'The first number is track 1’s choice. Zero means no reading.':step===1?`Sum of all weights &nbsp; <b>${fixed(r.exact.z)}</b>`:'Each cell fixes both tracks. Choose any valid pair to inspect it.'}</div>`;
-    return [visual,explain(...guide[step])];
+      <div class="grid-key">${step>=3?`<b>${event}</b> · Exact ${percent(p)}${step===4?' · BP '+percent(bp):''}`:step===0?'The pair gives the choices of tracks 1 and 2. Zero means no reading.':step===1?`Sum of all weights &nbsp; <b>${fixed(r.exact.z)}</b>`:'Each cell fixes both tracks. Choose any valid pair to inspect it.'}</div>`;
+    if(step!==4)return [visual,explain(...guide[step])];
+    const gap=(bp-p)*100;
+    return [visual,`<h2>Is a stable answer exact?</h2>
+      <p>${event}. At sweep ${r.p.iterations}, BP gives <b>${percent(bp)}</b>. The exact row sum is <b>${percent(p)}</b>.</p>
+      ${convergence(r,row)}
+      <p class="takeaway">The orange point is ${fixed(Math.abs(gap),3)} percentage points ${gap<0?'below':'above'} the exact value. Change sweeps or choose another row.</p>`];
   }
   const demos={
     scan:{names:['Start','Predict','Weigh','Associate','Update'],draw:scan},

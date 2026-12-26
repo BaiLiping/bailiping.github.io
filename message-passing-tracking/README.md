@@ -8,8 +8,8 @@ The [20-slide presentation](https://bailiping.com/message-passing-tracking/) and
 | --- | --- | --- |
 | One scan | `live/?demo=scan` | Advance through five steps. At Associate, choose Together. Within each track the two reading probabilities become equal. |
 | One exchange | `live/?demo=pair` | Trace both claims, a reply, the revised claim and the first belief. The two claims are computed in parallel. |
-| Full graph | `live/?demo=schedule` or `live/` | Select a track, measurement and output entry. The default 17 messages include three complete association sweeps. Adjust detection probability or set expected new detections to zero. |
-| Exact check | `live/?demo=exact` | Select any valid cell. Follow its weight through normalization, add a row, then vary the sweep count. The exact row sum stays fixed. |
+| Full graph | `live/?demo=schedule` or `live/` | Select a track, measurement and output entry. The 17 default steps include three complete association sweeps. Adjust detection probability or set expected new detections to zero. |
+| Exact check | `live/?demo=exact` | Select Compare and a top-row cell. The plot follows BP minus the exact row sum over 12 sweeps. The orange point marks the selected sweep. |
 
 Each experiment opens at the same default scan and has its own controls. The slide before each lab introduces the question. Page Up and Page Down move between slides, and Escape restores slide focus. In portrait scroll mode, presentation notes reflow from the reading view, and each lab keeps its original iframe. The four images in `fallback/` supply the initial lab views for print and overview.
 
@@ -19,7 +19,7 @@ This finite teaching model uses states `[absent, L, R]` and positions 0 and 1. A
 
 The expected number of newly detected targets is .3, already accounting for detection. Local factors follow (72)–(74) and weights follow (78)–(79). Initialization follows (29) and the [authors’ July 2019 errata, page 1](https://winslab.lids.mit.edu/wp-content/uploads/2019/07/ProcIEEE_MTT_Suppl_Mat.pdf). The divisor is the sum of **every nonmatching choice**, including no detection. Equations (28) and (27) then update the two directions of each sweep. Rescaling each vector sets its nonmatching entries to one.
 
-At the defaults the first claim is about 1.2512. The reply is 0.5876. After three sweeps, the probability of track 1 producing reading 1 is 52.34% under BP and 52.18% by exact enumeration. Track 1 can also produce reading 2 or be present but missed, giving 84.77% BP existence and 85.73% exact existence. Results use full precision before display rounding. The reference sums the seven valid assignments in this finite model. Tests additionally sum the full joint distribution over target states and valid assignments.
+At the defaults the first claim is about 1.2512. The reply is 0.5876. After three sweeps, the probability of track 1 producing reading 1 is 52.34% under BP and 52.18% by exact enumeration. Track 1 can also produce reading 2 or be present but missed, giving 84.77% BP existence and 85.73% exact existence. For no reading on track 1, BP moves from 26.06% at sweep 1 to 28.79% at sweep 12. Exact enumeration gives 26.89% at every sweep. Results use full precision before display rounding. The reference sums the seven valid assignments in this finite model. Tests additionally sum the full joint distribution over target states and valid assignments.
 
 ## Build and validate
 

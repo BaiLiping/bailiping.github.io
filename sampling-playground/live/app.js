@@ -21,44 +21,46 @@ const pct = v => Number.isFinite(v) ? Math.round(v * 100) + '%' : '—';
 const rho = { id: 'rho', label: 'Target correlation ρ', min: .1, max: .95, step: .01, value: S.CHAIN.rho, format: v => fmt(v) };
 const META = {
   gibbs: { kicker: 'Chain · exact conditionals', title: 'Gibbs sampling', heading: 'Correlated Gaussian · Gibbs',
-    copy: 'Each move redraws one coordinate from its exact conditional (green bell). Nothing is rejected; correlation keeps the moves short.',
+    copy: 'Step twice for one sweep. Raise correlation to narrow the green conditional and compare the squared jump.',
     controls: [rho], step: 'Step', batch: 1, ms: 450,
     legend: [[C.rust, 'target contours (39%, 86%)', 'line'], [C.blue, 'chain', 'dot'], [C.green, 'conditional being sampled', 'line'], [C.amber, 'start', 'dot']] },
   mh: { kicker: 'Chain · propose, then accept or stay', title: 'Random-walk Metropolis–Hastings', heading: 'Correlated Gaussian · Metropolis–Hastings',
-    copy: 'A Gaussian step of size σ is proposed (dashed circle: 2σ). Uphill moves are kept; downhill moves are kept with probability π(x′)/π(x).',
+    copy: 'Compare proposal scales 0.15 and 2.50. Rejections repeat the current state and count as zero movement.',
     controls: [rho, { id: 'sigma', label: 'Proposal step σ', min: .1, max: 2.5, step: .01, value: S.CHAIN.mh.sigma, format: v => fmt(v) }],
     step: 'Step', batch: 1, ms: 450,
     legend: [[C.rust, 'target contours', 'line'], [C.blue, 'chain', 'dot'], [C.rust, 'rejected proposal', 'ring'], [C.green, '2σ proposal circle', 'dash']] },
   hmc: { kicker: 'Chain · gradient trajectories', title: 'Hamiltonian Monte Carlo', heading: 'Correlated Gaussian · HMC',
-    copy: 'A fresh momentum and L = 9 leapfrog steps (amber path) carry the state along the ridge. The energy error ΔH sets the acceptance.',
+    copy: 'Each proposal uses nine leapfrog steps. Increase the step size to 0.72 and watch the energy error and acceptance.',
     controls: [rho, { id: 'eps', label: 'Leapfrog step ε', min: .02, max: .8, step: .01, value: S.CHAIN.hmc.eps, format: v => fmt(v) }],
     step: 'Step', batch: 1, ms: 520,
     legend: [[C.rust, 'target contours', 'line'], [C.blue, 'chain', 'dot'], [C.amber, 'leapfrog path', 'line'], [C.rust, 'rejected endpoint', 'ring']] },
   slice: { kicker: 'Chain · uniform under the curve', title: 'Slice sampling', heading: 'Correlated Gaussian · slice',
-    copy: 'Pick a height under π, step a width-w bracket out past the slice (green band), then shrink it toward the current point after each miss (×).',
+    copy: 'The gray bracket expands up to a limit. Each miss shrinks it toward the current point. Compare density calls at widths 0.3 and 4.',
     controls: [rho, { id: 'w', label: 'Initial bracket width w', min: .2, max: 4, step: .1, value: S.CHAIN.slice.w, format: v => fmt(v, 1) }],
     step: 'Step', batch: 1, ms: 520,
-    legend: [[C.rust, 'target contours', 'line'], [C.blue, 'chain', 'dot'], [C.green, 'slice (the admissible set)', 'line'], [C.rust, 'miss → shrink', 'ring']] },
-  rejection: { kicker: 'Exact · independent draws', title: 'Rejection sampling', heading: 'Two-bump target · rejection',
-    copy: 'Draw x from q and a height uniformly under M·q(x); keep it if it lands under π. Kept draws are exact while M·q ≥ π everywhere.',
+    legend: [[C.rust, 'target contours', 'line'], [C.blue, 'chain', 'dot'], [C.green, 'slice (the admissible set)', 'line'], [C.rust, 'miss → shrink', 'cross']] },
+  rejection: { kicker: 'Independent proposals', title: 'Rejection sampling', heading: 'Two-bump target · rejection',
+    copy: 'Raise slack to waste more proposals. Below 1 the envelope misses a peak and the kept draws follow the green dashed curve.',
     controls: [{ id: 's', label: 'Proposal width s', min: .8, max: 3, step: .05, value: S.POP.proposal.s, format: v => fmt(v) },
       { id: 'slack', label: 'Envelope slack  M / sup(π/q)', min: .6, max: 3, step: .05, value: 1, format: v => fmt(v) }],
     step: 'Draw 25', batch: 25, ms: 260, initial: 40,
     legend: [[C.rust, 'target π', 'line'], [C.amber, 'envelope M·q', 'dash'], [C.blue, 'kept', 'dot'], ['#d9a58c', 'discarded', 'dot']] },
   importance: { kicker: 'Weighted · independent draws', title: 'Importance sampling', heading: 'Two-bump target · importance weights',
-    copy: 'Keep every draw from q, weighted by w = π/q (stems). The weighted histogram approximates π; the Kish ESS says what the weights are worth.',
+    copy: 'Reduce the width from 1.50 to 0.50. Compare the tallest weights and the weighted mean with the exact mean.',
     controls: [{ id: 'm', label: 'Proposal mean', min: -2, max: 2, step: .05, value: S.POP.proposal.m, format: v => fmt(v) },
       { id: 's', label: 'Proposal width s', min: .3, max: 3, step: .05, value: S.POP.proposal.s, format: v => fmt(v) }],
     step: 'Draw 40', batch: 40, ms: 260, initial: 25,
     legend: [[C.rust, 'target π', 'line'], [C.amber, 'proposal q', 'dash'], [C.blue, 'weights / weighted histogram', 'line']] },
   smc: { kicker: 'Particles · sequential', title: 'Bootstrap particle filter', heading: 'Linear-Gaussian tracking · 60 observations',
-    copy: 'Propagate the particles, weight them by the newest observation, and resample by the chosen rule. The exact Kalman mean is the reference.',
+    copy: 'Finish all 60 observations. Try never resampling, then restore the half-ESS rule. The observations stay fixed.',
     controls: [{ id: 'N', label: 'Particles N', min: 10, max: 200, step: 2, value: S.SSM.N, format: v => String(v) },
       { id: 'rule', label: 'Resample', options: [['half', 'ESS < N/2'], ['always', 'every step'], ['never', 'never']], value: 'half' }],
     step: 'Advance t', batch: 1, ms: 360, initial: 20,
     legend: [[C.ink, 'hidden state (simulator)', 'line'], [C.amber, 'observations', 'ring'], [C.blue, 'particle mean · particles', 'line'], [C.rust, 'exact Kalman mean ± 2 sd', 'dash']] }
 };
 const meta = META[demo];
+const initialProgress = isChain ? S.CHAIN.shown : meta.initial;
+const defaultSeed = isChain ? S.CHAIN.seeds[demo] : demo === 'smc' ? S.SSM.filterSeed : S.POP.seed;
 
 /* ---------------- state ---------------- */
 const values = Object.fromEntries(meta.controls.map(c => [c.id, c.value]));
@@ -145,13 +147,21 @@ function buildControls() {
   }
 }
 // rebuild(): a control changed; keep the step count and recompute from the same seed.
-function rebuild() { build(progress()); draw(); }
+function rebuild() { stopAuto(); build(progress()); draw(); }
 
 function stopAuto() {
   if (autoTimer) clearInterval(autoTimer);
   autoTimer = null;
   $('auto').setAttribute('aria-pressed', 'false');
   $('auto').textContent = 'Auto';
+}
+function restoreDefaults() {
+  stopAuto();
+  seed = null;
+  for (const control of meta.controls) values[control.id] = control.value;
+  buildControls();
+  build(initialProgress);
+  draw();
 }
 function startAuto() {
   if (atEnd()) return;
@@ -178,7 +188,10 @@ function resize() {
 const clampPx = v => Math.max(-1e4, Math.min(1e4, v));
 function font(size, weight = 500, family = 'Inter, ui-sans-serif, system-ui, sans-serif') { ctx.font = `${weight} ${size}px ${family}`; }
 function label(text, x, y, color = C.muted, size = 11, align = 'left', weight = 600) {
-  font(size, weight); ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y);
+  font(size, weight); ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  const width = Math.min(W - 8, ctx.measureText(text).width);
+  const offset = align === 'center' ? width / 2 : align === 'right' ? width : 0;
+  ctx.fillText(text, Math.max(4+offset, Math.min(W-4-width+offset,x)), Math.max(size, Math.min(H-size,y)), W - 8);
 }
 function dot(x, y, r, fill, alpha = 1) { ctx.globalAlpha = alpha; ctx.beginPath(); ctx.arc(x, y, r, 0, S.TAU); ctx.fillStyle = fill; ctx.fill(); ctx.globalAlpha = 1; }
 function ring(x, y, r, color, width = 1.6, alpha = 1) { ctx.globalAlpha = alpha; ctx.beginPath(); ctx.arc(x, y, r, 0, S.TAU); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(); ctx.globalAlpha = 1; }
@@ -192,7 +205,9 @@ function polyline(pts, color, width = 2, dash = [], alpha = 1) {
 /* ---- chain view ---- */
 function drawChain() {
   const { run } = st, k = st.step, r = values.rho;
-  const lim = 3.2, size = Math.min(W - 20, H - 20), scale = size / (2 * lim);
+  // Fit the chain and the latest construction without rescaling for a divergent trajectory.
+  const extent = run.points.slice(0,k+1).reduce((a,p)=>Math.max(a,Math.abs(p.x),Math.abs(p.y)),0);
+  const lim = Math.max(3.2, extent + .35), size = Math.min(W - 20, H - 20), scale = size / (2 * lim);
   const cx = W / 2, cy = H / 2;
   const X = x => cx + x * scale, Y = y => cy - y * scale;
   const P = p => [X(p.x), Y(p.y)];
@@ -267,7 +282,7 @@ function drawConstruction(mv, X, Y, P, scale, r) {
       ctx.save(); ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fillStyle = C.green; ctx.globalAlpha = .13; ctx.fill(); ctx.restore();
       polyline(pts, C.green, 1.8);
       const top = off(at(mv.mean), 56), other = alongX ? 'x₂' : 'x₁', own = alongX ? 'x₁' : 'x₂';
-      label(`π(${own} | ${other} = ${fmt(alongX ? mv.from.y : mv.from.x)})`, top[0] + (alongX ? 0 : 6), top[1] - (alongX ? 4 : 0), C.green, 11, alongX ? 'center' : 'left', 700);
+      label(`π(${own} | ${other} = ${fmt(alongX ? mv.from.y : mv.from.x)})`, top[0] + (alongX ? 0 : 6), top[1] - (alongX ? 4 : 10), C.green, 11, alongX ? 'center' : 'left', 700);
     } else {
       // exact slice along the line: the conditional is Gaussian, so the admissible set is an interval
       const sd = Math.sqrt(1 - r * r), mean = r * (alongX ? mv.from.y : mv.from.x);
@@ -277,7 +292,7 @@ function drawConstruction(mv, X, Y, P, scale, r) {
       const b0 = off(at(mv.bracket[0]), -14), b1 = off(at(mv.bracket[1]), -14);
       polyline([b0, b1], C.muted, 1.2);
       for (const b of [b0, b1]) polyline(alongX ? [[b[0], b[1] - 5], [b[0], b[1] + 5]] : [[b[0] - 5, b[1]], [b[0] + 5, b[1]]], C.muted, 1.2);
-      label('bracket after stepping out', ...off(b1, alongX ? -12 : -14), C.muted, 10, alongX ? 'right' : 'left', 600);
+      label('bracket', ...off(b1, alongX ? -12 : -14), C.muted, 11, alongX ? 'right' : 'left', 600);
       polyline([off(at(mv.final[0]), -7), off(at(mv.final[1]), -7)], C.green, 2.4);
       mv.misses.forEach(v => cross(...at(v), 4, C.rust));
     }
@@ -287,14 +302,16 @@ function drawConstruction(mv, X, Y, P, scale, r) {
     const [px, py] = P(mv.proposal);
     polyline([[fx, fy], [px, py]], mv.accepted ? C.blue : C.rust, 2, mv.accepted ? [] : [5, 4]);
     if (!mv.accepted) ring(px, py, 6, C.rust, 2);
-    label(`α = ${fmt(mv.alpha)}`, px + 10, py - 10, mv.accepted ? C.blue : C.rust, 11.5, 'left', 700);
+    const outside = px < 0 || px > W || py < 0 || py > H;
+    label(outside ? 'proposal off plot' : `α = ${fmt(mv.alpha)}`, px + 10, py - 10, mv.accepted ? C.blue : C.rust, 11.5, 'left', 700);
   } else if (demo === 'hmc') {
     const path = mv.path.map(P);
     polyline(path, C.amber, 2);
     path.forEach(([x, y], i) => { if (i) dot(x, y, 2.4, C.amber); });
     const [px, py] = path[path.length - 1];
     if (!mv.accepted) ring(px, py, 6, C.rust, 2);
-    label(`ΔH = ${fmt(mv.dH, 3)}`, px + 14, py + 16, mv.accepted ? C.amber : C.rust, 11.5, 'left', 700);
+    const outside = px < 0 || px > W || py < 0 || py > H;
+    label(outside ? 'endpoint off plot' : `ΔH = ${fmt(mv.dH, 3)}`, px + 14, py + 16, mv.accepted ? C.amber : C.rust, 11.5, 'left', 700);
   }
 }
 
@@ -319,7 +336,10 @@ function histogram(b, xs, ws, ymax, color) {
   const bw = .2, nb = Math.round((XMAX - XMIN) / bw), h = new Array(nb).fill(0);
   let total = 0;
   xs.forEach((x, i) => { const j = Math.floor((x - XMIN) / bw), w = ws ? ws[i] : 1; total += w; if (j >= 0 && j < nb) h[j] += w; });
-  if (!total) return;
+  if (!total) return ymax;
+  // Scale both the histogram and the overlaid density. Individual large
+  // weights must not be silently clipped by a fixed density axis.
+  ymax = Math.max(ymax, Math.max(...h) / total / bw * 1.25);
   ctx.fillStyle = color; ctx.globalAlpha = .32;
   h.forEach((c, j) => {
     const d = c / total / bw, hp = Math.min(d / ymax, 1.04) * (b.bottom - b.top);
@@ -327,6 +347,7 @@ function histogram(b, xs, ws, ymax, color) {
     ctx.fillRect(x0 + .5, b.bottom - hp, x1 - x0 - 1, hp);
   });
   ctx.globalAlpha = 1;
+  return ymax;
 }
 const PI_MAX = (() => { let m = 0; for (let x = XMIN; x <= XMAX; x += .01) m = Math.max(m, S.piX(x)); return m; })();
 
@@ -334,7 +355,7 @@ function drawRejection() {
   const sm = st.sampler, top = band(26, H * .6), bot = band(H * .67, H - 20);
   const env = x => sm.M * S.qX(x, sm.m, sm.s);
   const envPeak = env(sm.m), ymax = Math.min(Math.max(envPeak, PI_MAX), 3.2 * PI_MAX) * 1.06;
-  baseline(top, 'proposals (x, height) under the envelope');
+  baseline(top, sm.draws.length>3000?'last 3,000 proposals':'proposals under the envelope');
   // where the envelope dips below π the sampler can no longer produce π
   ctx.fillStyle = C.rust; ctx.globalAlpha = .22;
   for (let i = 0; i < 240; i++) {
@@ -349,30 +370,29 @@ function drawRejection() {
   if (envPeak > ymax) label(`M·q continues above (peak ${fmt(envPeak, 1)})`, top.X(sm.m) + 8, top.top + 14, C.amber, 10.5, 'left', 700);
   label('π', top.X(-1.35) - 16, top.bottom - S.piX(-1.35) / ymax * (top.bottom - top.top) - 8, C.rust, 13, 'center', 700);
   const kept = sm.draws.filter(d => d.ok).map(d => d.x);
-  const hmax = PI_MAX * 1.5;
-  baseline(bot, `kept draws (${kept.length}) as a histogram, against π`);
-  histogram(bot, kept, null, hmax, C.blue);
+  baseline(bot, `${kept.length} kept draws · ${sm.valid ? 'target in rust' : 'green dashes show the biased density'}`);
+  const hmax = histogram(bot, kept, null, PI_MAX * 1.5, C.blue);
   curve(bot, S.piX, hmax, C.rust, 2);
+  if (!sm.valid) curve(bot, x => sm.keptDensity(x), hmax, C.green, 2.3, [5,3]);
   ticks(bot);
 }
 
 function drawImportance() {
   const sm = st.sampler, top = band(26, H * .38), mid = band(H * .44, H * .6), bot = band(H * .67, H - 20);
   let qmax = 0; for (let x = XMIN; x <= XMAX; x += .01) qmax = Math.max(qmax, S.qX(x, sm.m, sm.s));
-  const ymax = Math.max(PI_MAX, qmax) * 1.08;
+  const ymax = Math.max(PI_MAX, qmax) * 1.18;
   baseline(top, 'target π and proposal q');
   curve(top, S.piX, ymax, C.rust, 2.2);
   curve(top, x => S.qX(x, sm.m, sm.s), ymax, C.amber, 2, [6, 4]);
   sm.draws.slice(-3000).forEach(d => { ctx.fillStyle = C.amber; ctx.globalAlpha = .35; ctx.fillRect(top.X(d.x) - .5, top.bottom - 5, 1, 5); });
   ctx.globalAlpha = 1;
-  baseline(mid, 'weights w = π/q (stem height relative to the largest)');
+  baseline(mid, sm.draws.length > 3000 ? 'last 3,000 weights · scaled by the overall maximum' : 'weights relative to the largest');
   const wmax = sm.draws.reduce((a, d) => Math.max(a, d.w), 1e-12);
   ctx.strokeStyle = C.blue; ctx.lineWidth = 1.2;
   sm.draws.slice(-3000).forEach(d => { ctx.globalAlpha = .55; ctx.beginPath(); ctx.moveTo(top.X(d.x), mid.bottom); ctx.lineTo(top.X(d.x), mid.bottom - d.w / wmax * (mid.bottom - mid.top - 12)); ctx.stroke(); });
   ctx.globalAlpha = 1;
-  const hmax = PI_MAX * 1.5;
-  baseline(bot, 'weighted histogram of the draws, against π');
-  histogram(bot, sm.draws.map(d => d.x), sm.draws.map(d => d.w), hmax, C.blue);
+  baseline(bot, 'weighted histogram · target in rust');
+  const hmax = histogram(bot, sm.draws.map(d => d.x), sm.draws.map(d => d.w), PI_MAX * 1.5, C.blue);
   curve(bot, S.piX, hmax, C.rust, 2);
   ticks(bot);
 }
@@ -392,8 +412,8 @@ function drawSMC() {
     h.forEach((e, i) => { const x = T(e.t), y = Y(e.exact + 2 * e.exactSd); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
     for (let i = h.length - 1; i >= 0; i--) ctx.lineTo(T(h[i].t), Y(h[i].exact - 2 * h[i].exactSd));
     ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
-    // particles after weighting, dot area ∝ weight (r = 3 at w = 1/N)
-    h.forEach(e => e.particles.forEach(p => dot(T(e.t), Y(p.x), Math.min(6, .8 + 2.2 * Math.sqrt(p.w * f.N)), C.blue, .22)));
+    // Dot area tracks the weight up to a radius cap for dominant particles.
+    h.forEach(e => e.particles.forEach(p => dot(T(e.t), Y(p.x), Math.min(6, 3 * Math.sqrt(p.w * f.N)), C.blue, .22)));
     polyline(h.map(e => [T(e.t), Y(e.truth)]), C.ink, 1.6);
     h.forEach(e => ring(T(e.t), Y(e.y), 2.6, C.amber, 1.3, .9));
     polyline(h.map(e => [T(e.t), Y(e.mean)]), C.blue, 2.2);
@@ -401,7 +421,7 @@ function drawSMC() {
   }
   // ESS strip with the resampling threshold and the steps that resampled
   ctx.strokeStyle = '#b9c2ba'; ctx.beginPath(); ctx.moveTo(left, eBottom); ctx.lineTo(right, eBottom); ctx.stroke();
-  label('ESS / N after weighting' + (f.rule === 'half' ? ' · dashed: resampling threshold 1/2' : '') + ' · green: resampled', left, eTop - 9, C.muted, 10.5, 'left', 700);
+  label('ESS / N' + (f.rule === 'half' ? ' · dashed threshold ½' : '') + ' · green resampled', left, eTop - 9, C.muted, 10.5, 'left', 700);
   const bw = (right - left) / S.SSM.T * .6;
   h.forEach(e => {
     const hp = e.ess / f.N * (eBottom - eTop);
@@ -417,52 +437,58 @@ function metric(name, value, note = '') { return `<div><dt>${name}</dt><dd>${val
 function readouts() {
   let status = '', warn = false, rows = [];
   if (isChain) {
-    const { run } = st, k = st.step, moves = run.moves.slice(0, k), pts = run.points.slice(0, k + 1);
+    const { run } = st, k = st.step, moves = run.moves.slice(0, k);
     const acc = moves.filter(m => m.accepted).length, last = moves[k - 1];
     const work = moves.reduce((a, m) => a + m.evals, 0);
     const unit = { gibbs: ['conditional draw', 'conditional draws'], mh: ['density', 'densities'], hmc: ['gradient', 'gradients'], slice: ['density', 'densities'] }[demo][work === 1 ? 0 : 1];
-    const cost = `${work} <small>${unit}</small>`;
+    const cost = demo==='hmc' ? `${work} <small>gradients + ${k} density calls</small>` : `${work} <small>${unit}</small>`;
+    const distance = moves.reduce((sum,m)=>sum+(m.to.x-m.from.x)**2+(m.to.y-m.from.y)**2,0);
+    const second = demo==='slice'
+      ? metric('Bracket shrinkage', String(moves.reduce((sum,m)=>sum+m.misses.length,0)), 'misses')
+      : demo==='gibbs' ? metric('Conditional SD',fmt(Math.sqrt(1-values.rho**2),3))
+      : metric('Acceptance', k ? pct(acc / k) : '—', `${acc} proposals`);
     rows = [
       metric('Moves', `${k} <small>/ ${S.CHAIN.steps}</small>`),
-      metric('Acceptance', k ? pct(acc / k) : '—', demo === 'gibbs' || demo === 'slice' ? 'by construction' : 'of proposals'),
-      metric('Lag-1 ESS proxy', `${S.essLag1(pts.map(p => p.x))} <small>/ ${pts.length} points</small>`),
+      second,
+      metric('Mean squared jump', k ? fmt(distance / k,3) : '—'),
       metric('Work so far', cost)
     ];
     if (!last) status = 'Start at (−2.35, −2.05). Press Step.';
-    else if (demo === 'gibbs') status = `Move ${k}: x${SUB[last.axis]} ← N(${fmt(last.mean)}, ${fmt(last.sd)}²) · accepted`;
-    else if (demo === 'mh') status = `Move ${k}: α = ${fmt(last.alpha)} · ${last.accepted ? 'accepted' : 'rejected: the state repeats'}`;
-    else if (demo === 'hmc') { status = `Move ${k}: ${S.CHAIN.hmc.L} leapfrog steps · ΔH = ${fmt(last.dH, 3)} · ${last.accepted ? 'accepted' : 'rejected'}`; warn = !last.accepted && Math.abs(last.dH) > 5; }
+    else if (demo === 'gibbs') status = `Move ${k} · x${SUB[last.axis]} now ${fmt(last.to[last.axis])} · conditional mean ${fmt(last.mean)}`;
+    else if (demo === 'mh') status = `Move ${k} · α = ${fmt(last.alpha)} · ${last.accepted ? 'accepted' : 'rejected, state repeats'}`;
+    else if (demo === 'hmc') { status = `Move ${k} · ΔH = ${Math.abs(last.dH)>100 ? last.dH.toExponential(2) : fmt(last.dH,3)} · ${last.accepted ? 'accepted' : 'rejected'}`; warn = !last.accepted && Math.abs(last.dH) > 5; }
     else status = `Move ${k}: x${SUB[last.axis]} slice · ${last.misses.length} miss${last.misses.length === 1 ? '' : 'es'} before landing inside`;
-    if (demo === 'hmc' && values.eps > 2 * Math.sqrt(1 - values.rho)) { status += ' · ε beyond the leapfrog stability limit'; warn = true; }
+    if (demo === 'hmc' && values.eps >= 2 * Math.sqrt(1 - values.rho)) { status += ` · unstable at ε ≥ ${fmt(2*Math.sqrt(1-values.rho),3)}`; warn = true; }
   } else if (demo === 'rejection') {
     const sm = st.sampler, s = sm.stats();
     rows = [
       metric('Proposals', String(s.n)),
-      metric('Acceptance', s.n ? pct(s.acceptance) : '—', `1/M = ${pct(s.predicted)}`),
-      metric('Kept draws', String(s.n ? Math.round(s.acceptance * s.n) : 0)),
+      metric('Acceptance', s.n ? pct(s.acceptance) : '—', `${sm.valid ? '1/M' : 'expected'} ≈ ${pct(s.predicted)}`),
+      metric('Kept draws', String(s.kept)),
       metric('Envelope M', fmt(sm.M), `sup π/q = ${fmt(sm.sup)}`)
     ];
-    if (sm.slack < 1) { status = 'Envelope below π (shaded): kept draws follow min(π, M·q)'; warn = true; }
-    else status = sm.slack === 1 ? 'Tightest envelope: every kept draw is exact and independent' : 'Looser envelope: still exact, more proposals wasted';
+    if (sm.slack < 1) { status = 'Biased draws · density proportional to min(π, M·q)'; warn = true; }
+    else status = sm.slack === 1 ? 'Tight envelope · independent target draws' : 'Loose envelope · exact draws, lower acceptance';
   } else if (demo === 'importance') {
     const s = st.sampler.stats(), ew2 = st.ew2;
     const asym = Number.isFinite(ew2) ? 1 / ew2 : 0;
     rows = [
       metric('Draws', String(s.n || 0)),
-      metric('Kish ESS', s.n ? `${Math.round(s.ess)} <small>/ ${s.n}</small>` : '—', `→ ${asym < .005 ? '≈ 0%' : pct(asym)} of n`),
-      metric('Estimate of E[x]', s.n ? `${fmt(s.est, 3)}` : '—', s.n ? `± ${fmt(s.se, 3)} · true ${fmt(S.TRUE_MEAN, 3)}` : ''),
-      metric('Largest weight', s.n ? pct(s.maxShare) : '—', 'of the total')
+      metric('Weight ESS', s.n ? `${Math.round(s.ess)} <small>/ ${s.n}</small>` : '—', `long run ${asym < .005 ? '<0.5%' : pct(asym)}`),
+      metric('Weighted mean', s.n ? fmt(s.est,3) : '—', `true ${fmt(S.TRUE_MEAN,3)}`),
+      metric('Largest weight', s.n ? fmt(100*s.maxShare,2)+'%' : '—', 'of total')
     ];
-    if (values.s <= .6 / Math.SQRT2) { status = 'q too narrow: E_q[w²] is infinite; a few draws carry the weight'; warn = true; }
-    else if (values.s <= .6) { status = 'q narrower than a target bump: weights are unbounded'; warn = true; }
-    else status = 'Every draw is kept; weights repair the q–π mismatch';
+    if (values.s <= Math.max(...S.MIX.map(c=>c.sd))/Math.SQRT2) { status = 'Infinite weight variance · the usual standard error is unreliable'; warn = true; }
+    else if (S.MIX.some(c=>values.s<c.sd || (values.s===c.sd && values.m!==c.mu))) { status = 'Unbounded weights · rare draws can dominate'; warn = true; }
+    else if (s.n && (s.maxShare > .1 || asym < .01)) { status = 'Very uneven weights · compare estimates across seeds'; warn = true; }
+    else status = s.n > 1 ? `Estimated SE of the mean ${fmt(s.se,3)} · inspect weight balance` : 'Draw a batch and compare the mean with the target.';
   } else {
     const f = st.filter, s = f.stats(), last = f.history[f.history.length - 1];
     rows = [
       metric('Time', `${f.t} <small>/ ${S.SSM.T}</small>`),
-      metric('ESS now', last ? `${fmt(last.ess, 1)} <small>/ ${f.N}</small>` : '—'),
+      metric('ESS before resampling', last ? `${fmt(last.ess, 1)} <small>/ ${f.N}</small>` : '—'),
       metric('Resamples', f.t ? String(s.resamples) : '—', s.resamples ? `${pct(s.distinct)} distinct parents` : ''),
-      metric('Error vs exact mean', f.t ? fmt(s.mcError) : '—', f.t ? `RMS · tracking ${fmt(s.rmse)} (exact ${fmt(s.exactRmse)})` : '')
+      metric('RMS vs Kalman', f.t ? fmt(s.mcError,3) : '—', f.t ? `RMS vs truth ${fmt(s.rmse,3)}` : '')
     ];
     if (!last) status = 'Particles start from the prior N(0, 0.8²). Advance t.';
     else { status = `t = ${last.t} · ESS ${fmt(last.ess, 1)} / ${f.N}${last.resampled ? ` · resampled (${last.distinct} distinct parents)` : ''}`; warn = f.rule === 'never' && last.ess < 2; }
@@ -470,7 +496,10 @@ function readouts() {
   $('metrics').innerHTML = rows.join('');
   $('status').textContent = status;
   $('status').classList.toggle('warn', warn);
-  $('step').disabled = atEnd();
+  $('seed-id').textContent = 'Seed ' + (seed ?? defaultSeed);
+  $('step').disabled = $('auto').disabled = atEnd();
+  if (!isChain && demo !== 'smc') $('finish').textContent = atEnd() ? 'Draw limit' : `+${Math.min(1000,12000-st.sampler.draws.length).toLocaleString('en-US')} draws`;
+  $('finish').disabled = atEnd();
 }
 function draw() {
   ctx.clearRect(0, 0, W, H);
@@ -494,7 +523,18 @@ function init() {
   document.querySelectorAll('.method-tabs a').forEach(a => { if (a.dataset.demo === demo) a.setAttribute('aria-current', 'page'); });
   $('legend').innerHTML = meta.legend.map(([color, text, kind]) => `<span><i class="${kind}" style="background:${color};color:${color}"></i>${text}</span>`).join('');
   buildControls();
-  build(isChain ? S.CHAIN.shown : meta.initial);
+  build(initialProgress);
+  $('finish').textContent = isChain ? 'Show 120 moves' : demo === 'smc' ? 'Finish to 60' : 'Show 1,000 draws';
+  $('finish').addEventListener('click', () => {
+    stopAuto();
+    if (isChain || demo === 'smc') build(isChain ? S.CHAIN.steps : S.SSM.T);
+    else {
+      st.sampler.draw(Math.min(1000,12000-st.sampler.draws.length));
+      st.presses = st.sampler.draws.length / meta.batch;
+    }
+    draw();
+  });
+  $('defaults').addEventListener('click', restoreDefaults);
 
   $('step').addEventListener('click', () => { press(); draw(); if (atEnd()) stopAuto(); });
   $('auto').addEventListener('click', () => autoTimer ? stopAuto() : startAuto());

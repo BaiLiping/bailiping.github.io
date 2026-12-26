@@ -54,17 +54,19 @@ export function renderDocument(html, doc, previous = readDocument(html)) {
   return html;
 }
 
-export function withAuthoring(html, builderURL, {printSlides = false} = {}) {
+export function withAuthoring(html, builderURL, {printSlides = false, documentLinks = false} = {}) {
   const directory = path.dirname(fileURLToPath(builderURL));
   const source = readDocument(html), manifest = readManifest(directory);
   if (manifest) {
     if (manifest.documentId !== source.docId) throw new Error('Saved edits belong to a different document: ' + directory);
     html = renderDocument(html, applyChanges(source, manifest.changes), source);
   }
-  // Some builders use a generated deck as a runtime template. Keep print
-  // opt-in local to the destination deck, including on repeated builds.
+  // Some builders use a generated deck as a runtime template. Enable each
+  // adapter only on the destination decks that requested it, even on rebuilds.
   const adapter = '<script data-bento-print src="../radar-slam/print.js"></script>';
-  html = withSiteAssets(html.replaceAll(adapter, ''));
+  const links = '<script data-bento-links src="../assets/bento-document-links.js"></script>';
+  html = withSiteAssets(html.replaceAll(adapter, '').replaceAll(links, ''));
+  if (documentLinks) html = html.replace('</body>', links + '</body>');
   if (printSlides) html = html.replace('</body>', adapter + '</body>');
   return html;
 }

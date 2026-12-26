@@ -97,3 +97,11 @@ th {text-align:left;color:var(--green)}
   body:is([data-lab=score],[data-lab=update],[data-lab=closure],[data-lab=balance]) #answer p {line-height:1.35;margin-top:7px}
   [data-lab=balance] .big {font-size:38px;margin-block:3px}
 }
+
+.keys i.point-key {width:9px;height:9px;border:4.5px solid;border-radius:50%}
+@media(min-width:761px) {
+  [data-lab=score] #answer .row,[data-lab=update] #answer .row {margin-top:3px}
+  [data-lab=score] #answer p,[data-lab=update] #answer p {font-size:15px}
+  [data-lab=score] .control input {height:22px}
+  [data-lab=score] .actions {margin-top:7px}
+}

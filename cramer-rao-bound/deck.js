@@ -6,7 +6,9 @@
     const source=template.content.querySelector('a');
     return {slide:slide.id,element:e.id,href:source.getAttribute('href'),label:source.firstElementChild.textContent};
   }));
-  const labs=doc.slides.flatMap((slide,index)=>slide.id.endsWith('-lab')?[{slide,index,lab:slide.id.slice(2)}]:[]);
+  const labs=JSON.parse(document.getElementById('bento-inline-live-map').textContent).map(entry=>({
+    ...entry,index:entry.slideIndex,slide:doc.slides[entry.slideIndex]
+  }));
   const narrow=matchMedia('(max-width:700px)');
   const staticExport=new URLSearchParams(location.search).has('static');
   let active=null,queued=false;
@@ -45,7 +47,7 @@
     retry.addEventListener('click',()=>{cleanup();schedule();});loading.append(status,retry);
     const frame=document.createElement('iframe');frame.className='crb-lab-frame';
     frame.title=entry.slide.elements.find(e=>e.id==='title').html;frame.hidden=true;
-    frame.setAttribute('sandbox','allow-scripts allow-same-origin');
+    frame.setAttribute('sandbox',entry.sandbox);
     content.append(loading,frame);
     const footer=document.createElement('nav');footer.className='crb-lab-navigation';footer.setAttribute('aria-label','Slide navigation');
     for(const [label,action] of [['← Previous',()=>navigate(-1)],['Overview',overview],['Next →',()=>navigate(1)]]){
@@ -54,11 +56,15 @@
     const counter=document.createElement('span');counter.textContent=`${entry.index+1} / ${doc.slides.length}`;footer.append(counter);
     host.append(header,content,footer);
     if(narrow.matches){host.classList.add('crb-mobile-lab');root.closest('.bento-present-overlay').append(host);}
-    else root.append(host);
+    else {
+      const {x,y,width,height}=entry.bounds;
+      Object.assign(host.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});
+      root.append(host);
+    }
     active={entry,root,host,frame,loading,narrow:narrow.matches,timer:setTimeout(()=>{
       status.textContent='The experiment is taking longer to load.';retry.hidden=false;
     },12000)};
-    const url=new URL('./live/index.html',location.href);url.searchParams.set('lab',entry.lab);url.searchParams.set('embed','slide');frame.src=url.href;
+    frame.src=entry.src;
   }
   function sync(){
     queued=false;
@@ -83,8 +89,9 @@
   new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
   narrow.addEventListener('change',schedule);
   window.addEventListener('message',event=>{
-    const sameOrigin=event.origin===location.origin||(location.protocol==='file:'&&event.origin==='null');
-    if(!sameOrigin||event.source!==active?.frame.contentWindow)return;
+    // The script-only sandbox has an opaque origin, also on the local filesystem.
+    if(!active||event.source!==active.frame.contentWindow||event.origin!=='null')return;
+    if(event.data?.type==='crb-focus')focusDeck();
     if(event.data?.type==='crb-ready'){clearTimeout(active.timer);active.loading.hidden=true;active.frame.hidden=false;}
     if(event.data?.type==='crb-nav'&&[-1,1].includes(event.data.direction))navigate(event.data.direction);
     if(event.data?.type==='crb-overview')overview();

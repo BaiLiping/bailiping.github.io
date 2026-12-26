@@ -7,7 +7,7 @@
  * posterior moment-recovery procedure.
  */
 
-export const DEFAULTS = Object.freeze({ a: 0.35, b: -1.3, c: 0.25, y: 1.1, R: 0.45 });
+export const DEFAULTS = Object.freeze({ a: 0.35, b: -1.3, c: 0, z: 1.1, R: 0.7 });
 
 export function quarticParameters({ a, b, c }) {
   if (!(a > 0) || ![a, b, c].every(Number.isFinite)) throw new Error('The quartic coefficient a must be positive.');
@@ -144,6 +144,6 @@ export function steinClosure(knownMoments, lambda, maxOrder = 8) {
 
 /** Eqs. (13)-(14) for y=x+v, v~N(0,R). Exactly one likelihood factor. */
 export function gaussianObservationUpdate(priorLambda, y, R) {
-  if (!(R > 0) || !Number.isFinite(y)) throw new Error('Measurement variance R must be positive.');
+  if (!(R > 0) || !Number.isFinite(R) || !Number.isFinite(y)) throw new Error('Use a finite reading and a finite positive variance.');
   return [priorLambda[0] - y / R, priorLambda[1] + 1 / (2 * R), priorLambda[2], priorLambda[3]];
 }

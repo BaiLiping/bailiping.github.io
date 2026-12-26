@@ -22,7 +22,7 @@ window.Examples = (() => {
       limited?`Keep only the column where the sensor reads “${reading==='1'?'on':'off'}”. The other column drops out.`:'Each dot is one snapshot. The sensor can disagree with the lamp. One dot in the top right shows a false alarm.',
       limited?'Count the matching snapshots in the top row. Ignore the crossed-out column.':'The top row includes three correct readings and one false alarm. Add them because either reading is possible.',
       'Read the bottom row the same way. The two row totals give one weight for each lamp state, in the order [off, on].',
-      'Pick a matching snapshot at random. Divide the number with the lamp on by the total in both rows.'
+      'Divide the on count by the total kept. A known reading changes which snapshots count.'
     ][step-1];
     const formula = [limited?M(`x_4=${reading}`):'One dot per snapshot',sum(0),sum(1)+' &nbsp; → &nbsp; '+M(`[${off},${on}]`),
       M(R`\frac{${on}}{${off}+${on}}=\frac{${on}}{${total}}${reading==='0'?'=':R`\approx`} ${probabilities[1].toFixed(4)}`)][step-1];
@@ -34,7 +34,7 @@ window.Examples = (() => {
       <aside class="guide"><div class="kicker">${titles[step-1]}</div><h2>${headline}</h2><p>${copy}</p>
       <div class="formula" id="lamp-result">${formula}</div>
       ${step===4?`<div class="share" aria-label="${pct(probabilities[1])} on"><span style="width:${100*probabilities[0]}%">Off · ${pct(probabilities[0])}</span><span>On · ${pct(probabilities[1])}</span></div>`:''}
-      <p class="hint">${step===4?'Switch the reading between Unknown, Off and On. Which choice makes “on” most likely?':'This first experiment uses the lamp and just one sensor.'}</p></aside></div>`;
+      <p class="hint">${step===4?'Which reading makes “on” most likely?':'This experiment uses the lamp and sensor D alone.'}</p></aside></div>`;
   }
 
   function factor({step,output,q},model,M) {
@@ -49,7 +49,7 @@ window.Examples = (() => {
       </tr>`).join('');
     const row=terms[through-1], x=row.assignment, differs=x.x1!==x.x2;
     const agrees=Number(differs)===output;
-    const explain=q===.5?'Both outcomes get the same weight. The switch settings give no preference for either lamp state.':
+    const explain=q===.5?'Every switch pair now assigns weight 0.5 to each lamp state.':
       `The switches ${differs?'differ':'match'}, so XOR gives ${Number(differs)}. The lamp state ${agrees?'agrees':'disagrees'}, giving this row a factor weight of ${M(`${agrees?'q':'1-q'}=${fmt(row.factorValue)}`)}.`;
     const bars = [0,1].map(i=>`<div class="output-row">${M(`x_3=${i}`)}<div class="belief-track"><div class="belief-fill" style="width:${100*m.values[i]}%"></div></div><b>${fmt(m.values[i])}</b></div>`).join('');
     return `<div class="example-grid">
@@ -60,13 +60,21 @@ window.Examples = (() => {
       <aside class="guide"><div class="kicker">${done?'Two entries · one message':'Multiply row '+step}</div>
         <h2>${done?'Add all four products':`Settings ${x.x1} and ${x.x2}${differs?' differ':' match'}`}</h2>
         ${done?`<div class="factor-bars" id="factor-bars">${bars}</div><p>Each lamp state has its own sum. Switch between Off and On to see which rows change.</p>
-         <p class="hint">${q===.5?'Equal weights give a uniform message.':'Set XOR agreement to 0.50. Both entries become 0.5.'} The two sensors still have to contribute.</p>`:
+         <p class="hint">${q===.5?'Equal weights give a uniform message.':'Set XOR agreement to 0.50. Both entries become 0.5.'} The sensors can still favor one lamp state.</p>`:
          `<p>${explain}</p><div class="formula">${M(R`${fmt(row.incoming[0])}\times ${fmt(row.incoming[1])}\times ${fmt(row.factorValue)}=${fmt(row.weight)}`)}</div>
-         <p class="hint">${step===4?'All four pairs now have a product. Advance to compare the two lamp states.':'Add this product to the running sum. Each row represents a different switch setting.'}</p>`}
+         <p class="hint">${step===4?'All four pairs now have a product. Advance to compare the two lamp states.':'The running sum includes this row and all earlier rows.'}</p>`}
       </aside></div>`;
   }
   function enumeration(model,M,setting) {
     const row = model.exact.rows[parseInt(setting,2)];
+    const conditional=model.p.conditional;
+    // Keep repeating decimals as exact sensor ratios in the selected product.
+    const factors=row.factors.map((value,i)=>{
+      if(!conditional||i<3)return fmt(value);
+      const table=BP.tables[i===3?'D':'E'][row.x.x3];
+      return R`\frac{${table[i===3?row.x.x4:row.x.x5]}}{${table[0]+table[1]}}`;
+    });
+    const sign=Math.abs(+fmt(row.weight)-row.weight)>1e-12?R`\approx`:'=';
     const block=i=>{
       const rows=model.exact.rows.filter(r=>r.x.x3===i);
       return `<div class="case-block"><b>Lamp ${i?'on':'off'} · 16 settings · total ${fmt(model.exact.raw.x3[i])}</b>
@@ -78,10 +86,10 @@ window.Examples = (() => {
     return `<div class="example-grid"><section>${block(0)}${block(1)}</section>
       <aside class="guide case-guide"><div class="kicker">Direct check · 32 settings</div>
       <h2>Trace one weight</h2>
-      <p>Choose any cell. The five entries below give the switches, lamp and sensors in order.</p>
+      <p>Choose a weight to see the switches, lamp and sensors.${conditional?' Cells are rounded.':''}</p>
       <div id="case-detail" aria-live="polite">
         ${M(R`(x_1,x_2,x_3,x_4,x_5)=(${setting.split('').join(',')})`)}
-        <div class="formula">${M(R`${row.factors.map(fmt).join(R`\times`)}=${fmt(row.weight)}`)}</div>
+        <div class="formula">${M(R`${factors.join(R`\times`)}${sign}${fmt(row.weight)}`)}</div>
       </div>
       <p>The totals match the message products. The on share is ${M(R`${fmt(model.exact.raw.x3[1])}/${fmt(model.exact.z)}\approx ${pct(model.exact.beliefs.x3[1]).replace('%',R`\%`)}`)}.</p>
       </aside></div>`;
@@ -92,16 +100,22 @@ window.Examples = (() => {
     const {weights:[off,on],probabilities:[p0,p1]}=active;
     const partial=step<3;
     const names=['Sensor D','Sensor E','The switches'];
-    const titles=['Start with the familiar row totals','Multiply matching entries','Include the four switch pairs','Turn weights into probabilities'];
-    const stories=[
-      'Start with the seven snapshots. With no sensor reading fixed, the off row totals 4 and the on row totals 3.',
-      'The second sensor adds weights of 3 for off and 5 for on. Multiply off by off and on by on.',
-      'The switch branch contributes 0.472 for off and 0.528 for on. All three messages have now arrived.',
-      'Divide the on weight by the sum of both weights. Each weight includes every factor exactly once.',
+    const conditional=model.p.conditional;
+    const titles=['Sum each row of D','Multiply matching entries','Include the switches','Find the lamp-on share'];
+    const stories=conditional?[
+      'Divide each sensor row by its sum. It now gives reading probabilities for a fixed lamp state.',
+      'Sensor E also sends two ones. With both readings unknown, neither conditional table favors a lamp state.',
+      'Each switch entry is multiplied by one. The lamp now has exactly the switch branch’s weights.',
+      'Each sensor sends [1, 1]. Only the switch branch affects the lamp probability.',
+    ]:[
+      'Use the seven counts as weights. Sensor D favors off because its first row has the larger sum.',
+      'Sensor E favors on. Multiply 4 by 3 for off and 3 by 5 for on.',
+      'Multiply by each switch entry. The three branches now account for all five factors.',
+      'The sensor rows have unequal sums. Together they tilt the lamp toward on.',
     ];
-    const detail=step===1?R`[3+1,\;1+2]=[4,\;3]`:step<=3?
+    const detail=step===1?(conditional?R`\left[\frac34+\frac14,\;\frac13+\frac23\right]=[1,\;1]`:R`[3+1,\;1+2]=[4,\;3]`):step<=3?
       R`\begin{aligned}${fmt(active.before[0])}\times ${fmt(active.message[0])}&=${fmt(off)}\\${fmt(active.before[1])}\times ${fmt(active.message[1])}&=${fmt(on)}\end{aligned}`:
-      R`\frac{${fmt(on)}}{${fmt(off)}+${fmt(on)}}\approx ${p1.toFixed(6)}`;
+      R`\frac{${fmt(on)}}{${fmt(off)}+${fmt(on)}}${conditional?'=':R`\approx`} ${fmt(p1)}`;
     const scene=`<div class="graph-zone">${G.svg(model,3,'',M,{branches:progress.slice(0,step).map(a=>a.from)})}</div>
       <table class="branch-table"><thead><tr><th>Branch</th><th>Lamp off</th><th>Lamp on</th></tr></thead>
       <tbody>${progress.map((r,i)=>`<tr class="${step===i+1?'highlight':''}"><td>${names[i]}</td>${r.message.map(v=>`<td>${i<step?fmt(v):'—'}</td>`).join('')}</tr>`).join('')}</tbody>
@@ -111,7 +125,7 @@ window.Examples = (() => {
       <div class="kicker">${partial?'Partial product · '+step+' of 3 branches':'All three branches'}</div>
       <h2>${titles[step-1]}</h2><p>${stories[step-1]}</p>
       <div class="formula">${M(detail)}</div>
-      ${step>=4?`<div class="share" id="lamp-probability"><span style="width:${100*p0}%">Off · ${pct(p0)}</span><span>On · ${pct(p1)}</span></div>`:
+      ${step>=4?`<div class="share" id="lamp-probability"><span style="width:${100*p0}%">Off · ${pct(p0)}</span><span>On · ${pct(p1)}</span></div><p class="hint">${conditional?'Switch back to Joint weights to restore the original model.':'Try Conditional rows. Which two messages change?'}</p>`:
         `<p class="hint">${partial?'The result still depends on the remaining branches.':'The larger weight favors “on.” How much of the total does it represent?'}</p>`}
       </aside></div>`;
   }

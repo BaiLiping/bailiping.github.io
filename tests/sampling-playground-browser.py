@@ -101,6 +101,7 @@ with sync_playwright() as pw:
         lab.on('pageerror', lambda e: report['errors'].append(str(e)))
         for demo in DEMOS:
             lab.goto(f'{base}/sampling-playground/live/?demo={demo}', wait_until='networkidle')
+            initial = lab.locator('#metrics').inner_text()
             lab.locator('#step').click()
             for slider in lab.locator('#controls input[type=range]').all():
                 slider.focus(); lab.keyboard.press('End'); lab.wait_for_timeout(80); lab.keyboard.press('Home'); lab.wait_for_timeout(80)
@@ -110,6 +111,17 @@ with sync_playwright() as pw:
             lab.locator('#reseed').click(); lab.locator('#reset').click(); lab.locator('#step').click()
             metrics = lab.locator('#metrics').inner_text()
             assert not re.search(r'NaN|Infinity|undefined', metrics), (demo, metrics)
+            lab.locator('#finish').click()
+            assert lab.locator('#metrics').inner_text() != metrics
+            lab.locator('#defaults').click()
+            assert lab.locator('#metrics').inner_text() == initial, 'Defaults did not restore '+demo
+            if demo == 'rejection':
+                lab.locator('#ctl-slack').press('Home')
+                assert 'Biased' in lab.locator('#status').inner_text()
+                assert '1/M' not in lab.locator('#metrics').inner_text()
+            if demo == 'importance':
+                lab.locator('#ctl-s').press('Home')
+                assert 'Infinite weight variance' in lab.locator('#status').inner_text()
             report['labs'][demo] = metrics.replace('\n', ' ')
             lab.screenshot(path=str(OUT / f'lab-{demo}.png'))
         lab.set_viewport_size({'width': 390, 'height': 844})

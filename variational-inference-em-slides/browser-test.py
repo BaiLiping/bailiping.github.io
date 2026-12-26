@@ -20,7 +20,7 @@ def screenshot(page, name):
 
 try:
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(channel=os.getenv('PW_CHANNEL') or None)
         page = browser.new_page(viewport={'width':1440, 'height':900})
         page.on('pageerror', lambda e: report['errors'].append(str(e)))
         page.goto(url, wait_until='networkidle', timeout=60000)
@@ -38,11 +38,8 @@ try:
                 grid = root.locator('table.bento-table')
                 expect(grid).to_have_count(1)
                 expect(grid.locator('td')).to_have_count(15)
-                # Native Bento cells sanitize span classes. Require the local
-                # restoration bridge to render EVERY formula, not just panels.
-                expected = {'comparison': 7, 'summary': 3}[sid]
-                expect(grid.locator('mjx-container')).to_have_count(expected, timeout=15000)
-                expect(grid.locator('.math-tex:not(:has(mjx-container))')).to_have_count(0)
+                # Native tables contain prose only. Equations live in Bento text panels.
+                expect(grid.locator('mjx-container')).to_have_count(0)
                 visible_text = grid.inner_text()
                 assert '\\(' not in visible_text and '\\[' not in visible_text, 'Raw table LaTeX: '+sid
             errors = root.locator('mjx-merror, [data-mjx-error]').count()
@@ -102,7 +99,21 @@ try:
             page.goto(url+'#/'+str(i),wait_until='networkidle')
             selector = 'iframe[data-ready="true"][data-bento-src*="demo='+mode+'&"]'
             page.locator(selector).wait_for(state='visible',timeout=30000)
-            page.frame_locator(selector).locator('#step').click()
+            frame = page.frame_locator(selector)
+            # Bento scales the iframe. Exercise the focused controls with Enter so that
+            # coordinates transformed by the host cannot land on the wrong element.
+            if mode == 'meanfield':
+                frame.locator('#reset').press('Enter')
+            frame.locator('#step').press('Enter')
+            expect(frame.locator('#mf-updates' if mode=='meanfield' else '#em-phase')).to_contain_text('1')
+            page.keyboard.press('Escape')
+            page.wait_for_function('document.activeElement?.closest(".reveal")')
+            frame.locator('#step').focus()
+            page.keyboard.press('PageUp')
+            # Reveal can retain its original deep link while changing the visible slide.
+            page.wait_for_function('id => document.querySelector(".reveal .present .bento-slide")?.dataset.slideId === id', arg=ids[i-1])
+            page.keyboard.press('ArrowRight')
+            page.locator(selector).wait_for(state='visible',timeout=15000)
             screenshot(page,'embedded-'+mode)
         assert not report['errors'],report['errors']
         report['status']='passed'

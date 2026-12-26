@@ -87,6 +87,16 @@
       r.exact.rows.find(row=>row.a[0]===a&&row.a[1]===b) || null));
     return {start:initial[0][1],rival,reply,other,updated,miss,weights,sweepBeliefs,matrix};
   }
+  // Compare a fixed marginal event across sweeps of the same scan. Each
+  // point uses that sweep's incoming replies, never the final track belief.
+  function sweepHistory(r,choice,count=12) {
+    if(!Number.isInteger(choice)||choice<0||choice>2)throw new RangeError('Invalid track assignment');
+    const full=r.p.iterations===count?r:run({...r.p,iterations:count});
+    const exact=full.exact.aBeliefs[0][choice];
+    return trace(full).sweepBeliefs.map((values,i)=>({
+      sweep:i+1, estimate:values[choice], exact, gap:100*(values[choice]-exact)
+    }));
+  }
   function steps(iterations=3){
     return [
       {id:'prior',group:0,title:'Send the previous posterior',symbol:String.raw`\widetilde f_-^j`},
@@ -103,5 +113,5 @@
       {id:'belief',group:4,title:'Normalize the state and existence beliefs',symbol:String.raw`\widetilde f`}
     ];
   }
-  return {defaults,priors,survival,sigma,clutter,transition,sum,normalize,product,likelihood,psi,cavityA,cavityB,infer,exactAssociations,run,detectionDensity,trace,steps};
+  return {defaults,priors,survival,sigma,clutter,transition,sum,normalize,product,likelihood,psi,cavityA,cavityB,infer,exactAssociations,run,detectionDensity,trace,sweepHistory,steps};
 });

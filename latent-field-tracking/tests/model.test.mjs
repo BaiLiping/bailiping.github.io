@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {steering,covarianceMatrix,complexGaussianLogLikelihood,covarianceLab,LearningLab} from '../live/model.mjs';
+import {steering,covarianceMatrix,complexGaussianLogLikelihood,covarianceLab,beamPeaks,LearningLab} from '../live/model.mjs';
 const close=(a,b,t=1e-9)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
 test('Complex covariance is Hermitian and a unit-norm source adds its stated total power',()=>{
   const c=covarianceMatrix([{u:.31,power:2},{u:-.2,power:.7}],.4,6);
@@ -40,4 +40,37 @@ test('Sequential learning remains normalized, finite, repeatable and updates con
   close(s.posteriorLearned.reduce((a,b)=>a+b,0),1);close(s.posteriorFixed.reduce((a,b)=>a+b,0),1);
   assert.ok(s.beta.slice(1).some(v=>Math.abs(v)>.05));assert.ok(s.field.every(p=>Number.isFinite(p.learned)&&p.learned>0));assert.ok(Number.isFinite(s.rmseLearned));
   const initial=a.reset();assert.equal(initial.frame,0);assert.equal(initial.trainingCount,0);assert.equal(initial.trace.length,0);
+});
+test('The independent-channel score is the Gaussian log likelihood with a diagonal covariance',()=>{
+  for(const [separation,snr,snapshots] of [[2,-10,1],[14,8,32],[50,20,128]]){
+    const scan=covarianceLab({separation,snr,snapshots});
+    const diagonal=covarianceMatrix([],scan.noise+2/scan.sensors,scan.sensors);
+    const expected=complexGaussianLogLikelihood(scan.samples,diagonal);
+    for(const value of scan.diagonalLogLikelihood)close(value,expected,1e-8);
+  }
+});
+test('Close and Apart default comparisons use a threshold only on the beam',()=>{
+  const near=covarianceLab(),far=covarianceLab({separation:30});
+  assert.deepEqual(beamPeaks(near,.6),[-.5]);
+  assert.deepEqual(beamPeaks(far,.6),[-15,15]);
+  close(near.mapAngle,8);close(far.mapAngle,15.5);
+  const old=far.posterior.slice();
+  assert.ok(beamPeaks(far,.1).length>=beamPeaks(far,.95).length);
+  assert.deepEqual(old,far.posterior);
+  assert.deepEqual(beamPeaks({beam:[.9,.2,.6,.1,.8],angles:[0,1,2,3,4]},.6),[2]);
+});
+test('A fit uses the same frozen context before and after the first observation',()=>{
+  const lab=new LearningLab(),start=lab.getState(),first=lab.step();
+  close(first.context,start.xLearned);
+  close(first.previousMu,start.priorMu);
+  close(first.xLearned,first.xFixed);
+  assert.ok(first.expectedLogPower>first.mu && first.mu>first.previousMu);
+  const phi=[1,first.context,Math.sin(Math.PI*first.context),Math.cos(2*Math.PI*first.context)];
+  const norm=phi.reduce((s,x)=>s+x*x,0);
+  close(first.mu,(12*first.priorMu+norm*first.expectedLogPower)/(12+norm));
+  let end;for(let i=1;i<160;i++)end=lab.step();
+  assert.equal(end.rmseLearned.toFixed(4),'0.0393');
+  assert.equal(end.rmseFixed.toFixed(4),'0.0396');
+  const off=new LearningLab({learning:false}).step();
+  close(off.mu,off.previousMu);
 });

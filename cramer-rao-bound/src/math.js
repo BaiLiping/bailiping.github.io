@@ -34,6 +34,8 @@
   function shrinkage(alpha, mu, sigma, n, anchor = 0) {
     const v = sigma * sigma / n, bias = (1 - alpha) * (anchor - mu);
     return { expectation: alpha * mu + (1 - alpha) * anchor, bias,
+      // Equality with the sample mean occurs at |mu-anchor| = crossover.
+      crossover: alpha===1 ? null : Math.sqrt(v*(1+alpha)/(1-alpha)),
       variance: alpha * alpha * v, mse: alpha * alpha * v + bias * bias,
       unbiasedCRB: v, biasedVarianceBound: alpha * alpha * v };
   }
@@ -46,12 +48,21 @@
   function rangeFisher(anchors, target, sigma, unknownBias = false) {
     if (!(sigma > 0) || anchors.length < 1) throw new Error('Invalid range model');
     let a = 0, b = 0, c = 0, ux = 0, uy = 0;
+    const directions = [];
     for (const p of anchors) {
       const dx = target[0] - p[0], dy = target[1] - p[1], r = Math.hypot(dx, dy);
-      if (r < 0.08) return { invalid: true, reason: 'Target too close to an anchor: range derivative undefined at coincidence.' };
-      const x = dx / r, y = dy / r; a += x*x; b += x*y; c += y*y; ux += x; uy += y;
+      if (r < 0.08) return { invalid: true, reason: 'Separate the target and anchor by at least 0.08 m.' };
+      const x = dx / r, y = dy / r;
+      directions.push([x,y]);
+      if (unknownBias) { ux += x; uy += y; }
     }
-    if (unknownBias) { a -= ux * ux / anchors.length; b -= ux * uy / anchors.length; c -= uy * uy / anchors.length; }
+    // With an unknown common offset, the Schur complement is the Gram
+    // matrix of centered directions. Center first to avoid subtracting
+    // nearly equal large terms for near-parallel ranges.
+    for (const [dx,dy] of directions) {
+      const x=dx-ux/anchors.length, y=dy-uy/anchors.length;
+      a += x*x; b += x*y; c += y*y;
+    }
     const w = 1 / (sigma * sigma); a *= w; b *= w; c *= w;
     const e = eigen2(a,b,c), tol = Math.max(1e-12, e.hi * 1e-10);
     const rank = (e.hi > tol ? 1 : 0) + (e.lo > tol ? 1 : 0);

@@ -16,3 +16,38 @@ test('Complete filter is deterministic, normalized and symmetric without drift',
 test('Higher prediction order is closer to grid Bayes in this specific seeded regression',()=>{const a=M.filter({order:2,step:10}),b=M.filter({order:4,step:10});assert.ok(M.l1(b.p,b.reference)<M.l1(a.p,a.reference));});
 test('Quadrature-refinement check for the default reconstruction',()=>{const a=M.reconstruction();const g=M.grid(-5,5,801),p=M.distribution(g,x=>Math.log(.5*Math.exp(-.5*((x+1.5)/.48)**2)+.5*Math.exp(-.5*((x-1.5)/.48)**2))),b=M.fitMED(g,M.moments(g,p,4),4);close(M.kl(a.reference,a.fit.p),M.kl(p,b.p),1e-4);});
 test('Generated document contains the canonical content and homepage card',async()=>{const html=await readFile(new URL('./index.html',import.meta.url),'utf8'),doc=JSON.parse(html.match(/<script type="application\/bento\+json" id="bento-doc">([\s\S]*?)<\/script>/)[1]);assert.deepEqual(doc,deck);assert.ok(html.includes('bento-inline-live.js'));assert.ok(html.includes('https://bailiping.com/mem-kf/'));const home=await readFile(new URL('../index.html',import.meta.url),'utf8');assert.equal((home.match(/href="\/mem-kf\/"/g)||[]).length,1);assert.ok(home.indexOf('href="/mem-kf/"')>home.indexOf('id="group-random-thoughts"'));});
+test('Linear prediction avoids redundant moments and the direct reference covers all outputs',()=>{
+ for (const order of [2,4,6,8]) {
+  const linear=M.prediction({order,nonlinearity:0});
+  assert.equal(linear.inputOrder,order);
+  const quadratic=M.prediction({order,nonlinearity:.4});
+  assert.equal(quadratic.inputOrder,2*order);
+  assert.ok(quadratic.g.hi>=4.25);
+  close(M.sum(quadratic.reference),1,1e-12);
+  for(const example of [linear,quadratic]){
+   const m=M.moments(example.g,example.reference,2);
+   close(m[1],example.predictedMoments[1],1e-4);
+   close(m[2],example.predictedMoments[2],1e-4);
+  }
+ }
+});
+test('Use density heights for modes and integrate the two sides of the zero cell',()=>{
+ const g=M.grid(-1,1,3);
+ assert.deepEqual(M.stats(g,[.3,.4,.3]).modes,[-1,1]);
+ close(M.positiveMass(g,[.3,.4,.3]),.5);
+ const base=M.filter(),drift=M.filter({control:.18});
+ close(M.positiveMass(base.g,base.p),.5);
+ assert.equal(M.stats(base.g,base.p).modes.length,2);
+ assert.ok(M.positiveMass(drift.g,drift.p)>.999);
+ assert.deepEqual(base.data,M.filter({order:2}).data);
+ assert.notDeepEqual(base.data,drift.data);
+});
+test('Published experiment checkpoints match the live computations',()=>{
+ for (const [order,expected] of [[2,.4960],[4,.0609]]) {
+  const q=M.reconstruction({order});
+  close(M.kl(q.reference,q.fit.p),expected,.00005);
+ }
+ const q=M.update({count:2});close(q.observations[1],-.49);
+ close(M.stats(q.g,q.reference).map,.592);
+ for(const lab of inlineLiveMap)assert.equal(deck.slides[lab.slideIndex].lessonTitle,deck.slides[lab.slideIndex-1].lessonTitle);
+});

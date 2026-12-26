@@ -14,7 +14,7 @@ export function drawPlots(root, plots) {
   plots.forEach((spec,i) => {
     const figure = root.children[i];
     const keys = spec.series.filter(s=>s.name).map(s =>
-      `<span><i style="border-color:${color(s.color)};border-top-style:${s.dash?'dashed':'solid'}"></i>${s.name}</span>`).join('');
+      `<span><i class="${s.scatter?'point-key':''}" style="border-color:${color(s.color)};border-top-style:${s.dash?'dashed':'solid'}"></i>${s.name}</span>`).join('');
     figure.firstChild.innerHTML = `<h3>${spec.title}</h3>${keys ? `<div class="keys">${keys}</div>` : ''}`;
     renderChart(figure.lastChild, spec, i);
   });
@@ -23,7 +23,7 @@ export function drawPlots(root, plots) {
 function renderChart(node, spec, id) {
   const {width:w, height:h} = node.getBoundingClientRect();
   if (w < 100 || h < 60) return;
-  const left=w<470?39:51, right=w-21, top=10, bottom=h-29;
+  const left=w<470?41:51, right=w-26, top=10, bottom=h-29;
   const [a,b]=spec.range;
   const data = spec.series.map(s => s.points || samples(a,b,360).map(x=>[x,s.fn(x)]));
   const ys = data.flatMap(points => points.map(p=>p[1]));

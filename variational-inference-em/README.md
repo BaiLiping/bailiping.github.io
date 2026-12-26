@@ -8,15 +8,15 @@ The 26-slide deck on the same material lives in `variational-inference-em-slides
 
 | # | Anchor | Idea | Model |
 |---|--------|------|-------|
-| 1 | `#identity` | log p(x) = energy + entropy + KL; changing q never moves the evidence | one observation, four possible causes |
-| 2 | `#kl-direction` | reverse KL locks onto one mode, forward KL covers both; exact versus reparameterised sampled gradients | one Gaussian fitted to a two-bump target |
-| 3 | `#mean-field` | CAVI copies a slice of the target; variance 1 − ρ² instead of 1; the gap that no factorised q can close | correlated two-dimensional Gaussian |
+| 1 | `#identity` | The expected log joint, entropy and KL gap sum to the fixed log evidence. | one observation, four possible causes |
+| 2 | `#kl-direction` | Reverse KL can favour one mode. Forward KL matches the target moments. Compare quadrature and sampled gradients. | one Gaussian fitted to a two-bump target |
+| 3 | `#mean-field` | The optimal factor variance is 1 − ρ². At zero correlation the fit is exact. | correlated two-dimensional Gaussian |
 | 4 | `#em-bound` | the ELBO as a curve over θ that touches the likelihood; the three-line monotonicity proof; a local maximum | narrow signal cluster on a broad background, one unknown centre |
 | 5 | `#mixture` | E and M half-steps on a full mixture; hard assignments as a restricted E-step | three Gaussians in the plane, 180 points |
 | 6 | `#variational-em` | variational EM climbs the best factorised ELBO, whose peak is not the likelihood's peak | x = w(z₁ + z₂) + noise, all quantities in closed form |
-| 7 | `#bayesian` | a distribution over parameters; its width against the amount of data; EM as the zero-width limit | two-component mixture with unknown means |
+| 7 | `#bayesian` | Compare posterior standard deviations with EM point estimates as the effective count grows. | two-component mixture with unknown means |
 
-All data are synthetic and seeded.
+All data are synthetic and seeded. In example 2 the half-separation slider places the component means symmetrically at ±a. In example 5 the fitted covariance eigenvalues have a floor of 0.02. Example 7 fits equal mixture weights to deliberately unbalanced data.
 
 ## Files
 

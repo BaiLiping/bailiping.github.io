@@ -75,14 +75,14 @@ function live(id,demo,prompt,alt,notes) {
 }
 
 slide('overview','Factor graphs / a field guide','Factor graphs and the sum-product algorithm.',
-  'A worked example based on the factor graph of Frank R. Kschischang, Brendan J. Frey and Hans-Andrea Loeliger.',[],
+  'Compute one probability two ways using Example 1 from Kschischang, Frey and Loeliger (2001).',[],
   'Start with the lamp as a counting problem. The original paper supplies the graph and message rules. The lamp, switches, sensors and all numerical weights are teaching choices.');
-slide('contents','A guide to the examples','Follow one question through the graph.',
-  'Choose a topic or use the arrow keys. Each interactive example follows its introduction.',[],
-  'The first three demonstrations build a single marginal. The last one computes the other four using the same messages.');
+slide('contents','A guide to the examples','From counting to message passing.',
+  'Start with the seven snapshots, then follow the lamp through the full tree. Each lab follows its introduction.',[],
+  'The first lab isolates one table. The next two compute a lamp marginal in a five-variable tree. The final lab reuses the messages for the other four variables.');
 
 slide('marginal-problem','01 · A marginal probability','How often is the lamp on?',
-  'Pick one of seven snapshots at random. Each shows a lamp and what a nearby sensor reported.',[
+  'Pick one of seven snapshots uniformly. Each records the lamp state and a sensor reading.',[
   box('count-bg',72,184,610,356),label('count-head',96,204,542,'SEVEN SNAPSHOTS · EACH DOT COUNTS ONCE'),
   ...['Sensor off','Sensor on','Total'].map((s,i)=>T('col-'+i,250+i*132,259,128,30,s,18,{align:'center',fontWeight:600})),
   B('count-line',96,303,558,1,C.rule),B('row-line',96,397,558,1,C.rule),
@@ -95,29 +95,29 @@ slide('marginal-problem','01 · A marginal probability','How often is the lamp o
     ];
   }),
   box('norm-tint',704,184,504,356,C.soft),label('question',730,204,440,'KEEP THE LAMP STATE'),
-  T('prob-note',730,247,452,90,'The lamp is on in three snapshots. Count both sensor readings, since either can occur.',22),
+  T('prob-note',730,247,452,90,'The lamp is on in three snapshots. One sensor reading says off and two say on.',22),
   equation('norm',730,334,452,92,R`P(\text{lamp on})=\frac{1+2}{4+3}=\frac37`,25),
-  T('marginal',730,441,452,82,'This is a <b>marginal probability</b>. We added over the sensor readings to leave just the lamp state.',19),
+  T('marginal',730,441,452,82,'Summing over the unknown sensor reading gives the <b>marginal probability</b> of lamp on.',19),
   ...band('try',564,'<b>Try it next.</b> If the sensor says “on,” which snapshots still count?',C.cool,21)
 ],'The seven illustrative snapshots define an isolated two-variable model. The row counts are 4 and 3. If the sensor reads on, only the right column remains, so the probability is 2/3. The next model uses the same counts as one factor in a larger product.','Teaching example · seven equally likely snapshots');
-live('marginal-problem','lamp','Use Next step to add each row. At the last step, change the sensor reading from Unknown to On.',
+live('marginal-problem','lamp','At step 4, switch from Unknown to On. Why does the denominator fall from seven snapshots to three?',
   'The lamp is off in four snapshots and on in three. The two columns show what the sensor reported.',
   'Unknown keeps all seven snapshots. With an off reading one of four matching snapshots has the lamp on. With an on reading it is two of three. Reset restores the unknown reading. The next slides use unknown readings throughout.');
 
 
 slide('factor-graph','01 · Read a factor graph','Two switches and two sensors share one lamp.',
-  'Each variable has two states. A switch can be up or down, the lamp can be off or on, and each sensor can report off or on.',[
+  'Five binary variables form a tree with five factors. Each line connects one factor to one of its arguments.',[
   box('diagram',72,184,666,347),label('diagram-heading',96,202,600,'THE TREE FROM EXAMPLE 1 · LAMP IN GREEN'),
   ...graph(94,231,617),
   ...panel('variables',758,184,450,167,'CIRCLES · VARIABLES',
     `${I('x_1,x_2')} are the two switches. ${I('x_3')} is the lamp. ${I('x_4,x_5')} are the sensor readings. All five are unknown.`,C.soft,20),
   ...panel('factors',758,370,450,161,'SQUARES · FACTORS',
-    `A factor assigns a weight to each setting of its neighbors. The lines show which variables it uses. For example, ${I('f_D')} uses only ${I('x_3')} and ${I('x_4')}.`,C.panel,19),
-  ...band('topology-note',551,`This is the paper’s graph with our own weights. We want ${I(R`P(x_3=1)`)}, the probability that the lamp is on.`,C.cool)
+    `A factor assigns a weight to each setting of its neighbors. For example, ${I('f_D')} uses only ${I('x_3')} and ${I('x_4')}.`,C.panel,19),
+  ...band('topology-note',551,`We now use the full tree with illustrative weights. Find ${I(R`P(x_3=1)`)}, the probability that the lamp is on.`,C.cool)
 ],'Trace an edge from the lamp to each of the three adjacent squares. Each square reads only the circles it touches. These are undirected edges. A later arrow indicates a calculation, not causation. The lamp story is an illustration of the five-variable tree in the paper.','Example 1 · Eq. (2) · Fig. 1');
 
 slide('numerical-example','01 · The numerical model','Each factor assigns a local weight.',
-  'Read every pair in state order [0, 1]. Larger weights favor a setting. The seven snapshots supply one table in this larger model.',[
+  'Use state order [0, 1]. The seven snapshot counts become the entries of the first sensor table.',[
   box('weights',72,184,552,360),label('switch-head',96,203,500,'TWO SWITCHES AND THE LAMP'),
   equation('unary',86,232,524,56,R`f_A=[0.7,0.3],\quad f_B=[0.4,0.6]`,23),
   T('binary',96,303,502,64,`The weights favor 0 for switch 1 and 1 for switch 2. When the switches differ, ${I('f_C')} favors the lamp being on.`,19),
@@ -128,11 +128,11 @@ slide('numerical-example','01 · The numerical model','Each factor assigns a loc
   equation('E',928,233,260,116,R`f_E=\begin{pmatrix}2&1\\1&4\end{pmatrix}`,24),
   T('matrix-note',668,366,514,77,`Rows give the lamp state ${I('x_3')}. Columns give the sensor reading ${I('x_4')} for ${I('f_D')} or ${I('x_5')} for ${I('f_E')}.`,20),
   T('matrix-read',668,455,514,82,`For example, the bottom right entry of ${I('f_E')} gives weight 4 when both the lamp and the second sensor are on.`,19),
-  ...band('weights-note',561,'<b>These are relative weights.</b> Only after combining the factors and dividing by the total can we read off probabilities.',C.warm,19)
-],'State 1 represents the second switch position, lamp on or a positive sensor reading. The adjustable agreement weight q defaults to 0.85. These tables are potentials. Their row sums are meaningful and must not be divided out. Neither sensor is observed in the full model.','Teaching model · binary states and illustrative weights');
+  ...band('weights-note',561,'<b>These are joint weights.</b> Dividing each sensor row by its sum would change the model. Lab 3 shows why.',C.warm,19)
+],'State 1 represents the second switch position, lamp on or a positive sensor reading. The adjustable agreement weight q defaults to 0.85. These tables are potentials. The row sums encode preferences for the lamp state. A conditional sensor law would instead have unit row sums. Neither sensor is observed in the full model.','Teaching model · binary states and illustrative weights');
 
 slide('joint','01 · From one setting to a marginal','Multiply within a setting. Add across settings.',
-  'Five binary variables give 32 possible settings. To find the lamp probability directly, group their weights by the lamp state.',[
+  'Five binary variables give 32 settings. Sum the weights for the 16 with the lamp on, then divide by the total weight.',[
   box('product-bg',72,184,1136,139,C.soft),
   label('product-title',96,202,1088,'THE WEIGHT OF ONE COMPLETE SETTING'),
   equation('example-product',84,229,1112,72,R`g(\mathbf x)=f_A(x_1)\,f_B(x_2)\,f_C(x_1,x_2,x_3)\,f_D(x_3,x_4)\,f_E(x_3,x_5)`,24),
@@ -147,20 +147,20 @@ slide('joint','01 · From one setting to a marginal','Multiply within a setting.
 ],'The global function g is a product of local factors. Summing over all variables except one gives the unnormalized marginal for that variable. In a finite model of nonnegative weights, a strictly positive total mass Z lets us normalize. Every setting here has positive weight.','Eqs. (1)–(2) · p. 499');
 
 slide('distributivity','02 · Messages','Each branch sends two numbers to the lamp.',
-  'Each branch sends a message with two entries. For each lamp state, the entry is the total weight of that branch’s settings.',[
+  'Fix the lamp state. Each branch can now sum its own settings independently. Those two sums form its message.',[
   box('branch-box',72,184,626,355),label('branch-heading',96,203,577,'THREE INCOMING MESSAGES'),
   ...graph(110,222,548,'in'),
   T('branch-meaning',101,498,563,36,'Each arrow carries a pair in the order [off, on].',18,{align:'center',color:C.green}),
   box('right',718,184,490,355,C.soft),label('d-h',742,203,440,'THE FIRST SENSOR · SUM OVER ITS READING'),
   equation('d-msg',732,235,459,96,R`m_D(t)=\sum_{x_4=0}^{1}f_D(t,x_4)`,24),
   equation('d-values',730,333,464,67,R`m_D=[3+1,\;1+2]=[4,\;3]`,22),
-  T('e-values',742,432,442,90,`The second sensor does the same thing. Its row totals give ${I('m_E=[3,5]')}. The switch branch still has to send ${I('m_C')}.`,19),
+  T('e-values',742,432,442,90,`Sensor E sends its row sums ${I('m_E=[3,5]')}. The switch branch still has to send ${I('m_C')}.`,19),
   box('decomp-bg',72,559,1136,83),label('product-label',96,591,333,'MULTIPLY AT EACH LAMP STATE'),
   equation('g3-decomp',424,567,746,66,R`g_3(t)=m_C(t)\,m_D(t)\,m_E(t),\qquad t\in\{0,1\}`,23)
 ],'Here m_D is shorthand for the message from factor D to the lamp. Holding the lamp fixed makes the sums over the switch pair, sensor D and sensor E separable by distributivity. The sensor variables have no additional factors, so their incoming contributions are one.','Eq. (4) · Fig. 7');
 
 slide('factor-message','02 · The switch branch','Four switch settings give one message entry.',
-  'Hold the lamp on. Multiply the three weights for each switch pair, then add all four products.',[
+  'Fix the lamp state at on. Each switch pair contributes one product. Their sum is 0.528.',[
   box('factor-band',72,184,1136,111,C.soft),
   equation('central-message',94,194,1090,94,R`m_C(1)=\sum_{x_1,x_2}f_A(x_1)\,f_B(x_2)\,f_C(x_1,x_2,1)`,25),
   box('factor-one',72,315,553,221),label('term-label',96,334,494,'ONE PAIR · FIRST SWITCH 0, SECOND SWITCH 1'),
@@ -171,12 +171,12 @@ slide('factor-message','02 · The switch branch','Four switch settings give one 
   T('sum-output',669,454,514,81,`Repeat with the lamp off to get 0.472. The full message is ${I('m_C=[0.472,0.528]')}.`,20),
   ...band('factor-observe',556,`<b>Try it next.</b> Follow the four products. Then set the XOR agreement weight ${I('q')} to 0.50. What happens to the two entries?`,C.cool,19)
 ],'This is the factor-to-variable message in step 3. The messages from the switches equal their unary weights. Changing the retained state swaps the agreement and disagreement weights. Only factors A, B and C contribute. The numerical products are specific to this teaching model.','Section II-D · step 3');
-live('factor-message','factor','Advance one switch pair at a time. Compare Off and On, then lower XOR agreement to 0.50.',
+live('factor-message','factor','At step 5, lower XOR agreement to 0.50. Move either switch weight. Why do the two entries stay equal?',
   'The first switch pair adds 0.042 to the sum for lamp on. The other three rows follow one at a time.',
-  'For the default lamp-on case the running sums are 0.042, 0.399, 0.501 and 0.528. The final screen compares both entries. With agreement 0.5 the switch message becomes uniform. The two sensor branches can still favor one lamp state.');
+  'For the default lamp-on case the running sums are 0.042, 0.399, 0.501 and 0.528. The final screen compares both entries. At agreement 0.5, every switch pair contributes half its weight to each entry. The switch weights each sum to one, so both entries equal 0.5. The two sensor branches can still favor one lamp state.');
 
-slide('beliefs','02 · Combine the branches','All three messages determine the probability.',
-  'The sensor tables have unequal row totals. Even with unknown readings, the first favors off and the second favors on.',[
+slide('beliefs','02 · Combine the branches','Multiply the three messages, then normalize.',
+  'Neither reading is observed. Unequal row sums still give the sensors a combined weight of 12 for off and 15 for on.',[
   ...[0,1].flatMap(i=>{
     const x=72+578*i, color=i?C.green:C.blue;
     return [
@@ -190,14 +190,14 @@ slide('beliefs','02 · Combine the branches','All three messages determine the p
   box('norm-bg',72,420,1136,129),label('normalization',96,439,430,'NORMALIZE · DIVIDE BY THE TOTAL WEIGHT'),
   T('normalization-note',96,479,468,49,`${I('Z=5.664+7.920=13.584')}`,23),
   equation('belief-eq',524,437,653,95,R`P(x_3=1)=\frac{7.920}{13.584}\approx 58.3\%`,28,C.green),
-  ...band('verify',569,'<b>Check it next.</b> Compare this answer with the sum of all 32 settings. Look for the setting with weight 2.856.',C.panel,19)
+  ...band('verify',569,'<b>Try it next.</b> If each sensor row sums to one, only the switches favor a lamp state. Predict the new on probability.',C.panel,19)
 ],'All three branches are present exactly once. Sensor D slightly favors off but sensor E favors on more strongly. The three on entries multiply to 7.92 and the three off entries to 5.664. The bars share a scale from 0 to 8. Dividing by the same Z gives probabilities summing to one.','Section II-D · termination');
-live('beliefs','combine','Multiply one branch at a time. At the final step, select any of the 32 settings to see its five weights.',
+live('beliefs','combine','At step 4, change Joint weights to Conditional rows. Watch 58.3% fall to 52.8%. Check all 32 settings at step 5.',
   'The first sensor contributes [4, 3]. Next the other sensor and the switch branch join it.',
-  'For each lamp state, we can add 4 switch terms and 2 terms per sensor instead of listing all 16 combinations. This demonstration multiplies the resulting three messages. The first sensor supplies 4 and 3. The second brings the products to 12 and 15. The switches yield 5.664 and 7.92. Direct enumeration independently adds 16 settings per state and recovers the same totals.');
+  'With joint weights the three messages give 5.664 and 7.920. Choosing Conditional rows divides each sensor row by its sum. Both sensors now send [1, 1], leaving [0.472, 0.528] from the switches. Step 5 checks either model by direct enumeration. Reset restores joint weights for the next slides.');
 
 slide('update-rules','03 · From one marginal to all five','A reply leaves out the recipient’s message.',
-  'The two directions along the same edge carry different information. Each uses only the factors on its own side.',[
+  'Back in the original model, each direction uses only the factors on its side of the edge.',[
   box('variable',72,184,556,363,C.soft),label('var-head',96,204,503,'CIRCLE → SQUARE · MULTIPLY'),
   T('var-copy',96,251,505,87,`When the lamp replies to ${I('f_C')}, it uses only the two sensors. Multiply entries for the same lamp state.`,20),
   equation('var-example',91,332,517,61,R`\mu_{x_3\to f_C}=[4\cdot3,\;3\cdot5]=[12,15]`,21),
@@ -218,13 +218,13 @@ slide('schedule','03 · Figure 7','Five rounds give all five marginals.',
   ...graph(105,219,535,1),
   T('leaf-detail',95,483,550,51,`Leaf factors send their own weights. A leaf variable sends ${I('[1,1]')}, giving both states equal weight.`,17,{color:C.muted}),
   box('rounds',694,184,514,357,C.soft),
-  ...['Four leaves send initial messages.','The switches pass weights inward. Each sensor factor adds across its rows.','The lamp and its switch factor exchange messages. The lamp marginal is ready.','Both switch marginals are ready.','Both sensor marginals are ready.'].flatMap((copy,i)=>[
+  ...['Four leaves send initial messages.','The switches pass weights inward. Each sensor sends its row sums.','The lamp and its switch factor exchange messages. The lamp marginal is ready.','Both switch marginals are ready.','Both sensor marginals are ready.'].flatMap((copy,i)=>[
     T('phase-number-'+(i+1),718,210+i*63,43,37,num(i+1),18,{fontFamily:mono,color:C.green,fontWeight:700}),
     T('phase-copy-'+(i+1),768,209+i*63,420,60,copy,18)
   ]),
   ...band('observe',562,`<b>Try it next.</b> Select the lamp ${I('x_3')} in round 2. Advance to round 3 and watch the last input turn a partial result into an exact one.`,C.cool,19)
 ],'This is the parallel schedule in Figure 7. The rounds send 4, 4, 2, 4 and 4 messages. At round 2 the lamp has only the sensor inputs. The switch branch arrives in round 3. Round 4 completes both switch marginals and round 5 completes both sensor marginals. The last round also includes both replies to unary factors.','Fig. 7 · Section II-D · p. 503');
-live('schedule','schedule','Choose Next step or Play. Select an arrow to inspect a message, or select a circle to see how its probability changes.',
+live('schedule','schedule','Select the lamp in round 2. Advance to round 3 to see the last input arrive. Select its arrow to inspect all four terms.',
   'The first four messages move from the leaf factors and the two sensor variables toward the center.',
   'Rust marks the selected message. Green marks its inputs, and blue shows the other new arrows. The selector includes messages from earlier rounds. For the lamp, the partial probability after round 2 is 15/27. The third input changes it to 7.92/13.584 in round 3. Varying either switch weight leaves the reverse message [12, 15] unchanged. Each reset restores the default model.');
 
@@ -240,7 +240,7 @@ slide('tree-exactness','04 · Why this works','Cutting one edge separates the tr
   equation('edge-forward',793,250,403,59,R`\mu_{f_C\to x_3}=[0.472,0.528]`,20,C.green),
   equation('edge-back',793,319,403,59,R`\mu_{x_3\to f_C}=[12,15]`,20,C.rust),
   T('cut-meaning',804,404,379,112,'Fix the lamp state. The switches and sensors can now be summed separately. Multiply the two results for that state.',20),
-  ...band('cut-proof',560,`Nine edges carry 18 directed messages for all five marginals. A factor with many inputs can still require a large local sum.`,C.cool,19)
+  ...band('cut-proof',560,`Nine edges carry 18 messages. With ${I('k')} binary inputs, a dense factor may still sum ${I('2^{k-1}')} terms per entry.`,C.cool,19)
 ],'Cut the edge between factor C and the lamp. The components contain disjoint factors and refer to a common boundary state x3. Multiplying the opposite messages gives the unnormalized marginal at x3. The same argument applies to any edge of a tree. For a dense factor with k binary arguments, one outgoing entry may require summing over 2 to the power k minus one assignments.','Section II-B · p. 503 · Appendix A');
 
 slide('beyond-trees','04 · Where the rules apply','What changes when the graph has a cycle?',
@@ -252,7 +252,7 @@ slide('beyond-trees','04 · Where the rules apply','What changes when the graph 
     T('loop-var-'+i,x-27,294,54,42,I(i?'v':'u'),23,{align:'center',valign:'middle'})]),
   ...[251,379].flatMap((y,i)=>[B('loop-f-'+i,317,y-18,36,36,C.ink,{radius:3}),
     T('loop-f-name-'+i,364,y-22,80,40,I(i?'h':'f'),22,{valign:'middle'})]),
-  T('loop-copy',98,442,470,180,'<b>Loopy belief propagation</b> repeats the same local updates. Messages can reuse information that has already traveled around the cycle.<br><br>They may fail to converge. Even if they converge, the marginals can be inaccurate.',19),
+  T('loop-copy',98,442,470,180,'<b>Loopy belief propagation</b> repeats the local updates. An input may already contain information from its recipient.<br><br>Updates may fail to converge. Even a fixed point can give inaccurate marginals.',19),
   ...[
     ['A CHAIN · FORWARD–BACKWARD','In a hidden Markov model, messages from the past and the future combine to give the probability of each hidden state.'],
     ['A LINEAR GAUSSIAN MODEL · KALMAN FILTER','On a linear Gaussian chain, forward messages use means and covariances. Summation becomes integration.'],
@@ -261,7 +261,7 @@ slide('beyond-trees','04 · Where the rules apply','What changes when the graph 
 ],'A pair of factors f and h sharing u and v forms a four-edge cycle in a bipartite graph. The single-cut proof for a tree no longer applies. This does not imply failure on every cyclic graph. In a chain, ordinary sum-product computes marginals. Viterbi uses a different operation and traceback to find a best path.','Sections IV–V · pp. 507–514');
 
 slide('summary','04 · Takeaways','A marginal uses every incoming message.',
-  'With the default weights, the lamp is on with probability 58.3%. This is the result for all three branches together.',[
+  'The switches alone give 52.8%. The original sensor weights raise the lamp-on probability to 58.3%.',[
   box('summary-left',72,184,537,455,C.soft),
   ...[
     ['01 · HOLD ONE STATE FIXED',`For the lamp-on entry, keep ${I('x_3=1')}. Sum over both sensor readings and all switch pairs in their own branches.`],
@@ -277,11 +277,11 @@ slide('summary','04 · Takeaways','A marginal uses every incoming message.',
       B('belief-bar-'+v,810,y+5,249*p,16,color,{radius:4}),
       T('belief-number-'+v,1072,y-2,106,38,p.toFixed(4),20,{color,fontWeight:700,align:'right'})];
   }),
-  T('check-note',655,572,527,57,'Direct enumeration of all 32 settings gives the same probabilities to the four decimal places shown.',17,{color:C.muted})
+  T('check-note',655,572,527,57,'All five match direct enumeration of 32 settings. Each bar describes a different event.',17,{color:C.muted})
 ],'The five probabilities describe separate events, so the five bars need not sum to one. Each variable has its own two-state marginal. With the default inputs, the unnormalized entries at every variable sum to 13.584.','Teaching model · exact check by enumeration');
 
 slide('references','Sources and reading','The original paper and the worked example.',
-  'The paper supplies the graph, update rules and schedule. The lamp story and numerical results come from this teaching model.',[
+  'The graph and schedule come from the paper. All lamp data and calculated probabilities belong to this example.',[
   box('citation',72,184,1136,194),
   T('citation-title',96,203,1090,52,'Factor Graphs and the Sum-Product Algorithm',30,{fontFamily:serif,fontWeight:700,link:paperURL}),
   T('citation-authors',96,262,1090,80,'Frank R. Kschischang, Brendan J. Frey and Hans-Andrea Loeliger<br>IEEE Transactions on Information Theory, 47(2), 498–519, February 2001.',19),
@@ -309,7 +309,7 @@ const chapters=[
   ['joint','Score one setting','From 32 settings to two totals'],
   ['distributivity','Read a message','One pair of weights per branch'],
   ['factor-message','Calculate a message','Four switch combinations'],
-  ['beliefs','Combine the branches','Normalize and check all 32 cases'],
+  ['beliefs','Combine the branches','Compare two sensor models'],
   ['update-rules','Send a reply','Two local update rules'],
   ['schedule','Follow five rounds','Inspect any of the 18 messages'],
   ['tree-exactness','Cut an edge','Why the calculation is exact'],
@@ -321,7 +321,7 @@ const first=deck.slides[0].elements;
 first.push(
   T('cover-claim',72,190,617,65,'How likely is it that',47,{fontFamily:serif,fontWeight:700,lineHeight:1.13}),
   T('cover-answer',72,248,617,65,'the lamp is on?',47,{fontFamily:serif,fontWeight:700,lineHeight:1.13,color:C.green}),
-  T('cover-copy',74,344,574,110,'Start with seven snapshots. Then follow the messages from two switches and two sensors to find one probability.',22,{color:C.muted}),
+  T('cover-copy',74,344,574,110,'Five binary variables give 32 settings. Can three pairs of numbers give the same answer as adding up every setting?',22,{color:C.muted}),
   ...[['01','Read the graph','factor-graph'],['02','Compute a message','factor-message'],['03','Run five rounds','schedule']].flatMap(([n,copy,id],j)=>{
     const x=72+[0,193,428][j],w=[178,220,184][j];
     return [box('chapter-'+j,x,467,w,91,[C.soft,C.cool,C.soft][j]),

@@ -14,18 +14,23 @@ The sampling, bias, and geometry experiments are interactive directly on slides
 leaving the slide removes the experiment. There is no separate launch button or
 modal. On phones, these slides use a readable, scrollable layout with Previous,
 Next, and Overview controls. Arrow keys navigate from a plot; focused sliders
-and geometry points keep their own arrow-key controls. Escape from a lab opens
-the overview.
+and geometry points keep their own arrow-key controls. Escape returns focus to the slide. Page Up and Page Down navigate from any control.
+Press O to open the overview.
 Normal slides and print/export copies retain the complete static explanations.
 
-The [interactive guide](./guide/) provides the complete original explanations,
+Three comparisons can be reproduced directly in the deck.
+
+- **Averaging**. Choose 64 samples. The sample mean has variance 0.0625 at the default noise level. Selecting only the first observation raises the variance to 4, while the full-data bound stays fixed.
+- **Shrinkage**. Compare Near zero and Far from zero at weight 0.55. The same rule gives MSE 0.1004 and 0.8856, respectively. The crossover is about 0.928 in absolute mean.
+- **Geometry**. Select Cluster and toggle the unknown offset. The position error bound grows from 1.320 m to 13.614 m. In Surround it stays at 0.625 m because the four directions cancel.
+
+The [interactive guide](./guide/) provides the complete explanations,
 references, and working experiments in a responsive reading view. The
 [standalone labs](./live/) contain Gaussian sampling, shrinkage bias, and sensor
 geometry. Both link back to the presentation in the same tab.
 
 The deck, guide, and labs use local code and embedded SVG equations, without
-remote fonts or runtime libraries. The source package works from the filesystem,
-including its compact labs. PDF and PowerPoint are static snapshots; the
+remote fonts or runtime libraries. Extract the whole package and open `cramer-rao-bound/index.html` to work offline. Its sibling `assets` and `scripts` folders contain the shared fonts, annotations and build helpers. PDF and PowerPoint are static snapshots; the
 PowerPoint includes presenter notes. The HTML is the interactive master.
 
 ## Published downloads
@@ -49,7 +54,7 @@ node et-handover/validate.mjs cramer-rao-bound/index.html
 produce the native Bento document and an independent static print layout.
 `deck.mjs` authors native text, shapes, vector charts, equations, and links.
 The checked-in Bento runtime matches the site's technical decks and is preserved
-verbatim in `index.html`; the standalone package can rebuild from that shell.
+verbatim in `index.html`; the standalone package can rebuild from that shell. Browser print links and the PDF resolve to public URLs, even when exported locally.
 
 Install optional figure, browser-QA, and export tools:
 
@@ -82,7 +87,7 @@ installation. Integration checks cover all 23 slides, image/formula loading,
 desktop/mobile overflow, numerical controls, pointer/keyboard geometry changes,
 automatic loading on active slides, keyboard and mobile navigation, overview,
 teardown during delayed loading, static exports, legacy hashes, and offline file
-access. The numerical suite contains 348 assertions.
+access. The numerical suite checks the shrinkage crossover, the rank of the position information matrix and 100,000 Gaussian trials.
 The earlier full-guide regressions remain in `tests/browser.py` (Python Playwright).
 
 Export the actual Bento slides and static print layout:
@@ -113,7 +118,7 @@ python3 scripts/build-search-index.py --check
   static print generation, inline lab lifecycle, and presentation styling.
 - `src/deck.json`: the full guide text, primary references, and presenter notes.
 - `src/formulas.json` and `src/formula-svg.json`: editable TeX and cached SVG.
-- `src/math.js`: unchanged, independently tested numerical models.
+- `src/math.js`: independently tested numerical models.
 - `src/app.js`, `src/style.css`, `src/guide.css`, and `src/lab.css`: interactive
   guide and compact lab rendering.
 - `assets/`: generated vector figures and their recorded default lab state.

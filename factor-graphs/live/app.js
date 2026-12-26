@@ -26,7 +26,7 @@
   function scheduleView() {
     return `<div class="schedule-workspace">
       <div class="schedule-scene"><p class="phase-story" id="phase-story"></p><div class="graph-zone" id="graph"></div>
-      <div class="beliefs-label">Probability of state 1 · select a variable to see its inputs</div><div class="beliefs" id="beliefs"></div></div>
+      <div class="beliefs-label">State 1 · partial until all inputs arrive · select a variable</div><div class="beliefs" id="beliefs"></div></div>
       <aside class="schedule-inspector">
       <div class="inspect-tabs" role="group" aria-label="Calculation to inspect"><button data-view="message">Message calculation</button><button data-view="belief">Variable belief</button></div>
       <div class="inspect-toolbar"><select id="message" aria-label="Message to inspect"></select><select id="variable" aria-label="Variable belief to inspect">${BP.variables.map(v=>`<option value="${v}">${v}</option>`).join('')}</select>
@@ -39,10 +39,16 @@
     app.innerHTML = `<div class="lab ${mode}-lab"><div class="stepbar">
       <button id="prev" aria-label="Previous step">←</button>${phases}<button id="next" class="primary">Next step →</button>
       <span class="phase-title" id="phase-title" role="status" aria-live="polite"></span>
+      ${mode==='combine'?'<label class="sensor-mode">Sensor tables <select id="sensor-mode"><option value="weights">Joint weights</option><option value="conditional">Conditional rows</option></select></label>':''}
       ${mode==='schedule'?'<button id="play">Play</button>':''}<button id="reset">Reset</button></div>
       <div id="example">${mode==='schedule'?scheduleView():''}</div>
       ${adjustable?parameters():''}
       <div class="status"><span>${mode==='lamp'?'Illustrative counts · sensor D alone':'Illustrative weights · state order [0, 1]'}</span><span id="verification" class="success"></span></div></div>`;
+    if(mode==='combine') $('#sensor-mode').onchange=e=>{
+      state.conditional=e.target.value==='conditional';
+      model=BP.run(state);
+      update();
+    };
     $('#prev').onclick = () => advance(state.step-1);
     $('#next').onclick = () => advance(state.step+1);
     app.querySelectorAll('[data-phase]').forEach(b=>b.onclick=()=>advance(+b.dataset.phase));
@@ -104,10 +110,11 @@
     $('#prev').disabled=state.step===1;
     $('#next').disabled=state.step===steps.length;
     for(const slider of app.querySelectorAll('input')) $('#'+slider.id+'-value').textContent=state[slider.id].toFixed(2);
+    if(mode==='combine') $('#sensor-mode').value=state.conditional?'conditional':'weights';
     if(mode==='schedule') updateSchedule();
     else $('#example').innerHTML=window.Examples[mode](state,model,M);
     const sent = model.phases.slice(0,state.step).flat().length;
-    const verified = model.maxError<1e-12 ? 'All 5 marginals match enumeration of 32 configurations to 10 decimal places' : 'Max. discrepancy '+model.maxError.toExponential(2);
+    const verified = model.maxError<1e-12 ? 'All 5 marginals match direct sums over 32 configurations to numerical precision' : 'Max. discrepancy '+model.maxError.toExponential(2);
     $('#verification').textContent=mode==='lamp'?'One reading per snapshot':mode==='schedule'&&state.step<5?`${sent} / 18 directed messages sent`:
       mode==='factor'?`${Math.min(state.step,4)} / 4 input pairs included`:mode==='combine'&&state.step<5?'Both sensor readings are unknown':verified;
     if(ref&&!focused.isConnected)$(ref)?.focus({preventScroll:true});

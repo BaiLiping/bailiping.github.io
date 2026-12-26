@@ -104,7 +104,9 @@ const worked={
     ]),
   'exact-live':`<p>Only seven cells have nonzero weight. For each valid assignment, multiply the two track weights and the two reading weights. Their sum over assignments is ${fixed(r.exact.z)}. Divide each weight by this total.</p>`+
     table(['Track 1','Track 2','Weight','Probability'],grid)+
-    `<p>Track 1 owns reading 1 in two rows. Their probabilities sum to ${pct(r.exact.aBeliefs[0][1])}. The BP approximation after three sweeps is ${pct(r.da.aBeliefs[0][1])}. Each displayed value is rounded independently.</p>`
+    `<p>Track 1 owns reading 1 in two rows. Their probabilities sum to ${pct(r.exact.aBeliefs[0][1])}. The BP approximation after three sweeps is ${pct(r.da.aBeliefs[0][1])}. All values are rounded independently.</p>
+    <p>Switch to the event that track 1 has no reading. Its exact probability stays fixed even as the BP estimate changes. A positive gap means BP overestimates this probability.</p>`+
+    table(['Sweep','BP','Exact','BP minus exact (percentage points)'], BP.sweepHistory(r,0).filter(h=>[1,2,3,5,8,12].includes(h.sweep)).map(h=>[h.sweep,pct(h.estimate),pct(h.exact),h.gap.toFixed(3)]))
 };
 function reading(s,index){
   const es=Object.fromEntries(s.elements.map(e=>[e.id,e]));
@@ -132,7 +134,7 @@ const sections=articles.join('\n');
 // the original iframe, including its state, when the viewport changes.
 const phone=articles.filter((_,i)=>!deck.slides[i].id.endsWith('-live')).join('\n');
 html=html.replace('</body>',()=>`<template id="phone-notes">${phone}</template></body>`);
-writeFileSync(here+'index.html',withAuthoring(html, import.meta.url));
+writeFileSync(here+'index.html',withAuthoring(html, import.meta.url, {documentLinks:true}));
 writeFileSync(here+'study.html',`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Message Passing for Multitarget Tracking · Worked example | Bai Liping</title><link rel="icon" href="data:,">
 <link rel="stylesheet" href="./reading.css"><script>window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']]},svg:{fontCache:'local'},startup:{typeset:false}};</script>
