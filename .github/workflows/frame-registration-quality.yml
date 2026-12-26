@@ -4,6 +4,7 @@ on:
     branches: [main, fix/frame-registration-audit-2026-09-07, fix/frame-registration-scope-consistency]
     paths:
       - 'assets/deck-extensions.*'
+      - 'mpc-detection-to-bounce-count-slides/assets/vendor/**'
       - .github/workflows/frame-registration-quality.yml
       - frame-registration/**
       - frame-registration-slides/**
@@ -26,6 +27,7 @@ jobs:
           sparse-checkout: |
             frame-registration
             frame-registration-slides
+            mpc-detection-to-bounce-count-slides/assets/vendor
             assets
             scripts
             tests
