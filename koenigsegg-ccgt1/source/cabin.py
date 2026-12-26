@@ -147,7 +147,7 @@ def wheel_finishes():
             tint = [0.96, 0.98, 1.0]
             m = mat(name, "#ffffff", 0.32, 0.48)
         else:
-            shade = 0.81 + 0.034 * np.sin(radius * 103) + 0.022 * rng.normal(size=radius.shape)
+            shade = 0.74 + 0.12 * np.cos(4 * np.arctan2(v, u)) + 0.034 * np.sin(radius * 103) + 0.022 * rng.normal(size=radius.shape)
             tint = [0.97, 0.99, 1]
             m = mat(name, "#ffffff", 0.62, 0.26)
         pixels = np.ones((*radius.shape, 4), dtype=np.float32)
@@ -432,14 +432,24 @@ def corner(front, s):
         [
             (rim - 16, d - 17),
             (rim - 11, d - 4),
-            (rim - 7, d + 2),
-            (rim + 6, d + 2),
+            (rim - 7, d + 1),
+            (rim - 4, d + 2),
+            (rim + 0.6, d + 2.25),
+            (rim + 1.8, d + 0.55),
+            (rim + 3.9, d + 0.55),
+            (rim + 4.9, d + 2.1),
+            (rim + 7.3, d + 2),
+            (rim + 9.0, d + 1.45),
             (rim + 10, d - 1),
             (rim + 10, d - 6),
             (rim - 3, d - 10),
         ],
-        80,
+        128,
     )
+    lathe(p, "Rim_Register", gun, [
+        (rim + 1.62, d + 0.66), (rim + 4.1, d + 0.66),
+        (rim + 4.0, d - 0.42), (rim + 1.6, d - 0.42)
+    ], 128)
     if front:
         lathe(
             p,
@@ -511,6 +521,7 @@ def corner(front, s):
             if source == [0]:
                 faces.append(tuple(2 * i for i in f))
                 faces.append(tuple(2 * i + 1 for i in reversed(f)))
+        cuts = []
         for i, (loop, normals) in enumerate(ring_ids):
             start = [lookup[j] for j in constraints[i]]
             previous = start
@@ -524,6 +535,8 @@ def corner(front, s):
                         hi, lo = height(c.x, c.y)
                         new.append(len(vertices))
                         vertices.append(pt(c.x, c.y, lo - drop if drop < 0 else hi - drop))
+                if inward is not None and name.startswith("Spoke_") and inward in (2.55, 1.35, 0.46):
+                    cuts.extend(range(len(faces), len(faces) + len(previous)))
                 for j, a in enumerate(previous):
                     k = (j + 1) % len(previous)
                     f = (previous[k], a, new[j], new[k])
@@ -539,6 +552,11 @@ def corner(front, s):
             [[lut[j] for j in f] for f in faces],
             True,
         )
+
+        if cuts:
+            obj.data.materials.append(silver)
+            for fi in cuts:
+                obj.data.polygons[fi].material_index = 1
 
         # Leave the lapped disc faces planar while rounding the bore walls.
         if name.startswith("Brake_Rotor"):
@@ -595,15 +613,32 @@ def corner(front, s):
         z = d + 3.1 + 6.6 * arch - 31 * hub - 1.55 * tip - 1.6 * across**2 * arch
         return z, z - 17 - 8 * arch - 11 * hub
 
+    # A machined bevel surrounds each window and the locking recess.
+    # Preserve it in the export as a separate material on the same solid.
     ported_plate(
         p,
-        "Spoke_Sculpted_alloy__" + corner,
-        alloy,
+        "Spoke_Sculpted_alloy_" + corner,
+        mat("Forged wheel face", "#b8bec5", 0.82, 0.245),
         openings,
         seeds,
-        [(2.8, 0), (1.6, 0.18), (0.55, 0.93), (0, 2.4), (0, -1.7), (0.56, -0.44)],
+        [(3.85, 0), (2.55, 0.08), (1.35, 0.51), (0.46, 1.16), (0, 2.65), (0, -1.7), (0.56, -0.44)],
         crown,
     )
+
+    # Shallow relieved rectangles at the tips of the five forged spokes.
+    for i in range(5):
+        a = (2 * i + (0 if front else 1)) * pi / 5
+        rows = []
+        for f, rise in ((1.0, -0.45), (0.96, 0.65), (0.87, 0.9), (0.80, 0.26), (0.04, 0.24)):
+            points = []
+            for t in (tau * j / 32 for j in range(32)):
+                dx = f * 13.5 * copysign(abs(cos(t))**0.48, cos(t))
+                dy = 242 + f * 7.8 * copysign(abs(sin(t))**0.48, sin(t))
+                u, v = turned([(dx, dy)], a)[0]
+                points.append(pt(u, v, crown(u, v)[0] + rise))
+            rows.append(points)
+        grid(p, "Spoke_End_Machining__" + corner, silver, rows[:-1], False, False, True)
+        grid(p, "Spoke_End_Recess__" + corner, gun, rows[-2:], False, False, True)
 
     # Stepped lock collar, twelve external drive lobes, annular retainers and
     # shallow conical centre. Machine-cut facets alternate across the cap.

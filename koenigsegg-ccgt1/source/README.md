@@ -15,7 +15,7 @@ This is an independent reconstruction. The [manufacturer gallery](https://www.ko
 | Height from the ground plane | 1160 | 1160 | 0 |
 | Wheelbase | 2700 | 2700 | 0 |
 
-These measurements constrain the build. They do not independently verify the shape. Including the mirrors gives a width of 2206 mm. The tyre casings touch the ground plane. Their colour and normal maps describe the fine cuts and tread bars. Steering, door lift, panel clearances, wing rotation and the internal drivetrain are illustrative.
+These measurements constrain the build. They do not independently verify the shape. Including the mirrors gives a width of 2218 mm. The tyre casings touch the ground plane. Their colour and normal maps describe the fine cuts and tread bars. Steering, door lift, panel clearances, wing rotation and the internal drivetrain are illustrative.
 
 ## Moving doors and engine inspection
 
@@ -23,7 +23,7 @@ Open **Controls** to choose the [left hinge](https://bailiping.com/koenigsegg-cc
 
 The door rig follows [Koenigsegg’s description](https://www.koenigsegg.com/dihedral-synchro-helix-doors) and the linkage in [EP 3 511 500 A1, figures 3c–3h](https://data.epo.org/publication-server/rest/v1.2/publication-dates/20190717/patents/EP3511500NWA1/document.pdf#page=9). The fixed base, crank and follower carry a moving bearing. The door rolls about that bearing. The dimensions, rotary drive ratio, damper and cable attachments are inferred from the launch images. The rig uses a prescribed rotation in place of a simulated gear train. Run `node source/linkage-check.mjs` from the viewer directory to compare the arm endpoints and bearing on both sides at 201 positions. This checks joint alignment only. The model has no collision solver.
 
-The Blender master contains the closed geometry at full size. The viewer drives the crank, follower and door pivots with [hinges.js](../hinges.js). The generated GLB contains the ambient occlusion attribute used by [surfaces.js](../surfaces.js). The model contains 1,920 mesh objects and 1,958,334 triangles before Draco compression.
+The Blender master contains the closed geometry at full size. The viewer drives the crank, follower and door pivots with [hinges.js](../hinges.js). The generated GLB contains the ambient occlusion attribute used by [surfaces.js](../surfaces.js). The model contains 1,934 mesh objects and 1,997,994 triangles before Draco compression.
 
 ## Cabin view
 
@@ -72,13 +72,14 @@ The tinted glass sits in a cut aperture and travels with the hardtop. The scoop 
 
 ## Rebuild
 
-Copy this directory into an empty working directory before running the build. It writes the master and the GLB to that directory. The supplied version used Blender 5.2.1 with Draco support. Camera fitting uses Python 3, NumPy and SciPy. Contact shading also needs DracoPy and embreex.
+Set `SITE_ROOT` to the absolute path of the website checkout. Copy this directory into an empty working directory before running the build. It writes the master and the GLB to that directory. The supplied version used Blender 5.2.2 with Draco support. Camera fitting uses Python 3, NumPy and SciPy. Contact shading also needs DracoPy and embreex.
 
 ```sh
 blender -b -t 8 --python-exit-code 1 --python build.py
 blender -b CCGT1.blend --python-exit-code 1 --python dimensions.py
 mv ccgt1.glb unshaded.glb
-python3 ao.py unshaded.glb ccgt1.glb
+python3 ao.py unshaded.glb contact.glb
+python3 "$SITE_ROOT/scripts/cars/tangents.py" contact.glb ccgt1.glb
 python3 solve.py
 blender -b -t 4 --python-exit-code 1 --python gearbox-check.py
 ```
@@ -93,8 +94,14 @@ The front, left profile, high front and front three-quarter cameras were held fi
 
 The [front](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg-views), [side](https://bailiping.com/koenigsegg-ccgt1/?frame=2&compare=1#koenigsegg-views) and [open-door](https://bailiping.com/koenigsegg-ccgt1/?frame=9&compare=1#koenigsegg-views) comparisons show the fit. Minor discrepancies remain around the door trim, mirrors, front louvres and bumper corner.
 
+## Exterior details
+
+The profile and high front views constrain the revised mirror housings, folded stalks and twin latch plate. The upper front arch follows the same section for the painted edge and liner. Its nominal crown clearance drops from 32 to 18 mm. At 5000 × 3000, the median projected arch edge over columns 1550–1589 moves from row 1510 to 1520. This is a measurement of the model change at a fixed camera.
+
+The rim windows now have a separate machined bevel. The lamp cover scatters light around the six guide paths in the viewer. The rear corner of the cover clears the outer light guide. The glass reflections and the spectrum of the lamps are estimates.
+
 ## Photo comparison
 
 [Inventory](inventory.json) records the source URLs and original filenames used in the working archive. [Cameras](cameras.json) contains the estimated camera parameters and landmark errors in native pixels. The projection uses a centred perspective camera and a separate roll angle. The stored residuals describe the original camera calibration. The profile measurements above document the earlier exterior update.
 
-[Frame review](frame-review.json) records the inspected features and limits of each view for GLB revision 424744778989. Nine views supported the listed checks and four had limited evidence or residual alignment differences. No selected view remains pending. The 118 other records cover duplicates, alternate crops, design studies and detail references kept outside the public comparison. Use [Compare](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg-views) to inspect a view with the slider. Match in 3D carries the same pose back into the viewer.
+[Frame review](frame-review.json) records the inspected features and limits of each view for GLB revision 59448060de21. Five views supported specific detail checks and eight had limited evidence or residual differences. No selected view remains pending. The 118 other records cover duplicates, alternate crops, design studies and detail references kept outside the public comparison. Use [Compare](https://bailiping.com/koenigsegg-ccgt1/?frame=0&compare=1#koenigsegg-views) to inspect a view with the slider. Match in 3D carries the same pose back into the viewer.

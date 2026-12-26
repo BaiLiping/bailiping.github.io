@@ -290,7 +290,10 @@ def arch(x):
     d, r = min([(abs(x - XF), RF), (abs(x - XR), RR)])
     a = r + (17 if x < 0 else 32)
     if d < a:
-        return r + sqrt(a * a - d * d)
+        # The front opening flattens slightly over the crown. The liner,
+        # return, paint and joint are all sampled on this same section.
+        crown = (14 * (1 - (d/a)**2)**2) if x > 0 else 0
+        return r + sqrt(a * a - d * d) - crown
     if d < a + 22:
         return lerp(r, 126, sqrt((d - a) / 22))
     return 126
@@ -340,7 +343,7 @@ def lamp_plane(z, y):
 
 def tail_section(u):
     z = 925 * u
-    end = ease((z - 858) / 46)
+    end = ease((z - 869) / 39)
     upper = 728 + 46 * ease((z - 438) / 170) + 5 * ease((z - 693) / 163)
     lower = 678 - 10 * ease((z - 466) / 152) + 7 * ease((z - 608) / 226)
     seam = 728 - 13 * clip((z - 893) / 32)
@@ -351,7 +354,7 @@ def tail_edge(u):
     z, cap, low = tail_section(u)
     # The clamshell curls over the lamps. The white lip falls away into
     # the fixed bumper in one diagonal seam at each rear wheel opening.
-    turn = ease((z - 860) / 44)
+    turn = ease((z - 869) / 39)
     capx = lamp_plane(z, cap) - lerp(9, 17, ease((z - 456) / 126))
     return lerp(capx, -1823 + 0.67 * (z - 902), turn), cap, z
 
@@ -362,7 +365,7 @@ def bumper(u, t, s):
     outer = ease((u - 0.81) / 0.19)
     foot = -2070 + 42 * u * u + 118 * u**5
     bottom = 503 + 23 * shoulder
-    start = lerp(lamp_plane(z, low) + 4, tail_edge(u)[0], ease((z - 863) / 41))
+    start = lerp(lamp_plane(z, low) + 4, tail_edge(u)[0], ease((z - 869) / 39))
     # A shallow curved shelf at the lamps feeds a nearly upright lower
     # face. Its outer limit is the rounded nose of the bumper in profile.
     q = interp(
@@ -1932,33 +1935,52 @@ def greenhouse():
             s > 0,
         )
 
-        def catch(x, u, h):
-            if u < 0:
-                q = Vector(roof(x, 1 + u * 0.36, s))
-            else:
-                q = Vector(sail(x, u))
-            return q + Vector((0, 0.81 * h, s * 0.72 * h))
+        # In profile the two quick releases share a shallow capsule,
+        # centred about 906 mm above the floor. Trace it on the ACTUAL
+        # rail and buttress rather than drawing an oval in parameter space.
+        def catch(x, y, h):
+            def surface(u):
+                if u < 0:
+                    return Vector(roof(x, 1 + u * 0.36, s))
+                # Undo the longitudinal shear of the lower rail.
+                a = x
+                for _ in range(7):
+                    q = Vector(sail(a, u))
+                    a += x - q.x
+                return q
+            lo, hi = -0.75, 0.94
+            for _ in range(14):
+                mid = (lo + hi) / 2
+                if surface(mid).y > y:
+                    lo = mid
+                else:
+                    hi = mid
+            q = surface((lo + hi) / 2)
+            return q + Vector((0, 0.64 * h, s * 0.77 * h))
+
+        def recess(x, y, h):
+            return catch(x, y + 0.075 * (x + 656), h)
 
         inset(
             A,
             "Quick_Release",
             carbon,
-            loop2(-682, 0.048, 116, 0.176, 0.78, 64),
-            catch,
-            4.7,
-            1.9,
+            loop2(-656, 906, 109, 41, 0.74, 72),
+            recess,
+            3.1,
+            1.65,
             edge,
         )
-        for x in [-733, -632]:
-            pos = catch(x, 0.048, 6.1)
-            normal = Vector((-0.20, 0.75, 0.66 * s)).normalized()
-            cyl(A, "Roof_Latch__pad", edge, pos - 3 * normal, pos + normal, 16, 24)
-            torus(A, "Fastener", chrome, pos + 1.3 * normal, 12, 1.35, normal, 24, 6)
+        for x in [-705, -607]:
+            pos = recess(x, 906, 4)
+            normal = (recess(x + 2, 906, 4) - pos).cross(recess(x, 908, 4) - pos).normalized() * s
+            cyl(A, "Roof_Latch__pad", edge, pos - 3 * normal, pos + normal, 18, 30)
+            torus(A, "Fastener", chrome, pos + 1.3 * normal, 16, 1.55, normal, 32, 8)
             ux = normal.orthogonal().normalized()
             uz = ux.cross(normal)
             for a in vals(0, tau, 12)[:-1]:
-                pin = pos + 12 * (ux * cos(a) + uz * sin(a))
-                cyl(A, "Roof_Latch__stud", light, pin, pin + 3 * normal, 2.4, 8)
+                pin = pos + 15.8 * (ux * cos(a) + uz * sin(a))
+                cyl(A, "Roof_Latch__stud", light, pin, pin + 3 * normal, 2.1, 8)
         # Compound corner below the window. The lower sweep is part of the
         # opening door while the fixed pillar runs into the engine cover.
 
@@ -2154,58 +2176,63 @@ def greenhouse():
                     row.append((x, y + height, s * z))
                 rows.append(row)
             sweep(D, name, m, rows, 44)
+        # The mirror rises almost vertically from the swivel then runs
+        # level under the pod. The front and profile views constrain
+        # opposite edges of the same swept housing.
         sections = [
-            (819, 472, 771, 46, 10),
-            (831, 472, 777, 47, 19),
-            (842, 464, 790, 45, 17),
-            (860, 443, 805, 38, 9),
-            (892, 413, 817, 33, 7),
-            (930, 383, 831, 28, 8),
-            (951, 367, 845, 27, 11),
-            (975, 363, 869, 24, 12),
+            (823, 472, 761, 39, 6), (829, 472, 773, 41, 15),
+            (835, 471, 791, 40, 17), (842, 465, 809, 37, 13),
+            (853, 458, 818, 35, 10), (873, 441, 824, 31, 7),
+            (904, 418, 827, 29, 6), (932, 397, 830, 26, 6),
+            (955, 381, 832, 27, 8), (976, 375, 836, 29, 11),
+            (995, 371, 842, 31, 16), (1012, 367, 850, 32, 18),
         ]
         sweep(
-            D,
-            "Mirror_Stalk",
-            paint,
-            [
-                [(x + dx, y + dy, s * z) for dx, dy in loop2(0, 0, w, h, 0.77, 24)]
-                for z, x, y, w, h in sections
-            ],
-            24,
+            D, "Mirror_Stalk", paint,
+            [[(x + dx, y + dy, s * z) for dx, dy in loop2(0, 0, w, h, 0.82, 32)]
+             for z, x, y, w, h in sections], 32,
         )
 
         def mirror(t, a):
-            # Swept transverse sections, with the highest point above
-            # the outer end of the stalk and a slender pointed tip.
+            # Lower outboard tip and convex upper shoulder. The inner
+            # leading corner sits above the narrow return of the stalk.
             ux = cos(t)
-            extent = sin(t) ** 0.77
-            lateral = copysign(abs(cos(a)) ** 0.81, cos(a)) * extent
-            vertical = copysign(abs(sin(a)) ** 0.72, sin(a)) * extent
-            reach = (lateral + 1) / 2
-            x = 412 - 100 * reach + 75 * ux - 9 * vertical
+            extent = sin(t) ** 0.76
+            lateral = copysign(abs(cos(a)) ** 0.82, cos(a)) * extent
+            vertical = copysign(abs(sin(a)) ** 0.78, sin(a)) * extent
             return (
-                x,
-                898 + 56 * vertical + 12 * lateral - 13 * ux - 6 * lateral * lateral,
-                s * (1024 + 77 * lateral + 5 * vertical - 8 * vertical**2),
+                370 - 48 * lateral + 80 * ux - 19 * vertical,
+                892 + 57 * vertical - 15 * lateral - 15 * ux - 6 * lateral**2,
+                s * (1026 + 80 * lateral - 6 * vertical + 3 * ux),
             )
 
-        patch(D, "Mirror_Housing", paint, mirror, vals(0.001, 2.24, 36), vals(0, tau, 48), s > 0)
-        line(D, "Mirror_Seal", edge, lambda a: mirror(2.24, a), vals(0, tau, 60), 2.65)
-        grid(
-            D,
-            "Mirror_Reflector",
-            chrome,
-            [
-                [
-                    tuple(Vector((300, 905, s * 1024)).lerp(Vector(mirror(2.24, a)), t))
-                    for a in vals(0, tau, 48)
-                ]
-                for t in vals(0.001, 1, 8)
-            ],
-        )
-        line(D, "Mirror_Indicator", edge, lambda a: mirror(1.43, a), vals(-0.175, 0.105, 16), 2.2)
-        line(D, "Mirror_Repeat_Lens", metal, lambda a: mirror(1.43, a), vals(-0.155, 0.09, 12), 2.4)
+        patch(D, "Mirror_Housing", paint, mirror, vals(0.001, 2.25, 44), vals(0, tau, 64), s > 0)
+
+        def silvering(a, t, recess=0):
+            centre = Vector((319, 899, s * 1024))
+            q = centre.lerp(Vector(mirror(2.25, a)), t)
+            return q + Vector((recess - 1.8 * (1 - t*t), 0, 0))
+
+        # Rolled black glazing channel. Leave an actual reveal around the
+        # reflective face and keep the whole cap on its folding pivot.
+        grid(D, "Mirror_Seal", edge, [
+            [silvering(a, t, d) for a in vals(0, tau, 64)]
+            for t, d in ((1.02, 2), (1.01, -1), (0.98, -2.6), (0.93, -2.5), (0.91, 1.8), (0.86, 5))
+        ])
+        grid(D, "Mirror_Reflector", chrome, [
+            [silvering(a, t, 1) for a in vals(0, tau, 64)]
+            for t in vals(0.001, 0.92, 12)
+        ])
+        # Smoked oval repeater flush to the outside of each pod.
+        def repeater(t, a, d):
+            q = Vector(mirror(t, a))
+            q.z += s * d
+            return q
+
+        inset(D, "Mirror_Indicator", edge, loop2(1.53, -0.035, 0.213, 0.102, 0.88, 40),
+              repeater, 1.6, 0.86, metal)
+        inset(D, "Mirror_Repeat_Lens", dark, loop2(1.53, -0.035, 0.17, 0.078, 0.92, 40),
+              repeater, 2.25)
     line(
         B,
         "Windscreen_Wiper",

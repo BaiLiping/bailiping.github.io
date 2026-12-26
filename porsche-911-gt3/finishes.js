@@ -25,10 +25,38 @@ export function studioFinish(THREE, environment) {
     switch (name) {
       case 'Mat_Wheel_Satin_Black':
         material.envMap = environment;
-        material.envMapIntensity = 1.61;
+        material.envMapIntensity = 2.08;
         return;
       case 'Mat_PCCB_Ceramic_Rotor':
-        material.envMapIntensity = 1.09;
+        material.envMapIntensity = 1.28;
+        material.customProgramCacheKey = () => 'gt3-pccb-ceramic-v1';
+        material.onBeforeCompile = shader => {
+          shader.vertexShader = 'varying vec2 discPosition;\n' +
+            shader.vertexShader.replace('#include <begin_vertex>', `
+              #include <begin_vertex>
+              discPosition = position.xy * 18.;
+            `);
+          shader.fragmentShader = 'varying vec2 discPosition;\n' +
+            shader.fragmentShader.replace('#include <aomap_fragment>', `
+              #include <aomap_fragment>
+              // The abrasive track follows wheel rotation and the exposed
+              // cutouts stay dark. Filter individual scores at a distance.
+              float r = length(discPosition);
+              vec2 v = discPosition / max(r,.001);
+              float mip = fwidth(r);
+              float scratch = sin(r*3.1)*.067*(1. - smoothstep(.18,.79,mip));
+              float track = .039*cos(r*.715)*(1. - smoothstep(.68,3.,mip));
+              float grain = cos(r*.21)*sin(dot(discPosition,vec2(.55,.35)))*.026;
+              float facing = abs(dot(geometryViewDir,geometryNormal));
+              float brushed = pow(abs(.862*v.y-.506*v.x),5.);
+              float glint = .68*brushed + .071*v.y;
+              float ao = .45+.55*smoothstep(109.,134.,r);
+              ao *= 1.-.25*smoothstep(179.,207.,r);
+              reflectedLight.indirectSpecular *= ao*(.85+scratch+track+grain+glint);
+              reflectedLight.indirectDiffuse *= ao*(.95+scratch+track+grain);
+              reflectedLight.indirectSpecular += vec3(.052,.057,.063)*glint*facing;
+            `);
+        };
         return;
       case 'Mat_Suspension_Spring_Yellow':
         // Bring the spring out of the wheel house shadow as the corner opens.

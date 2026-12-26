@@ -203,7 +203,7 @@ def headlight(s, fender):
         [ring(k, -34) for k in [0.928, 0.81, 0.65, 0.5, 0.32, 0.2, 0.001]],
     )
     skin(F, "Headlamp_Lens__", lens, [ring(k, 1 + 8 * (1 - k * k)) for k in vals(0.001, 0.99, 9)])
-    for i, c in enumerate((579, 686, 792)):
+    for i, c in enumerate((584, 687, 790)):
         # Machined hexagonal lips, a dark stepped bore and the convex
         # blue-black glass of each individual projector.
         def portal(u, v, d):
@@ -233,8 +233,8 @@ def headlight(s, fender):
         skin(
             F,
             "Headlamp_Bezel__",
-            chrome,
-            [profile(k, d) for k, d in [(1.06, -14), (0.995, -11), (0.95, -11), (0.89, -15)]],
+            metal,
+            [profile(k, d) for k, d in [(1.06, -14), (0.995, -11), (0.968, -11), (0.89, -15)]],
             False,
         )
         skin(
@@ -246,7 +246,7 @@ def headlight(s, fender):
         )
 
         def optic(k, d):
-            return [portal(u, v, d) for u, v in loop2(0, -2, k * 22, k * 20, 0.95, 20)]
+            return [portal(u, v, d) for u, v in loop2(0, -2, k * 22, k * 20, 0.95, 32)]
 
         skin(F, "Headlamp_Optic_Lip__", blue, [optic(1.05, -22), optic(1, -19), optic(0.93, -19)])
         skin(
@@ -258,22 +258,22 @@ def headlight(s, fender):
         # The running light is a bent, tapered pipe around the lower and
         # outer edges. Each return is backed by a dark inset reflector.
         path = [
-            (-39, 45),
-            (-17, 45),
-            (11, 45),
-            (25, 45),
-            (30, 44),
-            (34, 41),
-            (36, 37),
-            (37, 36),
-            (37, 16),
-            (37, -9),
-            (37, -28),
+            (-39, 41),
+            (-17, 41),
+            (11, 41),
+            (24, 41),
+            (29, 40),
+            (33, 37),
+            (35, 34),
+            (36, 31),
+            (36, 16),
+            (36, -9),
+            (36, -24),
         ]
         for n, m, d, r in [
-            ("Channel", housing, -15, 11),
-            ("Guide", edgeglass, -8, 8.3),
-            ("DRL", drl, -3.4, 6.85),
+            ("Channel", housing, -15, 9.5),
+            ("Guide", edgeglass, -7, 7.1),
+            ("DRL", drl, -2.8, 5.85),
         ]:
             tube(
                 F,
@@ -771,41 +771,33 @@ def ducts(s, fender, wallpanel):
         ],
     )
     tube(
-        F, "Fender_Outlet_Reveal__", edge, [ventplate(a, b, 3.3) for a, b in contour], 1.45, 6, True
+        F, "Fender_Outlet_Reveal__", edge, [ventplate(a, b, 3.3) for a, b in contour], 0.91, 6, True
     )
+    # Six formed outlets. The flanks of each blade fade into the
+    # stamping. Round over the ridge and recess the mouth behind it.
     for j in range(6):
-        base = 0.061 + j * 0.153
+        base = 0.058 + j * 0.153
 
         def slot(u, t, d=0):
-            taper = ease((0.89 - abs(u)) / 0.50)
-            offset = t * 0.132 + (1 - taper) * 0.024 + 0.018 * (u * u - 1)
+            taper = ease((0.89 - abs(u)) / 0.42)
+            offset = t * 0.137 + (1 - taper) * 0.023 + 0.022 * (u*u - 1)
+            shape = (1 - t**1.56)**1.83
             return ventplate(
-                base + offset, u, 4.0 + (21 + 0.6 * j) * taper * (1 - ease(t**0.89)) + d
+                base + offset, u, 3.65 + (19.8 + 0.7 * j) * taper * shape + d
             )
 
-        patch(F, "Fender_Louvres__", paint, slot, vals(-0.86, 0.86, 24), vals(0, 1, 10), s < 0)
-        grid(
-            F,
-            "Fender_Louvre_Mouth__",
-            dark,
-            [
-                [
-                    slot(u, 0, -1),
-                    slot(u, 0, -3),
-                    ventplate(base - 0.003, u, 4),
-                    ventplate(base - 0.026, u, 3.9),
-                ]
-                for u in vals(-0.86, 0.86, 24)
-            ],
-        )
-        line(
-            F,
-            "Fender_Louvre_Lip__",
-            paint,
-            lambda u: slot(u, 0.006, -0.7),
-            vals(-0.84, 0.84, 18),
-            1.2,
-        )
+        patch(F, "Fender_Louvres__", paint, slot, vals(-0.88, 0.88, 34), vals(0, 1, 14), s < 0)
+        grid(F, "Fender_Louvre_Mouth__", dark, [
+            [slot(u, 0.012, -1.65), slot(u, 0.032, -3.25),
+             slot(u, 0.066, -6.5), ventplate(base + 0.005, u, 3.25)]
+            for u in vals(-0.715, 0.715, 30)
+        ])
+        grid(F, "Fender_Louvre_Lip__", paint, [
+            [slot(u, t, -d * ease((0.86 - abs(u)) / 0.18))
+             for t, d in ((0.046, 0.08), (0.011, 0.03), (-0.0, 0.48),
+                          (0, 1.57), (0.013, 2.15), (0.047, 2.8))]
+            for u in vals(-0.86, 0.86, 32)
+        ])
     D = "Pivot_Door_" + ("R" if s > 0 else "L")
     from rear import script
 

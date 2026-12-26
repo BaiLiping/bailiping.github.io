@@ -453,7 +453,7 @@ function openExplodedLink() {
   focusAssembly(cfg.parts.some(part => part.node === requested) ? requested : '');
 }
 async function init(){
-  cfg=await (await fetch('studio.json?v=263fad0197ed')).json();
+  cfg=await (await fetch('studio.json?v=1f10cebc15c0')).json();
   $('spec').textContent=cfg.subtitle;
   renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:params.has('capture')});
   renderer.setPixelRatio(params.has('capture')?1:Math.min(devicePixelRatio,2));

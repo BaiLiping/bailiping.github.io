@@ -792,7 +792,7 @@ def tail():
         # six lamps stay on the fixed body above the bumper.
         def lip(u, t):
             x, y, z = tail_edge(u)
-            end = ease((z - 853) / 45)
+            end = ease((z - 864) / 40)
             dx, dy = [
                 (0, 0),
                 (0.25, -1.7),
@@ -810,7 +810,7 @@ def tail():
         def recess(u, t):
             z, cap, low = tail_section(u)
             x = lamp_plane(z, lerp(low - 1, cap + 3, t))
-            shut = ease((z - 853) / 45)
+            shut = ease((z - 864) / 40)
             depth = interp([(0, 8), (0.1, 2), (0.85, 1), (1, 5)], t)
             return tail_point(
                 lerp(x + depth, tail_edge(u)[0] + 0.8, shut), lerp(low - 1, cap + 3, t), s * z
@@ -828,8 +828,8 @@ def tail():
             s < 0,
         )
         for i in range(3):
-            zc = 616 + i * 113
-            yc = 722 + 4 * i
+            zc = 615 + i * 112
+            yc = 717 + 4 * i
 
             def lamp(a, b, d):
                 # Tuck the rear of the outer bucket under the rolled white

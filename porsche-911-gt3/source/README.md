@@ -17,7 +17,8 @@ python3 ../assets/car-detail/porsche-openings/gt3_front.py openings.glb upper.gl
 python3 ../assets/car-detail/porsche-openings/nose.py upper.glb nose.glb
 python3 source/surface.py nose.glb front.glb
 python3 source/coachwork.py front.glb pre-contact.glb
-python3 ../assets/car-detail/bake-contact.py pre-contact.glb porsche_911_gt3_992_2.glb
+python3 ../assets/car-detail/bake-contact.py pre-contact.glb shaded.glb
+python3 source/optics.py gt3 shaded.glb porsche_911_gt3_992_2.glb
 python3 source/check_front.py porsche_911_gt3_992_2.glb
 python3 source/check_rear.py porsche_911_gt3_992_2.glb
 ```
@@ -63,7 +64,7 @@ The [first studio view](https://bailiping.com/porsche-911-gt3/?frame=0&compare=1
 
 ## Rear bodywork and side profile
 
-[coachwork.py](coachwork.py) reads the unshaded `front.glb` and checks its SHA-256 digest. It works in millimeters, with X forward, Y left and Z up. It writes replacement surfaces in the local coordinates of the original pivots. To edit this pass alone, keep `front.glb` and rerun the last four commands.
+[coachwork.py](coachwork.py) reads the unshaded `front.glb` and checks its SHA-256 digest. It works in millimeters, with X forward, Y left and Z up. It writes replacement surfaces in the local coordinates of the original pivots. To edit this pass alone, keep `front.glb` and rerun the last five commands.
 
 - [quarters.py](quarters.py) fits a smooth cubic spline across each rear fender. The window sill, door cut, wheel opening and lamp sweep share this surface. Transverse sections control the roll from the rear pillars out over the tires. [fastback.py](fastback.py) adjusts the roof rails, rear glass rise and plan view. [glazing.py](glazing.py) follows the opening with the panes, black surround and heater wires.
 - [flanks.py](flanks.py), [flanks_profile.py](flanks_profile.py), [flanks_glass.py](flanks_glass.py) and [flanks_mirrors.py](flanks_mirrors.py) fit the doors, sills, windshield, side glass, handles and mirrors.
@@ -77,3 +78,16 @@ Compare the [rear three-quarter](https://bailiping.com/porsche-911-gt3/?frame=5&
 [check_rear.py](check_rear.py) probes the compressed, shaded GLB. The glass rises continuously from X = −1590 to −950 mm on five measured lines. At the rear axle, 770 mm off center, the painted fender measures 878.3 mm high. Moving another 100 mm outward at that station, the surface drops 49.3 mm. The checks sample the roll of both shoulders at four stations and compare the height of the deck lip at four points on each side. They also trace the two rear corner openings at seven heights and check the position and spacing of all eight slats. With the inserts hidden, the painted opening tapers from 46 mm at 410 mm above ground to about 18 mm at 300 mm. Sideways rays check the curve from each opening to the rear wheel arch against a 72 mm chord. These limits detect changes to the reconstructed model. The curves between visible edges are estimates.
 
 The viewer uses [finishes.js](../finishes.js) to shade the paint, glass, reflectors and wheels as the camera moves. The studio reflections are approximations. The exact highlights and shadow density vary with the renderer, and the concealed profiles behind the grille and duct mouths are inferred from the visible edges.
+
+## GT3 headlamps and brakes
+
+Run [optics.py](optics.py) after the visibility bake. To edit this final pass on its own, start from the repository root and use the exact shaded model from the previous revision.
+
+```sh
+git show bcaa8fee9:porsche-911-gt3/porsche_911_gt3_992_2.glb > shaded.glb
+python3 porsche-911-gt3/source/optics.py gt3 shaded.glb gt3.glb
+```
+
+[Front view 21](../?frame=21&compare=1#porsche-views) sets the rounded projector rim and running-light spacing. Check the depth of the central optic and the trailing marks from [view 0](../?frame=0&compare=1#porsche-views) and [view 18](../?frame=18&compare=1#porsche-views). The bowls, glass coating and castings behind the cover are inferred. Their reflections depend on the viewer lighting.
+
+[Profile 3](../?frame=3&compare=1#porsche-views) and [profile 16](../?frame=16&compare=1#porsche-views) show how the brake discs and calipers sit behind the spokes. The viewer retains its black wheels and yellow ceramic brake calipers. Porsche's configurator shows the silver and red combination. The rotor now has dark through-bores and a vented outer edge. The 64 ventilation vanes, piston reliefs and bleed fittings are visual estimates. Each rotor turns with the corresponding wheel. The bridge details stay on the upright.

@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#chevrolet-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './corvette_zr1x_2027.glb?v=fd61c1b89942';
+    const modelFile = overrideModel || './corvette_zr1x_2027.glb?v=019cb1f384d3';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -18,14 +18,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2027 Chevrolet Corvette ZR1X">
   <meta property="og:url" content="https://bailiping.com/chevrolet-corvette-zr1x/">
-  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=20be1264aa">
+  <meta property="og:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=fa22180550">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2027 Chevrolet Corvette ZR1X 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2027 Chevrolet Corvette ZR1X">
-  <meta name="twitter:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=20be1264aa">
+  <meta name="twitter:image" content="https://bailiping.com/chevrolet-corvette-zr1x/preview.jpg?v=fa22180550">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2027 Chevrolet Corvette ZR1X 3D model">
   <link rel="canonical" href="https://bailiping.com/chevrolet-corvette-zr1x/" />
   <link rel="icon" href="/favicon.ico" />
@@ -71,7 +71,7 @@
   <canvas id="stage" aria-describedby="drag-hint" tabindex="0" aria-label="Interactive 3D Corvette ZR1X. Use arrow keys to orbit, and plus or minus to zoom."></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader">
-    <img id="model-preview" src="./preview.jpg?v=20be1264aa" alt="Front three-quarter view of the Torch Red ZR1X model" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+    <img id="model-preview" src="./preview.jpg?v=fa22180550" alt="Front three-quarter view of the Torch Red ZR1X model" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -119,7 +119,7 @@
             <a href="./cameras.json?v=8a2ecb2ae082">Saved photo cameras</a><br>
             <a href="./editable-zr1x.zip" download>Original Blender model and build scripts</a><br>
             <a href="./exterior-source.zip?v=febe051a0a44" download>Exterior refinement scripts and fit checks</a><br>
-            <a href="./mechanical-source.zip?v=eff627b90664" download>Mechanical detail scripts</a> · <a href="./corvette_zr1x_2027.glb?v=fd61c1b89942" download>Download GLB</a>
+            <a href="./mechanical-source.zip?v=eff627b90664" download>Mechanical detail scripts</a> · <a href="./wheel-finish.py" download>Wheel and cabin refinement script</a> · <a href="./corvette_zr1x_2027.glb?v=019cb1f384d3" download>Download GLB</a>
           </div></details>
         </section>
       </details>
@@ -266,7 +266,7 @@
       floorShader.call(this, shader, renderer);
       shader.fragmentShader = shader.fragmentShader.replace(
         'outgoingLight *= 1.0 - shade;',
-        'outgoingLight *= pow(1.0 - shade, 1.67);'
+        'outgoingLight *= pow(1.0 - shade, 1.13);'
       );
     };
 
@@ -632,7 +632,7 @@
                   shared.roughness = .54;
                 }
                 if (wheelLug) {
-                  shared.color.setRGB(.49, .49, .51);
+                  shared.color.setRGB(.66, .66, .68);
                   shared.metalness = .68;
                   shared.roughness = .19;
                   shared.envMap = scene.environment;
@@ -652,9 +652,9 @@
                   // Broaden the studio reflection on the painted panels.
                   shared.envMap = scene.environment;
                   shared.envMapIntensity = 1.87;
-                  shared.specularIntensity = .47;
+                  shared.specularIntensity = .53;
                   shared.clearcoat = .49;
-                  shared.clearcoatRoughness = .188;
+                  shared.clearcoatRoughness = .145;
                 }
                 if (shared.name === 'ZR1X clear-coated 2x2 carbon') {
                   shared.envMap = scene.environment;
@@ -691,7 +691,7 @@
                   shared.transparent = true;
                   shared.depthWrite = false;
                   shared.color.setRGB(.013, .020, .024);
-                  shared.opacity = bulkhead ? .22 : hatchGlass ? .815 : quarter ? .875 : doorPane ? .815 : .686;
+                  shared.opacity = bulkhead ? .22 : hatchGlass ? .81 : quarter ? .92 : doorPane ? .89 : .742;
                   shared.roughness = hatchGlass ? .156 : .116;
                   shared.clearcoat = .34;
                   shared.clearcoatRoughness = hatchGlass ? .145 : .085;
@@ -712,11 +712,11 @@
                       vec3 glassNormal = inverseTransformDirection(geometryNormal, viewMatrix);
                       float side = smoothstep(.47, .83, abs(glassNormal.z));
                       float glazingBand = smoothstep(-.30, .22, glassRay.y);
-                      reflection += vec3(.036, .036, .038) * side * (.24 + .76 * glazingBand)
+                      reflection += vec3(.017, .019, .021) * side * (.24 + .76 * glazingBand)
                         * (.44 + .56 * smoothstep(.02, .72, abs(glassRay.y)));
-                      reflection += vec3(.022) * smoothstep(.25, .75, abs(glassNormal.x));
+                      reflection += vec3(.013) * smoothstep(.25, .75, abs(glassNormal.x));
                       float topBank = smoothstep(.20,.64,glassNormal.y) * side;
-                      reflection = reflection * (1. - .33 * side) + vec3(.022, .021, .021) * topBank;
+                      reflection = reflection * (1. - .33 * side) + vec3(.011, .012, .014) * topBank;
                       vec3 transmittedTint = totalDiffuse * .82 * diffuseColor.a;
                       gl_FragColor = vec4((transmittedTint + reflection * smoothstep(0.05,0.30,diffuseColor.a)) /
                         max(paneAlpha, 0.05), paneAlpha);
@@ -751,15 +751,15 @@
                       vec3 lensSpec = totalSpecular + clearcoatSpecularDirect + clearcoatSpecularIndirect;
                       float specLuma = max( max( lensSpec.r, lensSpec.g ), lensSpec.b );
                       float xrayScale = smoothstep( 0.0, 0.08, diffuseColor.a );
-                      float coverAlpha = clamp( diffuseColor.a + ( 0.20 * lensFresnel + 0.39 * specLuma ) * xrayScale, diffuseColor.a, 0.82 );
-                      vec3 coverColor = ( totalDiffuse * diffuseColor.a + ( lensSpec * 0.56 + vec3( 0.70, 0.78, 0.88 ) * ( 0.11 * lensFresnel ) ) * xrayScale ) / max( coverAlpha, 0.06 );
+                      float coverAlpha = clamp( diffuseColor.a + ( 0.20 * lensFresnel + 0.49 * specLuma ) * xrayScale, diffuseColor.a, 0.82 );
+                      vec3 coverColor = ( totalDiffuse * diffuseColor.a + ( lensSpec * 0.73 + vec3( 0.70, 0.78, 0.88 ) * ( 0.11 * lensFresnel ) ) * xrayScale ) / max( coverAlpha, 0.06 );
                       gl_FragColor = vec4( coverColor, coverAlpha );`
                     );
                   };
                 }
                 if (shared.name === 'Mat_Wheel_CarbonFlash_SOJ' || shared.name === 'Silvered door mirror') {
                   shared.envMap = scene.environment;
-                  shared.envMapIntensity = 3.42;
+                  shared.envMapIntensity = shared.name === 'Mat_Wheel_CarbonFlash_SOJ' ? 2.92 : 3.42;
                 }
                 // Dim reflections as well as color inside deep passages. Scale
                 // the assembled car's contact shading back when the parts move.
@@ -830,8 +830,8 @@
                           float shoulder = smoothstep(.16, .46, enamelNormal.y)
                             * (1.0 - smoothstep(.66, .94, enamelNormal.y));
                           float sideRay = abs(enamelRay.z);
-                          float bank = (.041 * wall + .017 * overhead) * (.34 + .66 * lateral)
-                            + .038 * shoulder * lateral + .012 * lateral;
+                          float bank = (.034 * wall + .013 * overhead) * (.34 + .66 * lateral)
+                            + .027 * shoulder * lateral + .006 * lateral;
                           float strip = smoothstep(.39, .60, sideRay) * (1.-smoothstep(.75, .91, sideRay))
                             * (1. - smoothstep(.045,.31, abs(enamelRay.y + .12)));
                           float bar = smoothstep(.24, .39, enamelRay.y) * (1.-smoothstep(.51,.68,enamelRay.y))
@@ -840,7 +840,18 @@
                           bank += .145*strip*smoothstep(.28,.80,enamelNormal.y) + .018*bar + .071*rim*smoothstep(.17,.5,enamelNormal.y);
                           float toplight = smoothstep(.28,.73,enamelNormal.y) * (1.-smoothstep(.095,.38,abs(enamelNormal.x)));
                           bank += .046*toplight*smoothstep(.00,.67,abs(enamelRay.x));
-                          bank += .021*toplight;
+                          bank += .015*toplight;
+                          // Long strip boxes on both sides of the studio.
+                          // Intersect the actual reflected ray with the wall so
+                          // the highlight turns into the concave inlet.
+                          vec3 pos = cameraPosition - vViewPosition * mat3(viewMatrix);
+                          float reach = (215. - sign(enamelRay.z) * pos.z) / max(.05, sideRay);
+                          vec2 wallHit = pos.xy + enamelRay.xy * reach;
+                          float softbox = 1. - smoothstep(13.,23.,abs(wallHit.y - 143.));
+                          float wallEnds = 1. - smoothstep(149.,195.,abs(wallHit.x - 58.));
+                          bank += .255 * wallEnds * softbox * smoothstep(.25,.55,sideRay) * lateral;
+                          float lowSoftbox = 1. - smoothstep(9.,19.,abs(wallHit.y - 72.));
+                          bank += .085 * lowSoftbox * wallEnds * smoothstep(.37,.69,sideRay) * lateral;
                           // Reflected rectangular strip lights on the studio ceiling.
                           // Use world-space intersections so the glints follow the
                           // surface through a turn, an open door or a lifted hatch.
@@ -858,7 +869,7 @@
                           // the dark return below the door crease.
                           float ceiling = smoothstep(.72, .97, enamelNormal.y);
                           float ground = smoothstep(.06, .55, -enamelRay.y) * lateral;
-                          reflectedLight.indirectSpecular *= 1.0 - .25 * ceiling;
+                          reflectedLight.indirectSpecular *= 1.0 - .34 * ceiling;
                           float flag = smoothstep(.18,.44,abs(enamelNormal.z)) * smoothstep(.63,.91,enamelNormal.y);
                           reflectedLight.indirectDiffuse *= 1.0 - .44 * ground - .08 * ceiling - .23 * flag;
                           reflectedLight.directDiffuse *= 1.0 - .20 * ground - .06 * ceiling - .17 * flag;

@@ -61,9 +61,9 @@ const panels = `
   float overhead = (1.0-smoothstep(0.081,0.081+ceilingEdge,abs(abs(top.y)-0.38))) *
                    (1.0-smoothstep(0.53,0.89,abs(top.x))) * step(0.01,ray.y);
   float fresnelGain = 0.04 + 0.96 * pow(1.0-saturate(dot(geometryViewDir,geometryNormal)),5.0);
-  float radiance = (0.90*sideLight + 0.43*sideGlow + 0.87*overhead) *
+  float radiance = (1.22*sideLight + 0.39*sideGlow + 1.18*overhead) *
                    studioGain * min(fresnelGain,0.51) * step(0.0,tWall);
-  reflectedLight.indirectSpecular *= 1.0 - 0.44 * flag * min(1.0,studioGain);
+  reflectedLight.indirectSpecular *= 1.0 - 0.58 * flag * min(1.0,studioGain);
   reflectedLight.indirectSpecular += vec3(0.94,0.977,1.0) * radiance;
 `;
 
@@ -226,14 +226,70 @@ function finishWeave(m, light) {
           float thread = smoothstep(-.30,.30,sin(.5*reps.x)*cos(.5*reps.y));
           float tow = (mix(.6 * sin(reps.y), sin(reps.x), thread) + .34 * cos(.5*reps.x)) * detail;
           ${inlet ? 'tow = (.75*sin(reps.x) + .25*sin(reps.y)*cos(.5*reps.x))*detail;' : ''}
-          diffuseColor.rgb *= 1. + tow * ${light ? '.032' : inlet || rear ? '.71' : '.55'};
-          roughnessFactor = clamp(roughnessFactor + tow * ${light ? '.014' : rear ? '.20' : '.14'}, .05, 1.);
+          diffuseColor.rgb *= 1. + tow * ${light ? '.079' : inlet || rear ? '.71' : '.55'};
+          roughnessFactor = clamp(roughnessFactor + tow * ${light ? '.026' : rear ? '.20' : '.14'}, .05, 1.);
         }`);
   };
 }
 // The local rear panel picks up the six running lights. Keep the falloff in
 // object space so the bumper and the wing can separate during disassembly.
+// Distance to the projected light pipes at the protective cover. The
+// geometry lives on the clamshell so spill must move in its local frame.
+function headlampCover(m) {
+  const prior = m.onBeforeCompile;
+  const key = m.customProgramCacheKey();
+  m.customProgramCacheKey = () => key + '|ccgt1-optics';
+  m.onBeforeCompile = function(shader, renderer) {
+    prior.call(this, shader, renderer);
+    const varyings = 'varying vec3 coverPoint, eyeLocal;\n';
+    shader.vertexShader = varyings + shader.vertexShader.replace('#include <project_vertex>', `
+      #include <project_vertex>
+      coverPoint = 18. * position;
+      eyeLocal = inverseTransformDirection(-mvPosition.xyz, modelViewMatrix);
+    `);
+    shader.fragmentShader = varyings + `
+      float pipeDistance(vec3 p, vec3 a, vec3 b, vec3 ray) {
+        vec3 u = cross(ray, p-a), v = cross(ray, b-a);
+        return length(u-v*clamp(dot(u,v)/max(dot(v,v),.001),0.,1.));
+      }
+    ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
+      vec3 pt = coverPoint, ray = normalize(eyeLocal);
+      ray.z *= sign(pt.z);
+      pt.z = abs(pt.z);
+      float distanceMM = 300.;
+      for (int i=0; i<3; i++){
+        // Centres sampled from the 3D guide, in pivot-local millimetres.
+        vec3 offset = float(i) * vec3(-48.1,14.4,103.);
+        vec3 a = vec3(1019.7,-166.7,538.8) + offset;
+        vec3 b = vec3(988.8,-156.,604.3) + offset;
+        vec3 c = vec3(977.7,-152.1,615.3) + offset;
+        vec3 d = vec3(932.4,-115.,623.6) + offset;
+        distanceMM = min(distanceMM, min(pipeDistance(pt,a,b,ray),
+          min(pipeDistance(pt,b,c,ray), pipeDistance(pt,c,d,ray))));
+      }
+      float facing = abs(dot(geometryViewDir,geometryNormal));
+      float fresnel = pow(1.-facing,3.);
+      float scatter = .51 * exp(-.0038 * distanceMM * distanceMM)
+                    + .18 * exp(-.00065 * distanceMM * distanceMM);
+      scatter *= smoothstep(.08,.38,facing);
+      float highlight = min(.43, length(outgoingLight)*.42);
+      float gain = clamp(diffuseColor.a / .11,0.,1.);
+      diffuseColor.a = gain * min(.79,.115 + .43*fresnel + highlight + scatter*.43);
+      outgoingLight = outgoingLight * 1.18 + vec3(.54,.75,1.) * (1.65*scatter + .18*fresnel);
+      #include <opaque_fragment>
+    `);
+  };
+}
+
 function runningLights(m, millimetres) {
+  if (m.name === 'Lamp_Lens') {
+    headlampCover(m);
+    return;
+  }
+  if (/^(Forged wheel face|Bright machining|Turned centre cap)$/.test(m.name)) {
+    m.envMapIntensity = m.name === 'Forged wheel face' ? 1.25 : 1.4;
+    return;
+  }
   if (m.name === 'Daylight LED') {
     m.toneMapped = false;
     m.emissive.setRGB(.91,.97,1);
@@ -246,6 +302,11 @@ function runningLights(m, millimetres) {
     if (m.name === 'Rear_Lightguide') m.emissive.setRGB(1,.68,.59);
     else m.emissive.setRGB(.92,.001,.005);
     m.emissiveIntensity = 1;
+    return;
+  }
+  if (m.name === 'Garnet_Optic') {
+    m.emissive.setRGB(.42,.001,.004);
+    m.emissiveIntensity = .46;
     return;
   }
   const wing = m.name === 'Carbon_twill_wing';
@@ -266,11 +327,11 @@ function runningLights(m, millimetres) {
       float z = abs(lampCoord.z);
       float ring = clamp(floor((z-559.5)/113.0),0.,2.);
       float offset = abs(z - 616.0 - ring * 113.0);
-      float x = -1971.0 + ring * 48.0 + 0.42 * (z-616.0-ring*113.0);
-      float h = 722.0 + 4.0*ring - lampCoord.y;
-      float edge = length(vec2(max(0.,offset-32.), h-29.0));
+      float x = -1980.0 + ring * 44.0 + 0.42 * (z-615.0-ring*112.0);
+      float h = 717.0 + 4.0*ring - lampCoord.y;
+      float edge = length(vec2(max(0.,offset-32.), h-37.0));
       float dist = length(vec2(edge, lampCoord.x - x + 7.0));
-      float wash = 2.0 * exp(-dist * 0.045) + 3.75 * exp(-dist*dist * .00092);
+      float wash = 1.1 * exp(-dist * 0.035) + 6.65 * exp(-dist*dist * .00081);
       wash *= 1.0 - smoothstep(44., 66., offset);
     `;
     shader.fragmentShader = 'varying vec3 lampCoord;\n' +

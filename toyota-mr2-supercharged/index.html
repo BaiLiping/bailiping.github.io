@@ -14,7 +14,7 @@
     window.addEventListener('hashchange', resolveOverheadBookmark);
     if (location.hash === '#mr2-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './toyota_mr2_aw11_sc.glb?v=20467a9d7de3';
+    const modelFile = overrideModel || './toyota_mr2_aw11_sc.glb?v=62edb45d23be';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -26,14 +26,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="1988 Toyota MR2 Supercharged (AW11)">
   <meta property="og:url" content="https://bailiping.com/toyota-mr2-supercharged/">
-  <meta property="og:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=cc8aca8caa">
+  <meta property="og:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=a09b4f7d01">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="1988 Toyota MR2 Supercharged (AW11)">
-  <meta name="twitter:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=cc8aca8caa">
+  <meta name="twitter:image" content="https://bailiping.com/toyota-mr2-supercharged/preview.jpg?v=a09b4f7d01">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model">
   <link rel="canonical" href="https://bailiping.com/toyota-mr2-supercharged/" />
   <link rel="icon" href="/favicon.ico" />
@@ -108,7 +108,7 @@
   </div>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=cc8aca8caa" width="1200" height="630" alt="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model" decoding="async">
+    <img src="./preview.jpg?v=a09b4f7d01" width="1200" height="630" alt="Front three-quarter view of the 1988 Toyota MR2 Supercharged (AW11) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
     <noscript><a href="./renders/">View the twincharged 4A-GZE in 4K</a>Enable JavaScript for the interactive model.</noscript>
   </div>
@@ -170,7 +170,7 @@
             <p>Select Turbo internals and press Spin shaft to turn the compressor and turbine together at inspection speed.</p>
             <p>I cabin · E explode · X x-ray · R reset · S steer · W spin · Space rev · M sound · H hide controls</p>
           </details>
-          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./toyota_mr2_aw11_sc.glb?v=20467a9d7de3" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail/aw11">Model refinement scripts</a></p>
+          <details class="notes"><summary>Model references</summary><div class="sources"><p><a href="./toyota_mr2_aw11_sc.glb?v=62edb45d23be" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/assets/car-detail/aw11">Model refinement scripts</a></p>
             <p>The owner described a turbo compressor feeding the SC12. In this reconstruction, the turbo outlet feeds the SC12 through the throttle. The SC12 outlet feeds a single intercooler, and the cooled air enters the intake plenum. The <a href="#bypass">bypass valve</a> lets the air skip the SC12 while still passing through the cooler.</p>
             <p>The <a href="https://global.toyota/en/detail/7786631">belt-driven SC12</a> responds at low rpm while the turbo builds boost. When <a href="#airflow">both stages compress the air</a>, their <a href="https://www.garrettmotion.com/knowledge-center-category/racing-and-performance/turbo-tech-compound-turbo-systems-multiplying-boost-for-racing-applications/">absolute pressure ratios multiply</a> before flow losses. Both stages heat the air. <a href="https://www.garrettmotion.com/news/newsroom/article/garrett-intercooler-core-technology/">Cooling the charge</a> increases its density at a given pressure. More oxygen per cylinder lets the engine burn more fuel and produce more torque.</p>
             <p>The model draws on <a href="https://toysport.com/projects.html">Toysport’s twincharged MR2</a>, an <a href="https://cartune.co.jp/notes/pS75rewKcO">AW11 with an HKS plenum elbow</a>, <a href="https://usedcarnews.jp/archives/200358">a low-mounted turbo installation</a> and <a href="https://dsportmag.com/the-cars/twincharged-power-on-a-carbon-fiber-widebody-exige/">DSPORT’s account of the HKS bypass</a>. These examples differ. The exact turbo, cooler, bypass hardware and hidden pipe routes are estimates. The model makes no prediction of boost, changeover speed or power.</p>
@@ -1085,6 +1085,40 @@
                 if (/^Mat_Wheel_(Machined_Silver|Pocket_LeadIn)$/.test(shared.name)) {
                   shared.envMap = scene.environment;
                   shared.envMapIntensity = 2.27;
+                }
+                if (shared.name === 'Mat_Wheel_Machined_Silver') {
+                  // Diamond-turned aluminum. The brushed highlights follow the
+                  // wheel face and the hub even in the exploded assembly.
+                  shared.customProgramCacheKey = () => 'aw11-machined-rim-v1';
+                  shared.onBeforeCompile = shader => {
+                    shader.vertexShader = 'varying vec2 rimPosition;\n' +
+                      shader.vertexShader.replace('#include <begin_vertex>', `
+                        #include <begin_vertex>
+                        rimPosition = position.xy * 18.0 - vec2(sign(position.x)*1160.,288.8);
+                      `);
+                    shader.fragmentShader = 'varying vec2 rimPosition;\n' +
+                      shader.fragmentShader.replace('#include <aomap_fragment>', `
+                        #include <aomap_fragment>
+                        float radius = length(rimPosition);
+                        vec2 spoke = rimPosition / max(radius,.5);
+                        float roll = atan(spoke.y,spoke.x + .00001);
+                        float face = smoothstep(.7,.95,abs(dot(geometryViewDir,geometryNormal)));
+                        float toolmarks = cos(radius*11.) * (1.-smoothstep(.085,.35,fwidth(radius)));
+                        vec3 light = inverseTransformDirection(geometryViewDir, viewMatrix);
+                        float gleam = pow(abs(cos(roll + light.x * .96 - light.y * .67 + .3)), 10.);
+                        gleam += .70 * pow(abs(cos(roll - light.x * .46 - light.y * .26 - 1.49)),8.);
+                        float ripple = .017*cos(roll*39.)+.018*cos(roll*47.)+.015*cos(roll*79.);
+                        ripple *= smoothstep(13.,65.,radius);
+                        float sky = .76 + .18 * spoke.y + .425 * gleam + .064 * toolmarks + ripple;
+                        reflectedLight.indirectSpecular *= mix(.91,sky,face);
+                        reflectedLight.indirectDiffuse += vec3(.16,.165,.167)*gleam*face;
+                      `);
+                  };
+                }
+                if (shared.name === 'Mat_Silver_Pinstripe') {
+                  shared.polygonOffset = true;
+                  shared.polygonOffsetFactor = -.4;
+                  shared.polygonOffsetUnits = -2.;
                 }
                 if (/^Mat_Tail_(Molded_Optics|Smoked_Garnish)$/.test(shared.name)) {
                   shared.envMap = scene.environment;

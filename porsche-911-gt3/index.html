@@ -9,7 +9,7 @@
     if (location.hash === '#porsche-views') document.documentElement.classList.add('show-photos');
     if (labTab) document.documentElement.classList.add('show-lab');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './porsche_911_gt3_992_2.glb?v=dcb8df25bfce';
+    const modelFile = overrideModel || './porsche_911_gt3_992_2.glb?v=52d2a0b9f54f';
     // A page opened on a lab tab fetches the car when the 3D model is first shown.
     if (!labTab) {
       const preload = document.createElement('link');
@@ -23,14 +23,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="2025 Porsche 911 GT3 (992.2)">
   <meta property="og:url" content="https://bailiping.com/porsche-911-gt3/">
-  <meta property="og:image" content="https://bailiping.com/porsche-911-gt3/preview.jpg?v=cb659e4c3a">
+  <meta property="og:image" content="https://bailiping.com/porsche-911-gt3/preview.jpg?v=984c0c9dd6">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the 2025 Porsche 911 GT3 (992.2) 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2025 Porsche 911 GT3 (992.2)">
-  <meta name="twitter:image" content="https://bailiping.com/porsche-911-gt3/preview.jpg?v=cb659e4c3a">
+  <meta name="twitter:image" content="https://bailiping.com/porsche-911-gt3/preview.jpg?v=984c0c9dd6">
   <meta name="twitter:image:alt" content="Front three-quarter view of the 2025 Porsche 911 GT3 (992.2) 3D model">
   <link rel="canonical" href="https://bailiping.com/porsche-911-gt3/" />
   <link rel="icon" href="/favicon.ico" />
@@ -83,7 +83,7 @@
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a 911 GT3"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader" class="model-poster">
-    <img src="./preview.jpg?v=cb659e4c3a" width="1200" height="630" alt="Front three-quarter view of the 2025 Porsche 911 GT3 (992.2) 3D model" decoding="async">
+    <img src="./preview.jpg?v=984c0c9dd6" width="1200" height="630" alt="Front three-quarter view of the 2025 Porsche 911 GT3 (992.2) 3D model" decoding="async">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <dialog id="transmission" aria-labelledby="mt-title">
@@ -148,7 +148,7 @@
         <a href="https://www.porsche.com/international/models/911/911-gt3-models/911-gt3/">Rear photographs · Porsche</a><br>
         <a href="https://www.carpaints.co/uploads/detail/lugano-blue-porsche-911-gt3-992-2">Lugano Blue GT3 photos · Porsche Boston</a><br>
         <a href="https://newsroom.porsche.com/dam/jcr%3A07bedb19-4e20-474e-905c-9cbcb2f9d940/2025%20Porsche_911_GT3%20U.S.%20press%20kit.pdf">2025 GT3 press kit · Porsche (PDF)</a><br>
-        <a href="./porsche_911_gt3_992_2.glb?v=dcb8df25bfce" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/porsche-911-gt3/source">Mechanical detail scripts</a>
+        <a href="./porsche_911_gt3_992_2.glb?v=52d2a0b9f54f" download>Download GLB</a> · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/porsche-911-gt3/source">Mechanical detail scripts</a>
           </div></details>
         </section>
       </details>
@@ -156,7 +156,7 @@
     </div>
   </div>
   <script type="module">
-    import {studioFinish} from './finishes.js?v=d17a7f531851';
+    import {studioFinish} from './finishes.js?v=3360935f8a3f';
     import {studioLights, createStudioFloor, backdrop} from '/assets/car-studio/lighting.js?v=28b5aec0e950';
     import {finishSurfaces} from '/assets/car-studio/surfaces.js?v=d824f3cd3de0';
     import { bindOpenings } from '../assets/car-detail/porsche-openings/articulation.js?v=505bf9b02eee';
@@ -795,7 +795,7 @@
                   shared.side = 0; // FrontSide: render the outer surface of the closed lens.
                   shared.forceSinglePass = true;
                   shared.color.setRGB(.02, .035, .05);
-                  shared.opacity = .08;
+                  shared.opacity = .14;
                   shared.roughness = .022;
                   shared.metalness = 0.0;
                   shared.clearcoat = 1.0;
@@ -806,7 +806,7 @@
                   shared.envMap = scene.environment;
                   shared.envMapRotation.copy(scene.environmentRotation);
                   shared.envMapIntensity = 1.15;
-                  shared.customProgramCacheKey = () => 'gt3-headlight-clear-cover-v5';
+                  shared.customProgramCacheKey = () => 'gt3-headlight-clear-cover-v6';
                   shared.onBeforeCompile = (shader) => {
                     shader.fragmentShader = shader.fragmentShader.replace(
                       '#include <opaque_fragment>',
@@ -814,9 +814,18 @@
                       float lensFresnel = pow( 1.0 - lensNdotV, 2.85 );
                       vec3 lensSpec = totalSpecular + clearcoatSpecularDirect + clearcoatSpecularIndirect;
                       float specLuma = max( max( lensSpec.r, lensSpec.g ), lensSpec.b );
-                      float xrayScale = smoothstep( 0.0, 0.08, diffuseColor.a );
+                      float xrayScale = smoothstep( 0.0, 0.14, diffuseColor.a );
                       float coverAlpha = clamp( diffuseColor.a + ( 0.52 * lensFresnel + 0.70 * specLuma ) * xrayScale, diffuseColor.a, 0.82 );
-                      vec3 coverColor = ( totalDiffuse * diffuseColor.a + ( lensSpec * 1.06 + vec3( 0.70, 0.78, 0.88 ) * ( 0.37 * lensFresnel ) ) * xrayScale ) / max( coverAlpha, 0.06 );
+                      vec3 coverColor = ( totalDiffuse * diffuseColor.a + ( lensSpec * 0.91 + vec3( 0.70, 0.78, 0.88 ) * ( 0.37 * lensFresnel ) ) * xrayScale ) / max( coverAlpha, 0.06 );
+                      // Softbox reflected in the sloping polycarbonate.
+                      // The edge takes a cool cast as the observer moves
+                      // around the fender. This follows the curved normals.
+                      vec3 reflected = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+                      float highBank = smoothstep(.47, .995, reflected.y);
+                      float sheet = highBank * (1.0 - smoothstep(.14, .7, abs(reflected.z + .45)));
+                      float sky = .018 + .026 * highBank + .095 * sheet;
+                      vec3 skylight = sky * vec3(.73,.835,1.02);
+                      coverColor += skylight * xrayScale / max(coverAlpha,.08);
                       gl_FragColor = vec4( coverColor, coverAlpha );`
                     );
                   };
