@@ -5,7 +5,11 @@ import * as M from './model.mjs';
 import * as A from './association.mjs';
 const C={ink:'#213D36',teal:'#137B69',gold:'#BC702D',purple:'#8063AB',line:'#D4DDD5',muted:'#64746D'};
 const dir=fileURLToPath(new URL('./figures/',import.meta.url));
-const svg=(s,title)=>`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420" role="img"><title>${title}</title><rect width="600" height="420" rx="20" fill="#FFFDf8"/>${s}</svg>`;
+// Trigonometric results can differ by a few ulps between JS runtimes.
+// Round only serialized SVG coordinates. All model computations retain full precision.
+const coordinates = body => body.replace(/ (d|x|y|cx|cy|width|height)="([^"]*)"/g,
+  attribute => attribute.replace(/-?\d+\.\d{5,}(?:e[+-]?\d+)?/g, x => String(Number(Number(x).toFixed(4)))));
+const svg=(s,title)=>`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420" role="img"><title>${title}</title><rect width="600" height="420" rx="20" fill="#FFFDf8"/>${coordinates(s)}</svg>`;
 const text=(x,y,t,col=C.ink,size=16)=>`<text x="${x}" y="${y}" fill="${col}" font-family="Arial, sans-serif" font-size="${size}">${t}</text>`;
 const line=(a,b,col=C.line,width=1,dash='')=>`<path d="M${a}L${b}" fill="none" stroke="${col}" stroke-width="${width}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
 const path=(points,col=C.line,width=1,fill='none')=>`<path d="M${points.map(p=>p.join(',')).join('L')}${fill!=='none'?'Z':''}" stroke="${col}" stroke-width="${width}" fill="${fill}"/>`;
