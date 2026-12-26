@@ -160,8 +160,8 @@ function update(data) {
   text('link', links[data.usb] ?? 'USB unchecked');
   if (view === 'phone') {
     if (data.status === 'signal') {
-      signals.receive(data);
-      status('Live LTE', 'live');
+      const fresh = signals.receive(data);
+      status(fresh ? 'Live LTE' : 'Cached LTE', fresh ? 'live' : 'waiting');
       return;
     }
     const reason = {

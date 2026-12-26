@@ -47,34 +47,63 @@ def identify():
     return 'adb-only' if fields[2].strip() == 'adb' else 'connected'
 
 
-# The phone filters its own output. No subscriber, cell, location or device IDs
-# are requested by the browser or included in the response.
+# Keep only LTE measurements and their age. The handset removes subscriber,
+# cell and location identifiers before anything crosses the USB connection.
 SIGNAL_QUERY = r"""dumpsys telephony.registry |
-grep -E '^[[:space:]]*(mServiceState=|mSignalStrength=)' |
-grep -Eo 'mChannelNumber=-?[0-9]+|mCellBandwidths=\[[0-9, ]*\]|CellSignalStrengthLte:[^{},]*' |
-grep -Eo 'mChannelNumber=-?[0-9]+|mCellBandwidths=\[[0-9, ]*\]|CellSignalStrengthLte:| (rsrp|rsrq|rssi|rssnr)=-?[0-9]+' || true
+grep -E '^[[:space:]]*(mServiceState=|mSignalStrength=|mCellInfo=)' |
+grep -Eo 'mChannelNumber=-?[0-9]+|mCellBandwidths=\[[0-9, ]*\]|mCellInfo=|CellInfo[A-Z][A-Za-z]+|mRegistered=[A-Z]+|mTimeStamp=[0-9]+ns|mBandwidth=[0-9]+|CellSignalStrengthLte:[^{},]*' |
+grep -Eo 'mChannelNumber=-?[0-9]+|mCellBandwidths=\[[0-9, ]*\]|mCellInfo=|CellInfo[A-Z][A-Za-z]+|mRegistered=[A-Z]+|mTimeStamp=[0-9]+ns|mBandwidth=[0-9]+|CellSignalStrengthLte:| (rsrp|rsrq|rssi|rssnr)=-?[0-9]+' || true
+printf 'uptime='
+cut -d' ' -f1 /proc/uptime
 """
 BOUNDS = {'rsrp': (-140, -43), 'rsrq': (-34, 3), 'rssi': (-113, -51), 'rssnr': (-20, 30)}
 
 
+def metrics(part):
+    found = dict(re.findall(r'(rsrp|rsrq|rssi|rssnr)=(-?\d+)', part))
+    values = {}
+    for key, (low, high) in BOUNDS.items():
+        v = int(found.get(key, 999))
+        values[key] = v if low <= v <= high else None
+    return values if any(v is not None for v in values.values()) else None
+
+
 def signal_fields(text):
-    """Select the first valid LTE summary without merging data from two SIMs."""
+    """Use one registered LTE record. Do not mix it with the older summary."""
+    clock = re.search(r'uptime=([0-9]+(?:\.[0-9]+)?)', text)
+    newest = None
+    summary = None
     for block in re.split(r'(?=mChannelNumber=)', text):
-        for part in block.split('CellSignalStrengthLte:')[1:]:
-            found = dict(re.findall(r'(rsrp|rsrq|rssi|rssnr)=(-?\d+)', part))
-            values = {}
-            for key, (low, high) in BOUNDS.items():
-                v = int(found.get(key, 999))
-                values[key] = v if low <= v <= high else None
-            if all(v is None for v in values.values()):
+        data, _, cells = block.partition('mCellInfo=')
+        if not summary and 'mRegistered=' not in data and 'CellSignalStrengthLte:' in data:
+            values = metrics(data.split('CellSignalStrengthLte:')[1])
+            ch = re.search(r'mChannelNumber=(\d+)', data)
+            bw = re.search(r'mCellBandwidths=\[(\d+)\]', data)
+            if values:
+                summary = dict(status='signal', source='summary', values=values,
+                               channel=int(ch[1]) if ch and int(ch[1]) <= 262143 else None,
+                               bandwidth=bandwidth(bw), ageMs=None)
+        for cell in re.split(r'(?=CellInfo[A-Z])', cells):
+            if not cell.startswith('CellInfoLte') or 'mRegistered=YES' not in cell:
                 continue
-            ch = re.search(r'mChannelNumber=(\d+)', block)
-            bw = re.search(r'mCellBandwidths=\[(\d+)\]', block)
-            return dict(status='signal', values=values,
-                        channel=int(ch[1]) if ch and int(ch[1]) <= 262143 else None,
-                        bandwidth=int(bw[1]) / 1000 if bw and int(bw[1]) in
-                        (1400, 3000, 5000, 10000, 15000, 20000) else None)
-    return dict(status='no-lte')
+            stamp = re.search(r'mTimeStamp=(\d+)ns', cell)
+            if not stamp or not clock or 'CellSignalStrengthLte:' not in cell:
+                continue
+            when = int(stamp[1])
+            age = round(float(clock[1]) * 1000 - when / 1e6)
+            values = metrics(cell.split('CellSignalStrengthLte:')[1])
+            if not values or when <= 0 or age < -100:
+                continue
+            if newest is None or when > newest['_stamp']:
+                newest = dict(status='signal', source='registered', values=values,
+                              bandwidth=bandwidth(re.search(r'mBandwidth=(\d+)', cell)),
+                              ageMs=max(age, 0), _stamp=when)
+    return newest or summary or dict(status='no-lte')
+
+
+def bandwidth(match):
+    if match and int(match[1]) in (1400, 3000, 5000, 10000, 15000, 20000):
+        return int(match[1]) / 1000
 
 
 class SignalReader:
@@ -82,6 +111,8 @@ class SignalReader:
     def __init__(self):
         self.lock = threading.Lock()
         self.until = 0
+        self.previous = None
+        self.sequence = 0
 
     def snapshot(self):
         with self.lock:
@@ -97,6 +128,13 @@ class SignalReader:
                     result.update(signal_fields(output.stdout))
                 except (OSError, subprocess.SubprocessError):
                     result['status'] = 'unavailable'
+            # Sequence numbers are local. Never send absolute device times.
+            stamp = result.pop('_stamp', None)
+            marker = (result.get('source'), stamp if stamp is not None else result.get('values'))
+            if marker != self.previous:
+                self.sequence += 1
+                self.previous = marker
+            result['seq'] = self.sequence
             self.result = result
             self.until = time.monotonic() + 0.8
             return result

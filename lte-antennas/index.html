@@ -15,8 +15,8 @@
   <meta property="og:image" content="https://bailiping.com/assets/home/random-thoughts/lte-antennas.webp">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="viewer.css?v=signal-1">
-  <script defer src="signal.js?v=signal-1"></script>
-  <script defer src="viewer.js?v=signal-1"></script>
+  <script defer src="signal.js?v=report-2"></script>
+  <script defer src="viewer.js?v=report-2"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -127,7 +127,7 @@
     <details id="meaning">
       <summary>What the readings mean<svg aria-hidden="true"><use href="#down"/></svg></summary>
       <div class="explain">
-        <p><strong>Phone signal</strong> reads the latest LTE values from Android about once a second. Android may repeat a measurement between updates. The chart drops old values after 60 seconds. A dash means Android supplied no valid reading.</p>
+        <p><strong>Phone signal</strong> checks Android about once a second. On the Xiaomi 15, keep Phone information open and set the cell info refresh rate to <strong>Min 5s</strong> for periodic reports. The graph adds a point only when the registered LTE cell has a new timestamp. Reports older than 15 seconds are labeled as cached. Android may omit RSSNR.</p>
         <p><strong>Saved RX0–RX3</strong> compares the phone’s four receive chains during an earlier Band 38 test. Each carrier has 18 reports spanning 192.5 milliseconds. Tap a point or use the slider to inspect a report. Select a receive path to hide or show it.</p>
         <p>RSRP measures reference signal power. RSRQ describes reference signal quality. RSSI includes the total received power in the measurement bandwidth. Android reports reference signal-to-noise ratio (RSSNR) for the phone. The saved per-path SINR values compare signal power with interference and noise.</p>
         <p><strong>Pilot I/Q</strong> needs a separate modem exporter for synchronized complex samples. The power readings contain no recoverable phase.</p>

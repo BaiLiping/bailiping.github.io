@@ -13,7 +13,7 @@ function createSignalView() {
   const visible = [true,true,true,true];
   const svg = $('trend');
   let saved = true, carrier = 0, metric = 0, selected = 8, positions = [], archiveError = false;
-  let channelKey = null;
+  let channelKey = null, lastReport = null;
   const levels = palette.map((_, i) => {
     const b = document.createElement('button');
     b.innerHTML = '<span class="rx-name"><svg aria-hidden="true" viewBox="0 0 12 12"><g stroke="none">' +
@@ -58,7 +58,7 @@ function createSignalView() {
 
   function renderValues() {
     const rows = saved ? samples[carrier] : history;
-    const row = saved ? rows[selected] : rows.at(-1);
+    const row = saved ? rows[selected] : lastReport;
     levels.forEach((b,i) => {
       const active = saved ? visible[i] : i === metric;
       b.setAttribute('aria-pressed',String(active));
@@ -74,7 +74,7 @@ function createSignalView() {
       b.setAttribute('aria-pressed',String(i===index)));
     control('powerMetrics',metric);
     control('carriers',carrier);
-    $('signalFigure').hidden = !row;
+    $('signalFigure').hidden = !rows.length;
     $('timeline').hidden = !saved || !row;
     if (saved) {
       $('signalNotice').hidden = !!row;
@@ -107,7 +107,7 @@ function createSignalView() {
     const step=[.5,1,2,5,10,20,50,100].find(s=>s>=(max-min)/5 && (saved || s>=1)) || 100;
     const lo=Math.floor(min/step)*step-step, hi=Math.ceil(max/step)*step+step;
     const high=hi-lo < 4*step ? hi+step : hi, low=hi-lo < 4*step ? lo-step : lo;
-    const end=rows.at(-1).t;
+    const end=saved ? rows.at(-1).t : performance.now()/1000;
     const range=saved ? end : Math.min(60, Math.max(10, Math.ceil((end-rows[0].t)/10)*10));
     const x=t=>left+(right-left)*(1-(end-t)/range);
     const y=v=>top+(bottom-top)*(high-v)/(high-low);
@@ -139,7 +139,7 @@ function createSignalView() {
       let path='', dots='';
       trace.forEach((v,i)=>{
         if (!Number.isFinite(v)) return;
-        const link=i>0 && Number.isFinite(trace[i-1]) && (saved || rows[i].t-rows[i-1].t<3);
+        const link=i>0 && Number.isFinite(trace[i-1]) && (saved || rows[i].t-rows[i-1].t<12);
         path+=(link?'L':'M')+positions[i]+' '+y(v);
         const focus=i===(saved ? selected : rows.length-1);
         const size=focus ? 1 : (saved ? .63 : .42);
@@ -173,6 +173,7 @@ function createSignalView() {
     history.length=0;
     positions=[];
     channelKey=null;
+    lastReport=null;
     svg.replaceChildren();
     text('carrierInfo','Phone-level LTE signal');
     text('readTime','');
@@ -197,16 +198,35 @@ function createSignalView() {
     }
     const channel=Number.isSafeInteger(data.channel)?data.channel:null;
     const width=Number.isFinite(data.bandwidth)?data.bandwidth:null;
-    const key=[channel,width].join('/');
-    if (key!==channelKey) history.length=0;
+    const registered=data.source==='registered' && Number.isFinite(data.ageMs) && data.ageMs>=0;
+    const age=registered ? data.ageMs/1000 : null;
+    const key=[registered,channel,width].join('/');
+    if (key!==channelKey) {
+      history.length=0;
+      lastReport=null;
+    }
     channelKey=key;
-    const t=performance.now()/1000;
-    history.push({t,v:values});
-    while (history.length && (t-history[0].t>60 || history.length>70)) history.shift();
-    text('carrierInfo',['Phone LTE',channel===null?'':'Channel '+channel,width?width+' MHz bandwidth':''].filter(Boolean).join(' · '));
-    text('readTime','Read at '+new Date().toLocaleTimeString('en-GB'));
-    $('signalNotice').hidden=true;
+    const now=performance.now()/1000;
+    // Polls are more frequent than phone reports. Only a new modem timestamp
+    // (or a changed untimed summary) gets a new point.
+    const seq=registered ? data.seq : values.join(',');
+    if (!lastReport || seq!==lastReport.seq) {
+      lastReport={t:now-(age ?? 0),v:values,seq};
+      if (registered) history.push(lastReport);
+    }
+    while (history.length && (now-history[0].t>60 || history.length>70)) history.shift();
+    text('carrierInfo',[registered?'Registered LTE cell':'Android LTE summary',
+      channel===null?'':'Channel '+channel,width?width+' MHz bandwidth':''].filter(Boolean).join(' · '));
+    const old=!registered || age>=15;
+    text('readTime',registered ? 'Report age · '+(age<60 ? age.toFixed(1)+' s' : Math.floor(age/60)+' min')
+      : 'Report age unknown');
+    $('signalNotice').hidden=!old;
+    text('signalNotice',!old ? '' : (registered ? 'Showing the last report. ' : 'Android supplied no measurement time. ') +
+      'Keep Phone information open with the cell info refresh rate set to Min 5s for new reports.');
+    text('phoneInfo',registered ? 'Each point is a separate LTE report for the phone. A dash means the metric was missing from that report. The chart keeps the last minute.'
+      : 'The phone supplied a cached signal summary. Only timestamped reports appear on the graph.');
     renderValues();
+    return !old;
   }
   return {enter,clear,receive};
 }
