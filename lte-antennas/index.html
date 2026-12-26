@@ -15,7 +15,7 @@
   <meta property="og:image" content="https://bailiping.com/assets/home/random-thoughts/lte-antennas.webp">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="viewer.css">
-  <script defer src="viewer.js"></script>
+  <script defer src="viewer.js?v=source-2"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -56,7 +56,7 @@
       <div class="paths" id="paths" role="group" aria-label="Receive paths"></div>
       <div id="empty" role="status">
         <svg aria-hidden="true"><use href="#radio"/></svg>
-        <h2 id="message">Waiting for Xiaomi pilots</h2>
+        <h2 id="message">Connect the local reader</h2>
         <p id="reason">Connect the local reader to check your phone.</p>
         <button id="how">Check the requirements</button>
       </div>
@@ -87,9 +87,9 @@
       <summary>Local streaming requirements<svg aria-hidden="true"><use href="#down"/></svg></summary>
       <div class="explain">
         <p>Connect a Xiaomi 15 by USB to the computer showing this page. Enable USB debugging and authorize your computer. You’ll need Python 3 and <a href="https://developer.android.com/tools/releases/platform-tools">Android Platform Tools</a>.</p>
-        <p><a href="bridge.py" download>Download the local reader</a> and run <code>python3 bridge.py --public-page</code> in its folder. Choose <strong>Connect live</strong> here and allow local network access if prompted. If the reader is already running with that option, just choose <strong>Connect live</strong>.</p>
+        <p><a href="bridge.py" download>Download the local reader</a> and run <code>python3 bridge.py --public-page</code> in its folder to check USB status only. Choose <strong>Connect live</strong> here and allow local network access if prompted. If the reader is already running with that option, just choose <strong>Connect live</strong>.</p>
         <p>Android Debug Bridge (ADB) lets the reader check the USB connection. Getting all four pilot streams requires a separate modem exporter. No compatible exporter has been verified on the stock Xiaomi 15.</p>
-        <p>With a compatible exporter, pipe complete symbols to <code>python3 bridge.py --public-page --stdin</code>. See the <a href="README.md">input format</a>. The viewer clears readings after two seconds without a complete symbol.</p>
+        <p>For live measurements, stop the USB check first. Pipe complete symbols from a compatible exporter to <code>python3 bridge.py --public-page --stdin</code>. See the <a href="README.md">input format</a>. The input option alone cannot acquire samples from the phone. The viewer clears readings after two seconds without a complete symbol.</p>
         <p>The reader listens on this computer only. It never starts the modem logger, changes network settings, decodes user traffic or saves samples. The browser reads the data locally. Disconnect stops polling. Press Ctrl+C in the terminal to stop the reader.</p>
       </div>
     </details>

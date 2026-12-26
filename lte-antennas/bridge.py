@@ -182,8 +182,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get_all('Host') != [f'{HOST}:{PORT}']:
             return self.send(403)
-        if self.command == 'GET' and self.path in FILES:
-            path = Path(__file__).with_name(FILES[self.path])
+        asset = self.path.partition('?')[0]
+        if self.command == 'GET' and asset in FILES:
+            path = Path(__file__).with_name(FILES[asset])
             if not path.is_file():
                 return self.send(404)
             return self.send(200, path.read_bytes(), MIME[path.suffix] + '; charset=utf-8')

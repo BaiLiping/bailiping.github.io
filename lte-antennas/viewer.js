@@ -164,14 +164,18 @@ function update(data) {
       'Connect the phone with USB debugging enabled. The reader will check again automatically.');
   }
   if (data.status !== 'streaming') {
-    const reason = {
-      'no-source':'USB is connected. The modem hasn’t supplied synchronized I/Q or CSI for all four paths.',
-      ended:'The pilot source closed. Reconnect a live exporter to resume.',
-      stale:'No complete four-path symbol has arrived in the last two seconds. Previous readings have been cleared.',
-      waiting:'The input is open. Waiting for one LTE symbol with matching tones on RX0–RX3.'
+    // A reader without an input pipe only checks USB. It cannot receive a symbol.
+    if (data.status === 'no-source') {
+      return empty('No pilot stream', 'USB connected · No pilot source',
+        'The reader is only checking the USB connection. A separate modem tool must supply synchronized I/Q or CSI for RX0–RX3. Waiting or reconnecting USB won’t start a stream.');
+    }
+    const states = {
+      ended: ['Pilot input closed', 'Restart the reader with a live pilot source to resume.'],
+      stale: ['Pilot stream interrupted', 'No complete four-path symbol has arrived in the last two seconds. Previous readings have been cleared.'],
+      waiting: ['Waiting for Xiaomi pilots', 'The input is open. Waiting for one LTE symbol with matching tones on RX0–RX3.']
     };
-    return empty('No pilot stream', 'Waiting for Xiaomi pilots',
-      (reason[data.status] ?? 'No valid source is connected.') +
+    const [heading, reason] = states[data.status] ?? ['Pilot source unavailable', 'No valid source is connected.'];
+    return empty('No pilot stream', heading, reason +
       (data.rejected ? ' Rejected symbols · ' + data.rejected : ''));
   }
   const f = data.frame;
@@ -223,7 +227,7 @@ function connect(on) {
     empty('Checking USB','Checking the Xiaomi connection','Looking for the local pilot reader.');
     poll(generation);
   } else {
-    empty(on ? 'Suspended' : 'Disconnected','Waiting for Xiaomi pilots','Choose Connect live to check your phone using the local reader.');
+    empty(on ? 'Suspended' : 'Disconnected','Connect the local reader','Choose Connect live to check your phone using the local reader.');
   }
 }
 function select(i) {

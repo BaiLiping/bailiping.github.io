@@ -6,7 +6,7 @@
 
 USB status works on the connected retail phone. No supported source of simultaneous complex RX0, RX1, RX2 and RX3 pilots has been verified. This is a viewer and input validator. It cannot turn ADB power reports into I/Q or extract baseband data by itself.
 
-The viewer checks the model and USB functions while a page is visible. It shows a waiting state until a compatible source is running. It never writes samples to disk, enables the phone logger or changes the radio. Keep USB debugging limited to a trusted laptop.
+The viewer checks the model and USB functions while a page is visible. “No pilot source” means the reader is checking USB only. “Waiting for Xiaomi pilots” means its input pipe is open and it has yet to receive a complete symbol. The input option alone cannot acquire samples from the phone. It never writes samples to disk, enables the phone logger or changes the radio. Keep USB debugging limited to a trusted laptop.
 
 ## Launch
 
