@@ -36,6 +36,19 @@ Truth is used only for synthetic observation generation and evaluation. The
 loop candidate is supplied, not retrieved automatically. These are teaching
 models, not benchmark reproductions or a complete raw-I/Q-to-SLAM pipeline.
 
+The heading-bias switch leaves all scan matches unchanged. Its 48 increments
+of 0.35° add 16.8° by the revisit. The graph readout includes the whitened
+loop norm and the Huber weight used for the next update. In the seeded
+false-loop experiment the factor regains full weight as the graph deforms,
+and position RMSE grows from 1.56 m to 4.28 m.
+
+The CFAR lab integrates the independent exponential background model for each
+cell. Its exact false-alarm probability excludes all injected targets. Given
+the test-cell mean `b`, training means `b_j` and threshold multiplier `a`,
+the probability is the product over 16 cells of `1 / (1 + a b_j / (16 b))`.
+At the sevenfold clutter step it is 0.01745 for a nominal design of 0.001.
+The plotted threshold still uses all observed training powers.
+
 Math uses the site's pinned MathJax 3.2.2 SVG renderer. Live numerical labs have
 no network dependency. The static fallback is shown under every live frame and
 in print; a text/figure reading view is also included for disabled JavaScript.

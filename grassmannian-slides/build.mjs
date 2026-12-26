@@ -11,7 +11,27 @@ for(const s of deck.slides){
  for(const e of s.elements){assert.ok(e.x>=0&&e.y>=0&&e.x+e.w<=1280&&e.y+e.h<=720,`Out of bounds: ${s.id}/${e.id}`);if(e.link&&!e.link.includes(':'))assert.ok(ids.includes(e.link));}
 }
 assert.equal(labs.length,5);
-for(const lab of labs){assert.equal(deck.slides[lab.slideIndex].id,lab.slide);assert.equal(deck.slides[lab.slideIndex-1].id,lab.slide.replace(/-live$/,''));}
+for(const lab of labs){assert.equal(deck.slides[lab.slideIndex].id,lab.slide);assert.equal(deck.slides[lab.slideIndex-1].id,lab.introSlide);const {x,y,w:width,h:height}=deck.slides[lab.slideIndex].elements.find(e=>e.id==='live-demo-mount');assert.deepEqual({x,y,width,height},lab.bounds);}
+// An opaque iframe cannot import ES modules from a static host without
+// CORS headers. Wrap these four local modules as one deferred classic script.
+// Check the import/export forms so unsupported changes fail during the build.
+const modules={M:'model',A:'association',V:'visuals',app:'lab'};
+const pieces=[];
+for(const [id,file] of Object.entries(modules)){
+ const names=[];
+ const source=readFileSync(resolve(here,'../grassmannian/'+file+'.mjs'),'utf8')
+  .replace(/^import \* as (\w+) from '\.\/(\w+)\.mjs';\n/gm,(_,alias,name)=>{
+   assert.equal(modules[alias],name);
+   return '';
+  })
+  .replace(/^export (const|function) (\w+)/gm,(_,kind,name)=>{
+   names.push(name);return kind+' '+name;
+  });
+ assert.ok(!/^(import|export)\s/m.test(source),'Unsupported module syntax in '+file);
+ pieces.push(id==='app'?source:'const '+id+'=(()=>{\n'+source+'\nreturn {'+names.join(',')+'};\n})();');
+}
+const classic="// Generated from the grassmannian .mjs sources by grassmannian-slides/build.mjs\n(()=>{\n'use strict';\n"+pieces.join('\n')+'\n})();\n';
+writeFileSync(resolve(here,'../grassmannian/lab-bundle.js'),classic);
 const template=readFileSync(resolve(here,'../mpc-detection-to-bounce-count-slides/index.html'),'utf8');
 const scripts=[...template.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
 const runtime=scripts.filter(m=>/id="bento-rt(?:-css)?"/.test(m[1])||m[2].includes("new DecompressionStream('deflate-raw')")).map(m=>m[0]).join('\n');
@@ -23,13 +43,14 @@ const math=`<link rel="stylesheet" href="../grassmannian/math.css"><script>windo
 const metadata=`<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light"><meta name="grassmannian-revision" content="2026-10-03-inline-experiments"><title>Grassmannian Manifold | Bai Liping</title><link rel="canonical" href="https://bailiping.com/grassmannian-slides/"><meta name="description" content="${deck.slides.length} interactive Grassmannian manifold slides with five live experiments, including affine Grassmannian data association from Lusk and How (2022)."><link rel="icon" href="../grassmannian/figures/hero.svg">`;
 const route=`<script>(()=>{const routes=${JSON.stringify(routes)};function route(){const id=location.hash.replace(/^#\\/?/,'');if(Object.hasOwn(routes,id))history.replaceState(null,'',location.pathname+location.search+'#/'+routes[id]);}addEventListener('hashchange',route);route();})();</script>`;
 const fallback='<noscript><main style="max-width:800px;margin:60px auto;padding:24px;font:22px/1.5 system-ui"><h1>Grassmannian manifold</h1><p>Read the complete presentation in the <a href="print.html">static slide edition</a>, or download the <a href="grassmannian.pdf">PDF</a>. The five live experiments require JavaScript.</p></main></noscript>';
-const html=withAuthoring(`<!doctype html><html lang="en"><head>${metadata}\n${license}\n<link rel="stylesheet" href="../assets/bento-inline-live.css"><link rel="stylesheet" href="deck.css">${math}${route}\n<script type="application/bento+json" id="bento-doc">${safe(deck)}</script></head><body><div id="app"></div>${fallback}<script type="application/json" id="bento-inline-live-map">${safe(labs)}</script>${runtime}<script>if(location.protocol==='file:')document.getElementById('bento-inline-live-map').remove();</script><script defer src="../assets/bento-inline-live.js"></script><script defer src="deck-ui.js"></script></body></html>\n`,import.meta.url);
+const html=withAuthoring(`<!doctype html><html lang="en"><head>${metadata}\n${license}\n<link rel="stylesheet" href="../assets/bento-inline-live.css"><link rel="stylesheet" href="deck.css">${math}${route}\n<script type="application/bento+json" id="bento-doc">${safe(deck)}</script></head><body><div id="app"></div>${fallback}<script type="application/json" id="bento-inline-live-map">${safe(labs)}</script>${runtime}<script>if(location.protocol==='file:')document.getElementById('bento-inline-live-map').remove();</script><script defer src="../assets/bento-inline-live.js"></script><script defer src="deck-ui.js"></script></body></html>\n`,import.meta.url, {printSlides:true});
 writeFileSync(resolve(here,'index.html'),html);
 const finalDeck=readDocument(html);
 
 function escape(s){return String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');}
 function el(e){
  const pos=`left:${e.x}px;top:${e.y}px;width:${e.w}px;height:${e.h}px;`;
+ if(e.id==='live-demo-mount')return '';
  if(e.type==='shape')return `<div style="${pos}background:${e.fill};border:${e.strokeWidth||0}px solid ${e.stroke};border-radius:${e.radius||0}px"></div>`;
  if(e.type==='image')return `<img style="${pos}object-fit:contain" src="${escape(e.src)}" alt="${escape(e.alt||'')}">`;
  if(e.type==='text')return `<div data-print-el="${e.id}" style="${pos}font-family:${escape(e.fontFamily)};font-size:${e.fontSize}px;font-weight:${e.fontWeight};line-height:${e.lineHeight};color:${e.color};text-align:${e.align};">${e.link?`<a href="${e.link.includes(':')?escape(e.link):'#'+escape(e.link)}">${e.html}</a>`:e.html}</div>`;

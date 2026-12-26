@@ -143,7 +143,11 @@ export function correspondences(scan,map,pose,maxDistance=1.8) {
 }
 export function evaluateRegistration(scan,map,pose,delta=0.12) {
   const matches=correspondences(scan,map,pose);
+  // Hold these correspondences and yaw fixed. A translation dx changes
+  // each signed residual by n_x dx, exactly (not a finite-difference fit).
+  const normalX=matches.reduce((v,m)=>v+m.normal[0]**2,0);
   return {matches, count:matches.length,
+    rmsNormalX:matches.length?Math.sqrt(normalX/matches.length):null,
     rmse:matches.length?Math.sqrt(matches.reduce((v,m)=>v+m.residual*m.residual,0)/matches.length):Infinity,
     cost:matches.length?matches.reduce((v,m)=>v+huber(m.residual,delta),0)/matches.length:Infinity};
 }
@@ -169,6 +173,7 @@ export function registerStep(scan,map,pose,{huberDelta=0.12,damping=1e-5}={}) {
     for(let i=0;i<3;i++) {g[i]+=w*m.jacobian[i]*m.residual;for(let j=0;j<3;j++) H[i][j]+=w*m.jacobian[i]*m.jacobian[j];}
   }
   const information=H.map(r=>[...r]);
+  if(!before.count)return {pose:[...pose],before,after:before,step:[0,0,0],accepted:false,information,unobservableX:true};
   for(let i=0;i<3;i++)H[i][i]+=damping;
   const direction=solve3(H,g.map(v=>-v))||[0,0,0];
   const translation=Math.hypot(direction[0],direction[1]);

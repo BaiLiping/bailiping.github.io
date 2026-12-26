@@ -55,7 +55,7 @@
         caption: "Projected Gaussian footprints are ordered and alpha-composited; their centers, covariances, opacity, and color can carry gradients.",
         description: "A Gaussian splatter projects 3-D Gaussians to elliptical footprints, orders contributors, and alpha-composites them into pixels.",
         steps: ["Project 3-D Gaussians", "Form 2-D ellipses", "Order contributors", "Alpha-composite footprints"],
-        formula: "αᵢ(p) = oᵢ Gᵢ²ᴰ(p),  Tᵢ = ∏_{j<i}(1 − αⱼ),  C(p) = Σᵢ Tᵢ αᵢ(p)cᵢ",
+        formula: "αᵢ(p) = oᵢ Gᵢ²ᴰ(p),  Tᵢ = ∏_{j<i}(1 − αⱼ),  C(p) = Σᵢ Tᵢ αᵢ(p)cᵢ + T_end C_bg",
         representation: "Gaussian centers, covariance, opacity, and color",
         gradient: "projection, Gaussian shape, opacity, color, and camera",
         caveat: "culling, depth reordering, splitting, and pruning are discrete"
@@ -244,6 +244,8 @@
     var predictedLength = document.getElementById("predictedLength");
     var reflectionHit = document.getElementById("reflectionHit");
     var reflectionAngle = document.getElementById("reflectionAngle");
+    var deltaSlider = document.getElementById("deltaSlider");
+    var steps = [0.01, 0.1, 1, 10, 50];
 
     // pathLength: emitter-to-receiver length via one specular bounce on the
     // wall at height wallH, computed by unfolding. Takes receiver x; returns units.
@@ -278,6 +280,25 @@
       var currentAngle = angleFromNormal(receiver.x);
       var path = "M" + source.x + " " + source.y + "L" + number(hitX, 2) + " " + wallH + "L" + receiver.x + " " + receiver.y;
 
+      var mirrorY = 2 * wallH - receiver.y;
+      document.getElementById("mirrorReceiver").setAttribute("transform", "translate(" + receiver.x + " " + mirrorY + ")");
+      document.getElementById("mirrorExtension").setAttribute("d",
+        "M" + hitX + " " + wallH + "L" + receiver.x + " " + mirrorY + "V" + receiver.y);
+
+      // Compare the closed form with a central difference of two full
+      // forward solves. The finite wall contains every perturbed hit.
+      var delta = steps[Number(deltaSlider.value)];
+      var plus = pathLength(receiver.x + delta), minus = pathLength(receiver.x - delta);
+      var exact = (receiver.x - source.x) / length;
+      var numerical = (plus - minus) / (2 * delta);
+      var deltaText = delta + (delta === 1 ? " unit" : " units");
+      document.getElementById("deltaOutput").textContent = deltaText;
+      deltaSlider.setAttribute("aria-valuetext", deltaText);
+      document.getElementById("analyticDerivative").textContent = number(exact, 7);
+      document.getElementById("numericDerivative").textContent = number(numerical, 7);
+      document.getElementById("derivativeError").textContent = Math.abs(numerical - exact).toExponential(2);
+      document.getElementById("differenceNote").textContent =
+        "Lengths at x − δ and x + δ are " + number(minus, 4) + " and " + number(plus, 4) + " units.";
       receiverPoint.setAttribute("transform", "translate(" + receiver.x + " " + receiver.y + ")");
       reflectionPath.setAttribute("d", path);
       reflectionGlow.setAttribute("d", path);
@@ -297,6 +318,7 @@
     }
 
     slider.addEventListener("input", update);
+    deltaSlider.addEventListener("input", update);
     update();
   }
 
@@ -321,6 +343,10 @@
     var stepDot = document.getElementById("stepDot");
     var sceneDescription = document.getElementById("visibility-scene-desc");
 
+    document.getElementById("crossingButton").addEventListener("click", function(){
+      slider.value = String(rayY);
+      update();
+    });
     function xGraph(edge) {
       return 42 + (edge - minEdge) / (maxEdge - minEdge) * 360;
     }
@@ -350,6 +376,14 @@
       visibilityValue.textContent = blocked ? "0" : "1";
       derivative.textContent = exactSwitch ? "undefined" : "0";
 
+      // Exact integral of 1[y < e] / 40 from 115 to 155.
+      var fraction = clamp((edge - 115) / 40, 0, 1);
+      var corner = edge === 115 || edge === 155;
+      document.getElementById("visibleBand").setAttribute("height", 40 * fraction);
+      document.getElementById("bandFraction").textContent = number(100 * fraction, 1) + "%";
+      document.getElementById("bandSlope").textContent = corner ? "undefined" : fraction > 0 && fraction < 1 ? "0.025" : "0";
+      document.getElementById("stripDot").setAttribute("cx", xGraph(edge));
+      document.getElementById("stripDot").setAttribute("cy", 126 - 84 * fraction);
       stepDot.setAttribute("cx", xGraph(edge));
       stepDot.setAttribute("cy", blocked ? 126 : 42);
 

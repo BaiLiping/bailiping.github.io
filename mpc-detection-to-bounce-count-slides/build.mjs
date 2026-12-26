@@ -23,7 +23,11 @@ for (const slide of doc.slides) {
 for (const entry of demos) {
   assert.ok(ids.includes(entry.slide), `Missing demo slide: ${entry.slide}`);
   assert.ok(ids.includes(entry.introSlide), `Missing demo introduction: ${entry.introSlide}`);
-  entry.slideIndex = ids.indexOf(entry.slide);
+  assert.equal(entry.slideIndex, ids.indexOf(entry.slide), 'Refresh the demo index');
+  assert.equal(entry.introSlide, ids[entry.slideIndex - 1], 'A lab must follow its introduction');
+  assert.ok(existsSync(join(here, 'fallback', entry.slide+'.webp')), 'Missing lab preview');
+  const mount = doc.slides[entry.slideIndex].elements.find(e => e.id === 'live-demo-mount');
+  assert.deepEqual(entry.bounds, {x: mount.x, y: mount.y, width: mount.w, height: mount.h});
   for (const key of ['src', 'source']) {
     const path = entry[key].split(/[?#]/)[0];
     assert.ok(existsSync(join(here, path, 'index.html')), `Missing demo: ${entry[key]}`);
@@ -52,5 +56,5 @@ for (const [type, id, data] of [
   assert.ok(pattern.test(html), `Missing ${id} in the runtime shell`);
   html = html.replace(pattern, (_, open, close) => open + serialize(data) + close);
 }
-writeFileSync(join(here, 'index.html'), withAuthoring(html, import.meta.url));
+writeFileSync(join(here, 'index.html'), withAuthoring(html, import.meta.url, {printSlides:true}));
 console.log(`Radio Measurements → Radio Map: ${doc.slides.length} slides, ${demos.length} live demos`);

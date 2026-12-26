@@ -1,14 +1,21 @@
-import {CONFIG,DEFAULT_SENSOR,cloneScene,render,project,covariance,rotation,multiply,transpose,rad,deg,clamp,peaks,TRAIN_INITIAL,TRAIN_TARGET,TRAIN_GRID,trainProfile,trainLoss,trainStep} from './model.mjs';
+import {nearestBeam,samePowerSplit,CONFIG,DEFAULT_SENSOR,cloneScene,render,project,covariance,rotation,multiply,transpose,rad,deg,clamp,peaks,TRAIN_INITIAL,TRAIN_TARGET,TRAIN_GRID,trainProfile,trainLoss,trainStep} from './model.mjs';
 const $=id=>document.getElementById(id);
 const state={scene:cloneScene(),sensor:{...DEFAULT_SENSOR},selected:0,stage:3,mode:'total',view:'top',inspector:'shape',beam:218,threshold:-24,detect:false};
 let result,frame=0,drag=null,sceneProjection;
 const C={ink:'#1d2923',muted:'#64756a',grid:'#e5ebe3',green:'#2f7d5b',deep:'#215c43',orange:'#b76035',grey:'#83918c',surface:'#fff'};
-const stageContent=[
- ['A 3D ellipsoid becomes a polar footprint.','Σ<sub>rθ</sub> = [J Σ<sub>sensor</sub> Jᵀ]<sub>rθ,rθ</sub>','Geometry only: unit-peak Gaussian footprints, before return weights and antenna gain. Rotate or stretch the selected splat to change the footprint.'],
- ['Weight the footprint, then add its power.','I<sub>elev</sub> ∝ r⁻⁴ ∑ᵢ G<sub>φ</sub>(φᵢ)² σᵢ · footprintᵢ','Elevation is integrated out. Returns at the same range and azimuth add, rather than being transparency-composited. The plot shows center samples of the oversampled image.'],
- ['A beam collects neighboring directions.','I<sub>azi</sub> = Conv<sub>θ</sub>(I<sub>elev</sub>; kernel 2Q, stride Q)','The high-resolution azimuth image is convolved and downsampled with circular padding. Q = 4 here; the paper uses Q = 10. Change azimuth beamwidth in the Radar controls.'],
- ['A return occupies more than one range bin.','I = K<sub>r</sub> ∗ I<sub>azi</sub>','The Gaussian range kernel approximates spectral leakage after windowing. Increase its width in the Radar controls; the geometry has not changed.']
-];
+const weightLabels={total:'σ',target:'ρα',noise:'ρη',occupancy:'α'};
+function weighting(){
+ return 'Selected weight w = '+weightLabels[state.mode]+'. Range factor L(r) = '+(state.sensor.falloff?'(10 m / r)⁴.':'1 with range loss off.');
+}
+function powerStage(){return state.stage>0&&state.mode!=='occupancy';}
+function stageContent(){
+ return [
+ ['A 3D ellipsoid becomes a polar footprint.','Rotate or stretch the splat to change its footprint. This view adds unit-peak footprints before weighting.'],
+ ['Weight the footprints, then add them.',weighting()+' We sample the gain at each splat’s center elevation. The two middle fine samples estimate each beam center.'],
+ ['A beam collects neighboring directions.','A circular convolution mixes eight fine azimuth samples per output row. Here Q = 4, so the stride is four samples. The paper uses Q = 10.'],
+ ['A return can span several range bins.',state.sensor.leakage?'The Gaussian range kernel approximates spectral leakage after windowing. Increase its width under Radar to spread the signal over neighboring bins.':'A zero-width kernel leaves the azimuth output unchanged. Increase its width under Radar to model leakage.']
+ ][state.stage];
+}
 function selected(){return state.scene[state.selected];}
 function source(){return [result.footprint,result.elevation,result.azimuth,result.final][state.stage];}
 function fmt(n,d=2){return Number.isFinite(n)?n.toFixed(d):'—';}
@@ -32,17 +39,24 @@ function rebuildControls(){
  pressed('[data-inspector]',state.inspector,'inspector');
 }
 function updateStage(){
- const [title,formula,copy]=stageContent[state.stage];
- $('stage-label').textContent=`STAGE ${state.stage+1} / 4`;$('stage-title').textContent=title;$('stage-formula').innerHTML=formula;$('stage-copy').textContent=copy;
+ const [title,copy]=stageContent();
+ const p=result?.projections[state.selected];
+ $('aim-beam').disabled=!p;
+ $('aim-beam').textContent=p?'Aim at G'+(state.selected+1)+' · '+fmt(deg(p.theta),2)+'°':'Azimuth undefined · move off axis';
+ $('weight-summary').textContent=weighting();
+ $('raw-legend').hidden=state.stage<2;
+ $('peak-toggle').hidden=!powerStage();
+ $('stage-formula').querySelectorAll(':scope > span').forEach((el,i)=>el.hidden=i!==state.stage);
+ $('stage-label').textContent=`STAGE ${state.stage+1} / 4`;$('stage-title').textContent=title;$('stage-copy').textContent=copy;
  $('radar-title').textContent=state.stage===0?'Projected footprints':'Rendered radar';
  pressed('[data-stage]',state.stage,'stage');
  $('render-mode').disabled=state.stage===0;
- $('show-detections').disabled=state.stage===0;
+ $('show-detections').disabled=!powerStage();
 }
 function matrix(el,m){el.style.gridTemplateColumns=`repeat(${m[0].length},1fr)`;el.innerHTML=m.flat().map(v=>`<span>${Math.abs(v)<.0001&&v!==0?v.toExponential(2):fmt(v,4)}</span>`).join('');}
 function updateMath(){
  const g=selected(),p=result.projections[state.selected];matrix($('world-matrix'),covariance(g));
- if(!p){$('projection-values').textContent='The spherical chart is singular on the radar vertical axis. Move the splat off-axis.';$('polar-matrix').textContent='Not defined';$('jacobian-matrix').textContent='Not defined';$('return-values').textContent='No finite projection';return;}
+ if(!p){$('projection-values').textContent='The spherical chart is singular on the radar vertical axis. Move the splat off-axis.';$('polar-matrix').textContent='Not defined';$('jacobian-matrix').textContent='Not defined';$('return-values').textContent='No finite projection';$('clipping-note').textContent='This splat has no defined azimuth and is omitted from the image.';return;}
  matrix($('polar-matrix'),p.spherical.slice(0,2).map(r=>r.slice(0,2)));matrix($('jacobian-matrix'),p.J);
  $('projection-values').textContent=`G${state.selected+1}: r = ${fmt(p.r)} m · θ = ${fmt(deg(p.theta),1)}° · φ = ${fmt(deg(p.phi),1)}°`;
  $('return-values').innerHTML=`<span>View reflectivity ρ<strong>${fmt(p.rho,3)}</strong></span><span>Total weight σ<strong>${fmt(p.sigma,3)}</strong></span><span>Occupancy α<strong>${fmt(g.alpha)}</strong></span><span>Noise η<strong>${fmt(g.eta)}</strong></span>`;
@@ -103,18 +117,29 @@ function plotBase(id,{xmin,xmax,ymin,ymax,xTicks,yTicks,xLabel,yLabel}){
 function drawBeam(){
  if(!result)return;
  const {W,rmin,rmax,H}=CONFIG,dr=(rmax-rmin)/W,start=state.beam*W,profile=source().subarray(start,start+W),raw=result.elevation.subarray(start,start+W);
- const {ctx,p,X,Y}=plotBase('beam-canvas',{xmin:rmin,xmax:rmax,ymin:-50,ymax:10,xTicks:[10,20,30,40,50],yTicks:[-50,-30,-10,10],xLabel:'range (m)',yLabel:state.stage===0?'unit-peak footprint (dB)':'relative power (dB)'});
+ const {ctx,p,X,Y}=plotBase('beam-canvas',{xmin:rmin,xmax:rmax,ymin:-50,ymax:10,xTicks:[10,20,30,40,50],yTicks:[-50,-30,-10,10],xLabel:'range (m)',yLabel:state.stage===0?'summed footprints (dB)':powerStage()?'relative power (dB)':'weighted occupancy (dB)'});
  ctx.save();ctx.beginPath();ctx.rect(p.x,p.y,p.w,p.h);ctx.clip();
- if(state.stage!==0)line(ctx,Array.from(raw,(v,i)=>[X(rmin+(i+.5)*dr),Y(clamp(db(v),-50,10))]),C.grey,1.4,[4,3]);
+ if(state.stage>=2)line(ctx,Array.from(raw,(v,i)=>[X(rmin+(i+.5)*dr),Y(clamp(db(v),-50,10))]),C.grey,1.4,[4,3]);
  line(ctx,Array.from(profile,(v,i)=>[X(rmin+(i+.5)*dr),Y(clamp(db(v),-50,10))]),C.green,2);
+ const projected=result.projections[state.selected];
+ let selectedSample='';
+ if(projected&&state.beam===nearestBeam(projected.theta)&&projected.r>=rmin&&projected.r<rmax){
+  const bin=Math.floor((projected.r-rmin)/dr),x=X(rmin+(bin+.5)*dr);
+  const sample=profile[bin]>0?fmt(10*Math.log10(profile[bin]),2)+' dB':'zero';
+  line(ctx,[[x,p.y],[x,p.y+p.h]],C.deep,1,[2,4]);
+  ctx.fillStyle=C.deep;ctx.textAlign=x>p.x+p.w/2?'right':'left';
+  ctx.fillText('G'+(state.selected+1),x+(ctx.textAlign==='right'?-5:5),p.y+10);
+  selectedSample=' · G'+(state.selected+1)+' center bin at '+fmt(rmin+(bin+.5)*dr)+' m · all splats combined '+sample;
+ }
  const detected=peaks(profile,10**(state.threshold/10));
- if(state.detect&&state.stage!==0){line(ctx,[[p.x,Y(state.threshold)],[p.x+p.w,Y(state.threshold)]],C.orange,1,[6,4]);for(const i of detected){const x=X(rmin+(i+.5)*dr),y=Y(clamp(db(profile[i]),-50,10));ctx.beginPath();ctx.arc(x,y,4,0,2*Math.PI);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=C.orange;ctx.lineWidth=1.8;ctx.stroke();}}
+ if(state.detect&&powerStage()){line(ctx,[[p.x,Y(state.threshold)],[p.x+p.w,Y(state.threshold)]],C.orange,1,[6,4]);for(const i of detected){const x=X(rmin+(i+.5)*dr),y=Y(clamp(db(profile[i]),-50,10));ctx.beginPath();ctx.arc(x,y,4,0,2*Math.PI);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=C.orange;ctx.lineWidth=1.8;ctx.stroke();}}
  ctx.restore();
  const theta=-180+(state.beam+.5)*360/H;$('beam-value').textContent=`${fmt(theta,2)}°`;$('beam-angle').value=state.beam;
- $('beam-description').textContent=state.stage===0?'Geometry only: sensor weighting is bypassed.':'Elevation samples compared with the selected output, on one fixed power scale.';
- $('detection-controls').hidden=!state.detect||state.stage===0;$('threshold-value').textContent=`${state.threshold} dB`;$('detection-count').textContent=`${detected.length} peak${detected.length===1?'':'s'} in this beam`;
+ $('beam-description').textContent=state.stage===0?'Unweighted footprints at the selected azimuth.':(powerStage()?'Relative power':'Weighted occupancy')+(state.stage===1?' before beam smoothing.':' before and after the selected processing step.');
+ $('detection-controls').hidden=!state.detect||!powerStage();$('threshold-value').textContent=`${state.threshold} dB`;$('detection-count').textContent=`${detected.length} peak${detected.length===1?'':'s'} in this beam`;
  let idx=0;profile.forEach((v,i)=>{if(v>profile[idx])idx=i;});
  $('beam-readout').textContent=profile[idx]>1e-10?`Beam ${state.beam} / 399 · maximum at ${fmt(rmin+(idx+.5)*dr)} m · ${fmt(db(profile[idx]),2)} dB · ${fmt(profile[idx],5)} relative units`:`Beam ${state.beam} / 399 · no visible return in the plotted range. Select a row crossing a footprint.`;
+ $('beam-readout').textContent+=selectedSample;
 }
 function drawAll(){if(!result)return;drawScene();drawRadar();drawBeam();}
 // Real miniature optimization; no prerecorded trajectory or simulated progress.
@@ -136,10 +161,27 @@ function stopFit(){fit.running=false;cancelAnimationFrame(fit.raf);drawTraining(
 function resetFit(){fit.running=false;cancelAnimationFrame(fit.raf);fit.p={...TRAIN_INITIAL};fit.iteration=0;fit.history=[trainLoss(fit.p,fit.occ)];$('train-status').textContent='Ready. Every step computes a numerical gradient and checks the objective.';drawTraining();}
 function stepFit(){const update=trainStep(fit.p,fit.occ);fit.p=update.p;fit.iteration++;fit.history.push(update.loss);$('train-status').textContent=`Step ${fit.iteration} · objective ${update.loss.toExponential(4)} · ${update.rate?'accepted gradient update':'no improving step found'} · dL/dr = ${fmt(update.grad[0],5)} · occupancy weight ${fmt(fit.occ,1)}`;}
 function animateFit(){if(!fit.running)return;for(let i=0;i<2&&fit.remaining>0;i++,fit.remaining--)stepFit();if(fit.remaining<=0)fit.running=false;drawTraining();if(fit.running)fit.raf=requestAnimationFrame(animateFit);}
+// Same reference power, different occupancy. No fit parameters are changed.
+function compareSplits(){
+ const alternative=samePowerSplit(Number($('split').value));
+ const powerError=trainLoss(alternative,0);
+ $('split-value').textContent='α = '+fmt(alternative.alpha)+' · η = '+fmt(alternative.eta);
+ $('split-occupancy').style.width=100*alternative.alpha/(alternative.alpha+alternative.eta)+'%';
+ $('split-power').textContent=fmt(powerError,4);
+ $('split-error').textContent=fmt(trainLoss(alternative,1)-powerError,4);
+}
+$('split').addEventListener('input',compareSplits);
+$('match-split').addEventListener('click',()=>{$('split').value=TRAIN_TARGET.alpha;compareSplits();});
+compareSplits();
 // Interaction wiring.
 rebuildSelect();rebuildControls();
 $('selected-splat').addEventListener('change',e=>{state.selected=Number(e.target.value);rebuildControls();requestRender();});
 $('render-mode').addEventListener('change',e=>{state.mode=e.target.value;requestRender();});
+$('aim-beam').addEventListener('click',()=>{
+ const p=result.projections[state.selected];if(!p)return;
+ state.beam=nearestBeam(p.theta);
+ drawAll();
+});
 $('beam-angle').addEventListener('input',e=>{state.beam=Number(e.target.value);drawScene();drawRadar();drawBeam();});
 $('show-detections').addEventListener('change',e=>{state.detect=e.target.checked;drawBeam();});
 $('threshold').addEventListener('input',e=>{state.threshold=Number(e.target.value);drawBeam();});

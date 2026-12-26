@@ -120,3 +120,10 @@ test('local save persists, preserves readonly publication, backs up, and rejects
     const reloaded=await open();assert.equal(reloaded.doc.slides[0].elements[0].html,'Saved from editor');
   }finally{await new Promise(resolve=>server.close(resolve));fs.rmSync(root,{recursive:true,force:true})}
 });
+
+test('a read-only deck can print every slide without changing other decks using its template',()=>{
+  const printed=withAuthoring(shell(base()),import.meta.url,{printSlides:true});
+  assert.equal(printed.match(/data-bento-print/g).length,1);
+  assert.equal(withAuthoring(printed,import.meta.url,{printSlides:true}),printed);
+  assert.equal(withAuthoring(printed,import.meta.url),withAuthoring(shell(base()),import.meta.url));
+});

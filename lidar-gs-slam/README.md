@@ -38,9 +38,9 @@ After staging new HTML pages, update site discovery:
 
 The demo runs locally in the browser with deterministic synthetic data.
 
-1. **Covariance** estimates a 3×3 empirical covariance and its eigensystem, then illustrates an oriented surface disk and range-adaptive initialization.
-2. **Tracking** performs real SE(2) Gauss–Newton updates with fixed correspondences. It uses the paper's normalized scale ratio and clipped reciprocal geometry weight.
-3. **Budget** illustrates score-driven planar grouping and symmetric splitting with explicit toy thresholds, caps and a toy coverage metric.
+1. **Covariance** estimates a 3×3 empirical covariance and its eigensystem, then illustrates an oriented surface disk. The incidence slider sets an angle relative to the candidate normal. Confidence, initial opacity and initial trackability follow Eqs. (7)–(8) using the release's 50 m range scale, 0.1 cosine cutoff and [0.1, 0.9] opacity interval.
+2. **Tracking** performs SE(2) Gauss–Newton updates with fixed correspondences. Compare the paper’s normalized scale ratio, the pinned tracker’s fixed interval and uniform scalar weights on the same measurements.
+3. **Budget** illustrates score-driven planar grouping and symmetric splitting with explicit toy thresholds and caps. The mean number of ellipses touching each test point reveals increasing overlap even at unchanged sample coverage.
 
 These models do not reproduce the complete SLAM pipeline, CUDA spherical rasterization, the three-dimensional multi-pass management implementation or paper benchmark performance. The visible lab descriptions identify the simplifications.
 
@@ -49,7 +49,7 @@ These models do not reproduce the complete SLAM pipeline, CUDA spherical rasteri
 - The 86.78% F-score and 22.15 system FPS headline is Newer College **Quad**, not the four-sequence mean.
 - The four-sequence means are 69.51% F-score and 21.24 FPS.
 - The map control score and the tracking scale-ratio weight are separate signals.
-- The inspected release normalizes its tracking ratio with a fixed interval. The demo follows paper Eq. (3).
+- The default uses paper Eq. (3). The Code setting applies the fixed interval in the [pinned tracker](https://github.com/Lab-of-AI-and-Robotics/LiDAR-GS-SLAM/blob/c51abf31e82a4bf628df2965702ab36177d089cd/mp_Tracker.py#L520-L526). Both modes use the same synthetic solver.
 - Final map storage can fall while peak VRAM rises. The Quad full-management Table 4 result is 5.0 MB of map storage and 4.5 GB peak VRAM, versus 9.6 MB and 2.9 GB for opacity pruning alone.
 - Table 1 and the ablation tables use distinct runs. Their Keble ATE values must not be mixed.
 - Loop closure applies keyframe-wise rigid map corrections. It does not globally reoptimize every Gaussian.
@@ -68,3 +68,14 @@ figures/paper-budget.png reproduces **Figure 5**:
 Both figures are credited to Tak et al. and reproduced unchanged under the paper's [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/). Scaling in the slide preserves the original aspect ratio. The remaining SVG diagrams are original conceptual teaching illustrations, not experimental data.
 
 The embedded Bento runtime retains its existing MIT and third-party notices. Shared fonts and MathJax retain their existing license files.
+
+### Embedded views and print
+
+The deck reuses `../radar-slam/print.js` to print all 28 slides.
+The printed examples and reading notes use `figures/lab-*.png`, captured at
+the deterministic initial settings. After changing a lab, capture its
+`live/?lab=<name>&embed=1` route at 1136 × 475 CSS pixels after the fonts
+load. The build checks that each fallback and its frame use the same bounds.
+The sandbox includes `allow-same-origin` for local ES-module imports on static
+servers that do not send cross-origin headers. This accounts for the strict
+audit warning. The slides require no top-navigation permission.

@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="An interactive communication-basics lab showing how continuous-delay channel paths become discrete complex channel taps, with a field-level inventory of the radio-SLAM experiment data.">
   <title>CIR → channel taps | Bai Liping</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="canonical" href="https://bailiping.com/cir-to-taps/">
+  <link rel="stylesheet" href="styles.css?v=20261226">
 </head>
 <body>
   <a class="skip-link" href="#lab">Skip to the interactive lab</a>
@@ -34,11 +35,10 @@
     <div class="hero-grid" id="top">
       <div class="hero-copy">
         <p class="eyebrow">COMMUNICATION BASICS · SIONNA RT 2.0.1</p>
-        <h1>From individual ray paths<br>to a channel you can filter with.</h1>
+        <h1>From radio paths<br>to channel taps.</h1>
         <p class="hero-lede">
-          <code>Paths.cir()</code> keeps every arrival separate. <code>Paths.taps()</code>
-          projects those arrivals onto a bandwidth-defined delay grid and sums them.
-          Change the paths below and watch that projection happen.
+          A channel impulse response (CIR) describes each path by its delay and complex gain.
+          See how one arrival can contribute to several taps and how two arrivals can cancel in one tap.
         </p>
         <div class="hero-actions">
           <a class="button button-primary" href="#lab">Open the signal lab</a>
@@ -47,14 +47,15 @@
       </div>
 
       <div class="hero-equation" aria-label="CIR to taps equation">
-        <div class="equation-kicker">THE WHOLE TRANSFORMATION</div>
+        <div class="equation-kicker">IDEAL SINC FILTER · ONE ANTENNA PAIR</div>
         <div class="equation-main">
-          <span>h</span><sub>n,ℓ</sub>
-          <b>=</b>
-          <span class="sum">Σ</span><sub>i</sub>
-          <span>a</span><sup>b</sup><sub>i</sub><span>(t</span><sub>n</sub><span>)</span>
-          <span class="sinc">sinc</span><span>(ℓ − Wτ</span><sub>i</sub><span>)</span>
-        </div>
+        <math aria-label="Tap h at time n and index ell equals the sum over paths of baseband gain times sinc of ell minus bandwidth times delay">
+          <msub><mi>h</mi><mrow><mi>n</mi><mo>,</mo><mi>ℓ</mi></mrow></msub><mo>=</mo>
+          <msubsup class="sum"><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>M</mi><mo>−</mo><mn>1</mn></mrow></msubsup>
+          <msubsup><mi>a</mi><mi>i</mi><mi>b</mi></msubsup><mo>(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>)</mo>
+          <mspace width="0.22em"></mspace><mi class="sinc" mathvariant="normal">sinc</mi><mo>(</mo><mi>ℓ</mi><mo>−</mo><mi>W</mi><msub><mi>τ</mi><mi>i</mi></msub><mo>)</mo>
+        </math>
+      </div>
         <div class="equation-legend">
           <span><i class="legend-path"></i> continuous path <em>i</em></span>
           <span><i class="legend-grid"></i> discrete tap <em>ℓ</em></span>
@@ -79,8 +80,7 @@
           <h2>How to read the equation</h2>
         </div>
         <p>
-          A path arrives at a continuous delay <em>τ</em><sub>i</sub>. A receiver
-          with bandwidth <em>W</em> represents it on integer tap locations
+          A path arrives at a continuous delay <em>τ</em><sub>i</sub>. With ideal sinc pulse shaping and receive filtering, bandwidth <em>W</em> sets the delay grid at integer tap locations
           <em>ℓ</em>. The sinc term tells us how much of path <em>i</em> lands in
           each tap, and the complex contributions are then added.
         </p>
@@ -89,16 +89,17 @@
       <aside class="notation-scope">
         <strong>Important experiment boundary</strong>
         <p>
-          This browser model generates its own small, synthetic one-link example; it never loads the project experiment files. The “Project · 1 GHz” button only sets <em>W</em>. The experiment exporter did not call <code>Paths.cir()</code> or <code>Paths.taps()</code>, so it did not save a CIR tensor or a channel-tap vector.
+          The lab uses synthetic baseband gains for one antenna pair. The “Project config · 1 GHz” button changes only the bandwidth. The experiment exporter did not call <code>Paths.cir()</code> or <code>Paths.taps()</code>, so it did not save a CIR tensor or a channel-tap vector.
         </p>
       </aside>
 
       <div class="notation-equation" aria-label="Channel tap equation with finite path sum">
-        <span>h</span><sub>n,ℓ</sub>
-        <b>=</b>
-        <span class="bounded-sum"><span>Σ</span><sup>M−1</sup><sub>i=0</sub></span>
-        <span>a</span><sup>b</sup><sub>i</sub><span>(t</span><sub>n</sub><span>)</span>
-        <span class="sinc">sinc</span><span>(ℓ − Wτ</span><sub>i</sub><span>)</span>
+        <math aria-label="Tap h at time n and index ell equals the sum over paths of baseband gain times sinc of ell minus bandwidth times delay">
+          <msub><mi>h</mi><mrow><mi>n</mi><mo>,</mo><mi>ℓ</mi></mrow></msub><mo>=</mo>
+          <msubsup class="sum"><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>M</mi><mo>−</mo><mn>1</mn></mrow></msubsup>
+          <msubsup><mi>a</mi><mi>i</mi><mi>b</mi></msubsup><mo>(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>)</mo>
+          <mspace width="0.22em"></mspace><mi class="sinc" mathvariant="normal">sinc</mi><mo>(</mo><mi>ℓ</mi><mo>−</mo><mi>W</mi><msub><mi>τ</mi><mi>i</mi></msub><mo>)</mo>
+        </math>
       </div>
 
       <aside class="tap-definition" aria-label="Definition of a channel tap">
@@ -114,7 +115,7 @@
       <dl class="notation-grid">
         <div class="symbol-card featured-symbol">
           <dt><em>W</em></dt>
-          <dd><strong>Channel bandwidth, in hertz.</strong> It sets the spacing between adjacent taps: <span>Δτ = 1/W</span>. The tap is the complex coefficient; <span>1/W</span> is the interval between taps. <em>W</em> is not the carrier frequency <em>f</em><sub>c</sub> or channel-time sampling frequency <em>F</em><sub>s</sub>.</dd>
+          <dd><strong>Channel bandwidth, in hertz.</strong> It sets the tap spacing <span>Δτ = 1/W</span>. The ability to distinguish two paths also depends on the pulse, noise and estimator. Carrier frequency and channel-time sampling rate serve different roles.</dd>
         </div>
         <div class="symbol-card">
           <dt><em>i, M</em></dt>
@@ -164,7 +165,7 @@
             </div>
             <div>
               <h3>Normalization</h3>
-              <p><code>normalize_delays</code> removes each link’s earliest delay. <code>normalize</code> scales each link so its average total energy, summed over taps, is one. <code>out_type</code> selects the returned array framework.</p>
+              <p><code>normalize_delays</code> removes each link’s earliest delay. <code>normalize</code> sets the nonzero link’s tap energy to one on average over time and antenna pairs. <code>out_type</code> selects the returned array framework.</p>
             </div>
             <div>
               <h3>Axes</h3>
@@ -208,12 +209,11 @@
     <section class="section-intro" id="lab">
       <div>
         <p class="eyebrow dark">LIVE MODEL</p>
-        <h2>Build a CIR. Then sample what the radio can resolve.</h2>
+        <h2>How do two paths combine in a tap?</h2>
       </div>
       <p>
-        Each colored impulse is one synthetic path. Bandwidth determines the delay
-        grid spacing and nominal delay resolution; phase determines whether paths reinforce or cancel after they
-        land in the same tap.
+        Try the three examples at 100 MHz. A unit arrival at 10 ns lands exactly on tap 1.
+        At 15 ns its weights on taps 1 and 2 are both 2/π. Add an opposite-phase arrival at 5 ns to cancel tap 1.
       </p>
     </section>
 
@@ -229,6 +229,12 @@
           </button>
         </div>
 
+        <div class="preset-row examples" role="group" aria-label="Load an example at 100 MHz">
+          <button type="button" data-example="aligned">On grid</button>
+          <button type="button" data-example="half">Half tap</button>
+          <button type="button" data-example="cancel">Cancel tap 1</button>
+        </div>
+        <p id="exampleResult" class="control-help" aria-live="polite"></p>
         <div class="global-control">
           <div class="control-label-row">
             <label for="bandwidth">Bandwidth <em>W</em></label>
@@ -260,7 +266,7 @@
         <label class="toggle-row">
           <span>
             <strong>Normalize delays</strong>
-            <small>This single-link model shifts its earliest path to τ = 0; Sionna applies the shift separately per TX/RX link.</small>
+            <small>Move the first arrival to 0 ns. Here the baseband phases stay fixed when the delay origin moves.</small>
           </span>
           <input id="normalizeDelays" type="checkbox" checked>
           <i aria-hidden="true"></i>
@@ -336,7 +342,7 @@
             <div>
               <p class="plot-kicker">STAGE 03 · DISCRETE CHANNEL</p>
               <h3>Paths combine into channel taps</h3>
-              <p>Select a tap to inspect the complex contribution from every path.</p>
+              <p>Select a tap to inspect each contribution. This finite window omits negative indices and the far sinc tails.</p>
             </div>
             <div class="tap-metrics">
               <div><span>tap spacing</span><strong id="tapSpacing">5.00 ns</strong></div>
@@ -344,6 +350,7 @@
             </div>
           </div>
           <svg id="tapsPlot" class="plot" viewBox="0 0 900 310" role="group" aria-label="Discrete channel taps plot"></svg>
+          <p class="window-note" id="windowEnergy"></p>
         </article>
 
         <article class="inspection-card" aria-live="polite">
@@ -596,8 +603,18 @@
           <code>cir()</code> returns per-path complex coefficients and delays.
           <code>taps()</code> calls that CIR internally, applies the sinc projection,
           and removes the path axis by summing it.
-          The formula and signatures follow the official
-          <a href="https://nvlabs.github.io/sionna/rt/api/paths.html" target="_blank" rel="noopener">Sionna RT 2.0.1 Paths documentation</a>.
+          See the <a href="https://github.com/NVlabs/sionna-rt/blob/v2.0.1/src/sionna/rt/path_solvers/paths.py#L387-L653">Sionna RT 2.0.1 implementation</a>.
+        </p>
+        <p>
+          <strong>Phase convention.</strong> Sionna subtracts the earliest delay before applying
+          exp(−j2πf<sub>c</sub>τ<sub>i</sub>) to the passband coefficient when normalization is on.
+          This rotates all path gains by a common phase compared with using absolute delays.
+          The explorer starts from editable baseband gains and applies Doppler only.
+        </p>
+        <p>
+          <strong>Finite window.</strong> The lab compares the energy in the displayed taps with
+          the sum over all integer taps. For normalized sinc, the inner product of two shifted
+          kernels equals sinc of their shift difference. This includes the cross terms between paths.
         </p>
         <p class="code-boundary"><strong>Illustrative API example:</strong> these calls explain the transformation, but they were not run by the project collection exporter.</p>
         <div class="shape-list">
@@ -620,10 +637,10 @@ a_cir, tau = paths.cir(
     out_type="numpy",
 )
 
-<span class="code-comment"># The same paths projected to a 1 GHz delay grid</span>
+<span class="code-comment"># Illustrative 1 GHz window including early sidelobes</span>
 h = paths.taps(
     bandwidth=1e9,         <span class="code-comment"># Δτ = 1 ns</span>
-    l_min=0,
+    l_min=-6,
     l_max=200,
     sampling_frequency=1_000,
     num_time_steps=64,
@@ -651,6 +668,6 @@ h = paths.taps(
   </footer>
 
   <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=20261226" defer></script>
 </body>
 </html>

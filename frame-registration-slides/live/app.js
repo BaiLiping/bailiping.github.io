@@ -43,7 +43,7 @@
     ransac: {
       kicker: "GLOBAL SEARCH",
       title: "Find consensus among outliers",
-      body: "Each step proposes rigid transforms from compatible point pairs. The pose with the most geometric support survives.",
+      body: "Draw source pairs and test only those with a compatible target pair. Keep the pose with the most support.",
       heading: "PAIR-CONGRUENCE SEARCH",
       hint: "Pair segments show the latest proposal; green points support the best pose so far."
     },
@@ -291,6 +291,7 @@
       bestT: null,
       bestCount: 0,
       inliers: [],
+      draws: 0,
       hypotheses: 0,
       random: mulberry32(99173 + Number(outlierRange.value)),
       targetPairs: targetPairCatalog(),
@@ -322,7 +323,7 @@
     var tested = 0;
     while (tested < 36) {
       tested += 1;
-      ransac.hypotheses += 1;
+      ransac.draws += 1;
       var i1 = Math.floor(ransac.random() * scene.source.length);
       var i2 = Math.floor(ransac.random() * scene.source.length);
       var p1 = scene.source[i1].p;
@@ -341,6 +342,7 @@
       var flip = ransac.random() < 0.5;
       var q1 = scene.target[flip ? pair.b : pair.a];
       var q2 = scene.target[flip ? pair.a : pair.b];
+      ransac.hypotheses += 1;
       var hypothesis = fitTwoPoints(p1, p2, q1, q2);
       var support = scoreConsensus(hypothesis, 0.25);
       ransac.lastProposal = {
@@ -350,20 +352,22 @@
         count: support.length
       };
       if (support.length > ransac.bestCount) {
-        ransac.bestT = polishRansac(hypothesis);
-        ransac.inliers = scoreConsensus(ransac.bestT, 0.25);
+        var polished = polishRansac(hypothesis);
+        var polishedSupport = scoreConsensus(polished, 0.25);
+        var keepPolish = polishedSupport.length >= support.length;
+        ransac.bestT = keepPolish ? polished : hypothesis;
+        ransac.inliers = keepPolish ? polishedSupport : support;
         ransac.bestCount = ransac.inliers.length;
         ransac.T = cloneT(ransac.bestT);
         improved = true;
       }
     }
-    var error = transformError(ransac.T);
-    ransac.done = ransac.bestCount > scene.goodCount * 0.72 &&
-      error.angle < 1.25 && error.translation < 0.09;
+    // The true transform and generated labels are for evaluation only.
+    ransac.done = ransac.draws >= 720;
     if (ransac.done) {
-      setStatus("Consensus found — outliers rejected", false);
+      setStatus("720 draws complete · check the pose errors", false);
     } else if (improved) {
-      setStatus("New best: " + ransac.bestCount + " supporting points", true);
+      setStatus("New best · " + ransac.bestCount + " supporting points", true);
     } else {
       setStatus("No stronger consensus in this batch", true);
     }
@@ -424,6 +428,14 @@
     icp.T = composeT(correction, icp.T);
     icp.iterations += 1;
     icp.pairs = computeIcpPairs(icp.T);
+    if (icp.pairs.length < 3) {
+      icp.rms = null;
+      icp.done = true;
+      setStatus("Too few matches after the fit", false);
+      updateMetrics();
+      render();
+      return true;
+    }
     var squareSum = icp.pairs.reduce(function (sum, pair) {
       return sum + pair.distance * pair.distance;
     }, 0);
@@ -437,7 +449,7 @@
     } else if (icp.done) {
       setStatus("Stopped without meeting pose thresholds — try another start", false);
     } else {
-      setStatus("Re-matched " + icp.pairs.length + " pairs, then refit", true);
+      setStatus("Refit · " + icp.pairs.length + " pairs retained", true);
     }
     updateMetrics();
     render();
@@ -592,11 +604,14 @@
 
   function updateMetrics() {
     var T = activeTransform();
-    metricPose.textContent = (T.th * DEG).toFixed(1) + "° / " + Math.hypot(T.tx, T.ty).toFixed(2) + " u";
+    var poseError = transformError(T);
+    metricPose.textContent = poseError.angle.toFixed(2) + "° / " + poseError.translation.toFixed(3) + " u";
     if (mode === "ransac") {
-      metricALabel.textContent = "Hypotheses";
-      metricBLabel.textContent = "Inliers";
-      metricA.textContent = String(ransac.hypotheses);
+      metricALabel.textContent = "Fits / draws";
+      metricBLabel.textContent = "Support";
+      metricA.textContent = ransac.hypotheses + " / " + ransac.draws;
+      document.getElementById("ransac-step").disabled = ransac.done;
+      document.getElementById("ransac-run").disabled = ransac.done;
       metricB.textContent = ransac.bestCount ? ransac.bestCount + " / " + scene.source.length : "—";
     } else if (mode === "icp") {
       metricALabel.textContent = "Iterations";
@@ -1184,8 +1199,13 @@
     render();
   });
   gateRange.addEventListener("input", function () {
+    stopAuto(true);
     gateValue.textContent = (Number(gateRange.value) / 100).toFixed(2) + " u";
     icp.pairs = computeIcpPairs(icp.T);
+    icp.iterations = 0;
+    icp.rms = null;
+    icp.done = false;
+    setStatus("Gate changed · " + icp.pairs.length + " pairs retained", false);
     updateMetrics();
     render();
   });

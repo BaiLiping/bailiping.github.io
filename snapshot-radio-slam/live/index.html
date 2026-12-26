@@ -26,7 +26,7 @@
       <div><span>Estimated UE position · m</span><strong id="position">Loading…</strong></div>
       <div class="clock"><span>Estimated clock · ns</span><strong id="clock-estimate">—</strong></div>
       <div><span>Coarse residual RMS · m</span><strong id="residual">—</strong></div>
-      <div><span>Linear rank / unknowns</span><strong id="rank">—</strong></div>
+      <div><span>Fixed-R rank · joint rank</span><strong id="rank">—</strong></div>
     </section>
     <div class="workspace">
       <aside class="controls" aria-label="Experiment controls">
@@ -36,6 +36,7 @@
         <label class="slider" for="pitch">Pitch <output id="pitch-value">0°</output><input id="pitch" type="range" min="-90" max="90" step="1" value="0"></label>
         <label class="slider" for="roll">Roll <output id="roll-value">0°</output><input id="roll" type="range" min="-180" max="180" step="1" value="0"></label>
         <div class="actions"><button id="true-orientation" type="button">True orientation (test)</button><button id="reset" type="button">Reset</button></div>
+        <div class="actions"><button id="rank-test" type="button">Rank test · S1–S3 at truth</button></div>
         <p class="small" id="orientation-note">Candidate R = Rz(yaw) Ry(pitch) Rx(roll).</p>
         <h2>Synthetic observations</h2>
         <label class="slider" for="source-clock">Scene clock <output id="source-clock-value">10 ns</output><input id="source-clock" type="range" min="-10" max="30" step="1" value="10"></label>
@@ -78,11 +79,16 @@
         <article><h3>Orientation stays nonlinear</h3><p>Rotating the receiver changes vᵢ and Mᵢ. The scan recomputes the linear solution at each yaw. The local refinement applies the left SO(3) update from Eqs. (25)–(27). This lab's yaw scan is a slice through orientation space. The paper also uses twist–swing initialization.</p><p><a href="https://arxiv.org/html/2607.04847v2#S3.E25">Paper Eqs. (19), (25)–(30)</a></p></article>
         <article><h3>Scope of this experiment</h3><p>This is an independent teaching implementation of the coarse equations. It starts from extracted angle-delay observations. The browser lab does not run the paper's exhaustive subset selection, final physical IRLS, or QAIC model comparison. Those stages are explained in the presentation. The double-bounce path deliberately violates the single-bounce model.</p><p><a href="../">Presentation and complete method</a></p></article>
       </div>
+      <details><summary>Why can the rank be 4/4 and 6/7 at the same time?</summary>
+        <p>The first count fixes the receiver rotation and tests four columns for displacement and clock. The second adds three columns for a local rotation in radians, as in <a href="https://arxiv.org/html/2607.04847v2#S4.E36">Eq. (36)</a>. The clock coordinate is in metres. Both SVDs use a cutoff of 10⁻¹¹ times the largest singular value.</p>
+        <p>Run <b>Rank test</b> to supply the true rotation and three noiseless single reflections. Each contributes at most two independent directions at a consistent solution. Add S4 to constrain the seventh direction in this scene. Noise or a wrong rotation can raise the numerical rank even when the underlying experiment is ambiguous.</p>
+        <p>The direction checks use the paper’s collinearity and coplanarity tests with illustrative thresholds 0.1 for the cross-product norms and 0.8 for the cosine. They provide a screening test. A small residual alone cannot establish physical feasibility.</p>
+      </details>
       <details open><summary>Measured snapshot and synthetic reference</summary><p id="truth-summary" class="small"></p><div id="measurement-table" class="table-scroll"></div></details>
     </section>
   </main>
   <footer class="site-footer">Shen et al. · <a href="https://arxiv.org/abs/2607.04847v2">arXiv:2607.04847v2</a> · Independent educational implementation · <a href="https://github.com/BaiLiping/bailiping.github.io/tree/main/snapshot-radio-slam">Editable source</a></footer>
-  <script type="module" src="./app.mjs?v=20260925-2"></script>
+  <script type="module" src="./app.mjs?v=20261226-1"></script>
   <script src="../../assets/bento-inline-frame.js"></script>
 </body>
 </html>

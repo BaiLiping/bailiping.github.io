@@ -476,6 +476,8 @@ button {
 }
 
 .answer-strip-note {
+  display: block;
+  align-content: center;
   color: #a7acab;
   font-size: 13px;
   line-height: 1.5;
@@ -2628,6 +2630,7 @@ body::selection {
 }
 
 .hero-deck {
+  width: min(45vw, 510px);
   font-size: 18px;
   line-height: 1.65;
 }
@@ -3707,9 +3710,18 @@ body::selection {
   }
 
   .hero {
-    min-height: 760px;
+    min-height: 0;
+    flex-direction: column;
     align-items: flex-start;
-    padding: 126px 20px 80px;
+    padding: 104px 20px 16px;
+  }
+
+  .hero-canvas {
+    position: relative;
+    order: 2;
+    height: clamp(210px, 60vw, 315px);
+    z-index: 0;
+    margin-top: 8px;
   }
 
   .hero-copy {
@@ -3718,18 +3730,26 @@ body::selection {
 
   .hero h1 {
     margin-top: 22px;
-    font-size: clamp(55px, 17vw, 88px);
-    line-height: 0.82;
+    font-size: clamp(44px, 16vw, 88px);
+    line-height: 0.95;
   }
 
   .hero-deck {
-    width: 93%;
+    width: 100%;
     font-size: 16px;
   }
 
   .hero-actions {
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
     align-items: flex-start;
+  }
+
+  .hero-actions .button {
+    padding: 12px;
+    gap: 9px;
+    font-size: 10px;
   }
 
   .hero-annotation,
@@ -3758,8 +3778,8 @@ body::selection {
     padding-left: 14px;
     padding-right: 14px;
     gap: 7px;
-    font-size: 8px;
-    overflow: hidden;
+    font-size: 9px;
+    flex-wrap: wrap;
   }
 
   .section {
@@ -3930,7 +3950,7 @@ body::selection {
   }
 
   .renderer-lab {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   #raster-canvas {
@@ -3938,10 +3958,18 @@ body::selection {
   }
 
   .renderer-controls {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0,1fr));
     grid-template-rows: repeat(2, 1fr);
     border-left: 0;
     border-top: 1px solid var(--line);
+  }
+
+  .raster-step {
+    min-width: 0;
+    padding: 14px 10px;
+    grid-template-columns: 17px minmax(0,1fr);
+    column-gap: 5px;
+    overflow-wrap: anywhere;
   }
 
   .raster-step:nth-child(odd) {
@@ -4183,4 +4211,33 @@ body::selection {
     scroll-behavior: auto !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+.sample-images {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px;
+  margin-top: 32px;
+}
+.sample-images figure { margin: 0; text-align: center; font: 11px/1.35 var(--mono); }
+.sample-images canvas { display: block; width: 100%; height: auto; margin-bottom: 8px; border-radius: 6px; }
+.loss-meter-head label, .loss-meter-head span, .meter-label { font-size: 11px; }
+#loss-view { font: 600 14px var(--mono); color: inherit; background: white; border: 1px solid var(--line); padding: 8px; border-radius: 4px; }
+.loss-meter-card .meter-label strong { margin-left: 8px; font-size: 14px; }
+.loss-meter-card .code-note { font-size: 13px; line-height: 1.6; }
+.loss-meter-card .code-note a { display: block; color: var(--acid); margin-top: 12px; }
+.radio-result { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.radio-result::first-letter { text-transform: uppercase; }
+.radio-rail:has(.is-rejected) .radio-result { color: #aa382c; }
+.radio-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.radio-actions button, .radio-control-group label, .radio-case-copy > code { font-size: 11px; }
+@media (max-width: 500px) { .sample-images { gap: 6px; } .sample-images figure { font-size: 10px; } }
+.radio-readout span, .radio-readout strong, .radio-control-group p,
+.formula-labels, .range-labels, .lambda-control .range-labels, .loss-formula-card .text-button { font-size: 10px; }
+.radio-readout strong { overflow-wrap: anywhere; }
+#loss, #radio, #loop, #slam, #renderer, #cameras { scroll-margin-top: 76px; }
+@media (max-width: 520px) {
+  .loss-formula-card .formula { font-size: clamp(16px,5vw,25px); gap: 5px; }
+  .loss-formula-card .range-labels { font-size: 9px; }
+  .radio-readout > div { padding: 10px 6px; }
 }

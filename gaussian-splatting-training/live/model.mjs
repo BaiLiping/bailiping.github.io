@@ -303,6 +303,7 @@ export function evaluateTraining(state) {
   const gradients = parameterGradient(splats, state.size, state.background, rendered, metrics.pixelGradient);
   return {
     size: state.size, image: rendered.image, target: state.target, splats, gradients,
+    background:state.background, layers:{alpha:rendered.alpha,transmittance:rendered.transmittance},
     iteration: state.iteration, history: state.history, lambda: state.lambda,
     ...metrics,
   };
@@ -340,6 +341,39 @@ export function stepTraining(state, {steps = 1, learnRate = 0.025, train = FULL_
     state.history.push(historyPoint(result));
   }
   return result;
+}
+
+/**
+ * Decompose the loss gradient for one opacity logit. The selected pixel
+ * contributes along one path from that logit to the full-image objective.
+ * SSIM windows overlapping this pixel are already in pixelGradient.
+ */
+export function opacityPath(evaluation, pixelX, pixelY, layer) {
+  const {size, image, target, splats, lambda, pixelGradient, gradients} = evaluation;
+  const {background} = evaluation;
+  if (![pixelX,pixelY,layer].every(Number.isInteger) || pixelX < 0 || pixelY < 0 ||
+      pixelX >= size || pixelY >= size || layer < 0 || layer >= splats.length)
+    throw new RangeError('Select a pixel and layer within this image.');
+  const pixel = pixelY * size + pixelX;
+  const {alpha, transmittance} = evaluation.layers;
+  let tail = Array.from(background);
+  for (let i=splats.length-1;i>layer;i--) {
+    const a=alpha[pixel*splats.length+i];
+    tail=tail.map((c,k)=>a*splats[i].color[k]+(1-a)*c);
+  }
+  const i=pixel*splats.length+layer;
+  const splat=splats[layer];
+  const dAlpha=alpha[i]*(1-splat.opacity);
+  const derivative=splat.color.map((v,k)=>(v-tail[k])*transmittance[i]*dAlpha);
+  let l1=0, ssim=0;
+  derivative.forEach((value,k)=>{
+    const j=3*pixel+k;
+    const direct=(1-lambda)*Math.sign(image[j]-target[j])/image.length;
+    l1+=direct*value;
+    ssim+=(pixelGradient[j]-direct)*value;
+  });
+  const full=gradients[layer*PARAMS_PER_SPLAT+5];
+  return {l1,ssim,selected:l1+ssim,other:full-(l1+ssim),full,derivative};
 }
 
 /** Exact front-to-back contributions at a selected integer pixel coordinate. */

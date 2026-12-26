@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>Gaussian Splatting · Training Labs | Bai Liping</title>
   <meta name="description" content="Computed Gaussian splatting demonstrations: inspect a photometric loss, train anisotropic splats, and resolve a one-view depth ambiguity with a second calibrated camera.">
-  <link rel="stylesheet" href="./styles.css?v=20261105-2">
+  <link rel="stylesheet" href="./styles.css?v=20261226-1">
   <script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embedded');</script>
 </head>
 <body>
@@ -18,6 +18,7 @@
   <nav class="tabs" aria-label="Interactive demonstrations">
     <button type="button" data-lab="training" aria-pressed="true">1 · Fit the image</button>
     <button type="button" data-lab="multiview" aria-pressed="false">2 · Resolve the depth</button>
+    <a class="joint-link" href="./joint.html" target="_top">3 · Joint pose + splats</a>
     <a id="expand" href="./?lab=training" target="_top">Open full lab</a>
   </nav>
   <main class="lab-shell">
@@ -111,6 +112,23 @@
     <div class="pixel-table-wrap"><table class="pixel-table"><thead><tr><th>Layer</th><th>Opacity o</th><th>Footprint g</th><th>α = o · g</th><th>Transmittance T</th><th>Weight Tα</th><th>RGB contribution</th></tr></thead><tbody id="pixel-rows"></tbody></table></div>
     <div class="pixel-summary"><p><span>Rendered RGB</span><strong id="pixel-rendered">—</strong></p><p><span>Target RGB</span><strong id="pixel-target">—</strong></p><p><span>∂L / ∂RGB at this pixel</span><strong id="pixel-gradient">—</strong></p></div>
     <p class="inspector-note">The background uses the transmittance left after every splat. The RGB gradient includes the L1 term and all overlapping SSIM windows. It is the signal passed back through the compositing calculation.</p>
+    <div class="opacity-path">
+      <div class="inspector-heading">
+        <h3>Does this pixel agree with the whole image?</h3>
+        <label for="gradient-layer">Follow the opacity of
+          <select id="gradient-layer"><option value="0">Splat 1</option><option value="1">Splat 2</option><option value="2">Splat 3</option><option value="3">Splat 4</option><option value="4">Splat 5</option></select>
+        </label>
+      </div>
+      <p>Each value is a contribution to the loss derivative with respect to the selected splat’s opacity logit. Both loss terms include their weights. The first two columns sum to the third, and adding the other pixels gives the final derivative.</p>
+      <dl>
+        <div><dt>Pixel · L1</dt><dd id="path-l1">—</dd></div>
+        <div><dt>Pixel · 1 − SSIM</dt><dd id="path-ssim">—</dd></div>
+        <div><dt>Selected pixel</dt><dd id="path-selected">—</dd></div>
+        <div><dt>Other pixels</dt><dd id="path-other">—</dd></div>
+        <div><dt>Whole image</dt><dd id="path-full">—</dd></div>
+      </dl>
+      <p id="path-meaning"></p>
+    </div>
   </section>
   <section class="explanation" id="training-explanation">
     <h2>What is learning here?</h2>
@@ -135,7 +153,7 @@
     <p class="numerical-note"><strong>Demo-specific numerical settings.</strong> Adam uses rate 0.035 / (1 + t / 100), with center coordinates bounded to [−0.1, 1.1]. In the one-camera case, z and its optimizer momentum remain fixed because z has no effect on that image. Switching cameras preserves the estimated center.</p>
   </section>
   <footer><a href="../" target="_top">Gaussian Splatting · Slides</a><a href="https://arxiv.org/abs/2308.04079" target="_top">Original paper</a><a href="https://github.com/graphdeco-inria/gaussian-splatting" target="_top">Reference implementation</a><a href="./model.mjs" target="_top">Inspect the numerical model</a></footer>
-  <script type="module" src="./app.mjs?v=20261105-2"></script>
+  <script type="module" src="./app.mjs?v=20261226-1"></script>
   <script src="../../assets/bento-inline-frame.js"></script>
 </body>
 </html>

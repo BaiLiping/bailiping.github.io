@@ -6923,7 +6923,7 @@
     "S"
    ],
    "lessonTitle": "Move one coefficient. Watch its exact support.",
-   "lessonSubtitle": "The lower plot shows real basis functions—not a schematic with invented connections.",
+   "lessonSubtitle": "Compare the selected basis weight with the resulting change in position.",
    "elements": [
     {
      "id": "eyebrow",
@@ -6970,7 +6970,7 @@
      "h": 42,
      "rotation": 0,
      "opacity": 1,
-     "html": "The lower plot shows real basis functions—not a schematic with invented connections.",
+     "html": "Compare the selected basis weight with the resulting change in position.",
      "fontSize": 16,
      "fontFamily": "Inter,Arial,sans-serif",
      "fontWeight": 400,
@@ -7036,7 +7036,7 @@
      "h": 399,
      "rotation": 0,
      "opacity": 1,
-     "html": "\u003cp>Switch linear/cubic. Select a coefficient, move it, and slide the query across a knot. Watch the active-index list.\u003c/p>\u003cp>\u003cb>Default-state snapshot\u003c/b>\u003c/p>\u003cp>Move one coefficient: only its support interval changes. At most degree + 1 bases are nonzero; fewer may be active at a knot. Endpoint derivatives are one-sided.\u003c/p>",
+     "html": "\u003cp>Switch linear/cubic. Select a coefficient, move it, and slide the query across a knot. Watch the active-index list.\u003c/p>\u003cp>\u003cb>Default-state snapshot\u003c/b>\u003c/p>\u003cp>A coefficient only affects its support interval. At a linear spline knot the two slopes can differ. The lab reports the right slope, or the left slope at the end.\u003c/p>",
      "fontSize": 15,
      "fontFamily": "Inter,Arial,sans-serif",
      "fontWeight": 400,
@@ -9180,7 +9180,7 @@
      "h": 376,
      "rotation": 0,
      "opacity": 1,
-     "html": "\u003cp>Random walk covariance:\u003c/p>\u003cspan class=\"math-tex math-display\">\\[k(s,t)=1+q\\min(s,t)\\]\u003c/span>\u003cp>CV position covariance, with \u003cspan class=\"math-tex math-inline\">\\(m=\\min(s,t),\\ M=\\max(s,t)\\)\u003c/span>:\u003c/p>\u003cspan class=\"math-tex math-display\">\\[k(s,t)=1+st+q\\left(\\frac{m^2M}{2}-\\frac{m^3}{6}\\right)\\]\u003c/span>\u003cp>A separate dense conditioning calculation verifies the mean and variance at arbitrary query times.\u003c/p>",
+     "html": "\u003cp>Random walk covariance:\u003c/p>\u003cspan class=\"math-tex math-display\">\\[k(s,t)=1+q\\min(s,t)\\]\u003c/span>\u003cp>CV position covariance, with \u003cspan class=\"math-tex math-inline\">\\(m=\\min(s,t),\\ M=\\max(s,t)\\)\u003c/span>:\u003c/p>\u003cspan class=\"math-tex math-display\">\\[k(s,t)=1+st+q\\left(\\frac{m^2M}{2}-\\frac{m^3}{6}\\right)\\]\u003c/span>\u003cp>The lab independently conditions this kernel and reports both numerical differences at the chosen time.\u003c/p>",
      "fontSize": 18,
      "fontFamily": "Inter,Arial,sans-serif",
      "fontWeight": 400,
@@ -9417,7 +9417,7 @@
      "h": 399,
      "rotation": 0,
      "opacity": 1,
-     "html": "\u003cp>Compare random walk and CV. Move the query between observations. Toggle information/covariance and inspect all three variance readouts.\u003c/p>\u003cp>\u003cb>Default-state snapshot\u003c/b>\u003c/p>\u003cp>The exact model includes every measurement time in the Markov chain. Querying adds the conditional bridge variance. Switch information/covariance: sparse precision does not mean sparse covariance.\u003c/p>",
+     "html": "\u003cp>Compare random walk and CV. Move the query between observations. Toggle information/covariance and inspect all three variance readouts.\u003c/p>\u003cp>\u003cb>Default-state snapshot\u003c/b>\u003c/p>\u003cp>Dense kernel check · absolute differences in mean 6.2e-15 m and variance 2.1e-15 m². A new measurement would add 0.0400 m² of noise.\u003c/p>",
      "fontSize": 15,
      "fontFamily": "Inter,Arial,sans-serif",
      "fontWeight": 400,
@@ -10197,7 +10197,7 @@
      "h": 376,
      "rotation": 0,
      "opacity": 1,
-     "html": "\u003cspan class=\"math-tex math-display\">\\[\\Omega_i=\\operatorname{Log}(T_{i-1}^{-1}T_i)\\]\u003c/span>\u003cspan class=\"math-tex math-display\">\\[T(t)=T_0\\prod_{i=1}^{n-1}\\operatorname{Exp}(\\beta_i(t)\\Omega_i)\\]\u003c/span>\u003cp>Multiply in increasing \u003cspan class=\"math-tex math-inline\">\\(i\\)\u003c/span> order. In 3D, changing that order changes the path.\u003c/p>\u003cp>Before the active support, completed products telescope. A local degree-\u003cspan class=\"math-tex math-inline\">\\(d\\)\u003c/span> segment uses at most \u003cspan class=\"math-tex math-inline\">\\(d+1\\)\u003c/span> neighboring control poses.\u003c/p>",
+     "html": "\u003cspan class=\"math-tex math-display\">\\[\\Omega_i=\\operatorname{Log}(T_{i-1}^{-1}T_i)\\]\u003c/span>\u003cspan class=\"math-tex math-display\">\\[T(t)=T_0\\prod_{i=1}^{n-1}\\operatorname{Exp}(\\beta_i(t)\\Omega_i)\\]\u003c/span>\u003cp>Multiply in increasing \u003cspan class=\"math-tex math-inline\">\\(i\\)\u003c/span> order. In 3D, changing that order can change the path.\u003c/p>\u003cp>Before the active support, completed products telescope. A local degree-\u003cspan class=\"math-tex math-inline\">\\(d\\)\u003c/span> segment uses at most \u003cspan class=\"math-tex math-inline\">\\(d+1\\)\u003c/span> neighboring control poses.\u003c/p>",
      "fontSize": 17,
      "fontFamily": "Inter,Arial,sans-serif",
      "fontWeight": 400,
@@ -10321,8 +10321,8 @@
     "L",
     "H"
    ],
-   "lessonTitle": "There are two distinct issues: validity and the chosen path.",
-   "lessonSubtitle": "A different valid trajectory is not automatically a mathematical error.",
+   "lessonTitle": "Which interpolated frames preserve lengths?",
+   "lessonSubtitle": "Two valid motion models can follow different paths between the same endpoints.",
    "elements": [
     {
      "id": "eyebrow",
@@ -10351,7 +10351,7 @@
      "h": 53,
      "rotation": 0,
      "opacity": 1,
-     "html": "There are two distinct issues: validity and the chosen path.",
+     "html": "Which interpolated frames preserve lengths?",
      "fontSize": 35,
      "fontFamily": "Georgia,'Times New Roman',serif",
      "fontWeight": 700,
@@ -10369,7 +10369,7 @@
      "h": 42,
      "rotation": 0,
      "opacity": 1,
-     "html": "A different valid trajectory is not automatically a mathematical error.",
+     "html": "Two valid motion models can follow different paths between the same endpoints.",
      "fontSize": 16,
      "fontFamily": "Inter,Arial,sans-serif",
      "fontWeight": 400,
@@ -10402,7 +10402,7 @@
      "h": 26,
      "rotation": 0,
      "opacity": 1,
-     "html": "INVALID IN GENERAL",
+     "html": "WHY THE BLEND SHRINKS",
      "fontSize": 12,
      "fontFamily": "Consolas,monospace",
      "fontWeight": 700,
@@ -10420,7 +10420,7 @@
      "h": 376,
      "rotation": 0,
      "opacity": 1,
-     "html": "\u003cspan class=\"math-tex math-display\">\\[\\widetilde T(u)=(1-u)T_0+uT_1\\]\u003c/span>\u003cp>The rotation block can shrink or become singular.\u003c/p>\u003cp>Between 0° and 180° in 2D, its midpoint rotation block is the zero matrix.\u003c/p>",
+     "html": "\u003cspan class=\"math-tex math-display\">\\[B(u)=(1-u)I+uR(\\theta)\\]\u003c/span>\u003cp>In the plane, each unit axis has squared length\u003c/p>\u003cspan class=\"math-tex math-display\">\\[\\det B(u)=1-4u(1-u)\\sin^2(\\theta/2)\\]\u003c/span>\u003cp>At the midpoint of a 120° turn, both axes shrink to half length. For a 180° turn the midpoint block vanishes.\u003c/p>",
      "fontSize": 18,
      "fontFamily": "Inter,Arial,sans-serif",
      "fontWeight": 400,
@@ -10590,7 +10590,7 @@
    "id": "pose-live",
    "background": "#F5F3ED",
    "transition": "none",
-   "notes": "The start pose is the identity; the end translation is (2, 1) meters. The rotation angle is adjustable. The teal origin traces the constant-twist trajectory; the blue origin follows a straight translation. The coral entrywise blend shares that translation but has an invalid rotation block in general. At fraction zero and one all methods meet their endpoints. The example uses a selected principal planar Log branch, not a globally unique interpolation through all possible rotations.",
+   "notes": "The start pose is the identity; the end translation is (2, 1) meters. The rotation angle is adjustable. The teal origin traces the constant-twist trajectory; the blue origin follows a straight translation. The entrywise blend shares that translation. Its two axes remain orthogonal and have equal length, but generally shrink. The inset separates its rotation block from the split model so neither hides the other. At fraction zero and one all methods meet their endpoints. The example uses a selected principal planar Log branch, not a globally unique interpolation through all possible rotations.",
    "sources": [
     "L"
    ],
@@ -10708,7 +10708,7 @@
      "h": 399,
      "rotation": 0,
      "opacity": 1,
-     "html": "\u003cp>Press “180° halfway.” Watch the coral frame collapse while the two valid frames remain full-sized. Then vary the interpolation fraction.\u003c/p>\u003cp>\u003cb>Default-state snapshot\u003c/b>\u003c/p>\u003cp>Neither valid model is universally best. Constant-twist SE(2) interpolation is not generally a straight translation; linear blending of rotation-matrix entries is not a valid pose model.\u003c/p>",
+     "html": "\u003cp>At 120° halfway, check the axis length. Press “180° halfway” to collapse the coral frame, then change the fraction.\u003c/p>\u003cp>\u003cb>Default-state snapshot\u003c/b>\u003c/p>\u003cp>Both valid models preserve unit axes. The raw blend shares the blue translation. Its rotation block can shrink, as the two unit circles on the right show.\u003c/p>",
      "fontSize": 15,
      "fontFamily": "Inter,Arial,sans-serif",
      "fontWeight": 400,
@@ -11145,7 +11145,7 @@
      "h": 26,
      "rotation": 0,
      "opacity": 1,
-     "html": "RIGHT-TRIVIALIZED LOCAL CHART",
+     "html": "BODY COORDINATES AT THE LEFT ENDPOINT",
      "fontSize": 12,
      "fontFamily": "Consolas,monospace",
      "fontWeight": 700,
@@ -13542,7 +13542,7 @@
         }
       };
     </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
+    <script defer src="../mpc-detection-to-bounce-count-slides/assets/vendor/mathjax-3.2.2-tex-svg-full.js"></script>
     <script defer src="../assets/mathjax-dynamic.js?v=2"></script>
   <style id="asr-math-layout">
 .bento-slide .math-display{height:auto!important;min-height:0;margin:.4em 0;}
@@ -13764,5 +13764,5 @@
   linkCategory();
 })();
 </script>
-</body>
+<script data-bento-print src="../radar-slam/print.js"></script></body>
 </html>

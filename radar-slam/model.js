@@ -24,7 +24,9 @@ function alignPairs(pairs){
  for(const p of pairs){sw+=p.w;px+=p.w*p.p[0];py+=p.w*p.p[1];qx+=p.w*p.q[0];qy+=p.w*p.q[1];}
  px/=sw;py/=sw;qx/=sw;qy/=sw;
  let c=0,s=0,spread=0;for(const p of pairs){const x=p.p[0]-px,y=p.p[1]-py,u=p.q[0]-qx,v=p.q[1]-qy;c+=p.w*(x*u+y*v);s+=p.w*(x*v-y*u);spread+=p.w*(x*x+y*y);}
- if(spread<1e-10)return null;
+ // Repeated matches to one target or cancelling cross-covariance leave
+ // rotation undefined even when the source points have spatial spread.
+ if(spread<1e-10||Math.hypot(s,c)<1e-10)return null;
  const a=Math.atan2(s,c),co=Math.cos(a),si=Math.sin(a);
  return [qx-co*px+si*py,qy-si*px-co*py,a];
 }
@@ -38,13 +40,23 @@ function makeMission(biasDeg=.35){
  const r=rng(429),world=[];
  for(let i=0;i<95;i++)world.push([-13+26*r(),-5+26*r()]);
  const truth=[],scans=[],poses=[[0,0,0]],edges=[],quality=[0],accepted=[];const N=48;
+ let prediction=[.8,0,.08];
  for(let k=0;k<=N;k++){
   const a=TAU*k/N,t=[8*Math.sin(a),8*(1-Math.cos(a)),wrap(a)];truth.push(t);
   const r=rng(1000+k),scan=[];
   for(const p of world){const q=transform(inverse(t),p),d=Math.hypot(...q);if(d<15&&d>1&&r()>.12){const rr=d+.06*normal(r),aa=Math.atan2(q[1],q[0])+rad(.17)*normal(r);scan.push([rr*Math.cos(aa),rr*Math.sin(aa)]);}}
   for(let j=0;j<3;j++)scan.push([26*r()-13,26*r()-13]);
   scans.push(scan);
-  if(k){const last=edges.at(-1),initial=last?last.z:[.8,0,.08];const fit=icp(scan,scans[k-1],initial,40,1.7,true);const z=fit.t.slice();z[2]=wrap(z[2]+rad(biasDeg));edges.push({i:k-1,j:k,z,sigma:[.12,.12,rad(1.8)],loop:false});poses.push(compose(poses.at(-1),z));quality.push(fit.rmse);accepted.push(new Set(fit.pairs.filter(p=>p.d<.45).map(p=>p.i)));}else accepted.push(new Set(scan.map((_,i)=>i)));
+  if(k){
+   // Fit the same pairs in both experiments. Add the controlled bias only
+   // to the measured edge, never to the next scan match's initial guess.
+   const fit=icp(scan,scans[k-1],prediction,40,1.7,true);
+   prediction=fit.t;
+   const z=fit.t.slice();z[2]=wrap(z[2]+rad(biasDeg));
+   edges.push({i:k-1,j:k,z,sigma:[.12,.12,rad(1.8)],loop:false});
+   poses.push(compose(poses.at(-1),z));quality.push(fit.rmse);
+   accepted.push(new Set(fit.pairs.filter(p=>p.d<.45).map(p=>p.i)));
+  }else accepted.push(new Set(scan.map((_,i)=>i)));
  }
  // This teaching example supplies candidate (0,N). It does not implement place retrieval.
  const loop=icp(scans[N],scans[0],[0,0,0],50,2,true);
@@ -67,11 +79,22 @@ function rangeSpectrum(BGHz=.45,separation=.45,hann=true){
 }
 function cfar(exponent=3,edge=false,seed=12){
  const r=rng(seed),n=128,guard=2,train=8,N=2*train,alpha=N*(Math.pow(10**(-exponent),-1/N)-1),power=[];
- for(let i=0;i<n;i++)power.push(-Math.log(Math.max(r(),1e-12))*(edge&&i>=74?7:1));
+ const background=Array.from({length:n},(_,i)=>edge&&i>=74?7:1);
+ for(let i=0;i<n;i++)power.push(-Math.log(Math.max(r(),1e-12))*background[i]);
  const targets=[32,62,103];[24,12,33].forEach((p,i)=>power[targets[i]]+=p);
- const thresholds=Array(n).fill(null),hits=[];
- for(let k=guard+train;k<n-guard-train;k++){let sum=0;for(let j=guard+1;j<=guard+train;j++)sum+=power[k-j]+power[k+j];thresholds[k]=alpha*sum/N;if(power[k]>thresholds[k])hits.push(k);}
- return {power,thresholds,hits,targets,alpha};
+ const thresholds=Array(n).fill(null),noisePfa=Array(n).fill(null),hits=[];
+ for(let k=guard+train;k<n-guard-train;k++){
+  // Under H0, condition on the training powers and integrate the exponential
+  // CUT tail over independent reference cells. Exclude all injected targets.
+  let sum=0,pfa=1;
+  for(let j=guard+1;j<=guard+train;j++)for(const ref of [k-j,k+j]){
+   sum+=power[ref];
+   pfa/=1+alpha*background[ref]/(N*background[k]);
+  }
+  thresholds[k]=alpha*sum/N;noisePfa[k]=pfa;
+  if(power[k]>thresholds[k])hits.push(k);
+ }
+ return {power,thresholds,hits,targets,alpha,noisePfa};
 }
 function fitVelocity(data,indices=null){
  const set=indices||data.map((_,i)=>i);let a=0,b=0,c=0,d=0,e=0;
@@ -82,7 +105,11 @@ function fitVelocity(data,indices=null){
 }
 function velocity(vx=4,vy=1,movers=.25,aperture=130,robust=true){
  const r=rng(919),data=[];
- for(let i=0;i<80;i++){const a=rad(aperture)*((i+.4)/80-.5),moving=r()<movers;data.push({a,d:-vx*Math.cos(a)-vy*Math.sin(a)+.09*normal(r)+(moving?2.2+2*r():0),moving});}
+ for(let i=0;i<80;i++){
+  // Consume the same random draws regardless of the moving-return probability.
+  const a=rad(aperture)*((i+.5)/80-.5),moving=r()<movers,noise=.09*normal(r),offset=2.2+2*r();
+  data.push({a,d:-vx*Math.cos(a)-vy*Math.sin(a)+noise+(moving?offset:0),moving});
+ }
  let inliers=data.map((_,i)=>i);
  if(robust){let best=[],err=Infinity;for(let n=0;n<220;n++){const i=Math.floor(r()*80),j=Math.floor(r()*80);if(i===j)continue;const f=fitVelocity(data,[i,j]);if(!Number.isFinite(f.v[0]))continue;const ids=[],res=[];data.forEach((p,k)=>{const e=Math.abs(p.d+f.v[0]*Math.cos(p.a)+f.v[1]*Math.sin(p.a));if(e<.28){ids.push(k);res.push(e);}});const cost=res.reduce((s,e)=>s+e*e,0);if(ids.length>best.length||(ids.length===best.length&&cost<err)){best=ids;err=cost;}}
  if(best.length>=3)inliers=best;
@@ -91,7 +118,12 @@ function velocity(vx=4,vy=1,movers=.25,aperture=130,robust=true){
 }
 function residual(a,b,z){const c=Math.cos(a[2]),s=Math.sin(a[2]),dx=b[0]-a[0],dy=b[1]-a[1];return [c*dx+s*dy-z[0],-s*dx+c*dy-z[1],wrap(b[2]-a[2]-z[2])];}
 function graphEdges(m,sigma=.12,falseLoop=false){return [...m.edges,{i:0,j:m.N,z:falseLoop?[4,-3,rad(24)]:m.loop.t.slice(),sigma:[sigma,sigma,rad(1.2)],loop:true}];}
-function graphCost(poses,edges,robust=false){let cost=0;for(const e of edges){const r=residual(poses[e.i],poses[e.j],e.z),norm=Math.hypot(...r.map((x,k)=>x/e.sigma[k]));cost+=robust&&e.loop&&norm>3?3*norm-4.5:.5*norm*norm;}return cost;}
+function edgeStats(poses,e,robust=false){
+ const r=residual(poses[e.i],poses[e.j],e.z),norm=Math.hypot(...r.map((x,k)=>x/e.sigma[k]));
+ const clipped=robust&&e.loop&&norm>3;
+ return {r,norm,weight:clipped?3/norm:1,cost:clipped?3*norm-4.5:.5*norm*norm};
+}
+function graphCost(poses,edges,robust=false){return edges.reduce((total,e)=>total+edgeStats(poses,e,robust).cost,0);}
 function solveLinear(A,b){
  const n=b.length,M=A.map((row,i)=>[...row,b[i]]);
  for(let k=0;k<n;k++){let p=k;for(let i=k+1;i<n;i++)if(Math.abs(M[i][k])>Math.abs(M[p][k]))p=i;if(Math.abs(M[p][k])<1e-14)return null;[M[p],M[k]]=[M[k],M[p]];for(let i=k+1;i<n;i++){const f=M[i][k]/M[k][k];if(!f)continue;for(let j=k;j<=n;j++)M[i][j]-=f*M[k][j];}}
@@ -99,7 +131,7 @@ function solveLinear(A,b){
 }
 function graphStep(poses,edges,robust=false){
  const n=(poses.length-1)*3,H=Array.from({length:n},()=>Array(n).fill(0)),g=Array(n).fill(0);
- for(const e of edges){const a=poses[e.i],b=poses[e.j],c=Math.cos(a[2]),s=Math.sin(a[2]),dx=b[0]-a[0],dy=b[1]-a[1],r=residual(a,b,e.z),norm=Math.hypot(...r.map((v,k)=>v/e.sigma[k])),w=robust&&e.loop?Math.min(1,3/Math.max(norm,1e-12)):1;
+ for(const e of edges){const a=poses[e.i],b=poses[e.j],c=Math.cos(a[2]),s=Math.sin(a[2]),dx=b[0]-a[0],dy=b[1]-a[1],{r,weight:w}=edgeStats(poses,e,robust);
  const A=[[-c,-s,-s*dx+c*dy],[s,-c,-c*dx-s*dy],[0,0,-1]],B=[[c,s,0],[-s,c,0],[0,0,1]],blocks=[[e.i,A],[e.j,B]].filter(x=>x[0]>0);
  for(let row=0;row<3;row++){const weight=w/(e.sigma[row]**2),items=[];for(const [node,J]of blocks)for(let k=0;k<3;k++)items.push([(node-1)*3+k,J[row][k]]);for(const [i,x]of items){g[i]+=weight*x*r[row];for(const [j,y]of items)H[i][j]+=weight*x*y;}}
  }
@@ -107,6 +139,6 @@ function graphStep(poses,edges,robust=false){
  for(const lambda of [1e-5,.001,.1,10,1000]){const A=H.map((row,i)=>row.map((v,j)=>v+(i===j?lambda*Math.max(1,H[i][i]):0))),d=solveLinear(A,g.map(x=>-x));if(!d)continue;const trial=poses.map((p,i)=>i?[p[0]+d[(i-1)*3],p[1]+d[(i-1)*3+1],wrap(p[2]+d[(i-1)*3+2])]:p.slice()),cost=graphCost(trial,edges,robust);if(cost<=old+1e-10)return {poses:trial,cost,old,lambda,accepted:true,step:Math.hypot(...d)};}
  return {poses,cost:old,old,lambda:0,accepted:false,step:0};
 }
-const api={rad,deg,wrap,rng,normal,transform,inverse,compose,relative,associate,alignPairs,icp,makeMission,makeICP,rangeSpectrum,cfar,velocity,residual,graphEdges,graphCost,graphStep};
+const api={rad,deg,wrap,rng,normal,transform,inverse,compose,relative,associate,alignPairs,icp,makeMission,makeICP,rangeSpectrum,cfar,velocity,residual,graphEdges,edgeStats,graphCost,graphStep};
 if(typeof module!=='undefined')module.exports=api;root.RadarModel=api;
 })(typeof window!=='undefined'?window:globalThis);

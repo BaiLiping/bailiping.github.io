@@ -16,7 +16,7 @@ function axes(c,box,bounds,xlabel,ylabel,equal=false){
  function pose(t,color=C.green){clip(()=>{const xx=X(t[0]),yy=Y(t[1]),a=-t[2];c.save();c.translate(xx,yy);c.rotate(a);c.fillStyle=color;c.beginPath();c.moveTo(10,0);c.lineTo(-6,-5);c.lineTo(-3,0);c.lineTo(-6,5);c.closePath();c.fill();c.restore();});}
  return {X,Y,line,dot,pose,clip,bounds:[xmin,xmax,ymin,ymax]};
 }
-function pairBoxes(w,h){return w<500?[{x:43,y:28,w:w-61,h:190},{x:43,y:290,w:w-61,h:225}]:[{x:42,y:31,w:w/2-61,h:h-82},{x:w/2+34,y:31,w:w/2-51,h:h-82}];}
+function pairBoxes(w,h){return w<500&&h>=555?[{x:43,y:28,w:w-61,h:205},{x:43,y:307,w:w-61,h:205}]:[{x:42,y:31,w:w/2-61,h:h-82},{x:w/2+42,y:31,w:w/2-61,h:h-82}];}
 function drawMapped(plot,mission,poses,last,step=1){for(let k=0;k<=last;k+=step){mission.scans[k].forEach((q,j)=>{if(mission.accepted[k].has(j))plot.dot(M.transform(poses[k],q),'#78a286',1.15);});}}
 window.RadarRender={C,text,axes,pairBoxes,drawMapped};
 })();

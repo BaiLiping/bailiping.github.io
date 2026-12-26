@@ -1,5 +1,5 @@
 import {withAuthoring} from '../scripts/authoring-build.mjs';
-import {readFileSync,writeFileSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
@@ -17,6 +17,12 @@ for(const s of deck.slides){
  }
 }
 for(const e of inlineLiveMap){
+ const slide=deck.slides[e.slideIndex];
+ const mount=slide.elements.find(e=>e.id==='live-demo-mount');
+ assert.deepEqual(e.bounds,{x:mount.x,y:mount.y,width:mount.w,height:mount.h});
+ const fallback=slide.elements.find(e=>e.id==='fallback');
+ assert.ok(fallback && existsSync(resolve(here,fallback.src)), 'Missing lab preview');
+
  assert.ok(ids.includes(e.slide)&&ids.includes(e.introSlide));
  assert.equal(ids.indexOf(e.slide),e.slideIndex);
  assert.equal(ids.indexOf(e.introSlide),e.slideIndex-1);
@@ -30,7 +36,7 @@ html=html.replace(/<meta name="description"[^>]*>\s*/,'');
 html=html.replace('./assets/vendor/mathjax-3.2.2-tex-svg-full.js','../mpc-detection-to-bounce-count-slides/assets/vendor/mathjax-3.2.2-tex-svg-full.js');
 const routes=Object.fromEntries(deck.slides.map((s,i)=>[s.id,i]));
 html=html.replace('</head>',`<meta name="description" content="${deck.slides.length} interactive Bento slides and ${inlineLiveMap.length} live experiments explaining radio Cramér–Rao bounds, analog BS/UE beam sweeping, 100 by 32 beams and one pilot symbol per pair, unknown channels, receiver clock bias, AoA, AoD and path gain.">
-<meta name="radio-crb-revision" content="2026-09-29-analog-beam-sweep">
+<meta name="radio-crb-revision" content="2026-12-26-analog-beam-sweep">
 <style id="radio-crb-layout">
 .bento-slide .math-display{height:auto!important;min-height:0;margin:.6em 0;line-height:1.1}
 .bento-slide .math-display:first-child{margin-top:.1em}
@@ -41,7 +47,7 @@ html=html.replace('</head>',`<meta name="description" content="${deck.slides.len
 </style>
 <script>(()=>{const routes=${JSON.stringify(routes)};function route(){let r;try{r=decodeURIComponent(location.hash.replace(/^#\\/?/,''));}catch{return;}if(Object.hasOwn(routes,r))history.replaceState(null,'',location.pathname+location.search+'#/'+routes[r]);}addEventListener('hashchange',route);route();})();</script>
 </head>`);
-writeFileSync(resolve(here,'index.html'),withAuthoring(html, import.meta.url));
+writeFileSync(resolve(here,'index.html'),withAuthoring(html, import.meta.url, {printSlides:true}));
 writeFileSync(resolve(here,'deck.json'),JSON.stringify(deck,null,2)+'\n');
 writeFileSync(resolve(here,'live-demos.json'),JSON.stringify(inlineLiveMap,null,2)+'\n');
 console.log(`Built ${deck.slides.length} slides and ${inlineLiveMap.length} live labs.`);

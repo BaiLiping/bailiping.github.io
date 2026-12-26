@@ -27,6 +27,29 @@ test('opaque first intersection fully occludes following splats',()=>{
   const r=compositeHits([{range:3,alpha:1},{range:9,alpha:0.9}]);near(r.depth,3);near(r.opacity,1);near(r.hits[1].weight,0);
   const empty=renderRay([-1,0,0],[front]);near(empty.depth,0);near(empty.opacity,0);assert.equal(empty.expectedDepth,null);
 });
+test('default ray and the slide example distinguish accumulated and conditional ranges',()=>{
+  const scene=makeRenderScene(),image=rangeImage(scene,{width:72,height:32});
+  const angles=pixelAngles(image,36,16),hit=renderRay(sphericalRay(angles.azimuth*DEG,angles.elevation*DEG),scene);
+  assert.equal(hit.depth.toFixed(2),'5.36');
+  assert.equal(hit.expectedDepth.toFixed(2),'5.47');
+  near(hit.hits.reduce((sum,h)=>sum+h.contribution,0),hit.depth);
+  near(hit.opacity+hit.transmission,1);
+  const two=compositeHits([{range:4,alpha:.75},{range:8,alpha:.50}]);
+  near(two.depth,4);near(two.opacity,.875);near(two.expectedDepth,4/.875);
+});
+test('a translation probe measures actual changes in signed point-to-line residuals',()=>{
+  for(const kind of ['corner','corridor']){
+    const map=makeMap(kind),scan=makeScan(map,{noise:0});
+    const current=evaluateRegistration(scan,map,[0,0,0]),shifted=evaluateRegistration(scan,map,[.25,0,0]);
+    const change=Math.sqrt(current.matches.reduce((s,m,i)=>s+(m.residual-shifted.matches[i].residual)**2,0)/current.count);
+    near(.25*current.rmsNormalX,change);
+    near(change,kind==='corridor'?0:.25/Math.sqrt(3));
+  }
+});
+test('a pose with no associations cannot report a successful update',()=>{
+  const map=makeMap(),scan=makeScan(map),step=registerStep(scan,map,[50,50,0]);
+  assert.equal(step.accepted,false);assert.equal(step.before.rmsNormalX,null);
+});
 test('a selected cell identifies the same ray and range at either teaching resolution',()=>{
   for(const [width,height] of [[72,32],[144,64]]) {
     const scene=makeRenderScene(), image=rangeImage(scene,{width,height,yaw:17});

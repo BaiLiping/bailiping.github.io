@@ -6,7 +6,7 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.RadioAnalogCRB=factory();})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const pi=Math.PI,rad=pi/180;
-const defaults={nty:24,ntz:16,nry:8,nrz:4,bsAz:10,bsEl:10,ueAz:8,ueEl:4,azMin:-60,azMax:60,elMin:-30,elMax:30,K:3300,BMHz:400,fcGHz:27.2,spacing:.5,powerDbm:30,nfDb:9,lossDb:120,rxAz:-20,rxEl:10,txAz:15,txEl:5,schedule:'full'};
+const defaults={nty:24,ntz:16,nry:8,nrz:4,bsAz:10,bsEl:10,ueAz:8,ueEl:4,azMin:-60,azMax:60,elMin:-30,elMax:30,K:3300,BMHz:400,fcGHz:27.2,spacing:.5,powerDbm:30,nfDb:9,lossDb:120,rxAz:-20,rxEl:10,txAz:15,txEl:5,schedule:'full',resource:'power',energyMj:26.4};
 const labels=['Apparent delay','AoA azimuth','AoA elevation','AoD azimuth','AoD elevation','Effective attenuation','Reference phase'];
 const units=['ns','deg','deg','deg','deg','dB','rad'];
 const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
@@ -22,6 +22,8 @@ function config(input={}){
  if(c.nty*c.ntz>2048||c.nry*c.nrz>2048||c.bsAz*c.bsEl>1000||c.ueAz*c.ueEl>1000||c.K>100000)throw new Error('Configuration exceeds the teaching calculator size limit.');
  if(c.BMHz<=0||c.fcGHz<=0||c.spacing<=0)throw new Error('Bandwidth, carrier and spacing must be positive.');
  if(c.azMin>c.azMax||c.elMin>c.elMax||c.elMin<-90||c.elMax>90)throw new Error('Invalid beam coverage.');
+ if(Math.abs(c.rxEl)>90||Math.abs(c.txEl)>90)throw new Error('Path elevations must lie between −90° and 90°.');
+ if(!['power','energy'].includes(c.resource)||c.energyMj<=0)throw new Error('Choose a resource and a positive sweep energy.');
  if(!['full','fixed','bs-only','ue-only'].includes(c.schedule))throw new Error('Unknown beam-pair schedule.');
  return c;
 }
@@ -38,9 +40,15 @@ function steering(ny,nz,az,el,d=.5){
 function response(ny,nz,az,el,beam,d=.5,tx=false){
  const a=steering(ny,nz,az,el,d),b=steering(ny,nz,beam[0],beam[1],d).v,norm=Math.sqrt(ny*nz),out=[];
  for(const vals of [a.v,a.da,a.de]){
-  let re=0,im=0;
-  for(let i=0;i<vals.length;i++){re+=(b[i][0]*vals[i][0]+b[i][1]*vals[i][1])/norm;im+=(b[i][0]*vals[i][1]-b[i][1]*vals[i][0])/norm;}
-  out.push([re,tx?-im:im]);
+  let re=0;
+  for(let i=0;i<vals.length;i++){re+=(b[i][0]*vals[i][0]+b[i][1]*vals[i][1])/norm;}
+  // A centrosymmetric array with the same phase origin for beams and
+  // steering has a real response, including its angular derivatives.
+  // Remove round-off at exact nulls and grazing angles *before* scaling
+  // Fisher columns. Otherwise a 1e-16 derivative can look well determined.
+  const scaleLimit=vals===a.v?1:Math.max(1,pi*d*(ny+nz)*rad);
+  const tolerance=64*Number.EPSILON*norm*scaleLimit;
+  out.push([Math.abs(re)<tolerance?0:re,0]);
  }
  return out;
 }
@@ -68,7 +76,9 @@ function evaluate(input={}){
  const best=v=>v.reduce((j,x,i)=>dot(x[0],x[0])>dot(v[j][0],v[j][0])?i:j,0),bt=best(tr),br=best(rr);
  let pairs=[];for(let m=0;m<bs.length;m++)for(let n=0;n<ue.length;n++)if(c.schedule==='full'||(c.schedule==='fixed'&&m===bt&&n===br)||(c.schedule==='bs-only'&&n===br)||(c.schedule==='ue-only'&&m===bt))pairs.push([m,n]);
  const B=c.BMHz*1e6,df=B/c.K,mean=c.K%2?0:-df/2,beta2=df*df*(c.K*c.K-1)/12,mom=[c.K,c.K*mean,c.K*(beta2+mean*mean)];
- const P=10**((c.powerDbm-30)/10),noise=10**((-174+c.nfDb-30)/10)*df,weight=10**(-c.lossDb/10)*(P/c.K)/noise;
+ const seconds=pairs.length/df;
+ const P=c.resource==='energy' ? c.energyMj*1e-3/seconds : 10**((c.powerDbm-30)/10);
+ const noise=10**((-174+c.nfDb-30)/10)*df,weight=10**(-c.lossDb/10)*(P/c.K)/noise;
  if(!Number.isFinite(weight)||weight<=0)throw new Error('The power/noise configuration is outside numeric range.');
  const J=zeros(7);let energy=0;
  for(const [m,n] of pairs){
@@ -78,7 +88,7 @@ function evaluate(input={}){
  }
  for(let i=0;i<7;i++)for(let j=0;j<i;j++)J[j][i]=J[i][j];
  const result=marginal(J),Gamma=weight*c.K*energy;
- return {...result,J,c,bs,ue,pairs,noise,df,beta:Math.sqrt(beta2),Gamma,snrDb:10*Math.log10(Gamma),symbols:pairs.length,samples:pairs.length*c.K,usefulMs:1000*pairs.length/df,energyJ:P*pairs.length/df,bestPair:[bt,br],labels,units};
+ return {...result,J,c,bs,ue,pairs,noise,df,beta:Math.sqrt(beta2),Gamma,snrDb:10*Math.log10(Gamma),symbols:pairs.length,samples:pairs.length*c.K,usefulMs:1000*pairs.length/df,energyJ:P*seconds,actualPowerDbm:30+10*Math.log10(P),bestPair:[bt,br],labels,units};
 }
 return {defaults,labels,units,config,grid,steering,response,eigenSym,marginal,evaluate};
 });

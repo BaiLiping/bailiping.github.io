@@ -36,3 +36,18 @@ test('Bridge variance is zero at support times, but posterior support variance i
 test('Random-walk bridge has the exact Brownian-bridge variance q a(h-a)/h',()=>{const p=M.posterior('rw',.3,.2);for(const t of [.1,.7,2.4,4.8]){const a=M.queryGP(p,t),[l,r]=a.interval;near(a.bridge,.3*(t-l)*(r-t)/(r-l),1e-12);}});
 test('All seven static figures are deterministic and contain finite geometry',()=>{for(const name of Object.keys(F.defaults)){const a=F.render(name),b=F.render(name);assert.equal(a.svg,b.svg);assert.ok(a.svg.includes('<title>'));assert.ok(!/NaN|Infinity|undefined/.test(a.svg),name);assert.ok(a.metrics.length>=2);}});
 test('All controls at extreme values produce finite figures and metrics',()=>{const cases={tangent:[{theta:-120,delta:-1.2},{theta:120,delta:1.2}],manifold:[{delta:-20,n:24},{delta:20,n:24}],optimize:[{angle:-100,steps:8},{angle:100,steps:8}],adjoint:[{theta:-90,tx:-.5,delta:-60},{theta:90,tx:1.8,delta:60}],spline:[{degree:1,t:0,selected:0,shift:-.8},{degree:3,t:6,selected:8,shift:.8}],gp:[{kind:'rw',q:.05,sigma:.05,t:0,matrix:'info'},{kind:'cv',q:1,sigma:.5,t:6,matrix:'cov'}],pose:[{angle:-175,u:0},{angle:180,u:.5},{angle:180,u:1}]};for(const [name,states] of Object.entries(cases))for(const s of states){const r=F.render(name,s);assert.ok(!/NaN|Infinity|undefined/.test(r.svg),name);assert.ok(!/NaN|Infinity|undefined/.test(JSON.stringify(r.metrics)),name);}});
+test('planar blend axis lengths and determinant match the analytic expression',()=>{
+ for (const degrees of [-175,0,45,120,180]) for(const u of [0,.15,.5,.75,1]){
+  const angle=degrees*rad,r=M.interpolate(angle,u);
+  const squared=1-4*u*(1-u)*Math.sin(angle/2)**2;
+  near(r.blendScale**2,squared);
+  near(M.valid2(r.matrix).det,squared);
+  near(Math.hypot(r.matrix[0][1],r.matrix[1][1])**2,squared);
+ }
+});
+test('live captions reflect the actual query and the selected one-sided slope',()=>{
+ const check=F.render('gp',{kind:'rw',t:3});
+ assert.match(check.caption,/Dense kernel check/);
+ assert.equal(F.render('spline',{degree:1,t:3}).metrics.at(-1)[0],'right slope (m/s)');
+ assert.equal(F.render('spline',{degree:1,t:6}).metrics.at(-1)[0],'left slope (m/s)');
+});

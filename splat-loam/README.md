@@ -51,6 +51,16 @@ uses exactly its center ray in the 3D view and hit table. The 72 × 32 and 144 �
 grids sample a cropped 110° × 48° azimuth–elevation window for teaching; they do
 not prescribe a real sensor's beam pattern.
 
+The selected-ray table lists each positive-opacity patch and its weighted range.
+The strip uses the same front-to-back weights, leaving unassigned transmission
+in gray. Cell (37, 17) on the initial 72 × 32 grid gives 5.36 m accumulated
+range and a 5.47 m conditional mean.
+
+The registration probe holds yaw and assignments fixed while testing an
+additional x translation. It reports the RMS of changes in signed residuals.
+This differs from subtracting two RMS errors. A 25 cm shift gives 14.4 cm
+of RMS change for the aligned corner and zero in this parallel-wall model.
+
 The front-splat count measures forward rays crossing the chosen ellipse
 `u² + v² ≤ 9` (a 3σ contour in normalized tangent coordinates), before opacity
 or visibility weighting. It is not a count of reflected/detected returns. The
@@ -89,3 +99,14 @@ reconstruction comparison and a labeled cover crop; Figure 1 supplies the
 performance overview. These are crops of source figures, not recreated results.
 Existing Bento and bundled-dependency license notices remain intact.
 
+
+### Embedded views and print
+
+The deck reuses `../radar-slam/print.js` to print all 25 slides.
+The printed examples and reading notes use `figures/lab-*.png`, captured at
+the deterministic initial settings. After changing a lab, capture its
+`live/?lab=<name>&embed=1` route at 1136 × 475 CSS pixels after the fonts
+load. The build checks that each fallback and its frame use the same bounds.
+The sandbox includes `allow-same-origin` for local ES-module imports on static
+servers that do not send cross-origin headers. This accounts for the strict
+audit warning. The slides require no top-navigation permission.

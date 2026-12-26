@@ -104,7 +104,7 @@
   "subject": "Analog BS/UE beam-sweeping Fisher information: 100 by 32 beams, one OFDM pilot symbol per pair",
   "company": "bailiping.com",
   "source": "https://bailiping.com/radio-cramer-rao-slides/",
-  "revision": "2026-09-29-analog-beam-sweep"
+  "revision": "2026-12-26-analog-beam-sweep"
  },
  "size": {
   "width": 1280,
@@ -200,7 +200,7 @@
      "y": 142,
      "w": 1088,
      "h": 35,
-     "html": "Analog beam sweeping at the BS and UE · revised 29 September 2026",
+     "html": "How do the sweep schedule and energy budget limit delay and angle precision?",
      "rotation": 0,
      "opacity": 1,
      "fontFamily": "Arial, Helvetica, sans-serif",
@@ -236,7 +236,7 @@
      "y": 350,
      "w": 1088,
      "h": 65,
-     "html": "Known beam weights and pilots. Unknown delay, AoA, AoD, path gain and receiver clock. Retain the complex I/Q after analog combining.",
+     "html": "The base station (BS) and receiver (UE) sweep known beams. Use the complex samples to bound apparent delay, arrival and departure angles, and path gain.",
      "rotation": 0,
      "opacity": 1,
      "fontFamily": "Arial, Helvetica, sans-serif",
@@ -313,7 +313,7 @@
      "align": "left",
      "valign": "top",
      "lineHeight": 1.32,
-     "link": "project-live"
+     "link": "project-codes"
     },
     {
      "id": "tile-2",
@@ -390,7 +390,7 @@
      "y": 604,
      "w": 1088,
      "h": 38,
-     "html": "One symbol means one OFDM symbol at each tested pair—not one symbol for the full sweep.",
+     "html": "One complete sweep uses 3,200 sequential OFDM symbols. The clock bias is part of the apparent delay.",
      "rotation": 0,
      "opacity": 1,
      "fontFamily": "Arial, Helvetica, sans-serif",
@@ -1655,7 +1655,7 @@
      "y": 86,
      "w": 1088,
      "h": 52,
-     "html": "Differentiate the swept mean, not the old pilots",
+     "html": "Differentiate the mean at each beam pair",
      "rotation": 0,
      "opacity": 1,
      "fontFamily": "Georgia, 'Times New Roman', serif",
@@ -1724,7 +1724,7 @@
      "y": 256,
      "w": 488,
      "h": 364,
-     "html": "\u003cspan class=\"math-tex math-display\">\\[J_{ij}=2\\operatorname{Re}\\sum_{(m,n)\\in\\mathcal S}\\sum_k\\frac{(\\partial_i\\mu_{mnk})^*(\\partial_j\\mu_{mnk})}{\\sigma_{mnk}^2}\\]\u003c/span>\u003cspan class=\"math-tex math-display\">\\[\\boldsymbol\\eta=[\\tau^{\\rm a},\\varphi_r,\\epsilon_r,\\varphi_t,\\epsilon_t,\\ell,\\phi]^T\\]\u003c/span>Unknown attenuation and phase are included, not held fixed.",
+     "html": "\u003cspan class=\"math-tex math-display\">\\[J_{ij}=2\\operatorname{Re}\\sum_{(m,n)\\in\\mathcal S}\\sum_k\\frac{(\\partial_i\\mu_{mnk})^*(\\partial_j\\mu_{mnk})}{\\sigma_{mnk}^2}\\]\u003c/span>\u003cspan class=\"math-tex math-display\">\\[\\boldsymbol\\eta=[\\tau^{\\rm a},\\varphi_r,\\epsilon_r,\\varphi_t,\\epsilon_t,\\ell,\\phi]^T\\]\u003c/span>Include the unknown attenuation and reference phase.",
      "rotation": 0,
      "opacity": 1,
      "fontFamily": "Arial, Helvetica, sans-serif",
@@ -1775,7 +1775,7 @@
      "y": 256,
      "w": 488,
      "h": 364,
-     "html": "\u003cspan class=\"math-tex math-display\">\\[\\partial_{q_r}\\mu=s_k\\alpha e^{-j2\\pi f_k\\tau^{\\rm a}}(\\partial_{q_r}r_n)t_m\\]\u003c/span>\u003cspan class=\"math-tex math-display\">\\[\\partial_{q_t}\\mu=s_k\\alpha e^{-j2\\pi f_k\\tau^{\\rm a}}r_n(\\partial_{q_t}t_m)\\]\u003c/span>\u003cspan class=\"math-tex math-display\">\\[\\partial_{\\tau^{\\rm a}}\\mu=-j2\\pi f_k\\mu\\]\u003c/span>Invert the identifiable joint information—not only its diagonal entries.",
+     "html": "\u003cspan class=\"math-tex math-display\">\\[\\partial_{q_r}\\mu=s_k\\alpha e^{-j2\\pi f_k\\tau^{\\rm a}}(\\partial_{q_r}r_n)t_m\\]\u003c/span>\u003cspan class=\"math-tex math-display\">\\[\\partial_{q_t}\\mu=s_k\\alpha e^{-j2\\pi f_k\\tau^{\\rm a}}r_n(\\partial_{q_t}t_m)\\]\u003c/span>\u003cspan class=\"math-tex math-display\">\\[\\partial_{\\tau^{\\rm a}}\\mu=-j2\\pi f_k\\mu\\]\u003c/span>Invert the joint matrix when it has full rank. Otherwise, check each coordinate against the null space.",
      "rotation": 0,
      "opacity": 1,
      "fontFamily": "Arial, Helvetica, sans-serif",
@@ -2067,7 +2067,7 @@
      "y": 256,
      "w": 488,
      "h": 364,
-     "html": "Different known beam responses reveal angle-dependent changes across the schedule.\u003cbr>\u003cbr>\u003cspan class=\"math-tex math-display\">\\[\\operatorname{rank}\\begin{bmatrix}\\operatorname{Re}\\mathbf D\\\\\\operatorname{Im}\\mathbf D\\end{bmatrix}\\]\u003c/span>determines local identifiability.\u003cbr>\u003cbr>\u003cb>No requirement of 384 symbols per pair.\u003c/b> Check the structured Jacobian, not the old time-code rank condition.",
+     "html": "Different known beam responses reveal angle-dependent changes across the schedule.\u003cbr>\u003cbr>\u003cspan class=\"math-tex math-display\">\\[\\operatorname{rank}\\begin{bmatrix}\\operatorname{Re}\\mathbf D\\\\\\operatorname{Im}\\mathbf D\\end{bmatrix}\\]\u003c/span>counts independent first-order directions.\u003cbr>\u003cbr>The default sweep has rank seven. A single fixed pair has rank three.",
      "rotation": 0,
      "opacity": 1,
      "fontFamily": "Arial, Helvetica, sans-serif",
@@ -2238,7 +2238,7 @@
      "y": 142,
      "w": 1088,
      "h": 35,
-     "html": "A 26.4 ms useful sweep must not silently become one simultaneous snapshot.",
+     "html": "The default sweep spans at least 26.4 ms. A moving receiver can change the channel during that time.",
      "rotation": 0,
      "opacity": 1,
      "fontFamily": "Arial, Helvetica, sans-serif",
@@ -2493,7 +2493,7 @@
      "y": 86,
      "w": 1088,
      "h": 52,
-     "html": "An analog beam-sweep bounds calculator",
+     "html": "Which resource stays fixed across sweeps?",
      "rotation": 0,
      "opacity": 1,
      "fontFamily": "Georgia, 'Times New Roman', serif",
@@ -2511,7 +2511,7 @@
      "y": 142,
      "w": 1088,
      "h": 35,
-     "html": "The codebook directions are illustrative; the measured beam weights have not been supplied.",
+     "html": "Use the same ideal codebook and path to isolate the effect of transmit power and energy.",
      "rotation": 0,
      "opacity": 1,
      "fontFamily": "Arial, Helvetica, sans-serif",
@@ -2613,7 +2613,7 @@
      "y": 256,
      "w": 488,
      "h": 364,
-     "html": "Compare the full sweep with one fixed pair, a BS-only sweep, and a UE-only sweep.\u003cbr>\u003cbr>Vary physical aperture independently of beam-grid density.\u003cbr>\u003cbr>Change beam coverage and true path direction.\u003cbr>\u003cbr>Inspect the full Fisher matrix and its rank.",
+     "html": "\u003cb>Fixed power.\u003c/b> At 30 dBm the full sweep uses 26.4 mJ. A shorter schedule spends less energy.\u003cbr>\u003cbr>\u003cb>Fixed energy.\u003c/b> Hold 26.4 mJ across schedules. A shorter sweep now requires higher power.\u003cbr>\u003cbr>Check which angles lose information even when power increases.",
      "rotation": 0,
      "opacity": 1,
      "fontFamily": "Arial, Helvetica, sans-serif",
@@ -2803,7 +2803,7 @@
      "y": 142,
      "w": 1088,
      "h": 35,
-     "html": "100 BS beams × 32 UE beams · one OFDM pilot symbol per tested pair",
+     "html": "Switch the schedule to one fixed pair, then hold energy constant. Which bounds change? Which remain unavailable?",
      "rotation": 0,
      "opacity": 1,
      "fontFamily": "Arial, Helvetica, sans-serif",
@@ -2854,7 +2854,7 @@
      "y": 241,
      "w": 1092,
      "h": 396,
-     "html": "Vary arrays, beam grids, coverage, bandwidth, power, noise and path direction.\u003cbr>\u003cbr>Compare a full sweep with a single fixed pair and one-sided sweeps. Check local rank and all seven marginal bounds.\u003cbr>\u003cbr>The ideal codebook and isolated path are illustrative, not a saved measured acquisition.",
+     "html": "Vary arrays, beam grids, coverage, bandwidth, power, noise and path direction.\u003cbr>\u003cbr>Compare a full sweep with a single fixed pair and one-sided sweeps. Check local rank and all seven marginal bounds.\u003cbr>\u003cbr>At the default geometry, compare ranks 7, 5 and 3 for a full, one-sided and fixed-pair schedule. More energy alone cannot replace missing angular diversity.",
      "rotation": 0,
      "opacity": 1,
      "fontFamily": "Arial, Helvetica, sans-serif",
@@ -2864,6 +2864,20 @@
      "align": "left",
      "valign": "top",
      "lineHeight": 1.32
+    },
+    {
+     "id": "fallback",
+     "type": "image",
+     "x": 72,
+     "y": 180,
+     "w": 1136,
+     "h": 475,
+     "src": "./fallback/project-live.webp",
+     "fit": "contain",
+     "rotation": 0,
+     "radius": 0,
+     "opacity": 1,
+     "alt": "Analog beam-sweep CRB calculator"
     },
     {
      "id": "live-demo-mount",
@@ -3564,7 +3578,7 @@
    "id": "clock-geometry",
    "background": "#F4F6F8",
    "transition": "none",
-   "notes": "In 3D the UE has 3 position, 3 orientation and 1 clock unknowns. The LoS path gives 5 measurements. With one single-bounce path: the two AoDs fix the rays from the BS to the UE and to v; the LoS AoA fixes UE orientation up to roll about the LoS axis; the bounce AoA fixes that roll and the ratio of the two ray lengths; the delay difference sets the scale. Then b equals tau_1^a minus range over c. Counting is necessary, not sufficient: degenerate placements, such as v on the BS-UE line, lose rank. The bound on b comes from inverting the geometric FIM after mapping every path to the common unknowns, as on the radio SLAM slide.\n\nSources: Position and Orientation Estimation through Millimeter-Wave MIMO in 5G Systems — https://arxiv.org/abs/1702.01605\nRadio SLAM system model: physical phase-coded I/Q and receiver timing bias — https://github.com/BaiLiping/radio-SLAM-system-model",
+   "notes": "In 3D the UE has 3 position, 3 orientation and 1 clock unknowns. The LoS path gives 5 measurements. With one single-bounce path: the two AoDs fix the rays from the BS to the UE and to v; the LoS AoA fixes UE orientation up to roll about the LoS axis; the bounce AoA fixes that roll and the ratio of the two ray lengths; the delay difference sets the scale. Then b equals tau_1^a minus range over c. Counting is necessary, not sufficient: degenerate placements, such as v on the BS-UE line, lose rank. The bound on b comes from inverting the geometric FIM after mapping every path to the common unknowns, as on the radio SLAM slide.\n\nSources: Position and Orientation Estimation through Millimeter-Wave MIMO in 5G Systems — https://arxiv.org/abs/1702.01605\nRadio Measurements → Radio Map — https://bailiping.com/mpc-detection-to-bounce-count-slides/",
    "elements": [
     {
      "id": "section",
@@ -3628,7 +3642,7 @@
      "h": 52,
      "rotation": 0,
      "opacity": 1,
-     "html": "Geometry, not the channel, separates the clock",
+     "html": "When can geometry separate the clock?",
      "fontFamily": "Georgia, 'Times New Roman', serif",
      "fontSize": 38,
      "fontWeight": 700,
@@ -3646,7 +3660,7 @@
      "h": 35,
      "rotation": 0,
      "opacity": 1,
-     "html": "Every apparent delay shares one b. The paths tie it to the unknown UE pose and map.",
+     "html": "Assume a calibrated BS, known path labels and informative angle and delay measurements on both paths.",
      "fontFamily": "Arial, Helvetica, sans-serif",
      "fontSize": 17,
      "fontWeight": 400,
@@ -3748,7 +3762,7 @@
      "h": 364,
      "rotation": 0,
      "opacity": 1,
-     "html": "\u003cspan class=\"math-tex math-display\">\\[c\\,\\tau^{\\mathrm a}_2=\\|\\mathbf v-\\mathbf p_{\\mathrm{BS}}\\|+\\|\\mathbf x-\\mathbf v\\|+c\\,b\\]\u003c/span>The incidence point v is unknown: 5 new measurements, 3 new unknowns. Now 10 and 10.\u003cbr>\u003cbr>The bounce AoA fixes the UE roll and the ratio of ray lengths. The delay difference sets the scale.\u003cbr>\u003cbr>For generic geometry \u003cspan class=\"math-tex math-inline\">\\(\\mathbf H^T\\mathbf J_\\eta\\mathbf H\\)\u003c/span> becomes full rank and b has a finite bound.",
+     "html": "\u003cspan class=\"math-tex math-display\">\\[c\\,\\tau^{\\mathrm a}_2=\\|\\mathbf v-\\mathbf p_{\\mathrm{BS}}\\|+\\|\\mathbf x-\\mathbf v\\|+c\\,b\\]\u003c/span>The incidence point v is unknown: 5 new measurements, 3 new unknowns. Now 10 and 10.\u003cbr>\u003cbr>For noncollinear rays, the bounce AoA fixes rotation about the LoS axis and the ratio of ray lengths. The delay difference sets the scale.\u003cbr>\u003cbr>For generic geometry \u003cspan class=\"math-tex math-inline\">\\(\\mathbf H^T\\mathbf J_\\eta\\mathbf H\\)\u003c/span> becomes full rank and b has a finite bound.",
      "fontFamily": "Arial, Helvetica, sans-serif",
      "fontSize": 21,
      "fontWeight": 400,
@@ -3800,9 +3814,9 @@
      "type": "text",
      "x": 279.4,
      "y": 676,
-     "w": 157,
+     "w": 203.4,
      "h": 22,
-     "html": "Radio SLAM system model ↗",
+     "html": "Radio measurements and geometry ↗",
      "rotation": 0,
      "opacity": 1,
      "fontFamily": "Arial, Helvetica, sans-serif",
@@ -3812,7 +3826,7 @@
      "align": "left",
      "valign": "top",
      "lineHeight": 1.32,
-     "link": "https://github.com/BaiLiping/radio-SLAM-system-model"
+     "link": "https://bailiping.com/mpc-detection-to-bounce-count-slides/"
     },
     {
      "id": "slide-number",
@@ -5383,6 +5397,20 @@
      "lineHeight": 1.35
     },
     {
+     "id": "fallback",
+     "type": "image",
+     "x": 72,
+     "y": 180,
+     "w": 1136,
+     "h": 475,
+     "src": "./fallback/calculator-live.webp",
+     "fit": "contain",
+     "rotation": 0,
+     "radius": 0,
+     "opacity": 1,
+     "alt": "Radio measurement bounds"
+    },
+    {
      "id": "live-demo-mount",
      "type": "shape",
      "shape": "rect",
@@ -6437,6 +6465,20 @@
      "lineHeight": 1.35
     },
     {
+     "id": "fallback",
+     "type": "image",
+     "x": 72,
+     "y": 180,
+     "w": 1136,
+     "h": 475,
+     "src": "./fallback/fisher-live.webp",
+     "fit": "contain",
+     "rotation": 0,
+     "radius": 0,
+     "opacity": 1,
+     "alt": "Inside the Fisher information matrix"
+    },
+    {
      "id": "live-demo-mount",
      "type": "shape",
      "shape": "rect",
@@ -6614,7 +6656,7 @@
      "h": 35,
      "rotation": 0,
      "opacity": 1,
-     "html": "An unknown complex phase makes the pilot center frequency a nuisance.",
+     "html": "An unknown path phase absorbs the common phase at the pilot center frequency.",
      "fontFamily": "Arial, Helvetica, sans-serif",
      "fontSize": 17,
      "fontWeight": 400,
@@ -7548,6 +7590,20 @@
      "lineHeight": 1.35
     },
     {
+     "id": "fallback",
+     "type": "image",
+     "x": 72,
+     "y": 180,
+     "w": 1136,
+     "h": 475,
+     "src": "./fallback/bandwidth-live.webp",
+     "fit": "contain",
+     "rotation": 0,
+     "radius": 0,
+     "opacity": 1,
+     "alt": "Bandwidth, tone count, and time"
+    },
+    {
      "id": "live-demo-mount",
      "type": "shape",
      "shape": "rect",
@@ -8332,6 +8388,20 @@
      "align": "left",
      "valign": "top",
      "lineHeight": 1.35
+    },
+    {
+     "id": "fallback",
+     "type": "image",
+     "x": 72,
+     "y": 180,
+     "w": 1136,
+     "h": 475,
+     "src": "./fallback/geometry-live.webp",
+     "fit": "contain",
+     "rotation": 0,
+     "radius": 0,
+     "opacity": 1,
+     "alt": "Array geometry and angular uncertainty"
     },
     {
      "id": "live-demo-mount",
@@ -9492,7 +9562,7 @@
      "h": 364,
      "rotation": 0,
      "opacity": 1,
-     "html": "\u003cspan class=\"math-tex math-display\">\\[\\chi(\\Delta\\tau)=\\frac1K\\sum_k e^{-j2\\pi f_k\\Delta\\tau}\\]\u003c/span>If both delays are known, two unknown complex gains have a variance inflation factor\u003cspan class=\"math-tex math-display\">\\[\\frac{1}{1-|\\chi|^2}\\]\u003c/span>",
+     "html": "\u003cspan class=\"math-tex math-display\">\\[\\chi(\\Delta\\tau)=\\frac1K\\sum_k e^{-j2\\pi f_k\\Delta\\tau}\\]\u003c/span>For known delays and identical spatial signatures, the two unknown complex gains have variance inflation\u003cspan class=\"math-tex math-display\">\\[\\frac{1}{1-|\\chi|^2}\\]\u003c/span>",
      "fontFamily": "Arial, Helvetica, sans-serif",
      "fontSize": 21,
      "fontWeight": 400,
@@ -9664,7 +9734,7 @@
      "h": 35,
      "rotation": 0,
      "opacity": 1,
-     "html": "A precisely labeled special case makes the loss of information visible.",
+     "html": "Reduce the delay gap. At coincidence only the sum of the two gains is observable.",
      "fontFamily": "Arial, Helvetica, sans-serif",
      "fontSize": 17,
      "fontWeight": 400,
@@ -9723,6 +9793,20 @@
      "align": "left",
      "valign": "top",
      "lineHeight": 1.35
+    },
+    {
+     "id": "fallback",
+     "type": "image",
+     "x": 72,
+     "y": 180,
+     "w": 1136,
+     "h": 475,
+     "src": "./fallback/multipath-live.webp",
+     "fit": "contain",
+     "rotation": 0,
+     "radius": 0,
+     "opacity": 1,
+     "alt": "Two paths and gain separability"
     },
     {
      "id": "live-demo-mount",
@@ -11482,7 +11566,7 @@
       <link rel="canonical" href="https://bailiping.com/radio-cramer-rao-slides/">
     <link rel="stylesheet" href="../assets/deck-theme.css">
 <meta name="description" content="40 interactive Bento slides and 6 live experiments explaining radio Cramér–Rao bounds, analog BS/UE beam sweeping, 100 by 32 beams and one pilot symbol per pair, unknown channels, receiver clock bias, AoA, AoD and path gain.">
-<meta name="radio-crb-revision" content="2026-09-29-analog-beam-sweep">
+<meta name="radio-crb-revision" content="2026-12-26-analog-beam-sweep">
 <style id="radio-crb-layout">
 .bento-slide .math-display{height:auto!important;min-height:0;margin:.6em 0;line-height:1.1}
 .bento-slide .math-display:first-child{margin-top:.1em}
@@ -11551,7 +11635,7 @@
   "src": "./analog/?embed=1",
   "source": "./analog/",
   "title": "Analog beam-sweep CRB calculator",
-  "sandbox": "allow-scripts allow-same-origin allow-top-navigation-by-user-activation",
+  "sandbox": "allow-scripts allow-same-origin allow-top-navigation-by-user-activation allow-downloads",
   "hideSource": true,
   "readyMessage": true,
   "unloadWhenHidden": true,
@@ -11661,5 +11745,5 @@
     </script>
     <script src="../assets/bento-inline-live.js"></script>
   <script src="../assets/slide-annotations.js"></script>
-</body>
+<script data-bento-print src="../radar-slam/print.js"></script></body>
 </html>

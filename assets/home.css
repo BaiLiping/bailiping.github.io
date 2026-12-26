@@ -274,6 +274,32 @@ main { padding-bottom: 56px; }
 .research-details .research-description { margin-top: 8px; }
 
 /* SLAM uses the Work layout with links to the lessons and their experiments. */
+.slam-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.slam-title a { display: inline-flex; gap: 7px; align-items: center; font-size: 14px; }
+.slam-title a span { color: var(--muted); font-size: 12px; }
+.slam-intro p { margin: 8px 0 16px; font-size: 15px; }
+.slam-intro a:hover, .slam-heading a:hover { text-decoration: underline; text-underline-offset: .18em; }
+.slam-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.slam-heading > a { flex-shrink: 0; font-size: 13px; }
+#slam .research-entry { align-items: center; }
+#slam .research-list { margin-top: 22px; gap: 30px; }
+#slam .research-preview img { background: #fbfcfb; outline: 1px solid #142b2212; }
+#slam .research-details { display: flex; flex-direction: column; }
+#slam .research-details .research-description { order: 1; margin-top: 2px; }
+#slam .research-details .research-links { order: 2; }
+@media (max-width: 520px) {
+  #slam .research-preview { width: min(100%, 300px); justify-self: center; }
+  #slam .research-preview img { max-height: 184px; }
+  #slam .research-entry { gap: 16px; }
+  #slam .research-list { gap: 36px; }
+}
 .slam-topics {
   display: flex;
   flex-wrap: wrap;

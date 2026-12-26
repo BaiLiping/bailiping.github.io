@@ -52,20 +52,32 @@ if(demo==='tangent'){
  b+=path(samples(160,u=>P([6*u,M.spline(s.degree,6*u,s.selected,0).value])),C.muted,2,'5 3')+path(samples(160,u=>P([6*u,M.spline(s.degree,6*u,s.selected,s.shift).value])),C.teal,3)+dot(...P([s.t,r.value]),C.coral,5)+axes(q,'time (s)','basis weight',3);
  for(let i=0;i<9;i++)b+=path(samples(180,u=>q.P([6*u,M.basis(9,s.degree,6*u)[i]])),i===s.selected?C.coral:r.active.includes(i)?C.teal:C.rule,i===s.selected?3:1.6);
  const X=P([s.t,0])[0];b+=line(X,32,X,315,C.coral,1.5,'4 3')+text(15,16,'TEAL: edited curve    DASHED: reference    SHADED: moved coefficient support',C.muted,12)+text(62,197,'Below: actual basis functions. Selected basis is coral; active others are teal.',C.muted,12);
- metrics=[['active coefficient indices',r.active.join(', ')],['sum of basis weights',fmt(r.N.reduce((a,b)=>a+b,0))],['p(t) (m)',fmt(r.value)],['dp/dt (m/s)',fmt(r.velocity)]];
- caption='Move one coefficient: only its support interval changes. At most degree + 1 bases are nonzero; fewer may be active at a knot. Endpoint derivatives are one-sided.';title='Exact B-spline basis functions and local control influence';
+ metrics=[['active coefficient indices',r.active.join(', ')],['sum of basis weights',fmt(r.N.reduce((a,b)=>a+b,0))],['p(t) (m)',fmt(r.value)],[s.degree===1&&s.t<6&&r.U.includes(s.t)?'right slope (m/s)':s.t===6?'left slope (m/s)':'dp/dt (m/s)',fmt(r.velocity)]];
+ caption='A coefficient only affects its support interval. At a linear spline knot the two slopes can differ. The lab reports the right slope, or the left slope at the end.';title='Exact B-spline basis functions and local control influence';
 }else if(demo==='gp'){
  const key=[s.kind,s.q,s.sigma].join('|');if(!gpCache.has(key)){if(gpCache.size>10)gpCache.clear();gpCache.set(key,M.posterior(s.kind,s.q,s.sigma));}const post=gpCache.get(key),r=M.queryGP(post,s.t),grid=samples(120,u=>{const t=6*u,v=M.queryGP(post,t);return {t,...v};}),low=Math.min(-.8,...grid.map(v=>v.mean-1.96*Math.sqrt(v.variance))),high=Math.max(1.8,...grid.map(v=>v.mean+1.96*Math.sqrt(v.variance))),a=plot(55,45,490,265,0,6,low-.1,high+.1),P=a.P;
  b=axes(a,'time (s)','position (m)',3);const upper=grid.map(v=>P([v.t,v.mean+1.96*Math.sqrt(v.variance)])),lower=grid.map(v=>P([v.t,v.mean-1.96*Math.sqrt(v.variance)])).reverse();b+=`<polygon points="${[...upper,...lower].map(p=>p.join(',')).join(' ')}" fill="${C.soft}"/>`+path(grid.map(v=>P([v.t,v.mean])),C.teal,3);M.observations.forEach(o=>{const p=P([o.t,o.z]);b+=dot(...p,C.coral,5);});const p=P([s.t,r.mean]);b+=line(p[0],45,p[0],310,C.amber,2,'4 3')+dot(...p,C.amber,5);
  const A=s.matrix==='info'?post.info:post.cov,n=A.length,size=180/n,max=Math.max(...A.flat().map(Math.abs));for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=Math.abs(A[i][j]),opacity=v<max*1e-12?0:.22+.78*Math.sqrt(v/max);b+=`<rect x="${592+j*size}" y="${76+i*size}" width="${size-.7}" height="${size-.7}" fill="${C.teal}" opacity="${opacity}"/>`;}
  b+=text(590,55,s.matrix==='info'?'Posterior information':'Posterior covariance',C.ink,14)+text(590,279,s.kind==='cv'?'2 × 2 blocks: position, velocity':'1 × 1 blocks: position',C.muted,12)+text(590,302,'Shade = absolute entry magnitude',C.muted,11)+text(12,17,'SHADED: pointwise 95% latent-position band    CORAL: noisy observations',C.muted,12);
  metrics=[['query mean (m)',fmt(r.mean)],['support variance (m²)',fmt(r.supportVariance,5)],['bridge variance (m²)',fmt(r.bridge,5)],['total variance (m²)',fmt(r.variance,5)]];
- caption='The exact model includes every measurement time in the Markov chain. Querying adds the conditional bridge variance. Switch information/covariance: sparse precision does not mean sparse covariance.';title='Exact continuous-time Gaussian process posterior and uncertainty';
+ const check=M.denseQuery(s.kind,s.q,s.sigma,s.t);
+ const delta=(x,y)=>Math.abs(x-y).toExponential(1).replace('e+0','');
+ caption='Dense kernel check · absolute differences in mean '+delta(r.mean,check.mean)+' m and variance '+delta(r.variance,check.variance)+' m². A new measurement would add '+fmt(s.sigma*s.sigma,4)+' m² of noise.';title='Exact continuous-time Gaussian process posterior and uncertainty';
 }else if(demo==='pose'){
- const r=M.interpolate(s.angle*rad,s.u),a=plot(65,50,470,260,-1,3,-1,2.5,true),P=a.P;
- b=axes(a)+path(samples(80,u=>{const T=M.interpolate(s.angle*rad,u).group;return P([T[0][2],T[1][2]]);}),C.teal,3)+path([P([0,0]),P([2,1])],C.blue,2,'5 3')+frame(a,r.T0,C.muted,.4)+frame(a,r.T1,C.muted,.4)+frame(a,r.matrix,C.coral,.6)+frame(a,r.split,C.blue,.6)+frame(a,r.group,C.teal,.6)+text(12,18,'TEAL: constant twist    BLUE: valid split model    CORAL: raw matrix blend',C.muted,13)+text(545,100,'Two valid models can follow',C.ink,16)+text(545,125,'different translation paths.',C.ink,16)+text(545,186,'At 180° and halfway, the',C.coral,15)+text(545,211,'matrix-blended frame collapses.',C.coral,15);
+ const r=M.interpolate(s.angle*rad,s.u),a=plot(35,52,495,253,-1,3,-1.5,2.6,true),P=a.P;
+ b=axes(a)+path(samples(80,u=>{const T=M.interpolate(s.angle*rad,u).group;return P([T[0][2],T[1][2]]);}),C.teal,3)+path([P([0,0]),P([2,1])],C.blue,2,'5 3')+frame(a,r.T0,C.muted,.4)+frame(a,r.T1,C.muted,.4)+frame(a,r.split,C.blue,.6)+frame(a,r.group,C.teal,.6);
+ b+=text(12,18,'TEAL  Constant twist     BLUE  Split rotation and translation',C.muted,13);
+ // Separate local frames so the split model never covers the raw blend.
+ b+=text(553,48,'Rotation blocks at the same scale',C.ink,15,'middle');
+ for(const [x,T,color,label] of [[455,r.split,C.blue,'Split'],[651,r.matrix,C.coral,'Matrix blend']]){
+   const local=plot(x-78,76,156,156,-1.25,1.25,-1.25,1.25,true);
+   const zero=T.map(row=>row.slice());zero[0][2]=zero[1][2]=0;
+   b+=path(samples(90,t=>local.P([Math.cos(2*Math.PI*t),Math.sin(2*Math.PI*t)])),C.rule,1.7,'4 3')+frame(local,zero,color,1);
+   b+=text(x,257,label,color,15,'middle')+text(x,282,'Axis length '+fmt(Math.hypot(T[0][0],T[1][0])),C.ink,14,'middle');
+ }
+ b+=text(553,326,r.blendScale<1e-10?'The blended axes have collapsed.':r.blendScale<1-1e-10?'The blended axes are shorter than one.':'Both rotation blocks preserve length.',C.muted,13,'middle');
  metrics=[['constant-twist det R',fmt(M.valid2(r.group).det)],['split-model det R',fmt(M.valid2(r.split).det)],['matrix-blend det R',fmt(M.valid2(r.matrix).det)],['matrix orthogonality error',fmt(M.valid2(r.matrix).error)]];
- caption='Neither valid model is universally best. Constant-twist SE(2) interpolation is not generally a straight translation; linear blending of rotation-matrix entries is not a valid pose model.';title='Group interpolation versus matrix blending and split interpolation';
+ caption='Both valid models preserve unit axes. The raw blend shares the blue translation. Its rotation block can shrink, as the two unit circles on the right show.';title='Group interpolation versus matrix blending and split interpolation';
 }
 return {svg:wrap(b,title),metrics,caption,title,state:s};}
 return {C,defaults,fmt,render};

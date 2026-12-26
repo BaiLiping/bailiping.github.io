@@ -1,3 +1,7 @@
+import { imageLoss } from '../gaussian-splatting-training/live/model.mjs';
+import { rAdd, rSub, rMul, rDirection, rNumber, rConstructSingle, rConstructDouble,
+         rConstructTriple, cornerReference, corridorReference, corridorFraction } from './geometry.mjs';
+
 (() => {
   "use strict";
 
@@ -261,10 +265,10 @@
     if (heroVisible) {
       const { context, width, height } = prepareCanvas(heroCanvas);
       context.clearRect(0, 0, width, height);
-      const mobile = width < 760;
-      const centerX = mobile ? width * 0.65 : width * 0.73;
-      const centerY = mobile ? height * 0.68 : height * 0.48;
-      const extent = Math.min(width * (mobile ? 0.66 : 0.43), height * 0.58);
+      const mobile = window.innerWidth <= 780;
+      const centerX = width * (mobile ? 0.5 : 0.76);
+      const centerY = height * (mobile ? 0.5 : 0.48);
+      const extent = Math.min(width * (mobile ? 0.52 : 0.27), height * (mobile ? 0.8 : 0.55));
       const time = reducedMotion ? 0 : timestamp * 0.00012;
       const rotationY = time + heroPointerX * 0.45;
       const cosY = Math.cos(rotationY);
@@ -388,7 +392,7 @@
       label: "Paper objective",
       equation: "ℒ = 0.8 ℒ₁ + 0.2 (1 − SSIM)",
       status: "LOSS · PIXELS + LOCAL STRUCTURE",
-      pills: ["L1: 80%", "D-SSIM: 20%", "scalar loss"],
+      pills: ["L1 weight: 0.8", "1 − SSIM weight: 0.2", "scalar loss"],
     },
     {
       title: "Gradients flow through the renderer",
@@ -402,11 +406,11 @@
     {
       title: "Density control adapts the representation",
       copy:
-        "At scheduled intervals, high-gradient small Gaussians are cloned, large ones are split, and low-opacity or oversized Gaussians are pruned.",
+        "For a high average screen-space gradient, clone a small splat or split a large one. Prune low-opacity or oversized splats. The reference schedule checks every 100 steps.",
       label: "Adaptive density control",
       equation: "clone · split · prune · reset α",
       status: "DENSIFY EVERY 100 ITERATIONS",
-      pills: ["starts: 500", "stops: 15k", "opacity reset: 3k"],
+      pills: ["first check: 600", "last: 14,900", "reset interval: 3k"],
     },
   ];
 
@@ -583,7 +587,7 @@
     }
   }
 
-  function drawTargetScene(context, box, mode, cameraIndex, timestamp = 0) {
+  function drawIllustration(context, box, mode, cameraIndex) {
     const shift = (cameraIndex - 2.5) * box.w * 0.018;
     context.save();
     roundedRect(context, box.x, box.y, box.w, box.h, 5);
@@ -681,19 +685,6 @@
       gaussianFill(context, box.x + box.w * 0.73 - shift, box.y + box.h * 0.24, box.w * 0.13, box.h * 0.12, 0, COLORS.acid, 0.14);
       context.fillStyle = "rgba(22, 34, 46, 0.045)";
       context.fillRect(box.x, box.y + box.h * 0.72, box.w, box.h * 0.28);
-    } else {
-      const pulse = reducedMotion ? 0.5 : (Math.sin(timestamp * 0.004) + 1) / 2;
-      gaussianFill(context, box.x + box.w * 0.38 + shift, box.y + box.h * 0.3, box.w * 0.11, box.h * 0.13, 0.3, COLORS.coral, 0.5 + pulse * 0.16);
-      gaussianFill(context, box.x + box.w * 0.56 + shift, box.y + box.h * 0.58, box.w * 0.15, box.h * 0.24, -0.2, "#51606e", 0.18);
-      gaussianFill(context, box.x + box.w * 0.7 - shift, box.y + box.h * 0.24, box.w * 0.08, box.h * 0.09, 0, COLORS.coral, 0.4);
-      context.strokeStyle = "rgba(194, 47, 47, 0.3)";
-      context.lineWidth = 1;
-      for (let y = box.y; y < box.y + box.h; y += 10) {
-        context.beginPath();
-        context.moveTo(box.x, y);
-        context.lineTo(box.x + box.w, y);
-        context.stroke();
-      }
     }
 
     context.restore();
@@ -702,6 +693,45 @@
     roundedRect(context, box.x, box.y, box.w, box.h, 5);
     context.stroke();
     context.restore();
+  }
+
+  // Rasterize each example only once. The process panel and the loss
+  // inspector share all three bitmaps, including the measured residual.
+  const examples = new Map();
+  function example(cameraIndex) {
+    if (examples.has(cameraIndex)) return examples.get(cameraIndex);
+    const size = 96;
+    const canvases = {};
+    const rgb = {};
+    for (const mode of ["target", "render", "residual"]) {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      canvases[mode] = canvas;
+      if (mode === "residual") continue;
+      const ctx = canvas.getContext("2d");
+      drawIllustration(ctx, {x:0, y:0, w:size, h:size}, mode, cameraIndex);
+      const data = ctx.getImageData(0,0,size,size).data;
+      rgb[mode] = Float64Array.from({length:size*size*3}, (_,i) => data[i+Math.floor(i/3)]/255);
+    }
+    const {l1, dssim, residual} = imageLoss(rgb.render, rgb.target, size);
+    const ctx = canvases.residual.getContext("2d");
+    const error = ctx.createImageData(size,size);
+    for (let i=0; i<size*size; i++) {
+      const level = Math.min(1, (residual[i*3]+residual[i*3+1]+residual[i*3+2])/1.5);
+      error.data[4*i] = 23 + 230*Math.sqrt(level);
+      error.data[4*i+1] = 34 + 142*level;
+      error.data[4*i+2] = 46 + 10*level;
+      error.data[4*i+3] = 255;
+    }
+    ctx.putImageData(error,0,0);
+    const item = {l1, dssim, ...canvases};
+    examples.set(cameraIndex,item);
+    return item;
+  }
+
+  function drawTargetScene(context, box, mode, cameraIndex) {
+    const size = Math.min(box.w,box.h);
+    context.drawImage(example(cameraIndex)[mode],box.x+(box.w-size)/2,box.y+(box.h-size)/2,size,size);
   }
 
   function drawImageStage(context, box, step, timestamp) {
@@ -824,7 +854,7 @@
     if (step === 4) {
       const gap = 7;
       const cardWidth = (inner.w - gap * 2) / 3;
-      const labels = ["GROUND TRUTH", "RENDER", "RESIDUAL"];
+      const labels = ["TARGET", "RENDER", "ERROR"];
       const modes = ["target", "render", "residual"];
       for (let index = 0; index < 3; index += 1) {
         const x = inner.x + index * (cardWidth + gap);
@@ -986,7 +1016,7 @@
     button.setAttribute("aria-pressed", "true");
     $(".play-label", button).textContent = "Pause loop";
     $(".play-icon", button).textContent = "Ⅱ";
-    loopTimer = window.setInterval(() => updateStep(currentStep + 1), 2100);
+    loopTimer = window.setInterval(() => updateStep(currentStep === 6 ? 2 : currentStep + 1), 2100);
   }
 
   function stopLoop() {
@@ -1012,19 +1042,17 @@
   });
 
   // Camera selection and loss
-  const l1Values = [0.164, 0.151, 0.142, 0.156, 0.173, 0.148];
-  const dssimValues = [0.241, 0.234, 0.226, 0.238, 0.257, 0.229];
   const lambdaSlider = $("#lambda-slider");
 
   function selectCamera(index) {
     selectedCamera = index;
     $$("[data-camera]").forEach((button) => {
       button.classList.toggle("is-active", Number(button.dataset.camera) === selectedCamera);
+      button.setAttribute("aria-pressed", String(Number(button.dataset.camera) === selectedCamera));
     });
     $("#camera-readout-id").textContent = `CAM ${String(selectedCamera + 1).padStart(2, "0")}`;
     $("#camera-readout-pose").textContent = `R${toSubscript(selectedCamera + 1)}, t${toSubscript(selectedCamera + 1)}`;
     $("#camera-readout-image").textContent = `image_${String(selectedCamera + 1).padStart(3, "0")}.jpg`;
-    $("#loss-camera").textContent = String(selectedCamera + 1).padStart(2, "0");
     updateLoss();
   }
 
@@ -1042,20 +1070,28 @@
 
   function updateLoss() {
     const lambda = Number(lambdaSlider.value);
-    const l1 = l1Values[selectedCamera];
-    const dssim = dssimValues[selectedCamera];
+    const pair = example(selectedCamera);
+    const {l1,dssim} = pair;
+    for (const mode of ["target","render","residual"]) {
+      $("#loss-"+mode).getContext("2d").drawImage(pair[mode],0,0);
+    }
+    $("#loss-view").value = String(selectedCamera);
     const total = (1 - lambda) * l1 + lambda * dssim;
     $("#lambda-output").textContent = lambda.toFixed(2);
     $("#lambda-value").textContent = lambda.toFixed(2).replace(/^0/, "0");
     $("#one-minus-lambda").textContent = (1 - lambda).toFixed(2).replace(/^0/, "0");
-    $("#l1-value").textContent = l1.toFixed(3);
-    $("#ssim-value").textContent = dssim.toFixed(3);
-    $("#total-loss").textContent = total.toFixed(3);
-    $("#l1-meter").style.width = `${l1 * 200}%`;
-    $("#ssim-meter").style.width = `${dssim * 200}%`;
+    $("#l1-value").textContent = l1.toFixed(4);
+    $("#ssim-value").textContent = dssim.toFixed(4);
+    $("#total-loss").textContent = total.toFixed(4);
+    const share = total ? (1-lambda)*l1/total : 0;
+    $("#l1-meter").style.width = `${share * 100}%`;
+    $("#ssim-meter").style.width = `${(1-share) * 100}%`;
+    $("#l1-share").textContent = Math.round(share*100) + "%";
+    $("#ssim-share").textContent = (100-Math.round(share*100)) + "%";
     lambdaSlider.style.background = `linear-gradient(90deg, #b94536 0 ${lambda * 100}%, rgba(10, 12, 14, 0.16) ${lambda * 100}% 100%)`;
   }
 
+  $("#loss-view").addEventListener("change", e=>selectCamera(Number(e.target.value)));
   lambdaSlider.addEventListener("input", updateLoss);
   $("#reset-lambda").addEventListener("click", () => {
     lambdaSlider.value = "0.2";
@@ -1341,7 +1377,7 @@
     const centerX = narrow ? box.x + box.w * 0.5 : box.x + box.w * 0.37;
     const centerY = box.y + box.h * 0.45;
     const pixelSize = Math.min(170, box.h * 0.36, box.w * (narrow ? 0.4 : 0.28));
-    const pulse = reducedMotion ? 0.5 : ((timestamp * 0.0003) % 1);
+    const pulse = reducedMotion ? 1 : ((timestamp * 0.0003) % 1);
     const layers = [
       { color: COLORS.coral, alpha: 0.48, z: 1.2 },
       { color: COLORS.cyan, alpha: 0.36, z: 2.1 },
@@ -1362,7 +1398,6 @@
     const layerStartX = narrow ? box.x + box.w * 0.13 : box.x + box.w * 0.07;
     const layerEndX = narrow ? box.x + box.w * 0.87 : box.x + box.w * 0.65;
     layers.forEach((layer, index) => {
-      const progress = clamp(pulse * 5 - index * 0.85, 0, 1);
       const x = lerp(layerStartX, layerEndX, index / (layers.length - 1));
       const y = centerY + pixelSize * 0.72;
       gaussianFill(context, x, y, 30, 13, index * 0.35, layer.color, 0.58);
@@ -1374,18 +1409,19 @@
       context.stroke();
       context.globalAlpha = 1;
       drawLabel(context, `z ${layer.z.toFixed(1)}`, x, y + 23, layer.color, "center");
-      if (progress > 0) {
-        context.fillStyle = layer.color;
-        context.globalAlpha = layer.alpha * progress;
-        context.fillRect(centerX - pixelSize / 2, centerY - pixelSize / 2, pixelSize, pixelSize);
-        context.globalAlpha = 1;
-      }
     });
+    for (let i=layers.length-1;i>=0;i--) {
+      const layer=layers[i];
+      context.fillStyle=layer.color;
+      context.globalAlpha=layer.alpha * clamp(pulse*5-i*.85,0,1);
+      context.fillRect(centerX-pixelSize/2,centerY-pixelSize/2,pixelSize,pixelSize);
+    }
+    context.globalAlpha=1;
 
     const infoX = narrow ? box.x + 12 : box.x + box.w * 0.72;
     const infoY = narrow ? box.y + 14 : box.y + box.h * 0.19;
     const infoW = narrow ? box.w - 24 : box.w * 0.24;
-    drawLabel(context, "FRONT → BACK", infoX, infoY, COLORS.acid);
+    drawLabel(context, "FULL BLEND · FRONT → BACK", infoX, infoY, COLORS.acid);
     let transmittance = 1;
     layers.forEach((layer, index) => {
       const y = infoY + 28 + index * 40;
@@ -1453,7 +1489,7 @@
       kicker: "SLAM · TRACKING",
       title: "Pose tracking holds the map fixed.",
       body:
-        "A current pose hypothesis renders the fixed Gaussian map. Its difference from the incoming frame produces pose gradients that move the camera estimate until prediction and observation align.",
+        "Render the map at a candidate pose. Image gradients guide a local update. Repeated textures, occlusion and poor initialization can leave several plausible alignments.",
       equation: "T̂ₜ = argmin_T ℒ(R(𝒢; T), Iₜ)",
       pose: "optimizing",
       map: "frozen",
@@ -1486,7 +1522,7 @@
       title: "Loop closure distributes a global correction.",
       body:
         "A loop factor joins poses that see the same place. Graph optimization distributes the correction through the trajectory; the Gaussian map must then be reconciled with the corrected poses.",
-      equation: "argmin_{x₀…xₜ} Σ φprior + φodom + φsplat + φloop",
+      equation: "argmin_X Σᵢ ρᵢ( rᵢᵀ Σᵢ⁻¹ rᵢ )",
       pose: "joint update",
       map: "reconcile",
       image: "revisits + sensors",
@@ -1788,12 +1824,12 @@
   const radioCases = [
     {
       kicker: "§3.1 · SINGLE BOUNCE",
-      title: "One path leaves a family, not a point.",
+      title: "One path admits many poses.",
       body:
         "The measured path length defines endpoint E on the departure ray. A bounce position P and heading hypothesis rotate the body-frame AoA and jointly determine a candidate UE and wall. Varying P and θ preserves a coherent family.",
       equation: "E = BS + Ldψ · state = (P, θ)",
       caption:
-        "The endpoint E is the mirror image of the UE for this path. Re-pinning the remaining length at P and rotating φbody by a candidate θ constructs a valid UE and an implied wall. One bounce cannot identify position, wall, or heading by itself.",
+        "The endpoint E is the receiver’s mirror image. From P, use the remaining length and the rotated arrival angle to place the receiver. Its perpendicular bisector with E gives the reflecting line. Moving P or rotating the receiver changes the candidate map.",
       figure: "two-parameter family",
       family: "2D family",
       rank: "rank deficient",
@@ -1806,7 +1842,7 @@
         "Path 1 proposes wall A. Path 2 must hit that wall in the forward direction, reflect, and spend a positive remaining delay before its second incidence point. Invalid ray order is rejected in red.",
       equation: "forward hits + positive segments · family (P¹, θ)",
       caption:
-        "The second measured path strips its first bounce at wall A, then constructs wall B from the remaining delay and AoA. It prunes nonphysical hypotheses, but the feasible subset still moves with P¹ and θ; another path is a constraint, not automatically a unique pose.",
+        "Use wall A to compute the first bounce. The remaining length and arrival angle determine wall B for each candidate pose. Some choices of P¹ and θ fail, but a continuous family survives.",
       figure: "ordered two-bounce test",
       family: "2D subset",
       rank: "still deficient",
@@ -1814,9 +1850,9 @@
     },
     {
       kicker: "§3.3 · TRIPLE BOUNCE",
-      title: "The same construction climbs one rung further.",
+      title: "A third path tests both earlier walls.",
       body:
-        "The path-1 hypothesis gives wall A; a valid two-bounce prefix gives wall B. Path 3 must hit both walls in order before its delay budget can form the last incidence point and wall C.",
+        "The first two paths propose walls A and B. Path 3 must hit both walls in order before its delay budget can form the last incidence point and wall C.",
       equation: "A → B → C · require every segment > 0",
       caption:
         "A triple-bounce path adds another forward-order and remaining-range test. It can remove more impossible slices, yet the surviving wall set and UE still change together with the unknown heading. More bounces do not, by themselves, guarantee observability.",
@@ -1832,7 +1868,7 @@
         "At the reference heading, both radio paths produce the same cross-corridor UE rail. There is no line crossing to solve. A heading hypothesis wedges the wall estimates, but the admissible crossing continues to slide.",
       equation: "line₂ ≡ line₁ at θ = 0 · continuum survives",
       caption:
-        "In a corridor the double-bounce construction does not create an independent transverse direction. Clean data makes the two candidate lines coincide; changing θ re-dresses the parallel corridor as a wedge while keeping a continuous family of valid poses.",
+        "At zero heading, both paths admit the same line of receiver positions. Here we allow the inferred walls to form a wedge when heading varies. In the next case, the two walls must stay parallel.",
       figure: "coincident candidate rails",
       family: "continuum",
       rank: "rank deficient",
@@ -1840,25 +1876,25 @@
     },
     {
       kicker: "§3.5 · CORRIDOR TRIPLE BOUNCE",
-      title: "Path parity checks the model, not the null direction.",
+      title: "The third bounce must return to the same wall.",
       body:
-        "The third path alternates right–left–right. Its ordered bounces can reject bad slices and verify the two-wall explanation, while translation across the corridor remains coupled to the wall offsets.",
-      equation: "R → L → R · parity valid, gauge remains",
+        "Require parallel walls and a right–left–right path. At the reference heading, slide the first bounce. The first two paths still fit, but the third usually needs a different right wall.",
+      equation: "E₁ = 2R − u · E₂ = u + 2(R − L) · E₃ = 4R − 2L − u",
       caption:
-        "A higher-order path is valuable evidence: it checks bounce order, delay budget, and the alternating-wall model. But if every recovered normal is parallel, those measurements still lack the independent direction needed to pin the corridor and trajectory absolutely.",
-      figure: "parity-valid continuum",
-      family: "1D continuum",
-      rank: "one null mode",
+        "Along the corridor normal, u is the receiver coordinate and R and L are the two wall coordinates. The unfolded endpoints E are fixed by departure angles and lengths. E₁ and E₂ allow shifts Δu = ΔL = 2ΔR. Substitution in E₃ gives ΔE₃ = −2ΔR, so all three measurements agree only at ΔR = 0 in this parallel-wall example.",
+      figure: "shared-wall test",
+      family: "one fit",
+      rank: "3 offsets fixed",
       aria: "Corridor triple-bounce path alternating between parallel wall hypotheses",
     },
     {
       kicker: "§3.6 · SPECIAL OBSERVABILITY TEST",
       title: "The rank test distinguishes a point from a family.",
       body:
-        "Globally referenced UE displacements add a stronger constraint. Nonparallel wall normals give a full-rank cross-family system; parallel corridor normals give rank one, so the solution remains a line.",
+        "For two known wall normals, subtract the two reflected-position equations. A measured global displacement gives two scalar constraints on the wall offsets. Parallel normals leave only one independent constraint.",
       equation: "rank[−2nA | 2nB] = 2 (corner), 1 (corridor)",
       caption:
-        "This final case changes the sensor assumption. With global displacement, a corner supplies two independent wall normals and closes the offsets. A corridor supplies only one normal direction: walls and trajectory can slide together along the remaining null direction.",
+        "This separate example uses two single reflections, known normals and a global displacement. Holding each mirrored endpoint fixed moves the receiver twice as far as a parallel wall moves. Equal shifts of the two offsets preserve the displacement. The repeated-wall observation of §3.5 is omitted.",
       figure: "full rank vs rank one",
       family: "point / line",
       rank: "rank 2 / rank 1",
@@ -1868,232 +1904,6 @@
 
   let radioCase = 0;
   let radioSweepFrame = null;
-
-  const rAdd = (a, b) => ({ x: a.x + b.x, y: a.y + b.y });
-  const rSub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
-  const rMul = (a, scalar) => ({ x: a.x * scalar, y: a.y * scalar });
-  const rDot = (a, b) => a.x * b.x + a.y * b.y;
-  const rCross = (a, b) => a.x * b.y - a.y * b.x;
-  const rLength = (a) => Math.hypot(a.x, a.y);
-  const rDistance = (a, b) => rLength(rSub(a, b));
-  const rUnit = (a) => {
-    const length = rLength(a);
-    return length > 1e-9 ? rMul(a, 1 / length) : { x: 1, y: 0 };
-  };
-  const rPerp = (a) => ({ x: -a.y, y: a.x });
-  const rReflect = (direction, normal) => rSub(direction, rMul(normal, 2 * rDot(direction, normal)));
-  const rDirection = (angle) => ({ x: Math.cos(angle), y: Math.sin(angle) });
-  const rAngle = (direction) => Math.atan2(direction.y, direction.x);
-  const rPointOn = (a, b, t) => rAdd(a, rMul(rSub(b, a), t));
-  const rNumber = (value) => Number(value.toFixed(2));
-
-  function rIntersectLines(originA, directionA, originB, directionB) {
-    const denominator = rCross(directionA, directionB);
-    if (Math.abs(denominator) < 1e-7) return null;
-    const delta = rSub(originB, originA);
-    const t = rCross(delta, directionB) / denominator;
-    const s = rCross(delta, directionA) / denominator;
-    return { point: rAdd(originA, rMul(directionA, t)), t, s };
-  }
-
-  function rHitRayLine(origin, direction, wallPoint, wallNormal) {
-    const denominator = rDot(wallNormal, direction);
-    if (Math.abs(denominator) < 1e-7) return null;
-    const t = rDot(wallNormal, rSub(wallPoint, origin)) / denominator;
-    return { point: rAdd(origin, rMul(direction, t)), t };
-  }
-
-  function rReflectPoint(point, wall) {
-    const signedDistance = rDot(wall.n, rSub(point, wall.p));
-    return rSub(point, rMul(wall.n, 2 * signedDistance));
-  }
-
-  function rTraceReference(origin, destination, walls) {
-    let image = destination;
-    for (let index = walls.length - 1; index >= 0; index -= 1) image = rReflectPoint(image, walls[index]);
-    let current = origin;
-    let direction = rUnit(rSub(image, origin));
-    const points = [origin];
-    walls.forEach((wall) => {
-      const hit = rHitRayLine(current, direction, wall.p, wall.n);
-      if (!hit || hit.t <= 0) return;
-      points.push(hit.point);
-      current = hit.point;
-      direction = rReflect(direction, wall.n);
-    });
-    points.push(destination);
-    return points;
-  }
-
-  function rMeasurePath(points) {
-    let length = 0;
-    for (let index = 1; index < points.length; index += 1) length += rDistance(points[index - 1], points[index]);
-    return {
-      L: length,
-      psi: rAngle(rSub(points[1], points[0])),
-      phi: rAngle(rSub(points[points.length - 2], points[points.length - 1])),
-      points,
-    };
-  }
-
-  function rWallFromBounce(previous, bounce, next) {
-    const towardPrevious = rUnit(rSub(previous, bounce));
-    const towardNext = rUnit(rSub(next, bounce));
-    const tangent = rUnit(rSub(towardPrevious, towardNext));
-    return { p: bounce, t: tangent, n: rPerp(tangent) };
-  }
-
-  const cornerReference = (() => {
-    const B = { x: 120, y: 390 };
-    const U = { x: 550, y: 390 };
-    const wallA = { p: { x: 335, y: 200 }, n: { x: 0, y: 1 }, t: { x: 1, y: 0 }, label: "A" };
-    const wallB = { p: { x: 620, y: 330 }, n: { x: 1, y: 0 }, t: { x: 0, y: 1 }, label: "B" };
-    const path1 = rTraceReference(B, U, [wallA]);
-    const path2 = rTraceReference(B, U, [wallA, wallB]);
-    const first3 = { x: 400, y: 200 };
-    const d3 = rUnit(rSub(first3, B));
-    const afterA = rReflect(d3, wallA.n);
-    const secondHit = rHitRayLine(first3, afterA, wallB.p, wallB.n).point;
-    const afterB = rReflect(afterA, wallB.n);
-    const thirdHit = rAdd(secondHit, rMul(afterB, 170));
-    const path3 = [B, first3, secondHit, thirdHit, U];
-    const wallC = { ...rWallFromBounce(secondHit, thirdHit, U), label: "C" };
-    return {
-      B,
-      U,
-      walls: [wallA, wallB, wallC],
-      measures: [rMeasurePath(path1), rMeasurePath(path2), rMeasurePath(path3)],
-    };
-  })();
-
-  const corridorReference = (() => {
-    const B = { x: 360, y: 105 };
-    const U = { x: 390, y: 420 };
-    const wallR = { p: { x: 610, y: 260 }, n: { x: 1, y: 0 }, t: { x: 0, y: 1 }, label: "R" };
-    const wallL = { p: { x: 150, y: 260 }, n: { x: 1, y: 0 }, t: { x: 0, y: 1 }, label: "L" };
-    const path1 = rTraceReference(B, U, [wallR]);
-    const path2 = rTraceReference(B, U, [wallR, wallL]);
-    const path3 = rTraceReference(B, U, [wallR, wallL, wallR]);
-    return {
-      B,
-      U,
-      walls: [wallR, wallL],
-      measures: [rMeasurePath(path1), rMeasurePath(path2), rMeasurePath(path3)],
-    };
-  })();
-
-  function rConstructSingle(scene, theta, bounceFraction) {
-    const measurement = scene.measures[0];
-    const departure = rDirection(measurement.psi);
-    const arrival = rDirection(measurement.phi + theta);
-    const E = rAdd(scene.B, rMul(departure, measurement.L));
-    const travelled = bounceFraction * measurement.L;
-    const P = rAdd(scene.B, rMul(departure, travelled));
-    const remaining = measurement.L - travelled;
-    const U = rSub(P, rMul(arrival, remaining));
-    const normal = rUnit(rSub(U, E));
-    return {
-      B: scene.B,
-      E,
-      P,
-      U,
-      n: normal,
-      t: rPerp(normal),
-      line: { o: rSub(scene.B, rMul(arrival, measurement.L)), d: rAdd(departure, arrival) },
-      departure,
-      arrival,
-      remaining,
-      valid: true,
-    };
-  }
-
-  function rConstructDouble(scene, single, theta) {
-    const measurement = scene.measures[1];
-    const departure = rDirection(measurement.psi);
-    const arrival = rDirection(measurement.phi + theta);
-    const firstHit = rHitRayLine(scene.B, departure, single.P, single.n);
-    if (!firstHit || firstHit.t <= 0 || firstHit.t >= measurement.L) return { valid: false, reason: "path 2 misses wall A in forward order" };
-    const reflected = rReflect(departure, single.n);
-    const remaining = measurement.L - firstHit.t;
-    const E = rAdd(firstHit.point, rMul(reflected, remaining));
-    const line = { o: rSub(firstHit.point, rMul(arrival, remaining)), d: rAdd(reflected, arrival) };
-    const crossing = rIntersectLines(single.line.o, single.line.d, line.o, line.d);
-    let U;
-    let distanceToBounce;
-    let coincident = false;
-    if (crossing) {
-      U = crossing.point;
-      distanceToBounce = crossing.s;
-    } else {
-      coincident = true;
-      U = single.U;
-      distanceToBounce = rDot(rSub(U, line.o), line.d) / Math.max(1e-9, rDot(line.d, line.d));
-    }
-    const valid = distanceToBounce > 0 && distanceToBounce < remaining && rDistance(U, single.U) < 8;
-    if (!valid) return { valid: false, reason: "a line crossing exists, but a bounce lies behind its ray or exceeds the delay" };
-    const P = rAdd(firstHit.point, rMul(reflected, distanceToBounce));
-    const recoveredU = rSub(P, rMul(arrival, remaining - distanceToBounce));
-    const normal = rUnit(rSub(recoveredU, E));
-    return {
-      valid: true,
-      first: firstHit.point,
-      P,
-      U: recoveredU,
-      E,
-      n: normal,
-      t: rPerp(normal),
-      line,
-      reflected,
-      coincident,
-    };
-  }
-
-  function rConstructTriple(scene, single, double, theta) {
-    if (!double.valid) return { valid: false, reason: "the two-bounce prefix is already infeasible" };
-    const measurement = scene.measures[2];
-    const departure = rDirection(measurement.psi);
-    const arrival = rDirection(measurement.phi + theta);
-    const firstHit = rHitRayLine(scene.B, departure, single.P, single.n);
-    if (!firstHit || firstHit.t <= 0) return { valid: false, reason: "path 3 cannot reach wall A in forward order" };
-    const reflectedA = rReflect(departure, single.n);
-    const secondHit = rHitRayLine(firstHit.point, reflectedA, double.P, double.n);
-    if (!secondHit || secondHit.t <= 0) return { valid: false, reason: "path 3 reaches wall B only on a backward extension" };
-    const spent = firstHit.t + secondHit.t;
-    const remaining = measurement.L - spent;
-    if (remaining <= 0) return { valid: false, reason: "the prefix exhausts the measured delay" };
-    const reflectedB = rReflect(reflectedA, double.n);
-    const E = rAdd(secondHit.point, rMul(reflectedB, remaining));
-    const line = { o: rSub(secondHit.point, rMul(arrival, remaining)), d: rAdd(reflectedB, arrival) };
-    const crossing = rIntersectLines(single.line.o, single.line.d, line.o, line.d);
-    let U;
-    let distanceToBounce;
-    if (crossing) {
-      U = crossing.point;
-      distanceToBounce = crossing.s;
-    } else {
-      U = single.U;
-      distanceToBounce = rDot(rSub(U, line.o), line.d) / Math.max(1e-9, rDot(line.d, line.d));
-    }
-    const valid =
-      distanceToBounce > 0 &&
-      distanceToBounce < remaining &&
-      rDistance(U, single.U) < 10 &&
-      rDistance(U, double.U) < 10;
-    if (!valid) return { valid: false, reason: "the final intersection violates order or does not close at the same UE" };
-    const P = rAdd(secondHit.point, rMul(reflectedB, distanceToBounce));
-    const recoveredU = rSub(P, rMul(arrival, remaining - distanceToBounce));
-    const normal = rUnit(rSub(recoveredU, E));
-    return {
-      valid: true,
-      first: firstHit.point,
-      second: secondHit.point,
-      P,
-      U: recoveredU,
-      E,
-      n: normal,
-      t: rPerp(normal),
-    };
-  }
 
   function rSvgDefs() {
     const markers = [
@@ -2194,8 +2004,8 @@
     markup += rSvgUE(single.U, theta);
     markup += rSvgBS(scene.B);
 
-    let valid = true;
-    let reason = "all ordered segments are positive";
+    let valid = single.valid;
+    let reason = valid ? "positive lengths · common UE" : "degenerate first reflection";
 
     if (depth >= 2) {
       if (double.valid) {
@@ -2282,10 +2092,10 @@
     const rightX = 690 + shift;
     markup += rSvgLine({ x: leftX, y: 92 }, { x: leftX, y: 420 }, RADIO.ink, 4);
     markup += rSvgLine({ x: rightX, y: 92 }, { x: rightX, y: 420 }, RADIO.ink, 4);
-    const u0 = { x: 532 + shift, y: 336 };
-    const u1 = { x: 584 + shift, y: 250 };
+    const u0 = { x: 532 + 2*shift, y: 336 };
+    const u1 = { x: 584 + 2*shift, y: 250 };
     [-34, 0, 34].forEach((ghostShift) => {
-      markup += `<circle cx="${rNumber(u0.x + ghostShift)}" cy="${rNumber(u0.y)}" r="5" fill="none" stroke="${RADIO.incidence}" stroke-width="1" opacity="0.28"/>`;
+      markup += `<circle cx="${rNumber(u0.x + 2*ghostShift)}" cy="${rNumber(u0.y)}" r="5" fill="none" stroke="${RADIO.incidence}" stroke-width="1" opacity="0.28"/>`;
       markup += rSvgLine(
         { x: leftX + ghostShift, y: 106 },
         { x: leftX + ghostShift, y: 406 },
@@ -2298,13 +2108,13 @@
     markup += rSvgUE(u0, -0.5, "u₀");
     markup += rSvgUE(u1, -0.5, "u₁");
     markup += rSvgLine(u0, u1, RADIO.ue, 2.2, "", 1, "green");
-    markup += rSvgText({ x: 558 + shift, y: 296 }, "global Δu", RADIO.ueDeep, 8, "middle", 700);
+    markup += rSvgText({ x: 558 + 2*shift, y: 296 }, "global Δu", RADIO.ueDeep, 8, "middle", 700);
     markup += rSvgLine({ x: 420, y: 210 }, { x: 720, y: 210 }, RADIO.measurement, 1.6, "7 5", 0.72);
     markup += rSvgLine({ x: 420, y: 360 }, { x: 720, y: 360 }, RADIO.incidence, 1.6, "7 5", 0.72);
     markup += rSvgText({ x: 570, y: 199 }, "both candidate rails point across the corridor", RADIO.measurementDeep, 8, "middle");
     markup += `<rect x="422" y="430" width="290" height="48" rx="3" fill="#fff4f3" stroke="#e6b4ae"/>`;
     markup += rSvgText({ x: 567, y: 450 }, "rank = 1 · σmin = 0", RADIO.error, 10, "middle", 700);
-    markup += rSvgText({ x: 567, y: 468 }, "walls + trajectory slide together", RADIO.soft, 8, "middle");
+    markup += rSvgText({ x: 567, y: 468 }, "receiver shift = 2 × wall shift", RADIO.soft, 8, "middle");
     return { markup, valid: true, reason: "rank test exposes the null direction" };
   }
 
@@ -2312,13 +2122,14 @@
     if (radioSweepFrame !== null) window.cancelAnimationFrame(radioSweepFrame);
     radioSweepFrame = null;
     radioSweep.setAttribute("aria-pressed", "false");
-    radioSweep.innerHTML = '<span aria-hidden="true">▶</span> Sweep the surviving family';
+    radioSweep.innerHTML = '<span aria-hidden="true">▶</span> Sweep hypotheses';
   }
 
   function renderRadio() {
     const headingDegrees = Number(radioHeading.value);
     const theta = (headingDegrees * Math.PI) / 180;
-    const bounceFraction = Number(radioBounce.value) / 100;
+    const slider = Number(radioBounce.value);
+    const bounceFraction = slider/100 + (radioCase===4 ? corridorFraction-.5 : 0);
     const data = radioCases[radioCase];
     let result;
 
@@ -2332,10 +2143,11 @@
     radioSvg.innerHTML = result.markup;
     radioSvg.setAttribute("aria-label", data.aria);
     $("#radio-heading-out").textContent = radioCase === 5 ? "global" : `${headingDegrees > 0 ? "+" : ""}${headingDegrees}°`;
-    $("#radio-bounce-out").textContent = radioCase === 5 ? `${Math.round((bounceFraction - 0.5) * 100)} cm` : `${Math.round(bounceFraction * 100)}%`;
+    $("#radio-bounce-out").textContent = radioCase===5 ? `${slider-50} units` : `${(bounceFraction*100).toFixed(radioCase===4 ? 2 : 0)}%`;
     $("#radio-slice-state").textContent = result.valid ? "feasible" : "rejected";
     $("#radio-slice-state").classList.toggle("is-rejected", !result.valid);
     $("#radio-family-state").textContent = data.family;
+    $("#radio-result").textContent = result.reason;
     $("#radio-rank-state").textContent = data.rank;
   }
 
@@ -2364,11 +2176,12 @@
     $("#radio-heading-hint").textContent =
       radioCase === 5
         ? "This case explicitly assumes globally referenced displacement."
-        : "One hypothesis slice—not a heading measurement.";
+        : "Adjust the trial heading independently of the measured angles.";
     $("#radio-bounce-label").textContent = radioCase === 5 ? "Corridor null-direction slide" : "Path-1 bounce P along AoD";
     $("#radio-bounce-hint").textContent =
       radioCase === 5
-        ? "Translation along the corridor null direction leaves the factors unchanged."
+        ? "Both wall offsets change by the same amount."
+        : radioCase===4 ? "Reset to test the exact reference bounce and heading."
         : "Changing P changes the first incidence point and inferred wall.";
     renderRadio();
   }
@@ -2376,6 +2189,7 @@
   $$(".radio-tab").forEach((button) => {
     button.addEventListener("click", () => updateRadioCase(Number(button.dataset.radioCase)));
   });
+  $("#radio-reset").addEventListener("click",()=>updateRadioCase(radioCase));
   radioHeading.addEventListener("input", renderRadio);
   radioBounce.addEventListener("input", renderRadio);
   radioSweep.addEventListener("click", () => {
@@ -2389,13 +2203,13 @@
     const duration = radioCase === 5 ? 2600 : 5200;
     const animate = (now) => {
       const progress = ((now - started) % duration) / duration;
-      if (radioCase === 5) radioBounce.value = String(Math.round(15 + progress * 70));
+      if (radioCase >= 4) radioBounce.value = String(Math.round(15 + progress * 70));
       else radioHeading.value = String(Math.round(-180 + progress * 360));
       renderRadio();
       radioSweepFrame = window.requestAnimationFrame(animate);
     };
     if (reducedMotion) {
-      if (radioCase === 5) radioBounce.value = "72";
+      if (radioCase >= 4) radioBounce.value = "72";
       else radioHeading.value = "90";
       renderRadio();
       stopRadioSweep();

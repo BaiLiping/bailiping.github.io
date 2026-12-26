@@ -22,6 +22,16 @@ test('signal, detection, coordinate and velocity presets actually change model i
  const frames=mount('frames');frames.preset('identity');assert.equal(JSON.stringify(frames.state().pose),'[0,0,0]');frames.preset('quarter');assert.equal(frames.state().pose[2],Math.PI/2);
  const v=mount('velocity');v.preset('narrow');assert.ok(v.state().condition>100);v.preset('moving');v.input('velocity-robust',false);assert.equal(JSON.stringify(v.state().fit),JSON.stringify(v.state().ordinary));
 });
+test('scrubbing away from the revisit re-enables stepping and CFAR shows the selected bin probability',()=>{
+ const mission=mount('whole-run');mission.preset('loop');
+ assert.equal(mission.nodes.get('mission-step').disabled,true);
+ mission.input('mission-frame',10);
+ assert.equal(mission.nodes.get('mission-step').disabled,false);
+ const lab=mount('cfar');lab.preset('edge');
+ assert.match(lab.nodes.get('insight').textContent,/17\.45×/);
+ lab.input('cfar-cell',100);
+ assert.match(lab.nodes.get('insight').textContent,/1\.00×/);
+});
 test('ICP has distinct association/update stages and reset stops its animation',()=>{
  const lab=mount('icp');lab.click('icp-step');assert.equal(lab.state().phase,1);assert.equal(lab.state().iterations,0);lab.click('icp-step');assert.equal(lab.state().phase,0);assert.equal(lab.state().iterations,1);lab.click('icp-run');lab.tick(40);assert.ok(lab.state().history.at(-1)<lab.state().history[0]);lab.preset('poor');assert.equal(lab.state().iterations,0);assert.equal(lab.timers.size,0);lab.preset('tight');lab.click('icp-step');lab.click('icp-step');
 });

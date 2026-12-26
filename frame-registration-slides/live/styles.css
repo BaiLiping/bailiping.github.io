@@ -412,3 +412,9 @@ footer p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Give the two error values room at the embedded slide size. */
+html.is-bento-embedded body[data-interactive-slides="frame-registration"] .control-rail .metrics {
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(134px,1.55fr);
+}
+html.is-bento-embedded .control-rail #metric-pose { white-space: normal; }

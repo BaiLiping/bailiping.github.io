@@ -1,10 +1,12 @@
+import { compare, lmStep, inspectGraph } from './model.mjs';
+
 (function () {
   "use strict";
 
   const STEPS = [
     {
       kicker: "INPUT · RGB-D KEYFRAME",
-      title: "A new observation anchors the story.",
+      title: "Depth seeds the first map.",
       body: "The first camera pose receives a strong prior. Its color and depth seed a small set of 3-D Gaussians—the beginning of the map.",
       insightLead: "What changed:",
       insight: "Depth lets us back-project pixels into 3-D; color initializes each Gaussian.",
@@ -14,7 +16,7 @@
       pixelTitle: "Image evidence",
       pixelHint: "The observed keyframe initializes color.",
       metricLabel: "MAP SIZE",
-      metricValue: "128 splats",
+      metricValue: "8 splats",
       metricWidth: 28,
       next: "Next: render a guess"
     },
@@ -23,14 +25,14 @@
       title: "Render what this pose should see.",
       body: "Hold the Gaussian map fixed, choose a candidate camera pose, and rasterize the map from that viewpoint. Drag the pose hypothesis to move the synthetic render.",
       insightLead: "The useful signal:",
-      insight: "A wrong pose shifts projected splats, producing structured pixel error instead of a single opaque score.",
+      insight: "This toy camera has one unknown horizontal shift. The heatmap shows the mean absolute RGB error at each pixel, saturating at 0.25.",
       equation: "Îₖ = R(𝒢, Tₖ)",
       world: "pose hypothesis",
       graph: "candidate x₁",
       pixelTitle: "Pose → predicted image",
-      pixelHint: "Move the hypothesis; the map itself stays still.",
-      metricLabel: "PHOTOMETRIC COST",
-      metricValue: "0.148",
+      pixelHint: "Move the image in pixels. Dark areas match.",
+      metricLabel: "MEAN SQUARED RGB ERROR",
+      metricValue: "—",
       metricWidth: 72,
       next: "Next: make a factor"
     },
@@ -39,24 +41,24 @@
       title: "Package the pixels as a factor.",
       body: "Sample RGB residuals and compute their Jacobian with respect to a six-dimensional pose perturbation. That is the contract GTSAM needs.",
       insightLead: "The bridge:",
-      insight: "The renderer does not have to understand a Bayes tree; it only returns r and ∂r/∂ξ for the pose node.",
+      insight: "The full factor has six Jacobian columns. Here we use one column, the image derivative with respect to horizontal shift. One damped step minimizes a local quadratic.",
       equation: "rₖ = vec(Îₖ[P] − Iₖ[P]),   Jₖ = ∂rₖ/∂ξ",
       world: "linearize at Tₖ",
       graph: "SplatFactor → x₁",
       pixelTitle: "A vector-valued measurement",
-      pixelHint: "Each sampled pixel contributes three residuals: R, G, B.",
-      metricLabel: "PHOTOMETRIC COST",
-      metricValue: "0.148",
+      pixelHint: "The demo uses all 260 × 136 pixels and three channels.",
+      metricLabel: "MEAN SQUARED RGB ERROR",
+      metricValue: "—",
       metricWidth: 72,
       next: "Next: update iSAM2"
     },
     {
       kicker: "INCREMENT · NEW KEYFRAMES",
       title: "Let one graph combine every clue.",
-      body: "Each keyframe adds a pose variable. Odometry links neighbors; the SplatFactor pulls a pose toward image alignment; IMU or other standard factors can join unchanged.",
+      body: "Odometry links neighboring poses. A fixed map supplies image factors. Adding inertial measurements usually requires velocity and bias variables too.",
       insightLead: "Why iSAM2:",
       insight: "New evidence updates only the affected Bayes-tree cliques instead of rebuilding the entire trajectory from scratch.",
-      equation: "p(X | Z) ∝ φprior · ∏φodom · ∏φsplat · ∏φimu",
+      equation: "p(X | Z, 𝒢) ∝ φprior · ∏φodom · ∏φsplat",
       world: "local trajectory",
       graph: "incremental graph",
       pixelTitle: "Rendering is now one sensor",
@@ -69,48 +71,48 @@
     {
       kicker: "DETECT · VERIFY · CONNECT",
       title: "The camera returns—but odometry does not.",
-      body: "Appearance matching proposes a revisit; geometry estimates the relative pose. The final camera should meet the first, yet accumulated drift leaves a visible gap.",
+      body: "The camera revisits the first room from a nearby pose. Appearance proposes the match. A geometric check must estimate the relative transform and reject false loops.",
       insightLead: "A loop is just another factor:",
       insight: "A robust BetweenFactorPose3 connects x₇ to x₀ and says where those two poses must sit relative to one another.",
-      equation: "φloop(x₇, x₀) = ρ( ‖ Log(Z₇₀⁻¹ · x₇⁻¹x₀) ‖² )",
+      equation: "r₇₀ = Log(Z₇₀⁻¹ · x₇⁻¹x₀)",
       world: "drift exposed",
       graph: "loop candidate",
       pixelTitle: "A familiar view reappears",
       pixelHint: "Appearance proposes; geometry verifies.",
-      metricLabel: "REVISIT SCORE",
-      metricValue: "0.92 match",
+      metricLabel: "CANDIDATE PAIR",
+      metricValue: "x₇ ↔ x₀",
       metricWidth: 92,
       next: "Next: correct globally"
     },
     {
       kicker: "OPTIMIZE · GLOBAL CONSISTENCY",
-      title: "One loop moves the whole trajectory.",
-      body: "Insert the loop factor. iSAM2 relinearizes where needed, propagates the correction through connected poses, and tightens their marginal uncertainty.",
+      title: "A loop can correct several poses.",
+      body: "Insert a verified loop. iSAM2 can update connected poses by relinearizing and re-eliminating affected variables. The path and uncertainty rings illustrate this process.",
       insightLead: "This is the payoff:",
       insight: "The photometric factors and the loop constraint act on the same pose variables—there is no second correction pipeline to synchronize.",
-      equation: "X* = arg minₓ  Σᵢ ‖rᵢ(X)‖²Σᵢ",
+      equation: "X* = arg minₓ Σᵢ ρᵢ(rᵢᵀ Σᵢ⁻¹ rᵢ)",
       world: "global correction",
       graph: "re-eliminate affected cliques",
       pixelTitle: "The graph agrees again",
       pixelHint: "Local appearance and global consistency now share X.",
-      metricLabel: "LOOP GAP",
-      metricValue: "37 cm",
+      metricLabel: "LOOP FACTOR",
+      metricValue: "pending",
       metricWidth: 82,
       next: "Next: refine the map"
     },
     {
       kicker: "ALTERNATE · POSES ⇄ GAUSSIANS",
       title: "Refine one side while freezing the other.",
-      body: "Pose updates happen in GTSAM with the map fixed. Map updates happen in PyTorch with poses fixed. Alternating the two keeps the scene and trajectory mutually consistent.",
+      body: "Pose updates happen in GTSAM with the map fixed. Map updates happen in PyTorch with poses fixed. A changing map can invalidate earlier linearizations.",
       insightLead: "The division of labor:",
-      insight: "iSAM2 owns pose belief and covariance; Adam owns Gaussian parameters. The SplatFactor is their narrow, reusable interface.",
+      insight: "Pose covariance is conditional on the frozen map. It omits map uncertainty. Refresh affected image factors after a map change.",
       equation: "fix 𝒢 → optimize X   ⇄   fix X → optimize 𝒢",
       world: "map + poses agree",
       graph: "two optimizers, one system",
       pixelTitle: "Render, compare, improve",
       pixelHint: "Alternate until pose and appearance settle.",
-      metricLabel: "POSE σ",
-      metricValue: "low",
+      metricLabel: "ACTIVE VARIABLES",
+      metricValue: "poses",
       metricWidth: 24,
       next: "Restart walkthrough"
     }
@@ -621,7 +623,7 @@
     if (loopVisible) {
       out += '<path class="edge loop" d="M 108 257 Q 63 225 111 222"></path>';
       out += svgDiamond(76, 238, "loop", currentStep === 5 && loopClosed ? "LOOP ✓" : "LOOP?");
-      out += svgText(245, 339, currentStep === 5 && loopClosed ? "one loop factor tightens the connected trajectory" : "x₇ should meet x₀, but drift leaves a gap", "graph-callout");
+      out += svgText(245, 339, currentStep === 5 && loopClosed ? "verified relative pose links x₇ and x₀" : "x₇ revisits the area around x₀", "graph-callout");
     }
     return out;
   }
@@ -664,140 +666,44 @@
     els.graphSvg.innerHTML = markup;
   }
 
-  function drawSceneBase(ctx, shiftX, shiftY, alpha, mapVariant) {
-    const width = ctx.canvas.width;
-    const height = ctx.canvas.height;
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = "#172724";
-    ctx.fillRect(0, 0, width, height);
-
-    ctx.save();
-    ctx.translate(shiftX, shiftY);
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = "#243d39";
-    ctx.beginPath();
-    ctx.moveTo(0, 102);
-    ctx.lineTo(74, 68);
-    ctx.lineTo(194, 68);
-    ctx.lineTo(260, 101);
-    ctx.lineTo(260, 136);
-    ctx.lineTo(0, 136);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#31534d";
-    ctx.fillRect(30, 33, 61, 68);
-    ctx.fillStyle = "#99c7b4";
-    ctx.fillRect(38, 42, 45, 44);
-    ctx.fillStyle = "#1d322f";
-    ctx.fillRect(113, 47, 96, 56);
-
-    const sceneSplats = [
-      [50, 74, 25, 10, -0.2, "#1ca794"], [73, 54, 11, 27, 0.5, "#e8a931"],
-      [127, 91, 35, 11, 0.1, "#ee6e55"], [157, 71, 15, 31, -0.6, "#7658df"],
-      [194, 90, 28, 9, -0.3, "#1ca794"], [220, 58, 11, 25, 0.25, "#e8a931"],
-      [102, 116, 32, 10, 0.15, "#7658df"], [207, 117, 37, 11, -0.18, "#ee6e55"]
-    ];
-    sceneSplats.forEach(function (s, index) {
-      const scale = mapVariant && index % 2 ? 0.82 : 1;
-      ctx.save();
-      ctx.translate(s[0], s[1]);
-      ctx.rotate(s[4]);
-      ctx.globalAlpha = 0.72;
-      ctx.fillStyle = s[5];
-      ctx.beginPath();
-      ctx.ellipse(0, 0, s[2] * scale, s[3] * scale, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
-    ctx.restore();
-
-    ctx.fillStyle = "rgba(255,255,255,0.72)";
-    ctx.font = "700 8px SFMono-Regular,Consolas,monospace";
-    ctx.fillText("SYNTHETIC KEYFRAME", 9, 13);
-  }
-
-  function renderShiftForStep() {
-    if (currentStep === 0) return 0;
-    if (currentStep === 1 || currentStep === 2) return poseError * 0.9;
-    if (currentStep === 4) return 11;
-    if (currentStep === 5) return loopClosed ? 11 * (1 - correctionProgress) : 11;
-    return currentStep === 6 && alternateMode === "map" ? 1.6 : 1;
-  }
-
-  function drawResidual(ctx, shift) {
-    const width = ctx.canvas.width;
-    const height = ctx.canvas.height;
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = "#172724";
-    ctx.fillRect(0, 0, width, height);
-    const magnitude = clamp(Math.abs(shift) / 27, 0.035, 1);
-
-    drawGrid(ctx, width, height, true);
-    const hotspots = [[49, 73, 27, 14], [126, 91, 39, 16], [159, 70, 19, 34], [205, 113, 41, 17], [220, 58, 15, 29]];
-    hotspots.forEach(function (spot, index) {
-      ctx.save();
-      ctx.globalAlpha = magnitude * (0.48 + index * 0.07);
-      ctx.fillStyle = index % 2 ? COLORS.coral : COLORS.amber;
-      ctx.beginPath();
-      ctx.ellipse(spot[0] + shift * 0.18, spot[1], spot[2] * magnitude + 2, spot[3] * magnitude + 1, index * 0.25, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
-
-    ctx.fillStyle = "rgba(255,255,255,0.72)";
-    ctx.font = "700 8px SFMono-Regular,Consolas,monospace";
-    ctx.fillText("MEAN |r|  " + (0.006 + magnitude * 0.142).toFixed(3), 9, 13);
-
-    if (currentStep === 0) {
-      ctx.fillStyle = "rgba(23,39,36,0.82)";
-      ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = "#829892";
-      ctx.font = "700 9px SFMono-Regular,Consolas,monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("NO RESIDUAL YET", width / 2, height / 2 + 3);
-      ctx.textAlign = "start";
-    }
-  }
+  const previews = [els.observedCanvas, els.renderedCanvas, els.residualCanvas].map(canvas => {
+    const ctx = canvas.getContext("2d");
+    return {ctx, image: ctx.createImageData(canvas.width, canvas.height)};
+  });
+  const buffers = {observed: previews[0].image.data, rendered: previews[1].image.data, error: previews[2].image.data};
 
   function drawPixels() {
-    const observedCtx = els.observedCanvas.getContext("2d");
-    const renderedCtx = els.renderedCanvas.getContext("2d");
-    const residualCtx = els.residualCanvas.getContext("2d");
-    const shift = renderShiftForStep();
-    drawSceneBase(observedCtx, 0, 0, 1, false);
-    drawSceneBase(renderedCtx, shift, -shift * 0.18, currentStep === 0 ? 0.35 : 1, currentStep === 6 && alternateMode === "map");
-    drawResidual(residualCtx, shift);
-
-    if (currentStep === 0) {
-      renderedCtx.fillStyle = "rgba(23,39,36,0.78)";
-      renderedCtx.fillRect(0, 0, renderedCtx.canvas.width, renderedCtx.canvas.height);
-      renderedCtx.fillStyle = "#829892";
-      renderedCtx.font = "700 9px SFMono-Regular,Consolas,monospace";
-      renderedCtx.textAlign = "center";
-      renderedCtx.fillText("MAP INITIALIZING", renderedCtx.canvas.width / 2, renderedCtx.canvas.height / 2 + 3);
-      renderedCtx.textAlign = "start";
+    const tracking = currentStep === 1 || currentStep === 2;
+    // The later steps illustrate prescribed scenarios, without running a graph solver.
+    const shift = [0, poseError, poseError, 1, 11, 11 - 10*correctionProgress, 1][currentStep];
+    const {mse} = compare(shift, buffers);
+    previews.forEach(({ctx,image}, index) => {
+      if (currentStep !== 0 || !index) return ctx.putImageData(image,0,0);
+      ctx.fillStyle = "#172724";
+      ctx.fillRect(0,0,image.width,image.height);
+      ctx.fillStyle = "#bdd6ce";
+      ctx.font = "700 13px SFMono-Regular,Consolas,monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(index===1 ? "MAP INITIALIZING" : "NO RESIDUAL YET",image.width/2,image.height/2);
+    });
+    if (tracking) {
+      els.metricValue.textContent = mse > 0 && mse < 1e-5 ? mse.toExponential(2) : mse.toFixed(6);
+      els.metricBar.style.width = clamp(mse / .025 * 100,0,100) + "%";
+      els.metricBar.style.background = mse < .001 ? COLORS.teal : COLORS.coral;
     }
   }
 
   function updatePoseReadout() {
     const sign = poseError > 0 ? "+" : "";
-    els.poseValue.textContent = sign + Math.round(poseError) + " px";
+    els.poseValue.textContent = sign + poseError.toFixed(2) + " px";
     const normalized = (Number(els.poseError.value) + 30) / 60 * 100;
     els.poseError.style.background = "linear-gradient(90deg, #d5d7d1 0 " + Math.min(normalized, 50) + "%, #1ca794 " + Math.min(normalized, 50) + "% " + Math.max(normalized, 50) + "%, #d5d7d1 " + Math.max(normalized, 50) + "% 100%)";
-    if (currentStep === 1 || currentStep === 2) {
-      const cost = 0.008 + Math.pow(Math.abs(poseError) / 30, 1.35) * 0.224;
-      els.metricValue.textContent = cost.toFixed(3);
-      els.metricBar.style.width = clamp(cost / 0.232 * 100, 4, 100) + "%";
-      els.metricBar.style.background = Math.abs(poseError) < 5 ? COLORS.teal : COLORS.coral;
-    }
   }
 
   function updateLoopReadout() {
     if (currentStep !== 5) return;
-    const gap = 37 * (1 - correctionProgress) + 2.4 * correctionProgress;
-    els.metricValue.textContent = gap.toFixed(gap < 10 ? 1 : 0) + " cm";
-    els.metricBar.style.width = clamp(gap / 37 * 82, 7, 82) + "%";
-    els.metricBar.style.background = correctionProgress > 0.65 ? COLORS.teal : COLORS.coral;
+    els.metricValue.textContent = !loopClosed ? "pending" : correctionProgress < 1 ? "inserting" : "inserted";
+    els.metricBar.style.width = (100*correctionProgress) + "%";
     els.worldState.textContent = correctionProgress >= 0.98 ? "loop closed" : "global correction";
     els.graphState.textContent = correctionProgress >= 0.98 ? "posterior updated" : "re-eliminate affected cliques";
   }
@@ -856,6 +762,9 @@
       animationFrame = null;
     }
     if (loopClosed && correctionProgress < 1) correctionProgress = 1;
+    els.optimizePose.disabled = false;
+    els.optimizePose.textContent = "Run one LM step →";
+    els.poseError.disabled = false;
     currentStep = clamp(nextIndex, 0, STEPS.length - 1);
     if (currentStep === 1 && source === "next" && Math.abs(poseError) < 4) {
       poseError = 18;
@@ -874,7 +783,8 @@
   function animatePoseOptimization() {
     if (animationFrame) cancelAnimationFrame(animationFrame);
     const startError = poseError;
-    const targetError = startError * 0.18;
+    const targetError = lmStep(startError);
+    els.poseError.disabled = true;
     const start = performance.now();
     const duration = 720;
     els.optimizePose.disabled = true;
@@ -890,6 +800,7 @@
       } else {
         animationFrame = null;
         els.optimizePose.disabled = false;
+        els.poseError.disabled = false;
         els.optimizePose.innerHTML = 'Run another LM step <span aria-hidden="true">→</span>';
       }
     }
@@ -901,7 +812,7 @@
     loopClosed = true;
     correctionProgress = 0;
     els.closeLoop.disabled = true;
-    els.closeLoop.textContent = "Updating Bayes tree…";
+    els.closeLoop.textContent = "Illustrating update…";
     const start = performance.now();
     const duration = 1350;
 
@@ -922,8 +833,8 @@
 
   function updateAlternateReadout() {
     const posesActive = alternateMode === "poses";
-    els.metricLabel.textContent = posesActive ? "POSE σ" : "MAP LOSS";
-    els.metricValue.textContent = posesActive ? "low" : "decreasing";
+    els.metricLabel.textContent = "ACTIVE VARIABLES";
+    els.metricValue.textContent = posesActive ? "poses" : "splats";
     els.metricBar.style.width = posesActive ? "24%" : "38%";
     els.metricBar.style.background = posesActive ? COLORS.teal : COLORS.coral;
     els.worldState.textContent = posesActive ? "map frozen" : "poses frozen";
@@ -969,13 +880,14 @@
 
   function mixerDefs() {
     return '<defs><pattern id="mixerGrid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="rgba(255,255,255,.04)"/></pattern></defs><style>' +
-      '.mix-pose circle{fill:#1b3431;stroke:#829994;stroke-width:1.7}.mix-pose text,.mix-label,.mix-map text{font-family:SFMono-Regular,Consolas,monospace}.mix-pose text{fill:#e0ebe8;font-size:10px;font-weight:800}.mix-edge{fill:none;stroke-width:2}.mix-edge.odom{stroke:#70d7c8}.mix-edge.splat{stroke:#ff947e;stroke-dasharray:4 4}.mix-edge.imu{stroke:#eac365;stroke-dasharray:3 4}.mix-edge.loop{stroke:#a890ff;stroke-width:3}.mix-factor{stroke-width:1.5}.mix-factor.odom{fill:#126e64;stroke:#70d7c8}.mix-factor.splat{fill:#9d4939;stroke:#ff947e}.mix-factor.prior{fill:#355da9;stroke:#7ba6ff}.mix-label{fill:#78908b;font-size:8px;font-weight:700}.mix-map rect{fill:#203936;stroke:#536b66}.mix-map text{fill:#dce9e6;font-size:10px;font-weight:800}' +
+      '.mix-pose circle{fill:#1b3431;stroke:#829994;stroke-width:1.7}.mix-pose text,.mix-label,.mix-map text{font-family:SFMono-Regular,Consolas,monospace}.mix-pose text{fill:#e0ebe8;font-size:10px;font-weight:800}.mix-edge{fill:none;stroke-width:2}.mix-edge.odom{stroke:#70d7c8}.mix-edge.splat{stroke:#ff947e;stroke-dasharray:4 4}.mix-edge.imu{stroke:#eac365;stroke-dasharray:3 4}.mix-edge.loop{stroke:#a890ff;stroke-width:3}.mix-factor{stroke-width:1.5}.mix-factor.odom{fill:#126e64;stroke:#70d7c8}.mix-factor.splat{fill:#9d4939;stroke:#ff947e}.mix-factor.prior{fill:#355da9;stroke:#7ba6ff}.mix-label{fill:#aac0bb;font-size:10px;font-weight:700}.mix-map rect{fill:#203936;stroke:#536b66}.mix-map text{fill:#dce9e6;font-size:10px;font-weight:800}' +
       "</style>";
   }
 
   function renderMixer() {
     const enabled = {};
     factorInputs.forEach(function (input) { enabled[input.dataset.factor] = input.checked; });
+    const result = inspectGraph(enabled);
     const points = [[83, 244], [188, 283], [305, 264], [418, 211], [492, 129], [596, 181]];
     let out = mixerDefs() + '<rect width="720" height="360" fill="#10211f"></rect><rect width="720" height="360" fill="url(#mixerGrid)"></rect>';
 
@@ -991,14 +903,15 @@
     }
 
     if (enabled.imu) {
-      out += '<path class="mix-edge imu" d="M 83 228 Q 188 166 305 248"></path><path class="mix-edge imu" d="M 305 248 Q 430 121 596 165"></path>';
-      out += svgText(350, 142, "IMU PREINTEGRATION", "mix-label");
+      out += '<path class="mix-edge imu" d="M 83 228 Q 188 166 305 248"></path><path class="mix-edge imu" d="M 305 248 Q 430 70 596 165"></path>';
+      out += '<path d="M191 194l7 7-7 7-7-7z M440 131l7 7-7 7-7-7z" stroke="#eac365" fill="#79571f" stroke-width="1.5"></path>';
+      out += svgText(310, 160, "INERTIAL PROXY", "mix-label");
     }
 
     if (enabled.loop) {
-      out += '<path class="mix-edge loop" d="M 82 229 Q 280 25 595 166"></path>';
-      out += svgText(332, 56, "LOOP CLOSURE", "mix-label");
-      out += '<rect x="328" y="66" width="14" height="14" transform="rotate(45 335 73)" fill="#5940b4" stroke="#a890ff" stroke-width="1.5"></rect>';
+      out += '<path class="mix-edge loop" d="M 82 229 Q 280 -89 595 166"></path>';
+      out += svgText(332, 37, "LOOP CLOSURE", "mix-label");
+      out += '<rect x="328" y="46" width="14" height="14" transform="rotate(45 335 53)" fill="#5940b4" stroke="#a890ff" stroke-width="1.5"></rect>';
     }
 
     if (enabled.splat) {
@@ -1015,21 +928,16 @@
     out += '<line x1="83" y1="226" x2="83" y2="178" stroke="#7ba6ff" stroke-width="1.7"></line><rect class="mix-factor prior" x="77" y="160" width="12" height="12" transform="rotate(45 83 166)"></rect>';
 
     points.forEach(function (p, index) {
-      out += '<g class="mix-pose"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="18"></circle>' + svgText(p[0], p[1] + 4, "x" + index, "", "middle") + "</g>";
+      const anchored = result.anchored.includes(index);
+      out += '<g class="mix-pose'+(anchored ? '' : ' free')+'"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="18"></circle>' + svgText(p[0], p[1] + 4, "x" + index, "", "middle") + "</g>";
     });
-    out += svgText(84, 326, "diamond = factor", "mix-label", "start") + svgText(636, 326, "circle = pose", "mix-label", "end");
+    out += svgText(350, 326, "dashed circle = unanchored", "mix-label") + svgText(84, 326, "diamond = factor", "mix-label", "start") + svgText(636, 326, "circle = pose", "mix-label", "end");
     els.mixerGraph.innerHTML = out;
 
-    let count = 1;
-    if (enabled.odom) count += 5;
-    if (enabled.splat) count += 3;
-    if (enabled.imu) count += 2;
-    if (enabled.loop) count += 1;
-    els.factorCount.textContent = count + (count === 1 ? " factor" : " factors");
-
-    els.trackingValue.textContent = enabled.splat ? "strong" : (enabled.odom || enabled.imu ? "relative only" : "anchored only");
-    els.driftValue.textContent = enabled.loop ? "closed" : (enabled.imu ? "slower" : (enabled.odom ? "accumulating" : "unobserved"));
-    els.sigmaValue.textContent = enabled.loop ? "low" : (enabled.splat && enabled.imu ? "medium–low" : (enabled.splat || enabled.imu ? "medium" : "high"));
+    els.factorCount.textContent = result.count + (result.count === 1 ? " factor" : " factors");
+    els.trackingValue.textContent = result.anchored.length + " / 6";
+    els.driftValue.textContent = result.anchored.length === 6 ? "full rank" : "singular";
+    els.sigmaValue.textContent = result.sigma === null ? "unbounded" : result.sigma.toFixed(2) + " cm";
   }
 
   stepButtons.forEach(function (button) {

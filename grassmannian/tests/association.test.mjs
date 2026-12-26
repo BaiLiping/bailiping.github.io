@@ -45,3 +45,14 @@ test('weighted density can prefer a smaller clique; solver evaluates nonmaximal 
  assert.deepEqual(r.selected,[0,1]);near(r.density,2);
  const C=[[1,.9,0],[.9,1,.8],[0,.8,1]];assert.deepEqual(A.densestClique(C).selected,[0,1]);
 });
+test('a different first anchor on the same line can change the shifted descriptor',()=>{
+ const scene=A.makeScene(),moved=A.makeScene({anchorShift:2});
+ const [a,b]=scene.source,c=moved.source[0];
+ near(A.objectDistance(a,b),.98040363985);
+ near(A.objectDistance(c,b),1.0149734609);
+ near(A.objectDistance(b,c),A.objectDistance(b,a));
+ near(A.objectDistance(a,b,{mode:'raw'}),A.objectDistance(c,b,{mode:'raw'}));
+ const result=A.associate(moved);
+ near(result.density,5.5715724655);
+ assert.equal(result.correct,6);
+});

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BACKGROUND, createTraining, evaluateTraining, stepTraining, inspectPixel,
+  BACKGROUND, createTraining, evaluateTraining, stepTraining, inspectPixel, opacityPath,
   createMultiView, evaluateMultiView, stepMultiView, imageLoss, renderSplats,
   encodeSplats, decodeSplats, projectCenter,
 } from '../live/model.mjs';
@@ -198,4 +198,23 @@ test('changing loss weight or camera selection without stepping preserves the fi
   const two = stepMultiView(multi, {steps: 0, views: 2});
   assert.equal(two.views, 2);
   assert.deepEqual(two.center, centerBefore);
+});
+
+test('pixel contributions recover every opacity-logit gradient, including overlapping SSIM windows', () => {
+  for (const lambda of [0,.2,1]) {
+    const state=createTraining({size:16,lambda});
+    const result=stepTraining(state,{steps:2,lambda});
+    for (let i=0;i<result.splats.length;i++) {
+      let sum=0;
+      for(let y=0;y<16;y++) for(let x=0;x<16;x++) {
+        const path=opacityPath(result,x,y,i);
+        if (lambda===0) close(path.ssim,0);
+        if (lambda===1) close(path.l1,0);
+        close(path.selected+path.other,path.full);
+        sum+=path.selected;
+      }
+      close(sum,result.gradients[9*i+5]);
+    }
+    assert.throws(()=>opacityPath(result,16,0,1),RangeError);
+  }
 });

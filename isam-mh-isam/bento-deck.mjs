@@ -17,9 +17,46 @@ function sheet(id,title,sub,items,notes,source){return slide(id,'Equation sheet'
 function node(id,x,y,label,o={}){return [circle(id+'-dot',x,y,o.size||42,o.fill||C.panel,o.stroke||C.green),text(id+'-label',x,y+(o.size||42)/2-10,o.size||42,20,label,{fontFamily:mono,fontSize:o.fontSize||12,fontWeight:750,align:'center',valign:'middle',color:o.color||C.ink})];}
 function nativeTable(id,x,y,w,h,headers,rows,o={}){return {id,type:'table',x,y,w,h,rotation:0,opacity:1,header:true,columns:(o.columns||headers.map(()=>1)).map(w=>({w})),rows:[{cells:headers.map(html=>({html}))},...rows.map(row=>({cells:row.map(html=>({html}))}))],style:{headerBg:o.headerBg||C.green,headerColor:'#FFFFFF',zebra:o.zebra||C.soft,borderColor:C.rule,borderWidth:1,cellPadX:o.padX||13,cellPadY:o.padY||10,fontSize:o.fontSize||16,color:C.ink,fontFamily:sans,radius:12}};}
 function callout(id,x,y,w,h,html,o={}){return [box(id+'-bg',x,y,w,h,o.fill||C.warm,o.stroke||C.rust,{radius:10}),text(id+'-text',x+16,y+12,w-32,h-24,html,{fontSize:o.size||15,fontWeight:o.weight||650,color:o.color||C.ink,valign:'middle',align:o.align||'left',lineHeight:1.35})];}
-function liveFallback(id,title,kicker,body,diagram=[]){return [box(id+'-fallback',72,180,1136,475,C.panel,C.rule),text(id+'-fallback-kicker',96,205,1088,20,kicker,{fontFamily:mono,fontSize:11,fontWeight:800,color:C.rust,letterSpacing:1}),text(id+'-fallback-title',96,237,1088,40,title,{fontFamily:serif,fontSize:28,fontWeight:700}),text(id+'-fallback-body',96,287,380,300,body,{fontSize:17,lineHeight:1.5}),...diagram,box('live-demo-mount',72,180,1136,475,'rgba(255,255,255,0)','rgba(255,255,255,0)',{opacity:0})];}
+function liveFallback(id,title,kicker,body,diagram=[]){return [box(id+'-fallback',72,180,1136,475,C.panel,C.rule),text(id+'-fallback-kicker',96,205,1088,20,kicker,{fontFamily:mono,fontSize:11,fontWeight:800,color:C.rust,letterSpacing:1}),text(id+'-fallback-title',96,237,1088,40,title,{fontFamily:serif,fontSize:28,fontWeight:700}),text(id+'-fallback-body',96,287,392,344,body,{fontSize:17,lineHeight:1.4}),...diagram,box('live-demo-mount',72,180,1136,475,'rgba(255,255,255,0)','rgba(255,255,255,0)',{opacity:0})];}
 
 const slides=[];
+import E from './engine.js';
+// Generate the teaching examples from the same deterministic stream as the lab.
+const stream=new E.IncrementalDemo();
+for(let i=0;i<8;i++)stream.next();
+const drift=stream.snapshot().points,fit=stream.close().points;
+const endpointNorm=points=>Math.hypot(...points.at(-1)).toFixed(3);
+function qrDiagram(){
+  const X=p=>580+45*p[0],Y=p=>502-45*p[1];
+  const trace=(id,points,color,width)=>points.slice(1).map((p,i)=>{
+    const a=points[i];
+    return line(id+'-'+i,X(a),Y(a),X(p)-X(a),Y(p)-Y(a),color,width);
+  });
+  return [
+    ...trace('qr-truth',E.truth,C.muted,6),
+    ...trace('qr-drift',drift,C.rust,3),
+    ...trace('qr-fit',fit,C.green,3),
+    circle('qr-start',X(fit[0])-6,Y(fit[0])-6,12,C.panel,C.green),
+    circle('qr-end',X(drift[8])-6,Y(drift[8])-6,12,C.panel,C.rust),
+    text('qr-stats',890,325,244,170,
+      '<b>Distance from start</b><br><br>Odometry &nbsp; '+endpointNorm(drift)+' m<br>With loop &nbsp; '+endpointNorm(fit)+' m<br><br>The loop has finite weight.',{fontSize:17})
+  ];
+}
+function treeDiagram(){
+  const tree=E.symbolic(),affected=E.affected(tree,[8]);
+  return [
+    line('tree-chain',684,300,0,222,C.green,2),
+    ...tree.cliques.flatMap(({id,F,S})=>{
+      const y=275+46*id,on=affected.ids.has(id);
+      return [
+        box('clique-'+id,582,y,204,36,on?C.warm:C.panel,on?C.rust:C.green),
+        text('condition-'+id,592,y+8,184,22,F.join(', ')+' | '+(S.join(', ')||'∅'),{fontSize:14,fontFamily:mono,align:'center'})
+      ];
+    }),
+    text('tree-stats',840,314,285,230,
+      '<b>Append odometry 8 → 9</b><br>Chronological order<br><br>Rebuild '+affected.ids.size+' of '+tree.cliques.length+' cliques.<br>Reuse '+(tree.cliques.length-affected.ids.size)+' cliques.<br><br>Each box shows frontals on the left and separators on the right.',{fontSize:17})
+  ];
+}
 
 slides.push(slide('overview','A reading map','One Graph, Many Hypotheses','iSAM → iSAM2 → MH-iSAM2: reuse computation through time, then share it across alternatives.',[
  text('cover-title',77,194,684,112,'Reuse the work.<br><span style="color:#A94F2A">Keep the alternatives.</span>',{fontFamily:serif,fontSize:46,fontWeight:700,lineHeight:1.08,fx:{enter:'fade-up',order:0}}),
@@ -53,13 +90,10 @@ slides.push(two('isam','01 · iSAM foundations','iSAM appends new rows instead o
  'NEXT · LAB 1',`<b>What to observe</b><br><br>1. Odometry alone can have zero residual and still drift.<br><br>2. A loop closure changes old poses, not only the newest one.<br><br>3. Incremental Givens updates and a fresh batch factorization agree to numerical precision.<br><br><span style="color:#A94F2A"><b>The lab is linear and translation-only:</b> it isolates reuse of ${I('R')}, not manifold relinearization.</span>`,
  'New columns are zero-padded in old rows. Original iSAM periodically reorders and relinearizes. iSAM2 removes scheduled full batch steps, though a difficult update can still touch most of the graph.','[K11] §II, §IV · [I08] original iSAM',{rightFill:C.warm,rightAccent:C.rust}));
 
-slides.push(slide('qr-demo','Interactive lab 01','A loop closure changes old poses.','Add eight odometry factors, then close the loop. Incremental QR is checked against a fresh batch solve.',liveFallback('qr','Incremental square-root update','STATIC FALLBACK · THE LIVE LAB APPEARS HERE',`<b>Sequence</b><br>1 pose → 8 odometry additions → 1 loop closure.<br><br><b>Computed</b><br>Givens-updated ${I('R')}, optimized trajectory, whitened residual, and batch/incremental difference.<br><br><b>Print result</b><br>The closure corrects the entire drifted path while retaining the same linear least-squares solution as batch QR.`,[
- box('qr-chart',518,220,650,355,C.soft,C.rule),text('qr-chart-label',542,240,600,22,'TRAJECTORY SCHEMATIC',{fontFamily:mono,fontSize:11,fontWeight:800,color:C.green}),
- line('qr-grid-a',566,291,0,218,C.rule,1),line('qr-grid-b',566,509,470,0,C.rule,1),line('qr-truth-1',574,500,0,-170,C.muted,3),line('qr-truth-2',574,330,285,0,C.muted,3),line('qr-truth-3',859,330,0,170,C.muted,3),line('qr-truth-4',859,500,-285,0,C.muted,3),
- line('qr-drift-1',574,500,23,-154,C.rust,3),line('qr-drift-2',597,346,292,24,C.rust,3),line('qr-drift-3',889,370,15,155,C.rust,3),
- line('qr-fit-1',574,500,5,-166,C.green,4),line('qr-fit-2',579,334,283,4,C.green,4),line('qr-fit-3',862,338,3,164,C.green,4),line('qr-fit-4',865,502,-291,-2,C.green,4),
- ...node('qr-p0',554,480,'p0',{size:40,fill:C.panel}),...node('qr-p8',844,482,'p8',{size:40,fill:C.warm,stroke:C.rust}),text('qr-legend',554,543,584,22,'grey: truth   ·   rust: odometry   ·   green: optimized',{fontFamily:mono,fontSize:11,color:C.muted})
-]),'The browser maintains R and two transformed right-hand sides, one per coordinate. Each factor applies Givens rotations to one whitened row. A separate full factorization verifies the estimate. The synthetic drift is deterministic.','[K11] Eq. (4), §IV · original teaching model'));
+slides.push(slide('qr-demo','Interactive lab 01','A loop closure changes old poses.','Add eight odometry factors, then close the loop. Check incremental QR against batch QR and a closed-form solution.',liveFallback('qr','Incremental square-root update','STATIC FALLBACK · THE LIVE LAB APPEARS HERE',`<b>Sequence</b><br>1 pose → 8 odometry additions → 1 loop closure.<br><br><b>Computed</b><br>Givens-updated ${I('R')}, optimized trajectory, whitened residual, and batch/incremental difference.<br><br><b>Print result</b><br>Each correction is proportional to the accumulated odometry variance divided by the total loop and odometry variance.`,[
+ box('qr-chart',518,220,650,355,C.soft,C.rule),text('qr-chart-label',542,240,600,22,'DEFAULT RUN · AFTER NINE FACTORS',{fontFamily:mono,fontSize:11,fontWeight:800,color:C.green}),
+ ...qrDiagram(),text('qr-legend',554,543,584,22,'grey: truth   ·   rust: odometry   ·   green: optimized',{fontFamily:mono,fontSize:11,color:C.muted})
+]),'The browser maintains R and two transformed right-hand sides, one per coordinate. Each factor applies Givens rotations to one whitened row. For this chain the closed form is independent of QR. Multiply the endpoint discrepancy by the sum of increment variances up to each pose, divided by the total increment variance plus the loop variance. Add that correction to the odometry pose. The drift is deterministic and the uncertainty scales are illustrative.','[K11] Eq. (4), §IV · original teaching model'));
 
 slides.push(slide('bayes-tree','02 · iSAM2','A Bayes tree organizes the triangular system.','Each clique stores a conditional density for its frontal variables, given its separator variables.',[
  ...panel('bt-math',72,188,518,422,'CONDITIONALS ↔ BLOCKS OF R',`${M(R`p(\delta\mid Z,\bar\Theta)=\prod_C p(\delta_{F_C}\mid\delta_{S_C})`)}${M(R`R_{FF}\delta_F+R_{FS}\delta_S=d_F`)}<b>Frontals ${I('F_C')}</b> are eliminated in this clique.<br><br><b>Separators ${I('S_C')}</b> connect it to its parent.<br><br>At the root, the separator is empty.`,{fill:C.soft,size:18}),
@@ -74,17 +108,12 @@ slides.push(slide('bayes-tree','02 · iSAM2','A Bayes tree organizes the triangu
 
 slides.push(two('isam2-update','02 · iSAM2 update','Remove the affected top. Keep the orphan subtrees.','New factors and stale linearization points contribute to the same incremental update.',
  'UPWARD · REBUILD',`<b>01 · Mark</b><br>Find touched variables and relevant cliques.<br><br><b>02 · Detach</b><br>Remove those cliques and their ancestors.<br><br><b>03 · Cache</b><br>Preserve orphan subtrees and marginal factors.<br><br><b>04 · Re-eliminate</b><br>Relinearize as required and reorder the affected variables.`,
- 'DOWNWARD · OBSERVE IN LAB 2',`${M(R`\delta_F=R_{FF}^{-1}(d_F-R_{FS}\delta_S)`)}<b>05 · Reattach</b> unchanged orphan subtrees.<br><br><b>06 · Back-substitute</b> updated separator values.<br><br><b>What to observe next</b><br>Change ordering, then compare a new odometry edge with short and long loops. The touched pose can move from a leaf toward the root.<br><br><span style="color:#A94F2A"><b>Reuse does not freeze a subtree:</b> its estimate may still change through its separator.</span>`,
+ 'DOWNWARD · OBSERVE IN LAB 3',`${M(R`\delta_F=R_{FF}^{-1}(d_F-R_{FS}\delta_S)`)}<b>05 · Reattach</b> unchanged orphan subtrees.<br><br><b>06 · Back-substitute</b> updated separator values.<br><br><b>What to observe next</b><br>Change ordering, then compare a new odometry edge with short and long loops. The touched pose can move from a leaf toward the root.<br><br><span style="color:#A94F2A"><b>Reuse does not freeze a subtree:</b> its estimate may still change through its separator.</span>`,
  'The inverse is teaching shorthand for a triangular solve. A numerical state update can propagate below the re-eliminated top. Local refactorization does not imply that only local states move.','[K11] Algs. 2–4, §IV-B–C',{rightFill:C.warm,rightSize:17}));
 
 slides.push(slide('tree-demo','Interactive lab 02','Which part of the Bayes tree changes?','Compare elimination orders and update endpoints. The highlighted cliques are computed symbolically.',liveFallback('tree','Ordering changes the work.','STATIC FALLBACK · THE LIVE LAB APPEARS HERE',`<b>Controls</b><br>Choose an ordering and an event: append, short or long loop, or relinearization.<br><br><b>Computed</b><br>Fill-in, cliques, affected ancestors, and reusable orphan subtrees.<br><br>The pre-update tree is shown; a newly appended variable has no clique yet.`,[
  box('tree-chart',516,218,650,360,C.soft,C.rule),text('tree-chart-label',540,238,600,22,'SYMBOLIC PRE-UPDATE TREE',{fontFamily:mono,fontSize:11,fontWeight:800,color:C.green}),
- line('tree-e1',839,286,-190,88,C.rust,3),line('tree-e2',839,286,190,88,C.rule,2),line('tree-e3',649,394,0,90,C.green,2),
- box('tree-root',759,260,160,58,C.warm,C.rust),text('tree-root-t',775,279,128,24,'rebuild · root',{fontFamily:mono,fontSize:13,fontWeight:700,align:'center'}),
- box('tree-left',569,368,160,58,C.warm,C.rust),text('tree-left-t',585,387,128,24,'rebuild',{fontFamily:mono,fontSize:13,fontWeight:700,align:'center'}),
- box('tree-right',949,368,160,58,C.panel,C.green),text('tree-right-t',965,387,128,24,'reusable',{fontFamily:mono,fontSize:13,fontWeight:700,align:'center'}),
- box('tree-orphan',569,472,160,58,C.panel,C.green),text('tree-orphan-t',585,491,128,24,'orphan subtree',{fontFamily:mono,fontSize:13,fontWeight:700,align:'center'}),
- text('tree-stats',764,470,337,72,'affected cliques   2 / 4<br>reusable cliques   2<br>fill-in blocks      computed',{fontFamily:mono,fontSize:15,lineHeight:1.65})
+ ...treeDiagram()
 ]),'There are nine existing scalar variable blocks and a connected anchored graph. The matrix shows block sparsity, not numerical values. Alternative orders are explicit teaching choices, not an implementation of CCOLAMD.','[K11] Alg. 3, §IV-A · original symbolic example'));
 
 slides.push(two('thresholds','02 · iSAM2','Two thresholds. Two different questions.','Relinearization changes the local model; partial back-substitution changes how far an update propagates.',
@@ -140,11 +169,11 @@ slides.push(two('mh-backsub','03 · Returning to states','Back-substitution can 
  'THEN RETRACT',`<b>1 · Solve</b> compatible conditional / separator pairs.<br><br><b>2 · Merge</b> numerically similar increments with valid correspondence.<br><br><b>3 · Expand</b> a state to a later layer if more alternatives are needed.<br><br><b>4 · Retract</b> each increment onto its matching linearization point.${M(R`\theta_{p,[h]}\leftarrow\bar\theta_{p,[a_p(h)]}\oplus\delta_{p,[h]}`)}`,
  'The conditional and state ancestor maps can target different layers. M19 notes that local merging is not guaranteed to remove every numerical redundancy after nonlinear convergence.','[M19] §IV-C, §V-E, Fig. 5(b)',{leftSize:17,rightSize:17,rightFill:C.warm}));
 
-slides.push(three('pruning','03 · Controlling growth','Pruning is part of the algorithm.','Three criteria control the active set; the next lab shows what happens when the cap is too small.',[
- ['01 · STATISTICAL GATE',`${M(R`e_h^2>\chi^2_{d_h,0.95}`)}${M(R`d_h=\dim(\text{factors})-\dim(\text{variables})`)}Reject inconsistent fits using a chi-square threshold.<br><br>The paper approximates nonlinear error with the linearized residual.`,C.warm,C.rust],
+slides.push(three('pruning','03 · Controlling growth','Pruning is part of the algorithm.','The gate checks model fit. The capacity limit can discard a plausible branch even when it passes the gate.',[
+ ['01 · STATISTICAL GATE',`${M(R`e_h^2>\chi^2_{d_h,0.95}`)}${M(R`d_h=m_h-\operatorname{rank}(A_h)`)}Count scalar residuals in ${I('m_h')}. Subtract the rank of the whitened design matrix.<br><br>At zero degrees of freedom the lab skips the gate. The test is approximate for nonlinear fits.`,C.warm,C.rust],
  ['02 · DESIRED COUNT',`${M(R`n_{R1}>n_{\mathrm{desire}}`)}When too many alternatives survive, prefer more constrained fits before applying the hard capacity.<br><br>Boolean “off” modes can lower both residual and degrees of freedom.`,C.panel,C.amber],
  ['03 · HARD LIMIT · WATCH NEXT',`${M(R`n_{R2}>n_{\mathrm{limit}}`)}Remove lower-consistency alternatives until the cap is met.<br><br><b>In Lab 3:</b> use cap 4 to delay commitment, then reset with cap 1. The needed branch can disappear before evidence arrives—and cannot resurrect itself.`,C.soft,C.green]
-],'Residual chi-square interpretation assumes an appropriate Gaussian model, sufficient rank, and a suitable local approximation. The lab uses equal branch dimensions, so residual ordering is sufficient there.','[M19] §VI-A–B, Fig. 6; §VII-D'));
+],'For a fixed branch with independent Gaussian errors and correct whitening, the residual projection has dimension m minus the matrix rank. In the anchored full-rank example this reduces to residual dimension minus the number of free coordinates. A 95 percent gate is a reference quantile for a fixed branch, not the probability that a surviving branch is correct. The lab uses equal branch dimensions, so residual ordering is sufficient there.','[M19] §VI-A–B, Fig. 6; §VII-D'));
 
 slides.push(slide('mh-demo','Interactive lab 03','Keep the right branch until evidence arrives.','Two ambiguous displacements create four trajectories. Later constraints separate them.',liveFallback('mh','Delay commitment.','STATIC FALLBACK · THE LIVE LAB APPEARS HERE',`<b>Default stream</b><br>1 → 2 → 4 → 2 → 1 retained hypotheses.<br><br><b>Evidence</b><br>An endpoint constraint leaves two opposite-sign paths. A later midpoint constraint selects the supported one.<br><br><b>Failure mode</b><br>A cap of one breaks an early tie arbitrarily. The selected branch can later fail the gate, leaving an empty set. Deleted branches are not restored.`,[
  box('mh-chart',518,218,648,360,C.soft,C.rule),text('mh-chart-label',542,238,600,22,'HYPOTHESIS PREFIX TREE',{fontFamily:mono,fontSize:11,fontWeight:800,color:C.rust}),

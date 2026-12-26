@@ -18,7 +18,7 @@
   --line-soft:#1a2440;
   --text:#E9EDF6;
   --muted:#96A2BB;
-  --faint:#6B7691;
+  --faint:#97A3BF;
   --amber:#FCA636;        /* magma 0.75 */
   --coral:#E16462;        /* magma 0.60 */
   --magenta:#B12A90;      /* magma 0.45 */
@@ -285,7 +285,7 @@ footer b{color:var(--muted);font-weight:500}
   <div class="wrap hero-in">
     <p class="eyebrow">Interactive notes <i>·</i> radiance fields &amp; robotics</p>
     <h1>A scene is a cloud of <em class="g">Gaussians</em>.</h1>
-    <p class="hero-sub">Gaussian Splatting represents a scene as thousands of soft, colored ellipses — and <b>learns them by gradient descent</b>. On a moving sensor, that representation can support tracking and mapping. Every figure on this page is live: drag, train, drive.</p>
+    <p class="hero-sub">Project a 3D Gaussian and its footprint looks like a soft ellipse. Move one by hand, fit an image with gradient descent, then drive a robot through a map built from range scans.</p>
     <p class="scroll-hint">Scroll</p>
   </div>
 </header>
@@ -293,14 +293,14 @@ footer b{color:var(--muted);font-weight:500}
 <!-- ================= §1 ================= -->
 <section class="sec" id="s1">
   <div class="wrap">
-    <div class="scope-note reveal"><strong>What is exact here?</strong> Figures 1 and 3 implement depth-ordered Gaussian alpha compositing. Figure 2 is an additive 2-D optimization analogy, not the 3DGS rasterizer. Figure 4 is a planar 360° range-scan mapper with Gaussian primitives, not image-based radiance-field SLAM. The notes call out these boundaries so the demos teach the shared ideas without conflating different sensors and algorithms.</div>
+    <div class="scope-note reveal"><strong>Four experiments, three models.</strong> Figures 1 and 3 blend layers in depth order. Figure 2 adds their intensities to isolate gradient descent. Figure 4 aligns planar range scans to local surface patches. For a camera-based experiment, <a href="/gaussian-splatting-training/live/joint.html">fit the camera pose and splats together</a>.</div>
     <div class="sec-head reveal">
       <p class="eyebrow">§ 1 <i>·</i> The primitive</p>
-      <h2>One splat is just a 2-D Gaussian <span class="thin">with opinions.</span></h2>
+      <h2>How a splat <span class="thin">gets its shape.</span></h2>
     </div>
     <div class="prose reveal">
       <p>A <strong>splat</strong> is a Gaussian blob carrying four things: a mean <em>μ</em> (where it sits), a covariance <em>Σ</em> (how it stretches and tilts), a color <em>c</em>, and an opacity <em>α</em>. The covariance is stored factored, <em>Σ&thinsp;=&thinsp;R&thinsp;S&thinsp;S<sup>⊤</sup>R<sup>⊤</sup></em> — a rotation and two scales — so however hard the optimizer pushes the parameters, <em>Σ</em> remains a valid ellipse.</p>
-      <p>Rendering is nothing more than drawing every Gaussian, sorted by depth, and alpha-blending them front to back. That is the <strong>“splatting”</strong>. In 3-D, each ellipsoid is first projected to the image plane; here we stay in 2-D, where a splat already <em>is</em> its own projection.</p>
+      <p>In this flat editor you choose the depth order. The canvas draws layers from back to front with a radial approximation to each Gaussian, cut off at three standard deviations. The corresponding front-to-back calculation below tracks how much of each deeper layer remains visible.</p>
     </div>
 
     <figure class="figure reveal" aria-label="Figure 1: anatomy of a splat">
@@ -342,17 +342,17 @@ footer b{color:var(--muted);font-weight:500}
   <div class="wrap">
     <div class="sec-head reveal">
       <p class="eyebrow">§ 2 <i>·</i> The trick</p>
-      <h2>Rendering is differentiable — <span class="thin">so run it backwards.</span></h2>
+      <h2>Rendering is locally differentiable — <span class="thin">so run it backwards.</span></h2>
     </div>
     <div class="prose reveal">
-      <p>The real contribution of 3-D Gaussian Splatting isn’t the blob — it’s the <strong>loop</strong>. Render the Gaussians, compare the result with a photo, and backpropagate the pixel error into <em>every parameter</em>: positions drift, ellipses stretch and rotate, colors and opacities settle.</p>
+      <p>Render the scene, compare it with a photo and differentiate the loss. Each visible splat receives a sum of contributions from many pixels. They can pull in opposite directions, and a fully occluded splat can receive no signal at all.</p>
       <p>Adaptive density control adds, clones, or splits Gaussians where the representation needs more detail and prunes low-opacity primitives; practical 3DGS training also periodically resets opacity. The rendering core can be summarized in three lines:</p>
     </div>
 
     <div class="eqrow reveal">
       <div class="eq"><span class="m"><i>G</i>(<i>x</i>) <span class="op">=</span> exp<span class="op">(</span>−½ (<i>x</i>−<i>μ</i>)<sup>⊤</sup><span class="hl">Σ</span><sup>−1</sup>(<i>x</i>−<i>μ</i>)<span class="op">)</span></span><span class="lab">One splat — a soft ellipse</span></div>
       <div class="eq"><span class="m"><span class="hl">Σ</span> <span class="op">=</span> <i>R&thinsp;S&thinsp;S</i><sup>⊤</sup><i>R</i><sup>⊤</sup></span><span class="lab">Factored — valid under any gradient step</span></div>
-      <div class="eq"><span class="m"><i>a<sub>i</sub></i>(<i>p</i>) <span class="op">=</span> <i>α<sub>i</sub>G<sub>i</sub></i>(<i>p</i>), &nbsp; <i>C</i>(<i>p</i>) <span class="op">=</span> Σ<sub><i>i</i></sub> <i>c<sub>i</sub>a<sub>i</sub></i>(<i>p</i>) Π<sub><i>j</i>&lt;<i>i</i></sub>(1−<i>a<sub>j</sub></i>(<i>p</i>))</span><span class="lab">Front-to-back blending — footprint included</span></div>
+      <div class="eq"><span class="m"><i>a<sub>i</sub></i>(<i>p</i>) <span class="op">=</span> <i>α<sub>i</sub>G<sub>i</sub></i>(<i>p</i>), &nbsp; <i>C</i>(<i>p</i>) <span class="op">=</span> Σ<sub><i>i</i></sub> <i>c<sub>i</sub>a<sub>i</sub></i>(<i>p</i>) Π<sub><i>j</i>&lt;<i>i</i></sub>(1−<i>a<sub>j</sub></i>(<i>p</i>))</span><span class="lab">Front-to-back blend on a black background</span></div>
     </div>
 
     <figure class="figure reveal" aria-label="Figure 2: fitting an image by gradient descent">
@@ -371,17 +371,18 @@ footer b{color:var(--muted);font-weight:500}
           <button class="btn" id="f2step">step ×80</button>
           <button class="btn" id="f2reset">reset</button>
         </div>
-        <div class="lossplot-wrap"><p class="view-label">log photometric loss ↓</p><div class="canvas-well"><canvas id="f2loss" height="86"></canvas></div></div>
+        <div class="lossplot-wrap"><p class="view-label">Mean squared RGB error · log scale</p><div class="canvas-well"><canvas id="f2loss" height="86"></canvas></div></div>
         <div class="fig2-foot">
           <div class="readouts">
             <span>step <b id="f2s">0</b></span>
             <span>splats <b id="f2n">0</b></span>
+            <span>MSE <b id="f2mse">—</b></span>
             <span>PSNR <b id="f2p">—</b></span>
           </div>
           <div class="minilog" id="f2log">adaptive density control: waiting…</div>
         </div>
-        <figcaption class="caption"><b>Pick a target and press train.</b> ~40 random splats optimize <i>μ, Σ, c, α</i> with Adam on photometric loss; every 140 steps high-gradient splats are split and faint ones pruned. Smooth gradients (sunset) are cheap; hard edges (letters) force crowds of small anisotropic splats.</figcaption>
-        <p class="footnote">Demo boundary: this fitter uses additive blending and a simplified split/prune rule so its gradients remain compact JavaScript. Full 3DGS differentiates through visibility-aware, depth-sorted alpha compositing and uses a richer clone/split/prune/opacity-reset schedule.</p>
+        <figcaption class="caption"><b>Pick a target and press train.</b> The fitter starts with 42 splats and colors sampled near their initial centers. Adam adjusts the centers, log scales, angles, RGB and opacity logits. Every 140 steps the fitter prunes opacity below 0.03 and can split up to three splats with large center gradients.</figcaption>
+        <p class="footnote">Here the renderer adds RGB contributions within three standard deviations. The loss is the mean squared error before display clipping, with peak intensity 1 for PSNR. The heatmap uses mean absolute RGB error. Reset repeats the initial sample. <a href="/gaussian-splatting-training/live/?lab=training">Compare with alpha compositing and an L1 + SSIM objective →</a></p>
       </div>
     </figure>
   </div>
@@ -395,13 +396,13 @@ footer b{color:var(--muted);font-weight:500}
       <h2>One map, many views — <span class="thin">move the ego.</span></h2>
     </div>
     <div class="prose reveal">
-      <p>So far the camera never moved. But the entire point of a scene representation is that <strong>one</strong> set of world-space Gaussians must explain <strong>every</strong> viewpoint. As the ego travels, each splat’s parameters (<em>μ, Σ, c, α</em>) stay fixed — what changes is the <strong>projection</strong>: the image position shifts with parallax, the footprint scales with 1/depth and skews with viewing angle through the projection Jacobian, splats slide out of the frustum and are culled, and the depth ordering that drives alpha blending reshuffles.</p>
-      <p>This pose-dependence is exactly the lever SLAM will pull in §4: because the render R(𝒢&thinsp;; <em>T</em>) changes smoothly with the pose <em>T</em>, you can differentiate it — and solve for where you are.</p>
+      <p>The world map stays fixed while the camera moves. In this planar example, <em>x</em><sub>c</sub> is forward depth and <em>y</em><sub>c</sub> is the coordinate to the camera’s right. The focal length equals 1 / tan(FOV / 2), giving a visible image interval from −1 to 1.</p>
+      <p>As long as visibility and depth order remain fixed, the image can change smoothly with pose. Culling and order changes can break that smoothness. The Jacobian below approximates a projected footprint near its center.</p>
     </div>
 
     <div class="eqrow two reveal">
-      <div class="eq"><span class="m"><i>x</i><sub>c</sub> <span class="op">=</span> <i>R</i><sub><i>T</i></sub><sup>⊤</sup>(<i>μ</i> − <i>t</i>), &nbsp; <i>u</i> <span class="op">=</span> <i>f</i>&thinsp;<i>y</i><sub>c</sub>&thinsp;/&thinsp;<i>x</i><sub>c</sub></span><span class="lab">Project the mean — parallax &amp; 1/depth scaling</span></div>
-      <div class="eq"><span class="m">σ<sub><i>u</i></sub><sup>2</sup> <span class="op">=</span> <i>J</i>&thinsp;<span class="hl">Σ</span>&thinsp;<i>J</i><sup>⊤</sup>, &nbsp; <i>J</i> <span class="op">=</span> ∂<i>u</i>/∂<i>μ</i></span><span class="lab">Project the covariance — the EWA / 3DGS Jacobian step</span></div>
+      <div class="eq"><span class="m">(<i>x</i><sub>c</sub>, <i>y</i><sub>c</sub>)<sup>⊤</sup> <span class="op">=</span> <i>R</i><sub><i>T</i></sub><sup>⊤</sup>(<i>μ</i> − <i>t</i>), &nbsp; <i>u</i> <span class="op">=</span> <i>f</i>&thinsp;<i>y</i><sub>c</sub>&thinsp;/&thinsp;<i>x</i><sub>c</sub></span><span class="lab">Project the mean — parallax &amp; 1/depth scaling</span></div>
+      <div class="eq"><span class="m">σ<sub><i>u</i></sub><sup>2</sup> <span class="op">≈</span> <i>J</i>&thinsp;<span class="hl">Σ</span>&thinsp;<i>J</i><sup>⊤</sup>, &nbsp; <i>J</i> <span class="op">=</span> ∂<i>u</i>/∂<i>μ</i></span><span class="lab">Project the covariance — the EWA / 3DGS Jacobian step</span></div>
     </div>
 
     <figure class="figure reveal" aria-label="Figure 3: how splat projections change as the ego moves">
@@ -423,7 +424,7 @@ footer b{color:var(--muted);font-weight:500}
           <div class="readouts"><span id="feSel">click a splat to inspect its projection</span></div>
           <div class="minilog">drag the ego off the path — press play to rejoin</div>
         </div>
-        <figcaption class="caption"><b>The world-space Gaussians never change — their projections do.</b> Play the loop and watch panel B: each curve is one splat’s projected footprint <i>α·G(u)</i>, and the strip below is the depth-sorted, front-to-back blended 1-D image — the splatting equation from §2, now with a pose in it. Nearby splats balloon (1/depth), oblique ones squash (the Jacobian), splats leaving the frustum vanish (culling), and the near→far blend order reshuffles as you pass. <b>Click a splat</b> to pin its projection across both panels; <b>drag the ego</b> anywhere to break off the trajectory.</figcaption>
+        <figcaption class="caption"><b>Click a splat to follow its footprint.</b> Each curve in panel B shows a projected opacity. The strip below blends near to far, then adds a dark background through the remaining transmittance. At the same bearing a nearer splat appears wider. Away from the image center, orientation and the perspective Jacobian also affect its width. Drag the camera to explore.</figcaption>
       </div>
     </figure>
   </div>
@@ -437,7 +438,7 @@ footer b{color:var(--muted);font-weight:500}
       <h2>Make the pose a variable too — <span class="thin">and you can build SLAM.</span></h2>
     </div>
     <div class="prose reveal">
-      <p>In §3 the ego moved, but its pose was always <em>given</em>. SLAM drops that assumption: a sensor moves through an unknown scene, and both the map <strong>and</strong> the trajectory must be estimated — simultaneously. Gaussian-Splatting SLAM alternates two optimizations against the <em>same</em> differentiable representation:</p>
+      <p>Section 3 supplied the camera pose. In SLAM, the sensor must use its observations to estimate both motion and a map. A visual system can alternate these two steps, or jointly refine poses and map parameters over selected keyframes.</p>
     </div>
 
     <div class="eqrow two reveal">
@@ -450,7 +451,7 @@ footer b{color:var(--muted);font-weight:500}
     </div>
 
     <figure class="figure reveal" aria-label="Figure 4: a toy Gaussian-splatting SLAM system">
-      <div class="figbar"><span class="tag">Fig. 4 — GS-SLAM in a toy world</span><span class="mode">Interactive · toggle &amp; drive</span></div>
+      <div class="figbar"><span class="tag">Fig. 4 — Planar range-scan mapping</span><span class="mode">Interactive · toggle &amp; drive</span></div>
       <div class="figbody">
         <div class="fig3-top">
           <div class="controls">
@@ -458,12 +459,13 @@ footer b{color:var(--muted);font-weight:500}
             <div class="seg" id="f3mode" role="group" aria-label="Drive mode"><button data-m="auto" class="on">autopilot</button><button data-m="manual">manual</button></div>
             <label class="switch"><input type="checkbox" id="f3track" checked><span class="knob"></span><span class="sw-label">tracking <b>on</b></span></label>
             <label class="check"><input type="checkbox" id="f3rays" checked> rays</label>
+            <button class="btn" id="f3second">+1 s</button>
             <button class="btn" id="f3reset">reset</button>
           </div>
           <div class="legend">
             <span class="chip"><span class="dot" style="background:var(--teal)"></span>ground truth</span>
             <span class="chip"><span class="dot" style="background:var(--rose)"></span>odometry only</span>
-            <span class="chip"><span class="dot" style="background:var(--gold)"></span>GS-SLAM estimate</span>
+            <span class="chip"><span class="dot" style="background:var(--gold)"></span>scan-aligned estimate</span>
           </div>
         </div>
         <div class="fig3-panels">
@@ -476,13 +478,16 @@ footer b{color:var(--muted);font-weight:500}
         </div>
         <div class="fig3-foot">
           <div class="readouts">
-            <span>pose error <b id="f3pe">0.00 m</b></span>
+            <span>time <b id="f3time">0.00 s</b></span>
+            <span>position error <b id="f3pe">0.00 m</b></span>
             <span class="ro-rose">odometry drift <b id="f3oe">0.00 m</b></span>
+            <span>heading error <b id="f3heading">0.0°</b></span>
             <span>map <b id="f3mn">0</b> gaussians</span>
           </div>
-          <div class="minilog" id="f3hint">manual mode: ← ↑ ↓ → or the pad below</div>
+          <div class="minilog" id="f3hint">Use +1 s to compare equal intervals.</div>
         </div>
-        <figcaption class="caption"><b>This is a 2-D range-scan analogy, not visual GS-SLAM.</b> Left is reality; right is a Gaussian map grown from noisy 360° scan points, with each covariance estimated from nearby hits. Every frame the robot registers the fresh scan to the map and then spawns or refines splats. Turning registration off isolates dead-reckoning drift; turning it on shows local frame-to-model correction in this favorable static toy world. No loop detector or global optimization is implemented. The top-right room is never visited by the autopilot: take <b>manual</b> control and map it yourself.</figcaption>
+        <figcaption class="caption"><b>Run a controlled comparison.</b> Reset, advance five one-second steps, and record the position error. Switch tracking off, reset and repeat. Both runs use the same path and simulated noise. With tracking off, the estimate follows the same biased odometry shown in pink. The map still grows.</figcaption>
+        <p class="footnote">The simulated scanner sends 56 rays in a full turn with a 4.2 m range limit and 3.5 cm range noise standard deviation. Once the map contains enough patches, registration uses robust point-to-line distances to nearby oriented patches. The map then absorbs the aligned hits. Position and heading errors compare the current estimate with simulated truth, which is hidden from the matcher. There is no global loop correction. <a href="/splatting-graph-slam/">Explore image factors and loop closure →</a></p>
       </div>
     </figure>
   </div>
@@ -520,7 +525,10 @@ var REDUCED=window.matchMedia && window.matchMedia('(prefers-reduced-motion: red
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function lerp(a,b,t){return a+(b-a)*t;}
 function ss(t){t=clamp(t,0,1);return t*t*(3-2*t);}
-function randn(){var u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v);}
+function seededRandom(seed){
+  return function(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed+0.5)/4294967296;};
+}
+function randn(random){random=random||Math.random;var u=random(),v=random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v);}
 
 /* one anisotropic gaussian sprite, alpha falloff ~ exp(-r^2/2), radius drawn to 3 sigma */
 function splat(ctx,x,y,sx,sy,th,c,a){
@@ -766,6 +774,7 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
   var W=112,H=72,M=W*H,M3=3*M;
   var T=new Float32Array(M3),C=new Float32Array(M3),E=new Float32Array(M3);
   var imgR=rctx.createImageData(W,H),imgE=ectx.createImageData(W,H);
+  var sample;
   var CAP=170,N=0,stepN=0,adamT=0,mse=1;
   var P=[],Am=[],Av=[],j;
   for(j=0;j<9;j++){P.push(new Float32Array(CAP));Am.push(new Float32Array(CAP));Av.push(new Float32Array(CAP));}
@@ -809,23 +818,23 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
   }
   function sig(x){return 1/(1+Math.exp(-x));}
   function init(n0){
-    N=0;stepN=0;adamT=0;hist=[];
+    N=0;stepN=0;adamT=0;hist=[];sample=seededRandom(42);
     var i;
     for(i=0;i<n0;i++){
-      var px=3+Math.random()*(W-6),py=3+Math.random()*(H-6);
+      var px=3+sample()*(W-6),py=3+sample()*(H-6);
       var idx=3*(Math.round(py)*W+Math.round(px));
       P[0][i]=px;P[1][i]=py;
-      P[2][i]=Math.log(2.6+Math.random()*5);P[3][i]=Math.log(2.6+Math.random()*5);
-      P[4][i]=Math.random()*Math.PI;
-      P[5][i]=clamp(T[idx]+randn()*0.05,0.03,1);
-      P[6][i]=clamp(T[idx+1]+randn()*0.05,0.03,1);
-      P[7][i]=clamp(T[idx+2]+randn()*0.05,0.03,1);
+      P[2][i]=Math.log(2.6+sample()*5);P[3][i]=Math.log(2.6+sample()*5);
+      P[4][i]=sample()*Math.PI;
+      P[5][i]=clamp(T[idx]+randn(sample)*0.05,0.03,1);
+      P[6][i]=clamp(T[idx+1]+randn(sample)*0.05,0.03,1);
+      P[7][i]=clamp(T[idx+2]+randn(sample)*0.05,0.03,1);
       P[8][i]=-0.5;
       for(j=0;j<9;j++){Am[j][i]=0;Av[j][i]=0;}
       GA[i]=0;GC[i]=0;
     }
     N=n0;
-    render();lossE();
+    render();lossE();hist.push(mse);
   }
   function render(){
     C.fill(0);
@@ -938,8 +947,9 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
     if(split||pruned){log.innerHTML='step '+stepN+' &mdash; <i>split '+split+'</i> &middot; pruned '+pruned+' &middot; N='+N;}
   }
   function stepOnce(){
-    adamT++;render();lossE();backward();stepN++;
+    adamT++;backward();stepN++;
     if(stepN%140===0)densify();
+    render();lossE();
     hist.push(mse);if(hist.length>3600)hist.shift();
   }
   var CM=[[11,15,30],[75,29,110],[177,42,144],[252,122,87],[255,226,154]];
@@ -955,13 +965,14 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
       imgR.data[o+1]=clamp(C[i3+1],0,1)*255;
       imgR.data[o+2]=clamp(C[i3+2],0,1)*255;
       imgR.data[o+3]=255;
-      var m=(Math.abs(E[i3])+Math.abs(E[i3+1])+Math.abs(E[i3+2]))*0.333;
+      var m=(Math.abs(E[i3])+Math.abs(E[i3+1])+Math.abs(E[i3+2]))/3;
       cmap(m*1.7,imgE.data,o);
     }
     rctx.putImageData(imgR,0,0);
     ectx.putImageData(imgE,0,0);
     document.getElementById('f2s').textContent=stepN;
     document.getElementById('f2n').textContent=N;
+    document.getElementById('f2mse').textContent=mse.toPrecision(4);
     document.getElementById('f2p').textContent=mse>0?(-10*Math.log10(mse)).toFixed(1)+' dB':'\u221E';
   }
   var lctx=null;
@@ -999,6 +1010,7 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
     var k;for(k=0;k<80;k++)stepOnce();drawViews();drawLoss();
   });
   document.getElementById('f2reset').addEventListener('click',function(){
+    training=false;wasTraining=false;setTrainLabel();
     init(42);drawViews();drawLoss();
     document.getElementById('f2log').textContent='adaptive density control: waiting\u2026';
   });
@@ -1323,7 +1335,7 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
   requestAnimationFrame(loop);
 })();
 
-/* ============ FIG 4 — GS-SLAM in a toy world ============ */
+/* ============ FIG 4 — Planar range-scan mapping ============ */
 (function fig3(){
   var wc=document.getElementById('f3w');if(!wc)return;
   var mc=document.getElementById('f3m');
@@ -1338,6 +1350,7 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
   ];
   var WAY=[[2.8,2.6],[2.8,7.4],[6.9,7.9],[9.6,7.6],[9.9,5.1],[13.6,4.9],[13.6,1.6],[8.0,1.5],[8.0,4.6],[8.0,6.7],[3.0,6.7]];
   var MAXR=4.2,NR=56,CELL=0.35;
+  var noise,ticks=0,elapsed=0;
   var gt,od,est,bw,bv,wpi,trajG,trajO,trajE,mapG,hash,scanLocal,scanHits,stuck;
   var running=!REDUCED,tracking=true,showRays=true,manual=false,vis=true;
   var keys={up:0,down:0,left:0,right:0};
@@ -1479,12 +1492,14 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
   }
   function reset(){
     gt={x:2.8,y:2.6,th:1.4};od={x:2.8,y:2.6,th:1.4};est={x:2.8,y:2.6,th:1.4};
-    bw=(0.008+Math.random()*0.007)*(Math.random()<0.5?-1:1);
-    bv=0.012+Math.random()*0.015;
+    ticks=0;elapsed=0;noise=seededRandom(360);
+    bw=(0.008+noise()*0.007)*(noise()<0.5?-1:1);
+    bv=0.012+noise()*0.015;
     wpi=1;stuck=0;trajG=[];trajO=[];trajE=[];
     mapG=[];hash=new Map();scanLocal=[];scanHits=[];
   }
   function simStep(dt){
+    ticks++;
     var v=0,w=0;
     if(manual){
       v=keys.up?1.7:(keys.down?-0.9:0);
@@ -1500,8 +1515,8 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
     if(!collides(nx,ny)){gt.x=nx;gt.y=ny;stuck=0;}
     else{v=0;if(!manual){stuck++;if(stuck>48){wpi=(wpi+1)%WAY.length;stuck=0;}}}
     gt.th=wrapA(gt.th+w*dt);
-    var dvn=v*(1+bv+randn()*0.02)*dt;
-    var dwn=(w+bw+randn()*0.012)*dt;
+    var dvn=v*(1+bv+randn(noise)*0.02)*dt;
+    var dwn=(w+bw+randn(noise)*0.012)*dt;
     od.x+=Math.cos(od.th)*dvn;od.y+=Math.sin(od.th)*dvn;od.th=wrapA(od.th+dwn);
     est.x+=Math.cos(est.th)*dvn;est.y+=Math.sin(est.th)*dvn;est.th=wrapA(est.th+dwn);
     scanLocal=[];scanHits=[];
@@ -1510,8 +1525,8 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
       var la=i*TAU/NR,ang=gt.th+la;
       var d=rayCast(gt.x,gt.y,ang);
       if(d>0){
-        var dn=Math.max(0.05,d+randn()*0.035);
-        scanLocal.push([Math.cos(la)*dn,Math.sin(la)*dn]);
+        var dn=Math.max(0.05,d+randn(noise)*0.035);
+        scanLocal.push([Math.cos(la)*dn,Math.sin(la)*dn,i]);
         scanHits.push([gt.x+Math.cos(ang)*d,gt.y+Math.sin(ang)*d]);
       }
     }
@@ -1526,7 +1541,11 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
       var wx=wpts[i][0],wy=wpts[i][1],tx=0,ty=0;
       var ip=i>0?i-1:wpts.length-1,iq=(i+1)%wpts.length;
       var axv=wpts[iq][0]-wpts[ip][0],ayv=wpts[iq][1]-wpts[ip][1],al=Math.hypot(axv,ayv);
-      if(al>1e-6&&al<0.7){tx=axv/al;ty=ayv/al;}
+      // Neighbors separated by missed beams may belong to different surfaces.
+      var adjacent=(scanLocal[i][2]-scanLocal[ip][2]+NR)%NR===1 && (scanLocal[iq][2]-scanLocal[i][2]+NR)%NR===1;
+      if(adjacent && al>1e-6 && al<0.7 &&
+         Math.hypot(wpts[ip][0]-wx,wpts[ip][1]-wy)<0.6 &&
+         Math.hypot(wpts[iq][0]-wx,wpts[iq][1]-wy)<0.6){tx=axv/al;ty=ayv/al;}
       var nn=nearest(wx,wy,0.32);
       if(nn&&nn.d<0.28){addObs(nn.i,wx,wy,tx,ty);}
       else if(mapG.length<1400){spawn(wx,wy,tx,ty);}
@@ -1622,6 +1641,8 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
     drawPath(mctx,trajE,'rgba(255,194,75,0.4)',1.4);
     drawBot(mctx,est,'#FFC24B',true);
     /* readouts */
+    document.getElementById('f3time').textContent=(ticks/60).toFixed(2)+' s';
+    document.getElementById('f3heading').textContent=(Math.abs(wrapA(est.th-gt.th))*180/Math.PI).toFixed(2)+'°';
     document.getElementById('f3pe').textContent=Math.hypot(est.x-gt.x,est.y-gt.y).toFixed(2)+' m';
     document.getElementById('f3oe').textContent=Math.hypot(od.x-gt.x,od.y-gt.y).toFixed(2)+' m';
     document.getElementById('f3mn').textContent=mapG.length;
@@ -1630,8 +1651,8 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
   function loop(now){
     var dt=Math.min(0.05,(now-last)/1000);last=now;
     if(running&&vis){
-      var n=clamp(Math.round(dt*60),1,3),k;
-      for(k=0;k<n;k++)simStep(1/60);
+      elapsed+=dt;
+      while(elapsed>=1/60){simStep(1/60);elapsed-=1/60;}
     }
     if(vis)draw();
     requestAnimationFrame(loop);
@@ -1652,7 +1673,14 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
     trackEl.parentElement.querySelector('.sw-label').innerHTML='tracking <b>'+(tracking?'on':'off')+'</b>';
   });
   document.getElementById('f3rays').addEventListener('change',function(e){showRays=e.target.checked;});
-  document.getElementById('f3reset').addEventListener('click',function(){reset();draw();});
+  document.getElementById('f3reset').addEventListener('click',function(){
+    running=false;setRun();reset();draw();
+  });
+  document.getElementById('f3second').addEventListener('click',function(){
+    running=false;elapsed=0;setRun();
+    for(var k=0;k<60;k++)simStep(1/60);
+    draw();
+  });
   var modeSeg=document.getElementById('f3mode'),dpad=document.getElementById('f3dpad'),hint=document.getElementById('f3hint');
   modeSeg.addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
@@ -1661,11 +1689,11 @@ function pcol(s){var p=s.split(',');return [ +p[0],+p[1],+p[2] ];}
     manual=b.getAttribute('data-m')==='manual';
     keys.up=keys.down=keys.left=keys.right=0;
     dpad.classList.toggle('show',manual);
-    hint.textContent=manual?'manual: \u2190 \u2191 \u2193 \u2192 or the pad below \u2014 go map the top-right room':'tip: switch tracking off, watch the map smear, reset, switch it back on';
+    hint.textContent=manual?'manual: \u2190 \u2191 \u2193 \u2192 or the pad below \u2014 explore the room':'tip: switch tracking off, watch the map smear, reset, switch it back on';
   });
   var KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'};
   window.addEventListener('keydown',function(e){
-    if(!manual||!vis)return;
+    if(!manual||!vis||e.altKey||e.ctrlKey||e.metaKey||e.target.matches("input,select,textarea,[contenteditable=true]"))return;
     var k=KM[e.key];
     if(k){keys[k]=1;if(e.key.indexOf('Arrow')===0)e.preventDefault();}
   });

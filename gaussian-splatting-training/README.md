@@ -66,9 +66,24 @@ Controls select joint, pose-only or splat-only updates, simultaneous or alternat
 
 Stable new lesson links: `#joint-observation`, `#joint-l1-pixel`, `#joint-image-loss`, `#joint-setup`, `#joint-live`. The original `#joint-loss` distinction remains unchanged.
 
+### Following one opacity derivative
+
+The full training lab traces a pixel’s effect on an opacity logit. The tail
+color includes the background. Multiplying the opacity derivative by the
+full-image RGB gradient accounts for every overlapping SSIM window. At the
+default pixel (17, 17) on layer 1 the pixel contribution and the complete
+derivative have opposite signs. The numerical test sums this calculation over
+all pixels for each layer at three loss weights.
+
+For the three print previews, capture the initial frames at 1136 × 475 CSS
+pixels and device scale 2 using the embed URLs from `live-demos.json`.
+Save them in `figures/` as `training-initial.png`, `multiview-initial.png`
+and `joint-initial.png` before rebuilding. The builder checks that each
+preview and live mount share the same bounds.
+
 ## Verification
 
-The 18-test numerical suite checks alpha/background compositing, unnormalized footprint behavior, the loss convention, an independent direct local-SSIM implementation, all 45 analytic parameter derivatives against central differences, actual convergence, parameter freezing, camera derivatives, one-view depth ambiguity, held-out recovery and independence from displayed reference geometry.
+The 19-test numerical suite checks alpha/background compositing, unnormalized footprint behavior, the loss convention, an independent direct local-SSIM implementation, all 45 analytic parameter derivatives against central differences, actual convergence, parameter freezing, camera derivatives, one-view depth ambiguity, held-out recovery and independence from displayed reference geometry.
 
 New joint checks verify all 11 center/pose derivatives with central differences at lambda 0, 0.2 and 1, including the anisotropic covariance rotation path. They check both schedules, exact frozen blocks, anchored camera behavior, fixed observations, independence from fabricated truth fields and loss-history phases. At default settings, joint loss is 0.127435 initially and 0.00001997 after 150 simultaneous steps.
 

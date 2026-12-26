@@ -22,17 +22,36 @@ class SquareRoot {
     return [[0,0],...Array.from({length:this.n},(_,i)=>[out[0][i],out[1][i]])];
   }
 }
-function factorRow(n,f){if(!(f.sigma>0)||f.i<0||f.j>n||f.i===f.j)throw new Error('Invalid factor');const a=Array(n).fill(0);if(f.i)a[f.i-1]-=1/f.sigma;if(f.j)a[f.j-1]+=1/f.sigma;return [a,f.z.map(v=>v/f.sigma)];}
+function factorRow(n,f){if(!(f.sigma>0)||!Number.isFinite(f.sigma)||![f.i,f.j].every(i=>Number.isInteger(i)&&i>=0&&i<=n)||f.i===f.j)throw new Error('Invalid factor');const a=Array(n).fill(0);if(f.i)a[f.i-1]-=1/f.sigma;if(f.j)a[f.j-1]+=1/f.sigma;return [a,f.z.map(v=>v/f.sigma)];}
 function batch(n,factors){const qr=new SquareRoot(n);for(const f of factors)qr.add(...factorRow(n,f));return {points:qr.solve(),qr};}
 function error(points,factors){return factors.reduce((s,f)=>s+f.z.reduce((t,z,q)=>t+((points[f.j][q]-points[f.i][q]-z)/f.sigma)**2,0),0);}
 const truth=[[0,0],[2,0],[4,0],[4,2],[4,4],[2,4],[0,4],[0,2],[0,0]];
 function odometry(k,sigma){return {i:k-1,j:k,z:truth[k].map((v,q)=>v-truth[k-1][q]+sigma*(q===0?.75+.25*Math.sin(k*1.7):.42+.2*Math.cos(k*1.3))),sigma};}
+// Independent check for a chain of translation measurements with an optional
+// endpoint observation. Conditioning the sum of independent increments
+// distributes the discrepancy in proportion to each increment variance.
+function chainSolution(motions,loop){
+  const points=[[0,0]],variances=[0];
+  for(const f of motions){
+    points.push(f.z.map((z,k)=>points.at(-1)[k]+z));
+    variances.push(variances.at(-1)+f.sigma**2);
+  }
+  if(!loop)return points;
+  const scale=variances.at(-1)+loop.sigma**2;
+  const discrepancy=loop.z.map((x,k)=>x-points.at(-1)[k]);
+  return points.map((p,i)=>p.map((x,k)=>x+discrepancy[k]*variances[i]/scale));
+}
 class IncrementalDemo{
   constructor(sigma=.24){this.sigma=sigma;this.n=0;this.closed=false;this.qr=new SquareRoot();this.factors=[];this.batchRows=0;this.batchRotations=0;}
   append(f,grow=false){if(grow){this.qr.grow();this.n++;}this.factors.push(f);this.qr.add(...factorRow(this.n,f));const check=batch(this.n,this.factors);this.batchRows+=this.factors.length;this.batchRotations+=check.qr.rotations;return this.snapshot();}
   next(){if(this.n>=8)return this.snapshot();return this.append(odometry(this.n+1,this.sigma),true);}
   close(){if(this.n!==8||this.closed)return this.snapshot();this.closed=true;return this.append({i:0,j:8,z:[0,0],sigma:.12});}
-  snapshot(){const points=this.qr.solve(),b=batch(this.n,this.factors).points;return {points,error:error(points,this.factors),difference:Math.max(0,...points.flatMap((p,i)=>p.map((v,q)=>Math.abs(v-b[i][q])))),rows:this.factors.length,batchRows:this.batchRows,rotations:this.qr.rotations,batchRotations:this.batchRotations};}
+  snapshot(){
+    const points=this.qr.solve(), b=batch(this.n,this.factors).points;
+    const direct=chainSolution(this.factors.slice(0,this.n),this.closed?this.factors.at(-1):null);
+    const differenceFrom=other=>Math.max(0,...points.flatMap((p,i)=>p.map((v,q)=>Math.abs(v-other[i][q]))));
+    return {points,error:error(points,this.factors),difference:differenceFrom(b),directDifference:differenceFrom(direct),rows:this.factors.length,batchRows:this.batchRows,rotations:this.qr.rotations,batchRotations:this.batchRotations};
+  }
 }
 const graphEdges=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[1,3],[3,6]];
 const orders={chronological:[0,1,2,3,4,5,6,7,8],balanced:[0,2,4,6,1,3,5,7,8],recentFirst:[8,7,6,5,4,3,2,1,0]};
@@ -78,6 +97,6 @@ class HypothesisDemo{
   }
   next(){if(this.stage>=4)return this;this.stage++;if(this.stage===1||this.stage===2){this.live=this.live.flatMap(h=>[1,-1].map((v,i)=>({id:h.id+String(i),modes:[...h.modes,v]})));}return this.evaluate();}
 }
-const api={SquareRoot,factorRow,batch,error,truth,odometry,IncrementalDemo,graphEdges,orders,symbolic,affected,mhFactors,quantile95,HypothesisDemo};
+const api={SquareRoot,factorRow,batch,error,truth,odometry,IncrementalDemo,graphEdges,orders,symbolic,affected,mhFactors,quantile95,HypothesisDemo,chainSolution};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ISAMTeaching=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -43,6 +43,7 @@
     if (Math.abs(value) < 1e-10) {
       return 1;
     }
+    if (Math.abs(value - Math.round(value)) < 1e-12) return 0;
     return Math.sin(Math.PI * value) / (Math.PI * value);
   }
 
@@ -60,6 +61,10 @@
       degrees += 360;
     }
     return degrees;
+  }
+
+  function phaseLabel(value) {
+    return complexMagnitude(value) < 1e-12 ? "undefined" : `${phaseDegrees(value).toFixed(1)}°`;
   }
 
   function complexString(value, digits = 3) {
@@ -133,7 +138,14 @@
       });
     }
 
+    // The full integer-grid inner product of two shifted normalized
+    // sinc kernels is sinc of their separation. Include phase cross terms.
+    const allEnergy = paths.reduce((sum, p) => sum + paths.reduce((row, q) =>
+      row + (p.coefficient.re * q.coefficient.re + p.coefficient.im * q.coefficient.im)
+        * normalizedSinc(p.fractionalTap - q.fractionalTap), 0), 0);
+    const windowEnergy = taps.reduce((sum, tap) => sum + tap.magnitude ** 2, 0);
     return {
+      allEnergy: Math.max(0, allEnergy), windowEnergy,
       bandwidthMHz,
       tapSpacingNs,
       minimumRawDelay,
@@ -544,7 +556,7 @@
     const innerWidth = width - margin.left - margin.right;
     const innerHeight = height - margin.top - margin.bottom;
     const maximumMagnitude = Math.max(...model.taps.map((tap) => tap.magnitude), 1e-6);
-    const yMax = maximumMagnitude * 1.18;
+    const yMax = maximumMagnitude < 1e-5 ? 1 : maximumMagnitude * 1.18;
     const yScale = (value) => margin.top + (yMax - value) / yMax * innerHeight;
     const baseline = height - margin.bottom;
     const slotWidth = innerWidth / model.taps.length;
@@ -628,7 +640,7 @@
         <strong>Tap ℓ = ${tap.index}</strong><br>
         delay = ${tap.delayNs.toFixed(2)} ns<br>
         |h| = ${tap.magnitude.toFixed(4)}<br>
-        ∠h = ${phaseDegrees(tap).toFixed(1)}°<br>
+        ∠h = ${phaseLabel(tap)}<br>
         ${complexString(tap, 4)}
       `);
 
@@ -670,7 +682,11 @@
     dom.selectedTapTitle.textContent = `Tap ℓ = ${tap.index}`;
     dom.selectedTapDelay.textContent = `delay ${tap.delayNs.toFixed(2)} ns`;
     dom.selectedMagnitude.textContent = tap.magnitude.toFixed(4);
-    dom.selectedPhase.textContent = `${phaseDegrees(tap).toFixed(1)}°`;
+    dom.selectedPhase.textContent = phaseLabel(tap);
+    dom.exampleResult.textContent = `Tap ${tap.index} · ${complexString(tap, 4)} · phase ${phaseLabel(tap)}`;
+    dom.windowEnergy.textContent = model.allEnergy > 1e-12
+      ? `The displayed window holds ${(100 * model.windowEnergy / model.allEnergy).toFixed(2)}% of the full tap energy (${model.windowEnergy.toFixed(4)} of ${model.allEnergy.toFixed(4)}). Off-grid paths can also contribute outside this window.`
+      : "The combined channel is zero to numerical precision. Its phase and energy fraction are undefined.";
     dom.selectedComplex.textContent = complexString(tap, 4);
 
     const maximumContribution = Math.max(
@@ -778,6 +794,18 @@
     if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
+  function loadExample(example) {
+    setPlaying(false);
+    const delays = example === "aligned" ? [10] : example === "half" ? [15] : [15, 5];
+    state.paths = delays.map((delayNs, i) => ({
+      id: i+1, delayNs, magnitude: 1, phaseDeg: i * 180, dopplerHz: 0, color: PATH_COLORS[i],
+    }));
+    nextPathId = state.paths.length + 1;
+    Object.assign(state, {bandwidthMHz: 100, normalizeDelays: false, timeMs: 0, selectedTap: 1, selectedPathId: 1});
+    renderPathCards();
+    renderVisuals();
+  }
+
   function resetState() {
     setPlaying(false);
     state.bandwidthMHz = 200;
@@ -861,6 +889,13 @@
     const marginRight = 28;
     const plotWidth = svg.viewBox.baseVal.width - marginLeft - marginRight;
     const x = pointerToSvgX(event, svg);
+    // The tap bars occupy equal slots. Only the sinc chart uses the
+    // continuous delay scale, which may extend beyond the last bar.
+    if (svg === dom.tapsPlot) {
+      const slot = Math.floor((x - marginLeft) / plotWidth * currentModel.taps.length);
+      selectTap(clamp(slot, 0, currentModel.lMax));
+      return;
+    }
     const delayNs = clamp(
       (x - marginLeft) / plotWidth * currentModel.axisMaxNs,
       0,
@@ -877,9 +912,10 @@
   function startCirDrag(event) {
     const target = event.target.closest("[data-draggable-path]");
     if (!target || event.button !== 0) return;
-    dragState = { pathId: Number(target.dataset.draggablePath) };
+    dragState = { pathId: Number(target.dataset.draggablePath),
+      offset: currentModel.delayOffsetNs, axisMax: currentModel.axisMaxNs };
     state.selectedPathId = dragState.pathId;
-    target.setPointerCapture?.(event.pointerId);
+    dom.cirPlot.setPointerCapture?.(event.pointerId);
     event.preventDefault();
   }
 
@@ -889,11 +925,11 @@
     const marginRight = 28;
     const plotWidth = dom.cirPlot.viewBox.baseVal.width - marginLeft - marginRight;
     const x = pointerToSvgX(event, dom.cirPlot);
-    const effectiveDelay = clamp((x - marginLeft) / plotWidth * currentModel.axisMaxNs, 0, 80);
-    const rawDelay = effectiveDelay + (state.normalizeDelays ? currentModel.minimumRawDelay : 0);
+    const effectiveDelay = clamp((x - marginLeft) / plotWidth * dragState.axisMax, 0, 80);
+    const rawDelay = effectiveDelay + dragState.offset;
     const path = state.paths.find((item) => item.id === dragState.pathId);
     if (!path) return;
-    path.delayNs = clamp(rawDelay, 0, 80);
+    path.delayNs = Math.round(clamp(rawDelay, 0, 80) * 10) / 10;
     const input = dom.pathList.querySelector(`[data-path-id="${path.id}"][data-path-field="delayNs"]`);
     if (input) {
       input.value = String(path.delayNs);
@@ -928,7 +964,7 @@
 
   function runSelfTests() {
     const assertClose = (actual, expected, tolerance, label) => {
-      if (Math.abs(actual - expected) > tolerance) {
+      if (!Number.isFinite(actual) || Math.abs(actual - expected) > tolerance) {
         throw new Error(`${label}: expected ${expected}, got ${actual}`);
       }
     };
@@ -954,12 +990,19 @@
       ],
     });
     assertClose(cancellation.taps[0].magnitude, 0, 1e-10, "complex cancellation");
+    assertClose(cancellation.allEnergy, 0, 1e-12, "zero total energy");
+    const half = computeModel({ bandwidthMHz: 100, timeMs: 0, normalizeDelays: false,
+      paths: [{id:1, delayNs:15, magnitude:1, phaseDeg:0, dopplerHz:0}] });
+    assertClose(half.taps[1].re, 2 / Math.PI, 1e-12, "half tap left");
+    assertClose(half.taps[2].re, 2 / Math.PI, 1e-12, "half tap right");
+    assertClose(half.allEnergy, 1, 1e-12, "complete sinc energy");
+    if (half.windowEnergy >= half.allEnergy) throw new Error("Missing truncation loss");
     return true;
   }
 
   function cacheDom() {
     [
-      "modelStatus", "bandwidth", "bandwidthValue", "time", "timeValue",
+      "exampleResult", "windowEnergy", "modelStatus", "bandwidth", "bandwidthValue", "time", "timeValue",
       "normalizeDelays", "playButton", "resetButton", "pathList",
       "pathCountBadge", "addPathButton", "pathSelector", "cirPlot",
       "kernelPlot", "tapsPlot", "earliestDelay", "tapSpacing", "tapCount",
@@ -984,6 +1027,9 @@
       renderVisuals();
     });
     dom.playButton.addEventListener("click", () => setPlaying(!state.playing));
+    document.querySelectorAll("[data-example]").forEach((button) => {
+      button.addEventListener("click", () => loadExample(button.dataset.example));
+    });
     dom.resetButton.addEventListener("click", resetState);
     dom.addPathButton.addEventListener("click", addPath);
     dom.pathList.addEventListener("input", onPathListInput);
@@ -1023,7 +1069,7 @@
     try {
       runSelfTests();
       dom.modelStatus.classList.add("passed");
-      dom.modelStatus.lastChild.textContent = " Math checked";
+      dom.modelStatus.lastChild.textContent = " Self-tests passed";
       document.documentElement.dataset.selfTest = "passed";
     } catch (error) {
       console.error(error);

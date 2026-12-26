@@ -48,11 +48,16 @@ export function eigenSymmetric(A) {
 }
 
 export function principalAngles(Q,Y) {
-  const C=mul(transpose(Q),Y);
-  // Only min(k1,k2) singular values: mixed-dimensional affine objects need this.
-  const gram=C.length<C[0].length?mul(C,transpose(C)):mul(transpose(C),C);
-  const {values}=eigenSymmetric(gram);
-  return values.map(x=>Math.acos(clamp(Math.sqrt(Math.max(0,x)),0,1)));
+  // Use principal vectors of the smaller subspace. The complementary
+  // projection keeps first-order accuracy near zero, where acos rounds off.
+  const [A,B]=Q[0].length<=Y[0].length?[Q,Y]:[Y,Q];
+  const C=mul(transpose(B),A);
+  const {vectors}=eigenSymmetric(mul(transpose(C),C));
+  return transpose(vectors).map(v=>{
+    const a=A.map(row=>dot(row,v)),coeff=C.map(row=>dot(row,v));
+    const residual=a.map((x,i)=>x-dot(B[i],coeff));
+    return Math.atan2(Math.hypot(...residual),Math.hypot(...coeff));
+  }).sort((a,b)=>a-b);
 }
 export function distances(Q,Y) {
   const angles=principalAngles(Q,Y);

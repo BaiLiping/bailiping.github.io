@@ -67,7 +67,17 @@ export const covarianceDefaults = {
 export function initialScales(std, range, factor = .04, maximum = 2) {
   return std.slice(0, 2).map(s => clamp(factor * Math.max(range, 1) * s, 0, maximum));
 }
-export function covarianceLab({shape = 'plane', tangent, noise = .035, range = 12, seed = 7} = {}) {
+// Eqs. (7)–(8). Constants from mp_Tracker.compute_phys_conf and
+// scene/gaussian_model.py at c51abf3. The lab chooses incidence directly.
+export function sensingConfidence(range, incidence) {
+  const cosine = Math.abs(Math.cos(incidence * Math.PI / 180));
+  const rangeFactor = Math.exp(-((range / 50) ** 2));
+  const incidenceFactor = clamp((cosine - .1) / (.9 + 1e-6));
+  const confidence = rangeFactor * incidenceFactor;
+  const opacity = .1 + .8 * confidence;
+  return {rangeFactor, incidenceFactor, confidence, opacity, trackability: confidence * opacity};
+}
+export function covarianceLab({shape = 'plane', tangent, noise = .035, range = 12, incidence = 30, seed = 7} = {}) {
   const preset = covarianceDefaults[shape] || covarianceDefaults.plane;
   tangent ??= preset.tangent;
   const random = seededRandom(seed), scales = [1, tangent, preset.normal];
@@ -76,16 +86,17 @@ export function covarianceLab({shape = 'plane', tangent, noise = .035, range = 1
   const normalizedStd = eigen.values.map(v => Math.sqrt(v / Math.max(eigen.values[0], 1e-12)));
   const diskScales = initialScales(normalizedStd, range);
   const normalStatus = features.curvature > .18 ? 'No dominant surface normal' : features.normalGap > .25 ? 'Well-separated normal' : features.normalGap > .07 ? 'Weakly separated normal' : 'Normal is ambiguous';
-  return {shape, tangent, noise, range, seed, points, mean, matrix, eigen, features, normalizedStd, diskScales, normal: eigen.vectors[2], normalStatus};
+  return {shape, tangent, noise, range, incidence, reliability: sensingConfidence(range,incidence), seed, points, mean, matrix, eigen, features, normalizedStd, diskScales, normal: eigen.vectors[2], normalStatus};
 }
 
 // Tracking uses the paper's min–max ratio normalization, with epsilon = .001
 // chosen for this teaching example. It does not use map-control score c_i.
-export function trackingWeights(primitives, enabled = true, epsilon = .001) {
-  const ratios = primitives.map(g => Math.max(...g.scales) / (Math.min(...g.scales) + 1e-9));
+export function trackingWeights(primitives, enabled = true, epsilon = .001, normalization = 'paper') {
+  const fixed = normalization === 'release';
+  const ratios = primitives.map(g => Math.max(...g.scales) / (fixed ? Math.max(Math.min(...g.scales),1e-6) : Math.min(...g.scales) + 1e-9));
   const min = Math.min(...ratios), max = Math.max(...ratios), span = max - min;
   return ratios.map(ratio => {
-    const normalized = span > 1e-10 ? clamp((ratio - min) / span) : 0;
+    const normalized = fixed ? clamp((ratio - 1) / 3) : span > 1e-10 ? clamp((ratio - min) / span) : 0;
     return {ratio, normalized, weight: enabled ? Math.min(1 / (normalized + epsilon), 10) : 1};
   });
 }
@@ -105,7 +116,7 @@ function inverse2(a) {
   return [[a[1][1] / det, -a[0][1] / det], [-a[1][0] / det, a[0][0] / det]];
 }
 function multiply2(a, v) { return [dot(a[0], v), dot(a[1], v)]; }
-export function makeTrackingScene({bias = .45, noise = .025, seed = 31} = {}) {
+export function makeTrackingScene({bias = .45, noise = .025, seed = 31, normalization = 'paper'} = {}) {
   const random = seededRandom(seed), truth = [.45, .25, 5 * Math.PI / 180], points = [];
   const add = (target, type, angle, i) => {
     const unstable = type === 'mixed', ratio = unstable ? 3.2 + 2.8 * random() : 1.02 + .2 * random();
@@ -119,10 +130,10 @@ export function makeTrackingScene({bias = .45, noise = .025, seed = 31} = {}) {
   for (let i = 0; i < 15; i++) add([-3 + .38 * i, -1.2], 'plane', 0, i);
   for (let i = 0; i < 11; i++) add([2.55, -.82 + .30 * i], 'plane', Math.PI / 2, i);
   for (let i = 0; i < 16; i++) add([-1.8 + .20 * i, 1.20 + .32 * Math.sin(.70 * i)], 'mixed', 0, i);
-  return {points, truth, bias, noise, seed};
+  return {points, truth, bias, noise, seed, normalization};
 }
 export function trackingObjective(scene, pose, weighted = true) {
-  const weights = trackingWeights(scene.points, weighted);
+  const weights = trackingWeights(scene.points, weighted, .001, scene.normalization);
   return scene.points.reduce((sum, p, i) => {
     const q = transformPoint(p.source, pose), d = q.map((x, j) => x - p.target[j]);
     return sum + weights[i].weight * dot(d, multiply2(p.precision, d));
@@ -140,7 +151,7 @@ function solve3(a, b) {
   return aug.map(row => row[3]);
 }
 export function trackingStep(scene, pose, weighted = true) {
-  const weights = trackingWeights(scene.points, weighted), hessian = Array.from({length: 3}, () => [0, 0, 0]), gradient = [0, 0, 0];
+  const weights = trackingWeights(scene.points, weighted, .001, scene.normalization), hessian = Array.from({length: 3}, () => [0, 0, 0]), gradient = [0, 0, 0];
   const c = Math.cos(pose[2]), s = Math.sin(pose[2]);
   scene.points.forEach((p, i) => {
     const q = transformPoint(p.source, pose), d = q.map((x, j) => x - p.target[j]);
@@ -154,29 +165,31 @@ export function trackingStep(scene, pose, weighted = true) {
   const delta = solve3(hessian, gradient), before = trackingObjective(scene, pose, weighted);
   for (let factor = 1; factor >= 1 / 1024; factor /= 2) {
     const next = pose.map((v, i) => v - factor * delta[i]), after = trackingObjective(scene, next, weighted);
-    if (after <= before + 1e-10) return {pose: next, before, after, factor, converged: norm(delta) * factor < 1e-7, accepted: true};
+    if (after <= before + 1e-10) return {pose: next, before, after, factor, converged: Math.hypot(delta[0],delta[1])*factor<1e-7 && Math.abs(delta[2])*factor<1e-7, accepted: true};
   }
-  return {pose: [...pose], before, after: before, factor: 0, converged: true, accepted: false};
+  return {pose: [...pose], before, after: before, factor: 0, converged: false, accepted: false};
 }
 export function trackingError(scene, pose) {
   return {translation: Math.hypot(pose[0] - scene.truth[0], pose[1] - scene.truth[1]), angle: Math.abs(Math.atan2(Math.sin(pose[2] - scene.truth[2]), Math.cos(pose[2] - scene.truth[2]))) * 180 / Math.PI};
 }
 export class TrackingLab {
   constructor(options = {}) { this.reset(options); }
-  reset({weighted = true, bias = .45, heading = 18, noise = .025} = {}) {
-    this.scene = makeTrackingScene({bias, noise}); this.weighted = weighted; this.heading = heading;
+  reset({weighted = true, bias = .45, heading = 18, noise = .025, normalization = 'paper'} = {}) {
+    this.scene = makeTrackingScene({bias, noise, normalization}); this.weighted = weighted; this.heading = heading;
+    this.stalled = false;
     this.pose = [-.25, .62, this.scene.truth[2] + heading * Math.PI / 180]; this.iteration = 0; this.converged = false;
     this.trace = [trackingObjective(this.scene, this.pose, this.weighted)];
     return this.state();
   }
   step() {
-    if (this.converged) return this.state();
+    if (this.converged||this.stalled) return this.state();
     const result = trackingStep(this.scene, this.pose, this.weighted);
+    if (!result.accepted) { this.stalled = true; return this.state(); }
     this.pose = result.pose; this.converged = result.converged; this.iteration++; this.trace.push(result.after);
     return this.state();
   }
-  solve(limit = 24) { for (let i = 0; i < limit && !this.converged; i++) this.step(); return this.state(); }
-  state() { return {scene: this.scene, pose: [...this.pose], weighted: this.weighted, iteration: this.iteration, converged: this.converged, trace: [...this.trace], error: trackingError(this.scene, this.pose), weights: trackingWeights(this.scene.points, this.weighted)}; }
+  solve(limit = 24) { for (let i = 0; i < limit && !this.converged && !this.stalled; i++) this.step(); return this.state(); }
+  state() { return {scene: this.scene, pose: [...this.pose], weighted: this.weighted, iteration: this.iteration, converged: this.converged, stalled:this.stalled, trace: [...this.trace], error: trackingError(this.scene, this.pose), weights: trackingWeights(this.scene.points, this.weighted, .001, this.scene.normalization)}; }
 }
 
 // These normalization choices follow the released feature computation: 5th–95th
@@ -268,7 +281,17 @@ export function manageBudget(scene, {prune = true, split = true, cell = .9, spli
       for (const sign of [-1, 1]) gaussians.push({...g, id: `${g.id}:${sign}`, parentId: g.id, x: g.x + sign * .45 * g.scales[0] * Math.cos(g.angle), y: g.y + sign * .45 * g.scales[0] * Math.sin(g.angle), scales: g.scales.map(s => .72 * s), operation: 'child'});
     }
   }
-  const cover = population => scene.samples.filter(p => population.some(g => contains(g, p))).length / scene.samples.length;
-  const beforeCoverage = cover(originals), coverage = cover(gaussians), area = gaussians.reduce((sum, g) => sum + Math.PI * g.scales[0] * g.scales[1], 0);
-  return {originals, gaussians, removed, expanded, splitParents, planeThreshold, splitThreshold, beforeCoverage, coverage, area, pruneBudget, splitBudget: Math.floor(originals.length * maxSplitRatio), settings: {prune, split, cell, splitQuantile}};
+  const cover = population => {
+    let covered = 0, overlaps = 0;
+    for (const point of scene.samples) {
+      let count = 0;
+      for (const g of population) if (contains(g, point)) count++;
+      covered += Number(count > 0);
+      overlaps += count;
+    }
+    return {coverage: covered / scene.samples.length, meanCount: overlaps / scene.samples.length};
+  };
+  const before=cover(originals), after=cover(gaussians);
+  const area = gaussians.reduce((sum, g) => sum + Math.PI * g.scales[0] * g.scales[1], 0);
+  return {originals, gaussians, removed, expanded, splitParents, planeThreshold, splitThreshold, beforeCoverage:before.coverage, coverage:after.coverage, beforeMeanCount:before.meanCount, meanCount:after.meanCount, area, pruneBudget, splitBudget: Math.floor(originals.length * maxSplitRatio), settings: {prune, split, cell, splitQuantile}};
 }

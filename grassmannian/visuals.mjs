@@ -76,8 +76,13 @@ export function associationPicture(ctx,scene,result,view={}) {
   const active=selected.some(m=>(s?m.j:m.i)===i),col=active?colors.teal:colors.muted;
   // A display offset centers scan B without changing any descriptor calculation.
   const b=o.b.map((x,k)=>x-(s?scene.t[k]:0));
+  if(s===0&&i===0&&scene.anchorShift){
+    cams[s].path([scene.originalAnchor,b],colors.gold,2);
+    cams[s].dot(scene.originalAnchor,colors.gold,3);
+  }
   if(o.type==='line'){const d=M.transpose(o.A)[0];cams[s].path([b.map((x,k)=>x-d[k]*1.1),b.map((x,k)=>x+d[k]*1.1)],col,active?4:2);}
   else cams[s].plane(o.A,{center:b,radius:.65,color:col,fill:active?'#137B6930':'#64746D10',grid:false});
+  if(s===0&&i===0)cams[s].dot(b,colors.purple,3.5);
   const [px,py]=cams[s].project(b);let dy=-9;
   for(const candidate of [-9,-23,17,31]){dy=candidate;if(!occupied[s].some(([x,y])=>Math.abs(x-px)<26&&Math.abs(y-(py+dy))<13))break;}
   occupied[s].push([px,py+dy]);cams[s].text(b,(s?'B':'A')+(i+1),col,5,dy);

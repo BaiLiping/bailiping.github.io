@@ -176,6 +176,20 @@ export function orientationJacobian(snapshot, state, selectedIds = null) {
   });
 }
 
+/**
+ * Eq. (36) in the lab coordinates [t, B, delta omega]. The 4-column solve
+ * holds rotation fixed. The 7-column Jacobian allows all coordinates to
+ * vary. Interpret its rank at a consistent solution (Section IV). Noise or
+ * a wrong rotation can spuriously lift a zero singular value.
+ */
+export function jointRank(snapshot, fit) {
+  if (!fit.state) return null;
+  const rotationRows = orientationJacobian(snapshot, fit.state, fit.selectedIds).flat();
+  const J = fit.A.map((row, i) => row.concat(rotationRows[i]));
+  const {rank, singularValues, converged} = svdLeastSquares(J, J.map(() => 0));
+  return {rank, singularValues, converged};
+}
+
 export function feasibilityMask(snapshot, state, {collinearityTolerance = 0.1, coplanarityCosine = 0.8} = {}) {
   const t = sub(state.position, snapshot.bsPosition), length = norm(t);
   if (length < 1e-12) return snapshot.measurements.map((m) => ({id: m.id, feasible: false, collinear: false, singleBounce: false}));

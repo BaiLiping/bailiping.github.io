@@ -5,11 +5,18 @@ function close(a,b,tol=1e-9){assert.ok(Math.abs(a-b)<tol,`${a} != ${b}`);}
 for(const sigma of [.08,.24,.5]){
  const m=new E.IncrementalDemo(sigma);
  for(let k=0;k<8;k++){const s=m.next();close(s.difference,0);close(s.error,0);}
- const out=m.close();assert.equal(out.rows,9);assert.equal(out.batchRows,45);close(out.difference,0);
+ const out=m.close();assert.equal(out.rows,9);assert.equal(out.batchRows,45);close(out.difference,0);close(out.directDifference,0);
  close(out.error,m.qr.tail.reduce((a,b)=>a+b,0));
  assert.ok(Math.hypot(...out.points.at(-1))<.2);
  m.close();assert.equal(m.factors.length,9); // Duplicate closure is a no-op.
 }
+// Unequal variances must shift the less certain increment further.
+const motions=[{i:0,j:1,z:[2,0],sigma:1},{i:1,j:2,z:[-1,0],sigma:2}];
+const loop={i:0,j:2,z:[0,0],sigma:1};
+const direct=E.chainSolution(motions,loop),fresh=E.batch(2,[...motions,loop]);
+close(direct[1][0],2-1/6);close(direct[2][0],1/6);
+direct.forEach((p,i)=>p.forEach((x,j)=>close(x,fresh.points[i][j])));
+assert.throws(()=>E.factorRow(2,{i:3,j:2,z:[1,0],sigma:1}),/Invalid factor/);
 for(const [name,order]of Object.entries(E.orders)){
  const t=E.symbolic(E.graphEdges,order),frontals=t.cliques.flatMap(c=>c.F);
  assert.equal(new Set(frontals).size,9);assert.equal(frontals.length,9);

@@ -12,7 +12,7 @@ const path=(points,col=C.line,width=1,fill='none')=>`<path d="M${points.map(p=>p
 const project=([x,y,z],s=115,cx=300,cy=210)=>[cx+s*(.85*x-.53*y),cy+s*(.28*x+.45*y-.85*z)];
 const circ=(x,y,r,col)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`;
 function plane(Q,s=115,center=[0,0,0],col=C.teal){const p=(a,b)=>project(Q.map((r,i)=>r[0]*a+r[1]*b+center[i]),s);let z=path([p(-1.3,-1.3),p(1.3,-1.3),p(1.3,1.3),p(-1.3,1.3)],col,1.5,col+'18');for(let a=-1;a<=1;a+=.5)z+=line(p(a,-1.3),p(a,1.3),col+'35')+line(p(-1.3,a),p(1.3,a),col+'35');return z;}
-const Q=M.planeBasis(.45),Y=M.mul(Q,M.rotation(.8));let hero='';
+const Q=M.planeBasis(M.rad(28)),Y=M.mul(Q,M.rotation(M.rad(45)));let hero='';
 [[1.7,0,0],[0,1.7,0],[0,0,1.7]].forEach((p,i)=>{hero+=line(project(p.map(x=>-x)),project(p));const a=project(p);hero+=text(a[0]+8,a[1],['x','y','z'][i],C.muted,13);});hero+=plane(Q);
 [[Q,C.gold,'q'],[Y,C.teal,'y']].forEach(([B,c,n])=>M.transpose(B).forEach((v,i)=>{const p=project(v);hero+=line(project([0,0,0]),p,c,4)+circ(...p,4,c)+text(p[0]+8,p[1]-9,n+(i+1),c,21);}));hero+=circ(...project([0,0,0]),5,C.ink)+text(35,46,'ONE SUBSPACE',C.teal,13)+text(35,379,'span(Q) = span(QO)',C.ink,23);
 let angles='';[Math.PI/6,Math.PI/3].forEach((a,i)=>{const x=155+i*290,y=195,r=95;angles+=`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${C.line}"/>`+line([x-r-15,y],[x+r+15,y])+line([x,y-r-15],[x,y+r+15])+line([x,y],[x+r,y],C.gold,4)+line([x,y],[x+r*Math.cos(a),y-r*Math.sin(a)],C.teal,4)+text(x-25,y+145,i?'60°':'30°',C.teal,29)+text(x-85,45,i?'(e₂, e₄) slice':'(e₁, e₃) slice',C.muted,16);});angles+=text(145,398,'Two independent rotations in R⁴',C.muted,16);

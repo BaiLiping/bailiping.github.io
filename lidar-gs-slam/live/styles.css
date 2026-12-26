@@ -7,3 +7,15 @@
 @media(max-width:760px){body{padding:16px 12px}.site-header{font-size:12px;gap:12px}.page-title{margin:23px 0}.page-title>p:last-child{font-size:15px}.tabs{gap:6px}.tabs button{flex:1;padding:10px 6px;font-size:11px}.tabs a{display:none}.shell{height:auto;grid-template-columns:1fr;gap:12px}.results{min-height:400px}.plot{min-height:230px}.controls{overflow:visible;padding:17px}.controls section{max-width:540px;margin:auto}.control-heading h2{font-size:15px}.controls label{font-size:13px}.control-note{font-size:12px}.metric strong{font-size:17px}.metrics{margin-inline:12px}.metric{padding-inline:9px}.metric span{font-size:10px}.view-note{font-size:11px}.legend{font-size:10px;gap:8px}.explanation-grid{grid-template-columns:1fr;gap:25px}.explanation>h2{font-size:25px}.explanation-grid p{font-size:14px}footer{font-size:11px;flex-wrap:wrap}.scope{font-size:11px}.embedded body{height:auto;min-height:100dvh}.embedded .shell{grid-template-columns:1fr;flex:0}.embedded .results{min-height:365px}.embedded .plot{min-height:220px}.embedded .controls{overflow:visible}.embedded .scope{margin-top:4px}.embedded .control-note{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 @media print{body{max-width:none;background:white;padding:0}.site-header,.tabs,.controls,.scope,footer{display:none}.shell{height:450px;display:block}.results{height:450px}.explanation{break-before:page}.explanation-grid{display:block}.explanation-grid article{margin:20px 0}a{color:inherit}}
+
+@media(max-width:560px){
+  .results,.view,.plot{display:block}
+  .plot{padding:8px 8px 4px;min-height:0}
+  .plot svg{display:block;height:auto;max-height:none}
+  .plot .axis-label,.plot .figure-caption{font-size:12px}
+  .metric strong{font-size:clamp(13px,3.8vw,16px)}
+  #covariance-metrics{grid-template-columns:1fr 1fr}
+  #covariance-metrics .metric:last-child{grid-column:1/-1;margin-top:8px;border:0;padding:0}
+  .metrics .metric{padding-right:3px}
+  .weight-key strong{font-size:16px}
+}

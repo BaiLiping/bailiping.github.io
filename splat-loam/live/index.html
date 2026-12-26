@@ -27,7 +27,7 @@
 
   <main id="rendering-lab" class="laboratory rendering">
     <section class="panel controls" aria-labelledby="render-controls-title">
-      <h2 id="render-controls-title">Change the front splat</h2>
+      <h2 id="render-controls-title">Change splat A</h2>
       <label class="slider-label" for="tilt"><span>Tilt</span><output id="tilt-out">25°</output></label>
       <input id="tilt" type="range" min="-60" max="60" value="25" step="1">
       <label class="slider-label" for="scale"><span>Scale</span><output id="scale-out">1.15 m</output></label>
@@ -40,7 +40,7 @@
       <label class="select-label grid-label" for="scan-grid">Angular samples <select id="scan-grid"><option value="72">72 × 32</option><option value="144">144 × 64</option></select></label>
       <div class="footprint-summary"><span>Rays through A’s 3σ footprint</span><strong id="footprint-count">—</strong><small id="footprint-detail">Within this angular window</small></div>
       <button id="render-reset" class="button secondary">Reset scene</button>
-      <p class="control-hint">A splat contains no fixed ray count. Resize it or change sampling. Counted before visibility weighting; not detected returns.</p>
+      <p class="control-hint">Size and sampling change this count. Opacity changes the weights after the intersections.</p>
     </section>
     <section class="panel scene-panel" aria-labelledby="geometry-title">
       <div class="panel-heading"><h2 id="geometry-title">1 · Sample rays in 3D</h2><span class="tag">geometry only</span></div>
@@ -52,7 +52,7 @@
         <label for="elevation">Elevation <output id="elevation-out">0°</output></label>
         <input id="elevation" type="range" min="-24" max="24" step="any" value="0">
       </div>
-      <div class="mini-legend"><span><i class="dot orange"></i>A · adjustable</span><span><i class="dot teal"></i>B · rear</span><span><i class="dot sage"></i>C · side</span></div>
+      <div class="mini-legend"><span><i class="dot orange"></i>A · adjustable</span><span><i class="dot teal"></i>B · back wall</span><span><i class="dot sage"></i>C · side wall</span></div>
     </section>
     <section class="panel measurement-panel" aria-labelledby="range-title">
       <div class="panel-heading"><h2 id="range-title">2 · Unwrap directions into cells</h2></div>
@@ -65,15 +65,16 @@
         <div><span>E[d | hit] = D / O</span><strong id="expected-depth">—</strong></div>
         <div><span>Opacity O = ∑ w</span><strong id="ray-opacity">—</strong></div>
       </div>
-      <table class="ray-table"><caption class="sr-only">Selected ray's hits sorted front to back</caption><thead><tr><th>Hit order</th><th>Range d</th><th>α = oG</th><th>Weight w</th></tr></thead><tbody id="hit-rows"></tbody></table>
-      <p class="formula-note">wᵢ = αᵢ ∏ⱼ₍ⱼ&lt;ᵢ₎ (1 − αⱼ). Blank cells: negligible support (O ≤ 10⁻⁶). Display tones are not RGB measurements.</p>
+      <table class="ray-table"><caption class="sr-only">Contributions in order from nearest to farthest. The weighted ranges in the last column sum to D.</caption><thead><tr><th>Patch</th><th>d (m)</th><th>α = oG</th><th>Weight w</th><th>wd (m)</th></tr></thead><tbody id="hit-rows"></tbody></table>
+      <div class="weight-strip" id="weight-strip" role="img"></div>
+      <p class="formula-note" id="weight-note"></p>
     </section>
   </main>
 
   <main id="registration-lab" class="laboratory registration" hidden>
     <section class="panel controls" aria-labelledby="registration-controls-title">
       <div class="panel-heading"><h2 id="registration-controls-title">Set an initial pose</h2></div>
-      <label class="select-label" for="scene-kind">Geometry <select id="scene-kind"><option value="corner">Room corner</option><option value="corridor">Parallel corridor</option></select></label>
+      <label class="select-label" for="scene-kind">Geometry <select id="scene-kind"><option value="corner">Room corner</option><option value="corridor">Corridor</option></select></label>
       <label class="slider-label" for="initial-x"><span>x offset</span><output id="initial-x-out">0.70 m</output></label><input id="initial-x" type="range" min="-1.2" max="1.2" value="0.7" step="0.05">
       <label class="slider-label" for="initial-y"><span>y offset</span><output id="initial-y-out">−0.60 m</output></label><input id="initial-y" type="range" min="-1.2" max="1.2" value="-0.6" step="0.05">
       <label class="slider-label" for="initial-yaw"><span>Yaw offset</span><output id="initial-yaw-out">9°</output></label><input id="initial-yaw" type="range" min="-14" max="14" value="9" step="0.5">
@@ -93,7 +94,12 @@
       <div class="mini-legend chart-legend"><span><i class="line teal"></i>Residual RMSE</span><span><i class="line orange"></i>Position error*</span></div>
       <div class="measurements registration-metrics"><div><span>Residual</span><strong id="residual-value">—</strong></div><div><span>Position error*</span><strong id="position-error">—</strong></div><div><span>Yaw error*</span><strong id="yaw-error">—</strong></div></div>
       <div class="insight" id="insight"><b>Corner geometry constrains the pose.</b> Surfaces with different normals resolve both translations and yaw.</div>
-      <p class="formula-note">rᵢ = nᵢᵀ(Rqᵢ + t − pᵢ). Robust Gauss–Newton recomputes matches each step. *Truth is used only to evaluate error.</p>
+      <div class="probe">
+        <label class="slider-label" for="probe-x"><span>Test an extra x shift</span><output id="probe-x-out" for="probe-x">0.25 m</output></label>
+        <input id="probe-x" type="range" min="0" max="1" value=".25" step=".05">
+        <output id="probe-change" for="probe-x" aria-live="polite"></output>
+      </div>
+      <p class="formula-note">The test holds matches and yaw fixed. The solver recomputes matches each step. *Errors use the known simulation pose.</p>
     </section>
   </main>
   <footer class="scope" id="scope"></footer>
@@ -101,9 +107,10 @@
     <h2>How to explore</h2>
     <p><b>Rendering:</b> every angular cell specifies an emitted beam direction. Click a cell to see that exact ray, its intersections with several splats, and the weighted range. “Spherical” refers to azimuth and elevation coordinates; the rectangular image is an unwrapped angular window (110° × 48°). Its values are distances, not camera RGB. Grayscale and optional false color only display those values.</p>
     <p><b>How many rays touch one splat?</b> the count shown for A tests the sampled rays against its chosen 3σ ellipse (u² + v² ≤ 9 in normalised local coordinates). The Gaussian itself has unbounded support, so this is a teaching footprint, not a renderer cutoff or a count of returned points. The count depends on scale, orientation, sensor pose, and angular sampling. Opacity changes contribution weights, not this geometric count.</p>
-    <p><b>Registration:</b> run the room-corner case, then switch to a corridor. The geometric residual can become very small while motion along the corridor remains unobservable. Increase the synthetic noise along surface normals to see an actual residual floor.</p>
+    <p><b>Reading the weights.</b> Each patch takes its local opacity α times the remaining transmission. The columns sum to opacity O and accumulated range D. Gray shows the unassigned fraction, 1 − O. A ray with O ≤ 10⁻⁶ has no displayed range. A conditional average D/O can lie between two surfaces, even where no surface exists.</p>
+    <p><b>Testing the pose.</b> Run the room corner, then switch to the corridor. The shift test leaves the fitted pose alone. Moving it by Δx would change each signed point-to-line residual by the line normal’s x component times Δx. We report the root mean square of those changes over the current matches. It is zero for parallel walls here. Endpoints, features or a motion prior could add information in a real corridor.</p>
     <p><b>Scope:</b> this is an explanatory simulation. It uses three planar 3D Gaussians and per-ray sorting, not the paper's GPU tile rasteriser. Its registration lab implements only the geometric point-to-line SE(2) analogue. Splat-LOAM uses SE(3), rendered-keyframe geometry, and a joint geometric plus range-image warping objective; Gaussian map optimisation is a separate operation. The repository's optional median-depth mixture is omitted.</p>
-    <p><a href="https://arxiv.org/html/2503.17491v1" target="_blank" rel="noopener">Paper: §§3.2, 3.3.3</a> · <a href="https://github.com/BaiLiping/Splat-LOAM" target="_blank" rel="noopener">Reference implementation</a></p>
+    <p><a href="https://openaccess.thecvf.com/content/ICCV2025/papers/Giacomini_Splat-LOAM_Gaussian_Splatting_LiDAR_Odometry_and_Mapping_ICCV_2025_paper.pdf#page=4">ICCV paper · §§3.2, 3.3.3</a> · <a href="https://arxiv.org/abs/2503.17491">Earlier preprint</a> · <a href="https://github.com/rvp-group/Splat-LOAM">Authors’ implementation</a> · <a href="../study.html#compositing">Worked example</a></p>
   </section>
 </div>
 <script src="../../assets/bento-inline-frame.js"></script>

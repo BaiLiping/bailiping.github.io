@@ -21,7 +21,7 @@
   <header class="masthead">
     <div class="brand-block">
       <p class="eyebrow">RADIO SLAM · INTERACTIVE LAB</p>
-      <h1>Build the radio map from walls, not VAs.</h1>
+      <h1>Fit the trajectory and two wall offsets.</h1>
     </div>
     <nav class="project-links" aria-label="Project links">
       <a href="../../">Back to slides</a>
@@ -38,8 +38,8 @@
 
       <section class="step-copy" aria-live="polite">
         <p class="step-number" id="step-number">STEP 1 OF 4</p>
-        <h2 id="step-title">Anchor the first pose</h2>
-        <p id="step-description">Insert the prior on the first UE pose. The calibrated base station is a fixed argument, not an optimized node.</p>
+        <h2 id="step-title">Anchor the first position</h2>
+        <p id="step-description">Start with a noisy position prior. The base station, clock correction and receiver orientation are known.</p>
         <div class="equation" id="step-equation" aria-label="Current factor equation">
           <span class="factor prior">f<sup>prior</sup></span>(x<sub>0</sub>)
         </div>
@@ -47,7 +47,7 @@
 
       <div class="phase-rail" role="group" aria-label="Processing phase">
         <button class="phase active" type="button" data-phase="0"><span>1</span><b>Predict</b><small>pose + prior/odometry</small></button>
-        <button class="phase" type="button" data-phase="1"><span>2</span><b>Measure</b><small>delay + AoA + AoD</small></button>
+        <button class="phase" type="button" data-phase="1"><span>2</span><b>Measure</b><small>length × arrival direction</small></button>
         <button class="phase" type="button" data-phase="2"><span>3</span><b>Connect</b><small>sparse radio factors</small></button>
         <button class="phase" type="button" data-phase="3"><span>4</span><b>Optimize</b><small>trajectory + walls</small></button>
       </div>
@@ -65,8 +65,8 @@
       </div>
 
       <div class="model-note">
-        <strong>Teaching boundary</strong>
-        <p>Deterministic collision-free trajectory with LoS, S1, and ordered S2 paths from the two outer walls. The final revisit adds an explicit pose-to-pose loop-closure factor.</p>
+        <strong>Synthetic measurements</strong>
+        <p>Clock, attitude, path labels, wall normals and sizes are given. Independent noise is added to each vector coordinate. Compare the fit with and without the revisit on scan 12.</p>
       </div>
     </aside>
 
@@ -74,7 +74,7 @@
       <div class="panel-head scene-head">
         <div>
           <p class="panel-kicker">WORLD FRAME F<sup>W</sup></p>
-          <h2 id="scene-heading">Trajectory and evolving finite-wall map</h2>
+          <h2 id="scene-heading">Trajectory and finite walls</h2>
         </div>
         <dl class="scene-stats" aria-label="Current graph statistics">
           <div><dt>Poses</dt><dd id="pose-count">1</dd></div>
@@ -88,14 +88,15 @@
           This 3D GraphSLAM view requires canvas support.
         </canvas>
         <div class="scene-tools" aria-label="Scene layers">
-          <label><input id="truth-toggle" type="checkbox" checked> Reference geometry</label>
-          <label><input id="rays-toggle" type="checkbox" checked> Current radio paths</label>
-          <label><input id="normal-toggle" type="checkbox" checked> Wall normals</label>
+          <label><input id="truth-toggle" type="checkbox" checked> Reference</label>
+          <label><input id="rays-toggle" type="checkbox" checked> Paths</label>
+          <label><input id="normal-toggle" type="checkbox" checked> Normals</label>
+          <label><input id="loop-toggle" type="checkbox" checked disabled> Loop at 12</label>
         </div>
-        <div class="orbit-hint">Drag to orbit · wheel to zoom · double-click to reset view</div>
+        <div class="orbit-hint">Drag to orbit · scroll to zoom</div>
         <div class="legend" aria-label="Scene legend">
           <span><i class="swatch pose"></i>estimated trajectory</span>
-          <span><i class="swatch radio"></i>S1 path</span>
+          <span><i class="swatch radio"></i>LoS / S1</span>
           <span><i class="swatch double"></i>S2 path</span>
           <span><i class="swatch loop"></i>loop closure</span>
           <span><i class="swatch prediction"></i>wall-factor prediction</span>
@@ -107,8 +108,8 @@
 
       <div class="change-strip" aria-live="polite">
         <span class="change-label">THIS STEP</span>
-        <strong id="change-title">Prior fixes the gauge</strong>
-        <p id="change-detail">Without one anchored pose, the entire trajectory and map can move together.</p>
+        <strong id="change-title">A noisy starting point</strong>
+        <p id="change-detail">Odometry alone leaves a global translation free. Direct radio vectors also anchor the graph.</p>
       </div>
     </section>
 
@@ -116,7 +117,7 @@
       <section class="graph-section" aria-labelledby="graph-heading">
         <div class="panel-head compact">
           <div>
-            <p class="panel-kicker">SPARSE BACK END</p>
+            <p class="panel-kicker">WEIGHTED LEAST SQUARES</p>
             <h2 id="graph-heading">Factor graph</h2>
           </div>
           <span class="fixed-bs">■ BS fixed</span>
@@ -146,7 +147,7 @@
       <section class="activity-section" aria-labelledby="activity-heading">
         <div class="panel-head compact activity-head">
           <h2 id="activity-heading">Graph update</h2>
-          <span id="cost-value">χ² 148.0</span>
+          <span id="cost-value">Cost 0.0</span>
         </div>
         <ol id="activity-log" class="activity-log"></ol>
       </section>
@@ -154,10 +155,12 @@
   </main>
 
   <footer>
-    <p><strong>State:</strong> x<sub>t</sub> = (p<sub>t</sub>, R<sub>t</sub>, b<sub>t</sub>), &nbsp; π<sub>j</sub> = (n<sub>j</sub>, d<sub>j</sub>, c<sub>j</sub>, φ<sub>j</sub>, L<sub>j</sub>, W<sub>j</sub>)</p>
+    <p>Each x<sub>t</sub> is a 3D position. Walls A and B lie at x = d<sub>A</sub> and y = d<sub>B</sub>.
+      <a href="https://arxiv.org/abs/2211.09241">Image-source geometry</a></p>
     <p><strong>Controls:</strong> <kbd>←</kbd>/<kbd>→</kbd> step · <kbd>Space</kbd> play/pause · <kbd>R</kbd> reset</p>
   </footer>
 
+  <script src="graph-model.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

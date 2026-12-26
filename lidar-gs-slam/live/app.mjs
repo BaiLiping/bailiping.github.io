@@ -10,8 +10,25 @@ const circle = (x, y, r, fill, extra = '') => `<circle cx="${x.toFixed(2)}" cy="
 let lab = ['covariance', 'tracking', 'budget'].includes(new URLSearchParams(location.search).get('lab')) ? new URLSearchParams(location.search).get('lab') : 'covariance';
 let covarianceState, tracking = new TrackingLab(), budgetScene = makeBudgetScene(), budgetState, selectedId = 127;
 
+const narrowPlot=window.matchMedia('(max-width: 560px)');
+// Stack the two views on phones so plot labels remain legible at normal zoom.
+function showViews(id, scene, chart, covariance=false){
+  const element=$(id+'-plot');
+  if(narrowPlot.matches){
+    element.setAttribute('viewBox',covariance?'0 0 390 590':'0 0 450 590');
+    const dx=covariance?0:-49, shift=covariance?-390:-430;
+    element.innerHTML=`<g transform="translate(${dx},0)">${scene}</g><g transform="translate(${shift},295)">${chart}</g>`;
+  }else{
+    const x=covariance?390:535;
+    element.setAttribute('viewBox','0 0 780 295');
+    element.innerHTML=scene+`<line x1="${x}" y1="31" x2="${x}" y2="275" stroke="${colors.line}"/>`+chart;
+  }
+}
 function projected(p, cx, cy, scale) {
-  return [cx + scale * (.84 * p[0] - .54 * p[1]), cy + scale * (.29 * p[0] + .45 * p[1] - .85 * p[2])];
+  // Orthonormal projection rows avoid distorting the sample cloud. This
+  // view keeps both tangent axes visible for the default planar patch.
+  const c=Math.cos(.06),s=Math.sin(.06);
+  return [cx+scale*(c*p[0]-s*p[1]), cy-scale*(.5*(s*p[0]+c*p[1])+Math.sqrt(.75)*p[2])];
 }
 function vector(v, scale = 1) { return v.map(x => x * scale); }
 function projectedEllipse(center, u, v, a, b, project) {
@@ -25,26 +42,29 @@ function drawArrow(start, end, color, dashed = false, label = '') {
   return `<path d="${path([start, end])}" stroke="${color}" stroke-width="1.8" fill="none"${dashed ? ' stroke-dasharray="4 3"' : ''}/><path d="${path([[end[0] - 7 * ux + 3 * uy, end[1] - 7 * uy - 3 * ux], end, [end[0] - 7 * ux - 3 * uy, end[1] - 7 * uy + 3 * ux]])}" stroke="${color}" stroke-width="1.8" fill="none"/>${label ? `<text x="${end[0] + 7}" y="${end[1] + 4}" style="fill:${color};font-size:11px">${label}</text>` : ''}`;
 }
 function renderCovariance() {
-  covarianceState = covarianceLab({shape: $('shape').value, tangent: Number($('tangent').value), noise: Number($('noise').value), range: Number($('range').value)});
+  covarianceState = covarianceLab({shape: $('shape').value, tangent: Number($('tangent').value), noise: Number($('noise').value), range: Number($('range').value), incidence: Number($('incidence').value)});
   const state = covarianceState, [u, v, normal] = state.eigen.vectors;
   const centered = state.points.map(p => p.map((x, i) => x - state.mean[i]));
   const projectedUnits = centered.map(p => projected(p, 0, 0, 1));
-  const cloudScale = Math.min(42, 163 / Math.max(...projectedUnits.map(p => Math.abs(p[0]))), 101 / Math.max(...projectedUnits.map(p => Math.abs(p[1]))));
+  const cloudScale = Math.min(42, 163 / Math.max(...projectedUnits.map(p => Math.abs(p[0]))), 92 / Math.max(...projectedUnits.map(p => Math.abs(p[1]))));
   const cloudProject = p => projected(p, 194, 154, cloudScale), diskProject = p => projected(p, 590, 154, 52);
   const ambiguous = state.normalStatus !== 'Well-separated normal';
   let html = `<title>Covariance from ${state.shape} samples and the corresponding initialized Gaussian disk</title>`;
-  html += title(18, 23, 'Normalized 3D neighborhood') + title(414, 23, 'Range-adaptive surface disk');
-  html += `<line x1="390" y1="36" x2="390" y2="272" stroke="${colors.line}"/>`;
+  html += title(18, 23, 'Normalized 3D neighborhood');
+
   // Projected coordinate axes stay fixed while the eigensystem changes.
   for (const axis of [[2.4, 0, 0], [0, 2.4, 0], [0, 0, 1.8]]) html += `<path d="${path([cloudProject(axis.map(x => -.30 * x)), cloudProject(axis)])}" stroke="${colors.line}" stroke-width="1"/>`;
   html += `<path d="${path(projectedEllipse([0, 0, 0], u, v, Math.sqrt(state.eigen.values[0]), Math.sqrt(state.eigen.values[1]), cloudProject))}Z" fill="${colors.teal}" fill-opacity=".10" stroke="${colors.teal}" stroke-opacity=".28"/>`;
-  const points = centered.sort((a, b) => (.45 * a[0] + .78 * a[1] + .5 * a[2]) - (.45 * b[0] + .78 * b[1] + .5 * b[2]));
+  const depth = p => Math.sqrt(.75)*(Math.sin(.06)*p[0]+Math.cos(.06)*p[1])-.5*p[2];
+  const points = centered.sort((a, b) => depth(a) - depth(b));
   points.forEach(p => { const xy = cloudProject(p); html += circle(xy[0], xy[1], 2, colors.teal, 'opacity=".57"'); });
   html += drawArrow(cloudProject([0, 0, 0]), cloudProject(vector(u, Math.sqrt(state.eigen.values[0]) * 1.5)), colors.teal, false, 'e₀');
   html += drawArrow(cloudProject([0, 0, 0]), cloudProject(vector(v, Math.sqrt(state.eigen.values[1]) * 1.5)), colors.blue, false, 'e₁');
   html += drawArrow(cloudProject([0, 0, 0]), cloudProject(vector(normal, 1.6)), colors.rust, ambiguous, 'n');
   html += title(194, 267, `λ = [${state.eigen.values.map(x => format(x, 3)).join(', ')}]`, 'figure-caption', 'middle');
   html += title(194, 284, 'Samples and eigenvalues in normalized local coordinates', 'figure-caption', 'middle');
+  const cloud=html;
+  html=title(414, 23, 'Range-adaptive surface disk');
   const grid = [-1.5, -1, -.5, 0, .5, 1, 1.5];
   for (const tick of grid) {
     html += `<path d="${path([diskProject([tick, -1.4, 0]), diskProject([tick, 1.4, 0])])}" stroke="${colors.line}" stroke-opacity=".65" stroke-width=".8"/>`;
@@ -53,15 +73,26 @@ function renderCovariance() {
   for (const [factor, opacity] of [[1, .13], [.66, .16], [.33, .21]]) html += `<path d="${path(projectedEllipse([0, 0, 0], u, v, state.diskScales[0] * factor, state.diskScales[1] * factor, diskProject))}Z" fill="${colors.teal}" fill-opacity="${opacity}" stroke="${colors.teal}" stroke-opacity=".6" stroke-width="${factor === 1 ? 1.7 : .7}"/>`;
   html += `<path d="${path([diskProject(vector(u, -state.diskScales[0])), diskProject(vector(u, state.diskScales[0]))])}" stroke="${colors.teal}" stroke-width="1.5"/>`;
   html += `<path d="${path([diskProject(vector(v, -state.diskScales[1])), diskProject(vector(v, state.diskScales[1]))])}" stroke="${colors.blue}" stroke-width="1.5"/>`;
-  html += drawArrow(diskProject([0, 0, 0]), diskProject(vector(normal, .88)), colors.rust, ambiguous, 'n');
+  const angle=state.incidence*Math.PI/180;
+  const towardSensor = normal.map((x,j)=>Math.cos(angle)*x+Math.sin(angle)*v[j]);
+  html += drawArrow(diskProject([0, 0, 0]), diskProject(vector(normal, 1.15)), colors.rust, ambiguous, 'n');
+  html += drawArrow(diskProject(vector(towardSensor, 1.85)),diskProject([0,0,0]),colors.blue,true);
+  const [sensorX,sensorY]=diskProject(vector(towardSensor,1.85));
+  html += title(sensorX+6,sensorY+3,'ray','figure-caption');
   html += circle(590, 154, 3, colors.ink);
   html += title(590, 267, `r = ${state.range} m · scale factor 0.04 · cap 2 m`, 'figure-caption', 'middle');
   html += title(590, 284, ambiguous ? 'Dashed n: orientation lacks a strong surface constraint' : 'Disk axes follow the covariance tangent plane', 'figure-caption', 'middle');
-  $('covariance-plot').innerHTML = html;
+  showViews('covariance',cloud,html,true);
   $('covariance-metrics').innerHTML = metric('Raw linearity L', format(state.features.linearity, 3)) + metric('Raw curvature C', format(state.features.curvature, 4)) + metric('Initial scales s₀ × s₁', `${format(state.diskScales[0])} × ${format(state.diskScales[1])} m`);
-  $('normal-status').textContent = `${state.normalStatus}. Relative normal eigengap (λ₁ − λ₂)/λ₀ = ${format(state.features.normalGap, 3)}. This is a shape diagnostic, not a probability.`;
+  $('normal-status').textContent = `${state.normalStatus}. Relative gap (λ₁ − λ₂)/λ₀ = ${format(state.features.normalGap, 3)}. ${ambiguous?'Confidence depends on this uncertain normal.':'The blue ray shows the incidence direction at fixed length.'}`;
   $('normal-status').classList.toggle('warning', ambiguous);
   $('tangent-value').value = format(state.tangent); $('noise-value').value = format(state.noise, 3); $('range-value').value = state.range + ' m';
+  const r=state.reliability;
+  $('incidence-value').value = state.incidence+'°';
+  $('confidence').textContent = format(r.confidence,3);
+  $('initial-opacity').textContent = format(r.opacity,3);
+  $('trackability').textContent = format(r.trackability,3);
+  $('confidence-product').textContent = 'Range × incidence = '+format(r.rangeFactor,3)+' × '+format(r.incidenceFactor,3);
   $('result-tag').textContent = '180 seeded 3D samples';
 }
 
@@ -91,7 +122,7 @@ function lossPlot(trace) {
   return html;
 }
 function renderTracking() {
-  const state = tracking.state(), frame = coordinateFrame({xmin: -4.2, xmax: 3.7, ymin: -2.3, ymax: 3.0, left: 25, top: 35, width: 495, height: 228}), {X, Y, scale} = frame;
+  const state = tracking.state(), frame = coordinateFrame({xmin: -4.25, xmax: 3.7, ymin: -2.5, ymax: 3.85, left: 25, top: 33, width: 495, height: 229}), {X, Y, scale} = frame;
   let html = `<title>Registration iteration ${state.iteration}: translation error ${format(state.error.translation * 100, 1)} centimetres</title>` + frame.svg;
   state.scene.points.forEach((p, i) => {
     const t = p.target, q = transformPoint(p.source, state.pose), color = p.type === 'plane' ? colors.teal : colors.rust;
@@ -102,22 +133,26 @@ function renderTracking() {
     const px = X(q[0]), py = Y(q[1]), radius = 3.2;
     html += `<path d="M${px},${py - radius}l${radius},${radius * 1.7}h${-2 * radius}Z" fill="${color}" opacity=".9"><title>Match ${i + 1}: κ̄=${format(state.weights[i].normalized)}, w=${format(state.weights[i].weight, 1)}</title></path>`;
   });
-  html += `<line x1="535" y1="24" x2="535" y2="279" stroke="${colors.line}"/>` + lossPlot(state.trace);
+  const geometry=html;
+  html=lossPlot(state.trace);
   html += title(563, 218, `t = (${format(state.pose[0])}, ${format(state.pose[1])}) m`, 'figure-caption');
   html += title(563, 237, `θ = ${format(state.pose[2] * 180 / Math.PI, 1)}°`, 'figure-caption');
   html += title(563, 259, 'Cost comparison: same weights only', 'figure-caption');
   html += title(563, 278, 'Compare pose errors across settings', 'figure-caption');
-  $('tracking-plot').innerHTML = html;
+  showViews('tracking',geometry,html);
   const loss = state.trace[state.trace.length - 1];
   $('tracking-metrics').innerHTML = metric('Objective / its initial value', `${format(100 * loss / state.trace[0], 1)}%`, `Raw objective ${format(loss, 1)}`) + metric('Translation error', `${format(100 * state.error.translation, 1)} cm`, 'Against synthetic truth') + metric('Heading error', `${format(state.error.angle, 2)}°`, 'Against synthetic truth');
-  $('tracking-status').textContent = state.converged ? `Converged after ${state.iteration} steps. Toggle geometry weights to restart the same observations and compare final pose error.` : state.iteration ? `Accepted step ${state.iteration}. The actual objective fell from ${format(state.trace[state.iteration - 1], 1)} to ${format(loss, 1)}.` : 'Step updates the pose once. Solve iterates to convergence. Sliders and weighting restart the same seeded observations.';
-  $('result-tag').textContent = `Iteration ${state.iteration} · ${state.weighted ? 'geometry weights' : 'uniform weights'}`;
+  const fixed=state.scene.normalization==='release';
+  $('normalization').disabled=!state.weighted;
+  $('ratio-explanation').textContent=!state.weighted?'Each scalar weight is one. The solver still uses anisotropic covariance.':fixed?'The code clips (κ − 1) / 3 to [0, 1]. All ratios above four get the same weight.':'Paper Eq. (3) rescales κ between the smallest and largest target ratios.';
+  $('tracking-status').textContent = state.stalled?'No acceptable step. Reset the pose or change the initial heading.':state.converged ? `Converged after ${state.iteration} steps. Compare pose errors for paper, code or uniform weighting on these same observations.` : state.iteration ? `Accepted step ${state.iteration} · objective ${format(state.trace[state.iteration - 1], 1)} → ${format(loss, 1)}.` : 'Step updates the pose once. Solve takes up to 24 steps. Changing the weighting restarts the same seeded observations.';
+  $('result-tag').textContent = `Iteration ${state.iteration} · ${state.weighted ? (fixed?'fixed scale interval':'population min–max') : 'uniform weights'}`;
   const groupMean = type => { const w = state.weights.filter((_, i) => state.scene.points[i].type === type); return w.reduce((sum, v) => sum + v.weight, 0) / w.length; };
   $('plane-weight').textContent = format(groupMean('plane'), 1); $('mixed-weight').textContent = format(groupMean('mixed'), 1);
   $('bias-value').value = format(Number($('bias').value)) + ' m'; $('heading-value').value = $('heading').value + '°';
-  $('track-step').disabled = state.converged; $('track-solve').disabled = state.converged;
+  $('track-step').disabled = $('track-solve').disabled = state.converged||state.stalled;
 }
-function resetTracking() { tracking.reset({weighted: $('weighted').checked, bias: Number($('bias').value), heading: Number($('heading').value)}); renderTracking(); }
+function resetTracking() { tracking.reset({weighted: $('weighted').checked, bias: Number($('bias').value), heading: Number($('heading').value), normalization:$('normalization').value}); renderTracking(); }
 
 function scoreColor(score) {
   const a = [22, 115, 110], b = [180, 79, 55], t = clamp(score);
@@ -147,11 +182,11 @@ function drawBudget() {
     html += `<path d="${path(p)}Z" class="splat" data-gaussian="${g.id}" role="button" tabindex="${selected ? 0 : -1}" aria-label="Gaussian ${g.id}, ${g.type}, score ${format(g.score, 3)}${g.operation === 'unchanged' ? '' : ', ' + g.operation}" fill="${color}" fill-opacity="${selected ? .35 : g.operation === 'expanded' ? .10 : .22}" stroke="${selected ? colors.ink : color}" stroke-width="${selected ? 2 : g.operation === 'expanded' ? 1.3 : .7}"><title>${g.type} #${g.id} · c=${format(g.score, 3)} · ${g.operation}</title></path>`;
     html += circle(X(g.x), Y(g.y), g.operation === 'child' ? 1.9 : 1.3, color, 'pointer-events="none"');
   });
-  html += `<line x1="535" y1="24" x2="535" y2="279" stroke="${colors.line}"/>` + scoreHistogram(state);
+
   html += title(263, 22, 'Finite 1σ footprints on a synthetic surface patch', 'figure-caption', 'middle');
-  $('budget-plot').innerHTML = html;
-  $('budget-metrics').innerHTML = metric('Gaussian count', `${state.gaussians.length} / ${state.originals.length}`, `${format((state.gaussians.length / state.originals.length - 1) * 100, 1)}% change`) + metric('Sample coverage', `${format(state.coverage * 100, 1)}%`, `Before ${format(state.beforeCoverage * 100, 1)}%`) + metric('Removed / split parents', `${state.removed.length} / ${state.splitParents.length}`, 'One illustrative pass');
-  $('budget-status').textContent = `Click a footprint to inspect cᵢ. Splitting creates capacity; later map optimization would fit the children. Counts are not runtime or VRAM estimates.`;
+  showViews('budget',html,scoreHistogram(state));
+  $('budget-metrics').innerHTML = metric('Gaussian count', `${state.gaussians.length} / ${state.originals.length}`, `${format((state.gaussians.length / state.originals.length - 1) * 100, 1)}% change`) + metric('Sample coverage', `${format(state.coverage * 100, 1)}%`, `Before ${format(state.beforeCoverage * 100, 1)}%`) + metric('Footprints per sample', format(state.meanCount), 'Before '+format(state.beforeMeanCount));
+  $('budget-status').textContent = 'Select a footprint to inspect its score. Coverage counts each sample once. The mean counts every overlapping footprint.';
   $('result-tag').textContent = `${state.gaussians.length} Gaussians · ${state.removed.length} removed`;
   renderSelected();
 }
@@ -174,7 +209,7 @@ function setLab(name) {
   lab = name;
   document.querySelectorAll('[data-lab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lab === lab)));
   for (const key of ['covariance', 'tracking', 'budget']) for (const suffix of ['view', 'controls', 'explanation']) $(key + '-' + suffix).hidden = key !== lab;
-  $('result-title').textContent = {covariance: 'A neighborhood supplies axes and a candidate normal', tracking: 'Registration uses the refined surface geometry', budget: 'Compression and splitting spend different parts of the budget'}[lab];
+  $('result-title').textContent = {covariance: 'How does range affect scale and confidence?', tracking: 'How do scale ratios affect the pose?', budget: 'Can a smaller map have more overlap?'}[lab];
   $('scope').textContent = {covariance: 'Synthetic 3D neighborhood. Eigenvalues are measured from the displayed samples. Range scaling uses stated teaching constants.', tracking: 'Computed SE(2) teaching reduction. Fixed matches and synthetic biased returns. Compare pose error, not raw costs across weighting settings.', budget: 'Synthetic map-control illustration. Coverage counts points inside finite ellipses, not mesh F-score. Splitting is initialization only.'}[lab];
   $('expand').href = './?lab=' + lab;
   const url = new URL(location.href); url.searchParams.set('lab', lab); history.replaceState(null, '', url.pathname + url.search);
@@ -182,11 +217,12 @@ function setLab(name) {
 }
 
 for (const button of document.querySelectorAll('[data-lab]')) button.addEventListener('click', () => setLab(button.dataset.lab));
-for (const id of ['tangent', 'noise', 'range']) $(id).addEventListener('input', renderCovariance);
+for (const id of ['tangent', 'noise', 'range','incidence']) $(id).addEventListener('input', renderCovariance);
 $('shape').addEventListener('change', () => { const preset = covarianceDefaults[$('shape').value]; $('tangent').value = preset.tangent; $('noise').value = preset.noise; renderCovariance(); });
-$('cov-reset').addEventListener('click', () => { $('shape').value = 'plane'; $('tangent').value = .88; $('noise').value = .035; $('range').value = 12; renderCovariance(); });
+$('cov-reset').addEventListener('click', () => { $('shape').value = 'plane'; $('tangent').value = .88; $('noise').value = .035; $('range').value = 12; $('incidence').value=30; renderCovariance(); });
 $('weighted').addEventListener('change', resetTracking); for (const id of ['bias', 'heading']) $(id).addEventListener('input', resetTracking);
-$('track-reset').addEventListener('click', resetTracking);
+$('normalization').addEventListener('change', resetTracking);
+$('track-reset').addEventListener('click', ()=>{$('weighted').checked=true;$('normalization').value='paper';$('bias').value=.45;$('heading').value=18;resetTracking();});
 $('track-step').addEventListener('click', () => { tracking.step(); renderTracking(); });
 $('track-solve').addEventListener('click', () => { tracking.solve(); renderTracking(); });
 for (const id of ['prune', 'split']) $(id).addEventListener('change', calculateBudget); for (const id of ['cell', 'split-quantile']) $(id).addEventListener('input', calculateBudget);
@@ -201,4 +237,7 @@ $('budget-plot').addEventListener('keydown', event => {
   } else if (event.key === 'Enter' || event.key === ' ') { const item = event.target.closest('[data-gaussian]'); if (item) { event.preventDefault(); selectedId = item.dataset.gaussian; drawBudget(); $('budget-plot').querySelector('[tabindex="0"]')?.focus(); } }
 });
 // All updates are user-driven. No timers or animation continue in hidden slides.
+narrowPlot.addEventListener('change',()=>{
+ if(lab==='covariance')renderCovariance();else if(lab==='tracking')renderTracking();else drawBudget();
+});
 setLab(lab);

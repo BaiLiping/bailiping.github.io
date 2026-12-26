@@ -312,39 +312,20 @@ code {
 }
 
 .equation-main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px;
   color: #fff;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.6rem, 2.4vw, 2.55rem);
-  white-space: nowrap;
+  font-size: clamp(1.3rem, 2.05vw, 2.4rem);
 }
-
-.equation-main b {
-  margin: 0 8px;
-  color: rgba(255, 255, 255, 0.45);
-  font-weight: 400;
+.hero-equation, .notation-equation {container-type:inline-size}
+.equation-main math, .notation-equation math {
+  white-space:nowrap;
+  font-size:min(6cqi, 2.6rem);
 }
-
-.equation-main sub,
-.equation-main sup {
-  color: var(--teal-bright);
-  font-size: 0.48em;
-}
-
-.equation-main .sum {
-  margin-left: 3px;
-  color: var(--orange);
-  font-size: 1.35em;
-}
-
-.equation-main .sinc {
-  margin-left: 8px;
-  color: var(--yellow);
-  font-style: italic;
-}
+.equation-main .sum, .notation-equation .sum {color:var(--orange)}
+.equation-main .sinc, .notation-equation .sinc {color:var(--yellow)}
+.equation-kicker {color:#b4ccc9}
+.examples button {flex:1; white-space:nowrap; padding:6px 4px}
+#exampleResult {color:var(--teal);font-variant-numeric:tabular-nums}
+.window-note {border-top:1px solid var(--line);margin:14px 0 0;padding-top:12px;color:var(--ink-soft);font-size:.875rem;line-height:1.55}
 
 .equation-legend {
   display: grid;
@@ -1615,51 +1596,6 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
     var(--night);
   font: 500 clamp(1.5rem, 3.5vw, 3.2rem)/1.2 Georgia, serif;
   white-space: nowrap;
-}
-
-.notation-equation b {
-  margin: 0 0.2em;
-  color: var(--teal-bright);
-  font-weight: 400;
-}
-
-.notation-equation .bounded-sum {
-  display: inline-grid;
-  grid-template-areas:
-    "symbol upper"
-    "symbol lower";
-  grid-template-columns: auto auto;
-  grid-template-rows: 1fr 1fr;
-  align-self: center;
-  align-items: center;
-  margin: 0 0.1em;
-  line-height: 0.8;
-}
-
-.notation-equation .bounded-sum > span {
-  grid-area: symbol;
-  font-size: 1.35em;
-}
-
-.notation-equation .bounded-sum > sup {
-  grid-area: upper;
-}
-
-.notation-equation .bounded-sum > sub {
-  grid-area: lower;
-}
-
-.notation-equation .sinc {
-  margin-left: 0.18em;
-  color: var(--orange);
-  font-size: 0.65em;
-  font-style: normal;
-}
-
-.notation-equation sub,
-.notation-equation sup {
-  color: rgba(247, 245, 238, 0.72);
-  font-size: 0.42em;
 }
 
 .tap-definition {

@@ -48,3 +48,10 @@ The principal sources are the supplied **ICRA 2011 iSAM2** paper by Kaess et al.
 4. **Multi-hypothesis:** exact batch linear least squares per mode assignment, prefix-tree bookkeeping, a positive-DoF 95% chi-square gate and irreversible capacity pruning. Equal branch weights, covariances and dimensions make the paper's fewer-DoF preference inactive. This does not implement shared numerical MH-Bayes-tree factorization or report normalized posterior hypothesis probabilities.
 
 Default MH experiment: 1 -> 2 -> 4 -> 2 -> 1 surviving hypotheses. A cap of one discards the needed branch before later evidence and can leave an empty set. No pruned branch is silently restored. Changing any experiment setting resets its stream.
+
+The QR lab and its print diagram also use a separate closed-form check for
+the translation chain. Each position receives the endpoint discrepancy
+scaled by the accumulated motion variance divided by the combined motion and
+loop variance. A finite loop variance generally leaves a small endpoint gap.
+The hard-cap example reports when the retained modes disagree with the
+simulated source, including when statistical gating is off.

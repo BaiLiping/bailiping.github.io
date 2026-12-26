@@ -71,3 +71,8 @@ test('a repeated PCA boundary eigenvalue admits distinct optimal subspaces',()=>
  near(M.pcaScore(Q,C),optimum);near(M.pcaScore(Y,C),optimum);
  near(M.distances(Q,Y).projection,1,1e-7);
 });
+test('the complementary projection resolves principal angles even when cosine rounds to one',()=>{
+ const result=M.anglePair(1e-10,Math.PI/4,.7);
+ near(result.angles[0],1e-10,1e-14);
+ near(result.angles[1],Math.PI/4,1e-14);
+});

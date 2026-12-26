@@ -4,3 +4,10 @@
 @media print{.standalone,.controls{display:none}.experiment{display:block;height:auto}.plot{height:450px}.insight{margin-top:12px}}
 
 @media(max-width:540px){.paired .plot{height:570px}}
+
+#graph-stats,#velocity-stats{gap:4px 12px}
+#graph-stats strong,#velocity-stats strong{font-size:15px}
+@media(min-width:701px){.controls:has(#graph-stats){gap:7px}.controls:has(#graph-stats) .presets{padding-bottom:6px}}
+@media(max-width:955px){.experiment{height:auto;grid-template-columns:1fr;gap:14px}.plot{height:350px;flex:none}.paired .plot{height:570px}}
+@media(min-width:596px) and (max-width:955px){.paired .plot{height:370px}}
+@media(max-width:440px){.metrics strong,#graph-stats strong,#velocity-stats strong{font-size:15px}.paired .plot{height:570px}}

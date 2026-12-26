@@ -35,8 +35,19 @@ export function applyTeachingRevisions(deck,liveMap){
     txt('dp-scope',98,597,1080,33,'This lab explains reuse; it does not implement a numerical incremental Bayes-tree solver.',14),
     {...rect('live-demo-mount',72,180,1136,475),fill:'rgba(255,255,255,0)',stroke:'rgba(255,255,255,0)',opacity:0});
   deck.slides.splice(deck.slides.indexOf(bayes)+1,0,dp);
-  set('overview','cover-labs','4 LIVE LABS · QR ↗ · SUMMARY REUSE ↗ · TREE ↗ · BRANCHING ↗',12);
-  set('references','refs-labs','4 LABS · incremental QR ↗ · separator summaries ↗ · Bayes-tree locality ↗ · delayed disambiguation ↗',12);
+  // Each shortcut leads to that lab's introductory slide.
+  for(const [sid,id] of [['overview','cover-labs'],['references','refs-labs']]){
+    const first=element(sid,id);
+    const labels=['01 · QR ↗','02 · SUMMARY REUSE ↗','03 · BAYES TREE ↗','04 · PRUNING ↗'];
+    const targets=['isam','bayes-tree','isam2-update','pruning'];
+    const widths=[.17,.32,.28,.23].map(f=>first.w*f);
+    const start=first.x;
+    labels.forEach((label,i)=>{
+      const item=i?{...first,id:id+'-'+i}:first;
+      Object.assign(item,{html:label,x:start+widths.slice(0,i).reduce((a,b)=>a+b,0),w:widths[i],link:targets[i],fontSize:12});
+      if(i)get(sid).elements.push(item);
+    });
+  }
   set('tree-demo','eyebrow','INTERACTIVE LAB 03',11);
   set('mh-demo','eyebrow','INTERACTIVE LAB 04',11);
   for(const s of deck.slides){

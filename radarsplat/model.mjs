@@ -44,14 +44,24 @@ export function project(g,sensor=DEFAULT_SENSOR) {
 export function returnWeight(g,p,mode) {
  return mode==='target'?p.rho*g.alpha:mode==='noise'?p.rho*g.eta:mode==='occupancy'?g.alpha:p.sigma;
 }
+export function nearestBeam(theta,H=CONFIG.H) {
+ return Math.floor((wrap(theta)+Math.PI)*H/TAU)%H;
+}
 export function azimuthConvolve(input,H,W,Q,width,enabled=true) {
  const out=new Float32Array(H*W),HH=H*Q,da=360/HH;
- const weights=Array.from({length:2*Q},(_,k)=>Math.exp(-4*Math.log(2)*(((k-Q+.5)*da)/width)**2));
+ // Fine samples sit at cell centers. The center of a coarse row lies between
+ // its two central samples for even Q. Use that same origin at every stage.
+ const half=Math.floor(Q/2),offset=(Q-1)/2+half;
+ const weights=Array.from({length:2*Q-Q%2},(_,k)=>Math.exp(-4*Math.log(2)*(((k-offset)*da)/width)**2));
  const sum=weights.reduce((s,x)=>s+x,0);
  for(let a=0;a<H;a++) {
-  if(!enabled) { const src=(a*Q+Math.floor(Q/2))*W; out.set(input.subarray(src,src+W),a*W); continue; }
+  if(!enabled) {
+   const left=(a*Q+Math.floor((Q-1)/2))*W,right=(a*Q+half)*W;
+   for(let n=0;n<W;n++)out[a*W+n]=.5*(input[left+n]+input[right+n]);
+   continue;
+  }
   for(let k=0;k<weights.length;k++) {
-   const src=((a*Q+Math.floor(Q/2)+k-Q+HH)%HH)*W,w=weights[k]/sum,dst=a*W;
+   const src=((a*Q-half+k+HH)%HH)*W,w=weights[k]/sum,dst=a*W;
    for(let n=0;n<W;n++) out[dst+n]+=input[src+n]*w;
   }
  }
@@ -104,6 +114,12 @@ export function peaks(profile,threshold) {
 // Independent 1-D inverse problem. This is not the full paper training algorithm.
 export const TRAIN_TARGET={r:21,s:.65,rho:1.2,alpha:.85,eta:.1};
 export const TRAIN_INITIAL={r:18.8,s:1.8,rho:.7,alpha:.1,eta:.1};
+// A family of exact intensity matches, independent of the optimizer state.
+export function samePowerSplit(alpha) {
+ const total=TRAIN_TARGET.alpha+TRAIN_TARGET.eta;
+ const occupancy=clamp(alpha,0,total);
+ return {...TRAIN_TARGET,alpha:occupancy,eta:total-occupancy};
+}
 export const TRAIN_GRID=Array.from({length:180},(_,i)=>10+(i+.5)*25/180);
 export function trainProfile(p,occupancy=false) {
  const a=occupancy?p.alpha:p.rho*Math.min(p.alpha+p.eta,1);

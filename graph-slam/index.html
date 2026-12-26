@@ -10,11 +10,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <script>
 window.MathJax = {
+  svg: { fontCache: "local" },
   tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']] },
   options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
 };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="../mpc-detection-to-bounce-count-slides/assets/vendor/mathjax-3.2.2-tex-svg-full.js"></script>
 <style>
 :root {
   --page: #f2f3f5;
@@ -368,7 +369,7 @@ def wrap(th):
       <h2><span class="step">Step 1</span>Odometry — the drifting initial guess</h2>
       <p>
         We simulate a robot driving one loop around a block inside a rectangular room, taking a
-        lidar scan (a point cloud in its own frame) at each of 64 poses. Its wheel odometry reports
+        synthetic scan at each of 64 poses. We sample wall points, add noise and keep the nearest point in each occupied angular bin. This approximates a planar lidar without tracing exact beam intersections. Its wheel odometry reports
         each relative motion corrupted by noise <em>plus a small bias</em> — the realistic part, because
         biased heading error is what makes dead reckoning bend away from the truth. Chaining
         (<code>oplus</code>-ing) the noisy increments gives the dead-reckoned trajectory: our initial
@@ -395,7 +396,7 @@ WORLD = np.vstack([
 ])
 
 def simulate_scan(pose, n_beams=180, max_range=8.0, noise=0.01):
-    """Lidar point cloud in the robot frame (crude ray sim)."""
+    """Closest noisy wall sample per angular bin in the robot frame."""
     Tinv = np.linalg.inv(v2t(pose))
     pts = (Tinv @ np.hstack([WORLD, np.ones((len(WORLD), 1))]).T).T[:, :2]
     pts = pts[np.linalg.norm(pts, axis=1) &lt; max_range]
@@ -487,19 +488,25 @@ final drift (odometry vs truth): [ 0.922 -0.895  0.241]</pre></div>
   <div class="cell code">
     <div class="prompt in">In&nbsp;[3]:</div>
     <div class="cell-body"><pre class="src">def icp(source, target, T0=np.eye(3), max_iter=30, tol=1e-6):
-    """Point-to-point ICP: find T aligning source -&gt; target. Returns (T, errs)."""
+    """Return source-to-target transform and trimmed means before and after each fit."""
     T = T0.copy()
     src_h = np.hstack([source, np.ones((len(source), 1))])
-    errs = []
-    for _ in range(max_iter):
+    def correspond(T):
         moved = (T @ src_h.T).T[:, :2]
-        # 1. correspond: nearest neighbour in the target for every source point
         d2 = ((moved[:, None, :] - target[None, :, :]) ** 2).sum(-1)
         nn = d2.argmin(1)
         dist = np.sqrt(d2[np.arange(len(moved)), nn])
-        m = dist &lt; np.percentile(dist, 80)        # reject worst matches
-        P, Q = moved[m], target[nn][m]
-        errs.append(float(dist[m].mean()))
+        keep = dist &lt; np.percentile(dist, 80)
+        if keep.sum() &lt; 2:  # include ties for exact or repeated distances
+            keep = dist &lt;= np.percentile(dist, 80)
+        P, Q = moved[keep], target[nn][keep]
+        if len(P) &lt; 2 or np.linalg.norm(P - P.mean(0)) &lt; 1e-12:
+            raise ValueError("Too little source spread for a planar rotation")
+        return P, Q, float(dist[keep].mean())
+
+    P, Q, initial = correspond(T)
+    errs = [initial]
+    for _ in range(max_iter):
         # 2. align: closed-form best rigid transform (SVD / Kabsch)
         Pc, Qc = P - P.mean(0), Q - Q.mean(0)
         U, _, Vt = np.linalg.svd(Pc.T @ Qc)
@@ -507,7 +514,11 @@ final drift (odometry vs truth): [ 0.922 -0.895  0.241]</pre></div>
         t = Q.mean(0) - R @ P.mean(0)
         dT = np.eye(3); dT[:2, :2] = R; dT[:2, 2] = t
         T = dT @ T
-        if len(errs) &gt; 1 and abs(errs[-2] - errs[-1]) &lt; tol:
+        # Finish this fit if the last two pre-update means were already stable.
+        stable = len(errs) &gt; 1 and abs(errs[-2] - errs[-1]) &lt; tol
+        P, Q, residual = correspond(T)
+        errs.append(residual)  # report the fit just applied, including the last one
+        if stable:
             break
     return T, errs</pre></div>
   </div>
@@ -531,7 +542,7 @@ T_icp, errs = icp(scans[i + 1], scans[i], T0=v2t(bad_guess))
 print("bad initial guess:", np.round(bad_guess, 4))
 print("ICP estimate     :", np.round(t2v(T_icp), 4))
 print("ground truth     :", np.round(ominus(true_poses[i], true_poses[i + 1]), 4))
-print(f"converged in {len(errs)} iterations, "
+print(f"{len(errs)-1} updates, "
       f"mean residual {errs[0]*100:.1f} cm -&gt; {errs[-1]*100:.2f} cm")</pre></div>
   </div>
 
@@ -540,7 +551,7 @@ print(f"converged in {len(errs)} iterations, "
     <div class="cell-body"><pre class="stream">bad initial guess: [ 0.7563 -0.1959  0.1666]
 ICP estimate     : [ 0.3957 -0.0006 -0.0013]
 ground truth     : [ 0.3928  0.     -0.    ]
-converged in 25 iterations, mean residual 21.3 cm -&gt; 2.50 cm</pre></div>
+25 updates, mean residual 21.3 cm -&gt; 2.50 cm</pre></div>
   </div>
 
   <div class="cell output">
@@ -599,7 +610,7 @@ for k in range(N - 1):
       <h2><span class="step">Step 4</span>Loop closure — add global consistency</h2>
       <p>
         With only a chain, there is no redundant constraint: optimizing it is equivalent to chaining
-        the sequential measurements, so their errors still accumulate. A loop closure adds an independent
+        the sequential measurements, so their errors still accumulate. A loop closure adds a
         long-range constraint such as <em>“I am back where I started”</em>. Other global information —
         re-observed landmarks, GNSS, or map priors — can play the same role. Loop closure has two halves:
       </p>
@@ -619,7 +630,7 @@ for k in range(N - 1):
   <div class="cell code">
     <div class="prompt in">In&nbsp;[6]:</div>
     <div class="cell-body"><pre class="src"># Oracle candidate for this didactic demo: the last pose revisits pose 0.
-# Verify it with ICP, seeded by the relative pose in the current estimate.
+# Fit the supplied pair with ICP. This example always inserts the result.
 T0_loop = v2t(ominus(odom_poses[0], odom_poses[N - 1]))
 T_loop, errs_loop = icp(scans[N - 1], scans[0], T0=T0_loop)
 
@@ -627,13 +638,17 @@ Omega_loop = np.diag([300.0, 300.0, 1500.0])  # illustrative loop weight
 edges.append((0, N - 1, t2v(T_loop), Omega_loop))
 print(f"loop closure 0 &lt;-&gt; {N-1}: ICP residual {errs_loop[-1]*100:.2f} cm, "
       f"z = {np.round(t2v(T_loop), 3)}")
+print("start-to-end distance and endpoint error [m]:",
+      np.round([np.linalg.norm(odom_poses[-1, :2] - p[:2])
+                for p in (odom_poses[0], true_poses[-1])], 3))
 print(f"graph: {N} vertices, {len(edges)} edges "
       f"({len(edges)-1} sequential + 1 loop closure)")</pre></div>
   </div>
 
   <div class="cell output">
     <div class="prompt"></div>
-    <div class="cell-body"><pre class="stream">loop closure 0 &lt;-&gt; 63: ICP residual 3.05 cm, z = [ 0.008  0.197 -1.568]
+    <div class="cell-body"><pre class="stream">loop closure 0 &lt;-&gt; 63: ICP residual 2.97 cm, z = [ 0.008  0.197 -1.568]
+start-to-end distance and endpoint error [m]: [1.155 1.285]
 graph: 64 vertices, 64 edges (63 sequential + 1 loop closure)</pre></div>
   </div>
 
@@ -641,10 +656,11 @@ graph: 64 vertices, 64 edges (63 sequential + 1 loop closure)</pre></div>
     <div class="prompt"></div>
     <div class="cell-body">
       <p>
-        The accepted toy loop edge says the last pose sits 20&nbsp;cm from the first, rotated $-90°$
-        (the robot arrives facing down the wall it left along) — while the dead-reckoned estimate
-        claims they are 1.3&nbsp;m apart. The graph now contains a contradiction, and resolving
-        contradictions is the back-end's job.
+        The fitted loop transform places the last pose about 20&nbsp;cm from the first, rotated by roughly $-90°$.
+        Dead reckoning places them <strong>1.15&nbsp;m apart</strong>. The 1.29&nbsp;m drift is a
+        different quantity. It measures the error relative to the true final position, which is
+        already 20&nbsp;cm from the start. The example inserts this loop unconditionally.
+        Overlapping ICP edges also reuse scans, so treating their errors as independent is an approximation.
       </p>
     </div>
   </div>
@@ -746,7 +762,7 @@ mean position error: odometry 0.573 m -&gt; sequential ICP 0.218 m -&gt; with lo
     <div class="cell-body">
       <p>
         The sequential ICP constraints already improve the mean error from 57&nbsp;cm to 22&nbsp;cm,
-        but their chain still accumulates registration error. Adding one verified loop constraint reduces
+        but their chain still accumulates registration error. Adding the supplied revisit constraint reduces
         it to under 5&nbsp;cm. The loop edge did not just fix the last pose — the optimizer redistributed the drift
         over the <em>entire</em> trajectory, because every pose is connected to every other through
         the chain. The printed objective is a weighted least-squares cost, but it should not be given a
@@ -1079,8 +1095,9 @@ x_isam = np.array([[estimate.atPose2(X(k)).x(),
         <em>bearing</em> of a landmark in the robot frame. A bearing is a useful 2-D analogue of a calibrated pixel
         coordinate — a direction, but no depth. Wall corners and midpoints play the role of feature
         points. Note what we give up: no ICP, no odometry factors, no explicit loop-closure factor.
-        Bearings are all the objective contains — but the demo still receives a good odometry initialization
-        and perfect landmark identities, assumptions a real front-end must earn.
+        The objective uses only bearings. We supply the landmark identities and initialize from odometry.
+        Here every landmark within 8&nbsp;m produces a bearing, even through the central block.
+        This idealized sensor has a full circle of view and ignores occlusions.
       </p>
       <p>
         The structure needs an initial guess too. Exactly as in structure from motion, we
@@ -1157,11 +1174,11 @@ mean landmark error of the initial triangulation: 0.696 m</pre></div>
         <li><strong>The gauge is bigger.</strong> A bearing-only (monocular) problem has no absolute scale:
             shrink the whole world around pose 0 and every bearing stays identical. So besides translation
             and rotation, scale is free — a 4-dof gauge in 2-D (7-dof for a monocular camera in 3-D:
-            rigid motion + scale). Monocular SfM fixes this by clamping the first camera plus exactly one
-            extra number: the <em>length</em> of the baseline to the second camera. Our demo is lazier —
-            it pins the first two poses outright, over-constraining the gauge (6&nbsp;dof pinned where 4
-            would do) and clamping pose&nbsp;1's heading and the baseline direction to their dead-reckoned
-            values along the way. The relative-heading and baseline-direction errors are frozen by these extra hard constraints, not by monocular gauge freedom: sufficiently informative bearings can generally constrain them. Only the four planar-similarity degrees of freedom are gauge. A minimal gauge choice fixes the first pose and one nonzero baseline length.</li>
+            rigid motion + scale). One choice fixes the first pose and the length of a nonzero baseline.
+            The first run below fixes both initial poses to their odometry values, holding six components fixed.
+            This also freezes errors in the second heading and baseline direction.
+            The second run fixes only pose 0 and the x-coordinate of pose 1. Its nonzero x displacement sets scale
+            in this example. For a vertical baseline, use another component or the baseline length.</li>
         <li><strong>The Schur complement.</strong> Order the unknowns as (all poses, all landmarks) and the
             normal equations take the block form
             $$\begin{bmatrix} H_{pp} &amp; H_{pl} \\ H_{pl}^\top &amp; H_{ll} \end{bmatrix}
@@ -1179,10 +1196,11 @@ mean landmark error of the initial triangulation: 0.696 m</pre></div>
 
   <div class="cell code">
     <div class="prompt in">In&nbsp;[11]:</div>
-    <div class="cell-body"><pre class="src">def bundle_adjust(poses0, lms0, obs, n_iter=5):
-    """Bearing-only BA: jointly refine all poses and all landmarks."""
+    <div class="cell-body"><pre class="src">def bundle_adjust(poses0, lms0, obs, n_iter=5, fix_second_pose=True):
+    """Bearing-only BA with fixed initial poses or four fixed coordinates."""
     P, Lm = poses0.copy(), lms0.copy()
     npose, nlm = 3 * len(P), 2 * len(Lm)
+    first_free = 6 if fix_second_pose else 4
     w = 1.0 / SIGMA**2
     for it in range(n_iter):
         Hpp = np.zeros((npose, npose)); Hll = np.zeros((nlm, nlm))
@@ -1201,7 +1219,8 @@ mean landmark error of the initial triangulation: 0.696 m</pre></div>
             Hpl[si, sk] += w * np.outer(Jp, Jl)
             bp[si] += w * Jp * e
             bl[sk] += w * Jl * e
-        print(f"iter {it}   chi2 = {chi2:12.4f}")
+        if fix_second_pose:
+            print(f"iter {it}   chi2 = {chi2:12.4f}")
         # Schur trick: eliminate each independent 2x2 landmark block, then solve poses
         Hll_inv = np.zeros_like(Hll)        # explicit blocks only for this tiny demo
         for k in range(len(Lm)):
@@ -1209,8 +1228,9 @@ mean landmark error of the initial triangulation: 0.696 m</pre></div>
             Hll_inv[sk, sk] = np.linalg.inv(Hll[sk, sk])
         S = Hpp - Hpl @ Hll_inv @ Hpl.T
         rhs = -(bp - Hpl @ Hll_inv @ bl)
-        dp = np.zeros(npose)                 # gauge: hold poses 0 and 1 fixed
-        dp[6:] = np.linalg.solve(S[6:, 6:], rhs[6:])
+        dp = np.zeros(npose)
+        free = slice(first_free, None)
+        dp[free] = np.linalg.solve(S[free, free], rhs[free])
         dl = Hll_inv @ (-(bl + Hpl.T @ dp))
         P += dp.reshape(-1, 3); P[:, 2] = wrap(P[:, 2])
         Lm += dl.reshape(-1, 2)
@@ -1223,7 +1243,13 @@ err_ba = np.linalg.norm(x_ba[:, :2] - true_poses[:, :2], axis=1).mean()
 err_lm = np.linalg.norm(lm_ba - LANDMARKS, axis=1).mean()
 print(f"\nmean position error: odometry {err_odo:.3f} m -&gt; BA {err_ba:.3f} m")
 print(f"mean landmark error: triangulation "
-      f"{np.linalg.norm(lm_init - LANDMARKS, axis=1).mean():.3f} m -&gt; BA {err_lm:.3f} m")</pre></div>
+      f"{np.linalg.norm(lm_init - LANDMARKS, axis=1).mean():.3f} m -&gt; BA {err_lm:.3f} m")
+
+x_min, lm_min, _ = bundle_adjust(odom_poses, lm_init, obs, fix_second_pose=False)
+for label, P, Lm in [("6 fixed", x_ba, lm_ba), ("4 fixed", x_min, lm_min)]:
+    cost = sum((wrap(bearing(P[i], Lm[k]) - z) / SIGMA)**2 for i, k, z in obs)
+    error = np.linalg.norm(P[:, :2] - true_poses[:, :2], axis=1).mean()
+    print(f"{label}: final cost {cost:.3f}, mean position error {error:.3f} m")</pre></div>
   </div>
 
   <div class="cell output">
@@ -1235,27 +1261,29 @@ iter 3   chi2 =     305.7937
 iter 4   chi2 =     305.7230
 
 mean position error: odometry 0.573 m -&gt; BA 0.051 m
-mean landmark error: triangulation 0.696 m -&gt; BA 0.045 m</pre></div>
+mean landmark error: triangulation 0.696 m -&gt; BA 0.045 m
+6 fixed: final cost 305.723, mean position error 0.051 m
+4 fixed: final cost 301.471, mean position error 0.145 m</pre></div>
   </div>
 
   <div class="cell md">
     <div class="prompt"></div>
     <div class="cell-body">
       <p>
-        Three things worth savoring in that output:
+        <strong>Why did a lower cost produce a larger position error?</strong>
       </p>
       <ul>
-        <li>The nominal residual degrees of freedom are $516$ scalar measurements minus $210$ free
-            parameters ($216$ unknowns less the $6$ pinned), or $306$. The final $\chi^2 \approx 305.7$
-            happens to be close. That is a useful sanity check, not a formal calibration result: the model
-            is nonlinear, the pinned poses are slightly biased, and real data violate the ideal Gaussian assumptions.</li>
-        <li>The accuracy, <strong>5.1&nbsp;cm</strong>, matches the pose-graph result of Part&nbsp;I
-            (4.6&nbsp;cm) — using bearings alone in the objective, conditional on supplied landmark
-            associations, a good odometry initialization, and the fixed first two poses.</li>
-        <li>The drift is gone even though we never added a loop-closure edge. Re-observing the same
-            room corner from both the first and the last poses ties the two ends of the trajectory
-            together <em>through the structure</em>. In feature-based visual SLAM, a correctly associated
-            feature track spanning the revisit provides this loop information implicitly.</li>
+        <li>Fixing six components leaves $216 - 6 = 210$ free coordinates for 516 bearings.
+            The cost of 305.7 is near the nominal 306 residual degrees of freedom.
+            This single nonlinear fit with biased anchors cannot establish calibration.</li>
+        <li>Releasing the second heading and baseline direction lowers the cost to 301.5.
+            In the frame and scale set by the four fixed coordinates, mean position error rises
+            from 5.1 to 14.5 cm. The two extra constraints happened to help on this seed.
+            These metric errors depend on the supplied scale. A similarity-aligned comparison
+            would answer a different question.</li>
+        <li>Neither fit contains an explicit loop edge. Correct landmark identities connect
+            observations across the revisit and reduce drift. The 4.6 cm pose-graph result in
+            Part I used different measurements and constraints.</li>
       </ul>
     </div>
   </div>

@@ -29,7 +29,7 @@ function basisFromNormal(normal) {
 function line(id,b,d){return {id,type:'line',b,A:M.transpose([M.unit(d)])};}
 function plane(id,b,n){return {id,type:'plane',b,A:basisFromNormal(n)};}
 function random(seed) { let x=seed>>>0;return()=>{x=(1664525*x+1013904223)>>>0;return x/4294967296;}; }
-export function makeScene({angle=55,translation=7,noise=0,clutter=true,seed=19}={}) {
+export function makeScene({angle=55,translation=7,noise=0,clutter=true,seed=19,anchorShift=0}={}) {
   const source=[line('L1',[-3,-1,0],[.1,.2,1]),line('L2',[1.1,-2,.3],[.2,-.1,1]),line('L3',[2.2,2,0],[-.2,.3,1]),
     plane('P1',[0,0,-1.4],[.1,.2,1]),plane('P2',[-3.8,0,1],[1,.1,.1]),plane('P3',[0,3.4,.7],[.2,1,-.1])];
   const R=axisRotation([.25,-.15,1],M.rad(angle)),t=[translation,-.35*translation,.2*translation],rng=random(seed);
@@ -40,7 +40,11 @@ export function makeScene({angle=55,translation=7,noise=0,clutter=true,seed=19}=
   if(clutter)target.push(transformObject(line('outlier-line',[-.8,3.9,.5],[.5,.3,1]),R,t),transformObject(plane('outlier-plane',[1.5,-3,2],[.6,-.4,1]),R,t));
   const order=clutter?[4,1,6,3,7,0,5,2]:[4,1,3,0,5,2];
   target=order.map(i=>target[i]);
-  return {source,target,R,t};
+  // Move only the stored anchor on the first source line. Its infinite
+  // geometry stays fixed. The target still carries the original anchor.
+  const originalAnchor=source[0].b;
+  source[0].b=originalAnchor.map((x,i)=>x+anchorShift*source[0].A[i][0]);
+  return {source,target,R,t,originalAnchor,anchorShift};
 }
 export function buildConsistency(source,target,{rho=3,mode='shifted',epsilon=.16,sigma=.05}={}) {
   const candidates=[];

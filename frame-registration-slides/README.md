@@ -29,3 +29,14 @@ cover page count and page numbers are derived from the slide list at build time.
 Equations are LaTeX typeset by the pinned MathJax 3.2.2 bundle. Bento table
 cells are not re-typeset, so keep LaTeX out of `nativeTable` rows.
 The companion article is `/frame-registration/`.
+
+The pair-congruence experiment draws 36 source pairs per step for 720 total.
+The fit count excludes rejected samples. Refitting cannot reduce the saved
+support, and simulated truth is only used for display and evaluation. All
+three labs report angular and translation errors relative to that truth.
+Changing the ICP gate starts a fresh convergence check at the current pose.
+
+The companion article samples from an explicit list of eligible pairs.
+The adaptive trial estimate uses the fraction of these pairs whose two
+members both belong to the current consensus. This differs from the fixed
+draw budget in the slides.

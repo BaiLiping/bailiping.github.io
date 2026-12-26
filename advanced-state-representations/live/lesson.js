@@ -18,14 +18,18 @@ const config={
   ['t','Query time (s)',0,6,.05],
   ['matrix','Show matrix',[['info','Posterior information'],['cov','Posterior covariance']]]
  ]},
- pose:{name:'Valid poses can follow different paths',intro:'Compare group interpolation with a valid rotation/translation split and an invalid entrywise matrix blend.',controls:[['angle','End orientation (deg)',-175,180,5],['u','Fraction of interval',0,1,.05]]}
+ pose:{name:'Valid poses can follow different paths',intro:'Compare the paths on the left. On the right, check the length of each transformed unit axis.',controls:[['angle','End orientation (deg)',-175,180,5],['u','Fraction of interval',0,1,.05]]}
 };
 const cfg=config[demo],state={...F.defaults[demo]},app=document.getElementById('app');
 document.title=cfg.name+' · Advanced state representations';
 const controls=cfg.controls.map(([key,label,min,max,step])=>Array.isArray(min)?`<label class="control" for="${key}"><span>${label}</span><select id="${key}" name="${key}">${min.map(([v,l])=>`<option value="${v}" ${String(state[key])===String(v)?'selected':''}>${l}</option>`).join('')}</select></label>`:`<label class="control" for="${key}"><span>${label}<output id="${key}-value" for="${key}"></output></span><input id="${key}" name="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${state[key]}"></label>`).join('');
 app.innerHTML=`<section class="lab" aria-label="${cfg.name}"><aside><h1>${cfg.name}</h1><p class="intro">${cfg.intro}</p><div class="controls">${controls}</div><div class="actions"><button id="reset" type="button">Reset</button>${demo==='optimize'?'<button id="step" type="button">One iteration →</button>':''}${demo==='pose'?'<button id="collapse" type="button">180° halfway</button>':''}</div><p class="keys">Page Up / Down: slides. Escape: return focus.<br>Arrow keys adjust the focused slider.</p></aside><div class="result"><div id="figure"></div><div id="metrics" aria-live="polite" aria-atomic="true"></div><p id="caption"></p></div></section>`;
 let scheduled=false;
-function draw(){scheduled=false;const r=F.render(demo,state);document.getElementById('figure').innerHTML=r.svg;document.getElementById('metrics').innerHTML=r.metrics.map(([label,value])=>`<div class="metric"><strong>${value}</strong><span>${label}</span></div>`).join('');document.getElementById('caption').textContent=r.caption;for(const [key] of cfg.controls){const out=document.getElementById(key+'-value');if(out)out.textContent=Number.isInteger(state[key])?state[key]:Number(state[key]).toFixed(2);}const step=document.getElementById('step');if(step)step.disabled=state.steps>=8;window.ASRLab={demo,state:{...state},metrics:r.metrics};document.documentElement.dataset.ready='true';}
+function draw(){scheduled=false;const r=F.render(demo,state);document.getElementById('figure').innerHTML=r.svg;document.getElementById('metrics').innerHTML=r.metrics.map(([label,value])=>`<div class="metric"><strong>${value}</strong><span>${label}</span></div>`).join('');document.getElementById('caption').textContent=r.caption;for(const [key] of cfg.controls){const out=document.getElementById(key+'-value');if(out)out.textContent=Number.isInteger(state[key])?state[key]:Number(state[key]).toFixed(2);}if(demo==='gp'){
+  const control=document.querySelector('label[for="q"] span');
+  control.firstChild.nodeValue='Noise density q '+(state.kind==='rw'?'(m²/s)':'(m²/s³)');
+}
+const step=document.getElementById('step');if(step)step.disabled=state.steps>=8;window.ASRLab={demo,state:{...state},metrics:r.metrics};document.documentElement.dataset.ready='true';}
 function requestDraw(){if(!scheduled){scheduled=true;requestAnimationFrame(draw);}}
 for(const [key] of cfg.controls){document.getElementById(key).addEventListener('input',e=>{state[key]=typeof F.defaults[demo][key]==='number'?Number(e.target.value):e.target.value;if(key==='angle'&&demo==='optimize'){state.steps=0;document.getElementById('steps').value=0;}requestDraw();});}
 function sync(){for(const [key] of cfg.controls)document.getElementById(key).value=state[key];draw();}

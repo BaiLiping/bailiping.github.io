@@ -8,6 +8,25 @@ for(const j of [1,2,3,4])assert.equal(A.evaluate({schedule:'fixed'}).bounds[j],I
 assert.equal(A.evaluate({K:1}).bounds[0],Infinity);
 assert.equal(A.evaluate({nty:1,ntz:1,nry:1,nrz:1}).rank,3);
 let high=A.evaluate({powerDbm:A.defaults.powerDbm+10});r.bounds.forEach((b,i)=>close(high.bounds[i],b/Math.sqrt(10)));
+// The two acquisition budgets coincide for the defaults. At fixed sweep
+// energy, holding one pair uses 3200 times the power of the default scan.
+const fixed=A.evaluate({schedule:'fixed'}), equal=A.evaluate({schedule:'fixed',resource:'energy'});
+close(equal.energyJ,.0264);
+close(equal.actualPowerDbm,30+10*Math.log10(3200));
+close(equal.bounds[0],fixed.bounds[0]/Math.sqrt(3200));
+close(A.evaluate({resource:'energy'}).bounds[0],r.bounds[0]);
+assert.throws(()=>A.evaluate({resource:'energy',energyMj:-1}));
+for(const [field,k] of [['rxAz',1],['txAz',3]]) {
+ const grazing=A.evaluate({[field]:90});
+ assert.equal(grazing.rank,6);
+ assert.equal(grazing.bounds[k],Infinity);
+ assert.equal(grazing.J[k][k],0);
+ assert.ok(A.evaluate({[field]:89.9}).bounds[k]<Infinity);
+}
+const nullBeam=A.evaluate({nry:4,nrz:1,rxAz:30,rxEl:0,azMin:0,azMax:0,elMin:0,elMax:0});
+assert.equal(nullBeam.Gamma,0);
+assert.equal(nullBeam.bounds[0],Infinity);
+assert.throws(()=>A.evaluate({txEl:100}));
 // Independent raw-I/Q central differences. No engine steering/derivative helper is used.
 const c={...A.defaults,nty:4,ntz:3,nry:3,nrz:2,bsAz:3,bsEl:3,ueAz:3,ueEl:2,K:7,BMHz:30};r=A.evaluate(c);
 const times=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {C, makeSnapshot, rotationFromEulerDegrees, conditionalSolve, svdLeastSquares, unifiedResiduals,
-        orientationJacobian, matMul, expSO3, yawSweep, refineOrientation, norm, sub} from '../live/math.mjs';
+        jointRank, orientationJacobian, matMul, expSO3, yawSweep, refineOrientation, norm, sub} from '../live/math.mjs';
 
 function near(actual, expected, tolerance = 1e-9) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} differs from ${expected} by more than ${tolerance}`);
@@ -92,4 +92,18 @@ assert.ok(unifiedResiduals(scene.snapshot, scene.truth).every(r => r.norm < 1e-1
   assert.ok(norm(sub(refined.state.position, scene.truth.position)) < 1e-5);
 }
 
-console.log('All 8 math checks passed: SVD, conditional pose/clock, delay shift, degeneracy, outlier exclusion, deterministic noise, analytic Jacobian, yaw/local orientation.');
+// Exact inliers can determine position and clock with a supplied rotation
+// while leaving a joint infinitesimal pose-clock ambiguity (Section IV).
+{
+  for (const [n,rank] of [[2,4],[3,6],[4,7]]) {
+    const ids = Array.from({length:n}, (_,i) => 'single-'+(i+1));
+    const fit = conditionalSolve(scene.snapshot,R,ids);
+    assert.equal(fit.rank,4);
+    const joint = jointRank(scene.snapshot,fit);
+    assert.equal(joint.rank,rank);
+    assert.ok(joint.converged);
+  }
+  assert.equal(jointRank(scene.snapshot,conditionalSolve(scene.snapshot,R,['los'])),null);
+}
+
+console.log('All 9 math checks passed: joint rank, SVD, conditional pose/clock, delay shift, degeneracy, outlier exclusion, deterministic noise, analytic Jacobian, yaw/local orientation.');

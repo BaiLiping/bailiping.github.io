@@ -1,4 +1,4 @@
-import {C, makeSnapshot, rotationFromEulerDegrees, conditionalSolve, stackSystem, yawSweep, refineOrientation, feasibilityMask, degrees, norm, sub} from './math.mjs';
+import {C, makeSnapshot, rotationFromEulerDegrees, conditionalSolve, stackSystem, yawSweep, refineOrientation, jointRank, feasibilityMask, degrees, norm, sub} from './math.mjs?v=20261226-1';
 import {Scene3D} from './scene3d.mjs?v=20260925-2';
 
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
@@ -34,18 +34,20 @@ function update(){
     for(const id of ['yaw','pitch','roll'])$(id+'-value').textContent=fmt(settings[id],2)+'°';
     $('source-clock-value').textContent=fmt(settings.clock,0)+' ns';
     $('noise-value').textContent=fmt(settings.noise,1)+' × SD';
-    $('noise-description').textContent=`LoS SD: ${fmt(.3*settings.noise,2)} m / ${fmt(settings.noise,1)}°. Single bounce: twice these SDs. Fixed random realization.`;
+    $('noise-description').textContent=`LoS SD: ${fmt(.3*settings.noise,2)} m / ${fmt(settings.noise,1)}°. S1–S6 use 2× and D1 uses 4× these SDs. Fixed seed.`;
     $('position').textContent=result.state?vec(result.state.position,2):'Unidentifiable';
     $('clock-estimate').textContent=result.state?fmt(result.state.clockBiasNs,4):'—';
     $('residual').textContent=result.state?sci(result.rmsResidual):'—';
-    $('rank').textContent=result.rank+' / 4';
+    const joint = jointRank(generated.snapshot, result);
+    $('rank').textContent = result.rank + '/4 · ' + (joint?.converged ? joint.rank + '/7' : '—');
+    $('rank').title = joint?.converged ? 'Joint singular values · ' + joint.singularValues.map(sci).join(', ') : 'No unique conditional estimate';
     renderPathControls();
     const paths=generated.paths.map(p=>({...p,label:label(p.id),kind:p.id==='los'?'los':p.id.startsWith('single')?'single':'double'}));
     const allBlocks=stackSystem(generated.snapshot,R).blocks;
     updateScene({bsPosition:generated.snapshot.bsPosition,truePosition:generated.truth.position,estimatedPosition:result.state?.position,
       trueRotation:generated.truth.rotation,candidateRotation:R,paths,selectedIds:settings.selected,highlightId:highlighted,showTruth:true,
       rays:result.state?allBlocks.filter(b=>settings.selected.includes(b.id)).map(b=>({id:b.id,origin:result.state.position,direction:b.v,length:9})):[]});
-    renderStatus();renderMatrix();renderMeasurements();
+    renderStatus(joint);renderMatrix();renderMeasurements();
     if(view==='orientation')renderOrientation();
   }catch(error){$('solve-status').textContent='The experiment could not be evaluated: '+error.message;$('solve-status').classList.add('warning');console.error(error);}
 }
@@ -55,20 +57,25 @@ function renderPathControls(){
       const row=document.createElement('label');row.className=id==='double-1'?'double':'';
       const input=document.createElement('input');input.type='checkbox';input.value=id;input.setAttribute('aria-label',id==='los'?'Include LoS':id==='double-1'?'Include double bounce D1':'Include single bounce '+label(id));
       const name=document.createElement('span');name.textContent=label(id)+(id==='double-1'?' · double bounce':'');row.append(input,name);
-      input.addEventListener('change',()=>{settings.selected=input.checked?[...settings.selected,id]:settings.selected.filter(p=>p!==id);requestUpdate();});
+      input.addEventListener('change',()=>{settings.selected=input.checked?[...settings.selected,id]:settings.selected.filter(p=>p!==id);$('orientation-note').textContent='Candidate R = Rz(yaw) Ry(pitch) Rx(roll).';requestUpdate();});
       row.addEventListener('mouseenter',()=>{highlighted=id;updateScene({highlightId:id});});
       $('path-controls').append(row);
     }
   }
   for(const input of $('path-controls').querySelectorAll('input'))input.checked=settings.selected.includes(input.value);
 }
-function renderStatus(){
+function renderStatus(joint){
   const status=$('solve-status');status.classList.toggle('warning',!result.state||result.conditionNumber>1e6);
   if(!result.state){status.textContent=`Rank ${result.rank}/4: these paths do not give a unique position and clock at this orientation. A minimum-norm vector would not resolve the missing information.`;return;}
   const pErr=norm(sub(result.state.position,generated.truth.position)), bErr=result.state.clockBiasNs-generated.truth.clockBiasNs;
   const feasible=feasibilityMask(generated.snapshot,result.state).filter(p=>settings.selected.includes(p.id));
   const passed=feasible.filter(p=>p.feasible).length;
-  status.textContent=`Conditional fit · ${settings.selected.length} paths · synthetic position error ${fmt(pErr,3)} m · clock error ${fmt(bErr,3)} ns · geometry checks ${passed}/${feasible.length}. Low residual alone does not certify the pose.`;
+  const consistent = result.rmsResidual < 1e-8;
+  const diagnosis = !joint.converged ? 'Joint rank unavailable.' :
+    !consistent ? 'Rank at this trial can differ from rank at an exact fit.' :
+    joint.rank < 7 ? 'The joint fit has a first-order ambiguity.' : 'Full local rank does not rule out other solutions.';
+  status.classList.toggle('warning', !joint.converged || joint.rank < 7 || passed < feasible.length || result.conditionNumber > 1e6);
+  status.textContent=`Position error ${fmt(pErr,3)} m · clock error ${fmt(bErr,3)} ns · direction checks ${passed}/${feasible.length}. ${diagnosis}`;
 }
 function renderMatrix(){
   const target=$('matrix-content');
@@ -81,7 +88,7 @@ function renderMatrix(){
     target.innerHTML=`<h3>${result.A.length} scalar rows, 4 shared unknowns</h3><div class="formula">[ Mᵢ &nbsp; <span class="orange">vᵢ − uᵢ</span> ] [ tₓ, tᵧ, t<sub>z</sub>, <span class="orange">B</span> ]ᵀ = ρᵢ(vᵢ − uᵢ)</div><p>Three rows per included path. B = cb in metres. This is <a href="https://arxiv.org/html/2607.04847v2#S3.E18" target="_top">Eq. (18)</a> with both clock signs reversed. Three rows need not be three independent constraints.</p><table aria-label="Actual stacked system A and right hand side"><thead><tr><th>Path / row</th><th>tₓ</th><th>tᵧ</th><th>t<sub>z</sub></th><th class="clock-column">B</th><th>RHS</th></tr></thead><tbody>${result.blocks.flatMap(block=>block.block.map((row,j)=>`<tr class="${j===0?'path-start':''}"><td class="path-column">${label(block.id)} · ${['x','y','z'][j]}</td>${row.map((x,k)=>`<td class="${k===3?'clock-column':''}">${fmt(x,4)}</td>`).join('')}<td>${fmt(block.rhs[j],4)}</td></tr>`)).join('')}</tbody></table>`;
   }else if(step==='svd'){
     const max=result.singularValues[0]||1;
-    target.innerHTML=`<h3>The pseudoinverse uses singular directions</h3><div class="formula">A = UΣVᵀ<br>x̂ = Σⱼ vⱼ (uⱼᵀb / σⱼ), &nbsp; σⱼ &gt; tolerance</div><p><a href="https://arxiv.org/html/2607.04847v2#S3.E18" target="_top">Eq. (18): x̂ = A†b.</a> The implementation computes an SVD directly. Small singular values expose weakly constrained combinations.</p><div class="singular-values">${result.singularValues.map((s,i)=>`<div><span>${sci(s)}</span><i style="height:${Math.max(2,s/max*55)}px"></i><span>σ${i+1}</span></div>`).join('')}</div><p>Rank ${result.rank}/4 · condition number ${Number.isFinite(result.conditionNumber)?fmt(result.conditionNumber,2):'∞'} · relative cutoff 10⁻¹¹</p>${result.modes?`<table aria-label="SVD projection coefficients"><thead><tr><th>Mode</th><th>σⱼ</th><th>uⱼᵀb</th><th>(uⱼᵀb)/σⱼ</th></tr></thead><tbody>${result.modes.map((m,i)=>`<tr><td>${i+1}</td><td>${sci(m.sigma)}</td><td>${fmt(m.projection,4)}</td><td>${m.retained?fmt(m.coefficient,4):'discarded'}</td></tr>`).join('')}</tbody></table>`:''}${result.state?`<div class="result-vector">${[...result.state.displacement,result.state.clockBiasM].map((x,i)=>`<div class="${i===3?'clock-value':''}"><span>${['tₓ · m','tᵧ · m','t_z · m','B · m'][i]}</span><strong>${fmt(x,4)}</strong></div>`).join('')}</div><div class="formula clock-formula">b̂ = B̂ / c = ${fmt(result.state.clockBiasNs,6)} ns</div><p>Add the known BS position to t̂ to get the UE position.</p>`:'<p><b>A unique four-dimensional solution is unavailable.</b> The displayed rank explains why the position and clock outputs are withheld.</p>'}`;
+    target.innerHTML=`<h3>The pseudoinverse uses singular directions</h3><div class="formula">A = UΣVᵀ<br>x̂ = Σⱼ vⱼ (uⱼᵀb / σⱼ), &nbsp; σⱼ &gt; tolerance</div><p><a href="https://arxiv.org/html/2607.04847v2#S3.E18" target="_top">Eq. (18): x̂ = A†b.</a> The bars show the four conditional singular values. Small singular values expose weakly constrained combinations.</p><div class="singular-values">${result.singularValues.map((s,i)=>`<div><span>${sci(s)}</span><i style="height:${Math.max(2,s/max*55)}px"></i><span>σ${i+1}</span></div>`).join('')}</div><p>Rank ${result.rank}/4 · condition number ${Number.isFinite(result.conditionNumber)?fmt(result.conditionNumber,2):'∞'} · relative cutoff 10⁻¹¹</p>${result.modes?`<table aria-label="SVD projection coefficients"><thead><tr><th>Mode</th><th>σⱼ</th><th>uⱼᵀb</th><th>(uⱼᵀb)/σⱼ</th></tr></thead><tbody>${result.modes.map((m,i)=>`<tr><td>${i+1}</td><td>${sci(m.sigma)}</td><td>${fmt(m.projection,4)}</td><td>${m.retained?fmt(m.coefficient,4):'discarded'}</td></tr>`).join('')}</tbody></table>`:''}${result.state?`<div class="result-vector">${[...result.state.displacement,result.state.clockBiasM].map((x,i)=>`<div class="${i===3?'clock-value':''}"><span>${['tₓ · m','tᵧ · m','t_z · m','B · m'][i]}</span><strong>${fmt(x,4)}</strong></div>`).join('')}</div><div class="formula clock-formula">b̂ = B̂ / c = ${fmt(result.state.clockBiasNs,6)} ns</div><p>Add the known BS position to t̂ to get the UE position.</p>`:'<p><b>A unique four-dimensional solution is unavailable.</b> The displayed rank explains why the position and clock outputs are withheld.</p>'}`;
   }else{
     const scaleMax=Math.max(1,...(result.residuals||[]).map(r=>r.norm));
     target.innerHTML=`<h3>Do the paths agree with one state?</h3><div class="formula">rᵢ = Mᵢt̂ − (ρᵢ − B̂)(vᵢ − uᵢ)</div><p><a href="https://arxiv.org/html/2607.04847v2#S3.E11" target="_top">Eq. (11)</a>. These are unified coarse residual norms in metres. Faded rows are excluded from the fit but still evaluated.</p>${result.state?result.residuals.map(r=>`<div class="residual-row ${r.included?'':'excluded'}"><span>${label(r.id)}${r.included?'':' (out)'}</span><div class="residual-track"><i style="width:${Math.max(.2,r.norm/scaleMax*100)}%;background:${r.id==='double-1'?'#7c4dbe':'#0a6b5e'}"></i></div><b>${sci(r.norm)}</b></div>`).join(''):'<p>Select enough informative paths to evaluate a unique fit.</p>'}<p>RMS = √(Σ included ‖rᵢ‖² / number of included paths). Algorithm 1 uses residual thresholding and a truncated cost across candidate subsets. This lab selects paths manually.</p>`;
@@ -132,6 +139,12 @@ function switchView(next){
 for(const button of document.querySelectorAll('[data-view]'))button.addEventListener('click',()=>switchView(button.dataset.view));
 for(const button of document.querySelectorAll('[data-step]'))button.addEventListener('click',()=>{step=button.dataset.step;for(const b of document.querySelectorAll('[data-step]'))b.setAttribute('aria-pressed',String(b===button));renderMatrix();});
 for(const [id,key] of [['yaw','yaw'],['pitch','pitch'],['roll','roll'],['source-clock','clock'],['noise','noise']])$(id).addEventListener('input',event=>{settings[key]=Number(event.target.value);$('orientation-note').textContent='Candidate R = Rz(yaw) Ry(pitch) Rx(roll).';requestUpdate();});
+$('rank-test').addEventListener('click',()=>{
+  Object.assign(settings,{yaw:30,pitch:12,roll:-8,noise:0,selected:['single-1','single-2','single-3']});
+  syncInputs();
+  $('orientation-note').textContent='At truth with no noise, compare S1–S3 with S1–S4. Does the joint rank change?';
+  requestUpdate();
+});
 $('true-orientation').addEventListener('click',()=>{settings.yaw=30;settings.pitch=12;settings.roll=-8;syncInputs();$('orientation-note').textContent='Conditional test: true orientation supplied explicitly. Position and clock are still solved from observations.';requestUpdate();});
 $('reset').addEventListener('click',()=>{settings={...defaultSettings,selected:[...defaultSettings.selected]};syncInputs();scene.resetView();$('orientation-note').textContent='Candidate R = Rz(yaw) Ry(pitch) Rx(roll).';requestUpdate();});
 $('inliers').addEventListener('click',()=>{settings.selected=[...defaultSettings.selected];requestUpdate();});

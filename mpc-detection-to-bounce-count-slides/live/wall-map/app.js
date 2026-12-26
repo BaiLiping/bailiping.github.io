@@ -41,13 +41,11 @@
   var SURFACES = [
     {
       id: "A", name: "East wall", type: "vertical plane", first: 0,
-      center: [11.7, 4.50, 2.05], u: [0, -1, 0], v: [0, 0, 1], hu: 4.50, hv: 2.05,
-      error: [-1.35, 0.36, 0.22], angleError: 0.17
+      center: [11.7, 4.50, 2.05], u: [0, -1, 0], v: [0, 0, 1], hu: 4.50, hv: 2.05
     },
     {
       id: "B", name: "North wall", type: "vertical plane", first: 1,
-      center: [6.0, 8.8, 2.05], u: [1, 0, 0], v: [0, 0, 1], hu: 6.00, hv: 2.05,
-      error: [0.34, -1.18, -0.20], angleError: -0.14
+      center: [6.0, 8.8, 2.05], u: [1, 0, 0], v: [0, 0, 1], hu: 6.00, hv: 2.05
     }
   ];
 
@@ -76,7 +74,7 @@
     phase: 0,
     playing: false,
     timer: null,
-    camera: { yaw: -0.78, pitch: 0.48, distance: 18.5 },
+    camera: { yaw: -2.15, pitch: 0.60, distance: 20.5 },
     drag: null
   };
 
@@ -134,12 +132,6 @@
     ];
   }
 
-  function rotateZ(vector, angle) {
-    var c = Math.cos(angle);
-    var s = Math.sin(angle);
-    return [c * vector[0] - s * vector[1], s * vector[0] + c * vector[1], vector[2]];
-  }
-
   function withAlpha(hex, alpha) {
     var value = hex.replace("#", "");
     var r = parseInt(value.slice(0, 2), 16);
@@ -178,58 +170,28 @@
     return scanIndex < state.time || (scanIndex === state.time && state.phase >= 2);
   }
 
+  var loopToggle = document.getElementById("loop-toggle");
+  var measurements = WallGraph.simulate(BS, TRAJECTORY, SURFACES.map((s, i) => s.center[i]), OBSERVATIONS, DOUBLE_OBSERVATIONS);
+  var withLoop = WallGraph.replay(BS, measurements);
+  var withoutLoop = WallGraph.replay(BS, measurements, false);
+
   function loopClosureInserted() {
-    return state.time === TRAJECTORY.length - 1 && state.phase >= 2;
+    return loopToggle.checked && state.time === TRAJECTORY.length - 1 && state.phase >= 2;
   }
 
-  function optimizedScans() {
-    return state.time + (state.phase >= 3 ? 1 : 0);
-  }
-
-  function surfaceQuality(surfaceIndex) {
-    var count = observationCount(surfaceIndex);
-    if (!count) return 0;
-    var quality = 0.28 + 0.145 * count + 0.018 * optimizedScans();
-    if (state.phase >= 3 && (OBSERVATIONS[state.time].indexOf(surfaceIndex) !== -1 ||
-        (DOUBLE_OBSERVATIONS[state.time] && DOUBLE_OBSERVATIONS[state.time].indexOf(surfaceIndex) !== -1))) quality += 0.08;
-    if (state.time === TRAJECTORY.length - 1 && state.phase >= 3) quality += 0.06;
-    return clamp(quality, 0.30, 0.97);
+  function frame(phase = state.phase) {
+    return (loopToggle.checked ? withLoop : withoutLoop)[state.time][phase];
   }
 
   function estimateSurface(surfaceIndex) {
     var surface = SURFACES[surfaceIndex];
-    var quality = surfaceQuality(surfaceIndex);
-    var center = add(surface.center, scale(surface.error, 1 - quality));
-    var angle = surface.angleError * (1 - quality);
-    return {
-      center: center,
-      u: normalize(rotateZ(surface.u, angle)),
-      v: normalize(rotateZ(surface.v, angle)),
-      hu: surface.hu,
-      hv: surface.hv,
-      quality: quality,
-      uncertainty: clamp(1.35 - quality, 0.14, 1.1)
-    };
-  }
-
-  function poseQuality() {
-    var quality = 0.30 + optimizedScans() * 0.052;
-    if (state.time >= 8) quality += 0.05;
-    if (state.time === TRAJECTORY.length - 1 && state.phase >= 3) quality += 0.08;
-    return clamp(quality, 0.30, 0.97);
+    var center = surface.center.slice();
+    center[surfaceIndex] = frame().offsets[surfaceIndex];
+    return { ...surface, center };
   }
 
   function estimatePose(index) {
-    var truth = TRAJECTORY[index];
-    if (index === 0) return add(truth, [0.02, -0.015, 0.01]);
-    var drift = [
-      0.12 * index + 0.18 * Math.sin(index * 0.78),
-      -0.075 * index + 0.22 * Math.cos(index * 0.61),
-      0.045 * Math.sin(index * 0.84)
-    ];
-    var quality = poseQuality();
-    var currentPenalty = index === state.time && state.phase < 3 ? 1.22 : 1;
-    return add(truth, scale(drift, (1 - quality) * currentPenalty));
+    return frame().positions[index];
   }
 
   function surfaceCorners(surface) {
@@ -252,13 +214,7 @@
   }
 
   function specularBounce(bs, ue, surface) {
-    var mirroredTransmitter = mirrorAcrossPlane(bs, surface);
-    var direction = sub(mirroredTransmitter, ue);
-    var plane = planeFromSurface(surface);
-    var denominator = dot(plane.normal, direction);
-    if (Math.abs(denominator) < 1e-7) return surface.center;
-    var lambda = (plane.d - dot(plane.normal, ue)) / denominator;
-    return add(ue, scale(direction, lambda));
+    return linePlaneIntersection(ue, mirrorAcrossPlane(bs, surface), surface);
   }
 
   function linePlaneIntersection(a, b, surface) {
@@ -266,7 +222,12 @@
     var direction = sub(b, a);
     var denominator = dot(plane.normal, direction);
     if (Math.abs(denominator) < 1e-8) return null;
-    return add(a, scale(direction, (plane.d - dot(plane.normal, a)) / denominator));
+    var fraction = (plane.d - dot(plane.normal, a)) / denominator;
+    if (fraction <= 0 || fraction >= 1) return null;
+    var hit = add(a, scale(direction, fraction));
+    var offset = sub(hit, surface.center);
+    if (Math.abs(dot(offset, surface.u)) > surface.hu || Math.abs(dot(offset, surface.v)) > surface.hv) return null;
+    return hit;
   }
 
   function specularPath(bs, ue, orderedSurfaceIndices, surfaceStates) {
@@ -296,14 +257,15 @@
     var forward = normalize(sub(center, eye));
     var right = normalize(cross(forward, [0, 0, 1]));
     var up = normalize(cross(right, forward));
-    var focal = Math.min(size.width, size.height) * 1.28;
+    var focal = Math.min(size.width * 1.18, size.height * 1.02);
+    var centerY = size.height * (size.width < 430 ? 0.44 : 0.49);
     return function (point) {
       var relative = sub(point, eye);
       var depth = dot(relative, forward);
       if (depth < 0.2) return null;
       return {
         x: size.width * 0.5 + focal * dot(relative, right) / depth,
-        y: size.height * 0.52 - focal * dot(relative, up) / depth,
+        y: centerY - focal * dot(relative, up) / depth,
         depth: depth
       };
     };
@@ -477,14 +439,6 @@
       var count = observationCount(surfaceIndex);
       if (!count) return;
       var estimate = estimateSurface(surfaceIndex);
-      var uncertainty = {
-        center: estimate.center,
-        u: estimate.u,
-        v: estimate.v,
-        hu: estimate.hu + estimate.uncertainty,
-        hv: estimate.hv + estimate.uncertainty * 0.55
-      };
-      drawSurface(sceneCtx, project, uncertainty, COLORS.map[surfaceIndex], 0.018, 1, [3, 5]);
       drawSurface(sceneCtx, project, estimate, COLORS.map[surfaceIndex], 0.16, 2.1, []);
       var surfacePoint = project(add(estimate.center, scale(estimate.v, estimate.hv + 0.28)));
       drawLabel(sceneCtx, "π" + surface.id + " · " + count + " hits", surfacePoint, COLORS.map[surfaceIndex], "center", 10);
@@ -507,6 +461,7 @@
       line3D(sceneCtx, project, BS, ueTruth, COLORS.radio, 2.4, [], 0.88);
       OBSERVATIONS[state.time].forEach(function (surfaceIndex) {
         var bounce = specularBounce(BS, ueTruth, SURFACES[surfaceIndex]);
+        if (!bounce) return;
         polyline3D(sceneCtx, project, [BS, bounce, ueTruth], COLORS.radio, 2.7, [], 0.92);
         var bouncePoint = project(bounce);
         drawDot(sceneCtx, bouncePoint, 3.5, COLORS.stage, COLORS.radio, 1.5);
@@ -515,7 +470,7 @@
           var estimatedWall = estimateSurface(surfaceIndex);
           var estimatedUE = estimatePose(state.time);
           var predictedBounce = specularBounce(BS, estimatedUE, estimatedWall);
-          polyline3D(sceneCtx, project, [BS, predictedBounce, estimatedUE], COLORS.map[surfaceIndex], 1.5, [5, 4], 0.82);
+          if (predictedBounce) polyline3D(sceneCtx, project, [BS, predictedBounce, estimatedUE], COLORS.map[surfaceIndex], 1.5, [5, 4], 0.82);
         }
       });
       var orderedPair = DOUBLE_OBSERVATIONS[state.time];
@@ -526,7 +481,8 @@
           trueDoublePath.slice(1, -1).forEach(function (bounce, bounceIndex) {
             var bouncePoint = project(bounce);
             drawDot(sceneCtx, bouncePoint, 4.2, COLORS.stage, COLORS.double, 1.8);
-            drawLabel(sceneCtx, "q" + (bounceIndex + 1), bouncePoint ? { x: bouncePoint.x + 7, y: bouncePoint.y - 8 } : null, COLORS.double, "left", 9);
+            var side = orderedPair[bounceIndex] === 0 ? 1 : -1;
+            drawLabel(sceneCtx, "q" + (bounceIndex + 1), bouncePoint ? { x: bouncePoint.x + side * 8, y: bouncePoint.y - 6 } : null, COLORS.double, side === 1 ? "left" : "right", 9);
           });
           var orderPoint = project(trueDoublePath[2]);
           var orderLabel = SURFACES[orderedPair[0]].id + "→" + SURFACES[orderedPair[1]].id;
@@ -546,7 +502,8 @@
       var isCurrent = poseIndex === state.time;
       drawDot(sceneCtx, point, isCurrent ? 6.2 : 4.3, isCurrent ? COLORS.pose : COLORS.stage, COLORS.pose, isCurrent ? 2.2 : 1.6);
       if (isCurrent || poseIndex === 0 || poseIndex % 3 === 0) {
-        drawLabel(sceneCtx, "x" + poseIndex, point ? { x: point.x + 8, y: point.y - 9 } : null, isCurrent ? COLORS.white : COLORS.pose, "left", 9);
+        const first = poseIndex === 0 && !isCurrent;
+        drawLabel(sceneCtx, "x" + poseIndex, point ? { x: point.x + (first ? -9 : 9), y: point.y + (isCurrent || first ? 12 : -9) } : null, isCurrent ? COLORS.white : COLORS.pose, first ? "right" : "left", 9);
       }
     });
 
@@ -558,7 +515,7 @@
       sceneCtx.strokeStyle = COLORS.stage;
       sceneCtx.strokeRect(bsPoint.x - 5, bsPoint.y - 5, 10, 10);
       sceneCtx.restore();
-      drawLabel(sceneCtx, "known BS", { x: bsPoint.x + 9, y: bsPoint.y + 10 }, COLORS.white, "left", 9);
+      drawLabel(sceneCtx, "BS", { x: bsPoint.x - 12, y: bsPoint.y - 5 }, COLORS.white, "right", 10);
     }
   }
 
@@ -759,12 +716,7 @@
   }
 
   function factorCount() {
-    var count = 1 + state.time;
-    for (var scan = 0; scan <= state.time; scan += 1) {
-      if (insertedScan(scan)) count += 1 + OBSERVATIONS[scan].length + (DOUBLE_OBSERVATIONS[scan] ? 1 : 0);
-    }
-    if (loopClosureInserted()) count += 1;
-    return count;
+    return frame().factors;
   }
 
   function poseRMSE() {
@@ -794,11 +746,6 @@
     return count ? sum / count : null;
   }
 
-  function confidence(surfaceIndex) {
-    var count = observationCount(surfaceIndex);
-    return count ? Math.round(surfaceQuality(surfaceIndex) * 100) : 0;
-  }
-
   function stageContent() {
     var scan = state.time;
     var surfaces = OBSERVATIONS[scan].map(function (index) { return SURFACES[index]; });
@@ -811,11 +758,11 @@
     if (state.phase === 0) {
       if (scan === 0) {
         return {
-          state: "ANCHOR", number: "STEP 1 OF 4", title: "Anchor the first pose",
-          description: "Insert the prior on the first UE pose. The calibrated base station is a fixed argument, not an optimized node.",
+          state: "ANCHOR", number: "STEP 1 OF 4", title: "Anchor the first position",
+          description: "Start with a noisy position prior. The base station, clock correction and receiver orientation are known.",
           equation: "<span class=\"factor prior\">f<sup>prior</sup></span>(x<sub>0</sub>)",
-          changeTitle: "Prior fixes the gauge",
-          changeDetail: "Without one anchored pose, the entire trajectory and map can move together."
+          changeTitle: "A noisy starting point",
+          changeDetail: "Odometry alone leaves a global translation free. Direct radio vectors also anchor the graph."
         };
       }
       return {
@@ -830,18 +777,18 @@
     if (state.phase === 1) {
       return {
         state: "MEASURE", number: "STEP 2 OF 4", title: "Ingest scan z" + scan,
-        description: "The channel estimator reports one LoS component, " + surfaces.length + " single-bounce MPC" + (surfaces.length === 1 ? "" : "s") + (orderedPair ? ", and one ordered double-bounce MPC (" + orderedLabel + ")" : "") + ". Delay, AoA, and AoD constrain the 3D path geometry." + (scan === TRAJECTORY.length - 1 ? " Place recognition also flags x0 as a loop-closure candidate." : ""),
-        equation: "z<sub>" + scan + "ℓ</sub> = [ τ, u<sup>A</sup>, u<sup>D</sup> ]<sup>T</sup> + ε",
+        description: "Simulate one direct path, " + surfaces.length + " single reflection" + (surfaces.length === 1 ? "" : "s") + (orderedPair ? " and a double reflection (" + orderedLabel + ")" : "") + ". Each measurement is a path length times a world-frame arrival direction, with Cartesian noise.",
+        equation: "z = L u + ε = image(BS) − x<sub>" + scan + "</sub> + ε",
         changeTitle: radioPathCount + " radio paths enter the front end",
-        changeDetail: "Orange paths are S1; pink paths are ordered S2 with q1 and q2. No persistent wall variable is changed yet."
+        changeDetail: "Orange shows direct and single-bounce paths. Pink shows two reflections. These are the noiseless reference rays."
       };
     }
 
     if (state.phase === 2) {
-      if (scan === TRAJECTORY.length - 1) {
+      if (loopClosureInserted()) {
         return {
           state: "CONNECT", number: "STEP 3 OF 4", title: "Add the loop closure",
-          description: "The verified revisit adds a non-sequential factor between x" + scan + " and x0. The final S1 and S2 observations still connect x" + scan + " to the shared walls.",
+          description: "A simulated revisit measures displacement between x" + scan + " and x0. The final S1 and S2 observations still connect x" + scan + " to the shared walls.",
           equation: "<span class=\"factor prior\">f<sup>loop</sup><sub>" + scan + ",0</sub></span>(x<sub>" + scan + "</sub>, x<sub>0</sub>), &nbsp; <span class=\"factor\">f<sup>S2</sup></span>(x<sub>" + scan + "</sub>, π<sub>A</sub>, π<sub>B</sub>)",
           changeTitle: "Graph receives a non-sequential edge",
           changeDetail: "The yellow arc closes the cycle instead of extending the odometry chain."
@@ -849,35 +796,26 @@
       }
       var title = newSurfaces.length ? "Create " + newSurfaces.map(function (surface) { return "π" + surface.id; }).join(" and ") : "Reuse the persistent wall map";
       var detail = newSurfaces.length
-        ? newSurfaces.map(function (surface) { return surface.name; }).join(" and ") + " enter as finite plane variables."
+        ? newSurfaces.map(function (surface) { return surface.name; }).join(" and ") + " now have unknown offsets. Their normals and extents stay fixed."
         : revisited.map(function (surface) { return "π" + surface.id; }).join(", ") + " receive new reflection constraints instead of duplicate features.";
       return {
         state: "CONNECT", number: "STEP 3 OF 4", title: title,
-        description: "Fixed associations select the finite wall touched by each MPC. S1 solves one bounce point and connects x" + scan + " to one wall." + (orderedPair ? " The ordered S2 " + orderedLabel + " factor solves q1 and q2 and connects the pose to both wall features." : "") + " The known BS remains a parameter.",
-        equation: orderedPair
-          ? "(q<sub>1</sub>,q<sub>2</sub>) = SpecularSolve(BS, x<sub>" + scan + "</sub>, (π<sub>" + SURFACES[orderedPair[0]].id + "</sub>,π<sub>" + SURFACES[orderedPair[1]].id + "</sub>)), &nbsp; <span class=\"factor\">f<sup>S2</sup></span>(x<sub>" + scan + "</sub>,π<sub>" + SURFACES[orderedPair[0]].id + "</sub>,π<sub>" + SURFACES[orderedPair[1]].id + "</sub>)"
-          : "q = SpecularSolve(BS, x<sub>" + scan + "</sub>, π<sub>j</sub>), &nbsp; <span class=\"factor\">f<sup>S1</sup><sub>" + scan + "ℓ</sub></span>(x<sub>" + scan + "</sub>, π<sub>j</sub>)",
+        description: "Each path has a known association. A single reflection couples x" + scan + " to one wall offset." + (orderedPair ? " The " + orderedLabel + " path uses both. The mirrors commute, but only one order traces a valid ray." : " A direct path uses only the known base station."),
+        equation: "East wall A &nbsp; z<sub>x</sub> = 2d<sub>A</sub> − BS<sub>x</sub> − x<sub>" + scan + ",x</sub> + ε<sub>x</sub>",
         changeTitle: newSurfaces.length ? "Map acquires a wall feature" : "Same wall, another constraint",
         changeDetail: detail
       };
     }
 
-    if (scan === TRAJECTORY.length - 1) {
-      return {
-        state: "CONVERGED", number: "STEP 4 OF 4", title: "Close the trajectory and refine the map",
-        description: "The loop factor pulls the terminal pose into agreement with x0. Re-linearization propagates that correction through the odometry chain and the shared wall factors.",
-        equation: "(X̂, Π̂) = arg min Σ ‖r<sup>odom</sup>‖² + Σ ρ(‖r<sup>wall</sup>‖²) + ‖r<sup>loop</sup><sub>" + scan + ",0</sub>‖²",
-        changeTitle: "Global correction propagates through the graph",
-        changeDetail: "The final scan reduces accumulated drift and tightens wall normals, offsets, and finite support."
-      };
-    }
-
+    const closed = loopClosureInserted();
+    const before = frame(2).cost.toFixed(1), after = frame(3).cost.toFixed(1);
     return {
-      state: "OPTIMIZE", number: "STEP 4 OF 4", title: "Re-linearize the active graph",
-      description: "Whitened prior, odometry, and direct wall-reflection residuals are solved jointly. Shared planes pull poses into agreement, while improved poses sharpen wall geometry.",
-      equation: "(X̂, Π̂) = arg min Σ ‖r<sup>odom</sup>‖² + Σ ρ(‖r<sup>wall</sup>‖²)",
-      changeTitle: "Trajectory and map update together",
-      changeDetail: "The same reflection factor corrects x" + scan + " and its connected wall normal, offset, and support."
+      state: "SOLVED", number: "STEP 4 OF 4", title: closed ? "Fit the revisit displacement" : "Fit positions and offsets",
+      description: closed ? "This revisit measures the final position relative to the first. They need not coincide. Toggle the loop factor to compare estimates." :
+        "Solve the linear graph by weighted least squares. The prior, motion and radio factors jointly determine all active positions and wall offsets.",
+      equation: "Σ ‖residual / σ‖² &nbsp; " + before + " → " + after,
+      changeTitle: "Position RMSE " + poseRMSE().toFixed(3) + " m",
+      changeDetail: "Compare costs within a scan. Adding observations changes the objective and can raise the total."
     };
   }
 
@@ -888,14 +826,13 @@
       var count = observationCount(surfaceIndex);
       var row = document.createElement("div");
       row.className = "map-row" + (count ? "" : " unseen");
-      var pct = confidence(surfaceIndex);
+      var offset = frame().offsets[surfaceIndex];
       row.innerHTML =
         "<div class=\"map-row-head\">" +
           "<span class=\"map-badge\">π" + surface.id + "</span>" +
-          "<span class=\"map-name\"><strong>" + surface.name + "</strong><small>" + (count ? count + " observation" + (count === 1 ? "" : "s") + " · |Δd| " + wallOffsetError(surfaceIndex).toFixed(2) + " m" : surface.type + " · unseen") + "</small></span>" +
+          "<span class=\"map-name\"><strong>" + surface.name + "</strong><small>" + (count ? "d = " + offset.toFixed(2) + " m · |Δd| " + wallOffsetError(surfaceIndex).toFixed(2) + " m" : surface.type + " · unseen") + "</small></span>" +
           "<span class=\"map-confidence\">" + (count ? count + "×" : "—") + "</span>" +
-        "</div>" +
-        "<div class=\"confidence-track\"><i style=\"width:" + pct + "%\"></i></div>";
+        "</div>";
       ledger.appendChild(row);
     });
   }
@@ -905,11 +842,11 @@
     var t = state.time;
     if (state.phase === 0) {
       entries = t === 0
-        ? ["Create x0 = (p0, R0, b0)", "Attach the pose prior", "Keep calibrated Tᴡʙ fixed"]
-        : ["Create x" + t, "Read relative motion ΔT" + (t - 1) + "," + t, "Attach odometry edge"];
+        ? ["Create x0 = position", "Add position prior · σ 0.04 m", "Keep calibrated Tᴡʙ fixed"]
+        : ["Create x" + t, "Read displacement Δp" + (t - 1) + "," + t, "Add odometry · σ 0.13 m"];
     } else if (state.phase === 1) {
-      entries = ["Detect " + (1 + OBSERVATIONS[t].length + (DOUBLE_OBSERVATIONS[t] ? 1 : 0)) + " resolvable paths", "Transform AoA/AoD bearings", "Gate S1/S2 path hypotheses"];
-      if (t === TRAJECTORY.length - 1) entries.push("Verify revisit candidate x0");
+      entries = ["Read noisy 3D vectors", "Direct · σ 0.26 m", "One bounce · σ 0.32 m"];
+      if (DOUBLE_OBSERVATIONS[t]) entries.push("Two bounces · σ 0.40 m");
     } else if (state.phase === 2) {
       entries = OBSERVATIONS[t].map(function (surfaceIndex) {
         return (SURFACES[surfaceIndex].first === t ? "Initialize " : "Reconnect ") + "π" + SURFACES[surfaceIndex].id;
@@ -918,11 +855,10 @@
       if (DOUBLE_OBSERVATIONS[t]) {
         entries.push("Attach ordered S2 " + SURFACES[DOUBLE_OBSERVATIONS[t][0]].id + "→" + SURFACES[DOUBLE_OBSERVATIONS[t][1]].id + " factor");
       }
-      if (t === TRAJECTORY.length - 1) entries.push("Attach loop factor x" + t + " ↔ x0");
+      if (loopClosureInserted()) entries.push("Attach loop factor x" + t + " ↔ x0");
     } else {
-      entries = t === TRAJECTORY.length - 1
-        ? ["Linearize graph including floop", "Solve sparse normal equations", "Propagate closure correction", "Update trajectory and map uncertainty"]
-        : ["Linearize at current estimate", "Solve sparse normal equations", "Retract poses and planes", "Update map uncertainty proxy"];
+      entries = ["Weight each row by 1/σ", "Solve three coordinate blocks", "Compare with reference positions"];
+      if (loopClosureInserted()) entries.unshift("Include revisit · σ 0.03 m");
     }
     var list = document.getElementById("activity-log");
     list.innerHTML = entries.map(function (entry) { return "<li>" + entry + "</li>"; }).join("");
@@ -947,10 +883,8 @@
     document.getElementById("factor-count").textContent = String(factorCount());
     var mapError = wallOffsetMAE();
     document.getElementById("map-rmse").textContent = mapError === null ? "— m mean |Δd|" : mapError.toFixed(2) + " m mean |Δd|";
-    var cost = 6.5 + 137 * Math.exp(-0.072 * factorCount()) + 18 * poseRMSE() + (mapError || 1.1) * 7;
-    if (state.phase === 3) cost *= 0.72;
-    document.getElementById("cost-value").textContent = "χ² " + cost.toFixed(1);
-
+    document.getElementById("cost-value").textContent = "Cost " + frame().cost.toFixed(1);
+    loopToggle.disabled = state.time < TRAJECTORY.length - 1 || state.phase < 2;
     document.querySelectorAll(".phase").forEach(function (button) {
       var phase = Number(button.dataset.phase);
       button.classList.toggle("active", phase === state.phase);
@@ -1015,7 +949,8 @@
 
   function reset() {
     pause();
-    state.camera = { yaw: -0.78, pitch: 0.48, distance: 18.5 };
+    loopToggle.checked = true;
+    state.camera = { yaw: -2.15, pitch: 0.60, distance: 20.5 };
     setGlobalIndex(0);
   }
 
@@ -1031,6 +966,8 @@
       currentDoubleBounceOrder: orderedPair ? orderedPair.map(function (surfaceIndex) { return SURFACES[surfaceIndex].id; }) : null,
       loopClosure: loopClosureInserted(),
       factors: factorCount(),
+      positionRMSEMeters: poseRMSE(),
+      weightedSquaredError: frame().cost,
       meanWallOffsetErrorMeters: error === null ? null : Number(error.toFixed(3))
     };
   }
@@ -1104,6 +1041,7 @@
     state.phase = 3;
     updateUI();
   });
+  loopToggle.addEventListener("change", updateUI);
   truthToggle.addEventListener("change", drawScene);
   raysToggle.addEventListener("change", drawScene);
   normalToggle.addEventListener("change", drawScene);
@@ -1129,13 +1067,13 @@
     drawScene();
   }, { passive: false });
   sceneCanvas.addEventListener("dblclick", function () {
-    state.camera = { yaw: -0.78, pitch: 0.48, distance: 18.5 };
+    state.camera = { yaw: -2.15, pitch: 0.60, distance: 20.5 };
     drawScene();
   });
 
   window.addEventListener("keydown", function (event) {
     var tag = document.activeElement && document.activeElement.tagName;
-    if (tag === "INPUT" && document.activeElement !== timeRange) return;
+    if (event.defaultPrevented || tag === "INPUT" || tag === "BUTTON") return;
     if (event.key === "ArrowRight") {
       event.preventDefault();
       pause();

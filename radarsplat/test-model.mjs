@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {nearestBeam, samePowerSplit, trainProfile, TRAIN_TARGET} from './model.mjs';
 import {CONFIG,DEFAULT_SENSOR,INITIAL_SCENE,cloneScene,project,covariance,rotation,multiply,transpose,render,azimuthConvolve,rangeConvolve,peaks,wrap,TRAIN_INITIAL,trainLoss,trainStep} from './model.mjs';
 let checks=0;
 function test(name,fn){fn();checks++;console.log(`PASS ${name}`);}
@@ -15,6 +16,18 @@ test('the rendering model adds splats without alpha compositing',()=>{const a=re
 test('target plus noise equals total when clipping is inactive',()=>{const g={...INITIAL_SCENE[0],alpha:.6,eta:.2},t=render([g],sensor,'target',small),n=render([g],sensor,'noise',small),s=render([g],sensor,'total',small);arrayNear(s.final,Float32Array.from(t.final,(v,i)=>v+n.final[i]));});
 test('clipped total is not equal to unclipped target plus noise',()=>{const g={...INITIAL_SCENE[0],alpha:.8,eta:.8},p=project(g,sensor);near(p.sigma,p.rho);assert.ok(p.rho*(g.alpha+g.eta)>p.sigma);});
 test('circular azimuth convolution crosses the angular seam',()=>{const H=8,Q=4,W=1,input=new Float32Array(H*Q);input[input.length-1]=1;const out=azimuthConvolve(input,H,W,Q,45);assert.ok(out[0]>0);assert.ok(out[H-1]>0);});
+test('beam centers agree before and after azimuth filtering',()=>{
+ const H=8,Q=4,W=1,input=Float32Array.from({length:H*Q},(_,i)=>i+.5);
+ for(const enabled of [false,true])near(azimuthConvolve(input,H,W,Q,45,enabled)[3],14,1e-5);
+ for(let beam=0;beam<CONFIG.H;beam++)assert.equal(nearestBeam(-Math.PI+(beam+.5)*2*Math.PI/CONFIG.H),beam);
+ assert.equal(nearestBeam(Math.PI),0);
+});
+test('a different occupancy split preserves power but changes the occupancy reference error',()=>{
+ const alt=samePowerSplit(.2);
+ arrayNear(trainProfile(alt),trainProfile(TRAIN_TARGET));
+ near(trainLoss(alt,0),0);
+ near(trainLoss(alt,1),(.65/.85)**2,1e-6);
+});
 test('range leakage preserves interior energy and zero width is identity',()=>{const a=new Float32Array(101);a[50]=1;arrayNear(a,rangeConvolve(a,1,101,0,.1));const b=rangeConvolve(a,1,101,.17,.1);near(b.reduce((s,x)=>s+x,0),1,1e-6);assert.ok(b[49]>0&&b[50]<1);near(b[49],b[51]);});
 test('local peak detector uses an explicit threshold',()=>{assert.deepEqual(peaks([0,.1,0,.3,.3,0],.2),[3]);});
 test('all renderer stages are finite, nonnegative and correctly sized',()=>{const r=render(cloneScene(),sensor);for(const name of ['footprint','elevation','azimuth','final']){assert.equal(r[name].length,CONFIG.H*CONFIG.W);assert.ok(r[name].every(v=>Number.isFinite(v)&&v>=0));}});

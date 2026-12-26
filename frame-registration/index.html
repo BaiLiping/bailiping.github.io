@@ -10,11 +10,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <script>
 window.MathJax = {
+  svg: { fontCache: "local" },
   tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']] },
   options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
 };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="../mpc-detection-to-bounce-count-slides/assets/vendor/mathjax-3.2.2-tex-svg-full.js"></script>
 <style>
 :root{
   --bg:#FAF9F5; --panel:#F0EEE6; --canvas:#F5F3EC; --border:#E3E0D5;
@@ -43,7 +44,8 @@ h1{font-family:var(--serif);font-size:clamp(30px,5vw,44px);font-weight:600;lette
 .section p strong{color:var(--ink);font-weight:600}
 .section p a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 .math{max-width:680px;margin:0 0 16px;font-size:15.5px;color:var(--ink);overflow-x:auto}
-table.cmp{width:100%;border-collapse:collapse;font-size:13.5px;margin:0 0 16px}
+.table-scroll{max-width:100%;overflow:auto;margin:0 0 16px}.table-scroll:focus-visible{outline:2px solid var(--accent)}
+table.cmp{width:100%;min-width:620px;border-collapse:collapse;font-size:13.5px;margin:0}
 table.cmp th{text-align:left;font-weight:600;color:var(--ink);border-bottom:2px solid var(--border);padding:7px 10px}
 table.cmp td{border-bottom:1px solid var(--border);padding:7px 10px;color:var(--dim);vertical-align:top}
 table.cmp td b{color:var(--ink);font-weight:600}
@@ -150,11 +152,11 @@ input[type=range]{accent-color:var(--accent);width:140px}
   <!-- ============ Section 2: RANSAC ============ -->
   <div class="section">
     <p class="kicker">Rung two · correspondences corrupted</p>
-    <h2>Real matchers lie: RANSAC</h2>
+    <h2>RANSAC with unreliable matches</h2>
     <p>A feature matcher proposes correspondences, some of which are incorrect because of repeated structure, occlusion, or motion. Ordinary least squares has unbounded sensitivity to gross contamination in its translation estimate: its asymptotic replacement breakdown point is zero. That does <em>not</em> mean every incorrect match ruins a fit. The gray ghost shows the least-squares solution using all proposed pairs; compare it with the consensus solution.</p>
     <p>RANSAC fits hypotheses to small random subsets, counts matches within a distance threshold $\varepsilon$, and refits a strong consensus. Two distinct paired points give a minimal planar rigid hypothesis; exact interpolation also requires compatible interpoint distances. Noisy pairs instead give a least-squares hypothesis. Three noncollinear pairs are the usual 3-D rigid minimum. Under independent sampling with all-inlier probability approximated by $w^s$, the trial count is</p>
     <div class="math">$$N \;=\; \left\lceil\frac{\log(1-p)}{\log\!\big(1-w^{s}\big)}\right\rceil,$$</div>
-    <p>Here $0\lt p\lt 1$ is the desired sampling confidence, $w$ the inlier fraction, and $s$ the sample size. The formula assumes a usable all-inlier sample; it does not certify that the winning consensus is correct. For $I$ inliers among $L$ matches sampled without replacement within a trial, the exact all-inlier probability is $\binom{I}{s}/\binom{L}{s}$, rather than $w^s$. The demo uses the common adaptive approximation based on its best consensus. Degenerate samples, false consensus, and finite iteration caps still matter.</p>
+    <p>Here $0\lt p\lt 1$ is the desired sampling confidence, $w$ the inlier fraction, and $s$ the sample size. The formula assumes a usable all-inlier sample; it does not certify that the winning consensus is correct. For $I$ inliers among $L$ matches sampled without replacement within a trial, the exact all-inlier probability is $\binom{I}{s}/\binom{L}{s}$, rather than $w^s$. The demo draws uniformly from distinct pairs at least 0.7 units apart. Its estimate uses the fraction of these eligible pairs that lie entirely inside the best consensus, capped at 500 trials. This is a plug-in estimate because the true inliers are unknown. <a href="https://arxiv.org/abs/2503.07829">Read about finite-sample stopping criteria</a>.</p>
     <div class="card"><canvas id="ranC" width="640" height="400" aria-label="RANSAC demo: sample minimal sets and count consensus"></canvas></div>
     <div class="controls">
       <button class="primary" id="ranRun">Run RANSAC</button>
@@ -174,7 +176,8 @@ input[type=range]{accent-color:var(--accent);width:140px}
     <div class="stats">
       <span>iteration <b id="ranIter">0</b></span>
       <span>best consensus <b id="ranBest">–</b></span>
-      <span>adaptive N (p = 0.99) <b id="ranN">–</b></span>
+      <span>eligible pairs in consensus <b id="ranSupport">–</b></span>
+      <span>estimated N (99%) <b id="ranN">–</b></span>
       <span>naive LS error <b id="ranLsErr">–</b></span>
       <span>RANSAC error <b id="ranErr">–</b></span>
     </div>
@@ -360,7 +363,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
     <h2>Three answers to one question: what stands in for the matches?</h2>
     <p>The following comparison is inspired by the registration families studied in <a href="https://arxiv.org/abs/2606.27818">MMD-Reg (Crane et al., 2026)</a>. Its geometry, noise, dimensionality, solvers, and tuning are different. Treat the browser race as a controlled teaching experiment, <strong>not a reproduction of the paper's benchmarks</strong>.</p>
     <p>Every local registration method minimizes some misalignment measure between a transformed source cloud and a target cloud. Since true correspondences are unknown, each family substitutes something for them — and that substitution is the method. <strong>Hard-correspondence</strong> methods commit to one nearest neighbor per point and re-decide each iteration. <strong>Soft-correspondence</strong> methods let every source point fractionally match every target point, weighted by a probabilistic model. <strong>Correspondence-free</strong> MMD-Reg matches no points at all: it compares the two clouds as <em>distributions</em>, through the distance between their kernel mean embeddings.</p>
-    <table class="cmp">
+    <div class="table-scroll" role="region" aria-label="Registration model comparison" tabindex="0"><table class="cmp">
       <thead><tr><th>Method (demo)</th><th>Stands in for matches</th><th>Cost per iteration</th><th>Smooth?</th></tr></thead>
       <tbody>
         <tr><td><b><span class="swatch" style="background:var(--accent)"></span>ICP point-to-point</b></td><td>hard nearest neighbor, re-assigned each iteration</td><td>typically $O(m\log n)$ with an index; demo uses brute force</td><td>piecewise smooth; assignment switches may be nonsmooth</td></tr>
@@ -368,7 +371,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
         <tr><td><b><span class="swatch" style="background:var(--good)"></span>Annealed soft targets (toy)</b></td><td>Gaussian soft targets with scheduled width and a heuristic miss score</td><td>$O(mn)$ naive — the family's burden; FilterReg filters those sums down to near-linear</td><td>smooth fixed-bandwidth Gaussian model; demo uses a schedule</td></tr>
         <tr><td><b><span class="swatch" style="background:var(--violet)"></span>MMD-Reg</b></td><td>nothing — distance between feature-space means</td><td>$O((m+n)D)$, linear in points</td><td>yes — smooth least squares</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p>Read the next sections for soft assignments and mean embeddings, then use the race to compare their simplified implementations. RANSAC, GICP, and NDT provide additional examples. Two experimental panels transplant one-to-one association ideas from tracking; neither establishes that a tracking filter is a suitable point-cloud registration method. The final walkthrough adds a learned-flow analogy.</p>
   </div>
 
@@ -447,10 +450,10 @@ input[type=range]{accent-color:var(--accent);width:140px}
         <span class="grow"></span>
         <span class="slider">status <b id="benchStat">not run yet</b></span>
       </div>
-      <table class="cmp" style="margin:0">
+      <div class="table-scroll" role="region" aria-label="Benchmark results" tabindex="0"><table class="cmp" style="margin:0">
         <thead><tr><th>Solver</th><th>median RRE</th><th>median RTE</th><th>rotation &lt;5°</th><th>joint &lt;5° / &lt;0.2 u</th><th>median iters</th></tr></thead>
-        <tbody id="benchBody"><tr><td colspan="6">press the button — some ten seconds of compute, live in this tab</td></tr></tbody>
-      </table>
+        <tbody id="benchBody"><tr><td colspan="6">Run the benchmark to compare nine solvers on the same scenes.</td></tr></tbody>
+      </table></div>
     </div>
     <p class="fignote"><strong>Try this:</strong> benchmark one setting, change only the starting rotation, and benchmark again. Compare both error coordinates and the joint count. Then vary overlap-related sampling, noise, and outliers separately. Changes can reflect model mismatch, optimization, or random-feature approximation; the leaderboard alone cannot identify the cause. These particular implementations and fixed budgets do not establish an ordering of the published methods.</p>
   </div>
@@ -538,12 +541,12 @@ input[type=range]{accent-color:var(--accent);width:140px}
     </div>
     <div class="legend"><span><span class="swatch" style="background:var(--fixed)"></span>fixed cloud</span><span><span class="swatch" style="background:var(--accent)"></span>moving cloud</span><span><span class="swatch" style="background:var(--violet)"></span>what the method keeps (pairs / targets)</span><span>bars = the two feature signatures</span><span><span class="swatch" style="background:#B8860B"></span>learned flow (trails)</span><span>halo = carries the Gaussians</span></div>
     <p class="fignote"><strong>What to look for.</strong> Compare where the outlier component enters: the fixed observations in CPD versus moving queries in the reversed mixture. The MMD demo has no outlier component; all points affect the means. Its 48 frequencies produce 96 residual entries. Implementation details: similarity CPD uses weighted closed-form updates; the FilterReg-inspired demo uses a <em>sparse Cartesian Gaussian grid, not the paper's permutohedral lattice</em>, with a bandwidth schedule and one Gauss–Newton step; MMD uses LM and a kernel schedule. The mixture demos use a constant clutter-density parameter $1/36\;\mathrm{u}^{-2}$, not an estimated true clutter distribution. The flow panel contains embedded MLP weights, but the deployed page supplies no training log or independently reproduced generalization study. Treat its behavior as a constrained teaching example, not evidence of accuracy from arbitrary starts, a RAP ablation, or a reliable unseen-scale failure claim. Auto stopping and iteration limits are not certificates of alignment.</p>
-    <table class="cmp"><thead><tr><th>Demo</th><th>Model and state</th><th>Update</th><th>Important limitation</th></tr></thead><tbody>
+    <div class="table-scroll" role="region" aria-label="Registration methods and limitations" tabindex="0"><table class="cmp"><thead><tr><th>Demo</th><th>Model and state</th><th>Update</th><th>Important limitation</th></tr></thead><tbody>
 <tr><td>Similarity CPD</td><td>Moving Gaussian components; responsibilities retained for display</td><td>Weighted similarity fit and variance estimation</td><td>The paper’s rigid CPD also estimates scale; fix it to 1 for strictly rigid motion. Full matrix storage is optional</td></tr>
 <tr><td>FilterReg-inspired</td><td>Fixed mixture; soft targets from a sparse Cartesian grid</td><td>One planar twist step and a bandwidth schedule</td><td>Not the paper's permutohedral implementation; analytic variance updates are possible in FilterReg</td></tr>
 <tr><td>MMD-Reg-inspired</td><td>48 frequencies, 96 features; empirical mean residual</td><td>LM with a kernel schedule</td><td>Nonconvex; unweighted nonoverlap and clutter affect the optimum</td></tr>
 <tr><td>Learned-flow toy</td><td>Embedded network, evolving coordinates, and feature signatures</td><td>Endpoint prediction, optional rigidity projection each step, final pose readout</td><td>Not RAP; the toy is not evidence about RAP's accuracy, scaling, or generalization</td></tr>
-</tbody></table>
+</tbody></table></div>
     <p>The bookkeeping examples reveal different representations: weighted pairs, filtered moments, distribution embeddings, and learned coordinate evolution. Their behavior also depends on residuals, overlap, constraints, approximation, and optimization. Memory alone does not determine robustness or accuracy.</p>
   </div>
 
@@ -836,6 +839,11 @@ function ranResetSearch(){
   clearInterval(ran.timer); ran.timer = null;
   ran.best = null; ran.bestInliers = []; ran.sample = null;
   ran.iter = 0; ran.refined = false;
+  ran.random = mulberry32(ran.seed ^ 91753);
+  ran.eligible = [];
+  for(let i=0;i<ran.M;i++)for(let j=i+1;j<ran.M;j++){
+    if(Math.hypot(ran.p[i][0]-ran.p[j][0],ran.p[i][1]-ran.p[j][1]) >= 0.7)ran.eligible.push([i,j]);
+  }
   $('ranRun').textContent = 'Run RANSAC';
 }
 
@@ -850,26 +858,22 @@ function ranInliers(T){
   return out;
 }
 
-// ranTargetN(): adaptive RANSAC trial count for 99% confidence given the best consensus so far.
-// Takes nothing, returns an integer number of iterations (capped at 500).
+// Inlier probability for the pairs our sampler can actually draw.
+function ranSupport(){
+  const inliers = new Set(ran.bestInliers);
+  return ran.eligible.filter(([a,b])=>inliers.has(a)&&inliers.has(b)).length;
+}
 function ranTargetN(){
-  const w = ran.best ? ran.bestInliers.length / ran.M : 0;
-  if(w <= 0) return 500;
-  const denom = Math.log(1 - w * w);
-  if(denom >= 0) return 500;
-  return Math.min(500, Math.max(1, Math.ceil(Math.log(0.01) / denom)));
+  if(!ran.eligible.length) return 0;
+  const prob = ranSupport()/ran.eligible.length;
+  if(prob<=0) return 500;
+  if(prob>=1) return 1;
+  return Math.min(500,Math.ceil(Math.log(0.01)/Math.log1p(-prob)));
 }
 
-// ranIterate(): performs one RANSAC draw — sample a minimal pair, fit, count consensus, keep if best.
-// Takes nothing, returns nothing.
 function ranIterate(){
-  const r = Math.random;
-  let a = 0, b = 0, tries = 0;
-  do {
-    a = (r() * ran.M) | 0; b = (r() * ran.M) | 0;
-    tries++;
-  } while((a === b || Math.hypot(ran.p[a][0] - ran.p[b][0], ran.p[a][1] - ran.p[b][1]) < 0.7) && tries < 50);
-  if(a === b) return;
+  if(!ran.eligible.length) return;
+  const [a,b] = ran.eligible[Math.floor(ran.random()*ran.eligible.length)];
   const H = kabsch([ran.p[a], ran.p[b]], [ran.q[a], ran.q[b]]);
   const inl = ranInliers(H);
   ran.sample = [a, b];
@@ -886,8 +890,11 @@ function ranPolish(){
   if(!ran.best || ran.bestInliers.length < 2) return;
   const P = ran.bestInliers.map(i => ran.p[i]);
   const Q = ran.bestInliers.map(i => ran.q[i]);
-  ran.best = kabsch(P, Q);
-  ran.bestInliers = ranInliers(ran.best);
+  const refined = kabsch(P, Q), support = ranInliers(refined);
+  if(support.length >= ran.bestInliers.length){
+    ran.best = refined;
+    ran.bestInliers = support;
+  }
   ran.refined = true;
   ran.sample = null;
 }
@@ -950,9 +957,10 @@ function ranDraw(){
   }
   $('ranIter').textContent = ran.iter;
   $('ranBest').textContent = ran.best ? ran.bestInliers.length + ' / ' + ran.M : '–';
-  $('ranN').textContent = ran.best ? ranTargetN() : '–';
+  $('ranSupport').textContent = ran.best ? ranSupport()+' / '+ran.eligible.length : '–';
+  $('ranN').textContent = ran.best ? ranTargetN()+(ranTargetN()===500?' (cap)':'') : '–';
   $('ranLsErr').textContent = tErr(ran.lsT, ran.trueT);
-  $('ranErr').textContent = ran.best ? tErr(ran.best, ran.trueT) + (ran.refined ? ' ✓' : '') : '–';
+  $('ranErr').textContent = ran.best ? tErr(ran.best, ran.trueT) + (ran.refined ? ' · complete' : '') : '–';
 }
 
 $('ranRun').addEventListener('click', ranRunToggle);

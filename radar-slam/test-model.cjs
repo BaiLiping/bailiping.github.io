@@ -26,4 +26,34 @@ test('loop optimization decreases its own objective, fixes the first pose, and r
 });
 test('heading-bias comparison preserves every simulated scan',()=>{
  const a=M.makeMission(0),b=M.makeMission(.35);assert.deepEqual(a.scans,b.scans);assert.deepEqual(a.truth,b.truth);assert.notDeepEqual(a.poses,b.poses);
+ assert.deepEqual(a.quality,b.quality);assert.deepEqual(a.accepted,b.accepted);
+ assert.ok(Math.abs(M.deg(M.wrap(b.poses.at(-1)[2]-a.poses.at(-1)[2]))-16.8)<1e-8);
+});
+test('analytical background-only CFAR probability recovers design and both sides of the clutter step',()=>{
+ for(const exponent of [1,3,6]){
+  const design=10**(-exponent),uniform=M.cfar(exponent,false),edge=M.cfar(exponent,true);
+  assert.equal(uniform.noisePfa[9],null);
+  for(const p of uniform.noisePfa.slice(10,118))assert.ok(Math.abs(p/design-1)<1e-12);
+  assert.ok(edge.noisePfa[73]<design&&edge.noisePfa[74]>design);
+  assert.deepEqual(edge.noisePfa,M.cfar(exponent,true,15).noisePfa);
+  if(exponent===3)assert.ok(Math.abs(edge.noisePfa[74]-.017452088609765)<1e-12);
+ }
+});
+test('a change in moving-return probability preserves all existing movers and background residuals',()=>{
+ const a=M.velocity(4,1,.1),b=M.velocity(4,1,.45);
+ a.data.forEach((v,i)=>{if(v.moving||!b.data[i].moving)assert.deepEqual(v,b.data[i]);});
+});
+test('many-to-one point matches cannot determine rotation when all reference points coincide',()=>{
+ const pairs=M.associate([[0,0],[1,0],[0,1]],[[0,0]],[0,0,0]);
+ assert.equal(M.alignPairs(pairs),null);
+});
+test('the false-loop example can regain full Huber weight while truth error increases',()=>{
+ const m=M.makeMission(),edges=M.graphEdges(m,.15,true),loop=edges.at(-1);
+ let poses=m.poses;
+ assert.ok(M.edgeStats(poses,loop,true).weight<1);
+ for(let i=0;i<20;i++)poses=M.graphStep(poses,edges,true).poses;
+ assert.equal(M.edgeStats(poses,loop,true).weight,1);
+ assert.ok(M.graphCost(poses,edges,true)<M.graphCost(m.poses,edges,true));
+ assert.equal(rmse(m.poses,m.truth).toFixed(2),'1.56');
+ assert.equal(rmse(poses,m.truth).toFixed(2),'4.28');
 });

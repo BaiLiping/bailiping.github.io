@@ -45,7 +45,7 @@
         <div class="method-copy">
           <p class="method-kicker" id="method-kicker">GLOBAL SEARCH</p>
           <h2 id="method-title">Find consensus among outliers</h2>
-          <p id="method-copy">Each step proposes rigid transforms from compatible point pairs. The pose with the most geometric support survives.</p>
+          <p id="method-copy">Draw source pairs and test only those with a compatible target pair. Keep the pose with the most support.</p>
         </div>
 
         <section class="control-panel" id="panel-ransac" role="tabpanel" aria-labelledby="tab-ransac">
@@ -53,9 +53,9 @@
             <span>Scan outliers</span><output id="outlier-value" for="outlier-range">28%</output>
           </label>
           <input id="outlier-range" type="range" min="0" max="45" value="28" step="1">
-          <p class="microcopy">Step to test 36 pair hypotheses. Green points support the current best pose.</p>
+          <p class="microcopy">36 draws per step, 720 total. Short or incompatible pairs are skipped.</p>
           <div class="button-row">
-            <button class="button primary" id="ransac-step" type="button">Test 36</button>
+            <button class="button primary" id="ransac-step" type="button">Draw 36</button>
             <button class="button" id="ransac-run" type="button" aria-pressed="false">Run</button>
             <button class="icon-button" id="ransac-reset" type="button" title="Reset RANSAC" aria-label="Reset RANSAC">↺</button>
           </div>
@@ -89,9 +89,9 @@
         </section>
 
         <dl class="metrics" aria-label="Current result">
-          <div><dt id="metric-a-label">Hypotheses</dt><dd id="metric-a">0</dd></div>
-          <div><dt id="metric-b-label">Inliers</dt><dd id="metric-b">—</dd></div>
-          <div><dt>Pose θ / t</dt><dd id="metric-pose">0.0° / 0.00</dd></div>
+          <div><dt id="metric-a-label">Fits / draws</dt><dd id="metric-a">0</dd></div>
+          <div><dt id="metric-b-label">Support</dt><dd id="metric-b">—</dd></div>
+          <div><dt>Angle / shift error</dt><dd id="metric-pose">0.0° / 0.00</dd></div>
         </dl>
 
         <div class="legend" aria-label="Point cloud legend">
@@ -114,7 +114,7 @@
 
     <footer class="interactive-slide-footer">
       <p>2-D teaching model · SE(2) has 3 pose parameters; SE(3) has 6</p>
-      <p><span class="truth-swatch"></span>Dashed outline = hidden ground truth</p>
+      <p><span class="truth-swatch"></span>Dashed outline = simulated truth</p>
     </footer>
   </main>
 

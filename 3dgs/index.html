@@ -55,14 +55,11 @@
             <em>unpacked.</em>
           </h1>
           <p class="hero-deck reveal reveal-delay-2">
-            Calibrated photographs seed an explicit radiance field. Each iteration
-            projects the Gaussians, evaluates image error, propagates gradients, and
-            adapts the representation; later sections release the fixed camera pose
-            for SLAM.
+            Start with calibrated photos and a sparse point cloud. Project the Gaussians, measure image error and follow the gradients back to the scene. Then let the camera pose change too.
           </p>
           <div class="hero-actions reveal reveal-delay-3">
             <a class="button button-primary" href="#loop">
-              Run one iteration
+              Explore the loop
               <span aria-hidden="true">↓</span>
             </a>
             <a
@@ -102,7 +99,7 @@
           ><span>backprop</span><i>→</i><span>update</span><i>↺</i>
         </div>
         <p class="answer-strip-note">
-          Rendering uses <strong>splat rasterization</strong>, not ray marching.
+          Rendering uses <strong>splat rasterization</strong> with depth-ordered blending.
         </p>
       </section>
 
@@ -113,11 +110,9 @@
             <p class="eyebrow">Interactive training loop</p>
           </div>
           <div>
-            <h2 id="loop-title">One iteration,<br /><em>frame by frame.</em></h2>
+            <h2 id="loop-title">From setup to<br /><em>one iteration.</em></h2>
             <p>
-              The sequence follows one iteration in the paper and reference training
-              code, from fixed SfM calibration through rendering, loss evaluation,
-              backpropagation, and adaptive density control.
+              Steps 1–2 initialize the scene once. Steps 3–6 repeat for each sampled view. Step 7 shows periodic density control. The diagrams illustrate the algorithm, and the loss below is computed from the images in step 5.
             </p>
           </div>
         </div>
@@ -224,7 +219,7 @@
             </div>
             <div>
               <span>density phase</span>
-              <strong>iterations 500–15,000</strong>
+              <strong>every 100 steps, 600–14,900</strong>
             </div>
           </div>
         </div>
@@ -272,39 +267,49 @@
             </label>
 
             <button class="text-button" id="reset-lambda">Reset to the paper’s λ = 0.2</button>
+            <div class="sample-images">
+              <figure><canvas id="loss-target" width="96" height="96" aria-label="Synthetic target"></canvas><figcaption>Target</figcaption></figure>
+              <figure><canvas id="loss-render" width="96" height="96" aria-label="Approximate render"></canvas><figcaption>Render</figcaption></figure>
+              <figure><canvas id="loss-residual" width="96" height="96" aria-label="Mean absolute RGB error, bright at 0.5 or greater"></canvas><figcaption>Absolute error</figcaption></figure>
+            </div>
           </div>
 
           <div class="loss-meter-card">
             <div class="loss-meter-head">
               <div>
-                <span>example training view</span>
-                <strong>camera <i id="loss-camera">03</i></strong>
+                <label for="loss-view">Synthetic view</label>
+                <select id="loss-view">
+                  <option value="0">Camera 01</option><option value="1">Camera 02</option>
+                  <option value="2" selected>Camera 03</option><option value="3">Camera 04</option>
+                  <option value="4">Camera 05</option><option value="5">Camera 06</option>
+                </select>
               </div>
               <div class="total-loss">
                 <span>combined loss</span>
-                <strong id="total-loss">0.159</strong>
+                <strong id="total-loss" aria-live="polite">—</strong>
               </div>
             </div>
 
             <div class="meter-row">
               <div class="meter-label">
-                <span>mean absolute pixel error</span>
-                <strong id="l1-value">0.142</strong>
+                <span>Mean absolute RGB error</span>
+                <strong id="l1-value">—</strong>
               </div>
               <div class="meter-track"><i id="l1-meter"></i></div>
             </div>
             <div class="meter-row">
               <div class="meter-label">
                 <span>1 − local structural similarity</span>
-                <strong id="ssim-value">0.226</strong>
+                <strong id="ssim-value">—</strong>
               </div>
               <div class="meter-track"><i id="ssim-meter"></i></div>
             </div>
 
             <p class="code-note">
-              In the reference code, the paper’s D-SSIM contribution is evaluated as
-              <code>1 - ssim(render, target)</code>. Then <code>loss.backward()</code>
-              differentiates through the rasterizer.
+              The bars show each term’s share of the total after weighting. L1 contributes
+              <b id="l1-share"></b> and 1 − SSIM contributes <b id="ssim-share"></b>.
+              Both use the same 96 × 96 RGB images. SSIM uses an 11 × 11 Gaussian window with zero padding.
+              <a href="/gaussian-splatting-training/live/?lab=training">Train a scene with this loss →</a>
             </p>
           </div>
         </div>
@@ -322,8 +327,7 @@
             <span class="note-number">B</span>
             <h3>SSIM measures local structure.</h3>
             <p>
-              It compares local luminance, contrast, and structure. The paper uses
-              λ = 0.2, so L1 still carries 80% of the objective.
+              The coefficient 0.8 multiplies L1. Its share of the loss depends on the measured errors. The two gradient contributions can also point in different directions.
             </p>
           </article>
           <article>
@@ -417,7 +421,7 @@
           <p>
             <strong>The original method treats the SfM calibration as known input.</strong>
             The Gaussians move and change while the camera poses remain fixed.
-            <a href="#slam">Releasing the poses produces the transition to SLAM&nbsp;↓</a>
+            <a href="#slam">See how tracking adds unknown poses&nbsp;↓</a>
           </p>
         </div>
       </section>
@@ -479,17 +483,14 @@
             <p class="mini-label">Project covariance</p>
             <div class="equation-large">Σ′ = J W Σ Wᵀ Jᵀ</div>
             <p>
-              <code>W</code> is the view transform and <code>J</code> is the local Jacobian
-              of perspective projection. The upper-left 2 × 2 portion becomes the ellipse
-              footprint on screen.
+              <code>W</code> rotates world offsets into the camera frame. The 2 × 3 Jacobian <code>J</code> linearizes perspective at the center. This gives a 2 × 2 footprint covariance before screen filtering.
             </p>
           </article>
           <article>
             <p class="mini-label">Composite a pixel</p>
             <div class="equation-large">C = Σ cᵢ αᵢ ∏<sub>j&lt;i</sub>(1 − αⱼ)</div>
             <p>
-              Each splat’s opacity is its learned opacity times its 2D Gaussian value at
-              the pixel. Transmittance falls as nearer splats accumulate.
+              Here the background is black. Each pixel alpha combines learned opacity and the local footprint. For a colored background, add its color times the final transmittance.
             </p>
           </article>
         </div>
@@ -586,7 +587,7 @@
             <p class="eyebrow">From reconstruction to SLAM</p>
           </div>
           <div>
-            <h2 id="slam-title">Releasing the camera pose<br /><em>extends 3DGS to SLAM.</em></h2>
+            <h2 id="slam-title">How a Gaussian map<br /><em>supports tracking.</em></h2>
             <p>
               The differentiable renderer and image loss remain available, while the
               estimated state expands: an online system must recover each incoming
@@ -666,7 +667,7 @@
               <p class="mini-label" id="slam-kicker">ORIGINAL PAPER · OFFLINE</p>
               <h3 id="slam-stage-title">SfM supplies fixed camera calibration.</h3>
               <p id="slam-stage-body">
-                All calibrated views supervise one shared Gaussian scene. A training
+                All training views supervise one shared Gaussian scene. A training
                 iteration chooses a camera, but that camera is data—not a variable.
               </p>
               <code class="slam-equation" id="slam-equation">freeze {Tᵢ} · optimize 𝒢</code>
@@ -756,11 +757,9 @@
           <span>Model boundary</span>
           <p>
             <strong>§3.1–§3.5 assume synchronized clocks, but no compass.</strong>
-            The measurements are path length <em>L = cτ</em>, BS-side departure
-            <em>ψ</em>, and UE body-frame arrival <em>φ<sub>body</sub></em>. The global
-            arrival direction is therefore <em>φ<sub>body</sub> + θ</em>, with heading
-            <em>θ</em> kept inside the unknown state. §3.6 deliberately adds a stronger,
-            globally referenced displacement sensor for its rank test.
+            In these 2D examples the base station and path order are known. We check ideal specular paths on supporting lines, without occlusion or finite wall limits. The measurements are path length <em>L = cτ</em>, BS-side departure
+            <em>ψ</em>, and UE body-frame arrival <em>φ<sub>body</sub></em>. The direction from the receiver toward the last bounce is <em>φ<sub>body</sub> + θ</em>, with heading
+            <em>θ</em> unknown. Positive angles turn clockwise in the drawing. §3.6 is a separate two-reflection test with known normals and global displacement.
           </p>
         </div>
 
@@ -795,7 +794,7 @@
               <span>3.4</span><strong>Corridor ×2</strong><small>parallel walls</small>
             </button>
             <button class="radio-tab" role="tab" aria-selected="false" data-radio-case="4">
-              <span>3.5</span><strong>Corridor ×3</strong><small>path parity</small>
+              <span>3.5</span><strong>Corridor ×3</strong><small>shared wall</small>
             </button>
             <button class="radio-tab" role="tab" aria-selected="false" data-radio-case="5">
               <span>3.6</span><strong>Rank test</strong><small>global displacement</small>
@@ -826,7 +825,7 @@
             <aside class="radio-rail" aria-live="polite">
               <div class="radio-case-copy">
                 <p class="mini-label" id="radio-kicker">§3.1 · SINGLE BOUNCE</p>
-                <h3 id="radio-case-title">One path leaves a family, not a point.</h3>
+                <h3 id="radio-case-title">One path admits many poses.</h3>
                 <p id="radio-case-body">
                   The measured path length defines endpoint E on the departure ray. A
                   bounce position P and heading hypothesis rotate the body-frame AoA and
@@ -842,7 +841,7 @@
                   <output id="radio-heading-out">0°</output>
                 </label>
                 <input id="radio-heading" type="range" min="-180" max="180" step="1" value="0" />
-                <p id="radio-heading-hint">One hypothesis slice—not a heading measurement.</p>
+                <p id="radio-heading-hint">Adjust the trial heading independently of the measured angles.</p>
               </div>
 
               <div class="radio-control-group">
@@ -856,13 +855,15 @@
 
               <div class="radio-readout" aria-label="Current hypothesis readout">
                 <div><span>Slice</span><strong id="radio-slice-state">feasible</strong></div>
-                <div><span>Solution</span><strong id="radio-family-state">2D family</strong></div>
+                <div><span>Model</span><strong id="radio-family-state">2D family</strong></div>
                 <div><span>Constraint</span><strong id="radio-rank-state">rank deficient</strong></div>
               </div>
 
-              <button class="radio-sweep" id="radio-sweep" type="button" aria-pressed="false">
-                <span aria-hidden="true">▶</span> Sweep the surviving family
-              </button>
+              <p id="radio-result" class="radio-result"></p>
+              <div class="radio-actions">
+                <button class="radio-sweep" id="radio-sweep" type="button" aria-pressed="false">▶ Sweep hypotheses</button>
+                <button class="radio-sweep" id="radio-reset" type="button">Reset</button>
+              </div>
             </aside>
           </div>
 
@@ -929,9 +930,9 @@
         <cite>3D Gaussian Splatting for Real-Time Radiance Field Rendering</cite>,
         with extensions to visual and radio SLAM.
       </p>
-      <p>Built from the paper and official reference implementation.</p>
+      <p><a href="/slam/#gaussian-splatting">All Gaussian splatting projects</a></p>
     </footer>
 
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
   </body>
 </html>

@@ -40,9 +40,9 @@
     "unloadWhenHidden": true
   },
   {
-    "introSlide": "s-map",
+    "introSlide": "s-map-incidence-points",
     "slide": "s-map-incidence-points-live",
-    "slideIndex": 9,
+    "slideIndex": 10,
     "inline": true,
     "layout": "region",
     "bounds": {
@@ -62,7 +62,7 @@
   {
     "introSlide": "s-pose",
     "slide": "s-pose-live",
-    "slideIndex": 11,
+    "slideIndex": 12,
     "inline": true,
     "layout": "region",
     "bounds": {
@@ -80,12 +80,12 @@
     "unloadWhenHidden": true
   },
   {
-    "introSlide": "s-pose",
+    "introSlide": "s-wall-graphslam-3d",
     "slide": "s-wall-graphslam-3d-live",
     "src": "./live/wall-map/?embed=region",
     "source": "./live/wall-map/",
     "title": "Section 04 · 3D finite-wall radio GraphSLAM map build",
-    "slideIndex": 12,
+    "slideIndex": 14,
     "inline": true,
     "layout": "region",
     "bounds": {

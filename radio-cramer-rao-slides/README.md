@@ -2,7 +2,7 @@
 
 Public presentation: <https://bailiping.com/radio-cramer-rao-slides/>.
 
-Updated September 29, 2026: **40 slides and six embedded experiments**. The active acquisition is now analog beam sweeping at both the BS and UE, with one OFDM pilot symbol per tested beam pair.
+Updated December 26, 2026: **40 slides and six embedded experiments**. The active acquisition is now analog beam sweeping at both the BS and UE, with one OFDM pilot symbol per tested beam pair.
 
 - [Current analog beam-sweep calculator](https://bailiping.com/radio-cramer-rao-slides/analog/)
 - [Acquisition setup](https://bailiping.com/radio-cramer-rao-slides/#project-setup)
@@ -38,7 +38,16 @@ The path is isolated, static and far field. The sweep retains complex I/Q and as
 
 The full schedule can be compared with one fixed pair, a BS-only sweep, or a UE-only sweep. Partial-sweep examples freeze a strongest beam at the true evaluation point. They do not simulate adaptive beam selection or charge its search overhead.
 
-The analog weights have unit norm and array steering entries have unit magnitude. Pilot power per tone is P/K. For spatially white pre-combining noise, the combined complex variance is sigma-squared = N0 delta-f, with N0 = 10^((-174 + NF - 30)/10) W/Hz. At the default tone grid and NF=9 dB, sigma-squared is 3.8330638305071264e-15 W. Do not divide this by 32 beams or 3,200 pairs, and do not multiply antenna gains into responses that already include them. Increasing beam density at fixed power increases both duration and transmitted energy; it is not a fixed-energy comparison.
+The analog weights have unit norm and array steering entries have unit magnitude. Pilot power per tone is P/K. For spatially white pre-combining noise, the combined complex variance is sigma-squared = N0 delta-f, with N0 = 10^((-174 + NF - 30)/10) W/Hz. At the default tone grid and NF=9 dB, sigma-squared is 3.8330638305071264e-15 W. Do not divide this by 32 beams or 3,200 pairs, and do not multiply antenna gains into responses that already include them. At fixed power, additional beams extend the sweep and increase its energy.
+The fixed-energy option sets conducted power to energy divided by useful
+sweep time. The 26.4 mJ default matches 30 dBm on the full schedule.
+Short schedules may require impractically high power in this comparison.
+The calculator includes no power cap. The export includes actual power and energy.
+
+The centered rectangular beam responses are real by symmetry. Before Fisher
+normalization, the calculator suppresses floating-point remnants at exact
+nulls and zero angular derivatives. Where all beams null the signal, the
+joint gain model is nonregular and the display withholds precision bounds.
 
 ## Unknown channel and clock
 
@@ -82,3 +91,15 @@ The analog numerical regression compares all FIM entries with independent raw-I/
 Supporting manufacturer technical note, not a research paper: Texas Instruments, *Signal Chain Noise Figure Analysis*, SLAA652. <https://www.ti.com/lit/pdf/slaa652>.
 
 The 100-by-32 sweep is the configured experiment; it is not attributed to a reference paper. Slide-footer references and the reference-slide paper titles/URLs use native Bento links, so the renderer does not strip their navigation.
+
+### Static lab previews
+
+After a change to the embedded view, serve the repository on loopback,
+run the [radio preview capture](../mpc-detection-to-bounce-count-slides/tests/capture-radio-fallbacks.mjs),
+then rebuild the affected deck. The script captures each radio lab in a
+fresh Chrome context using the exact embedded viewport and a 2× pixel ratio.
+Set `BAILIPING_PLAYWRIGHT_MODULE` to an external Playwright module if needed.
+
+```sh
+RADIO_TEST_URL=http://127.0.0.1:8765 node mpc-detection-to-bounce-count-slides/tests/capture-radio-fallbacks.mjs
+```

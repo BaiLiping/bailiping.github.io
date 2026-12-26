@@ -45,3 +45,9 @@ Bento owns slide identity, navigation, notes, scaling, overview, and printing. E
 ## Scientific scope
 
 The examples are original deterministic teaching models, not reproduced paper datasets or timing benchmarks. Spatial demos are planar where labeled; the surrounding derivations explain the full SO(3)/SE(3) conventions. The GP demo includes states at every observation time so that its asynchronous likelihood and conditional query distribution are exact for the stated linear SDE. It uses small dense matrix solves to expose the mathematics, not to claim a sparse implementation or fewer support states than observations. Lie-group GP construction is explained separately and is not claimed to be implemented by the scalar lab.
+
+The pose experiment now draws the split and matrix-blended rotation blocks
+in separate unit circles. The GP experiment checks each selected position
+mean and variance against kernel conditioning and reports the extra variance
+of a new noisy observation. The process-density label follows the prior's
+physical units. At linear-spline knots the displayed slope is one-sided.

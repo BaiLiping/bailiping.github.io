@@ -3004,3 +3004,22 @@ footer {
     animation-iteration-count: 1 !important;
   }
 }
+
+.mirror-label{fill:#c5bbff;font:15px var(--mono)}
+.metric-grid .sensitivity{background:rgba(101,215,227,.09)}
+.sensitivity dd,.check-line strong,.derivative-check output{color:var(--cyan)}
+.derivative-check{margin-top:20px}
+.derivative-check label,.check-line{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.81rem}
+.derivative-check p{font-size:.77rem;line-height:1.55;color:#b8cbc7}
+.check-line{margin-top:10px}
+.check-line strong,.derivative-check output{font-family:var(--mono)}
+.band-experiment{margin:18px 4px 4px}
+.band-experiment h3{margin:0;font:1.4rem var(--serif)}
+.band-experiment p{margin:8px 0 14px;font-size:.88rem;line-height:1.55;color:#41505e}
+.band-values{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.band-values small,.band-values strong{display:block}
+.band-values strong{margin-top:5px;font:700 1rem var(--mono);color:#006d71}
+.band-values button{border:1px solid #006d71;padding:10px;border-radius:6px;color:#04585b;background:transparent;cursor:pointer;font:600 .75rem var(--mono)}
+.band-values button:hover{background:#d6e8df}
+.strip-line{stroke:#008488;stroke-width:3;stroke-dasharray:6 5;fill:none}
+#stripDot{fill:#008488;stroke:white;stroke-width:2}

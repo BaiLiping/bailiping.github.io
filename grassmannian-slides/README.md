@@ -45,3 +45,14 @@ The real manifold is denoted Gr(k,n) with k first. The handbook reverses those
 arguments. Geodesic distance uses the canonical horizontal Frobenius metric;
 projector distance includes 1/√2. Complex analogues are discussed but not used in
 the numerical laboratories. Numerical source and tests live in `../grassmannian/`.
+
+The builder also emits `../grassmannian/lab-bundle.js` from the four lab
+modules. Rebuild after changing them. The deferred script allows the embedded
+labs to load on a static host inside an opaque sandbox.
+
+Moving the first source anchor by 2 m slides it along its own infinite line.
+The raw embedding of the line is unchanged. The ordered pair descriptor can
+change because the origin used to embed its second member has moved.
+At the defaults this lowers the density from 6 to 5.572 with all six matches
+retained. Principal angles use both projection and residual norms in atan2 to
+retain precision near zero.

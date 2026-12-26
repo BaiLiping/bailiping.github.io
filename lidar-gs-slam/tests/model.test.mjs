@@ -4,7 +4,7 @@ import {
   sampleCovariance, symmetricEigen3, dot, geometryFeatures, covarianceLab,
   initialScales, trackingWeights, makeTrackingScene, trackingObjective,
   trackingStep, TrackingLab, controlScores, makeBudgetScene, manageBudget,
-  contains, ellipseBoundary
+  contains, ellipseBoundary, sensingConfidence
 } from '../live/model.mjs';
 
 const near = (a, b, epsilon = 1e-9) => assert.ok(Math.abs(a - b) <= epsilon, `${a} differs from ${b}`);
@@ -47,6 +47,31 @@ test('paper geometry weights favour near-round in-plane scales and remain capped
   near(w[0].weight, 10); near(w[1].weight, 1/.501); near(w[2].weight, 1/1.001);
   assert.deepEqual(trackingWeights([{scales:[1,1]}, {scales:[5,1]}], false).map(x=>x.weight), [1,1]);
   assert.ok(trackingWeights([{scales:[2,1]}, {scales:[2,1]}]).every(x => x.weight === 10 && Number.isFinite(x.normalized)));
+});
+test('the confidence readout follows incidence and range, with geometry unchanged by incidence',()=>{
+  const base=covarianceLab(),grazing=covarianceLab({incidence:90}),far=covarianceLab({range:50});
+  assert.deepEqual(base.diskScales,grazing.diskScales);
+  assert.deepEqual(base.eigen,far.eigen);
+  assert.ok(base.reliability.confidence>far.reliability.confidence);
+  near(grazing.reliability.confidence,0);near(grazing.reliability.opacity,.1);
+  near(base.reliability.trackability,base.reliability.confidence*base.reliability.opacity);
+  near(sensingConfidence(50,0).rangeFactor,Math.exp(-1));
+  assert.equal(base.reliability.confidence.toFixed(3),'0.803');
+  assert.equal(far.reliability.confidence.toFixed(3),'0.313');
+});
+test('paper and release normalization keep identical observations but select different weights',()=>{
+  const patches=[{scales:[1,1]},{scales:[4,1]},{scales:[7,1]}];
+  const paper=trackingWeights(patches),code=trackingWeights(patches,true,.001,'release');
+  near(paper[1].normalized,.5);near(code[1].normalized,1);near(code[2].normalized,1);
+  const a=new TrackingLab().solve(),b=new TrackingLab({normalization:'release'}).solve();
+  assert.deepEqual(a.scene.points,b.scene.points);
+  assert.equal((100*a.error.translation).toFixed(1),'4.0');
+  assert.equal((100*b.error.translation).toFixed(1),'3.0');
+  assert.equal((100*new TrackingLab({weighted:false}).solve().error.translation).toFixed(1),'18.3');
+  for(const state of [a,b]){
+    assert.ok(state.converged&&!state.stalled);
+    near(state.trace.at(-1),trackingObjective(state.scene,state.pose,true));
+  }
 });
 
 test('a noiseless fixed-correspondence problem recovers the true SE(2) pose', () => {
@@ -117,4 +142,8 @@ test('budget comparisons restart from an immutable map and preserve count identi
   assert.equal(JSON.stringify(scene),snapshot);assert.deepEqual(full,manageBudget(scene));
   assert.ok(full.coverage>=0&&full.coverage<=1);
   assert.deepEqual(baseline.gaussians.map(g=>g.id),scene.gaussians.map(g=>g.id));
+  assert.equal(full.meanCount.toFixed(2),'3.02');
+  assert.equal(full.beforeMeanCount.toFixed(2),'1.83');
+  near(full.beforeMeanCount,baseline.meanCount);
+  near(full.coverage,1);near(full.beforeCoverage,1);
 });

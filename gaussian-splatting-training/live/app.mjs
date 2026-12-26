@@ -1,5 +1,5 @@
 import {
-  createTraining, evaluateTraining, stepTraining, inspectPixel,
+  createTraining, evaluateTraining, stepTraining, inspectPixel, opacityPath,
   createMultiView, evaluateMultiView, stepMultiView,
 } from './model.mjs';
 
@@ -140,6 +140,17 @@ function renderPixel() {
   $('pixel-target').textContent=rgb(p.target);
   const offset=3*(p.y*training.size+p.x);
   $('pixel-gradient').textContent=Array.from(trainingResult.pixelGradient.slice(offset,offset+3)).map(v=>(v>=0?'+':'')+v.toExponential(2)).join(', ');
+  const path=opacityPath(trainingResult,p.x,p.y,Number($('gradient-layer').value));
+  for (const key of ['l1','ssim','selected','other','full']) {
+    const value=path[key];
+    $('path-'+key).textContent=(value>0?'+':'')+value.toExponential(3);
+  }
+  const effect=path.full===0?'The full derivative vanishes here.':
+    'A small gradient descent step would '+(path.full>0?'lower':'raise')+' this splat’s opacity.';
+  const agreement=path.selected*path.full<0?' This pixel alone points the other way.':'';
+  $('path-meaning').textContent=effect+agreement+($('train-opacity').checked?
+    ' Adam also uses past gradients.':' Opacity is currently frozen, so the optimizer holds it fixed.');
+
 }
 
 function renderTraining() {
@@ -341,6 +352,7 @@ $('train-reset').addEventListener('click',resetTraining);
 $('view-reset').addEventListener('click',resetMultiView);
 $('lambda').addEventListener('input',changeLambda);
 $('paper-weight').addEventListener('click',()=>{$('lambda').value=.2;changeLambda();});
+$('gradient-layer').addEventListener('change',renderPixel);
 $('footprints').addEventListener('change',renderTraining);
 for(const group of allGroups)$('train-'+group).addEventListener('change',()=>{
   stop();objectiveAnchor={iteration:training.iteration,loss:trainingResult.loss};

@@ -79,14 +79,14 @@ button:focus-visible,.pill:focus-visible{outline:2px solid var(--accent);outline
 </header>
 
 <div class="wrap">
-  <div class="eyebrow"><span class="spark">✳</span> Visual SLAM · the whole process</div>
+  <div class="eyebrow"><span class="spark">✳</span> Visual SLAM · a simulated revisit</div>
   <h1>One loop of SLAM</h1>
-  <p class="premise">A robot drives one lap around a room it has never seen, building its map and estimating its own position at the same time — each from the other. Step through the lap to watch frame-to-frame registration, tracking, drift, loop closure, and the two repairs that follow. The small nonlinear optimizations run live in your browser.</p>
+  <p class="premise">A robot drives one lap around a room it has never seen, building its map and estimating its own position at the same time — each from the other. Step through the lap to watch frame registration, tracking, drift, loop closure and two stages of refinement. The small nonlinear optimizations run live in your browser.</p>
   <p class="source-note">Further reading: <a href="https://arxiv.org/abs/1502.00956" target="_blank" rel="noopener">ORB-SLAM</a> · <a href="https://arxiv.org/abs/2007.11898" target="_blank" rel="noopener">ORB-SLAM3</a> · <a href="https://github.com/UZ-SLAMLab/ORB_SLAM3" target="_blank" rel="noopener">official implementation</a> · visual inspiration: <a href="https://x.com/sincethestudy/status/2074687971618591181?s=20" target="_blank" rel="noopener">@sincethestudy</a></p>
-  <div class="scope-note"><strong>Scope of the demo.</strong> The pinhole reprojection residuals, keyframe window, pose graph, and dense finite-difference Levenberg–Marquardt solves are genuine. The front end is deliberately easier than visual SLAM: the registration inset receives metric planar landmark coordinates with known IDs, and loop detection plus its relative transform are supplied from the simulated truth. It therefore teaches the optimization structure, not a deployable camera front end.</div>
+  <div class="scope-note"><strong>Scope of the demo.</strong> The simulator provides landmark IDs, biased odometry, ideal keyframe pixels and a verified loop transform. The planar registration inset is a separate example. The browser fits one camera to its map, refines a local window, solves a pose graph and then adjusts keyframes and landmarks together.</div>
 
   <div class="card">
-    <canvas id="pW" width="640" height="360"></canvas>
+    <canvas id="pW" width="640" height="360" aria-label="Estimated camera path, keyframes and map. Drag to rotate the view."></canvas>
   </div>
 
   <div class="card" style="margin-top:10px">
@@ -117,13 +117,13 @@ button:focus-visible,.pill:focus-visible{outline:2px solid var(--accent);outline
     <span>frames <b id="sF">0</b></span>
     <span>keyframes <b id="sK">0</b></span>
     <span>landmarks <b id="sL">0</b></span>
-    <span>reprojection error <b id="sE">–</b></span>
-    <span>true drift <b id="sD">?</b></span>
+    <span>keyframe reprojection RMS <b id="sE">–</b></span>
+    <span>mean keyframe position error <b id="sD">?</b></span>
   </div>
 
   <div class="explain">
     <h2>What this is</h2>
-    <p>This is the third piece of a series. The first taught <strong>PnP</strong> — freeze the map, move one camera until its view matches. The second taught <strong>bundle adjustment</strong> — adjust camera poses and landmarks jointly to reduce reprojection error. This page combines those ideas with keyframes, local refinement, loop constraints, pose-graph correction, and a final joint refinement.</p>
+    <p>This is the third piece of a series. In a <strong>perspective-n-point (PnP)</strong> fit, hold known 3D points fixed and solve for one camera pose. In <a href="/graph-slam/#bundle-adjustment"><strong>bundle adjustment</strong></a>, adjust camera poses and landmarks together to reduce image residuals. This page combines those ideas with keyframes, local refinement, loop constraints, pose-graph correction, and a final joint refinement.</p>
     <p>Step 2 estimates a planar relative motion by aligning consecutive metric landmark constellations with known correspondences. That is closer to <a href="/frame-registration/" style="color:var(--accent)">range-scan registration</a> than monocular visual odometry, which must infer motion and scene geometry from image features and has scale and observability issues. Reprojection error is one useful internal residual, not the only measurement or quality signal available to a robot. It can stay small while the trajectory drifts because camera poses and map points can deform together; revisiting old visual information adds a long-range constraint that exposes this inconsistency.</p>
     <p>Systems in the ORB-SLAM family separate tracking, local mapping, and loop closing, and use sparse nonlinear optimization. This page uses dense numerical Jacobians and also adds didactic relative-pose factors, an oracle loop transform, and pose priors in its final solve. Those choices make the sequence easy to see, but the exact factors and scheduling are implementation choices rather than a universal SLAM recipe.</p>
   </div>
@@ -147,7 +147,7 @@ const mv=(M,v)=>[dot(M[0],v),dot(M[1],v),dot(M[2],v)];
 const mT=M=>[[M[0][0],M[1][0],M[2][0]],[M[0][1],M[1][1],M[2][1]],[M[0][2],M[1][2],M[2][2]]];
 const mm=(A,B)=>{const C=[[0,0,0],[0,0,0],[0,0,0]];for(let i=0;i<3;i++)for(let j=0;j<3;j++)C[i][j]=A[i][0]*B[0][j]+A[i][1]*B[1][j]+A[i][2]*B[2][j];return C;};
 function rod(w){const th=len(w);if(th<1e-12)return[[1,0,0],[0,1,0],[0,0,1]];const k=scl(w,1/th),c=Math.cos(th),s=Math.sin(th),v=1-c,x=k[0],y=k[1],z=k[2];return[[c+x*x*v,x*y*v-z*s,x*z*v+y*s],[y*x*v+z*s,c+y*y*v,y*z*v-x*s],[z*x*v-y*s,z*y*v+x*s,c+z*z*v]];}
-function rotLog(R){let tr=(R[0][0]+R[1][1]+R[2][2]-1)/2;tr=Math.min(1,Math.max(-1,tr));const th=Math.acos(tr);if(th<1e-6)return[0,0,0];const s=2*Math.sin(th);return[(R[2][1]-R[1][2])/s*th,(R[0][2]-R[2][0])/s*th,(R[1][0]-R[0][1])/s*th];}
+function rotLog(R){let tr=(R[0][0]+R[1][1]+R[2][2]-1)/2;tr=Math.min(1,Math.max(-1,tr));const th=Math.acos(tr);if(th<1e-6)return[(R[2][1]-R[1][2])/2,(R[0][2]-R[2][0])/2,(R[1][0]-R[0][1])/2];const s=2*Math.sin(th);return[(R[2][1]-R[1][2])/s*th,(R[0][2]-R[2][0])/s*th,(R[1][0]-R[0][1])/s*th];}
 const compose=(a,b)=>({R:mm(a.R,b.R),t:add(mv(a.R,b.t),a.t)});
 const invP=p=>({R:mT(p.R),t:scl(mv(mT(p.R),p.t),-1)});
 const camC=p=>scl(mv(mT(p.R),p.t),-1);
@@ -247,6 +247,30 @@ nShown++;bornUpTo(nShown);},RM?18:95);}
 function finishBusy(){if(animT!==null){clearInterval(animT);animT=null;const a=activeDrive;activeDrive=null;
 if(a){nShown=a.t;bornUpTo(nShown);a.d&&a.d();}}
 if(solveT!==null&&activeSolve)activeSolve.fin();}
+// One motion-only refinement with the previously initialized map fixed.
+// Keep this frame outside the keyframe optimizer so its before/after score
+// measures just the PnP fit and never changes the odometry sequence.
+let trackingResult='';
+function fitTrackedFrame(i){
+  const obs=[];
+  for(let j=0;j<NLM;j++)if(firstSeen[j]<i&&visible(trueF[i],truePts[j])){
+    const [u,v]=projP(trueF[i],truePts[j]);obs.push({j,u,v});
+  }
+  if(obs.length<4){
+    trackingResult='Fewer than four tracked points. This example keeps the odometry prediction.';
+    return;
+  }
+  const pose=estF[i];
+  const residual=()=>obs.flatMap(({j,u,v})=>{
+    const pix=projP(pose,estPts[j]);
+    return [pix[0]-u,pix[1]-v];
+  });
+  const rms=()=>Math.sqrt(cost(residual())/obs.length).toFixed(2);
+  const initial=rms();
+  const lm=makeLM(6,residual,(k,e)=>perturbPose(pose,k,e),(d,s)=>applyPoseDelta(pose,d,0,s));
+  for(let k=0;k<20;k++)if(lm.step().done)break;
+  trackingResult='Frame '+i+' · '+obs.length+' known points · image RMS '+initial+' → '+rms()+' px.';
+}
 function runLocalBA(done){const maxK=shownMaxK();const freeK=[];for(let k=Math.max(1,maxK-2);k<=maxK;k++)freeK.push(k);
 const rim=freeK[0]-1;
 const cnt=new Array(NLM).fill(0);
@@ -310,14 +334,14 @@ for(let k=0;k<n;k++){const x0=cur[k][0]-ax,y0=cur[k][1]-ay,x1=prev[k][0]-bx,y1=p
 Sc+=x0*x1+y0*y1;Ss+=x0*y1-y0*x1;}
 const th=Math.atan2(Ss,Sc),c=Math.cos(th),s=Math.sin(th);
 return{th:th,tx:bx-(c*ax-s*ay),ty:by-(s*ax+c*ay)};}
-function rmsAt(ui,T){let se=0;
+function rmsAt(ui,T){if(!ui.mCur.length)return null;let se=0;
 for(let k=0;k<ui.mCur.length;k++){const p=applyT(T,ui.mCur[k]),q=ui.mPrev[k];
 se+=(p[0]-q[0])*(p[0]-q[0])+(p[1]-q[1])*(p[1]-q[1]);}
 return Math.sqrt(se/ui.mCur.length);}
 function newScanPair(){const a=nShown-1;nShown++;bornUpTo(nShown);const b=nShown-1;
 const A=frameDets(a),B=frameDets(b),mPrev=[],mCur=[];
 for(let k=0;k<B.ids.length;k++){const q=A.ids.indexOf(B.ids[k]);if(q<0)continue;mPrev.push(A.pts[q]);mCur.push(B.pts[k]);}
-scanUI={a:a,b:b,prevAll:A.pts,curAll:B.pts,mPrev:mPrev,mCur:mCur,fit:kabsch(mCur,mPrev),T:{th:0,tx:0,ty:0},u:0,done:false,tru:trueRel(a,b)};
+scanUI={a:a,b:b,prevAll:A.pts,curAll:B.pts,mPrev:mPrev,mCur:mCur,fit:mCur.length>=2?kabsch(mCur,mPrev):{th:0,tx:0,ty:0},T:{th:0,tx:0,ty:0},u:0,done:false,tru:trueRel(a,b)};
 scanUI.rms=rmsAt(scanUI,scanUI.T);}
 function lockScan(ui){ui.T=ui.fit;ui.u=1;ui.done=true;ui.rms=rmsAt(ui,ui.T);}
 function scanInsetFinal(){if(nShown<2)return;const keep=nShown;nShown--;newScanPair();lockScan(scanUI);nShown=keep;}
@@ -361,7 +385,8 @@ ctx.fillStyle=ACCENT;ctx.beginPath();ctx.arc(MX(c1),MY(c1),2.6,0,7);ctx.fill();
 ctx.font='10px ui-monospace,SFMono-Regular,Menlo,monospace';
 ctx.fillStyle=INKC;
 ctx.fillText('detections · frame '+ui.a+' (blue) vs '+ui.b+' (orange)',PX+10,PY+16);
-ctx.fillText(ui.mCur.length+' landmarks matched by appearance',PX+10,PY+28);
+ctx.fillText(ui.mCur.length+' points with shared IDs',PX+10,PY+28);
+if(ui.mCur.length<2){ctx.fillText('Need two shared points to fit',PX+10,PY+PH2-10);return;}
 if(!ui.done){ctx.fillStyle=ACCENT;ctx.fillText('least-squares fit sliding · residual '+ui.rms.toFixed(3),PX+10,PY+PH2-10);}
 else{const dw=ui.T.th-ui.tru.th,dth=Math.abs(((dw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)*180/Math.PI;
 const dt=Math.hypot(ui.T.tx-ui.tru.tx,ui.T.ty-ui.tru.ty);
@@ -372,7 +397,7 @@ const FGW=640,FGH=150,FGX0=34,FGX1=FGW-26,FGYP=108,FGYL=26;
 function fit2(cv,LW,LH){const dpr=window.devicePixelRatio||1,w=cv.clientWidth||LW,W=Math.round(w*dpr),H=Math.round(w*LH/LW*dpr);
 if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}const ctx=cv.getContext('2d');ctx.setTransform(W/LW,0,0,W/LW,0,0);return ctx;}
 const xF=i=>FGX0+i/(NF-1)*(FGX1-FGX0);
-/* landmarks laid out in birth order, so observation edges stay local and only the loop factor spans the graph */
+/* Birth order makes long observation tracks across the revisit visible. */
 function lmRank(){const idx=[];for(let j=0;j<NLM;j++)idx.push(j);
 idx.sort((a,b)=>firstSeen[a]-firstSeen[b]||a-b);
 const r=new Array(NLM);idx.forEach((j,q)=>r[j]=q);return r;}
@@ -429,23 +454,23 @@ ctx.font='9.5px ui-monospace,SFMono-Regular,Menlo,monospace';ctx.fillStyle='#9C9
 ctx.fillText('landmarks',FGX0-28,FGYL-11);
 ctx.fillText('poses',FGX0-28,FGYP+16);}
 const FGN=[
-'The factor graph so far: one pose, bolted down by a prior factor (ink square), and the first landmarks hanging off it by observation factors.',
-'The demo’s metric planar registration forges the odometry factors (orange squares) that chain each new pose to the last — the only glue the trajectory has so far.',
-'Tracking hangs each new frame off the chain by its observation factors, but only the newest pose (haloed) is free — the map and the past stay frozen.',
-'Local BA unfreezes the recent window — haloed poses and their landmarks adjust together — while the rim and everything older stays bolted.',
-'The chain keeps growing around the lap. Notice every factor is local: nothing yet ties the far ends of the graph to each other.',
-'The supplied loop closure adds one long-range factor (red, dashed) tying the newest pose back to the start — the first edge that spans the whole graph.',
-'Pose graph: the landmarks are set aside and only the pose chain (all haloed, free) argues with the odometry and loop factors — cheap, and everywhere at once.',
-'Global BA: every pose and landmark unfreezes except the two ink anchors, and every factor in the graph votes at once.'];
+'Ink squares mark the fixed first camera and one reference landmark. Blue lines join camera observations to map points.',
+'Orange squares represent motion constraints. The inset demonstrates how a planar scan match can estimate relative motion.',
+'The halo marks the current camera. At frame 19 the solver changes that camera alone. The keyframe RMS below excludes it.',
+'The halo marks the three recent keyframes and the eligible landmarks they observe. Earlier keyframes stay fixed.',
+'Long blue lines appear when an early landmark is visible again. Its identity is supplied by the simulator.',
+'The dashed red factor directly relates the first and last keyframes. Circled points are visible again near the start.',
+'The pose graph uses relative-motion factors and the supplied loop. The first keyframe stays fixed.',
+'The joint solve includes image observations, relative poses, a loop and pose priors. Ink squares stay fixed.'];
 const STEPS=[
-{t:'An empty map',n:'Start driving',b:'The robot wakes up knowing nothing — no map, no position. Its first pose is <strong>bolted at the origin</strong> (someone has to be) and the first landmarks it sees, born from that pose, become the map\u2019s first entries. The ink square is the anchor landmark. From here on, everything is estimation built on estimation.'},
-{t:'Metric registration \u2014 a motion prior',n:'Track against the map',b:'Before map-based tracking, the demo needs a motion guess. Consecutive frames receive noisy <strong>metric, top-down landmark coordinates with known IDs</strong>; a planar least-squares rigid fit aligns the orange constellation to the blue one. Its transform becomes the relative-motion factor used later. This is a compact scan-registration surrogate, not motion recovered from monocular pixels, and its repeated noise creates the lap\u2019s drift.'},
-{t:'Tracking — where am I?',n:'Run local BA',b:'Every frame runs the smallest possible fix: <strong>freeze the map, move one camera</strong> until its view matches — motion-only BA, the PnP game. Most frames are disposable dots: computed, used, forgotten. Every few frames one is promoted to a keyframe, and new landmarks are triangulated — each born carrying the robot\u2019s current position error, invisibly.'},
-{t:'Local BA — tidy the neighborhood',n:'Keep driving',b:'The recent keyframes and their landmarks (haloed) unfreeze and adjust together; the rim behind them stays bolted. Watch the reprojection error drop. But notice what cannot change: local BA makes the neighborhood agree <strong>with a rim that is already wrong</strong>. It tidies; it cannot see the warp.'},
-{t:'Drift — wrong together',n:'Close the loop',b:'The lap continues and error compounds silently. Nothing looks wrong — the reprojection error stays small, because the map inherited the same errors the robot has. They are <strong>wrong together</strong>, which is fine for not hitting furniture. True drift is unknowable to the robot; the stat below honestly reads ?.'},
-{t:'Loop closure — drift becomes visible',n:'Optimize pose graph',b:'The robot returns to the start. In a production system, place recognition must propose and geometrically verify this loop; here the correct loop and relative transform are supplied by the simulator. The new constraint disagrees with accumulated odometry by <strong id="gapN"></strong>, revealing drift that local residuals did not expose.'},
-{t:'Pose graph — snap the loop shut',n:'Run global BA',b:'A fast optimization over <strong>poses only</strong> — landmarks and ordinary frames just ride along with their keyframes. One trustworthy loop constraint gets spread backward around the entire trajectory in a blink. This is the cheap correction: roughly right, everywhere, immediately.'},
-{t:'Joint refinement — reconcile the map',n:'Start over',b:'All keyframe poses and well-observed landmarks except the gauge anchors are refined using reprojection residuals plus the demo\u2019s relative-pose, loop, and pose-prior factors. Ground truth then appears <strong>only as an evaluation overlay</strong>. Agreement with it is not guaranteed by low reprojection error alone; gauge choice, noise, model error, and ambiguous geometry still matter.'}];
+{t:'Set a reference frame',n:'Start driving',b:'Fix the first camera at its simulated pose. The map starts with the points it sees. The simulator perturbs each 3D point in the first camera that sees it, then places it using the estimated camera pose. One reference point also stays fixed.'},
+{t:'Planar registration',n:'Track against the map',b:'The inset aligns consecutive <strong>metric landmark observations with known IDs</strong>. It minimizes squared distances between matched points. Compare the residual with the motion error. The main 3D lap uses separate simulated odometry with a small heading bias.'},
+{t:'Track one camera',n:'Run local BA',b:'The camera follows the odometry prediction. At frame 19, hold the map fixed and adjust just that camera to fit the image coordinates of previously seen points. The resulting image RMS measures this one frame. <strong id="trackFit"></strong>'},
+{t:'Refine a local window',n:'Keep driving',b:'Jointly adjust the last three keyframes and landmarks they observe at least twice across the available keyframes. Older cameras remain fixed. The solver uses image residuals and weak relative-pose constraints, so a lower local cost can coexist with drift elsewhere.'},
+{t:'Compare drift with image error',n:'Close the loop',b:'Biased odometry accumulates error. Newly initialized points can still fit recent images because they share the camera error. Reobserving early landmarks exposes this mismatch. The displayed RMS combines all available keyframe observations. It can rise sharply on this revisit.'},
+{t:'Add a verified revisit',n:'Optimize pose graph',b:'The robot returns near its start. The last camera has a different position and heading from the first. The simulator supplies their true relative transform. The predicted and measured return positions differ by <strong id="gapN"></strong>.'},
+{t:'Correct the pose graph',n:'Run global BA',b:'The solver adjusts the keyframe poses to balance the loop constraint against the current relative motions. The landmarks and other cameras move with their reference keyframes. Reprojection error can rise because this step does not use pixel residuals.'},
+{t:'Refine poses and landmarks',n:'Start over',b:'Adjust all free keyframes and well-observed landmarks using pixels, relative-pose factors, the supplied loop and pose priors. The overlay reveals the simulated truth. Compare the RMS pixel error with the mean distance between estimated and true keyframe centres in scene units.'}];
 let endStates=[];
 function deepState(){return{estF:estF.map(clone),estPts:estPts.map(p=>p.slice()),nShown:nShown,revealed:revealed};}
 function restore(s){estF=s.estF.map(clone);estPts=s.estPts.map(p=>p.slice());nShown=s.nShown;revealed=s.revealed;bornUpTo(nShown);loopGapEnds=null;windowHalo=null;scanUI=null;syncDisp();}
@@ -453,15 +478,19 @@ function showGap(){const g=len(sub(camC(estF[NF-1]),camC(trueF[NF-1])));
 loopGapEnds=[camC(estF[NF-1]),camC(trueF[NF-1])];
 const el=document.getElementById('gapN');if(el)el.textContent=g.toFixed(2)+' units';}
 function setCaption(){$('cTitle').innerHTML='Step '+(step+1)+' of '+STEPS.length+' <span>· '+STEPS[step].t+'</span>';$('cBody').innerHTML=STEPS[step].b;
-document.querySelectorAll('.pill').forEach((p,i)=>p.classList.toggle('on',i===step));
+if($('trackFit'))$('trackFit').textContent=trackingResult;
+document.querySelectorAll('.pill').forEach((p,i)=>{
+  p.classList.toggle('on',i===step);p.disabled=i>step&&!endStates[i];
+  p.setAttribute('aria-current',i===step?'step':'false');
+});
 $('bNext').textContent=STEPS[step].n;$('bBack').disabled=step===0;$('fgNote').textContent=FGN[step];}
 function busy(){return animT!==null||solveT!==null;}
 function save(s){endStates[s]=deepState();}
 function enter(s){step=s;setCaption();
-if(s===0){nShown=1;bornUpTo(1);loopGapEnds=null;revealed=false;save(0);}
+if(s===0){trackingResult='';nShown=1;bornUpTo(1);loopGapEnds=null;revealed=false;save(0);}
 if(s!==1)scanUI=null;
 if(s===1)runScanMatch(()=>{save(1);setCaption();});
-if(s===2)driveTo(20,()=>{save(2);setCaption();});
+if(s===2)driveTo(20,()=>{fitTrackedFrame(nShown-1);save(2);setCaption();});
 if(s===3)runLocalBA(()=>{save(3);setCaption();});
 if(s===4)driveTo(NF,()=>{save(4);setCaption();});
 if(s===5){showGap();save(5);}
@@ -527,9 +556,9 @@ if(scanUI)drawScanInset(ctx);
 }
 function stats(){$('sF').textContent=nShown;let kc=0;for(const i of KFI)if(i<nShown)kc++;$('sK').textContent=kc;
 $('sL').textContent=bornShown.size;
-const e=reprojErr(shownMaxK());$('sE').textContent=e.toFixed(1)+' px';
+const e=reprojErr(shownMaxK());$('sE').textContent=e.toFixed(e<1?3:1)+' px';
 $('sE').style.color=e>8?BADC:(e<1.2?'#417B4B':'');
-if(revealed){let s=0;for(const i of KFI)s+=len(sub(camC(estF[i]),camC(trueF[i])));$('sD').textContent=(s/KFI.length).toFixed(2);}
+if(revealed){let s=0;for(const i of KFI)s+=len(sub(camC(estF[i]),camC(trueF[i])));$('sD').textContent=(s/KFI.length).toFixed(3)+' u';}
 else $('sD').textContent='?';}
 const cv=$('pW');
 cv.addEventListener('pointerdown',e=>{drag=true;cv.setPointerCapture(e.pointerId);lx=e.clientX;ly=e.clientY;});

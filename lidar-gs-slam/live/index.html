@@ -29,7 +29,7 @@
       </div>
       <div id="tracking-view" class="view" hidden>
         <figure class="plot"><svg id="tracking-plot" viewBox="0 0 780 295" role="img" aria-label="Fixed target correspondences and transformed source scan in a two-dimensional registration problem"></svg></figure>
-        <div class="legend"><span class="target-mark">Target</span><span class="teal-mark">Transformed scan: planar</span><span class="rust-mark">Transformed scan: biased</span><span class="residual-mark">Residual</span></div>
+        <div class="legend"><span class="target-mark">Target</span><span class="teal-mark">Planar returns</span><span class="rust-mark">Mixed returns</span><span class="residual-mark">Residual</span></div>
         <div class="metrics" id="tracking-metrics" aria-live="polite"></div>
         <p class="view-note" id="tracking-status">Press Step or Solve to reduce the actual weighted Mahalanobis objective.</p>
       </div>
@@ -48,21 +48,22 @@
         <label class="slider-label" for="tangent">Tangent balance <output id="tangent-value">0.88</output></label><input id="tangent" type="range" min=".05" max="1" step=".01" value=".88">
         <label class="slider-label" for="noise">Isotropic sample noise <output id="noise-value">0.035</output></label><input id="noise" type="range" min="0" max=".35" step=".005" value=".035">
         <label class="slider-label" for="range">LiDAR range r <output id="range-value">12 m</output></label><input id="range" type="range" min="1" max="65" step="1" value="12">
-        <div class="equation">C = R diag(λ₀, λ₁, λ₂) Rᵀ<br><span>λ₀ ≥ λ₁ ≥ λ₂</span></div>
-        <div class="equation small-equation">s⁽⁰⁾ = clip(0.04 r σ̂ᵗᵃⁿ, 0, 2 m)</div>
-        <p class="control-note">Sample coordinates are normalized. The two largest standard deviations set the disk axes. The range factor and 2 m cap are teaching choices.</p>
-        <p class="control-note ambiguity">A line or scattered cloud can have an unstable normal, even though an eigensolver always returns a vector.</p>
+        <label class="slider-label" for="incidence">Angle from the normal <output id="incidence-value" for="incidence">30°</output></label><input id="incidence" type="range" min="0" max="90" step="1" value="30">
+        <div class="weight-key" aria-live="polite"><span>Confidence u<strong id="confidence"></strong></span><span>Initial opacity<strong id="initial-opacity"></strong></span><span>Initial γ<strong id="trackability"></strong></span></div>
+        <div class="equation small-equation" id="confidence-product"></div>
+        <p class="control-note">Increase the angle toward 90°. Grazing rays lower confidence while the disk size stays fixed. Range affects both.</p>
       </section>
       <section id="tracking-controls" hidden>
         <div class="control-heading"><h2>Fixed matches · SE(2)</h2><button class="reset" id="track-reset" type="button">Reset</button></div>
-        <label class="check"><input id="weighted" type="checkbox" checked> Apply paper geometry weights</label>
-        <label class="slider-label" for="bias">Bias in mixed-geometry returns <output id="bias-value">0.45 m</output></label><input id="bias" type="range" min="0" max=".8" step=".05" value=".45">
+        <label class="check"><input id="weighted" type="checkbox" checked> Use geometry weights</label>
+        <label class="select-label" for="normalization">Scale ratio<select id="normalization"><option value="paper">Paper · min–max</option><option value="release">Code · fixed</option></select></label>
+        <label class="slider-label" for="bias">Mixed returns · x bias <output id="bias-value">0.45 m</output></label><input id="bias" type="range" min="0" max=".8" step=".05" value=".45">
         <label class="slider-label" for="heading">Initial heading error <output id="heading-value">18°</output></label><input id="heading" type="range" min="-25" max="25" step="1" value="18">
         <div class="buttons"><button id="track-step" type="button">Step</button><button id="track-solve" class="primary" type="button">Solve</button></div>
         <div class="equation small-equation">κᵢ = s<sub>major</sub> / (s<sub>minor</sub> + ε)<br>wᵢ = min(1 / (κ̄ᵢ + 0.001), 10)</div>
         <div class="weight-key"><span>Near-round patches <strong id="plane-weight">10.0</strong></span><span>Elongated patches <strong id="mixed-weight">1.5</strong></span></div>
-        <p class="control-note">κ̄ uses min–max normalization over these targets. The paper weights flatter patches more. This is separate from the map-control score cᵢ.</p>
-        <p class="control-note">A constructed biased-return example. Fixed matches, isotropic source covariance, and known truth for error display. No correspondence search or full SLAM pipeline runs here.</p>
+        <p class="control-note" id="ratio-explanation"></p>
+        <p class="control-note">The scale ratio sets a scalar weight. Ellipses show the separate 2D target covariances.</p>
       </section>
       <section id="budget-controls" hidden>
         <div class="control-heading"><h2>One management pass</h2><button class="reset" id="budget-reset" type="button">Reset</button></div>
@@ -73,7 +74,7 @@
         <div class="equation small-equation">cᵢ = 0.55 L̃ᵢ + 0.30 C̃ᵢ + 0.15 r̃ᵢ</div>
         <div class="score-heading"><span id="selected-label">Selected Gaussian</span><strong id="selected-score">c = 0.00</strong></div>
         <div id="score-breakdown" class="score-breakdown"></div>
-        <p class="control-note">Toy settings: bottom 35% eligible for planar grouping, pruning capped at 35%, splitting at 12%, support radius capped at 1.5 m. One 2D pass; no subsequent map fitting.</p>
+        <p class="control-note">The bottom 35% qualify for grouping. One pass can prune up to 35% and split up to 12%. The maximum expanded radius is 1.5 m.</p>
       </section>
     </aside>
   </main>
@@ -85,7 +86,7 @@
       <article><h3>Measured covariance, then a surface disk</h3><p>A seeded set of 180 three-dimensional samples defines the empirical covariance C. A symmetric eigendecomposition supplies ordered eigenvalues λ₀ ≥ λ₁ ≥ λ₂ and orthonormal axes. A Gaussian disk uses the two leading axes, while the smallest-eigenvalue axis is a candidate normal. The left plot shows a projection of the actual samples and eigenvectors. The right plot uses the same orientation with range-adaptive scale.</p></article>
       <article><h3>Anisotropy and metric coverage play different roles</h3><p>The neighborhood uses normalized local coordinates. Here σ̂ⱼ = √(λⱼ/λ₀), so its largest standard deviation is one. The paper reuses the tracker's normalized covariance geometry and scales the initial surface footprint with range. This experiment instantiates its Eq. (6) as s⁽⁰⁾ = clip(0.04 r σ̂ᵗᵃⁿ, 0, 2 m). The factor 0.04 and the cap are teaching constants, not reported optimal parameters.</p></article>
       <article><h3>A normal needs an eigenvalue gap</h3><p>A plane typically has two substantial tangent eigenvalues and a much smaller normal eigenvalue. A line has two similar small eigenvalues, so many normal directions fit. An approximately isotropic cloud has no preferred plane. Sampling noise can still separate numerical eigenvalues. The displayed warning uses relative eigengap and curvature as a teaching heuristic, not the authors' trackability rule. Normal sign is also ambiguous.</p></article>
-      <article><h3>Local spread is not calibrated pose uncertainty</h3><p>The ellipsoid describes the spatial spread of a local point neighborhood. It does not by itself estimate the uncertainty of the complete sensor pose. The raw shape proxies are L = (λ₀ − λ₁)/(λ₀ + ε) and C = λ₂/(λ₀ + λ₁ + λ₂ + ε). The map-control experiment adds population normalization and registration residuals before combining them.</p></article>
+      <article><h3>Range has two effects</h3><p>Range widens the initial disk and reduces confidence. The angle slider sets the incidence from the candidate normal, with 0° frontal and 90° grazing. The blue ray shows direction at a fixed display length. The <a href="https://github.com/Lab-of-AI-and-Robotics/LiDAR-GS-SLAM/blob/c51abf31e82a4bf628df2965702ab36177d089cd/mp_Tracker.py#L299-L316">released tracker</a> uses a 50 m range scale and a cosine cutoff of 0.1. The <a href="https://github.com/Lab-of-AI-and-Robotics/LiDAR-GS-SLAM/blob/c51abf31e82a4bf628df2965702ab36177d089cd/scene/gaussian_model.py#L116-L118">mapper</a> initializes opacity to 0.1 + 0.8u. Initial trackability γ multiplies that opacity by u. An ambiguous normal can make this heuristic unreliable.</p></article>
     </div>
   </section>
   <section class="explanation" id="tracking-explanation" hidden>
@@ -93,8 +94,8 @@
     <div class="explanation-grid">
       <article><h3>A genuine covariance-weighted objective</h3><p>The displayed source points align to fixed targets through a planar rigid transform T = (tₓ, tᵧ, θ). The code minimizes Σᵢ wᵢ dᵢᵀ(Cᵢᵗ + R Cᵢˢ Rᵀ)⁻¹dᵢ, with dᵢ = R pᵢ + t − qᵢ. This toy chooses isotropic source covariances, making R Cᵢˢ Rᵀ = Cᵢˢ exactly. Gauss–Newton computes each pose update, and a line search accepts a step only when the displayed objective decreases.</p></article>
       <article><h3>The tracking weight is not the map score</h3><p>The paper's Eqs. (2)–(5) derive κ from the two in-plane Gaussian scales, normalize κ across the target population, and cap its reciprocal weight at 10. This experiment follows that min–max normalization and uses ε = 0.001 in the final reciprocal. We assign the illustrative two-dimensional residual covariances separately from the in-plane scale-ratio metadata. The plotted ellipses show those residual covariances. This is a reduced weighting demonstration, not a shared three-dimensional Gaussian reconstruction.</p></article>
-      <article><h3>A transparent constructed case</h3><p>Two stable surfaces constrain the pose. A separate group has more elongated Gaussian geometry and an adjustable systematic offset. The association between elongation and bias is constructed so the effect of weighting can be inspected. It is not evidence that this weighting always improves tracking. Sliders and the weight toggle restart the optimizer. Ground truth only produces the displayed translation and heading errors.</p></article>
-      <article><h3>What the full system adds</h3><p>This experiment omits correspondence search, deskewing, three-dimensional motion, map optimization, observation masks, keyframes, and loop closure. The released implementation uses a fixed normalization clip((κ − 1)/3, 0, 1), while the paper describes population min–max normalization. Both apply an inverse weight capped at 10. The live experiment uses the paper formulation consistently.</p></article>
+      <article><h3>What the bias changes</h3><p>The mixed returns have elongated in-plane footprints. Move their x bias to b and the experiment shifts them by (b, 0.35b) metres before generating observations. The link between elongation and bias is deliberate. With zero bias, compare the fitted pose again. The same seeded noise and fixed associations apply across weighting settings. Ground truth generates the synthetic observations, defines the initial heading error and evaluates the pose.</p></article>
+      <article><h3>Compare the paper with the released code</h3><p>The paper normalizes the ratios using the smallest and largest values among targets. The <a href="https://github.com/Lab-of-AI-and-Robotics/LiDAR-GS-SLAM/blob/c51abf31e82a4bf628df2965702ab36177d089cd/mp_Tracker.py#L520-L526">released tracker</a> clips (κ − 1)/3 to [0, 1], so any ratio of four or more reaches the same maximum. The selector changes only this rule in the same 2D solver. Both modes cap the reciprocal weight at ten. Turning weights off keeps the covariance matrices in the objective.</p></article>
     </div>
   </section>
   <section class="explanation" id="budget-explanation" hidden>
@@ -103,7 +104,7 @@
       <article><h3>Normalized scores from a synthetic population</h3><p>Each initial primitive has a sample covariance from 48 seeded local three-dimensional points and an assigned synthetic registration residual. The code normalizes linearity and curvature between their population 5th and 95th percentiles, then clips them to [0, 1]. Residuals divide by their 95th percentile and clip. The score is cᵢ = clip(0.55 L̃ᵢ + 0.30 C̃ᵢ + 0.15 r̃ᵢ, 0, 1), following Eq. (9) and the released feature computation.</p></article>
       <article><h3>Cover before removing</h3><p>The lower-score candidates form groups on this two-dimensional patch. Each group keeps its highest-opacity primitive and expands that representative to conservatively enclose the removed members' original one-standard-deviation support ellipses. This is a deliberate toy simplification: the paper uses multiple orthogonal projection passes and a coverage quantile. The toy caps pruning at 35% of the initial count and rejects expanded support radii above 1.5 m.</p></article>
       <article><h3>Splitting allocates capacity</h3><p>The selected high-score candidates each become two children, offset symmetrically by ±0.45 times the major scale along their major axis. Each child scale is 0.72 times the parent's scale. These offsets and the 12% split cap are illustrative choices. The new children would need later mapping gradients to specialize. No reconstruction improvement follows automatically from the initialization shown here.</p></article>
-      <article><h3>Coverage is a local teaching metric</h3><p>The coverage readout is the fraction of a fixed, dense set of synthetic surface samples that lies within at least one displayed one-standard-deviation support ellipse. It is not the paper's mesh F-score, nor a measure of map correctness or free-space consistency. The flat patch and polyline detail are an unrolled two-dimensional schematic. Every control recomputes one pass from the same original map, so comparisons remain reproducible.</p></article>
+      <article><h3>What coverage misses</h3><p>Coverage counts the fraction of test points inside at least one displayed ellipse. “Footprints per sample” counts every overlapping ellipse at each point before averaging. A conservative expansion can keep coverage at 100% and still increase overlap as the map shrinks. Neither diagnostic measures mesh F-score or free-space consistency. Each control starts from the same 140 primitives.</p></article>
     </div>
   </section>
   <footer><a href="../" target="_top">LiDAR GS-SLAM slides</a><a href="https://github.com/Lab-of-AI-and-Robotics/LiDAR-GS-SLAM" target="_top">Authors' CUDA / G-ICP implementation ↗</a></footer>

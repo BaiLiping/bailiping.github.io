@@ -1,17 +1,20 @@
+import {applyDeckExtensions, installExtensionAssets} from '../assets/deck-extensions.mjs';
 import {withAuthoring} from '../scripts/authoring-build.mjs';
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const templatePath = path.resolve(here, "../frame-registration-slides/index.html");
+// Reuse this deck’s licensed runtime only. Other decks carry their own route maps and fallbacks.
 const outputPath = path.join(here, "index.html");
 
-const PAPER = "#FBFAF7";
+const PAPER = "#F7F5EF";
 const WHITE = "#FFFFFF";
-const INK = "#202628";
+const INK = "#203129";
 const MUTED = "#69736F";
-const ACCENT = "#2E7564";
+const ACCENT = "#2F6B4F";
+const MONO = "'SFMono-Regular', Consolas, monospace";
+const I = source => '<span class="math-tex math-inline">\\(' + source + '\\)</span>';
 const ACCENT_DARK = "#245A4E";
 const SLAM_FILL = "#E5EFEA";
 const SOFT_LINE = "#7D8984";
@@ -37,6 +40,7 @@ function text(id, x, y, w, h, html, fontSize, options = {}) {
     valign: "top",
     lineHeight: options.lineHeight ?? 1.18,
     ...(options.letterSpacing !== undefined ? { letterSpacing: options.letterSpacing } : {}),
+    ...(options.link ? { link:options.link } : {}),
     ...(options.role ? { role: options.role } : {}),
     ...(options.morphId ? { morphId: options.morphId } : {}),
     ...(options.fx ? { fx: options.fx } : {})
@@ -300,7 +304,7 @@ const slide1Elements = [
     fx: { enter: "fade-up", order: 3 }
   }),
   text("sum-plus", 486, 170, 28, 22, "+", 22, { align: "center", lineHeight: 1 }),
-  text("sum-minus", 486, 194, 28, 22, "−", 24, { align: "center", lineHeight: 1 }),
+  text("sum-minus", 486, 191, 28, 28, "−", 22, { align: "center", lineHeight: 1 }),
   rect("motion-controller-box", 600, 142, 200, 100, {
     fill: WHITE,
     stroke: INK,
@@ -394,7 +398,7 @@ const slide1Elements = [
   }),
 
   text("figure-caption", 72, 674, 1060, 22,
-    "SLAM turns sensor data into odometry, loop closures, and a globally consistent map and robot state for control and planning.",
+    "In this architecture, local odometry drives fast feedback. The planner uses a map and poses refined by verified constraints.",
     13.5,
     { fontFamily: SANS, color: MUTED, lineHeight: 1.2 }
   ),
@@ -409,13 +413,13 @@ const slide1Elements = [
 ];
 
 const landmarkSlamVariables = {
-  p1: { x: 160, y: 246, label: "<i>p</i><sub>1</sub>" },
-  p2: { x: 300, y: 246, label: "<i>p</i><sub>2</sub>" },
-  p3: { x: 400, y: 190, label: "<i>p</i><sub>3</sub>" },
-  p4: { x: 530, y: 205, label: "<i>p</i><sub>4</sub>" },
-  l1: { x: 210, y: 143, label: "ℓ<sub>1</sub>" },
-  l2: { x: 455, y: 135, label: "ℓ<sub>2</sub>" },
-  l3: { x: 440, y: 290, label: "ℓ<sub>3</sub>" }
+  p1: { x: 160, y: 246, label: I("p_1") },
+  p2: { x: 300, y: 246, label: I("p_2") },
+  p3: { x: 400, y: 190, label: I("p_3") },
+  p4: { x: 530, y: 205, label: I("p_4") },
+  l1: { x: 210, y: 143, label: I("\\ell_1") },
+  l2: { x: 455, y: 135, label: I("\\ell_2") },
+  l3: { x: 440, y: 290, label: I("\\ell_3") }
 };
 
 const landmarkObservationEdges = [
@@ -436,13 +440,13 @@ const canonicalSlamEdges = [
 ];
 
 const bundleAdjustmentVariables = {
-  p1: { x: 760, y: 246, label: "<i>p</i><sub>1</sub>" },
-  p2: { x: 895, y: 246, label: "<i>p</i><sub>2</sub>" },
-  p3: { x: 1000, y: 190, label: "<i>p</i><sub>3</sub>" },
-  p4: { x: 1125, y: 205, label: "<i>p</i><sub>4</sub>" },
-  l1: { x: 805, y: 143, label: "ℓ<sub>1</sub>" },
-  l2: { x: 1055, y: 135, label: "ℓ<sub>2</sub>" },
-  l3: { x: 1040, y: 290, label: "ℓ<sub>3</sub>" }
+  p1: { x: 760, y: 246, label: I("p_1") },
+  p2: { x: 895, y: 246, label: I("p_2") },
+  p3: { x: 1000, y: 190, label: I("p_3") },
+  p4: { x: 1125, y: 205, label: I("p_4") },
+  l1: { x: 805, y: 143, label: I("\\ell_1") },
+  l2: { x: 1055, y: 135, label: I("\\ell_2") },
+  l3: { x: 1040, y: 290, label: I("\\ell_3") }
 };
 
 const bundleAdjustmentEdges = [
@@ -456,14 +460,14 @@ const bundleAdjustmentEdges = [
 ];
 
 const poseGraphVariables = {
-  p1: { x: 160, y: 475, label: "<i>p</i><sub>1</sub>", radius: 21, fontSize: 19 },
-  p2: { x: 295, y: 475, label: "<i>p</i><sub>2</sub>", radius: 21, fontSize: 19 },
-  p3: { x: 395, y: 418, label: "<i>p</i><sub>3</sub>", radius: 21, fontSize: 19 },
-  p4: { x: 515, y: 425, label: "<i>p</i><sub>4</sub>", radius: 21, fontSize: 19 },
-  p5: { x: 515, y: 500, label: "<i>p</i><sub>5</sub>", radius: 21, fontSize: 19 },
-  p6: { x: 405, y: 550, label: "<i>p</i><sub>6</sub>", radius: 21, fontSize: 19 },
-  p7: { x: 280, y: 545, label: "<i>p</i><sub>7</sub>", radius: 21, fontSize: 19 },
-  p8: { x: 160, y: 565, label: "<i>p</i><sub>8</sub>", radius: 21, fontSize: 19 }
+  p1: { x: 160, y: 475, label: I("p_1"), radius: 21, fontSize: 19 },
+  p2: { x: 295, y: 475, label: I("p_2"), radius: 21, fontSize: 19 },
+  p3: { x: 395, y: 418, label: I("p_3"), radius: 21, fontSize: 19 },
+  p4: { x: 515, y: 425, label: I("p_4"), radius: 21, fontSize: 19 },
+  p5: { x: 515, y: 500, label: I("p_5"), radius: 21, fontSize: 19 },
+  p6: { x: 405, y: 550, label: I("p_6"), radius: 21, fontSize: 19 },
+  p7: { x: 280, y: 545, label: I("p_7"), radius: 21, fontSize: 19 },
+  p8: { x: 160, y: 565, label: I("p_8"), radius: 21, fontSize: 19 }
 };
 
 const poseGraphEdges = [
@@ -479,13 +483,13 @@ const poseGraphEdges = [
 ];
 
 const steamVariables = {
-  x1: { x: 760, y: 500, label: "<i>x</i><sub>1</sub>", radius: 21, fontSize: 19 },
-  x2: { x: 895, y: 500, label: "<i>x</i><sub>2</sub>", radius: 21, fontSize: 19 },
-  x3: { x: 1000, y: 445, label: "<i>x</i><sub>3</sub>", radius: 21, fontSize: 19 },
-  x4: { x: 1125, y: 455, label: "<i>x</i><sub>4</sub>", radius: 21, fontSize: 19 },
-  l1: { x: 805, y: 408, label: "ℓ<sub>1</sub>", radius: 21, fontSize: 19 },
-  l2: { x: 1055, y: 395, label: "ℓ<sub>2</sub>", radius: 21, fontSize: 19 },
-  l3: { x: 1045, y: 565, label: "ℓ<sub>3</sub>", radius: 21, fontSize: 19 }
+  x1: { x: 760, y: 500, label: I("x_1"), radius: 21, fontSize: 19 },
+  x2: { x: 895, y: 500, label: I("x_2"), radius: 21, fontSize: 19 },
+  x3: { x: 1000, y: 445, label: I("x_3"), radius: 21, fontSize: 19 },
+  x4: { x: 1125, y: 455, label: I("x_4"), radius: 21, fontSize: 19 },
+  l1: { x: 805, y: 408, label: I("\\ell_1"), radius: 21, fontSize: 19 },
+  l2: { x: 1055, y: 395, label: I("\\ell_2"), radius: 21, fontSize: 19 },
+  l3: { x: 1045, y: 565, label: I("\\ell_3"), radius: 21, fontSize: 19 }
 };
 
 const steamEdges = [
@@ -537,7 +541,7 @@ const slide2Elements = [
     color: ACCENT,
     align: "center"
   }),
-  text("canonical-caption", 100, 326, 500, 28, "canonical landmark-based SLAM", 19, {
+  text("canonical-caption", 100, 326, 500, 28, "Landmark SLAM · odometry and observations", 19, {
     align: "center",
     fontWeight: 500,
     fx: { enter: "fade-up", order: 2 }
@@ -558,7 +562,7 @@ const slide2Elements = [
     color: ACCENT,
     align: "center"
   }),
-  text("ba-caption", 690, 326, 500, 52, "bundle adjustment (BA)<br><span style=\"color:#69736F\">structure from motion</span>", 18.5, {
+  text("ba-caption", 690, 326, 500, 52, "Bundle adjustment · image observations<br><span style=\"color:#69736F\">Monocular scale needs a separate constraint</span>", 18.5, {
     align: "center",
     fontWeight: 500,
     lineHeight: 1.18,
@@ -582,7 +586,7 @@ const slide2Elements = [
     color: ACCENT,
     align: "center"
   }),
-  text("pgo-caption", 100, 607, 500, 54, "pose-graph optimization (PGO)<br><span style=\"color:#69736F\">pose-graph SLAM</span>", 18.5, {
+  text("pgo-caption", 100, 607, 500, 54, "Pose graph · relative poses<br><span style=\"color:#69736F\">Dashed links mark verified revisits</span>", 18.5, {
     align: "center",
     fontWeight: 500,
     lineHeight: 1.18,
@@ -592,7 +596,7 @@ const slide2Elements = [
   ...buildFactorGraph("steam", steamVariables, steamEdges, [
     { id: "prior", target: "x1", x: 692, y: 500 }
   ], 5),
-  text("steam-state-equation", 666, 552, 126, 26, "<i>x</i><sub>i</sub> = [<i>p</i><sub>i</sub>, <i>v</i><sub>i</sub>]ᵀ", 15.5, {
+  text("steam-state-equation", 666, 552, 126, 26, I("x_i=(p_i,v_i)"), 15.5, {
     align: "center",
     color: INK,
     lineHeight: 1
@@ -609,7 +613,7 @@ const slide2Elements = [
     color: ACCENT,
     align: "center"
   }),
-  text("steam-caption", 690, 607, 500, 54, "simultaneous trajectory estimation<br>and mapping (STEAM)", 18.5, {
+  text("steam-caption", 690, 607, 500, 54, "Continuous-time trajectory and map (STEAM)<br><span style=\"color:#69736F\">Pose and velocity at each support time</span>", 18.5, {
     align: "center",
     fontWeight: 500,
     lineHeight: 1.18,
@@ -617,8 +621,8 @@ const slide2Elements = [
   }),
 
   text("factor-graph-legend", 72, 681, 1030, 18,
-    "White circles: variables · black dots: factors · solid edges: motion/process priors · dashed edges: landmark observations",
-    11.5,
+    "Circles are variables. Filled dots are factors. A lone dot fixes a reference. Dashed links show observations in A, B and D, and loop closures in C.",
+    13,
     { fontFamily: SANS, color: MUTED, lineHeight: 1.1 }
   ),
   text("footer-mark", 1167, 680, 41, 20, "SLAM", 11.5, {
@@ -629,6 +633,38 @@ const slide2Elements = [
     letterSpacing: 1.3,
     morphId: "footer-mark"
   })
+];
+
+const example = [
+  text("section-kicker",72,35,1110,23,"03 · A WORKED LOOP CLOSURE",12,{fontFamily:MONO,fontWeight:800,color:"#A94F2A",letterSpacing:1.3}),
+  text("slide-title",72,70,1136,58,"How does a loop closure change earlier poses?",38,{fontWeight:700}),
+  text("subtitle",72,129,1136,44,"A robot moves on a line. Fix its first position at zero and give all three independent measurements equal variance.",17,{fontFamily:SANS,color:MUTED}),
+  rect("equation-band",72,184,1136,111,{fill:SLAM_FILL,radius:14}),
+  text("equation-label",92,201,1096,23,"SQUARED RESIDUALS  ·  OUTBOUND + RETURN + LOOP",12,{fontFamily:MONO,fontWeight:700,color:ACCENT}),
+  text("objective",92,230,1096,50,I("F(x_1,x_2)=(x_1-2)^2+(x_2-x_1+1)^2+x_2^2"),26,{align:"center"}),
+  ...[
+    ["chain", "01 · ODOMETRY ALONE", "Move 2 m forward, then 1 m back.", [0,2,1], ["0","2","1"], "#496E87", "Both motion residuals vanish. The robot ends 1 m from the start."],
+    ["loop", "02 · ADD THE REVISIT", "The loop measures zero displacement.", [0,5/3,1/3], ["0","5/3","1/3"], ACCENT, "Each residual now has magnitude 1/3 m. Both free positions move."]
+  ].flatMap(([id,label,lead,xs,labels,color,explain],i)=>{
+    const x=72+i*578, X=k=>x+76+xs[k]*192;
+    return [
+      rect(id+'-card',x,316,558,321,{fill:WHITE,stroke:"#D8DED7",strokeWidth:1,radius:14}),
+      text(id+'-label',x+22,337,514,22,label,13,{fontFamily:MONO,color,fontWeight:800}),
+      text(id+'-lead',x+22,371,514,35,lead,21,{fontFamily:SANS,fontWeight:600}),
+      wire(id+'-axis',x+55,471,450,2,SOFT_LINE),
+      ...xs.flatMap((_,k)=>[
+        ellipse(id+'-marker-'+k,X(k)-7,465,14,14,{fill:color,stroke:color}),
+        text(id+'-variable-'+k,X(k)-28,425,56,30,I('x_'+k),21,{align:"center",color}),
+        text(id+'-value-'+k,X(k)-32,488,64,29,I(labels[k]),20,{align:"center",color})
+      ]),
+      text(id+'-unit',x+494,481,31,30,"m",16,{fontFamily:SANS,color:MUTED}),
+      text(id+'-explain',x+22,549,514,68,explain,19,{fontFamily:SANS,lineHeight:1.35})
+    ];
+  }),
+  wire("rule",72,669,1136,1,"#D8DED7"),
+  text("chrome-home",72,684,270,20,"BAI LIPING · SLAM",10,{fontFamily:MONO,color:MUTED,link:"https://bailiping.com/slam/"}),
+  text("chrome-source",365,684,550,20,"ORIGINAL EXAMPLE · OPEN THE SE(2) NOTEBOOK →",11,{fontFamily:MONO,color:ACCENT,align:"center",link:"https://bailiping.com/graph-slam/#pose-graph"}),
+  text("slide-number",1060,684,148,20,"03",11,{fontFamily:MONO,color:MUTED,align:"right"})
 ];
 
 const doc = {
@@ -654,40 +690,59 @@ const doc = {
       id: "slam-autonomy-architecture",
       background: PAPER,
       transition: "none",
-      notes: "SLAM sits inside the robot autonomy loop. Sensor data feeds a fast front-end for odometry and a second front-end for loop closures. The back-end fuses those constraints into a consistent map and robot state. Fast odometry closes the inner control loop; the globally corrected state and map feed motion planning.",
+      notes: "Simultaneous localization and mapping estimates a trajectory and a map from sensor data. This is one possible autonomy architecture. Odometry gives low-latency relative motion. Recognizing a place proposes a revisit that needs geometric verification. The back end fuses accepted constraints. An incorrect closure can distort the map, so consistency with the measurements alone does not guarantee accuracy.",
       elements: slide1Elements
     },
     {
       id: "slam-factor-graph-views",
       background: PAPER,
       transition: "morph",
-      notes: "The same estimation problem can be organized with different state and process assumptions. Canonical landmark SLAM combines odometry and landmark observations. Bundle adjustment removes the motion prior and relies on image-to-landmark constraints. Pose-graph SLAM marginalizes landmarks and adds loop-closure constraints between poses. STEAM augments the state with trajectory derivatives and uses a continuous-time motion prior while retaining landmark observations.",
+      notes: "These schematic graphs illustrate connectivity, not observability. The pose prior fixes a reference. Pure monocular bundle adjustment also has a scale ambiguity. The small number of observations drawn here need not suffice for a unique reconstruction. A pose graph can use relative transformations measured directly, for example by scan registration. Eliminating shared landmarks can instead induce dense correlations. The final example uses a Markov motion prior at support states. An observation between those times may touch both adjacent states.",
       elements: slide2Elements
+    },
+    {
+      id: "slam-loop-example", background: PAPER, transition: "none",
+      notes: "One-dimensional poses in metres. Anchor the first pose at zero. Independent Gaussian increments of equal variance measure +2 and −1. A verified loop measures zero net change with the same variance. Differentiate the three squared residuals to obtain 2x₁ − x₂ = 3 and −x₁ + 2x₂ = −1. Solving gives x₁ = 5/3 and x₂ = 1/3. With unequal variances the less certain constraints absorb more of the discrepancy. In multiple dimensions, orientation couples translation and rotation.",
+      elements: example
     }
   ]
 };
 
-const template = await readFile(templatePath, "utf8");
-const docJson = JSON.stringify(doc, null, 1).replaceAll("<", "\\u003c");
-const withTitle = template.replace(
-  /<title>[\s\S]*?<\/title>/,
-  "<title>SLAM — Autonomy Architecture | Bai Liping</title>"
-);
-const withDoc = withTitle.replace(
-  /(<script type="application\/bento\+json" id="bento-doc">)[\s\S]*?(<\/script>)/,
-  `$1\n${docJson}\n$2`
-);
-
-if (withDoc === withTitle) {
-  throw new Error("Could not locate the Bento document block in the template.");
+applyDeckExtensions(doc, 'slam-slides');
+const routes = Object.fromEntries(doc.slides.map((s,i)=>[s.id,i]));
+if (Object.keys(routes).length!==doc.slides.length) throw Error('Duplicate slide ID');
+for(const [i,slide] of doc.slides.entries()){
+  const ids=new Set();
+  for(const el of slide.elements){
+    if(ids.has(el.id)||el.x<0||el.y<0||el.x+el.w>1281||el.y+el.h>721) throw Error('Invalid element '+slide.id+'/'+el.id);
+    ids.add(el.id);
+    if(el.link&&!el.link.startsWith('https://')&&!Object.hasOwn(routes,el.link)) throw Error('Missing link '+el.link);
+    if(el.id==='slide-number'){
+      el.x=1120; el.w=88;
+      el.html=String(i+1).padStart(2,'0')+' / '+doc.slides.length;
+    }
+  }
 }
 
-// The source runtime may belong to a deck with inline demos. This deck is
-// fully native Bento content, so inherited live-demo hooks must not survive.
-const output = withDoc
-  .replace(/\s*<link[^>]+bento-inline-live\.css[^>]*>/g, "")
-  .replace(/\s*<script type="application\/json" id="bento-inline-live-map">[\s\S]*?<\/script>/g, "")
-  .replace(/\s*<script[^>]+bento-inline-live\.js[^>]*><\/script>/g, "");
+const template = await readFile(outputPath, "utf8");
+const docJson = JSON.stringify(doc, null, 1).replaceAll("<", "\\u003c");
+const block = /(<script type="application\/bento\+json" id="bento-doc">)[\s\S]*?(<\/script>)/;
+if(!block.test(template)) throw Error("Missing Bento document");
+const head = [
+  '<!-- slam-head -->',
+  '<link rel="canonical" href="https://bailiping.com/slam-slides/">',
+  '<meta name="description" content="See where SLAM fits in a robot, read four factor graphs and solve a three-pose loop closure.">',
+  '<style>.math-inline{display:inline-block;vertical-align:-.12em;line-height:1}.math-inline mjx-container{position:relative}mjx-assistive-mml{position:absolute!important;left:0!important;top:0!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)}</style>',
+  '<script>window.MathJax={svg:{fontCache:"local"},startup:{typeset:false}};</script>',
+  '<script defer src="../mpc-detection-to-bounce-count-slides/assets/vendor/mathjax-3.2.2-tex-svg-full.js"></script>',
+  '<script defer src="../assets/mathjax-dynamic.js"></script>',
+  '<script>(()=>{const routes='+JSON.stringify(routes)+';function route(){const id=location.hash.replace(/^#\\/?/,"");if(Object.hasOwn(routes,id))history.replaceState(null,"",location.pathname+location.search+"#/"+routes[id]);}addEventListener("hashchange",route);route();})();</script>',
+  '<!-- /slam-head -->'
+].join('\n');
+const output=installExtensionAssets(template
+  .replace(block,(_,open,close)=>open+'\n'+docJson+'\n'+close)
+  .replace(/<!-- slam-head -->[\s\S]*?<!-- \/slam-head -->\n?/,'')
+  .replace('</head>',()=>head+'\n</head>'));
 
-await writeFile(outputPath, withAuthoring(output, import.meta.url), "utf8");
+await writeFile(outputPath, withAuthoring(output, import.meta.url, {printSlides:true}), "utf8");
 console.log(`Wrote ${outputPath}`);

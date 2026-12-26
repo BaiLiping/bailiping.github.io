@@ -6,7 +6,8 @@
   <meta name="description" content="An interactive explanation of differentiable rendering and ray tracing: four renderer families, Sionna RT path sampling, which parameters Sionna RT can differentiate, visibility discontinuities, and practical limitations.">
   <meta name="theme-color" content="#101522">
   <title>Differentiable ray tracing — from paths to gradients | Bai Liping</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="canonical" href="https://bailiping.com/differentiable-ray-tracing/">
+  <link rel="stylesheet" href="styles.css?v=20261226">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the explanation</a>
@@ -433,7 +434,7 @@
       <section class="sionna-sampling" id="sionna-sampling" aria-labelledby="sionna-sampling-title">
         <div class="sionna-heading">
           <p class="section-index">Sionna RT / PathSolver sampling</p>
-          <h2 id="sionna-sampling-title">A million launched rays<br><em>are candidate discovery.</em></h2>
+          <h2 id="sionna-sampling-title">How does the solver<br><em>find candidate paths?</em></h2>
           <p>
             In Sionna RT, <code>samples_per_src</code> controls SBR samples
             launched from each source. It is not a waveform sampling rate, a
@@ -468,10 +469,10 @@
               <g class="sionna-source" transform="translate(122 196)"><circle r="15"/><path d="M-6 0H6M0-6V6"/><text x="-24" y="-27">source</text></g>
               <g class="sionna-target" transform="translate(606 216)"><circle r="15"/><path d="M-6-6L6 6M6-6L-6 6"/><text x="-22" y="-27">target</text></g>
               <g class="sionna-callout" transform="translate(383 105)"><rect width="218" height="56" rx="8"/><text x="12" y="21">SBR proposes a surface sequence</text><text x="12" y="40">image method derives hit + angle</text></g>
-              <text class="sionna-figure-label" x="28" y="365">displayed rays are a decimated teaching view—not the actual 3-D lattice</text>
+              <text class="sionna-figure-label" x="28" y="365">golden-angle steps in 2D · Sionna launches over a sphere</text>
             </svg>
             <figcaption>
-              Initial directions come from a spherical Fibonacci lattice. The
+              The diagram uses golden-angle steps in a plane. Sionna launches over a spherical Fibonacci lattice. The
               dashed chain is a provisional SBR sample that misses the point
               target. The solid chain is the image-method result after its hit
               point has been refined and the path validated.
@@ -528,7 +529,7 @@
           <article>
             <p class="card-kicker">differentiability boundary</p>
             <h3>Sampling is not automatically a smooth path set.</h3>
-            <p>Candidate discovery is discrete and detached from later differentiation. For discovered topology, supported refinement and field quantities can carry gradients. The current API notes that the fastest default symbolic loop mode does not support AD; use an AD-compatible mode such as <code>solver.loop_mode = "evaluated"</code>.</p>
+            <p>Candidate discovery is discrete and detached from later differentiation. For discovered topology, supported refinement and field quantities can carry gradients. In version 2.0.1, the default symbolic loop mode lacks automatic differentiation. Before tracing, select <code>solver.loop_mode = "evaluated"</code>.</p>
           </article>
         </div>
 
@@ -538,7 +539,7 @@
         </aside>
 
         <p class="sionna-reference-note">
-          Behavior and defaults above were checked for Sionna RT 2.0.1 against the official
+          See the <a href="https://github.com/NVlabs/sionna-rt/blob/v2.0.1/src/sionna/rt/path_solvers/path_solver.py#L124-L177">version 2.0.1 solver defaults</a>, the
           <a href="https://nvlabs.github.io/sionna/rt/tech-report/S3.html" target="_blank" rel="noopener">Sionna RT Path Solver technical report</a>
           and <a href="https://nvlabs.github.io/sionna/rt/api/paths_solvers.html" target="_blank" rel="noopener">PathSolver API</a>.
         </p>
@@ -548,20 +549,19 @@
     <section class="section lab-section" id="gradient-lab" aria-labelledby="gradient-title">
       <div class="section-heading light">
         <p class="section-index">02 / Specified geometry</p>
-        <h2 id="gradient-title">Everything specified.<br><em>Everything derived.</em></h2>
+        <h2 id="gradient-title">Move the receiver.<br><em>Measure the slope.</em></h2>
         <p>
-          In a scene you authored, the wall, source, receiver, and specular law
-          are all given — so the hit point, reflection angle, and path length
-          are consequences, not variables. Nothing on this diagram is
-          optimized, and no gradient is needed to compute any of it. This is
-          the ordinary forward solve that a ray tracer performs.
+          Keep the wall fixed and move the receiver horizontally. The solid line traces
+          the reflected path. Extend its first segment to the mirror receiver and the
+          same length becomes a straight-line distance. Compare its analytic derivative
+          with two nearby forward evaluations.
         </p>
       </div>
 
       <div class="lab-shell">
         <div class="scene-panel">
           <div class="panel-topline"><span>analytic 2-D reflection</span><span>invented geometry</span></div>
-          <svg id="reflectionScene" viewBox="0 0 700 410" role="img" aria-labelledby="reflection-title" aria-describedby="reflection-desc">
+          <svg id="reflectionScene" viewBox="0 0 700 520" role="img" aria-labelledby="reflection-title" aria-describedby="reflection-desc">
             <title id="reflection-title">Adjustable single-reflection scene</title>
             <desc id="reflection-desc">A known horizontal wall, emitter, and movable receiver determine one specular reflection point and angle.</desc>
             <defs>
@@ -569,8 +569,16 @@
                 <path d="M28 0H0V28" fill="none" stroke="#d8e8e4" stroke-opacity=".08"/>
               </pattern>
             </defs>
-            <rect width="700" height="410" rx="14" class="scene-bg"/>
-            <rect width="700" height="410" rx="14" fill="url(#labGrid)"/>
+            <rect width="700" height="520" rx="14" class="scene-bg"/>
+            <rect width="700" height="520" rx="14" fill="url(#labGrid)"/>
+            <rect x="38" y="286" width="624" height="212" fill="#9c8cff" opacity=".045"/>
+            <path id="mirrorExtension" d="M356 286L612 476V96" fill="none" stroke="#afa3ff" stroke-width="2.5" stroke-dasharray="7 6"/>
+            <g id="mirrorReceiver" transform="translate(612 476)">
+              <circle r="10" stroke="#afa3ff" stroke-width="2" fill="#172432"/>
+              <text class="mirror-label" x="-18" y="5" text-anchor="end">mirror receiver</text>
+            </g>
+            <text class="mirror-label" x="48" y="338">Below the wall</text>
+            <text class="mirror-label" x="48" y="360">Dashed lines show construction only.</text>
             <line class="current-surface" id="currentSurface" x1="38" x2="662" y1="286" y2="286"/>
             <path class="reflected-path glow" id="reflectionGlow" d="M82 82L356.42 286L612 96"/>
             <path class="reflected-path" id="reflectionPath" d="M82 82L356.42 286L612 96"/>
@@ -590,15 +598,15 @@
               <circle class="bounce-core" r="5"/>
               <text x="13" y="-12">specular hit</text>
             </g>
-            <text class="surface-label" id="surfacePositionLabel" x="650" y="276" text-anchor="end">known wall h = 286</text>
+            <text class="surface-label" id="surfacePositionLabel" x="49" y="270">wall h = 286</text>
           </svg>
         </div>
 
         <div class="lab-controls">
           <div class="control-heading">
-            <p class="card-kicker">known geometry · forward solve</p>
-            <h3>Move the receiver; derive the specular path.</h3>
-            <p>The wall stays fixed. The image method determines the hit point and equal incident/reflected angles for every receiver position.</p>
+            <p class="card-kicker">one fixed reflection branch</p>
+            <h3>How fast does length change?</h3>
+            <p>The hit point moves with the receiver. Both calculations below include that change.</p>
           </div>
           <div class="range-label">
             <label for="surfaceSlider" id="reflectionSliderLabel">receiver horizontal position <em>x<sub>R</sub></em></label>
@@ -609,8 +617,15 @@
             <div><dt>path length ℓ</dt><dd id="predictedLength">660.41 units</dd></div>
             <div><dt>derived hit point x<sub>B</sub></dt><dd id="reflectionHit">356.42</dd></div>
             <div><dt>derived angle from normal</dt><dd id="reflectionAngle">53.37°</dd></div>
+            <div class="sensitivity"><dt>analytic ∂ℓ / ∂x<sub>R</sub></dt><dd id="analyticDerivative">—</dd></div>
           </dl>
-
+          <div class="derivative-check">
+            <label for="deltaSlider">Finite difference step δ <output id="deltaOutput">1 unit</output></label>
+            <input id="deltaSlider" type="range" min="0" max="4" value="2" step="1">
+            <div class="check-line"><span>Central difference</span><strong id="numericDerivative"></strong></div>
+            <div class="check-line"><span>Absolute error</span><strong id="derivativeError"></strong></div>
+            <p id="differenceNote">Two independent evaluations use the same wall.</p>
+          </div>
         </div>
       </div>
 
@@ -618,26 +633,29 @@
         <article>
           <p class="card-kicker">forward value</p>
           <h3>Unfold the reflection with the image method.</h3>
-          <div class="formula-block" role="math" tabindex="0">ℓ(h) = √[ Δx² + (2h − y<sub>S</sub> − y<sub>R</sub>)² ]</div>
+          <div class="formula-block" role="math" tabindex="0">ℓ = √[ (x<sub>R</sub> − x<sub>S</sub>)² + (2h − y<sub>S</sub> − y<sub>R</sub>)² ]</div>
           <div class="formula-block" role="math" tabindex="0">x<sub>B</sub> = x<sub>S</sub> + (h − y<sub>S</sub>)(x<sub>R</sub> − x<sub>S</sub>) / (2h − y<sub>S</sub> − y<sub>R</sub>)</div>
           <p>The broken emitter→surface→receiver path becomes one straight line to the mirrored receiver. Its intersection with the wall gives the specular hit—no angle search is required.</p>
         </article>
         <article>
-          <p class="card-kicker">derived, not free</p>
-          <h3>The angle is a consequence of the geometry.</h3>
+          <p class="card-kicker">analytic and numerical derivatives</p>
+          <h3>Differentiate the unfolded distance.</h3>
           <div class="formula-block" role="math" tabindex="0">θ<sub>i</sub> = θ<sub>r</sub> = atan[ |x<sub>R</sub> − x<sub>S</sub>| / |2h − y<sub>S</sub> − y<sub>R</sub>| ]</div>
-          <p>Hit point, angle, length, and AoD/AoA are deterministic functions of the scene inputs, not independent optimization variables. They can still be differentiated with respect to those inputs. This demo holds the wall fixed; that is a modeling choice, not a mathematical restriction on geometric gradients.</p><div class="formula-block" role="math" tabindex="0">∂ℓ/∂h = 2(2h − y<sub>S</sub> − y<sub>R</sub>) / ℓ(h)</div><p>This derivative applies to a nonzero-length path while the same valid reflection branch is retained.</p>
+          <div class="formula-block" role="math">∂ℓ/∂x<sub>R</sub> = (x<sub>R</sub> − x<sub>S</sub>) / ℓ</div>
+          <div class="formula-block" role="math">D<sub>δ</sub> = [ℓ(x<sub>R</sub> + δ) − ℓ(x<sub>R</sub> − δ)] / (2δ)</div>
+          <p>The local derivative is the horizontal component of the unit direction of the last segment. Try a smaller δ to reduce the central difference error. Both perturbed rays must remain on the same reflection branch.</p>
+          <p>Moving the wall instead gives ∂ℓ/∂h = 2(2h − y<sub>S</sub> − y<sub>R</sub>) / ℓ. This lab varies only the receiver.</p>
         </article>
       </div>
 
       <div class="known-derived-grid">
         <article>
           <span>known inputs</span>
-          <h3>Wall plane, source/receiver poses, specular model</h3>
+          <h3>Wall, endpoints and reflection law</h3>
           <p>When these are trusted, keep them fixed in the forward model.</p>
         </article>
         <article>
-          <span>derived—not optimized</span>
+          <span>derived geometry</span>
           <h3>Hit point, θ<sub>i</sub> = θ<sub>r</sub>, path length, AoD/AoA</h3>
           <p>The reflection angle can be unmeasured and still not be an independent unknown: geometry determines it.</p>
         </article>
@@ -665,35 +683,35 @@
         <article>
           <p class="card-kicker">differentiable ✓</p>
           <h3>Electromagnetic and system parameters</h3>
-          <p><strong>Radio materials</strong> — each surface's <code>RadioMaterial</code> holds relative permittivity ε<sub>r</sub>, conductivity σ, scattering coefficient S, and XPD coefficient as AD-capable Dr.Jit floats. Shipped scenes use <code>ITURadioMaterial</code>: ITU-R P.2040-3 named materials (concrete, brick, glass, …) whose ε<sub>r</sub> = a·f<sup>b</sup> and σ = c·f<sup>d</sup> follow tabulated frequency power laws.</p>
+          <p><strong>Radio materials</strong> — each surface's <code>RadioMaterial</code> holds relative permittivity ε<sub>r</sub>, conductivity σ, scattering coefficient S, and XPD coefficient as AD-capable Dr.Jit floats. Shipped scenes use <code>ITURadioMaterial</code>: ITU-R P.2040-3 named materials (concrete, brick, glass, …) whose ε<sub>r</sub> = a·f<sup>b</sup> and σ = c·f<sup>d</sup> use the frequency f in GHz and conductivity in S/m.</p>
           <p><strong>Antenna patterns and scattering patterns</strong> — differentiable, and replaceable with trainable parametric or neural patterns.</p>
           <p><strong>Positions, orientations, and array geometries</strong> of transmitters, receivers, and objects.</p>
-          <p><strong>One switch required:</strong> the default <code>loop_mode = "symbolic"</code> “does not support automatic differentiation” — set the solver's <code>loop_mode = "evaluated"</code> before calling <code>dr.backward</code>.</p>
+          <p><strong>Enable differentiation before tracing.</strong> In version 2.0.1, set <code>solver.loop_mode = "evaluated"</code> and use <code>dr.enable_grad</code> on supported inputs. Run the solver, construct a scalar loss and call <code>dr.backward(loss)</code>.</p>
         </article>
         <article>
           <p class="card-kicker">support and smoothness limits</p>
           <h3>Separate geometry from discrete path selection</h3>
           <p><strong>Geometric parameterization.</strong> A wall coordinate or object pose can influence path length and angles differentiably on a fixed valid branch. Supported rigid poses do not establish automatic-differentiation support for every mesh-vertex deformation. The wall in section&nbsp;02 is held fixed only for that demonstration.</p>
           <p><strong>Discrete path topology.</strong> Which surfaces a path visits is decided by SBR candidate discovery plus image-method refinement — a discrete selection, outside automatic differentiation. Gradients flow through the field computation of discovered paths, not through the discovery.</p>
-          <p><strong>RIS, currently.</strong> Sionna RT v1/v2 has no reconfigurable intelligent surfaces; the TF-based v0.19 had them, including a gradient-based optimization tutorial for phase and amplitude profiles.</p>
+          <p><strong>Version scope.</strong> The examples use Sionna RT 2.0.1. Older TensorFlow-based v0.19 tutorials for reconfigurable intelligent surfaces rely on a different API.</p>
         </article>
       </div>
 
       <div class="known-derived-grid">
         <article>
           <span>simulation only</span>
-          <h3>You authored every value — nothing to optimize</h3>
-          <p>If you trust every number you typed, the tracer is a pure forward model and the gradients go unused. That reading of section 02 is correct.</p>
+          <h3>Predict a path from known inputs</h3>
+          <p>A forward solve gives the path length. Its derivative, as in section 02, tells you how sensitive the prediction is to a small position error.</p>
         </article>
         <article>
           <span>calibration against measurements</span>
-          <h3>Specified ≠ correct for a real site</h3>
-          <p>NVIDIA calibrated materials, scattering, and antenna patterns against channel-sounder measurements (DICHASUS, Univ. of Stuttgart): ITU-default materials missed the measured channel gain by 4.93&nbsp;dB on average; gradient-calibrated materials cut it to 2.16&nbsp;dB, neural materials to 1.00&nbsp;dB. The learned values also absorb geometry and model error — they are the best-predicting parameters, not certified physical constants.</p>
+          <h3>Test calibration on held-out data</h3>
+          <p>On 4,900 test samples from DICHASUS, Table II of the calibration study reports mean absolute channel-gain errors of 4.93 dB with ITU materials, 2.16 dB with learned materials and 1.00 dB with neural materials. Fitted parameters can also absorb errors in the scene geometry.</p>
         </article>
         <article>
           <span>design variables</span>
-          <h3>Nothing unknown — θ is a decision</h3>
-          <p>The Sionna RT paper's own demo: gradient ascent on a transmitter's orientation to maximize received power in a chosen map region. The v0.19 tutorial did the same for RIS phase/amplitude profiles; envisioned extensions include precoding codebooks and array geometries.</p>
+          <h3>Choose a transmitter orientation</h3>
+          <p>The Sionna RT paper uses gradient ascent to steer a transmitter toward greater received power in a chosen region. The orientation is a design variable.</p>
         </article>
       </div>
 
@@ -734,6 +752,8 @@
             </defs>
             <rect width="700" height="330" rx="14" class="visibility-bg"/>
             <rect width="700" height="330" rx="14" fill="url(#visibilityGrid)"/>
+            <rect x="82" y="115" width="530" height="40" fill="#65d7e3" opacity=".16"/>
+            <rect id="visibleBand" x="82" y="115" width="530" height="40" fill="#65d7e3" opacity=".28"/>
             <line class="visibility-ray" id="visibleRay" x1="82" y1="135" x2="612" y2="135"/>
             <line class="blocked-tail" id="blockedTail" x1="350" y1="135" x2="612" y2="135"/>
             <rect class="occluder" id="occluder" x="350" y="172" width="86" height="158"/>
@@ -748,8 +768,17 @@
             <g class="blocked-symbol" id="blockedSymbol" transform="translate(350 135)">
               <circle r="13"/><path d="M-5-5L5 5M5-5L-5 5"/>
             </g>
-            <text class="ray-status" id="rayStatus" x="347" y="95" text-anchor="middle">VISIBLE</text>
+            <text class="ray-status" id="rayStatus" x="245" y="75" text-anchor="middle">VISIBLE</text>
           </svg>
+          <div class="band-experiment">
+            <h3>A single ray or a finite strip?</h3>
+            <p>Average the hard visibility test over parallel rays at heights 115 to 155. The cyan strip has uniform weight. Its visible fraction changes continuously as the edge moves through it.</p>
+            <div class="band-values">
+              <div><small>Visible fraction</small><strong id="bandFraction">100%</strong></div>
+              <div><small>Derivative per unit</small><strong id="bandSlope">0</strong></div>
+              <button type="button" id="crossingButton">Set edge to 135</button>
+            </div>
+          </div>
         </div>
 
         <div class="visibility-controls">
@@ -771,17 +800,19 @@
 
           <figure class="step-figure">
             <svg id="stepGraph" viewBox="0 0 420 170" role="img" aria-labelledby="step-title" aria-describedby="step-desc">
-              <title id="step-title">Hard visibility as a step function</title>
-              <desc id="step-desc">Visibility is zero for e less than or equal to 135 and one for e greater than 135, with a jump at 135.</desc>
+              <title id="step-title">Single-ray visibility and its average over a strip of rays</title>
+              <desc id="step-desc">Visibility is zero for e less than or equal to 135 and one for e greater than 135, with a jump at 135. The strip average rises linearly from 115 to 155.</desc>
               <path class="step-axes" d="M42 18V140H402"/>
               <path class="step-function" d="M42 126H220M224 42H402"/>
               <line class="step-jump" x1="222" x2="222" y1="42" y2="126"/>
+              <path class="strip-line" d="M42 126H166.615L277.385 42H402"/>
+              <circle id="stripDot" cx="0" cy="0" r="5"/>
               <circle class="step-dot" id="stepDot" cx="0" cy="0" r="6"/>
               <text class="step-label" x="22" y="47">1</text>
               <text class="step-label" x="22" y="131">0</text>
               <text class="step-label" x="222" y="159" text-anchor="middle">ray / edge crossing</text>
             </svg>
-            <figcaption>Zero slope away from the switch does not mean the boundary contribution is irrelevant.</figcaption>
+            <figcaption>Purple shows one ray. Teal shows the strip average. Inside the strip its slope is 1/40, even though each ray has zero slope almost everywhere.</figcaption>
           </figure>
         </div>
       </div>
@@ -793,7 +824,7 @@
           <p>
             Within a fixed hit sequence, intersection position and path
             contribution can vary smoothly. The Boolean visibility indicator
-            is constant almost everywhere and undefined at its switch, while
+            is locally constant away from its switch. Its derivative is undefined at the switch. In contrast,
             an integrated image or measurement can require an additional
             boundary term.
           </p>
@@ -975,6 +1006,6 @@
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261226"></script>
 </body>
 </html>

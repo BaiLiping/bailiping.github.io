@@ -21,7 +21,11 @@ test('association mixture is a marginal, not a joint posterior', () => {
   const s=read('jvs-slam/index.html');
   assert.ok(s.includes('marginal trajectory–map posterior'));
   assert.ok(!s.includes('<i>M</i>, <i>A</i><sub>1:k</sub> |'));
-  assert.ok(s.includes('and the weights sum to one'));
+  assert.match(s,/the weights sum to one/i);
+  const {weights}=require('../jvs-slam/association.js');
+  const {w}=weights(.86,.32,.78);
+  assert.equal(w.length,3);
+  near(w.reduce((a,b)=>a+b),1);
 });
 test('registration states zero-noise, cell-domain, and Hessian conditions', () => {
   const s=read('frame-registration/index.html');
@@ -35,22 +39,34 @@ test('ray tracing distinguishes fixed geometry from differentiable inputs', () =
   assert.ok(!s.includes('geometry you specified is not on it'));
 });
 test('advanced-state canonical and generated deck state rank and interpolation scope', () => {
-  const source=read('advanced-state-representations/bento-deck.mjs');
-  assert.ok(source.includes('For a positive-definite kernel'));
-  assert.ok(source.includes('inverse-free form remains valid'));
+  // The current lesson uses an exact GP bridge and a second, dense kernel solve.
+  const source=read('advanced-state-representations/lesson-deck.mjs');
+  assert.ok(source.includes('singular positive-semidefinite'));
+  assert.ok(source.includes(String.raw`K\succ0`));
   const s=read('advanced-state-representations/index.html');
   const match=s.match(/<script[^>]*id="bento-doc"[^>]*>([\s\S]*?)<\/script>/);
   assert.ok(match);
   const deck=JSON.parse(match[1]);
-  const kernel=JSON.stringify(deck.slides.find(x=>x.id==='kernel-trick'));
-  assert.ok(kernel.includes('positive-definite'));
-  assert.ok(kernel.includes('inverse-free'));
-  const gp=JSON.stringify(deck.slides.find(x=>x.id==='gp-live'));
-  assert.ok(gp.includes('not full continuous-time GP uncertainty'));
-  assert.ok(read('advanced-state-representations/live/app.js').includes('≈95% interpolation band'));
+  const kernel=deck.slides.find(x=>x.id==='kernel-trick');
+  assert.ok(kernel.notes.includes('inverse-free posterior mean'));
+  assert.ok(kernel.elements.some(e=>e.html?.includes(String.raw`K\succ0`)));
+  const gp=deck.slides.find(x=>x.id==='gp-live');
+  assert.ok(gp.notes.includes('support uncertainty plus the conditional bridge term'));
+  const uncertainty=deck.slides.find(x=>x.id==='gp-uncertainty');
+  assert.ok(uncertainty.elements.some(e=>e.html?.includes('pointwise latent-position uncertainty')));
+  const model=require('../advanced-state-representations/lesson-model.js');
+  for(const kind of ['rw','cv']){
+    const estimate=model.queryGP(model.posterior(kind,.3,.2),2.4);
+    assert.ok(estimate.bridge>0);
+    near(estimate.variance,estimate.supportVariance+estimate.bridge);
+    near(estimate.variance,model.denseQuery(kind,.3,.2,2.4).variance);
+  }
 });
 test('gauge explanation and ESS interpretation are qualified', () => {
-  assert.ok(read('graph-slam/index.html').includes('not by monocular gauge freedom:'));
+  const notebook=read('graph-slam/index.html');
+  assert.match(notebook,/4-dof gauge in 2-D/);
+  assert.ok(notebook.includes('freezes errors in the second heading and baseline direction'));
+  assert.ok(notebook.includes('six components fixed') && notebook.includes('four fixed coordinates'));
   assert.ok(read('sampling-playground/index.html').includes('not a general function-specific standard-error guarantee'));
 });
 test('CPD positive-outlier limit differs from conditional-inlier limit', () => {

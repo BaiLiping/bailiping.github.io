@@ -19,6 +19,7 @@ for(const [i,s] of deck.slides.entries()){
   for(const e of s.elements){
     if(ids.has(e.id))throw new Error('Duplicate element '+s.id+'/'+e.id);
     ids.add(e.id);
+    if(e.link&&!/^(https?:|\/)/.test(e.link)&&!slideIds.has(e.link))throw new Error('Unresolved route '+s.id+'/'+e.id+' to '+e.link);
     if(e.x<0||e.y<0||e.x+e.w>1281||e.y+e.h>721)throw new Error('Out of slide: '+s.id+'/'+e.id);
   }
   s.elements.push({id:'slide-number',type:'text',x:940,y:684,w:82,h:20,html:`${String(i+1).padStart(2,'0')} / ${deck.slides.length}`,fontSize:10,fontFamily:'monospace',color:'#66756E',align:'center'});
