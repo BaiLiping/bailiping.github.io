@@ -233,3 +233,22 @@ output { color: var(--ink); font-weight: 700 }
   .lte-controls label:first-child { flex-basis:100%; flex-direction:row;align-items:center }
   .lte-controls label:first-child select { flex:1 }
 }
+
+
+/* With scripting disabled, #comparison still opens the saved hourly table. */
+#comparison:target ~ #weather-view { display:none }
+#comparison:target ~ #lte-view[hidden] { display:block }
+#lte-fallback p { color:var(--muted); font-size:.88rem; margin:.75em 0 }
+#lte-fallback table { min-width:0 }
+#lte-fallback th, #lte-fallback td { white-space:normal }
+#lte-fallback td:first-child { font-weight:650 }
+#lte-fallback td:last-child { text-align:left }
+#lte-status:not(:empty) { padding:.34em 0 }
+main:has(#comparison:target) #weather-tools { display:none }
+main:has(#comparison:target) #weather-link { color:var(--muted); font-weight:400; border-color:transparent }
+main:has(#comparison:target) #lte-link { color:var(--ink); font-weight:745; border-color:var(--teal) }
+#lte-fallback th:last-child { text-align:left }
+@media (max-width: 520px) {
+  #lte-fallback td, #lte-fallback th { padding:.65em .28em }
+  #lte-fallback td:first-child { width:27% }
+}

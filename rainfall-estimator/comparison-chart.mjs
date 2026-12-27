@@ -1,6 +1,6 @@
-import {add,text} from './charts.mjs';
+import {add,text} from './charts.mjs?v=lte2';
 import {HOUR} from './model.mjs';
-import {board, values} from './comparison-data.mjs';
+import {board, values} from './comparison-data.mjs?v=lte2';
 
 const shortDay=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Stockholm',day:'numeric',month:'short'});
 const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Stockholm',hour:'2-digit',minute:'2-digit'});
@@ -28,8 +28,8 @@ export function drawComparison(svg,rows,c5,rx) {
   const dayGroups=[];
   const series=[[],[],[]];
   rows.forEach((r,i)=>{
-    if (dayGroups.at(-1)?.day!==r.day) dayGroups.push({day:r.day,first:i});
-    dayGroups.at(-1).last=i;
+    if (dayGroups[dayGroups.length-1]?.day!==r.day) dayGroups.push({day:r.day,first:i});
+    dayGroups[dayGroups.length-1].last=i;
     if (r.mm!==null) series[0].push({i,value:r.mm});
     for (const s of r.signals) {
       const {signal}=values(s,c5,rx);

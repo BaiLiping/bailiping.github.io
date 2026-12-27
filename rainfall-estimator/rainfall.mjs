@@ -1,8 +1,8 @@
 import {stations, endpoints, observations, forecast, makeWindow, total, HOUR,
   floorHour, coefficients, attenuation, rainFromLoss} from './model.mjs';
 import {apiStation, recentForecast} from './api.mjs';
-import {comparison} from './comparison.mjs';
-import {histogram, lossCurve} from './charts.mjs';
+import {comparison} from './comparison.mjs?v=lte2';
+import {histogram, lossCurve} from './charts.mjs?v=lte2';
 
 const $ = id => document.getElementById(id);
 const fmt = options => new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Stockholm',...options});

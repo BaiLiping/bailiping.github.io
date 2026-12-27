@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {HOUR} from '../rainfall-estimator/model.mjs';
-import {joinHours,windowRows,coverage,csv,values} from '../rainfall-estimator/comparison-data.mjs';
+import {unpackSnapshot,joinHours,windowRows,coverage,csv,values} from '../rainfall-estimator/comparison-data.mjs';
 
 const read=file=>JSON.parse(readFileSync(new URL('../rainfall-estimator/api/'+file,import.meta.url)));
 const t=Date.parse('2026-10-25T00:00:00Z');
@@ -64,4 +64,28 @@ test('Deployed data contain hourly medians only. Archived LTE hours match the or
       for(const v of [...s.pilot_dbfs??[],...s.rsrp_dbm??[]]) assert.ok(v===null || Number.isFinite(v));
     }
   }
+});
+
+test('An earlier device clock never hides published LTE or gauge hours',t=>{
+  t.mock.method(Date,'now',()=>Date.parse('2025-01-01T00:00:00Z'));
+  const rows=joinHours(gauge,radio);
+  assert.equal(coverage(rows).recorded,4);
+  assert.equal(rows[1].mm,.4);
+  assert.ok(rows.at(-1).signals.length);
+});
+
+test('The page contains an independent first render and a readable table without scripts',()=>{
+  const html=readFileSync(new URL('../rainfall-estimator/index.html',import.meta.url),'utf8');
+  const snapshot=JSON.parse(html.match(/<script type="application\/json" id="lte-snapshot">([^<]+)<\/script>/)[1]);
+  const {gauge:stored,lte}=unpackSnapshot(snapshot);
+  const rows=joinHours(stored,lte);
+  assert.ok(rows.length>=3270);
+  assert.ok(coverage(rows).matched>=7);
+  assert.ok(windowRows(rows,'recorded').length>=8);
+  assert.ok(rows.some(r=>r.mm===null));
+  assert.ok(rows.some(r=>r.mm===0));
+  const table=html.match(/<div id="lte-fallback">([\s\S]*?)<\/div>/)[1];
+  assert.ok(table.includes('dBFS') && table.includes('dBm') && table.includes('0.0 mm'));
+  assert.ok(html.includes('id="comparison"'));
+  assert.ok(html.includes('href="rainfall.css?v=') && html.includes('src="rainfall.mjs?v='));
 });
