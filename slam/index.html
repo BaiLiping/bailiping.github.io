@@ -72,7 +72,7 @@
             <h2 class="group-title">Simultaneous localization and mapping</h2>
             <a href="/slam/presentations-2026-12.pdf" download="SLAM-Presentations.pdf" aria-label="Download all 12 slide decks, December 2026 edition, PDF, 30.6 MB"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5v8m-3.5-3 3.5 3.5 3.5-3.5M2 10v3.5h12V10"/></svg>All 12 decks <span>PDF · 30.6 MB</span></a>
           </div>
-          <p>How can a moving sensor locate itself while building a map? Start with <a href="/slam-slides/">factor graphs</a> or explore a sensor below.</p>
+          <p>How can a moving sensor locate itself while building a map? Start with <a href="/slam-slides/">factor graphs</a> or <a href="/slam/fastslam/">try FastSLAM step by step</a>.</p>
         </header>
         <nav class="slam-topics" aria-label="SLAM topics">
           <a href="/slam/#radio-slam">Radio SLAM</a>
@@ -164,6 +164,16 @@
             <a href="/slam/#slam">Topics ↑</a>
           </div>
           <div class="research-list">
+            <article class="research-entry">
+              <a class="research-preview" href="/slam/fastslam/" tabindex="-1">
+                <img src="/slam/fastslam/preview.svg" width="640" height="380" alt="Six possible receiver paths, three orange virtual anchors and a circle showing the measured range." loading="lazy" decoding="async">
+              </a>
+              <div class="research-details">
+                <h3><a href="/slam/fastslam/">FastSLAM 1.0 · Radio SLAM walkthrough</a></h3>
+                <p class="research-links"><a href="/slam/fastslam/" aria-label="interactive demo · FastSLAM 1.0">interactive demo</a><span aria-hidden="true">/</span><a href="/slam/fastslam/#weight">particle weights</a><span aria-hidden="true">/</span><a href="/slam/fastslam/#resample">resampling</a><span aria-hidden="true">/</span><a href="https://robots.stanford.edu/papers/montemerlo.fastslam-tr.pdf" aria-label="original paper · FastSLAM 1.0">original paper</a></p>
+                <p class="research-description">Follow six particles through three radio scans. Adjust the measured range, compare the particle weights and maps, and see which paths survive resampling.</p>
+              </div>
+            </article>
             <article class="research-entry">
               <a class="research-preview" href="/slam-slides/" tabindex="-1">
                 <img src="/assets/home/slam/slam-overview.webp" width="640" height="300" alt="Odometry and loop closures feeding a SLAM back end that provides the map and robot state for planning." loading="lazy" decoding="async">
