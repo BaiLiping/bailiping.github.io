@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at_utc": "2026-12-27T07:22:26.514Z",
+  "generated_at_utc": "2026-12-27T07:33:25.173Z",
   "forecast_start_utc": "2026-12-27T07:00:00Z",
   "interval_minutes": 60,
   "source": {
@@ -10,7 +10,7 @@
     "forecast": "https://opendata.smhi.se/metfcst/snow1gv1/parameters"
   },
   "history_csv_url": "/rainfall-estimator/api/observations.csv",
-  "history_count": 25733,
+  "history_count": 25741,
   "stations": [
     {
       "id": 71420,
@@ -18,9 +18,9 @@
       "lat": 57.7156,
       "lon": 11.9924,
       "history_url": "/rainfall-estimator/api/history/71420.json",
-      "history_count": 3266,
+      "history_count": 3267,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-27T06:00:00Z",
+      "latest_observation_end_utc": "2026-12-27T07:00:00Z",
       "last_backfill_utc": "2026-12-27T00:48:51.940Z",
       "unavailable_feeds": [],
       "forecast_issued_utc": "2026-12-27T07:18:07Z",
@@ -138,6 +138,11 @@
         {
           "start_utc": "2026-12-27T05:00:00Z",
           "precipitation_mm": 0.6,
+          "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-27T06:00:00Z",
+          "precipitation_mm": 0,
           "quality": "G"
         }
       ],
@@ -318,9 +323,9 @@
       "lat": 60.7161,
       "lon": 17.1607,
       "history_url": "/rainfall-estimator/api/history/107420.json",
-      "history_count": 3215,
+      "history_count": 3216,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-27T06:00:00Z",
+      "latest_observation_end_utc": "2026-12-27T07:00:00Z",
       "last_backfill_utc": "2026-12-27T00:48:51.940Z",
       "unavailable_feeds": [],
       "forecast_issued_utc": "2026-12-27T07:18:07Z",
@@ -437,6 +442,11 @@
         },
         {
           "start_utc": "2026-12-27T05:00:00Z",
+          "precipitation_mm": 0,
+          "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-27T06:00:00Z",
           "precipitation_mm": 0,
           "quality": "G"
         }
@@ -618,9 +628,9 @@
       "lat": 65.543,
       "lon": 22.124,
       "history_url": "/rainfall-estimator/api/history/162860.json",
-      "history_count": 3141,
+      "history_count": 3142,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-27T06:00:00Z",
+      "latest_observation_end_utc": "2026-12-27T07:00:00Z",
       "last_backfill_utc": "2026-12-27T00:48:51.940Z",
       "unavailable_feeds": [],
       "forecast_issued_utc": "2026-12-27T07:18:07Z",
@@ -737,6 +747,11 @@
         },
         {
           "start_utc": "2026-12-27T05:00:00Z",
+          "precipitation_mm": 0.3,
+          "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-27T06:00:00Z",
           "precipitation_mm": 0.3,
           "quality": "G"
         }
@@ -918,9 +933,9 @@
       "lat": 55.5715,
       "lon": 13.0708,
       "history_url": "/rainfall-estimator/api/history/52350.json",
-      "history_count": 3167,
+      "history_count": 3168,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-27T06:00:00Z",
+      "latest_observation_end_utc": "2026-12-27T07:00:00Z",
       "last_backfill_utc": "2026-12-27T00:48:51.940Z",
       "unavailable_feeds": [],
       "forecast_issued_utc": "2026-12-27T07:18:07Z",
@@ -1039,6 +1054,11 @@
           "start_utc": "2026-12-27T05:00:00Z",
           "precipitation_mm": 0.2,
           "quality": "Y"
+        },
+        {
+          "start_utc": "2026-12-27T06:00:00Z",
+          "precipitation_mm": 0.3,
+          "quality": "G"
         }
       ],
       "forecast": [
@@ -1218,9 +1238,9 @@
       "lat": 59.3417,
       "lon": 18.0549,
       "history_url": "/rainfall-estimator/api/history/98230.json",
-      "history_count": 3244,
+      "history_count": 3245,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-27T06:00:00Z",
+      "latest_observation_end_utc": "2026-12-27T07:00:00Z",
       "last_backfill_utc": "2026-12-27T00:48:51.940Z",
       "unavailable_feeds": [],
       "forecast_issued_utc": "2026-12-27T07:18:07Z",
@@ -1337,6 +1357,11 @@
         },
         {
           "start_utc": "2026-12-27T05:00:00Z",
+          "precipitation_mm": 0,
+          "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-27T06:00:00Z",
           "precipitation_mm": 0,
           "quality": "G"
         }
@@ -1518,9 +1543,9 @@
       "lat": 59.8471,
       "lon": 17.632,
       "history_url": "/rainfall-estimator/api/history/97510.json",
-      "history_count": 3222,
+      "history_count": 3223,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-27T06:00:00Z",
+      "latest_observation_end_utc": "2026-12-27T07:00:00Z",
       "last_backfill_utc": "2026-12-27T00:48:51.940Z",
       "unavailable_feeds": [],
       "forecast_issued_utc": "2026-12-27T07:18:07Z",
@@ -1637,6 +1662,11 @@
         },
         {
           "start_utc": "2026-12-27T05:00:00Z",
+          "precipitation_mm": 0,
+          "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-27T06:00:00Z",
           "precipitation_mm": 0,
           "quality": "G"
         }
@@ -1818,9 +1848,9 @@
       "lat": 57.6322,
       "lon": 11.6048,
       "history_url": "/rainfall-estimator/api/history/71380.json",
-      "history_count": 3227,
+      "history_count": 3228,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-27T06:00:00Z",
+      "latest_observation_end_utc": "2026-12-27T07:00:00Z",
       "last_backfill_utc": "2026-12-27T00:48:51.940Z",
       "unavailable_feeds": [],
       "forecast_issued_utc": "2026-12-27T07:18:07Z",
@@ -1937,6 +1967,11 @@
         },
         {
           "start_utc": "2026-12-27T05:00:00Z",
+          "precipitation_mm": 0,
+          "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-27T06:00:00Z",
           "precipitation_mm": 0,
           "quality": "G"
         }
@@ -2118,9 +2153,9 @@
       "lat": 57.6678,
       "lon": 18.3516,
       "history_url": "/rainfall-estimator/api/history/78400.json",
-      "history_count": 3251,
+      "history_count": 3252,
       "history_start_utc": "2026-08-13T00:00:00Z",
-      "latest_observation_end_utc": "2026-12-27T06:00:00Z",
+      "latest_observation_end_utc": "2026-12-27T07:00:00Z",
       "last_backfill_utc": "2026-12-27T00:48:51.940Z",
       "unavailable_feeds": [],
       "forecast_issued_utc": "2026-12-27T07:18:07Z",
@@ -2237,6 +2272,11 @@
         },
         {
           "start_utc": "2026-12-27T05:00:00Z",
+          "precipitation_mm": 0,
+          "quality": "G"
+        },
+        {
+          "start_utc": "2026-12-27T06:00:00Z",
           "precipitation_mm": 0,
           "quality": "G"
         }
