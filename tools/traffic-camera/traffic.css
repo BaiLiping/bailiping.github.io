@@ -1,0 +1,175 @@
+:root {
+  --accent: #185c3c;
+  --accent-hover: #11462e;
+  --black: #151a1a;
+  --edge: #c4cbc8;
+  --rule: #d7ddda;
+  --gap: clamp(12px, 1.25vw, 22px);
+  --control: clamp(42px, 4.8svh, 52px);
+  --title: clamp(38px, 4.25vw, 66px);
+  --head: clamp(52px, 5.55svh, 67px);
+  --width: min(1700px, 95%);
+  --select: #ca590d;
+}
+body {font: 400 clamp(15px, 1.27vw, 20px)/1.4 var(--serif); color: var(--black)}
+header {height: var(--head); border-bottom: 1px solid var(--edge)}
+header nav, main {width: var(--width); margin-inline: auto}
+header nav, .title-row, footer, .toolbar, .filters, .actions, .location, .search, .camera-row {display: flex; align-items: center}
+header nav, .title-row, footer {justify-content: space-between}
+header nav {height: 100%; padding-inline: 8px}
+header .brand {font: 600 clamp(23px, 2vw, 32px)/1 var(--serif); letter-spacing: -.04em}
+header nav > a:last-child {color: var(--black); display: inline-flex; gap: .45em; align-items: center}
+header nav > a:hover, footer a:hover, #source:hover, summary:hover {text-decoration: underline; text-underline-offset: .18em}
+button, input, summary {font: inherit; color: inherit; min-width: 0}
+button, summary {cursor: pointer}
+button {border: none; background: none; padding: 0}
+button:focus-visible, summary:focus-visible, .leaflet-marker-icon:focus-visible, .leaflet-control a:focus-visible {outline: 3px solid #2067a2; outline-offset: 2px}
+button:disabled {opacity: .3; cursor: default}
+.symbols {position: absolute; width: 0; height: 0}
+svg {width: 1.13em; height: 1.13em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round}
+main {display: flex; flex-direction: column; min-height: calc(100svh - var(--head) - 3px); padding: 0}
+.title-row {padding: clamp(15px, 2.4svh, 28px) 2px clamp(12px, 1.65svh, 20px)}
+h1 {margin: 0; font-size: var(--title); letter-spacing: -.031em; font-weight: 680; line-height: 1.08}
+details {position: relative}
+summary {display: flex; align-items: center; gap: .23em; font-weight: 600; color: var(--accent); list-style: none}
+summary::-webkit-details-marker {display: none}
+details > div {position: absolute; z-index: 20; top: calc(100% + 10px); right: 0; width: max-content; min-width: 215px; padding: 5px; background: white; border: 1px solid var(--rule); border-radius: 9px; box-shadow: 0 6px 24px #1721191a; font: 500 15px var(--sans)}
+details a {display: block; padding: 12px; border-radius: 5px}
+details a:hover {background: #ebf4ee}
+.toolbar {gap: var(--gap); margin: 0 2px var(--gap)}
+.search, .filters button, .actions a, #reset {border: 1px solid #aeb6b2; background: white; border-radius: 7px; min-height: var(--control); line-height: 1.15}
+.search {flex: 1; min-width: 0; gap: .55em; padding-inline: .88em; color: #424a48}
+.search:focus-within {outline: 2px solid var(--accent); outline-offset: 1px}
+.search svg {width: 1.26em; height: 1.26em}
+.search input {padding: 0; flex: 1; border: 0; outline: 0; background: none; height: calc(var(--control) - 2px); color: var(--black)}
+input::placeholder {color: #505458; opacity: 1}
+#count {font: 400 .73em var(--mono); color: #57635e}
+.filters {gap: clamp(6px, .75vw, 14px)}
+.filters button, .actions a, #reset {display: flex; align-items: center; justify-content: center; gap: .52em; padding: .3em clamp(14px, 1.75vw, 32px); font-weight: 550; white-space: nowrap; color: var(--black)}
+.filters button svg {width: 1em; height: 1em}
+.filters button:hover, .actions a:hover, #reset:hover {border-color: var(--accent); background: #f3f8f5}
+.filters button[aria-pressed=true], .actions a.primary {background: var(--accent); border-color: var(--accent); color: white; font-weight: 620}
+.filters button[aria-pressed=true]:hover, .actions a.primary:hover {background: var(--accent-hover)}
+.workspace {position: relative; display: grid; grid-template-columns: minmax(0, 1.73fr) minmax(355px, 1fr); grid-template-rows: minmax(0, 1fr); gap: clamp(10px, .9vw, 16px); flex: 1 0 max(535px, min(40vw, 675px)); max-height: 1100px}
+.map-frame, .panel {position: relative; min-width: 0; overflow: hidden; border-radius: 11px; border: 1px solid var(--edge)}
+.map-frame {isolation: isolate; background: #e6eee8}
+#map {position: absolute; inset: 0; z-index: 0; background: #e6eee8; font: 14px var(--sans)}
+#map .leaflet-control-attribution {font-size: 11px; padding: 2px 6px}
+#map .leaflet-control-attribution a {color: #15583a}
+#map .leaflet-control-container .leaflet-bar {border: 1px solid #1e352128; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 5px #1e35212b; margin-left: 14px; margin-top: 14px}
+#map .leaflet-bar a, .fit {background: white; display: grid; place-items: center; color: #303633; height: 35px; width: 35px}
+#map .leaflet-bar a:hover, .fit:hover {background: #eef4f0}
+#map .leaflet-bar a.leaflet-disabled {color: #a7aea9}
+#map .leaflet-bar a:focus-visible, .fit:focus-visible {outline-offset: -3px}
+.fit svg {width: 22px; height: 22px}
+.pin, .bundle {display: grid; place-items: center; color: var(--accent); filter: drop-shadow(0 1.5px 1.5px #13291e50)}
+.pin svg {width: 100%; height: 100%; stroke: none; position: relative; z-index: 1}
+.bundle > span, .pin > b {display: grid; place-items: center; background: var(--accent); color: white; border: 2px solid white; border-radius: 50%; width: 100%; height: 100%; font: 680 16px/1 var(--sans)}
+.pin.active {color: var(--select)}
+.pin > b {position: absolute; z-index: 3; font-size: 12px; background: #903e09; top: -8px; right: -10px; min-width: 22px; width: auto; padding: 0 3px; height: 22px}
+.pin:hover svg, .bundle:hover > span {transform: scale(1.13)}
+.leaflet-tooltip {font-family: var(--sans); font-size: 13px; font-weight: 600}
+#map .leaflet-popup-content {margin: 21px 14px 12px; font: 14px/1.35 var(--sans)}
+.here {display: block; text-align: left; width: 100%; padding: 10px 6px; color: var(--accent); border-top: 1px solid var(--rule)}
+.here:hover {background: #edf5f0}
+#map .airport-label {display: flex; align-items: center; gap: 4px; font: 720 13px var(--sans); text-shadow: 0 0 3px white, 0 0 3px white, 0 0 3px white; pointer-events: none}
+.airport-label svg {height: 17px; width: 17px}
+#routes, #map-warning {position: absolute; z-index: 1; background: white; border: 1px solid var(--rule); border-radius: 7px; box-shadow: 0 2px 7px #17211923; font: 550 14px/1.3 var(--sans)}
+#routes {top: 14px; right: 14px; padding: 3px; display: flex}
+#routes button {padding: 9px 12px; border-radius: 5px}
+#routes button[aria-pressed=true] {background: var(--accent); color: white}
+#map-warning {bottom: 30px; left: 50%; transform: translateX(-50%); padding: 10px; text-align: center; width: max-content; max-width: 90%}
+.panel {display: flex; flex-direction: column; --inset: clamp(12px, 1.15vw, 20px)}
+#detail {padding: 6px 6px 0}
+.media {position: relative; aspect-ratio: 16/9; overflow: hidden; border-radius: 6px; background: #eff2f0}
+.media a, #player:not(:empty), #media-message {position: absolute; inset: 0}
+#photo:focus-visible {outline-offset: -3px}
+.media img, .thumb img {display: block; width: 100%; height: 100%; object-fit: cover}
+.media img.narrow {object-fit: contain; background: #15221c}
+.media video, .media iframe {display: block; width: 100%; height: 100%; background: #151e1c; border: 0}
+#media-message {display: grid; gap: 10px; place-content: center; text-align: center; padding: 20px; font: 500 15px/1.45 var(--sans); background: #f0f5f2}
+#media-message a {position: static; text-decoration: underline}
+#player:empty {display: none}
+.info {margin-inline: calc(var(--inset) - 6px); padding: 12px 0 clamp(12px, 2vh, 23px); border-bottom: 1px solid var(--edge)}
+h2 {font: 680 clamp(22px, 2.17vw, 34px)/1.12 var(--serif); letter-spacing: -.035em; margin: 0; flex: 1}
+.location button {display: grid; place-content: center; height: 38px; width: clamp(32px, 2.6vw, 42px); flex: none}
+.location button:hover:not(:disabled) {background: #edf4ef; border-radius: 5px}
+.location svg, .camera-row > svg {stroke-width: 2.6; height: 23px; width: 23px}
+#prev svg {transform: rotate(180deg)}
+.info p {margin: 1px 0 14px; font-size: .96em; color: #434a47}
+#source {color: inherit; text-decoration: underline; text-decoration-color: #b7c3bc; text-underline-offset: .19em}
+.actions {gap: clamp(8px, .8vw, 15px)}
+.actions a {flex: 1.46; padding-inline: .5em; gap: .35em}
+.actions a:last-child {flex: 1}
+.actions a svg {height: 1.05em; width: 1.05em}
+#locations {flex: 1 1 0; min-height: 0; padding: 0 calc(var(--inset) - 6px); overflow-y: auto; scrollbar-color: #c6d0ca transparent; scrollbar-width: thin; overscroll-behavior: contain}
+.camera-row {text-align: left; gap: clamp(11px, 1.1vw, 18px); width: 100%; padding: clamp(8px, .97vh, 13px) 2px; border-bottom: 1px solid var(--rule)}
+.camera-row:hover {background: #f1f7f3}
+.camera-row:focus-visible {outline-offset: -3px}
+.thumb {width: 24%; aspect-ratio: 16/9; background: #e5eee9; border-radius: 5px; flex: none; overflow: hidden}
+.caption {display: flex; flex-direction: column; gap: .1em; flex: 1}
+.caption strong {font-weight: 670; font-size: 1.05em; line-height: 1.12}
+.caption small {font-size: .86em; color: #454e49}
+#empty {padding: 38px 20px; text-align: center}
+#reset {margin: 20px auto}
+footer {gap: 10px; padding: 14px 2px; color: #484f4b; font-size: .94em}
+footer nav {color: var(--accent)}
+[hidden] {display: none !important}
+@media (max-width: 1070px) {
+  .filters button {padding-inline: 11px}
+  .toolbar {gap: 9px}
+  .search {gap: 7px; padding-inline: 10px}
+  .filters {gap: 5px}
+}
+@media (max-width: 950px) {
+  .toolbar {display: grid; grid-template-columns: minmax(0, 1fr)}
+  .filters button {flex: auto}
+  .workspace {grid-template-columns: minmax(0, 1.4fr) minmax(335px, 1fr)}
+}
+@media (max-width: 760px) {
+  :root {--width: calc(100% - 28px); --gap: 10px; --title: clamp(29px, 7.6vw, 39px); --head: 48px; --control: 40px}
+  main {min-height: auto}
+  header nav {padding-inline: 1px}
+  header .brand {font-size: 21px}
+  .title-row {padding: 15px 0 12px}
+  summary {font-size: 14px; gap: 1px}
+  .toolbar {margin-inline: 0; gap: 8px}
+  .search input {font-size: 16px}
+  .filters {display: grid; gap: 6px; grid-template-columns: repeat(6,minmax(0,1fr))}
+  .filters button {grid-column: span 2; font-size: 14px; padding-inline: 3px; min-height: 36px; gap: 3px}
+  .filters button:nth-child(n+4) {grid-column: span 3}
+  .workspace {display: flex; flex-direction: column; flex: none; max-height: none}
+  .map-frame {height: clamp(230px, 34svh, 370px)}
+  .panel {--inset: 13px}
+  #detail {padding: 5px 5px 0}
+  .info {padding-block: 7px 12px}
+  .info p {margin: 1px 0 9px}
+  h2 {font-size: 23px}
+  .location button {width: 38px; height: 35px}
+  #locations {flex: none; max-height: 50svh; overscroll-behavior: auto}
+  .camera-row {padding: 9px 5px}
+  .thumb {width: min(27%, 120px)}
+  .media {max-height: 34svh; width: 100%}
+  #routes {right: 6px; top: 6px; font-size: 12px}
+  #routes button {padding: 8px 7px}
+  #map .leaflet-control-container .leaflet-bar {margin: 8px 0 0 8px}
+  #map .leaflet-control-attribution {font-size: 10px}
+  footer {flex-direction: column; gap: 6px; text-align: center; padding-bottom: 24px}
+}
+@media (max-width: 390px) {
+  .filters button {font-size: 13px}
+  .filters button svg {display: none}
+  summary {font-size: 12px}
+  .title-row {gap: 6px}
+}
+@media (max-width: 345px) {
+  h1 {font-size: 25px}
+  .actions a {font-size: 14px}
+  .filters button {font-size: 12px}
+  #routes button {font-size: 11px}
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .map-frame {height: 310px}
+  .media {max-height: none}
+  .workspace {max-height: none}
+}

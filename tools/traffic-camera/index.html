@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traffic Camera | Bai Liping</title>
+  <meta name="description" content="Find public road cameras around Carson Valley, Lake Tahoe, the California Sierra and Reno–Tahoe International Airport. Watch a feed or open its location in Google Maps.">
+  <link rel="canonical" href="https://bailiping.com/tools/traffic-camera/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bai Liping">
+  <meta property="og:title" content="Traffic Camera">
+  <meta property="og:description" content="Road cameras in Carson Valley, around Lake Tahoe and along the drive to Reno–Tahoe International Airport.">
+  <meta property="og:url" content="https://bailiping.com/tools/traffic-camera/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#185c3c">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preload" href="/assets/fonts/source-serif-4-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/home.css">
+  <link rel="stylesheet" href="./vendor/leaflet.css">
+  <link rel="stylesheet" href="./traffic.css">
+  <script defer src="./vendor/leaflet.js"></script>
+  <script type="module" src="./traffic.mjs"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="flight" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M21.5 2.5c-1.1-1.1-2.7-.4-3.9.8L13 8 3.2 5.3 1 7.5l8.4 4.7-4.1 4.9-3.6-.6-1.4 1.4 4.3 1.6 1.6 4.2 1.4-1.4-.6-3.6 4.9-4.1 4.7 8.4 2.2-2.2L16 11l4.7-4.6c1.2-1.2 1.9-2.8.8-3.9Z"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/></symbol>
+    <symbol id="fit" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  </svg>
+  <header>
+    <nav aria-label="Site">
+      <a class="brand" href="/">Bai Liping</a>
+      <a href="/tools/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg>All tools</a>
+    </nav>
+  </header>
+  <main>
+    <div class="title-row">
+      <h1>Traffic Camera</h1>
+      <details id="conditions">
+        <summary>Road conditions <svg aria-hidden="true"><use href="#out"/></svg></summary>
+        <div>
+          <a href="https://www.nvroads.com/roadconditions">Nevada 511</a>
+          <a href="https://www.nvroads.com/roadconditions?search=207">Kingsbury Grade</a>
+          <a href="https://www.nvroads.com/roadconditions?search=I-580">I-580 to Reno</a>
+          <a href="https://quickmap.dot.ca.gov/">Caltrans QuickMap</a>
+          <a href="https://www.renoairport.com/parking-transportation/address-directions/">Airport directions</a>
+        </div>
+      </details>
+    </div>
+    <noscript>Enable JavaScript for the map and live camera list. The road reports and camera directories are also available on this page.</noscript>
+    <div class="toolbar">
+      <label class="search">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+        <input id="search" aria-label="Search road or camera" type="search" placeholder="Search road or camera" autocomplete="off" spellcheck="false">
+        <output id="count" for="search" aria-live="polite"></output>
+      </label>
+      <div class="filters" role="group" aria-label="Filter cameras">
+        <button data-filter="all" aria-pressed="true">All cameras</button>
+        <button data-filter="valley" aria-pressed="false">Carson Valley</button>
+        <button data-filter="airport" aria-pressed="false">Reno airport <svg aria-hidden="true"><use href="#flight"/></svg></button>
+        <button data-filter="tahoe" aria-pressed="false">Lake Tahoe</button>
+        <button data-filter="ca" aria-pressed="false">California</button>
+      </div>
+    </div>
+    <section class="workspace" aria-label="Explore traffic cameras">
+      <div class="map-frame">
+        <div id="map" aria-label="Camera map. Select a camera or zoom in on a numbered group." role="region"></div>
+        <div id="routes" role="group" aria-label="Route to Reno–Tahoe International Airport" hidden>
+          <button data-route="rno" aria-pressed="true">From Carson Valley</button>
+          <button data-route="truckee" aria-pressed="false">From Truckee</button>
+        </div>
+        <div id="map-warning" role="status" hidden>Map unavailable. Choose a camera from the list.</div>
+      </div>
+      <div class="panel">
+        <section id="detail" aria-label="Selected camera" hidden>
+          <div class="media">
+            <a id="photo" aria-label="Open full camera image"><img id="preview" alt=""></a>
+            <div id="player"></div>
+            <div id="media-message" role="status" hidden></div>
+          </div>
+          <div class="info">
+            <div class="location">
+              <h2 tabindex="-1" id="name" aria-live="polite"></h2>
+              <button id="prev" aria-label="Previous camera" title="Previous camera"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+              <button id="next" aria-label="Next camera" title="Next camera"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+            </div>
+            <p><span id="road"></span> · <a id="source"></a></p>
+            <div class="actions">
+              <a class="primary" id="watch"><svg aria-hidden="true"><use href="#play"/></svg><span>Watch live</span></a>
+              <a id="google">Google Maps <svg aria-hidden="true"><use href="#out"/></svg></a>
+            </div>
+          </div>
+        </section>
+        <div id="empty" hidden>
+          <h2>No matching cameras</h2>
+          <button id="reset">Show all cameras</button>
+        </div>
+        <div id="locations" role="group" aria-label="More cameras"></div>
+        <template id="row">
+          <button class="camera-row">
+            <span class="thumb"><img alt="" decoding="async"></span>
+            <span class="caption"><strong></strong><small></small></span>
+            <svg aria-hidden="true"><use href="#chevron"/></svg>
+          </button>
+        </template>
+      </div>
+    </section>
+    <footer>
+      <nav aria-label="Camera sources">
+        <a href="https://www.nvroads.com/cctv">Nevada 511</a> ·
+        <a href="https://cwwp2.dot.ca.gov/vm/streamlist.htm">Caltrans</a> ·
+        <a href="https://tahoeweathercam.com/">Tahoe Weather Cam</a>
+      </nav>
+      <span>Camera images may be delayed.</span>
+    </footer>
+  </main>
+</body>
+</html>

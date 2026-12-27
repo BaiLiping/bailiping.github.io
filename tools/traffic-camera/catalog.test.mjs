@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {catalog, filters, groupPoints, results} from './catalog.mjs';
+
+test('each public view has a unique camera link and a matching Google Maps point', () => {
+  assert.equal(new Set(catalog.map(c => c.id)).size, catalog.length);
+  assert.equal(new Set(catalog.map(c => c.url)).size, catalog.length);
+  const fields = ['id','lat','lng','name','road','area','provider','query','url','photo',
+    'stream','preview','embed','groups','google','search'];
+  for (const c of catalog) {
+    assert.ok(Object.keys(c).every(key => fields.includes(key)));
+    assert.ok(c.lat > 38 && c.lat < 40 && c.lng > -121 && c.lng < -119);
+    assert.ok(c.name && c.road && c.area);
+    const google = new URL(c.google);
+    assert.equal(google.origin, 'https://www.google.com');
+    assert.equal(google.searchParams.get('query'), [c.lat,c.lng].join(','));
+    for (const url of [c.url,c.photo,c.stream,c.embed].filter(Boolean)) {
+      assert.equal(new URL(url).protocol, 'https:');
+    }
+    if (c.query) {
+      assert.equal(new URL(c.url).searchParams.get('search'), c.query);
+      assert.equal(new URL(c.photo).pathname, '/map/Cctv/' + c.id);
+    } else {
+      assert.ok(c.stream || c.embed);
+      assert.ok(c.url.endsWith('/' + c.id + (c.embed ? '.html' : '.htm')));
+    }
+  }
+});
+
+test('both airport approaches end at Plumb Lane and cover all I-580 views', () => {
+  const valley = results('rno');
+  const west = results('truckee');
+  assert.equal(valley.at(-1).id, '7780');
+  assert.equal(west.at(-1).id, '7780');
+  assert.ok(valley.every((c,i) => !i || c.lat >= valley[i-1].lat));
+  assert.equal(west[0].area, 'Truckee');
+  assert.ok(west.findIndex(c => c.road === 'I-580') > 0);
+  assert.ok(catalog.filter(c => c.road === 'I-580').every(c => valley.includes(c) || west.includes(c)));
+  for (const id of ['7852','7837','7882','7886','7793','7794','7785','7897','7900','7901','7788','7780']) {
+    assert.ok(valley.some(c => c.id === id), id);
+  }
+  assert.ok(valley.some(c => !c.stream && !c.embed && c.url.includes('nvroads.com')));
+});
+
+test('road, region and pass searches include cameras on both sides of Tahoe', () => {
+  assert.deepEqual(results('valley','SR 207').map(c=>c.id),['7848','7826']);
+  assert.deepEqual(results('all','580'),results('all','i-580'));
+  for (const road of ['I-80','US-50','SR-28','SR-89','SR-267','SR-88']) {
+    assert.ok(results('ca').some(c => c.road === road));
+  }
+  assert.equal(results('ca','Donner Summit')[0].name, 'Donner Summit');
+  assert.equal(results('tahoe','Genoa').length, 0);
+  assert.ok(results('all','US-395 Gardnerville').length >= 2);
+  assert.equal(results('rno','Plumb')[0].id,'7780');
+});
+
+test('clustering keeps every camera, even at shared coordinates', () => {
+  for (const scope of filters) {
+    const rows = results(scope);
+    for (const selected of rows) {
+      const groups = groupPoints(rows, selected, c=>({x:c.lng*500,y:c.lat*500}),39);
+      assert.equal(groups[0].rows[0], selected);
+      const pins = groups.flatMap(group=>group.rows);
+      assert.equal(pins.length, rows.length);
+      assert.equal(new Set(pins).size, rows.length);
+    }
+  }
+  const pair = results('rno','South McCarran');
+  assert.equal(pair.length,2);
+  assert.equal(groupPoints(pair,pair[0],c=>({x:c.lng*1e6,y:c.lat*1e6}),39).length,1);
+});
