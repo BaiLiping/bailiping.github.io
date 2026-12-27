@@ -1,4 +1,4 @@
-name: Collect SMHI rainfall
+name: Collect SMHI rainfall and humidity
 
 on:
   schedule:
@@ -40,12 +40,13 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - name: Test rainfall calculations, backfill, and outages
+      - name: Test rainfall, humidity, backfill, and outages
         run: node --test tests/rainfall*.test.mjs
       - name: Collect hourly observations and SNOW forecasts
         run: |
+          set -euo pipefail
           node scripts/collect-rainfall.mjs | tee -a "$GITHUB_STEP_SUMMARY"
-          node --test tests/rainfall-api.test.mjs
+          node --test tests/rainfall-api.test.mjs tests/rainfall-comparison.test.mjs
           git diff --check
       - name: Publish only the API files
         run: |
@@ -54,7 +55,7 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Update hourly SMHI precipitation data'
+          git commit -m 'Update hourly SMHI precipitation and humidity data'
           for attempt in 1 2 3; do
             if git push origin HEAD:main; then exit 0; fi
             sleep $((attempt * 5))
@@ -72,13 +73,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          file=rainfall-estimator/api/latest.json
-          expected=$(sha256sum "$file" | cut -d ' ' -f1)
           builds="repos/$GITHUB_REPOSITORY/pages/builds"
+          matches_live() {
+            local file="rainfall-estimator/api/$1.json"
+            local expected
+            expected=$(sha256sum "$file" | cut -d ' ' -f1)
+            curl --fail --silent --max-time 10 "https://bailiping.com/$file?v=$GITHUB_RUN_ID-$attempt" |
+              sha256sum | grep -q "^$expected "
+          }
           for attempt in {1..30}; do
-            if curl --fail --silent --max-time 10 "https://bailiping.com/$file?v=$GITHUB_RUN_ID-$attempt" |
-                sha256sum | grep -q "^$expected "; then
-              echo 'Verified [live JSON](https://bailiping.com/rainfall-estimator/api/latest.json).' >> "$GITHUB_STEP_SUMMARY"
+            if matches_live latest && matches_live humidity; then
+              echo 'Verified live [rainfall](https://bailiping.com/rainfall-estimator/api/latest.json) and [humidity](https://bailiping.com/rainfall-estimator/api/humidity.json) data.' >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             # A push with GITHUB_TOKEN does not initiate a branch-based Pages build.
@@ -92,5 +97,5 @@ jobs:
             fi
             sleep 15
           done
-          echo '::error::The live rainfall API did not match the collected data.'
+          echo '::error::The live weather API did not match the collected data.'
           exit 1

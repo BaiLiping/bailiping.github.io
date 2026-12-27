@@ -1,10 +1,11 @@
 import {HOUR} from './model.mjs';
+import {iso,readHumidity} from './api.mjs?v=rh-1';
 
 const dayKey=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',dateStyle:'short'});
-const iso=t=>new Date(t).toISOString().replace('.000Z','Z');
 export const names={'c5-auto':'ESP32 · auto','c5-fixed':'ESP32 · fixed'};
 export const board=r=>r.kind==='c5-auto' || r.kind==='c5-fixed';
 export const freq=r=>r.mhz+' MHz';
+export const humidityText=row=>row.rh===null?(row.pending?'Pending':'Missing'):row.rh+'%';
 
 function key(row) {
   const hour=Date.parse(row.start_utc);
@@ -15,15 +16,14 @@ function key(row) {
 // Keep one row per real UTC hour, including both occurrences of a repeated local hour.
 // Both archives contain observations. Only an explicit historical cutoff
 // should truncate them. A viewer's system clock can lag behind both feeds.
-export function joinHours(gauge,lte,cutoff=Infinity) {
-  if (gauge.id!==71420 || gauge.interval_minutes!==60 || lte.station_id!==71420 || lte.version!==1) {
+export function joinHours(humidity,lte,cutoff=Infinity) {
+  if (lte.station_id!==71420 || lte.version!==1) {
     throw Error('Unexpected station or schema');
   }
   const obs=new Map(), samples=new Map();
-  for (const row of gauge.observations) {
-    const t=key(row);
-    if (obs.has(t)) throw Error('Duplicate gauge hour');
-    if (Number.isFinite(row.precipitation_mm) && row.precipitation_mm>=0 && t+HOUR<=cutoff) obs.set(t,row);
+  for (const row of readHumidity(humidity)) {
+    if (obs.has(row.start)) throw Error('Duplicate humidity hour');
+    if (row.start<=cutoff) obs.set(row.start,row);
   }
   for (const row of lte.hours) {
     const t=key(row);
@@ -41,13 +41,13 @@ export function joinHours(gauge,lte,cutoff=Infinity) {
   let first=Infinity, last=-Infinity;
   for (const t of hours) {first=Math.min(first,t);last=Math.max(last,t);}
   if (last-first>HOUR*24*365*30) throw Error('Invalid archive span');
-  let latestGauge=-Infinity;
-  for (const t of obs.keys()) latestGauge=Math.max(latestGauge,t);
+  let latestHumidity=-Infinity;
+  for (const t of obs.keys()) latestHumidity=Math.max(latestHumidity,t);
   const rows=[];
   for (let t=first; t<=last; t+=HOUR) {
     const reading=obs.get(t);
-    rows.push({start:t,day:dayKey.format(t),mm:reading?.precipitation_mm??null,quality:reading?.quality??null,
-      pending:!reading && t>latestGauge,partial:!!samples.get(t)?.partial,signals:samples.get(t)?.readings??[]});
+    rows.push({start:t,day:dayKey.format(t),rh:reading?.rh??null,quality:reading?.quality??null,
+      pending:!reading && t>latestHumidity,partial:!!samples.get(t)?.partial,signals:samples.get(t)?.readings??[]});
   }
   return rows;
 }
@@ -64,8 +64,13 @@ export function windowRows(rows,period) {
 
 export function coverage(rows) {
   const recorded=rows.filter(r=>r.signals.length);
-  const matched=recorded.filter(r=>r.mm!==null);
-  return {recorded:recorded.length, matched:matched.length, wet:matched.filter(r=>r.mm>0).length,
+  const matched=recorded.filter(r=>r.rh!==null);
+  let low=null,high=null;
+  for (const {rh} of matched) {
+    low=Math.min(low??rh,rh);
+    high=Math.max(high??rh,rh);
+  }
+  return {recorded:recorded.length, matched:matched.length, low, high,
     reports:recorded.reduce((n,r)=>n+r.signals.reduce((m,s)=>m+s.count,0),0)};
 }
 
@@ -76,11 +81,11 @@ export function values(r,c5) {
 }
 
 export function csv(rows) {
-  const lines=[['station_id','start_utc','end_utc','precipitation_mm','quality','source','carrier_mhz',
+  const lines=[['station_id','start_utc','end_utc','relative_humidity_percent','quality','source','carrier_mhz',
     'partial','reports','input_dbfs','pilot_reports','pilot0_dbfs','pilot1_dbfs','pilot2_dbfs','pilot3_dbfs']];
   const four=xs=>Array.from({length:4},(_,i)=>xs?.[i]??'');
   for (const r of rows) {
-    const base=[71420,iso(r.start),iso(r.start+HOUR),r.mm,r.quality];
+    const base=[71420,iso(r.start),iso(r.start+HOUR),r.rh,r.quality];
     if (!r.signals.length) lines.push([...base,...Array(lines[0].length-base.length).fill('')]);
     for (const s of r.signals) lines.push([...base,s.kind,s.mhz,r.partial,s.count,s.input_dbfs,s.pilot_count,
       ...four(s.pilot_dbfs)]);
@@ -88,14 +93,14 @@ export function csv(rows) {
   return lines.map(line=>line.join(',')).join('\r\n')+'\r\n';
 }
 
-// The initial chart and table work even when a request fails. Gauge values
+// The initial chart and table work even when a request fails. Humidity values
 // are compacted to a UTC hourly array with explicit nulls for missing hours.
-export function unpackSnapshot({start_utc,mm,provisional,lte}) {
+export function unpackSnapshot({start_utc,rh,provisional,lte}) {
   const first=Date.parse(start_utc), flagged=new Set(provisional);
   const observations=[];
-  mm.forEach((value,i)=>{
+  rh.forEach((value,i)=>{
     if (value!==null) observations.push({start_utc:iso(first+i*HOUR),
-      precipitation_mm:value,quality:flagged.has(i)?'Y':'G'});
+      relative_humidity_percent:value,quality:flagged.has(i)?'Y':'G'});
   });
-  return {gauge:{id:71420,interval_minutes:60,observations},lte};
+  return {humidity:{id:71420,parameter:6,interval_minutes:60,observations},lte};
 }

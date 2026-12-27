@@ -4,8 +4,8 @@ import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {stations,makeWindow,HOUR,floorHour} from '../rainfall-estimator/model.mjs';
-import {iso,apiStation,readForecast,readObservations} from '../rainfall-estimator/api.mjs';
-import {collect} from '../scripts/collect-rainfall.mjs';
+import {iso,apiStation,readForecast,readObservations,readHumidity} from '../rainfall-estimator/api.mjs';
+import {collect,collectHumidity} from '../scripts/collect-rainfall.mjs';
 
 const read=async file=>JSON.parse(await readFile(file,'utf8'));
 const temp=async t=>{
@@ -55,6 +55,49 @@ test('backfill, corrections, gaps, one UTC key per gauge hour and idempotent rer
   assert.equal(monthlyCalls.length,2*stations.length);
   assert.equal(next.history_count,2*first.history_count);
   assert.equal(next.stations[0].history_start_utc,s.history_start_utc);
+});
+
+test('humidity keeps the measurement hour, accepts corrections and survives source outages',async t=>{
+  const directory=await temp(t);
+  const file=join(directory,'humidity.json');
+  const calls=[];
+  let rh='83';
+  const row=(i,value,quality='G')=>({date:base+i*HOUR,value,quality});
+  const get=async url=>{
+    calls.push(url);
+    const value=url.includes('latest-months')?[row(-50,'0','Y'),row(0,'81')]:
+      [row(-8,null),row(-7,' '),row(-6,'-9'),row(-5,101),row(-4,75,'?'),row(-3.5,50),
+        row(-2,'100'),row(0,rh),row(1,82)];
+    return {station:{key:'71420'},parameter:{key:'6'},value};
+  };
+  const opts={directory,now:base+1000,get,warn:()=>{}};
+  assert.equal(await collectHumidity(opts),3);
+  assert.equal(calls.length,2);
+  for (const url of calls) assert.match(url,/\/parameter\/6\/station\/71420\/period\/latest-(months|day)\/data.json$/);
+  const first=await read(file);
+  assert.deepEqual(readHumidity(first),[
+    {start:base-50*HOUR,rh:0,quality:'Y'},
+    {start:base-2*HOUR,rh:100,quality:'G'},
+    {start:base,rh:83,quality:'G'}
+  ]);
+  await collectHumidity({...opts,now:base+2000});
+  assert.equal(calls.length,3);
+  assert.deepEqual(await read(file),first);
+  rh='82';
+  await collectHumidity(opts);
+  const corrected=await read(file);
+  assert.equal(corrected.observations.at(-1).relative_humidity_percent,82);
+  assert.equal(corrected.observations.length,3);
+  for (const unavailable of [source(base),async()=>{throw Error('offline');}]) {
+    await collectHumidity({...opts,get:unavailable,now:base+25*HOUR});
+    assert.deepEqual(await read(file),corrected);
+  }
+  await collectHumidity({...opts,now:base+25*HOUR,get:async url=>{
+    const data=await get(url);
+    return {...data,value:[row(25,'76')]};
+  }});
+  assert.equal(calls.length,6);
+  assert.equal((await read(file)).observations.length,4);
 });
 
 test('outages keep past data, expire old forecasts and never replace the archive with examples',async t=>{

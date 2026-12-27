@@ -1,9 +1,8 @@
-import {unpackSnapshot,joinHours,windowRows,coverage,csv,names,freq,values} from './comparison-data.mjs?v=c5-1';
-import {drawComparison} from './comparison-chart.mjs?v=c5-1';
+import {unpackSnapshot,joinHours,windowRows,coverage,csv,names,freq,values,humidityText} from './comparison-data.mjs?v=rh-1';
+import {drawComparison} from './comparison-chart.mjs?v=rh-1';
 
 const $=id=>document.getElementById('lte-'+id);
 const number=n=>n.toLocaleString('en-GB');
-const mm=row=>row.mm===null?(row.pending?'Gauge pending':'Gauge unavailable'):row.mm.toFixed(1)+' mm';
 const units=(n,unit)=>n.toFixed(2).replace('-','−')+' '+unit;
 const singular=(n,word)=>number(n)+' '+word+(n===1?'':'s');
 
@@ -25,7 +24,7 @@ export function comparison(getJSON, format) {
     active=index;
     const r=rows[index];
     $('time').textContent=title(r);
-    $('mm').textContent=mm(r);
+    $('humidity').textContent=r.rh===null?'Humidity '+humidityText(r).toLowerCase():humidityText(r)+' RH';
     const parts=[];
     for (const s of r.signals) {
       const {signal,unit}=point(s);
@@ -33,7 +32,7 @@ export function comparison(getJSON, format) {
     }
     $('signal').textContent=parts.join('   ·   ') || (r.signals.length?'No reading on this path':'No LTE recording');
     $('plot').setAttribute('aria-valuenow',index);
-    $('plot').setAttribute('aria-valuetext',[title(r),mm(r),$('signal').textContent].join(', '));
+    $('plot').setAttribute('aria-valuetext',[title(r),'Relative humidity '+humidityText(r),$('signal').textContent].join(', '));
     $('prev').disabled=jump(-1)===undefined;
     $('next').disabled=jump(1)===undefined;
     if (previousRow!==index) {
@@ -61,7 +60,7 @@ export function comparison(getJSON, format) {
         tr.insertCell().append(link);
         const {signal,unit,count}=point(s);
         const name=names[s.kind];
-        for (const value of [mm(r),name,freq(s),signal===null?'—':units(signal,unit),
+        for (const value of [humidityText(r),name,freq(s),signal===null?'—':units(signal,unit),
             signal===null?'—':number(count)]) tr.insertCell().textContent=value;
       }
     }
@@ -92,24 +91,21 @@ export function comparison(getJSON, format) {
     const prior=rows.findIndex(r=>r.start===before);
     pinned=!reset && !follow && prior>=0?prior:(indices[indices.length-1]??rows.length-1);
     $('plot').setAttribute('aria-valuemax',rows.length-1);
-    const waiting=counts.recorded-counts.matched;
-    $('coverage').textContent=[singular(counts.recorded,'LTE hour'),
-      number(counts.matched)+' matched to the gauge',number(counts.wet)+' with precipitation',
-      waiting?number(waiting)+' without a gauge reading':''].filter(Boolean).join('   ·   ');
-    const gauge=last(all,r=>r.mm!==null), latest=last(displayed,r=>r.signals.length);
+    const range=counts.low===counts.high?counts.low:counts.low+'–'+counts.high;
+    $('coverage').textContent=counts.recorded?number(counts.matched)+' of '+singular(counts.recorded,'LTE hour')+
+      ' matched'+(counts.matched?' · '+range+'% RH':''):'No LTE recordings in this period.';
+    const humidity=last(all,r=>r.rh!==null), latest=last(displayed,r=>r.signals.length);
     $('latest').textContent='Latest LTE hour '+(latest?format.stamp.format(latest.start):'—')+
-      ' · Latest gauge hour '+(gauge?format.stamp.format(gauge.start):'—')+' · Stockholm time';
-    const note=counts.matched===0?'No hours in this view have both measurements.':
-      counts.wet===0?'The gauge recorded 0 mm in every matched hour. A wet–dry comparison needs recordings during precipitation.':
-      'Each matched hour uses the gauge total and the median signal per carrier. A change in level alone cannot establish rain loss.';
-    $('note').textContent=note;
+      ' · Latest humidity reading '+(humidity?format.stamp.format(humidity.start):'—')+' · Stockholm time';
+    $('note').textContent=counts.matched===0?'No hours in this view have both measurements.':
+      'Göteborg A measures humidity at the start of each hour. Signal strength is the median for each carrier over that hour.';
     table();draw();
     $('fallback').hidden=true;
   }
 
   function show(next) {
-    const nextRows=joinHours(next.gauge,next.lte);
-    if (!nextRows.some(r=>r.signals.length) || !nextRows.some(r=>r.mm!==null)) {
+    const nextRows=joinHours(next.humidity,next.lte);
+    if (!nextRows.some(r=>r.signals.length) || !nextRows.some(r=>r.rh!==null)) {
       throw Error('Incomplete comparison');
     }
     const old=$('carrier').value;
@@ -145,15 +141,15 @@ export function comparison(getJSON, format) {
     try {
       // Keep the last known data for either feed independently, including on
       // the first visit. A delayed or unreachable source must not blank the tab.
-      const [gauge,lte]=await Promise.allSettled(['api/history/71420.json','api/lte.json']
+      const [humidity,lte]=await Promise.allSettled(['api/humidity.json','api/lte.json']
         .map(url=>getJSON(url,controller.signal)));
       const missing=[];
       const next={};
-      for (const [key,res] of Object.entries({gauge,lte})) {
+      for (const [key,res] of Object.entries({humidity,lte})) {
         if (res.status==='fulfilled') next[key]=res.value;
         else {
           next[key]=feeds?.[key];
-          missing.push(key==='lte'?'LTE':'SMHI');
+          missing.push(key==='lte'?'LTE':'humidity');
         }
       }
       show(next);
@@ -195,7 +191,7 @@ export function comparison(getJSON, format) {
   $('download').addEventListener('click',()=>{
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([csv(all)],{type:'text/csv;charset=utf-8'}));
-    a.download='goteborg-precipitation-lte.csv';a.click();
+    a.download='goteborg-humidity-lte.csv';a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   });
   const due=()=>Date.now()-lastCheck>=10*60000;

@@ -30,7 +30,9 @@ node --test tests/rainfall*.test.mjs
 
 ## LTE comparison
 
-The [hourly comparison](https://bailiping.com/rainfall-estimator/#comparison) pairs the [LTE summaries](https://bailiping.com/rainfall-estimator/api/lte.json) with [Göteborg A gauge observations](https://bailiping.com/rainfall-estimator/api/history/71420.json). Both feeds use the UTC start of a one-hour interval. The station is a local reference for Gothenburg. The comparison never substitutes another station, a forecast or a zero for missing observations.
+The [hourly comparison](https://bailiping.com/rainfall-estimator/#comparison) pairs the [LTE summaries](https://bailiping.com/rainfall-estimator/api/lte.json) with [relative humidity at Göteborg A](https://bailiping.com/rainfall-estimator/api/humidity.json). [SMHI parameter 6](https://opendata-download-metobs.smhi.se/api/version/latest/parameter/6/station/71420/period/latest-day/data.json) measures relative humidity once per hour. Each `start_utc` marks the measurement time and the start of the corresponding LTE interval. For example, the 10:00 UTC observation is paired with the median signal from 10:00 to 11:00 UTC.
+
+The hourly workflow saves `relative_humidity_percent` (0–100) and the SMHI `quality` flag. It checks the latest day each hour and the latest months once per UTC day for corrections. Missing observations leave gaps. An SMHI outage preserves the last successful archive. The rainfall feeds and their timestamp conventions are unchanged.
 
 The LTE feed contains a version, station ID and an array of hours. Each hour includes `start_utc`, an optional `partial` flag while a recording hour is open, and `readings`. Each reading includes the receiver type (`kind`), carrier (`mhz`), contributing sample count (`count`) and hourly medians. A null value means there was no measurement on that path.
 
@@ -41,9 +43,9 @@ The LTE feed contains a version, station ID and an array of hours. Each hour inc
 
 The board reports `input_dbfs` relative to the digital receiver's full scale. Where available, `pilot_dbfs` gives reference signal levels on transmit ports 0–3 and `pilot_count` gives the number of usable pilot bursts. Treat automatic and fixed gain as separate series. A signal change can have many causes, including changes in location, gain and multipath.
 
-The workstation publishes hourly summaries after a recording hour closes. Raw samples, per-report times and cell identifiers stay on the workstation. If the receiver is unavailable, the LTE history can have gaps. SMHI updates independently and a delayed gauge reading can match an existing LTE hour later.
+The workstation publishes hourly summaries after a recording hour closes. Raw samples, per-report times and cell identifiers stay on the workstation. If the receiver is unavailable, the LTE history can have gaps. SMHI updates independently and a delayed humidity reading can match an existing LTE hour later.
 
-The comparison starts with the days that have LTE recordings. Choose **All history** to inspect the full station archive. **Download all hours** exports the entire timeline regardless of the visible filters. Multiple carrier rows can share the same precipitation measurement. Count distinct UTC hours when evaluating weather coverage.
+The comparison starts with the days that have LTE recordings. The humidity range above the graph covers matched hours in the selected view. Choose **All history** to inspect the full humidity archive. **Download all hours** exports the entire timeline regardless of the visible filters. Multiple carrier rows can share the same humidity reading. Count distinct UTC hours when evaluating weather coverage.
 
 The December 2026 archive includes 180 ESP32 bursts from four hours before automatic collection began. The 48 paired pilot differences on the Radio experiment tab describe variation within a subset of the bursts. They are separate from the hourly power medians.
 

@@ -169,9 +169,10 @@ output { color: var(--ink); font-weight: 700 }
   footer { margin-top:.75em; font-size:.87rem; gap: 0 8px }
 }
 
-/* The shared time cursor aligns precipitation and ESP32 signal strength. */
+/* The shared time cursor aligns relative humidity and ESP32 signal strength. */
 #lte-tools span { display:flex; align-items:center; gap:.3em }
 #lte-view .chart-heading { margin: 1.15em 0 .25em }
+#lte-view h2 { text-wrap:balance }
 #lte-view select { font-size:.89rem; font-weight:450; letter-spacing:normal }
 #lte-status:empty { display:none }
 #lte-status, #lte-coverage, #lte-note { font-size:.87rem; color:var(--muted); line-height:1.55 }
@@ -185,7 +186,7 @@ output { color: var(--ink); font-weight: 700 }
 #lte-selected { display:flex; flex:1; align-items:center; justify-content:center; text-align:center; font-size:.88rem }
 #lte-selected > * { padding:0 1.1em }
 #lte-selected > * + * { border-left:1px solid #9cabc0 }
-#lte-time, #lte-mm { flex-shrink:0 }
+#lte-time, #lte-humidity { flex-shrink:0 }
 #lte-signal { text-wrap:balance }
 #lte-band { margin-top:.3em }
 .lte-controls, .lte-controls label { display:flex; align-items:center; flex-wrap:wrap; gap:.5em 1.6em; font-size:.88rem }

@@ -1,7 +1,7 @@
 import {stations, endpoints, observations, forecast, makeWindow, total, HOUR,
   floorHour, coefficients, attenuation, rainFromLoss} from './model.mjs';
-import {apiStation, recentForecast} from './api.mjs';
-import {comparison} from './comparison.mjs?v=c5-1';
+import {apiStation, recentForecast} from './api.mjs?v=rh-1';
+import {comparison} from './comparison.mjs?v=rh-1';
 import {histogram, lossCurve} from './charts.mjs?v=c5-1';
 
 const $ = id => document.getElementById(id);

@@ -1,19 +1,18 @@
 import {add,text} from './charts.mjs?v=c5-1';
 import {HOUR} from './model.mjs';
-import {values} from './comparison-data.mjs?v=c5-1';
+import {values} from './comparison-data.mjs?v=rh-1';
 
 const shortDay=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Stockholm',day:'numeric',month:'short'});
 const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Stockholm',hour:'2-digit',minute:'2-digit'});
 
-function bounds(points, rain) {
+function bounds(points,humidity) {
+  if (!points.length) return humidity?[0,100]:[-100,-80];
   let lo=Infinity,hi=-Infinity;
   for (const p of points) {lo=Math.min(lo,p.value);hi=Math.max(hi,p.value);}
-  if (rain) {
-    const top=Math.max(.4,hi);
-    const step=[.1,.2,.3,.4,.5,.75,1,1.5,2,2.5,3,4,5,10,20,50,100].find(s=>s*2>=top)??Math.ceil(top/2);
-    return [0,step*2];
+  if (humidity) {
+    // Keep percent ticks within 0–100 while making small changes visible.
+    return [Math.max(0,Math.floor((lo-3)/10)*10),Math.min(100,Math.ceil((hi+3)/10)*10)];
   }
-  if (!points.length) return [-100,-80];
   const step=Math.max(1,Math.ceil((hi-lo)/8));
   return [Math.floor((lo-.5)/step)*step,Math.ceil((hi+.5)/step)*step];
 }
@@ -30,7 +29,7 @@ export function drawComparison(svg,rows,c5) {
   rows.forEach((r,i)=>{
     if (dayGroups[dayGroups.length-1]?.day!==r.day) dayGroups.push({day:r.day,first:i});
     dayGroups[dayGroups.length-1].last=i;
-    if (r.mm!==null) series[0].push({i,value:r.mm});
+    if (r.rh!==null) series[0].push({i,value:r.rh});
     for (const s of r.signals) {
       const {signal}=values(s,c5);
       if (signal!==null) series[1].push({i,value:signal,id:s.kind+'-'+s.mhz,auto:s.kind==='c5-auto'});
@@ -40,9 +39,10 @@ export function drawComparison(svg,rows,c5) {
   const pattern=add(add(svg,'defs',{}),'pattern',{id:'lte-hatch',width:5,height:5,patternUnits:'userSpaceOnUse'});
   add(pattern,'path',{d:'M-1 1L1 -1M0 5L5 0M4 6L6 4',stroke:'#c3cfda','stroke-width':1.6});
   const focus=add(svg,'rect',{class:'focus',y:29,width:Math.max(3,dx),height:h-89});
-  const titles=['Precipitation · mm','ESP32-C5 · '+(c5==='input'?'input':'pilot '+c5)+' · dBFS'];
+  const titles=['Relative humidity · %','ESP32-C5 · '+(c5==='input'?'input':'pilot '+c5)+' · dBFS'];
   const colors=['#087f78','#545ac2'];
   const line=(x1,y1,x2,y2,cls)=>add(svg,'line',{x1,y1,x2,y2,class:cls});
+  let humidityY;
   for (let lane=0;lane<series.length;lane++) {
     const top=band*lane+32, base=band*(lane+1)-5;
     const points=series[lane], [min,max]=bounds(points,lane===0);
@@ -67,19 +67,21 @@ export function drawComparison(svg,rows,c5) {
       line(x(g.first)-dx/2,top,x(g.first)-dx/2,base,'lte-divider');
     }
     if (lane===0) {
-      // At archive scale retain the maximum of every screen pixel. The
-      // inspection control and the CSV always use the individual hourly rows.
-      const bins=new Map();
+      humidityY=y;
+      // Draw the hourly samples in one path, breaking at gaps and skipped dates.
       rows.forEach((r,i)=>{
-        if (r.mm===null) {
+        if (r.rh===null) {
           add(svg,'rect',{x:x(i)-dx/2,y:top,width:Math.max(1,dx),height:base-top,fill:'url(#lte-hatch)'});
-        } else if (r.mm>0) {
-          const pixel=dx<1?Math.floor(x(i)):x(i);
-          bins.set(pixel,Math.max(bins.get(pixel)??0,r.mm));
         }
       });
-      const width=Math.min(32,Math.max(1,dx*.79));
-      for (const [pos,mm] of bins) add(svg,'rect',{x:pos-width/2,y:y(mm),width,height:base-y(mm),rx:Math.min(width/5,2),class:'observed'});
+      const consecutive=(a,b)=>a && b && rows[a.i].start+HOUR===rows[b.i].start;
+      const path=points.map((p,j)=>(consecutive(points[j-1],p)?'L':'M')+x(p.i)+','+y(p.value)).join('');
+      add(svg,'path',{d:path,fill:'none',stroke:color,'stroke-width':dx<2?1.2:2,'stroke-linejoin':'round'});
+      points.forEach((p,j)=>{
+        if (dx>=7 || (!consecutive(points[j-1],p) && !consecutive(p,points[j+1]))) {
+          add(svg,'circle',{cx:x(p.i),cy:y(p.value),r:dx>=10?3.6:2.5,fill:color,stroke:'white','stroke-width':1});
+        }
+      });
     } else {
       const paths=new Map();
       for (const p of points) {
@@ -116,15 +118,26 @@ export function drawComparison(svg,rows,c5) {
     const n=Math.min(rows.length,Math.max(2,Math.floor((right-left)/(small?68:99))));
     for (let i=0;i<n;i++) {
       const j=Math.round(i*(rows.length-1)/Math.max(n-1,1));
-      text(svg,x(j),labY,shortDay.format(rows[j].start),i===0?'start':i===n-1?'end':'middle');
+      const anchor=i===0?'start':i===n-1?'end':'middle';
+      // Narrow filtered views can have several ticks on the same date.
+      const showTime=dayGroups.length<=n;
+      if (showTime) text(svg,x(j),labY,clock.format(rows[j].start),anchor,'lte-tick');
+      text(svg,x(j),showTime?h-6:labY,shortDay.format(rows[j].start),anchor);
     }
   }
   const cursor=series.map((_,n)=>line(0,band*n+30,0,band*(n+1)-4,'lte-cursor'));
+  const marker=add(svg,'circle',{r:4.7,fill:colors[0],stroke:'white','stroke-width':1.5});
   return {
     indexAt:px=>Math.min(rows.length-1,Math.max(0,Math.floor((px-left)/dx))),
     select(i) {
       focus.setAttribute('x',x(i)-Math.max(3,dx)/2);
       for (const line of cursor) {line.setAttribute('x1',x(i));line.setAttribute('x2',x(i));}
+      const {rh}=rows[i];
+      marker.setAttribute('visibility',rh===null?'hidden':'visible');
+      if (rh!==null) {
+        marker.setAttribute('cx',x(i));
+        marker.setAttribute('cy',humidityY(rh));
+      }
     }
   };
 }

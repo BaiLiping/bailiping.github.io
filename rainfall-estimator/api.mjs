@@ -16,6 +16,21 @@ export function readObservations(rows) {
   });
 }
 
+// Parameter 6 is an instantaneous reading at the indicated UTC hour.
+export function readHumidity(archive) {
+  if (archive.id!==71420 || archive.parameter!==6 || archive.interval_minutes!==60) {
+    throw Error('Unexpected humidity station or parameter');
+  }
+  return archive.observations.map(({start_utc,relative_humidity_percent:rh,quality})=>{
+    const start=Date.parse(start_utc);
+    if (!Number.isFinite(start) || start%HOUR || !start_utc.endsWith('Z') ||
+        !Number.isFinite(rh) || rh<0 || rh>100 || !['G','Y'].includes(quality)) {
+      throw Error('Invalid humidity reading');
+    }
+    return {start,rh,quality};
+  });
+}
+
 export function readForecast(station) {
   const issued=Date.parse(station.forecast_issued_utc);
   const rows=station.forecast.map(r => {
