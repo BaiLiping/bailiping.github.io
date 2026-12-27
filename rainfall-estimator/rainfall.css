@@ -168,3 +168,68 @@ output { color: var(--ink); font-weight: 700 }
   summary { font-size:.96rem; min-height:46px }
   footer { margin-top:.75em; font-size:.87rem; gap: 0 8px }
 }
+
+/* The shared time cursor keeps precipitation, board level and phone power aligned. */
+#lte-tools span { display:flex; align-items:center; gap:.3em }
+#lte-view .chart-heading { margin: 1.15em 0 .25em }
+#lte-view select { font-size:.89rem; font-weight:450; letter-spacing:normal }
+#lte-status:empty { display:none }
+#lte-status, #lte-coverage, #lte-note { font-size:.87rem; color:var(--muted); line-height:1.55 }
+#lte-note { margin: .45em 0 .85em; font-size:.8rem }
+#lte-chart { width:100%; height:clamp(345px,30vw,460px); display:block; cursor:crosshair; touch-action:pan-y; margin-top:.4em }
+#lte-chart text { font-size:.76rem }
+#lte-chart .hour-label { font-size:.83rem }
+#lte-chart .grid { stroke:#d9e0ea }
+.lte-divider { stroke:#9cabc0; stroke-dasharray:3 3 }
+.lte-cursor { stroke:#40526f; stroke-width:1.3; stroke-dasharray:4 4; pointer-events:none }
+#lte-selected { display:flex; flex:1; align-items:center; justify-content:center; text-align:center; font-size:.88rem }
+#lte-selected > * { padding:0 1.1em }
+#lte-selected > * + * { border-left:1px solid #9cabc0 }
+#lte-time, #lte-mm { flex-shrink:0 }
+#lte-signal { text-wrap:balance }
+#lte-band { margin-top:.3em }
+.lte-controls, .lte-controls label { display:flex; align-items:center; flex-wrap:wrap; gap:.5em 1.6em; font-size:.88rem }
+.lte-controls label { gap:.5em }
+#lte-download { margin-left:auto }
+#lte-rows button { min-height:28px }
+#lte-table td { padding:.48em .65em }
+@media (max-width: 880px) {
+  #lte-selected { flex-wrap:wrap; gap:.3em 0 }
+  #lte-selected > * { padding:0 .55em }
+  #lte-selected #lte-signal { width:100%; border:0 }
+}
+@media (max-width: 720px) {
+  .tabs { justify-content:space-between; font-size:clamp(13px,3.8vw,16px) }
+  .tabs a { padding:.68em .15em .55em; text-align:center }
+  #lte-tools { justify-content:space-between }
+  #lte-view .chart-heading { margin:.85em 0 .5em }
+  #lte-view h2 { font-size:1.26rem }
+  #lte-view select { font-size:.86rem }
+  #lte-coverage { font-size:.8rem }
+  #lte-chart text { font-size:11.5px }
+  #lte-chart .hour-label { font-size:13px }
+  #lte-selected { font-size:.81rem; flex-direction:column }
+  #lte-selected > * + * { border:0 }
+  #lte-download { margin:0 }
+  .lte-controls { justify-content:space-between; gap:.35em .5em }
+  .lte-controls label { flex:1; flex-direction:column; align-items:flex-start }
+  .lte-controls select { width:100%; min-width:7rem }
+}
+@media (max-width: 355px) {
+  .tabs { font-size:12px }
+  #lte-view select { font-size:.78rem }
+}
+#lte-chart .lte-tick { font-size:.66rem; fill:#58647c }
+#lte-chart .gain-key { font-size:.7rem; fill:var(--muted) }
+#lte-refresh[disabled] svg { opacity:.5 }
+@media (max-width: 1030px) {
+  .lte-controls { gap:.45em 1em }
+  #lte-download { margin-left:0 }
+}
+@media (max-width: 720px) {
+  #lte-plot { margin-top:.4em }
+  #lte-chart { height:352px }
+  #lte-chart .lte-tick { font-size:10px }
+  .lte-controls label:first-child { flex-basis:100%; flex-direction:row;align-items:center }
+  .lte-controls label:first-child select { flex:1 }
+}

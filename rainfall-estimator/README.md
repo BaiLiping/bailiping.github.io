@@ -27,3 +27,24 @@ To refresh locally, run these commands from the site root with Node 24. The coll
 node scripts/collect-rainfall.mjs
 node --test tests/rainfall*.test.mjs
 ```
+
+## LTE comparison
+
+The [hourly comparison](https://bailiping.com/rainfall-estimator/#comparison) pairs the [LTE summaries](https://bailiping.com/rainfall-estimator/api/lte.json) with [Göteborg A gauge observations](https://bailiping.com/rainfall-estimator/api/history/71420.json). Both feeds use the UTC start of a one-hour interval. The station is a local reference for Gothenburg. The comparison never substitutes another station, a forecast or a zero for missing observations.
+
+The LTE feed contains a version, station ID and an array of hours. Each hour includes `start_utc`, an optional `partial` flag while a recording hour is open, and `readings`. Each reading includes the receiver type (`kind`), carrier (`mhz`), contributing sample count (`count`) and hourly medians. A null value means there was no measurement on that path.
+
+| Kind | Measurements |
+| --- | --- |
+| `c5-auto` | Historical ESP32-C5 scans at automatic gain. Input levels include the full sampled band, with varying tuning and bandwidth. |
+| `c5-fixed` | Fixed-gain ESP32-C5 captures. The local receiver checks both LTE carriers roughly every five seconds. Unverified or clipped bursts are excluded. |
+| `modem` | Historical Xiaomi 15 reports with reference signal received power in dBm by receive chain. |
+| `android` | Fresh registered phone reports when available. The handset may omit carrier information. |
+
+The board reports `input_dbfs` relative to the digital receiver's full scale. Where available, `pilot_dbfs` gives reference signal levels on transmit ports 0–3 and `pilot_count` gives the number of usable pilot bursts. The phone reports `rsrp_dbm` as a list of receiver powers or one phone-level reading. These scales and gain modes are separate. A signal change can have many causes, including changes in location, gain and multipath.
+
+The workstation publishes hourly summaries after a recording hour closes. Raw samples, per-report times and cell identifiers stay on the workstation. If the receiver is unavailable, the LTE history can have gaps. SMHI updates independently and a delayed gauge reading can match an existing LTE hour later.
+
+The comparison starts with the days that have LTE recordings. Choose **All history** to inspect the full station archive. **Download all hours** exports the entire timeline regardless of the visible filters. Multiple carrier rows can share the same precipitation measurement. Count distinct UTC hours when evaluating weather coverage.
+
+The December 2026 archive includes 180 ESP32 bursts, 4,825 timestamped modem reports and 18 modem reports assigned only to their recording session's hour. The 48 paired pilot differences on the Radio experiment tab describe variation within a subset of the bursts. They are separate from the hourly power medians.

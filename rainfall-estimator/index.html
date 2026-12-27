@@ -26,7 +26,7 @@
     </nav>
     <header>
       <h1>Rainfall Estimator</h1>
-      <div class="tools">
+      <div class="tools" id="weather-tools">
         <label class="station">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>
           <select id="station" aria-label="SMHI weather station"></select>
@@ -36,14 +36,19 @@
           Refresh
         </button>
       </div>
+      <div id="lte-tools" class="tools" hidden>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg> Göteborg A</span>
+        <button id="lte-refresh" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3v6h-6M3 21v-6h6M3.3 9a9 9 0 0 1 16.3-2.4L21 9M3 15l1.4 2.4A9 9 0 0 0 20.7 15"/></svg>Refresh</button>
+      </div>
     </header>
     <nav class="tabs" aria-label="Project views">
       <a href="#rainfall" id="weather-link" aria-current="page">Rainfall</a>
+      <a href="#comparison" id="lte-link">LTE comparison</a>
       <a href="#radio" id="radio-link">Radio experiment</a>
     </nav>
     <noscript>Enable JavaScript to load SMHI observations and calculate rain loss.</noscript>
-    <p id="status" role="status" hidden></p>
     <section id="weather-view" aria-label="Precipitation observations and rain estimates">
+      <p id="status" role="status" hidden></p>
       <div class="stats">
         <div>
           <h2>Estimated rain this hour</h2>
@@ -115,9 +120,68 @@
         <button type="button" class="link" id="download" disabled>Download CSV</button>
       </footer>
     </section>
+    <section id="lte-view" aria-label="Measured LTE strength and precipitation" hidden>
+      <div class="chart-heading">
+        <h2>Hourly precipitation and signal strength</h2>
+        <select id="lte-period" aria-label="Comparison period">
+          <option value="days">Days with LTE</option>
+          <option value="recorded">LTE hours only</option>
+          <option value="day">Last 24 hours</option>
+          <option value="week">Last 7 days</option>
+          <option value="all">All history</option>
+        </select>
+      </div>
+      <p id="lte-status" role="status">Loading hourly observations…</p>
+      <div id="lte-data" hidden>
+        <p id="lte-coverage"></p>
+        <div id="lte-plot" role="slider" tabindex="0" aria-label="Inspect the same hour across all three plots" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-describedby="lte-help">
+          <svg id="lte-chart" aria-hidden="true"></svg>
+        </div>
+        <p class="sr" id="lte-help">Select an hour with the arrow keys. Page Up and Page Down jump between LTE recordings. Home and End select the first and last hours.</p>
+        <div id="lte-band" class="band">
+          <button type="button" id="lte-prev" aria-label="Previous LTE hour"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></button>
+          <div id="lte-selected" aria-live="polite">
+            <strong id="lte-time"></strong><span id="lte-mm"></span><span id="lte-signal"></span>
+          </div>
+          <button type="button" id="lte-next" aria-label="Next LTE hour"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+        </div>
+        <div class="lte-controls">
+          <label>Carrier <select id="lte-carrier"><option value="all">All carriers</option></select></label>
+          <label>ESP32-C5 <select id="lte-c5">
+            <option value="input">Input level</option><option value="0">Pilot port 0</option>
+            <option value="1">Pilot port 1</option><option value="2">Pilot port 2</option><option value="3">Pilot port 3</option>
+          </select></label>
+          <label>Xiaomi 15 <select id="lte-rx">
+            <option value="0">RX0</option><option value="1">RX1</option><option value="2">RX2</option><option value="3">RX3</option>
+          </select></label>
+          <button type="button" class="link" id="lte-download">Download all hours (CSV)</button>
+        </div>
+        <p id="lte-note"></p>
+        <details id="lte-table" open>
+          <summary>Hourly LTE measurements</summary>
+          <div class="table-wrap" role="region" aria-label="Hourly precipitation and received signal by carrier" tabindex="0">
+            <table>
+              <thead><tr><th>Hour starting · Stockholm</th><th>Precipitation</th><th>Receiver</th><th>Carrier</th><th>Signal</th><th>Samples</th></tr></thead>
+              <tbody id="lte-rows"></tbody>
+            </table>
+          </div>
+          <button class="link" type="button" id="lte-more" hidden>Show more hours</button>
+        </details>
+        <details id="lte-method">
+          <summary>How to read the comparison</summary>
+          <p>Each column represents one hour in Stockholm time. Teal bars show precipitation measured at Göteborg A, including snow as water equivalent. A hatched column means the gauge reading is missing or pending. A zero is a measured dry hour. The graph omits forecasts.</p>
+          <p>Each dot represents one carrier’s median signal level that hour. Select a carrier to isolate it. At wide time ranges a bar shows the largest hourly total at that pixel. Select individual hours with the arrow keys. Higher values mean stronger reception. Gaps mean no usable sample for that series. Lines join consecutive hours only for the same carrier, receiver and gain mode. “Days with LTE” skips dates without recordings. “All history” includes every hour in the gauge archive.</p>
+          <p>ESP32-C5 levels are relative to the digital receiver’s full scale (dBFS). Input level includes the whole captured band. Pilot level uses the selected LTE transmit port. Earlier scans used automatic gain and different tuning settings. The new collector uses fixed gain. Compare hours within one setup.</p>
+          <p>Xiaomi reports reference signal received power (RSRP) in dBm for the chosen receive chain. Android phone summaries, when available, are labeled separately. The 18 reports around 08:40 on 26 December 2026 use the session’s hour. Bursts and modem reports within an hour share one weather observation.</p>
+          <p>The station is fixed to Göteborg A because these LTE recordings were made in Gothenburg. A newly started hour can have partial radio data while its gauge total is pending. It cannot tell us exactly how much precipitation fell along the radio path. The recordings alone cannot distinguish rain from movement, interference, traffic or changes in gain.</p>
+          <div class="data-links"><a href="api/lte.json">Hourly LTE data (JSON)</a><a href="api/history/71420.json">Göteborg A history (JSON)</a><a href="/lte-antennas/">Xiaomi LTE viewer</a></div>
+        </details>
+        <footer><a href="https://opendata.smhi.se/">SMHI Open Data</a><small id="lte-latest"></small><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+      </div>
+    </section>
     <section id="radio-view" aria-label="Radio experiment" hidden>
       <h2>Rain and radio loss</h2>
-      <p>Explore a uniform rain path using the ITU-R model. The saved CSI is too short to estimate rainfall.</p>
+      <p>Explore a uniform rain path using the ITU-R model. See the <a href="#comparison">hourly LTE comparison</a> for measured signal levels.</p>
       <div class="inputs">
         <label>Carrier<select id="carrier">
           <option value="2.655">LTE · 2655 MHz</option>

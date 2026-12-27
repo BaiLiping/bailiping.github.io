@@ -2,7 +2,7 @@
 import {attenuation, HOUR} from './model.mjs';
 
 const NS = 'http://www.w3.org/2000/svg';
-function add(node, tag, attributes, text) {
+export function add(node, tag, attributes, text) {
   const shape = document.createElementNS(NS, tag);
   for (const [k,v] of Object.entries(attributes)) shape.setAttribute(k, v);
   if (text !== undefined) shape.textContent = text;
@@ -10,7 +10,7 @@ function add(node, tag, attributes, text) {
   return shape;
 }
 
-function text(svg, x, y, value, anchor='middle', cls='') {
+export function text(svg, x, y, value, anchor='middle', cls='') {
   return add(svg, 'text', {x,y,'text-anchor':anchor, class:cls},value);
 }
 

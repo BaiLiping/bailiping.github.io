@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {HOUR} from '../rainfall-estimator/model.mjs';
+import {joinHours,windowRows,coverage,csv,values} from '../rainfall-estimator/comparison-data.mjs';
+
+const read=file=>JSON.parse(readFileSync(new URL('../rainfall-estimator/api/'+file,import.meta.url)));
+const t=Date.parse('2026-10-25T00:00:00Z');
+const iso=i=>new Date(t+i*HOUR).toISOString();
+const obs=(i,mm)=>({start_utc:iso(i),precipitation_mm:mm,quality:'G'});
+const gauge={id:71420,interval_minutes:60,observations:[obs(0,0),obs(1,.4),obs(3,3),obs(4,4)]};
+const phone={kind:'modem',mhz:930,count:200,rsrp_dbm:[-86,-90,null,null]};
+const c5={kind:'c5-fixed',mhz:2655,count:4,input_dbfs:-20,pilot_dbfs:[-40,-42],pilot_count:3};
+const radio={version:1,station_id:71420,hours:[
+  {start_utc:iso(0),readings:[phone,c5]},{start_utc:iso(1),readings:[c5]},
+  {start_utc:iso(2),readings:[phone]},{start_utc:iso(4),partial:true,readings:[c5]}]};
+const hours=joinHours(gauge,radio,t+4*HOUR+1);
+
+test('An hour is counted once across carriers, including the two occurrences of 02 in Stockholm',()=>{
+  assert.equal(hours.length,5);
+  assert.deepEqual(hours.map(r=>r.mm),[0,.4,null,3,null]);
+  assert.equal(hours[4].partial,true);
+  assert.equal(hours[0].day,hours[1].day);
+  assert.deepEqual(coverage(hours),{recorded:4,matched:2,wet:1,reports:412});
+  assert.equal(windowRows(hours,'recorded').length,4);
+  assert.throws(()=>joinHours({...gauge,id:98230},radio));
+  assert.throws(()=>joinHours(gauge,{...radio,hours:[...radio.hours,radio.hours[0]]}));
+});
+test('Path, gain and power units are separate and unreported ports stay missing',()=>{
+  assert.deepEqual(values(c5,'input','0'),{signal:-20,unit:'dBFS',count:4});
+  assert.deepEqual(values(c5,'1','0'),{signal:-42,unit:'dBFS',count:3});
+  assert.deepEqual(values(phone,'1','1'),{signal:-90,unit:'dBm',count:200});
+  assert.equal(values(phone,'1','2').signal,null);
+  assert.equal(values(c5,'2','0').signal,null);
+  assert.equal(values({...phone,kind:'android'},'1','1').signal,-86);
+});
+test('All-hours export preserves dry readings, blank gauge hours and periods without LTE',()=>{
+  const [header,...body]=csv(hours).trim().split('\r\n').map(s=>s.split(','));
+  assert.equal(body.length,6);
+  assert.ok(body.every(v=>v.length===header.length));
+  assert.equal(body[0][3],'0');
+  assert.equal(body[3][3],'');
+  assert.ok(body[4].slice(5).every(s=>s===''));
+  assert.equal(body[5][7],'true');
+  assert.equal(body[0][header.indexOf('rx1_rsrp_dbm')],'-90');
+});
+test('Deployed data contain hourly medians only. Archived LTE hours match the original gauge records',()=>{
+  const lte=read('lte.json');
+  const g=read('history/71420.json');
+  const now=Date.parse(lte.hours.at(-1).start_utc)+HOUR;
+  const rows=joinHours(g,lte,now);
+  const old=rows.filter(r=>r.start<Date.parse('2026-12-27T00:00:00Z'));
+  const historical=coverage(old);
+  assert.deepEqual(historical,{recorded:7,matched:7,wet:0,reports:5023});
+  assert.equal(windowRows(old,'days').length,48);
+  assert.equal(windowRows(old,'days').filter(r=>r.mm>0).length,10);
+  assert.equal(windowRows(rows,'week').length,168);
+  assert.equal(windowRows(rows,'day').length,24);
+  for (const h of lte.hours){
+    assert.ok(Object.keys(h).every(k=>['start_utc','readings','partial'].includes(k)));
+    assert.match(h.start_utc,/T\d\d:00:00Z$/);
+    for(const s of h.readings) {
+      assert.ok(Object.keys(s).every(k=>['kind','mhz','count','rsrp_dbm','pilot_dbfs','input_dbfs','pilot_count'].includes(k)));
+      for(const v of [...s.pilot_dbfs??[],...s.rsrp_dbm??[]]) assert.ok(v===null || Number.isFinite(v));
+    }
+  }
+});

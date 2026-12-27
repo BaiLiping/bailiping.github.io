@@ -1,6 +1,7 @@
 import {stations, endpoints, observations, forecast, makeWindow, total, HOUR,
   floorHour, coefficients, attenuation, rainFromLoss} from './model.mjs';
 import {apiStation, recentForecast} from './api.mjs';
+import {comparison} from './comparison.mjs';
 import {histogram, lossCurve} from './charts.mjs';
 
 const $ = id => document.getElementById(id);
@@ -216,13 +217,18 @@ function editModel(message='') {
   $('experiment-message').textContent=loss()===null?'Use 0.01–100 km and 0–500 mm/h.':message;
   radio();
 }
+const lte=comparison(getJSON, format);
 function switchView() {
-  const isRadio=location.hash==='#radio';
-  $('weather-view').hidden=isRadio;
-  $('radio-view').hidden=!isRadio;
-  $(isRadio?'weather-link':'radio-link').removeAttribute('aria-current');
-  $(isRadio?'radio-link':'weather-link').setAttribute('aria-current','page');
-  if (isRadio) radio();
+  const view=location.hash==='#radio'?'radio':location.hash==='#comparison'?'lte':'weather';
+  for (const id of ['weather','lte','radio']) {
+    $(id+'-view').hidden=id!==view;
+    if (id===view) $(id+'-link').setAttribute('aria-current','page');
+    else $(id+'-link').removeAttribute('aria-current');
+  }
+  $('weather-tools').hidden=view==='lte';
+  $('lte-tools').hidden=view!=='lte';
+  if (view==='lte') lte.open();
+  else if (view==='radio') radio();
   else drawWeather();
 }
 
