@@ -1,6 +1,6 @@
-import { cameras } from './cameras.mjs';
+import { cameras } from './cameras.mjs?v=2';
 
-export const filters = ['all', 'valley', 'rno', 'truckee', 'tahoe', 'ca'];
+export const filters = ['all', 'valley', 'rno', 'truckee', 'tahoe', 'ca', 'heavenly'];
 
 function links(camera) {
   const { id, query, embed, stream, preview } = camera;
@@ -9,6 +9,13 @@ function links(camera) {
       provider: 'Nevada 511',
       url: 'https://www.nvroads.com/cctv?search=' + encodeURIComponent(query),
       photo: 'https://www.nvroads.com/map/Cctv/' + id,
+    };
+  }
+  if (camera.resortIndex) {
+    return {
+      provider: 'Heavenly',
+      url: 'https://www.skiheavenly.com/the-mountain/mountain-conditions/mountain-cams.aspx#webcam_brownrice_' + camera.resortIndex,
+      photo: preview,
     };
   }
   if (embed) {
@@ -41,7 +48,8 @@ export const catalog = cameras.map(c => {
   return {
     ...c, ...source,
     google: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.lat + ',' + c.lng),
-    search: normalize(terms),
+    // Match word starts. For example, “Forni” must not match every California pin.
+    search: [...new Set([normalize(c.road), ...terms.toLowerCase().split(/[^a-z0-9]+/)])],
   };
 });
 
@@ -55,11 +63,34 @@ export function results(filter, text = '') {
   const terms = text.trim().split(/\s+/).map(normalize).filter(Boolean);
   const matches = catalog.filter(c =>
     (filter === 'all' || c.groups.includes(filter)) &&
-    terms.every(term => c.search.includes(term))
+    terms.every(term => c.search.some(word => word.startsWith(term)))
   );
   if (filter === 'rno') matches.sort((a,b) => a.lat - b.lat);
   if (filter === 'truckee') matches.sort(truckeeOrder);
   return matches;
+}
+
+// A nearby view is an explicit choice, never substituted for the selected site.
+export function nearby(camera, skipped = new Set()) {
+  const scale = Math.cos(camera.lat * Math.PI / 180);
+  let nearest, best = Infinity;
+  for (const other of catalog) {
+    if (other.id === camera.id || skipped.has(other.id) || !(other.stream || other.embed)) continue;
+    const miles = 69 * Math.hypot(other.lat-camera.lat, scale*(other.lng-camera.lng));
+    const score = miles + (other.road === camera.road ? 0 : 1.5);
+    if (miles <= 18 && score < best) {
+      nearest = other;
+      best = score;
+    }
+  }
+  return nearest;
+}
+
+// Only non-default views need a fragment. Also accept older #all/id bookmarks.
+export function cameraHash(filter, camera) {
+  const first = results(filter)[0];
+  if (!camera || first === camera) return filter === 'all' ? '' : '#' + filter;
+  return '#' + (filter === 'all' ? 'camera' : filter) + '/' + camera.id;
 }
 
 export function groupPoints(rows, active, project, spacing) {

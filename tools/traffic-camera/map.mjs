@@ -25,7 +25,7 @@ export function cameraMap(select) {
     warning.hidden = !!document.querySelector('#map img.leaflet-tile-loaded');
   }).addTo(map);
 
-  let rows = [], active, route = false;
+  let rows = [], active, route = false, profileBounds;
   const markers = L.layerGroup().addTo(map);
   const fitControl = L.control({position: 'topleft'});
   fitControl.onAdd = () => {
@@ -43,9 +43,9 @@ export function cameraMap(select) {
   function fit() {
     if (!rows.length) return;
     map.closePopup();
-    const points = rows.map(coords);
+    const points = profileBounds || rows.map(coords);
     const pad = map.getSize().x < 490 ? 29 : 46;
-    if (route && rows.some(c => c.id === '7780')) points.push(airport);
+    if (route && !profileBounds && rows.some(c => c.id === '7780')) points.push(airport);
     map.fitBounds(points, {
       paddingTopLeft: [pad, route ? 91 : pad + 12],
       paddingBottomRight: [pad, pad], maxZoom: 14, animate: false,
@@ -139,5 +139,8 @@ export function cameraMap(select) {
     fit();
   });
   resize.observe(map.getContainer());
-  return {update};
+  return {update, map, profile(points) {
+    profileBounds = points;
+    fit();
+  }};
 }

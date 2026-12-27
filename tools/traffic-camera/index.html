@@ -4,22 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Traffic Camera | Bai Liping</title>
-  <meta name="description" content="Find public road cameras around Carson Valley, Lake Tahoe, the California Sierra and Reno–Tahoe International Airport. Watch a feed or open its location in Google Maps.">
   <link rel="canonical" href="https://bailiping.com/tools/traffic-camera/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Bai Liping">
   <meta property="og:title" content="Traffic Camera">
-  <meta property="og:description" content="Road cameras in Carson Valley, around Lake Tahoe and along the drive to Reno–Tahoe International Airport.">
   <meta property="og:url" content="https://bailiping.com/tools/traffic-camera/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://bailiping.com/tools/traffic-camera/map-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Traffic cameras around Lake Tahoe, Carson Valley and Reno">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Traffic Camera">
+  <meta name="twitter:image" content="https://bailiping.com/tools/traffic-camera/map-preview.png">
+  <meta name="twitter:image:alt" content="Traffic cameras around Lake Tahoe, Carson Valley and Reno">
   <meta name="theme-color" content="#185c3c">
   <link rel="icon" href="/favicon.ico">
   <link rel="preload" href="/assets/fonts/source-serif-4-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/leaflet.css">
-  <link rel="stylesheet" href="./traffic.css">
+  <link rel="stylesheet" href="./traffic.css?v=2">
   <script defer src="./vendor/leaflet.js"></script>
-  <script type="module" src="./traffic.mjs"></script>
+  <script type="module" src="./traffic.mjs?v=2"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -63,16 +69,50 @@
         <button data-filter="airport" aria-pressed="false">Reno airport <svg aria-hidden="true"><use href="#flight"/></svg></button>
         <button data-filter="tahoe" aria-pressed="false">Lake Tahoe</button>
         <button data-filter="ca" aria-pressed="false">California</button>
+        <button data-filter="heavenly" aria-pressed="false">Heavenly</button>
       </div>
     </div>
     <section class="workspace" aria-label="Explore traffic cameras">
-      <div class="map-frame">
-        <div id="map" aria-label="Camera map. Select a camera or zoom in on a numbered group." role="region"></div>
-        <div id="routes" role="group" aria-label="Route to Reno–Tahoe International Airport" hidden>
-          <button data-route="rno" aria-pressed="true">From Carson Valley</button>
-          <button data-route="truckee" aria-pressed="false">From Truckee</button>
+      <div class="map-column">
+        <div class="map-frame">
+          <div id="map" aria-label="Camera map. Select a camera or zoom in on a numbered group." role="region"></div>
+          <div id="routes" role="group" aria-label="Route to Reno–Tahoe International Airport" hidden>
+            <button data-route="rno" aria-pressed="true">From Carson Valley</button>
+            <button data-route="truckee" aria-pressed="false">From Truckee</button>
+          </div>
+          <div id="map-warning" role="status" hidden>Map unavailable. Choose a camera from the list.</div>
         </div>
-        <div id="map-warning" role="status" hidden>Map unavailable. Choose a camera from the list.</div>
+        <section id="terrain" aria-label="Elevation and route profile">
+          <div class="elevation-bar">
+            <label class="shade-toggle"><input type="checkbox" id="shade" checked>Elevation</label>
+            <div class="scale" id="scale" title="Colors show approximate terrain elevation. Green circles count cameras.">
+              <div id="ramp"><span id="pointer"></span></div>
+              <div id="ticks"></div>
+            </div>
+            <span id="probe"></span>
+            <button type="button" class="unit" id="units" title="Switch between feet and meters" aria-label="Switch to meters">ft</button>
+            <button type="button" id="profile-toggle" aria-expanded="false" aria-controls="profile">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19h20M2 16l6-9 4 5 4-8 6 12"/></svg>Profile
+            </button>
+          </div>
+          <div id="profile" hidden>
+            <div class="profile-header">
+              <select id="corridor" aria-label="Elevation profile route"></select>
+              <output id="height" for="trace"></output>
+            </div>
+            <div class="chart">
+              <svg id="plot" viewBox="0 0 800 90" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="height-fill" x1="0" x2="0" y1="1" y2="0"></linearGradient></defs>
+                <path id="profile-area" fill="url(#height-fill)" stroke="none"/>
+                <path id="line" stroke="currentColor" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <span id="ruler"></span><span id="sample"></span>
+              <input id="trace" type="range" min="0" step="1" aria-label="Explore the elevation along the route">
+            </div>
+            <div class="endpoints"><span id="from"></span><span id="to"></span></div>
+          </div>
+          <div class="credits">Circles count cameras · Terrain estimates by <a href="https://apps.nationalmap.gov/viewer/">USGS 3DEP</a><span id="routing-credit" hidden> · <a href="https://project-osrm.org/">OSRM</a> / <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span></div>
+        </section>
       </div>
       <div class="panel">
         <section id="detail" aria-label="Selected camera" hidden>
@@ -87,7 +127,7 @@
               <button id="prev" aria-label="Previous camera" title="Previous camera"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
               <button id="next" aria-label="Next camera" title="Next camera"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
             </div>
-            <p><span id="road"></span> · <a id="source"></a></p>
+            <p><span id="road"></span> · <a id="source"></a> · <span id="camera-height" title="Approximate ground elevation"></span></p>
             <div class="actions">
               <a class="primary" id="watch"><svg aria-hidden="true"><use href="#play"/></svg><span>Watch live</span></a>
               <a id="google">Google Maps <svg aria-hidden="true"><use href="#out"/></svg></a>
@@ -112,7 +152,8 @@
       <nav aria-label="Camera sources">
         <a href="https://www.nvroads.com/cctv">Nevada 511</a> ·
         <a href="https://cwwp2.dot.ca.gov/vm/streamlist.htm">Caltrans</a> ·
-        <a href="https://tahoeweathercam.com/">Tahoe Weather Cam</a>
+        <a href="https://tahoeweathercam.com/">Tahoe Weather Cam</a> ·
+        <a href="https://www.skiheavenly.com/the-mountain/mountain-conditions/mountain-cams.aspx">Heavenly</a>
       </nav>
       <span>Camera images may be delayed.</span>
     </footer>

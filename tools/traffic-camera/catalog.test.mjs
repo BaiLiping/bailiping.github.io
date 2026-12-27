@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {catalog, filters, groupPoints, results} from './catalog.mjs';
+import {cameraHash, catalog, filters, groupPoints, nearby, results} from './catalog.mjs';
 
 test('each public view has a unique camera link and a matching Google Maps point', () => {
   assert.equal(new Set(catalog.map(c => c.id)).size, catalog.length);
   assert.equal(new Set(catalog.map(c => c.url)).size, catalog.length);
   const fields = ['id','lat','lng','name','road','area','provider','query','url','photo',
-    'stream','preview','embed','groups','google','search'];
+    'stream','preview','embed','groups','google','search','feet','resortIndex'];
   for (const c of catalog) {
     assert.ok(Object.keys(c).every(key => fields.includes(key)));
     assert.ok(c.lat > 38 && c.lat < 40 && c.lng > -121 && c.lng < -119);
@@ -17,7 +17,11 @@ test('each public view has a unique camera link and a matching Google Maps point
     for (const url of [c.url,c.photo,c.stream,c.embed].filter(Boolean)) {
       assert.equal(new URL(url).protocol, 'https:');
     }
-    if (c.query) {
+    assert.ok(c.feet > 0 && c.feet < 12000);
+    if (c.resortIndex) {
+      assert.equal(new URL(c.url).hash, '#webcam_brownrice_' + c.resortIndex);
+      assert.equal(c.embed, 'https://player.brownrice.com/embed/' + c.id);
+    } else if (c.query) {
       assert.equal(new URL(c.url).searchParams.get('search'), c.query);
       assert.equal(new URL(c.photo).pathname, '/map/Cctv/' + c.id);
     } else {
@@ -52,6 +56,7 @@ test('road, region and pass searches include cameras on both sides of Tahoe', ()
   assert.equal(results('tahoe','Genoa').length, 0);
   assert.ok(results('all','US-395 Gardnerville').length >= 2);
   assert.equal(results('rno','Plumb')[0].id,'7780');
+  assert.deepEqual(results('all','Forni').map(c => c.id), ['fornied50wb1','fornied50wb2']);
 });
 
 test('clustering keeps every camera, even at shared coordinates', () => {
@@ -68,4 +73,25 @@ test('clustering keeps every camera, even at shared coordinates', () => {
   const pair = results('rno','South McCarran');
   assert.equal(pair.length,2);
   assert.equal(groupPoints(pair,pair[0],c=>({x:c.lng*1e6,y:c.lat*1e6}),39).length,1);
+});
+
+test('default is a clean URL and focused views have their own links', () => {
+  assert.equal(cameraHash('all',catalog[0]), '');
+  assert.equal(cameraHash('all',undefined), '');
+  assert.equal(cameraHash('all',catalog[1]), '#camera/7876');
+  for (const name of filters.slice(1)) {
+    assert.equal(cameraHash(name,results(name)[0]), '#'+name);
+  }
+  assert.equal(cameraHash('rno',results('rno').at(-1)), '#rno/7780');
+});
+
+test('each mountain feed is a distinct camera and each road stream has a valid path', () => {
+  assert.equal(results('heavenly').length,4);
+  assert.equal(new Set(results('heavenly').map(c=>c.embed)).size,4);
+  assert.ok(catalog.every(c => !c.stream || !c.stream.includes('.stream.stream/')));
+  for (const c of catalog.filter(c=>!c.embed && !c.stream)) {
+    const alternative = nearby(c);
+    assert.ok(alternative?.stream || alternative?.embed);
+    assert.notEqual(nearby(c,new Set([alternative.id]))?.id,alternative.id);
+  }
 });

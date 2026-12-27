@@ -4,14 +4,27 @@ The static page uses Leaflet with [OpenStreetMap](https://www.openstreetmap.org/
 
 ## Camera directory
 
-The December 27, 2026 catalog includes 106 [Nevada 511](https://www.nvroads.com/cctv) sites, 57 [Caltrans](https://cwwp2.dot.ca.gov/vm/streamlist.htm) views and five [Tahoe Weather Cam](https://tahoeweathercam.com/) community views. The directory is a snapshot of the public listings. The browser requests images and video directly from their providers. Camera outages, delays and changed stream URLs are possible. Check road reports and posted restrictions before driving.
+The December 27, 2026 catalog includes 106 [Nevada 511](https://www.nvroads.com/cctv) sites, 57 [Caltrans](https://cwwp2.dot.ca.gov/vm/streamlist.htm) views, five [Tahoe Weather Cam](https://tahoeweathercam.com/) community views and four [Heavenly](https://www.skiheavenly.com/the-mountain/mountain-conditions/mountain-cams.aspx) mountain cameras. The directory is a snapshot of the public listings. The browser requests images and video directly from their providers. Camera outages, delays and changed stream URLs are possible. Check road reports and posted restrictions before driving.
 
 - For Nevada, compare the [map inventory](https://www.nvroads.com/map/mapIcons/Cameras) with the public camera table. Keep the published site ID, exact roadway search text and public video URL where available. Leave the stream field absent for sites without video. The source link still opens the camera page.
-- California coordinates and stream names come from [District 3](https://cwwp2.dot.ca.gov/data/d3/cctv/cctvStatusD03.json) and [District 10](https://cwwp2.dot.ca.gov/data/d10/cctv/cctvStatusD10.json). Keep separate views for multiple cameras at the same interchange.
-- Community pins approximate the named public intersection or business. Use the provider's embedded players, thumbnails and camera pages.
+- California coordinates and stream names come from [District 3](https://cwwp2.dot.ca.gov/data/d3/cctv/cctvStatusD03.json) and [District 10](https://cwwp2.dot.ca.gov/data/d10/cctv/cctvStatusD10.json). Keep separate views for multiple cameras at the same interchange. The two Forni Road stream links in the source repeated the `.stream` suffix. The directory uses the verified single-suffix endpoints.
+- Community pins approximate the named public intersection or business. Use the provider's embedded players, thumbnails and camera pages. Heavenly pins approximate the public upper lift stations, the gondola observation deck and East Peak Lodge, based on OpenStreetMap. A resort player can require a second tap on its play control.
 - The airport approaches run north from Carson Valley on US-395 and I-580 or east from Truckee on I-80 and south on I-580. Both end at [Plumb Lane](https://www.renoairport.com/parking-transportation/address-directions/). Camera order describes the corridor, not turn-by-turn directions.
 
-Edit the public records in `cameras.mjs`. Region groups can overlap. Use `#rno` and `#truckee` for the airport lists, or append a camera ID such as `#rno/7780` to select a view. Run `node --test tools/traffic-camera/catalog.test.mjs` from the site root. Serve the repository over HTTP to check the map, playback and fallback links.
+Edit the public records in `cameras.mjs`. Region groups can overlap. Use `#rno` and `#truckee` for the airport lists, or append a camera ID such as `#rno/7780` to select a view. Use `#heavenly` for the resort. The default has no fragment. Run `node --test tools/traffic-camera/*.test.mjs` from the site root. Serve the repository over HTTP to check the map, playback and fallback links.
+
+## Elevation and route data
+
+The colored overlay uses [USGS 3DEP](https://apps.nationalmap.gov/viewer/) one-arc-second elevation models accessed on December 27, 2026. The eight public tiles cover 38–40° N and 122–118° W. Their names follow the [USGS tile directory](https://prd-tnm.s3.amazonaws.com/index.html?prefix=StagedProducts/Elevation/1/TIFF/current/) pattern from `n39w119` to `n40w122`. The unprojected grid supplies approximate ground heights, not road deck, snow or lift heights.
+
+- Camera and route heights use bilinear sampling of the native grid, converted from meters and rounded to 10 ft.
+- `elevation.png` is a data grid in Web Mercator with 50 ft steps and value 255 for Lake Tahoe. The browser uses the same palette for the grid and the scale. The overlay applies only inside the regional extent.
+- `profiles.mjs` contains equally spaced samples along ten example road routes from [OSRM](https://project-osrm.org/) and the [Heavenly Gondola alignment](https://www.openstreetmap.org/way/313466568). Route geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Profiles illustrate terrain and do not account for current closures.
+- `map-preview.png` is a 1200 × 630 capture of the regional Leaflet map with OpenStreetMap and USGS attribution. Use the same image for Open Graph and Twitter cards.
+
+## Playback checks
+
+A valid page can show a provider outage. Verify that the player clock advances. On failure the app tries a second playback path where supported and keeps the source link and any available image. The nearby link selects a different labeled camera. It never replaces a feed automatically. The application does not store outage flags between visits.
 
 ## Libraries
 

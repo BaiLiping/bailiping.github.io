@@ -1,17 +1,30 @@
+import { nearby } from './catalog.mjs?v=2';
+
 const photo = document.querySelector('#photo');
 const preview = document.querySelector('#preview');
 const player = document.querySelector('#player');
 const message = document.querySelector('#media-message');
 const watch = document.querySelector('#watch');
-let current, playback;
+const failed = new Set();
+let current, playback, previewFailed = false, streamFailed = false;
 
 function status(text, fallback = false) {
   message.textContent = text;
+  message.classList.toggle('notice', fallback && !previewFailed);
   if (fallback) {
     const link = document.createElement('a');
     link.href = current.url;
     link.textContent = 'Open ' + current.provider;
-    message.append(link);
+    const options = document.createElement('span');
+    options.append(link);
+    const alternate = nearby(current, failed);
+    if (alternate) {
+      const shortcut = document.createElement('a');
+      shortcut.href = '#camera/' + alternate.id;
+      shortcut.textContent = 'Nearby · ' + alternate.name;
+      options.append(shortcut);
+    }
+    message.append(options);
   }
   message.hidden = !text;
 }
@@ -21,11 +34,24 @@ function watchLabel(text, symbol) {
   watch.querySelector('use').setAttribute('href', '#' + symbol);
 }
 
+function showImage() {
+  if (!current || playback) return;
+  if (streamFailed) {
+    watchLabel('Retry live', 'play');
+    status('Live video is temporarily unavailable.', true);
+  } else {
+    const canPlay = current.stream || current.embed;
+    watchLabel(canPlay ? 'Watch live' : 'Camera page', canPlay ? 'play' : 'out');
+    if (!canPlay) status('No live video listed by ' + current.provider + '.', true);
+    else status(previewFailed ? 'Preview unavailable.' : '', previewFailed);
+  }
+}
+
 function stop() {
   if (playback) {
-    clearTimeout(playback.timer);
-    const { hls, video } = playback;
+    const { timer, hls, video } = playback;
     playback = null;
+    clearTimeout(timer);
     hls?.destroy();
     if (video) {
       video.pause();
@@ -34,9 +60,7 @@ function stop() {
     }
   }
   player.replaceChildren();
-  status('');
-  watchLabel(current?.stream || current?.embed ? 'Watch live' : 'Camera page',
-    current?.stream || current?.embed ? 'play' : 'out');
+  showImage();
 }
 
 export function refreshPhoto() {
@@ -49,6 +73,7 @@ export function refreshPhoto() {
 
 export function showCamera(c) {
   current = c;
+  streamFailed = previewFailed = false;
   stop();
   if (!c) return;
   photo.href = c.photo;
@@ -57,56 +82,99 @@ export function showCamera(c) {
   preview.classList.remove('narrow');
   preview.onload = () => {
     preview.classList.toggle('narrow', preview.naturalWidth / preview.naturalHeight < 1.55);
-    if (!playback) status('');
+    previewFailed = false;
+    showImage();
   };
   preview.onerror = () => {
-    if (!playback) status('No preview available.', true);
+    previewFailed = true;
+    showImage();
   };
   watch.href = c.url;
   refreshPhoto();
 }
 
-async function start() {
+// Chrome can advertise native HLS and report canplay without advancing the clock.
+// Prefer Media Source playback when available. Retain the native path for Safari.
+async function start(retry = false) {
   const c = current;
   const session = {};
   playback = session;
+  streamFailed = false;
   watchLabel('Back to image', 'stop');
-  function fail() {
-    if (session !== playback) return;
-    stop();
-    status('The stream is unavailable. Try again or check the source.', true);
-  }
   if (c.embed) {
     const frame = document.createElement('iframe');
     frame.title = c.name + ' · ' + c.provider;
     frame.allow = 'autoplay; fullscreen; picture-in-picture';
+    frame.referrerPolicy = 'origin';
     frame.src = c.embed;
     status('');
     player.replaceChildren(frame);
     return;
   }
-  status('Connecting to ' + c.provider + '…');
+
+  status(retry ? 'Reconnecting…' : 'Connecting to ' + c.provider + '…');
   const video = document.createElement('video');
   video.muted = true;
   video.controls = video.playsInline = video.autoplay = true;
   video.setAttribute('aria-label', 'Live camera at ' + c.name);
   session.video = video;
   player.replaceChildren(video);
-  session.timer = setTimeout(fail, 18000);
-  video.oncanplay = () => {
+
+  function fail() {
     if (session !== playback) return;
+    if (!retry && !document.hidden) {
+      stop();
+      // Keep cancellation on selection, navigation and tab changes effective
+      // during the short delay between attempts.
+      const pending = {};
+      playback = pending;
+      watchLabel('Back to image', 'stop');
+      status('Reconnecting…');
+      pending.timer = setTimeout(() => {
+        if (playback === pending) start(true);
+      }, 1100);
+    } else {
+      failed.add(c.id);
+      streamFailed = true;
+      stop();
+      refreshPhoto();
+    }
+  }
+
+  function armTimeout(ms) {
     clearTimeout(session.timer);
-    status('');
-  };
+    session.timer = setTimeout(fail, ms);
+  }
+  armTimeout(18000);
+  let lastTime = -1;
+  video.addEventListener('timeupdate', () => {
+    if (session !== playback || video.paused || !video.videoWidth || video.currentTime <= 0 ||
+        video.currentTime === lastTime) return;
+    if (lastTime < 0) { failed.delete(c.id); status(''); }
+    lastTime = video.currentTime;
+    armTimeout(20000);
+  });
+  video.addEventListener('pause', () => {
+    if (session === playback && lastTime >= 0) clearTimeout(session.timer);
+  });
+  video.addEventListener('play', () => {
+    if (session === playback) armTimeout(18000);
+  });
+  video.addEventListener('ended', fail);
   video.addEventListener('error', fail);
   try {
-    if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    const native = video.canPlayType('application/vnd.apple.mpegurl');
+    if (!retry || !native) await import('./vendor/hls.light.min.js');
+    if (session !== playback) return;
+    if ((retry && native) || !window.Hls?.isSupported()) {
+      if (!native) return fail();
       video.src = c.stream;
     } else {
-      await import('./vendor/hls.light.min.js');
-      if (session !== playback) return;
-      if (!window.Hls.isSupported()) return fail();
-      const hls = new window.Hls({maxBufferLength: 15, backBufferLength: 15});
+      const hls = new window.Hls({
+        maxBufferLength: 20, backBufferLength: 10, liveSyncDurationCount: 2,
+        // A camera's first segment can be ten seconds long.
+        startFragPrefetch: true,
+      });
       session.hls = hls;
       hls.on(window.Hls.Events.ERROR, (_, event) => {
         if (event.fatal) fail();
@@ -114,8 +182,13 @@ async function start() {
       hls.loadSource(c.stream);
       hls.attachMedia(video);
     }
-  } catch {
-    fail();
+    await video.play();
+  } catch (error) {
+    if (session !== playback) return;
+    if (error.name === 'NotAllowedError') {
+      clearTimeout(session.timer);
+      status('');
+    } else fail();
   }
 }
 

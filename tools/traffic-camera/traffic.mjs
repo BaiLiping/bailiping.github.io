@@ -1,6 +1,7 @@
-import { catalog, filters, results } from './catalog.mjs';
-import { cameraMap } from './map.mjs';
-import { showCamera } from './player.mjs';
+import { catalog, filters, results, cameraHash } from './catalog.mjs?v=2';
+import { cameraMap } from './map.mjs?v=2';
+import { showCamera } from './player.mjs?v=2';
+import { elevation } from './elevation.mjs';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
@@ -8,6 +9,7 @@ const list = $('#locations');
 const conditions = $('#conditions');
 const routes = $('#routes');
 const map = cameraMap(choose);
+const heights = elevation(map);
 let current, matches = [], filter = 'all';
 
 // Fetch thumbnails only for the visible part of the list.
@@ -34,7 +36,8 @@ const buttons = new Map(catalog.map(c => {
   const button = $('#row').content.firstElementChild.cloneNode(true);
   button.dataset.id = c.id;
   button.querySelector('strong').textContent = c.name;
-  button.querySelector('small').textContent = c.road + ' · ' + c.area;
+  button.querySelector('small').textContent = c.resortIndex ? c.area :
+    c.road + ' · ' + c.area + (!c.stream && !c.embed ? ' · Source only' : '');
   const img = button.querySelector('img');
   img.dataset.src = c.photo;
   img.onerror = () => { img.hidden = true; };
@@ -51,13 +54,14 @@ function choose(camera, reset = false) {
   $('#empty').hidden = !!camera;
   showCamera(camera);
   map.update(matches, camera, filter === 'rno' || filter === 'truckee', reset);
-  const hash = '#' + filter + (camera ? '/' + camera.id : '');
-  if (hash !== location.hash) history.replaceState(null, '', hash);
+  heights.select(camera, filter, reset);
+  const hash = cameraHash(filter, camera);
+  if (hash !== location.hash) history.replaceState(null, '', location.pathname + location.search + hash);
   if (!camera) return;
   buttons.get(camera).hidden = true;
   $('#name').textContent = camera.name;
-  $('#road').textContent = camera.road;
-  $('#source').textContent = camera.provider;
+  $('#road').textContent = camera.resortIndex ? camera.area : camera.road;
+  $('#source').textContent = camera.resortIndex ? 'Resort cams' : camera.provider;
   $('#source').href = camera.url;
   $('#google').href = camera.google;
   $('#google').setAttribute('aria-label', 'Open ' + camera.name + ' in Google Maps');
