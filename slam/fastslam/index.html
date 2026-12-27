@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://bailiping.com/slam/fastslam/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="FastSLAM 1.0 · Radio SLAM walkthrough">
-<meta property="og:description" content="Trace a single radio range through prediction, weighting, map correction and systematic resampling.">
+<meta property="og:description" content="Trace a single radio range through prediction, data association, weighting, map correction and systematic resampling.">
 <meta property="og:url" content="https://bailiping.com/slam/fastslam/">
 <link rel="icon" href="data:,">
 <style>
@@ -33,7 +33,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 h1{font-size:clamp(1.38rem,2vw,1.82rem);font-weight:770}
 .brand span{margin-left:clamp(17px,2vw,28px);padding-left:clamp(17px,2vw,28px);border-left:1.5px solid #90a2bf;color:var(--body);font-size:clamp(1.04rem,1.42vw,1.35rem)}
 .tools{gap:clamp(20px,2.4vw,36px)}.tools button{gap:9px;font-size:clamp(1rem,1.27vw,1.22rem);font-weight:500;min-height:44px}
-#steps{display:grid;grid-template-columns:repeat(6,1fr);padding:clamp(20px,3.3vh,36px) 0 clamp(23px,3.6vh,36px)}
+#steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:clamp(20px,3.3vh,36px) 0 clamp(23px,3.6vh,36px)}
 #steps button{display:flex;align-items:center;gap:7px;flex-direction:column;position:relative;font-size:clamp(1rem,1.28vw,1.2rem);font-weight:550;color:#485874}
 #steps b{display:grid;place-items:center;background:#e8eef7;color:var(--text);font-size:1.08em;width:2em;height:2em;line-height:1;border:1.5px solid #9faec7;border-radius:50%;font-weight:500;transition:background .18s}
 #steps button+button:before{content:'';position:absolute;top:1.08em;height:1.5px;left:calc(-50% + 1.7em);right:calc(50% + 1.7em);background:#aab8cf}
@@ -364,6 +364,62 @@ footer .offline{margin-left:auto}
 /* Keep the displayed height and numeric label in sync while dragging a slider. */
 .fill{transition:background .16s}
 @media(min-width:781px) and (max-width:1000px){.readTop .name{border:0}.readTop .small{display:none}}
+
+/* Association controls and per-particle predictions */
+.maphead{gap:10px;flex-wrap:wrap}
+.scan.options{margin-left:auto}
+.scan select{padding-right:33px;padding-left:11px}
+#steps small{display:none}
+.matrix{min-width:0;font-variant-numeric:tabular-nums;width:100%;color:#233b5b}
+.matrixTitle{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin:0 6px 12px;color:#425675;font-size:.95rem}
+.matrixTitle strong{font-size:1.16rem;color:var(--text);letter-spacing:-.02em}
+.matrix button,.gridHead{display:grid;grid-template-columns:.57fr repeat(3,1fr) .6fr;width:100%;text-align:center;align-items:center;gap:8px;padding:4px 6px;border:1px solid transparent}
+.matrix.prediction button,.prediction .gridHead{grid-template-columns:.57fr repeat(3,1fr)}
+.gridHead{font-size:.92rem;font-weight:600;color:#506484}
+.matrix button{font-size:1rem;margin:3px 0;border-radius:8px}
+.matrix button b{font-weight:600}
+.matrix button:hover{background:#f1f5fb;border-color:#acc4ef}
+.matrix button[aria-pressed=true]{background:#eef4ff;border-color:#2461fa;box-shadow:0 0 0 1px #2461fa;color:var(--action)}
+.scoreCell{position:relative;background:#f1f4f9;color:#3e5471;line-height:clamp(28px,3.8vh,38px);border-radius:5px;isolation:isolate;overflow:hidden}
+.scoreCell:before{content:'';position:absolute;inset:0 auto 0 0;background:#d7e2f1;z-index:-1;width:var(--width)}
+.scoreCell.used{color:#044c44;background:#e9f7f4;font-weight:650}
+.scoreCell.used:before{background:#a6e5d7}
+.match{color:#036c5c}
+.matrix button[aria-pressed=true] .used,.matrix button[aria-pressed=true] .match{color:#0038bf}
+.matrix button[aria-pressed=true] .used{background:#fff}
+.matrix button[aria-pressed=true] .used:before,.prediction button[aria-pressed=true] .scoreCell:before{background:#b9d1ff}
+.matrix .caption{max-width:62ch;margin:12px auto 0;font-size:.94rem}
+.bar[aria-pressed=true] .from{color:var(--action);font-weight:600}
+@media(max-width:1110px){
+  .maphead{gap:6px}
+  .scan select{padding-right:24px;padding-left:8px}
+  .scan .icon{right:4px;width:17px}
+  .matrix button,.gridHead{gap:6px;font-size:.93rem}
+  .matrix .caption,.matrixTitle{font-size:.9rem}
+  .matrixTitle strong{font-size:1.05rem}
+}
+@media(min-width:781px) and (max-width:960px),(max-width:530px){
+  .viewTabs{width:100%;margin-bottom:3px}
+  .viewTabs button{flex:1}
+  .scan.options{margin-left:0}
+  .scan select{padding-top:5px;padding-bottom:5px}
+  .matrix button,.gridHead{gap:4px;padding:4px 2px;font-size:.84rem}
+  .matrixTitle{font-size:.8rem;margin:0 1px 5px}
+  .matrixTitle strong{font-size:.93rem}
+  .matrix .caption{font-size:.85rem;margin-top:8px}
+  .scoreCell{line-height:27px}
+}
+@media(max-width:575px){
+  #steps button span{display:none}
+  #steps small{display:block;font-size:clamp(.65rem,2.95vw,.83rem)}
+  #steps button+button:before{left:calc(-50% + 1.4em);right:calc(50% + 1.4em)}
+}
+@media(max-width:390px){
+  .matrix button,.gridHead{font-size:.78rem}
+  .matrixTitle{gap:0 8px}
+  .parameter output{display:block;float:none}
+}
+
 </style></head><body>
 <header>
   <div class="wrap head">
@@ -387,6 +443,8 @@ footer .offline{margin-left:auto}
           <button id="mapTitle" aria-pressed="true">Map</button>
           <button id="alternate" aria-pressed="false">All six maps</button>
         </div>
+        <div class="scan options"><select id="mode" aria-label="Data association for all three scans" title="Data association for all three scans"><option value="infer">Infer source</option><option value="known">Known source</option></select>
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
         <div class="scan"><select id="scan" aria-label="Choose scan"><option value="0">Scan 1 of 3</option><option value="1">Scan 2 of 3</option><option value="2">Scan 3 of 3</option></select>
         <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
       </div>
@@ -395,7 +453,7 @@ footer .offline{margin-left:auto}
       <div id="experiment" hidden>
         <div class="tuning">
           <div class="parameter">
-            <label for="reading">Range to <b id="anchor"></b><output id="meters" for="reading"></output></label>
+            <label for="reading"><span id="anchor"></span><output id="meters" for="reading"></output></label>
             <input id="reading" aria-label="Measured range in meters" type="range" min="2" max="7" step=".05">
           </div>
           <div class="parameter">
@@ -500,13 +558,22 @@ function systematic(weights,offset){
   const counts=weights.map((_,i)=>parents.filter(j=>j===i).length);
   return {cdf,marks,parents,counts};
 }
-function scan(before,config,z,sd=sigma){
-  const {anchor,u,seed}=config,r=generator(seed);
+function scan(before,config,z,sd=sigma,mode='infer'){
+  const {u,seed}=config,r=generator(seed);
   const rows=before.map((p,i)=>{
     const x0=last(p.path), noise=motionNoise(r), x=add(add(x0,u),noise);
-    const path=[...p.path,x],prior=p.map[anchor], data=score(x,prior,z,sd);
+    // Equal association priors over three existing anchors. The shares compare
+    // hypotheses within one map. Only the chosen density enters the weight.
+    const candidates=p.map.map(l=>score(x,l,z,sd));
+    const winner=candidates.reduce((j,c,k)=>c.logL>candidates[j].logL?k:j,0);
+    const scaled=candidates.map(c=>Math.exp(c.logL-candidates[winner].logL));
+    const total=sum(scaled);
+    candidates.forEach((c,j)=>c.prob=scaled[j]/total);
+    const anchor=mode==='known'?config.anchor:winner;
+    const matches=[...(p.matches||[]),anchor];
+    const path=[...p.path,x],prior=p.map[anchor], data=candidates[anchor];
     const map=p.map.map((l,j)=>j===anchor?data.post:l);
-    return {i,p,prior,x0,x,noise,path,map,...data,logRaw:Math.log(p.w)+data.logL};
+    return {i,p,prior,x0,x,noise,path,map,matches,candidates,anchor,winner,...data,logRaw:Math.log(p.w)+data.logL};
   });
   const maxLog=Math.max(...rows.map(p=>p.logRaw));
   const logDen=maxLog+Math.log(sum(rows.map(p=>Math.exp(p.logRaw-maxLog))));
@@ -514,15 +581,15 @@ function scan(before,config,z,sd=sigma){
   const res=systematic(rows.map(p=>p.w),r()/N);
   const after=res.parents.map(parent=>{
     const row=rows[parent];
-    return {path:row.path.map(x=>[...x]),map:row.map.map(({m,P})=>({m:[...m],P:[...P]})),w:1/N,parent};
+    return {path:row.path.map(x=>[...x]),map:row.map.map(({m,P})=>({m:[...m],P:[...P]})),matches:[...row.matches],w:1/N,parent};
   });
   const ess=1/sum(rows.map(p=>p.w*p.w));
-  return {config,z,sd,before,rows,...res,after,ess,den:Math.exp(logDen)};
+  return {config,z,sd,mode,before,rows,...res,after,ess,den:Math.exp(logDen)};
 }
-function experiment(readings,noises=[]){
+function experiment(readings,noises=[],mode='infer'){
   let before=priors();
   return config.map((c,i)=>{
-    const result=scan(before,c,readings[i],noises[i]);
+    const result=scan(before,c,readings[i],noises[i],mode);
     before=result.after;
     return result;
   });
@@ -533,9 +600,9 @@ function ellipse(P) {
   return [2*Math.sqrt(t+d),2*Math.sqrt(Math.max(0,t-d)),.5*Math.atan2(2*b,a-c)];
 }
 function drawMap(s,step,selected){
-  const resampled=step===5, moved=step!==0, correcting=step===4;
-  const row=s.rows[resampled?s.parents[selected]:selected], target=s.config.anchor;
-  const map=step>=4?row.map:row.p.map;
+  const resampled=step===6, moved=step!==0, correcting=step===5;
+  const row=s.rows[resampled?s.parents[selected]:selected], target=row.anchor;
+  const map=step>=5?row.map:row.p.map;
   const paths=Array.from({length:N},(_,i)=>resampled?s.after[i].path:moved?s.rows[i].path:s.before[i].path);
   const mobile=window.innerWidth<520, compact=window.innerWidth<=960;
   const size=mobile?25:compact?21:18, labelSize=mobile?28:compact?23:20;
@@ -568,11 +635,17 @@ function drawMap(s,step,selected){
   }
   svg+=line([ox,top],[ox,oy],axis,1.45)+line([ox,oy],[right,oy],axis,1.45);
   svg+=text((ox+right)/2,oy+(mobile?48:46),'x (m)')+'<g transform="translate('+(mobile?10:9)+' '+((top+oy)/2-u*.65)+') rotate(-90)">'+text(0,0,'y (m)')+'</g>';
-  const showRange=step===2||step===3;
+  const showRange=step>=2&&step<=4;
+  const unassigned=s.mode==='infer'&&step===2;
   const x=pos(row.x), l=pos(row.prior.m);
   if(showRange){
     const hit=pos(add(row.x,scale(row.H,s.z)));
-    svg+='<g clip-path="url(#plotClip)">'+circle(x,u*s.z,'#009b8007','stroke="'+green+'" stroke-width="2.4" stroke-dasharray="8 6"')+line(x,l,blue,2.4,dash)+line(l,hit,green,4)+'</g>';
+    svg+='<g clip-path="url(#plotClip)">'+circle(x,u*s.z,'#009b8007','stroke="'+green+'" stroke-width="2.4" stroke-dasharray="8 6"');
+    if(unassigned||step===3)map.forEach((v,j)=>{
+      if(unassigned||j!==target)svg+=line(x,pos(v.m),unassigned?blue:'#8699b5',unassigned?2.3:1.9,dash);
+    });
+    if(!unassigned)svg+=line(x,l,blue,step===3?3.5:2.4,dash)+line(l,hit,green,4);
+    svg+='</g>';
   }
   function drawLandmark({m,P},old=false,focus=false){
     const [a,b,phi]=ellipse(P),[cx,cy]=pos(m), col=old?'#8896a9':amber;
@@ -581,7 +654,7 @@ function drawMap(s,step,selected){
       '<path d="M '+cx+' '+(cy-r)+' l '+r+' '+r+' '+(-r)+' '+r+' '+(-r)+' '+(-r)+' Z" fill="'+(old?'#fff':amber)+'" stroke="'+(old?col:'white')+'" stroke-width="1.5"/>';
   }
   if(correcting)svg+=drawLandmark(row.prior,true)+line(l,pos(row.post.m),'#8592a7',2);
-  map.forEach((v,j)=>{svg+=drawLandmark(v,false,step>=2&&step<=4&&j===target)});
+  map.forEach((v,j)=>{svg+=drawLandmark(v,false,step>=2&&step<=5&&!unassigned&&j===target)});
   // Merge paths that share an entire history after resampling. Child IDs remain distinct.
   const groups=[];
   paths.forEach((path,i)=>{
@@ -649,7 +722,7 @@ function drawMap(s,step,selected){
   });
   $('map').innerHTML=svg+'</svg>';
   const keys=[['','Selected path'],['other','Other paths'],['diamond','Virtual anchor'],['ellipse','Uncertainty']];
-  if(showRange)keys.splice(0,2,['pred','Predicted range'],['arc','Measured range']);
+  if(showRange)keys.splice(0,2,['pred',step===3?'Matched anchor':unassigned?'Predictions':'Predicted range'],['arc','Measured range']);
   if(correcting)keys.splice(1,1,['old','Prior anchor']);
   $('legend').innerHTML=keys.map(([c,t])=>'<span><i class="key '+c+'"></i>'+t+'</span>').join('');
 }
@@ -702,7 +775,7 @@ function selectionFigure(s,pick){
 }
 // Alternate views show the same six hypotheses at the current stage.
 function sixMaps(s){
-  const all=s.rows.flatMap(v=>stage===4?v.p.map.concat(v.map):v.p.map);
+  const all=s.rows.flatMap(v=>stage===5?v.p.map.concat(v.map):v.p.map);
   const xMax=Math.max(14,...all.map(l=>l.m[0]+2*Math.sqrt(l.P[0])));
   const yMax=Math.max(10,...all.map(l=>l.m[1]+2*Math.sqrt(l.P[2])));
   const yMin=Math.min(0,...all.map(l=>l.m[1]-2*Math.sqrt(l.P[2])));
@@ -710,15 +783,16 @@ function sixMaps(s){
   const xy=([x,y])=>[x*u+(160-xMax*u)/2,62+(yMax/2+yMin/2-y)*u];
   const maps=s.rows.map((v,i)=>{
     const history=stage===0?v.p.path:v.path;
-    const anchors=stage===4?v.map:v.p.map;
+    const anchors=stage===5?v.map:v.p.map;
 
     const current=i===pick, color=current?'#0646f5':'#547594';
     const [ex,ey]=xy(last(history));
-    const a=letters[s.config.anchor];
+    const jRef=stage===5?v.anchor:s.mode==='known'?s.config.anchor:0;
+    const a=letters[jRef];
     let art='<svg viewBox="0 0 160 125" aria-hidden="true">';
     for(const [j,l] of anchors.entries()){
       const [x,y]=xy(l.m),[rx,ry,angle]=ellipse(l.P);
-      if(stage===4&&j===s.config.anchor){
+      if(stage===5&&j===v.anchor){
         const [px,py]=xy(v.prior.m),[ox,oy,theta]=ellipse(v.prior.P);
         art+='<ellipse cx="'+px+'" cy="'+py+'" rx="'+u*ox+'" ry="'+u*oy+'" transform="rotate('+(-theta*180/Math.PI)+' '+px+' '+py+')" fill="none" stroke="#748399" stroke-dasharray="2 2"/>';
       }
@@ -730,10 +804,10 @@ function sixMaps(s){
     const [oldx,oldy]=xy(v.x0);
     if(stage===1)art+='<circle cx="'+oldx+'" cy="'+oldy+'" r="2.8" fill="white" stroke="'+color+'" stroke-width="1.4"/>';
     art+='<circle cx="'+ex+'" cy="'+ey+'" r="3.3" fill="'+color+'"/></svg>';
-    const label=stage===1?'Noise '+vec(v.noise):a+' '+vec(anchors[s.config.anchor].m);
+    const label=stage===1?'Noise '+vec(v.noise):a+' '+vec(anchors[jRef].m);
     return '<button data-p="'+i+'" aria-pressed="'+current+'" class="mini"><strong>'+pname(i)+'</strong>'+art+'<span>'+label+'</span></button>';
   }).join('');
-  return '<div class="six">'+maps+'</div><p class="caption">'+(stage===1?'Each path ends at the filled dot. Compare the sampled motion errors in meters.':'Each panel shows one path and its own map. The coordinates below each panel locate anchor '+letters[s.config.anchor]+' in meters.')+'</p>';
+  return '<div class="six">'+maps+'</div><p class="caption">'+(stage===1?'Each path ends at the filled dot. Compare the sampled motion errors in meters.':stage===5?'The coordinates show the updated anchor in each map. Its dashed gray ellipse shows the prior uncertainty.':'Compare the estimates of anchor '+(s.mode==='known'?letters[s.config.anchor]:'A')+' across the six paths. Coordinates are in meters.')+'</p>';
 }
 function likelihoods(s){
   const r=s.rows[pick],best=s.rows.reduce((a,b)=>a.w>b.w?a:b);
@@ -762,8 +836,8 @@ function likelihoods(s){
     svg+='<polyline fill="none" stroke="transparent" stroke-width="12" style="cursor:pointer" data-p="'+v.i+'" points="'+points+'"><title>'+pname(v.i)+' · '+fmt(v.h)+' m</title></polyline>';
     if(focus)svg+='<circle cx="'+X(s.z)+'" cy="'+Y(v.L)+'" r="'+(v===r?5.8:8)+'" stroke="white" stroke-width="2" fill="'+c+'"/>';
   }
-  const stat=(v,code)=>'<span style="color:'+code+'">'+pname(v.i)+' '+(v===r?'(solid)':'(dashed)')+' &nbsp;'+short(v.L,4)+' m⁻¹</span>';
-  return '<div class="density">'+svg+'</svg><div class="curveKey">'+stat(r,blue)+stat(rival,gold)+'</div><p class="caption">Read each curve’s height at the green line. That height is the likelihood for the measured range.</p></div>';
+  const stat=(v,code)=>'<span style="color:'+code+'">'+pname(v.i)+' → '+letters[v.anchor]+' '+(v===r?'(solid)':'(dashed)')+' &nbsp;'+short(v.L,4)+' m⁻¹</span>';
+  return '<div class="density">'+svg+'</svg><div class="curveKey">'+stat(r,blue)+stat(rival,gold)+'</div><p class="caption">Each curve uses one anchor. Its height at the green line is the likelihood of the measured range.</p></div>';
 }
 function ancestry(s){
   const parent=s.parents[pick], distinct=s.counts.filter(v=>v).length;
@@ -783,28 +857,53 @@ function ancestry(s){
   }
   return '<div class="ancestry">'+svg+'</svg><p class="caption"><b>'+distinct+' distinct parent'+(distinct===1?'':'s')+'.</b> Each new slot contains a copy of the complete path and map. Select a new particle to trace its parent.</p></div>';
 }
+function associationGrid(s){
+  const predict=stage===2;
+  const title=predict?'Predicted ranges (m)':'Data association';
+  const unit=predict?'Measured range '+fmt(s.z)+' m':'Relative likelihood by anchor';
+  const caption=predict?'Select a row to compare its predictions with the measured range.':
+    s.mode==='infer'?'Each row sums to 100% before rounding. The largest share determines the match. Select a row to inspect that particle.':
+    'The percentages show what the ranges alone suggest. The supplied ID determines the match for every particle.';
+  const head='<div class="gridHead"><span>Path</span><span>A</span><span>B</span><span>C</span>'+(predict?'':'<span>Match</span>')+'</div>';
+  const rows=s.rows.map(v=>{
+    const cells=v.candidates.map((c,j)=>{
+      const value=predict?fmt(c.h):share(c.prob);
+      const width=predict?100*c.h/12:100*c.prob;
+      return '<span class="scoreCell'+(!predict&&v.anchor===j?' used':'')+'" style="--width:'+width.toFixed(3)+'%">'+value+'</span>';
+    }).join('');
+    const match=predict?'':'<b class="match">'+letters[v.anchor]+'</b>';
+    const description=v.candidates.map((c,j)=>letters[j]+' '+(predict?fmt(c.h)+' meters':share(c.prob))).join(', ');
+    return '<button aria-label="Inspect '+pname(v.i)+', '+description+(predict?'':', matched '+letters[v.anchor])+'" data-p="'+v.i+'" aria-pressed="'+(v.i===pick)+'"><b>'+pname(v.i)+'</b>'+cells+match+'</button>';
+  }).join('');
+  return '<div class="matrix'+(predict?' prediction':'')+'"><div class="matrixTitle"><strong>'+title+'</strong><span>'+unit+'</span></div>'+head+rows+'<p class="caption">'+caption+'</p></div>';
+}
 function drawView(s){
-  const alt=['All six maps','All six paths','Likelihoods','Likelihoods','All six maps','Ancestry'][stage];
+  const alt=['All six maps','All six paths',s.mode==='infer'?'Ranges':'Likelihoods','Matches','Likelihoods','All six maps','Ancestry'][stage];
   $('alternate').textContent=alt;
   $('mapTitle').setAttribute('aria-pressed',String(!otherView));$('alternate').setAttribute('aria-pressed',String(otherView));
   $('comparison').hidden=!otherView;$('map').hidden=otherView;$('legend').hidden=otherView;
   if(!otherView){drawMap(s,stage,pick);return}
-  $('comparison').innerHTML=stage===5?ancestry(s):stage===2||stage===3?likelihoods(s):sixMaps(s);
+  $('comparison').innerHTML=stage===6?ancestry(s):
+    stage===3||stage===2&&s.mode==='infer'?associationGrid(s):
+    stage===2||stage===4?likelihoods(s):sixMaps(s);
 }
 const $=id=>document.getElementById(id);
-const labels=['Prior','Motion','Predict','Weight','Map update','Resample'];
-const stageTitles=['Start with six paths','Sample the next pose','Predict the range','Update the weights','Correct the map','Resample the paths'];
+const labels=['Prior','Motion','Predict','Associate','Weight','Map update','Resample'];
+const stageTitles=['Start with six paths','Sample the next pose','Predict the range','Which anchor fits?','Update the weights','Correct the map','Resample the paths'];
 const limits=[[3,6.8],[2,5.25],[1.85,4]];
-let readings=config.map(c=>c.z), noises=config.map(()=>sigma),run=experiment(readings,noises);
+let mode='infer';
+let readings=config.map(c=>c.z), noises=config.map(()=>sigma),run=experiment(readings,noises,mode);
 let scanIndex=0,stage=0,pick=2,timer=null,otherView=false;
 let fromParent=null,dropped=null;
-const anchors=['prior','motion','predict','weight','map-update','resample'];
+const anchors=['prior','motion','predict','associate','weight','map-update','resample'];
+const defaultView=i=>i===3||i===6;
 function remember(){
   if(!['https:','http:'].includes(location.protocol))return;
   const h=new URLSearchParams();
   if(scanIndex)h.set('scan',scanIndex+1);
   if(pick!==2)h.set('particle',pick+1);
-  if(otherView!==(stage===5))h.set('plot',otherView?'compare':'map');
+  if(mode==='known')h.set('mode',mode);
+  if(otherView!==defaultView(stage))h.set('plot',otherView?'compare':'map');
   readings.forEach((v,j)=>{if(v!==config[j].z)h.set('z'+(j+1),v)});
   noises.forEach((v,j)=>{if(v!==sigma)h.set('sd'+(j+1),v)});
   const fragment=anchors[stage]+(h.toString()?'&'+h:'');
@@ -818,24 +917,36 @@ function openState(){
     const value=Number(q.get(key));
     return Number.isFinite(value)&&value>=lo&&value<=hi?Number((Math.round(value/unit)*unit).toFixed(2)):def;
   }
-  stage=Math.max(0,anchors.indexOf(name));
+  mode=q.get('mode')==='known'?'known':'infer';
+  stage=name==='association'?3:Math.max(0,anchors.indexOf(name));
   scanIndex=num('scan',1,1,3)-1;pick=num('particle',3,1,6)-1;
-  otherView=q.has('plot')?q.get('plot')==='compare':stage===5;
+  otherView=q.has('plot')?q.get('plot')==='compare':defaultView(stage);
   readings=config.map((c,i)=>num('z'+(i+1),c.z,...limits[i],.05));
   noises=config.map((_,i)=>num('sd'+(i+1),sigma,.1,1.5,.05));
-  fromParent=dropped=null;run=experiment(readings,noises);render();
+  fromParent=dropped=null;run=experiment(readings,noises,mode);render();
 }
 const fmt=(x,places=2)=>Number(x.toFixed(places)).toFixed(places).replace('-','−');
 const vec=(x,places=2)=>'('+x.map(y=>fmt(y,places)).join(', ')+')';
 const percent=(v,d=2)=> v>0&&v<.0001?'&lt;0.01%':fmt(100*v,d)+'%';
+const share=x=>x<.0005?'&lt;0.1%':x>.9995?'&gt;99.9%':percent(x,1);
 const short=(v,n=4)=>(v<10**(-n)&&v>0)?v.toExponential(2).replace('e-',' × 10<sup>−')+'</sup>':fmt(v,n);
 const signed=x=>Math.abs(x)<.005?fmt(0):(x>=0?'+':'')+fmt(x);
 const pname=i=>'P'+(i+1);
+const matchHistory=p=>p.matches.map(j=>letters[j]).join(' → ');
 const equal='<span class="frac"><span>1</span><span>6</span></span>';
 const wt=i=>'<span class="math"><i>w</i><sub>'+(i+1)+'</sub></span>';
-const rowAt=()=>run[scanIndex].rows[stage===5?run[scanIndex].parents[pick]:pick];
+const rowAt=()=>run[scanIndex].rows[stage===6?run[scanIndex].parents[pick]:pick];
 function teach(s){
-  const r=rowAt(),m=s.config, a=letters[m.anchor],p=pname(pick);
+  const r=rowAt(),m=s.config, a=letters[r.anchor],p=pname(pick),infer=s.mode==='infer';
+  const ref=infer?0:m.anchor, ranked=r.candidates.map((c,j)=>({...c,j})).sort((a,b)=>b.logL-a.logL);
+  const nearest=r.candidates.reduce((j,c,k)=>Math.abs(c.e)<Math.abs(r.candidates[j].e)?k:j,0);
+  const runner=ranked[1],lead=ranked[0];
+  const comparison=nearest!==r.winner
+    ? 'Anchor '+letters[nearest]+' is closer in range, but '+a+' has a higher likelihood once we include uncertainty.'
+    : 'The next best match is '+letters[runner.j]+' at '+share(runner.prob)+'.';
+  const decide=infer
+    ? 'Each particle compares the same reading with its own three predictions. It picks the anchor that gives the reading the highest likelihood.'
+    : 'The sensor supplies anchor '+a+' for every particle. The scores show what each path would suggest if the source were unknown.';
   const c=s.counts[r.i],best=s.rows.reduce((a,b)=>a.w>b.w?a:b);
   const lost=s.counts.map((v,i)=>v?'':pname(i)).filter(Boolean);
 
@@ -846,89 +957,99 @@ function teach(s){
     'Select two particles in turn. Notice how the orange anchor estimates change with the path.',
     'The map and weight stay fixed. Only the sampled position changes.',
     'The range fixes a distance. Every point on the green circle is consistent with the reading.',
+    infer?'The shares compare anchors inside '+p+'. All six particles still weigh 1/6. The next step uses the chosen likelihood.':'Switch to Infer source to recompute all three scans with a separate match for each particle.',
     'The dashed line marks the prior weight of 1/6. Effective sample size is '+fmt(s.ess)+' of 6.',
     'The weight stays at '+percent(r.w)+'. The same range corrects the map only once.',
     distinct+' distinct parent'+(distinct===1?'':'s')+' remain'+(distinct===1?'s':'')+'. All six new weights are 1/6.'
   ];
   if(stage===0&&scanIndex)insight[0]='Children of one parent have identical maps and paths until the next motion draw.';
-  if(stage===2&&otherView)insight[2]='The area under each curve is one. A more uncertain range spreads that area over a wider interval.';
-  if(stage===5&&dropped!==null)insight[5]='Parent '+pname(dropped)+' received no copies. Now showing new '+p+'. Back returns to the original parent.';
+  if(stage===2&&otherView)insight[2]=infer?'The range tells us how far the signal traveled. It carries no anchor ID or bearing.':'The area under each curve is one. A more uncertain range spreads that area over a wider interval.';
+  if(stage===3&&infer&&!scanIndex&&s.z===m.z&&s.sd===sigma)insight[3]=pick===5?
+    'C beats A and B in P6’s map. Does P6 also explain the reading better than the other particles? Check the next step.':
+    'All six weights are still 1/6. Select P6, then choose Next step to see why a 99.8% match can still give a particle little weight.';
+  if(stage===4&&infer)insight[4]='Within '+p+', anchor '+a+' had '+share(r.prob)+' of the likelihood. Across particles, '+p+' gets '+percent(r.w)+' of the weight.';
+  if(stage===6&&dropped!==null)insight[6]='Parent '+pname(dropped)+' received no copies. Now showing new '+p+'. Back returns to the original parent.';
   $('insight').innerHTML=insight[stage];
   const explanations=[
     scanIndex===0?'Six paths could explain the receiver’s motion. Each particle carries one path and its own estimates of three virtual anchors.':
      'Start this scan with the six copies from the previous scan. Each carries its parent’s updated map and gets an equal weight.',
     'Each particle adds its own motion noise to the same command. The small circles mark the previous positions. We haven’t used the range yet.',
-    'For '+p+', predict the distance to anchor '+a+'. Subtract that prediction from the measured range to get the innovation.',
+    infer?'For '+p+', compute the distance from the sampled position to each anchor in its map. We have one range reading and three possible sources.':'For '+p+', predict the distance to anchor '+a+'. Subtract that prediction from the measured range to get the innovation.',
+    decide,
     mismatch?pname(closest.i)+' predicts the closest range. '+pname(best.i)+' wins because its '+(best.S<closest.S?'narrower':'wider')+' prediction gives a higher density at '+fmt(s.z)+' m.':
-      'Multiply each old weight by its likelihood, then divide by the sum. '+pname(best.i)+' gives this range the highest likelihood.',
-    'Each particle uses an extended Kalman filter to correct only anchor '+a+'. Gray shows its prior uncertainty. Paths and weights stay fixed.',
+      'Multiply each prior weight by the likelihood of its chosen anchor. Divide by the sum over all six particles. '+pname(best.i)+' gets the most weight.',
+    p+' uses an extended Kalman filter to correct anchor '+a+'. Its other two anchors stay fixed. Gray shows the prior uncertainty.',
     'Each new particle copies its parent’s path and updated map. '+(distinct===1?'All six copies come from parent '+pname(r.i)+'.':lost.length?(lost.length===1?'Parent '+lost[0]+' gets no copies.':lost.join(', ')+' get no copies.'):'Every parent has one copy.')
   ];
   const main=[
     '<b class="name">Particle '+(pick+1)+'</b><span class="small">'+(scanIndex?'Prior':'Initial')+' weight</span><span>'+wt(pick)+' = '+equal+' = <strong>16.67%</strong></span>',
     '<b>'+p+' position</b><strong>'+vec(r.x0)+' to '+vec(r.x)+' m</strong>',
-    '<b>'+p+' innovation</b><strong>'+fmt(s.z)+' − '+fmt(r.h)+' = '+signed(r.e)+' m</strong>',
+    infer?'<b>'+p+' predictions</b><strong>'+r.candidates.map((c,j)=>letters[j]+' '+fmt(c.h)).join(' · ')+' m</strong>':'<b>'+p+' innovation</b><strong>'+fmt(s.z)+' − '+fmt(r.h)+' = '+signed(r.e)+' m</strong>',
+    '<b>'+p+' → Anchor '+a+'</b><strong>'+(infer?share(r.prob)+' likelihood share':'Source supplied')+'</strong>',
     '<b>'+p+' weight</b><strong>'+short(r.raw,4)+' / '+short(s.den,4)+' ≈ '+percent(r.w)+'</strong>',
     '<b>'+p+' · Anchor '+a+'</b><strong>'+vec(r.post.m)+' m</strong>',
     '<b>New '+p+'</b><strong>Copied from parent '+pname(r.i)+'</strong>'
   ];
   const sub=[
-    scanIndex?'Copied from '+pname(r.p.parent)+' in scan '+scanIndex+'. Shared paths use a range of particle IDs.':'Receiver '+vec(r.x0)+' m &nbsp;·&nbsp; Anchor '+a+' '+vec(r.prior.m)+' m',
+    scanIndex?'Copied from '+pname(r.p.parent)+' in scan '+scanIndex+' &nbsp;·&nbsp; Earlier matches '+matchHistory(r.p):'Receiver '+vec(r.x0)+' m &nbsp;·&nbsp; Anchor '+letters[ref]+' '+vec(r.p.map[ref].m)+' m',
     'Command '+vec(m.u)+' m &nbsp;+&nbsp; noise '+vec(r.noise)+' m',
-    'Predicted range '+fmt(r.h)+' m &nbsp;·&nbsp; Standard deviation '+fmt(Math.sqrt(r.S))+' m',
+    infer?'Measured range '+fmt(s.z)+' m &nbsp;·&nbsp; Noise σ = '+fmt(s.sd)+' m':'Predicted range '+fmt(r.h)+' m &nbsp;·&nbsp; Standard deviation '+fmt(Math.sqrt(r.S))+' m',
+    (infer?comparison:'Without the ID, '+p+' would pick '+letters[r.winner]+' at '+share(lead.prob)+'.')+' Likelihood for '+a+' = '+short(r.L,4)+' m⁻¹.',
     'Raw weight = 1/6 × '+short(r.L,4)+' ≈ '+short(r.raw,4)+'.',
     'Prior '+vec(r.prior.m)+' m &nbsp;·&nbsp; Shift '+vec(r.delta)+' m',
     'Parent weight '+percent(r.w)+' &nbsp;·&nbsp; '+c+(c===1?' copy':' copies')+' in this draw'
   ];
-  $('stepNumber').textContent='STEP '+(stage+1)+' OF 6';
-  $('title').textContent=stage===0&&scanIndex?'Carry the maps forward':stageTitles[stage];
+  $('stepNumber').textContent='STEP '+(stage+1)+' OF '+labels.length;
+  $('title').textContent=stage===0&&scanIndex?'Carry the maps forward':stage===2&&infer?'Predict three ranges':stage===3&&!infer?'Use the supplied ID':stageTitles[stage];
   $('teaching').textContent=explanations[stage];
   $('readout').innerHTML='<div class="readTop">'+main[stage]+'</div>'+(sub[stage]?'<div class="extra">'+sub[stage]+'</div>':'');
 }
 function chart(s){
-  const weights=(stage===5?s.after:stage>=3?s.rows:s.before).map(p=>p.w);
-  const ceiling=Math.max(40,Math.ceil(Math.max(...s.rows.map(v=>v.w))*5)*20);
+  const weights=(stage===6?s.after:stage>=4?s.rows:s.before).map(p=>p.w);
+  const ceiling=Math.max(40,Math.ceil(Math.max(...weights)*5)*20);
   const cap=Math.min(100,ceiling);
   const el=$('weights');
   if(!el.children.length){
     el.innerHTML='<div class="scale" aria-hidden="true"></div>'+weights.map((w,i)=>'<button class="bar" data-p="'+i+'"><span class="pole"><span class="fill"><span class="value"></span></span></span><span class="barLabel">'+pname(i)+'</span><span class="from"></span></button>').join('');
   }
   el.firstChild.innerHTML=Array.from({length:5},(_,i)=>'<span style="top:'+(i*25)+'%"><i>'+cap*(4-i)/4+'%</i></span>').join('');
-  if(stage===3||stage===4){
+  if(stage===4||stage===5){
     el.firstChild.innerHTML+='<div class="priorLine" style="bottom:'+(10000/N/cap)+'%"></div>';
   }
   weights.forEach((v,i)=>{
     const b=el.children[i+1],pct=percent(v);
     b.setAttribute('aria-pressed',String(i===pick));
-    b.setAttribute('aria-label','Inspect particle '+(i+1)+', weight '+pct.replace('&lt;','under ')+(stage===5?', parent '+pname(s.parents[i]):''));
+    b.setAttribute('aria-label','Inspect particle '+(i+1)+', weight '+pct.replace('&lt;','under ')+(stage===6?', parent '+pname(s.parents[i]):stage>=3?', anchor '+letters[s.rows[i].anchor]:''));
     b.title='Inspect '+pname(i)+' · '+pct.replace('&lt;','under ');
     b.querySelector('.fill').style.height=(v*10000/cap)+'%';
     b.querySelector('.value').innerHTML=pct;
-    b.querySelector('.from').textContent=stage===5?'from '+pname(s.parents[i]):'';
+    b.querySelector('.from').textContent=stage===6?'from '+pname(s.parents[i]):stage>=3?'→ '+letters[s.rows[i].anchor]:'';
   });
 }
 function render(){
   const s=run[scanIndex], a=letters[s.config.anchor];
-  $('scan').value=scanIndex;
+  $('mode').value=mode;$('scan').value=scanIndex;
   [...$('steps').children].forEach((el,i)=>{
     el.className=(i<stage?'done ':'')+(i<=stage?'past':'');
     if(i===stage)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
   });
   const [min,max]=limits[scanIndex];
-  $('experiment').hidden=!(stage===2||stage===3);
+  $('experiment').hidden=stage<2||stage>4;
   $('reading').min=min;$('reading').max=max;$('reading').value=s.z;
   $('reading').setAttribute('aria-valuetext',fmt(s.z)+' meters');
   $('sdVal').textContent=fmt(s.sd)+' m';$('noise').value=s.sd;
   $('noise').setAttribute('aria-valuetext',fmt(s.sd)+' meters');
   $('residual').hidden=$('dominant').hidden=scanIndex!==0;
-  for(const [id,z,sd] of [['restore',s.config.z,sigma],['residual',3.80,sigma],['dominant',6.35,sigma],['uncertain',s.config.z,1.25]]){
+  $('residual').textContent=mode==='infer'?'Near tie':'Closest prediction';
+  $('dominant').textContent=mode==='infer'?'Closest vs. best':'One parent';
+  for(const [id,z,sd] of [['restore',s.config.z,sigma],['residual',mode==='infer'?4.20:3.80,sigma],['dominant',mode==='infer'?5.00:6.35,sigma],['uncertain',s.config.z,1.25]]){
     $(id).setAttribute('aria-pressed',String(z===s.z&&s.sd===sd));
   }
-  $('anchor').textContent=a;$('meters').textContent=fmt(s.z)+' m';
+  $('anchor').textContent=mode==='infer'?'Measured range':'Range to '+a;$('meters').textContent=fmt(s.z)+' m';
   drawView(s);teach(s);chart(s);remember();
   $('back').disabled=stage===0&&scanIndex===0;
-  $('next').textContent=stage<5?'Next step':scanIndex<2?'Next scan':'Replay';
-  $('play').disabled=stage===5&&scanIndex===2&&!timer;
+  $('next').textContent=stage<6?'Next step':scanIndex<2?'Next scan':'Replay';
+  $('play').disabled=stage===6&&scanIndex===2&&!timer;
 }
 function stop(){
   if(timer)clearInterval(timer);timer=null;
@@ -944,56 +1065,60 @@ function play(){
 }
 function changeStage(i){
   const s=run[scanIndex];
-  if(stage===5&&i!==5){pick=fromParent??s.parents[pick];fromParent=dropped=null}
-  if(stage!==5&&i===5){
+  if(stage===6&&i!==6){pick=fromParent??s.parents[pick];fromParent=dropped=null}
+  if(stage!==6&&i===6){
     fromParent=pick;
     const first=s.parents.indexOf(pick);
     dropped=first<0?pick:null;
     pick=first>=0?first:s.parents.indexOf(s.parents.reduce((a,b)=>s.rows[b].w>s.rows[a].w?b:a));
   }
-  if(i!==stage&&!(i===3&&stage===2)&&!(i===2&&stage===3))otherView=i===5;
+  if(i!==stage)otherView=defaultView(i);
   stage=i;
-  if(stage===5&&scanIndex===2)stop();
+  if(stage===6&&scanIndex===2)stop();
   render();
 }
 function advance(way){
-  if(way===1&&stage===5){
+  if(way===1&&stage===6){
     if(scanIndex===2){pick=2;scanIndex=0;stop()}else scanIndex++;
     stage=0;fromParent=dropped=null;otherView=false;render();
   } else if(way===-1&&stage===0){
-    if(scanIndex){scanIndex--;stage=5;fromParent=dropped=null;otherView=true;render()}
+    if(scanIndex){scanIndex--;stage=6;fromParent=dropped=null;otherView=true;render()}
   } else changeStage(stage+way);
 }
 function choose(i){
   stop();pick=i;fromParent=dropped=null;render();
 }
 function updateReading(value,sd=noises[scanIndex]){
-  stop();readings[scanIndex]=value;noises[scanIndex]=sd;run=experiment(readings,noises);render();
+  stop();readings[scanIndex]=value;noises[scanIndex]=sd;run=experiment(readings,noises,mode);render();
 }
 function comparisonMode(on){
   stop();otherView=on;render();
 }
 function init(){
-  $('steps').innerHTML=labels.map((t,i)=>'<button aria-label="Step '+(i+1)+', '+t+'"><b>'+(i+1)+'</b><span>'+t+'</span></button>').join('');
+  $('steps').innerHTML=labels.map((t,i)=>'<button aria-label="Step '+(i+1)+', '+t+'"><b>'+(i+1)+'</b><span>'+t+'</span><small>'+['Prior','Move','Predict','Match','Weight','Map','Copy'][i]+'</small></button>').join('');
   [...$('steps').children].forEach((b,i)=>b.onclick=()=>{stop();changeStage(i)});
   $('next').onclick=()=>{stop();advance(1)};
   $('back').onclick=()=>{stop();advance(-1)};
-  $('reset').onclick=()=>{stop();stage=scanIndex=0;pick=2;fromParent=dropped=null;otherView=false;readings=config.map(c=>c.z);noises=config.map(()=>sigma);run=experiment(readings,noises);render()};
+  $('reset').onclick=()=>{stop();mode='infer';stage=scanIndex=0;pick=2;fromParent=dropped=null;otherView=false;readings=config.map(c=>c.z);noises=config.map(()=>sigma);run=experiment(readings,noises,mode);render()};
   $('play').onclick=play;
   $('restore').onclick=()=>updateReading(config[scanIndex].z,sigma);
-  $('residual').onclick=()=>{pick=2;otherView=true;updateReading(3.80,sigma)};
-  $('dominant').onclick=()=>{pick=5;otherView=true;updateReading(6.35,sigma)};
+  $('residual').onclick=()=>{pick=2;otherView=true;updateReading(mode==='infer'?4.20:3.80,sigma)};
+  $('dominant').onclick=()=>{pick=mode==='infer'?1:5;otherView=true;updateReading(mode==='infer'?5.00:6.35,sigma)};
   $('uncertain').onclick=()=>{otherView=true;updateReading(config[scanIndex].z,1.25)};
   $('noise').oninput=e=>updateReading(readings[scanIndex],Number(e.target.value));
   $('alternate').onclick=()=>comparisonMode(true);
   $('mapTitle').onclick=()=>comparisonMode(false);
   $('reading').oninput=e=>updateReading(Number(e.target.value));
+  $('mode').onchange=e=>{
+    stop();mode=e.target.value;fromParent=dropped=null;
+    run=experiment(readings,noises,mode);render();
+  };
   $('scan').onchange=e=>{stop();scanIndex=Number(e.target.value);stage=0;pick=2;fromParent=dropped=null;otherView=false;render()};
   $('weights').onclick=$('map').onclick=$('comparison').onclick=e=>{
     const el=e.target.closest('[data-p]');if(!el)return;
     const keyboard=e.detail===0;
     choose(Number(el.dataset.p));
-    if(keyboard&&otherView)$('comparison').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+    if(keyboard&&otherView&&e.currentTarget===$('comparison'))$('comparison').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
   };
   $('map').onkeydown=e=>{
     const el=e.target.closest('[data-p]');
@@ -1029,34 +1154,41 @@ function notes(){
     '<h3>One path, one map</h3><p>A particle represents one possible history of the receiver. Its map stores a separate 2D Gaussian for each virtual anchor. Select a path or a weight bar to switch maps. The blue path is the one you selected. It can have a very low weight.</p>'+
     '<h3>What does a radio range measure?</h3><p>In a single specular reflection, mirror the known base station across the reflecting wall. The mirror image is a <b>virtual anchor</b>. The reflected path length equals the straight-line distance from the receiver to that anchor. Each scan supplies one such distance in meters, with the clock bias already removed.</p>'+
     '<p>The paths and readings are synthetic. We start partway through a run with six equally weighted histories and prior maps. A single range cannot initialize a unique 2D anchor position. The plot is a coordinate plane, and the orange diamonds are estimated positions.</p>'+
-    '<h3>Why separate map filters work here</h3><p>We assume independent prior anchors given a path, independent Gaussian range noise and known associations. Only one anchor generates each reading. Once a path is fixed, the three anchors can be estimated separately. Each particle updates its own observed anchor, while a change in particle weights affects the mixture of all three anchor estimates.</p>'+
-    '<h3>The three scans</h3><p>Scan 1 measures A, scan 2 measures C, and scan 3 revisits A. Look for the smaller uncertainty of A in scan 3. B stays unchanged within each lineage. The dotted ellipses have semiaxes of two standard deviations along the covariance eigenvectors.</p>'+
-    '<ul><li>The receiver state is its 2D position. Each triangle indicates the last displacement. Each motion command has independent Gaussian errors with a standard deviation of 0.30 m per axis.</li><li>The default range noise standard deviation is 0.25 m. In Predict or Weight you can change the measured range and its assumed noise independently for the current scan. The green circle represents a range constraint. It supplies no bearing. Later scans recompute with the same random draws.</li><li>We resample after every scan for illustration. We use fixed example draws chosen to keep the six paths distinct when possible. Their labels refer to slots in the current set. The parent of each new slot is shown below its bar.</li></ul>'+
+    '<h3>Which anchor produced the reading?</h3><p>Data association links a measurement to a landmark. Each scan contains one range from one of the three existing anchors. This example excludes clutter, missed detections and new anchors, so every range gets a match, even if all three fits are poor.</p>'+
+    '<p><b>Infer source</b> gives all three anchors equal prior probability. Each particle picks the most likely source in its own map. This is a hard association approximation. It keeps one choice per particle even when two anchors are almost tied.</p>'+
+    '<p><b>Known source</b> supplies the same anchor ID to all particles. The scans measure A, then C, then A again. Switching modes reruns all three scans with the same motion and resampling draws.</p>'+
+    '<h3>Why separate map filters work here</h3><p>We assume independent anchor priors and independent Gaussian range errors. Given a path and its association history, each reading involves only one anchor. Each particle can therefore maintain a separate filter for each anchor. The dotted ellipses extend two standard deviations along each principal axis.</p>'+
+    '<ul><li>The receiver state is its 2D position. Each triangle indicates the last displacement. Each motion command has independent Gaussian errors with a standard deviation of 0.30 m per axis.</li><li>The default range noise standard deviation is 0.25 m. In Predict, Associate or Weight you can change the measured range and its assumed noise independently for the current scan. The green circle represents a range constraint. It supplies no bearing. Later scans recompute with the same random draws.</li><li>We resample after every scan for illustration. We use fixed example draws chosen to keep the six paths distinct when possible. Their labels refer to slots in the current set. The parent of each new slot is shown below its bar.</li></ul>'+
     '<h3>Controls</h3><p>Use the left and right arrow keys to step through the scans. Keys 1–6 select a particle. Show math opens the equations and numbers for the current step. Play advances every 6.5 seconds. Reset restores all readings and noise settings. You can bookmark the current step, particle and slider values in the address bar.</p>'+
     '<hr><p><a href="https://robots.stanford.edu/papers/montemerlo.fastslam-tr.pdf" >Original FastSLAM paper</a> · Montemerlo, Thrun, Koller and Wegbreit, 2002.</p>'+
+    '<p><a href="https://robots.stanford.edu/papers/Thrun03g.pdf#page=18">Per-particle data association</a> · See pages 18–19 for maximum likelihood and sampling approaches.</p>'+
     (location.protocol==='file:'?'':'<p><a href="./index.html" download="FastSLAM-1.0.html">Download the offline demo</a></p>'));
 }
 const eq=t=>'<div class="eq">'+t+'</div>';
 const table=(heads,rows,active)=>'<div class="tableWrap"><table><thead><tr>'+heads.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(i===active?'chosen':'')+'">'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const mat=([a,b,c])=>'[['+fmt(a,4)+', '+fmt(b,4)+'], ['+fmt(b,4)+', '+fmt(c,4)+']]';
-function showMath(){
-  const s=run[scanIndex],r=rowAt(),m=s.config, a=letters[m.anchor],p=pname(pick),old=r.prior;
-  const H=vec(r.H,4),std=fmt(Math.sqrt(r.S),4);
-  const title='Step '+(stage+1)+' · '+labels[stage]+' · '+p;
-  const innovation='<h3>Predict from the prior map</h3><p>Use the sampled receiver position <b>x</b> and the prior mean <b>μ</b> of anchor '+a+'. The predicted range is the Euclidean distance between them.</p>'+
-    eq('μ − x = '+vec(old.m,3)+' − '+vec(r.x,3)+' m<br>Predicted range ĥ = ‖μ − x‖ = <strong>'+fmt(r.h,4)+' m</strong><br>Innovation ν = z − ĥ = '+fmt(s.z)+' − '+fmt(r.h,4)+' = <strong>'+fmt(r.e,4)+' m</strong>')+
+function predictionMath(s,r,j){
+  const c=r.candidates[j],old=r.p.map[j],a=letters[j];
+  const H=vec(c.H,4),std=fmt(Math.sqrt(c.S),4);
+  return '<h3>Predict from the prior map</h3><p>Use the sampled receiver position <b>x</b> and the prior mean <b>μ</b> of anchor '+a+'. The predicted range is the Euclidean distance between them.</p>'+
+    eq('μ − x = '+vec(old.m,3)+' − '+vec(r.x,3)+' m<br>Predicted range ĥ = ‖μ − x‖ = <strong>'+fmt(c.h,4)+' m</strong><br>Innovation ν = z − ĥ = '+fmt(s.z)+' − '+fmt(c.h,4)+' = <strong>'+fmt(c.e,4)+' m</strong>')+
     '<p>A positive innovation means the observed path is longer than predicted. A negative one means it is shorter.</p>'+
     '<h3>Calculate the innovation variance</h3><p>H is the derivative of range with respect to the anchor coordinates. It projects the anchor covariance P onto the line of sight to the virtual anchor.</p>'+
-    eq('H = (μ − x)ᵀ / ĥ = '+H+'<br>P = '+mat(old.P)+' m²<br>R = '+fmt(s.sd)+'² = '+fmt(s.sd*s.sd,4)+' m²<br>S = H P Hᵀ + R = '+fmt(r.projected,5)+' + '+fmt(s.sd*s.sd,4)+' = <strong>'+fmt(r.S,5)+' m²</strong><br>√S = '+std+' m')+
+    eq('H = (μ − x)ᵀ / ĥ = '+H+'<br>P = '+mat(old.P)+' m²<br>R = '+fmt(s.sd)+'² = '+fmt(s.sd*s.sd,4)+' m²<br>S = H P Hᵀ + R = '+fmt(c.projected,5)+' + '+fmt(s.sd*s.sd,4)+' = <strong>'+fmt(c.S,5)+' m²</strong><br>√S = '+std+' m')+
     '<p>The receiver position is already fixed within this particle. Its uncertainty is represented by the spread of the paths.</p>';
+}
+function showMath(){
+  const s=run[scanIndex],r=rowAt(),m=s.config,a=letters[r.anchor],p=pname(pick),old=r.prior;
+  const known=s.mode==='known',example=known?m.anchor:0;
+  const title='Step '+(stage+1)+' · '+labels[stage]+' · '+p;
   let html='';
   if(stage===0){
     html='<h3>What '+p+' carries</h3><p>One trajectory sample, a weight and three conditional landmark estimates. Each anchor has a mean position μ and a 2 × 2 covariance P.</p>'+
     eq('Current position = '+vec(r.x0)+' m<br>Prior weight = 1 / 6 = <strong>16.67%</strong>')+
-    table(['Anchor','Mean (m)','Pₓₓ (m²)','Pₓᵧ (m²)','Pᵧᵧ (m²)'],r.p.map.map((v,j)=>[letters[j],vec(v.m,3),...v.P.map(x=>fmt(x,4))]),m.anchor)+
-    '<p>The highlighted row is the anchor observed in this scan. P is symmetric, so Pᵧₓ = Pₓᵧ.</p>'+
-    '<h3>Compare the six prior maps</h3>'+table(['Particle','Receiver (m)','Anchor '+a+' (m)','Weight'],s.rows.map(v=>[pname(v.i),vec(v.x0),vec(v.prior.m,3),percent(v.p.w)]),pick)+
-    '<p>Conditioned on a sampled path and known associations, the map density factorizes into three independent anchor densities.</p>'+eq('p(A, B, C | path, data) = p(A | path, data) × p(B | path, data) × p(C | path, data)');
+    table(['Anchor','Mean (m)','Pₓₓ (m²)','Pₓᵧ (m²)','Pᵧᵧ (m²)'],r.p.map.map((v,j)=>[letters[j],vec(v.m,3),...v.P.map(x=>fmt(x,4))]),known?m.anchor:-1)+
+    '<p>'+(known?'The highlighted anchor ID comes with this scan. ':'The source of the next range is still unknown. ')+'P is symmetric, so Pᵧₓ = Pₓᵧ.</p>'+
+    '<h3>Compare the six prior maps</h3>'+table(['Particle','Receiver (m)','Anchor '+letters[example]+' (m)','Weight'],s.rows.map(v=>[pname(v.i),vec(v.x0),vec(v.p.map[example].m,3),percent(v.p.w)]),pick)+
+    '<p>Let D include the sampled path, earlier measurements and their association history. Given D, the three anchor estimates are independent in this model.</p>'+eq('p(A, B, C | D) = p(A | D) × p(B | D) × p(C | D)');
   } else if(stage===1){
     html='<h3>Sample from the motion model</h3><p>FastSLAM 1.0 samples the new receiver position from the motion model alone. The commanded displacement u is the same for every particle.</p>'+
     eq('x<sub>new</sub> = x<sub>old</sub> + u + ε<br>= '+vec(r.x0)+' + '+vec(m.u)+' + '+vec(r.noise)+'<br>= <strong>'+vec(r.x)+' m</strong>')+
@@ -1064,31 +1196,43 @@ function showMath(){
     table(['Particle','Old position (m)','Noise (m)','New position (m)'],s.rows.map(v=>[pname(v.i),vec(v.x0),vec(v.noise),vec(v.x)]),pick)+
     '<p>No map or weight has changed yet. Even two copies of one parent can now move to different positions.</p>';
   } else if(stage===2){
-    html=innovation+table(['Particle','Prediction (m)','Innovation (m)','√S (m)'],s.rows.map(v=>[pname(v.i),fmt(v.h,4),fmt(v.e,4),fmt(Math.sqrt(v.S),4)]),pick);
+    html='<h3>Three predicted ranges for '+p+'</h3><p>'+(known?'The supplied ID is '+a+'. The other rows show what this particle would predict for alternative sources.':'Each anchor predicts a different range from the same receiver position. We work through A below as an example. The next step compares all three.')+'</p>'+
+    table(['Anchor','Prediction (m)','Innovation (m)','√S (m)'],r.candidates.map((v,j)=>[letters[j],fmt(v.h,4),fmt(v.e,4),fmt(Math.sqrt(v.S),4)]),known?m.anchor:-1)+
+    predictionMath(s,r,example);
   } else if(stage===3){
-    html='<h3>1. Score the reading under '+p+'</h3><p>Use the anchor estimate <b>before</b> correcting it. The likelihood averages the range density over possible anchor positions. Linearizing the range model gives a Gaussian with variance S.</p>'+
+    const total=sum(r.candidates.map(c=>c.L)),winner=letters[r.winner];
+    html='<h3>1. Compare anchors inside '+p+'</h3><p>Which anchor best explains the '+fmt(s.z)+' m reading? For each candidate j, compute its range error νⱼ and variance Sⱼ from the prior map. Lⱼ is the height of its predicted range density at the reading.</p>'+
+    eq('νⱼ = z − ĥⱼ &nbsp; · &nbsp; Sⱼ = Hⱼ Pⱼ Hⱼᵀ + σ²<br>Lⱼ = exp(−νⱼ² / (2Sⱼ)) / √(2πSⱼ)')+
+    table(['Anchor','ĥ (m)','ν (m)','S (m²)','L (m⁻¹)','Share'],r.candidates.map((v,j)=>[letters[j],fmt(v.h,4),fmt(v.e,4),fmt(v.S,4),short(v.L,5),percent(v.prob)]),r.anchor)+
+    '<p>A small error helps. The variance also matters, so the closest prediction can lose to a prediction with a higher density.</p>'+
+    '<h3>2. Compare shares within this particle</h3><p>With equally likely sources, each anchor’s share is its likelihood divided by the sum for A, B and C. These three shares add to 100% before rounding.</p>'+
+    eq('qⱼ = Lⱼ / (L<sub>A</sub> + L<sub>B</sub> + L<sub>C</sub>)<br>Share for '+winner+' = '+short(r.candidates[r.winner].L,5)+' / '+short(total,5)+' ≈ <strong>'+percent(r.candidates[r.winner].prob)+'</strong>')+
+    '<h3>3. Choose one source</h3><p>'+(known?'Without an ID, '+p+' would choose '+winner+'. The supplied ID is <b>'+a+'</b>, so every particle uses '+a+'. The shares above show what would happen if the ID were hidden.':'The maximum likelihood match for '+p+' is <b>'+a+'</b>. This hard association approximation keeps only the best match. We assume exactly one range from A, B or C, with no clutter or new anchors.')+'</p>'+
+    '<p>The highlighted row supplies <b>L<sub>'+a+'</sub> = '+short(r.L,5)+' m⁻¹</b> to the next step. A large share can still mean a poor fit if all three likelihoods are small. The particle weight stays at 1/6 until we compare all six particles.</p>';
+  } else if(stage===4){
+    html='<h3>1. Use the likelihood for '+p+' and anchor '+a+'</h3><p>Take the likelihood from Associate once. The share compared anchors inside '+p+'. The weight calculation compares the chosen likelihoods across particles. Each uses the anchor estimate <b>before</b> correction.</p>'+
     eq('ν = '+fmt(s.z)+' − '+fmt(r.h,4)+' = '+fmt(r.e,4)+' m<br>S = '+fmt(r.projected,5)+' + '+fmt(s.sd*s.sd,4)+' = '+fmt(r.S,5)+' m²<br>L = exp(−ν² / (2S)) / √(2πS)<br>= exp(−'+fmt(r.e*r.e/(2*r.S),5)+') / '+fmt(Math.sqrt(2*Math.PI*r.S),5)+'<br>= <strong>'+short(r.L,6)+' m⁻¹</strong>')+
     '<p>The exponential penalizes a large residual relative to its uncertainty. The denominator accounts for how spread out the prediction is. L is a density, so its value can exceed one.</p>'+
     densityFigure(s,r)+'<h3>2. Multiply by the prior weight</h3>'+eq('Raw weight = (1 / 6) × '+short(r.L,6)+' = <strong>'+short(r.raw,6)+'</strong>')+
     '<h3>3. Normalize across the six particles</h3>'+eq('Sum of raw weights = '+short(s.den,6)+'<br>'+p+' weight = '+short(r.raw,6)+' / '+short(s.den,6)+' = <strong>'+percent(r.w,3)+'</strong>')+
-    table(['Particle','ν (m)','S (m²)','L (m⁻¹)','Raw','Weight'],s.rows.map(v=>[pname(v.i),fmt(v.e,3),fmt(v.S,4),short(v.L,4),short(v.raw,5),percent(v.w)]),pick)+
+    table(['Particle','Anchor','ν (m)','S (m²)','L (m⁻¹)','Raw','Weight'],s.rows.map(v=>[pname(v.i),letters[v.anchor],fmt(v.e,3),fmt(v.S,4),short(v.L,4),short(v.raw,5),percent(v.w)]),pick)+
     '<h3>4. How concentrated are the weights?</h3>'+eq('Effective sample size = 1 / Σ wᵢ² = <strong>'+fmt(s.ess)+' out of 6</strong>')+
     '<p>A value near one means almost all the weight belongs to one particle. Equal weights give six. After resampling, count distinct parents as well. Six copies can share a single history.</p>'+
     '<p>All six prior weights are equal in this demo, so dividing each likelihood by the sum of likelihoods gives the same answer.</p>'+
     '<p class="note">The computation uses log weights for numerical stability. Values shown are rounded. The table scrolls horizontally on small screens.</p>';
-  } else if(stage===4){
+  } else if(stage===5){
     html='<h3>Correct anchor '+a+' inside '+p+'</h3><p>The same innovation used to score this path now updates its map. The Kalman gain K converts the scalar range error into a 2D shift of the anchor mean.</p>'+
     eq('K = P Hᵀ / S = '+vec(r.K,4)+'ᵀ<br>ν = '+fmt(r.e,4)+' m<br>Shift = K ν = '+vec(r.delta,4)+' m<br>μ⁺ = μ + K ν = <strong>'+vec(r.post.m,4)+' m</strong>')+
     '<h3>How the uncertainty changes</h3>'+eq('P = '+mat(old.P)+' m²<br>P⁺ = P − K S Kᵀ<br>= <strong>'+mat(r.post.P)+' m²</strong>')+
     '<p>The variance projected along the original range direction falls from '+fmt(r.projected,4)+' to '+fmt(dot(r.H,prod(r.post.P,r.H)),4)+' m². A single range directly constrains that direction.</p>'+
-    table(['Anchor','Before (m)','After (m)'],r.map.map((v,j)=>[letters[j],vec(r.p.map[j].m,3),vec(v.m,3)]),m.anchor)+
+    table(['Anchor','Before (m)','After (m)'],r.map.map((v,j)=>[letters[j],vec(r.p.map[j].m,3),vec(v.m,3)]),r.anchor)+
     '<p>The weight stays at '+percent(r.w)+'. Scoring the measurement again after moving the anchor would count the same evidence twice.</p>';
   } else {
     html='<h3>Systematic resampling</h3><p>Line up the six weights as adjacent intervals from 0 to 1. Pick a random first mark in [0, 1/6), then place five more marks exactly 1/6 apart. Each mark copies the particle whose interval contains it.</p>'+
     selectionFigure(s,pick)+eq('First mark = '+fmt(s.marks[0],5)+'<br>Mark for '+p+' = '+fmt(s.marks[0],5)+' + '+pick+' / 6 = <strong>'+fmt(s.marks[pick],5)+'</strong><br>Parent = <strong>'+pname(r.i)+'</strong> in ['+fmt(s.cdf[r.i-1]||0,5)+', '+fmt(s.cdf[r.i],5)+')')+
     table(['Old particle','Weight','Cumulative weight','Copies'],s.rows.map((v,i)=>[pname(i),percent(v.w),fmt(s.cdf[i],5),s.counts[i]]),r.i)+
-    '<h3>Build the new population</h3>'+table(['New particle','Mark','Parent','New weight'],s.parents.map((id,i)=>[pname(i),fmt(s.marks[i],5),pname(id),'16.67%']),pick)+
-    '<p>The entire trajectory and all three updated anchor distributions are copied. The new uniform weights are correct because the number of copies already reflects the old weights. A particle can receive zero copies even if its weight is positive.</p>';
+    '<h3>Build the new population</h3>'+table(['New particle','Mark','Parent','Matches by scan','New weight'],s.parents.map((id,i)=>[pname(i),fmt(s.marks[i],5),pname(id),matchHistory(s.after[i]),'16.67%']),pick)+
+    '<p>Each child inherits the entire path, the association history and the updated map. The number of copies already reflects the old weights, so the new weights are uniform. A particle can receive zero copies even if its weight is positive.</p>';
   }
   dialog(title,html);
 }
