@@ -38,15 +38,13 @@ The LTE feed contains a version, station ID and an array of hours. Each hour inc
 | --- | --- |
 | `c5-auto` | Historical ESP32-C5 scans at automatic gain. Input levels include the full sampled band, with varying tuning and bandwidth. |
 | `c5-fixed` | Fixed-gain ESP32-C5 captures. The local receiver checks both LTE carriers roughly every five seconds. Unverified or clipped bursts are excluded. |
-| `modem` | Historical Xiaomi 15 reports with reference signal received power in dBm by receive chain. |
-| `android` | Fresh registered phone reports when available. The handset may omit carrier information. |
 
-The board reports `input_dbfs` relative to the digital receiver's full scale. Where available, `pilot_dbfs` gives reference signal levels on transmit ports 0–3 and `pilot_count` gives the number of usable pilot bursts. The phone reports `rsrp_dbm` as a list of receiver powers or one phone-level reading. These scales and gain modes are separate. A signal change can have many causes, including changes in location, gain and multipath.
+The board reports `input_dbfs` relative to the digital receiver's full scale. Where available, `pilot_dbfs` gives reference signal levels on transmit ports 0–3 and `pilot_count` gives the number of usable pilot bursts. Treat automatic and fixed gain as separate series. A signal change can have many causes, including changes in location, gain and multipath.
 
 The workstation publishes hourly summaries after a recording hour closes. Raw samples, per-report times and cell identifiers stay on the workstation. If the receiver is unavailable, the LTE history can have gaps. SMHI updates independently and a delayed gauge reading can match an existing LTE hour later.
 
 The comparison starts with the days that have LTE recordings. Choose **All history** to inspect the full station archive. **Download all hours** exports the entire timeline regardless of the visible filters. Multiple carrier rows can share the same precipitation measurement. Count distinct UTC hours when evaluating weather coverage.
 
-The December 2026 archive includes 180 ESP32 bursts, 4,825 timestamped modem reports and 18 modem reports assigned only to their recording session's hour. The 48 paired pilot differences on the Radio experiment tab describe variation within a subset of the bursts. They are separate from the hourly power medians.
+The December 2026 archive includes 180 ESP32 bursts from four hours before automatic collection began. The 48 paired pilot differences on the Radio experiment tab describe variation within a subset of the bursts. They are separate from the hourly power medians.
 
 The comparison opens immediately from the dated data embedded in the page, then requests both archives. If one feed fails, the other can still refresh. With scripts unavailable, the comparison link opens a saved table. The viewer’s system clock does not exclude published archive rows. To refresh the embedded data for a site release, run `node scripts/build-rainfall-comparison.mjs` after updating the two JSON archives. The hourly jobs continue to update the live feeds independently.

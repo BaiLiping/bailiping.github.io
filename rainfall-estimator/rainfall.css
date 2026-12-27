@@ -169,14 +169,14 @@ output { color: var(--ink); font-weight: 700 }
   footer { margin-top:.75em; font-size:.87rem; gap: 0 8px }
 }
 
-/* The shared time cursor keeps precipitation, board level and phone power aligned. */
+/* The shared time cursor aligns precipitation and ESP32 signal strength. */
 #lte-tools span { display:flex; align-items:center; gap:.3em }
 #lte-view .chart-heading { margin: 1.15em 0 .25em }
 #lte-view select { font-size:.89rem; font-weight:450; letter-spacing:normal }
 #lte-status:empty { display:none }
 #lte-status, #lte-coverage, #lte-note { font-size:.87rem; color:var(--muted); line-height:1.55 }
 #lte-note { margin: .45em 0 .85em; font-size:.8rem }
-#lte-chart { width:100%; height:clamp(345px,30vw,460px); display:block; cursor:crosshair; touch-action:pan-y; margin-top:.4em }
+#lte-chart { width:100%; height:clamp(284px,24vw,365px); display:block; cursor:crosshair; touch-action:pan-y; margin-top:.4em }
 #lte-chart text { font-size:.76rem }
 #lte-chart .hour-label { font-size:.83rem }
 #lte-chart .grid { stroke:#d9e0ea }
@@ -228,10 +228,8 @@ output { color: var(--ink); font-weight: 700 }
 }
 @media (max-width: 720px) {
   #lte-plot { margin-top:.4em }
-  #lte-chart { height:352px }
+  #lte-chart { height:278px }
   #lte-chart .lte-tick { font-size:10px }
-  .lte-controls label:first-child { flex-basis:100%; flex-direction:row;align-items:center }
-  .lte-controls label:first-child select { flex:1 }
 }
 
 

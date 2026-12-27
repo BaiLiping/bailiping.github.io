@@ -2,9 +2,9 @@ import {HOUR} from './model.mjs';
 
 const dayKey=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',dateStyle:'short'});
 const iso=t=>new Date(t).toISOString().replace('.000Z','Z');
-export const names={'c5-auto':'ESP32 · auto','c5-fixed':'ESP32 · fixed',modem:'Xiaomi',android:'Android'};
-export const board=r=>r.kind.startsWith('c5-');
-export const freq=r=>r.mhz===null?'Unknown':r.mhz+' MHz';
+export const names={'c5-auto':'ESP32 · auto','c5-fixed':'ESP32 · fixed'};
+export const board=r=>r.kind==='c5-auto' || r.kind==='c5-fixed';
+export const freq=r=>r.mhz+' MHz';
 
 function key(row) {
   const hour=Date.parse(row.start_utc);
@@ -28,12 +28,13 @@ export function joinHours(gauge,lte,cutoff=Infinity) {
   for (const row of lte.hours) {
     const t=key(row);
     if (samples.has(t) || !Array.isArray(row.readings)) throw Error('Duplicate or malformed LTE hour');
-    for (const r of row.readings) {
-      if (!Object.prototype.hasOwnProperty.call(names,r.kind) || (!Number.isFinite(r.mhz) && r.mhz!==null) ||
-          !Number.isInteger(r.count) || r.count<=0 ||
-          !(board(r)?Number.isFinite(r.input_dbfs):Array.isArray(r.rsrp_dbm))) throw Error('Invalid signal');
+    // An earlier cached feed can still contain unrelated receiver records.
+    const readings=row.readings.filter(board);
+    for (const r of readings) {
+      if (!Number.isFinite(r.mhz) || !Number.isInteger(r.count) || r.count<=0 ||
+          !Number.isFinite(r.input_dbfs)) throw Error('Invalid ESP32 signal');
     }
-    if (row.readings.length && t<=cutoff) samples.set(t,row);
+    if (readings.length && t<=cutoff) samples.set(t,{...row,readings});
   }
   const hours=[...obs.keys(),...samples.keys()];
   if (!hours.length) throw Error('No data');
@@ -68,23 +69,21 @@ export function coverage(rows) {
     reports:recorded.reduce((n,r)=>n+r.signals.reduce((m,s)=>m+s.count,0),0)};
 }
 
-export function values(r,c5,rx) {
-  const signal=board(r)?(c5==='input'?r.input_dbfs:r.pilot_dbfs?.[Number(c5)]):
-    r.rsrp_dbm[r.kind==='android'?0:Number(rx)];
-  const count=board(r) && c5!=='input'?r.pilot_count:r.count;
-  return {signal:Number.isFinite(signal)?signal:null,unit:board(r)?'dBFS':'dBm',count};
+export function values(r,c5) {
+  const input=c5==='input';
+  const signal=input?r.input_dbfs:r.pilot_dbfs?.[Number(c5)];
+  return {signal:Number.isFinite(signal)?signal:null,unit:'dBFS',count:input?r.count:r.pilot_count};
 }
 
 export function csv(rows) {
   const lines=[['station_id','start_utc','end_utc','precipitation_mm','quality','source','carrier_mhz',
-    'partial','reports','input_dbfs','pilot_reports','pilot0_dbfs','pilot1_dbfs','pilot2_dbfs','pilot3_dbfs',
-    'rx0_rsrp_dbm','rx1_rsrp_dbm','rx2_rsrp_dbm','rx3_rsrp_dbm','phone_rsrp_dbm']];
+    'partial','reports','input_dbfs','pilot_reports','pilot0_dbfs','pilot1_dbfs','pilot2_dbfs','pilot3_dbfs']];
   const four=xs=>Array.from({length:4},(_,i)=>xs?.[i]??'');
   for (const r of rows) {
     const base=[71420,iso(r.start),iso(r.start+HOUR),r.mm,r.quality];
-    if (!r.signals.length) lines.push([...base,...Array(15).fill('')]);
+    if (!r.signals.length) lines.push([...base,...Array(lines[0].length-base.length).fill('')]);
     for (const s of r.signals) lines.push([...base,s.kind,s.mhz,r.partial,s.count,s.input_dbfs,s.pilot_count,
-      ...four(s.pilot_dbfs),...four(s.kind==='modem'?s.rsrp_dbm:null),s.kind==='android'?s.rsrp_dbm[0]:'']);
+      ...four(s.pilot_dbfs)]);
   }
   return lines.map(line=>line.join(',')).join('\r\n')+'\r\n';
 }

@@ -1,6 +1,6 @@
-import {add,text} from './charts.mjs?v=lte2';
+import {add,text} from './charts.mjs?v=c5-1';
 import {HOUR} from './model.mjs';
-import {board, values} from './comparison-data.mjs?v=lte2';
+import {values} from './comparison-data.mjs?v=c5-1';
 
 const shortDay=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Stockholm',day:'numeric',month:'short'});
 const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Stockholm',hour:'2-digit',minute:'2-digit'});
@@ -18,32 +18,32 @@ function bounds(points, rain) {
   return [Math.floor((lo-.5)/step)*step,Math.ceil((hi+.5)/step)*step];
 }
 
-export function drawComparison(svg,rows,c5,rx) {
+export function drawComparison(svg,rows,c5) {
   const w=svg.clientWidth,h=svg.clientHeight;
   if (w<180 || !rows.length) return;
   const small=w<600, left=small?38:56, right=w-(small?6:11);
   const dx=(right-left)/rows.length;
   const x=i=>left+dx*(i+.5);
-  const band=(h-52)/3;
+  const band=(h-52)/2;
   const dayGroups=[];
-  const series=[[],[],[]];
+  const series=[[],[]];
   rows.forEach((r,i)=>{
     if (dayGroups[dayGroups.length-1]?.day!==r.day) dayGroups.push({day:r.day,first:i});
     dayGroups[dayGroups.length-1].last=i;
     if (r.mm!==null) series[0].push({i,value:r.mm});
     for (const s of r.signals) {
-      const {signal}=values(s,c5,rx);
-      if (signal!==null) series[board(s)?1:2].push({i,value:signal,id:s.kind+'-'+s.mhz,auto:s.kind==='c5-auto'});
+      const {signal}=values(s,c5);
+      if (signal!==null) series[1].push({i,value:signal,id:s.kind+'-'+s.mhz,auto:s.kind==='c5-auto'});
     }
   });
   svg.replaceChildren();
   const pattern=add(add(svg,'defs',{}),'pattern',{id:'lte-hatch',width:5,height:5,patternUnits:'userSpaceOnUse'});
   add(pattern,'path',{d:'M-1 1L1 -1M0 5L5 0M4 6L6 4',stroke:'#c3cfda','stroke-width':1.6});
   const focus=add(svg,'rect',{class:'focus',y:29,width:Math.max(3,dx),height:h-89});
-  const titles=['Precipitation · mm','ESP32-C5 · '+(c5==='input'?'input':'pilot '+c5)+' · dBFS','Xiaomi 15 · RSRP · dBm'];
-  const colors=['#087f78','#545ac2','#ad5013'];
+  const titles=['Precipitation · mm','ESP32-C5 · '+(c5==='input'?'input':'pilot '+c5)+' · dBFS'];
+  const colors=['#087f78','#545ac2'];
   const line=(x1,y1,x2,y2,cls)=>add(svg,'line',{x1,y1,x2,y2,class:cls});
-  for (let lane=0;lane<3;lane++) {
+  for (let lane=0;lane<series.length;lane++) {
     const top=band*lane+32, base=band*(lane+1)-5;
     const points=series[lane], [min,max]=bounds(points,lane===0);
     const y=v=>base-(base-top)*(v-min)/(max-min);
@@ -119,7 +119,7 @@ export function drawComparison(svg,rows,c5,rx) {
       text(svg,x(j),labY,shortDay.format(rows[j].start),i===0?'start':i===n-1?'end':'middle');
     }
   }
-  const cursor=[0,1,2].map(n=>line(0,band*n+30,0,band*(n+1)-4,'lte-cursor'));
+  const cursor=series.map((_,n)=>line(0,band*n+30,0,band*(n+1)-4,'lte-cursor'));
   return {
     indexAt:px=>Math.min(rows.length-1,Math.max(0,Math.floor((px-left)/dx))),
     select(i) {

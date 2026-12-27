@@ -1,5 +1,5 @@
-import {unpackSnapshot,joinHours,windowRows,coverage,csv,names,freq,values} from './comparison-data.mjs?v=lte2';
-import {drawComparison} from './comparison-chart.mjs?v=lte2';
+import {unpackSnapshot,joinHours,windowRows,coverage,csv,names,freq,values} from './comparison-data.mjs?v=c5-1';
+import {drawComparison} from './comparison-chart.mjs?v=c5-1';
 
 const $=id=>document.getElementById('lte-'+id);
 const number=n=>n.toLocaleString('en-GB');
@@ -13,7 +13,7 @@ export function comparison(getJSON, format) {
   const last=(array,test=()=>true)=>{
     for (let i=array.length-1;i>=0;i--) if (test(array[i])) return array[i];
   };
-  const point=r=>values(r,$('c5').value,$('rx').value);
+  const point=r=>values(r,$('c5').value);
   const title=r=>format.detailed.format(r.start)+(r.partial?' · Partial':'');
   const at=i=>rows[i]?.start;
   function jump(direction) {
@@ -60,7 +60,7 @@ export function comparison(getJSON, format) {
         });
         tr.insertCell().append(link);
         const {signal,unit,count}=point(s);
-        const name=names[s.kind]+(s.kind==='modem'?' RX'+$('rx').value:'');
+        const name=names[s.kind];
         for (const value of [mm(r),name,freq(s),signal===null?'—':units(signal,unit),
             signal===null?'—':number(count)]) tr.insertCell().textContent=value;
       }
@@ -71,7 +71,7 @@ export function comparison(getJSON, format) {
 
   function draw() {
     if ($('view').hidden || !rows.length) return;
-    plot=drawComparison($('chart'),rows,$('c5').value,$('rx').value);
+    plot=drawComparison($('chart'),rows,$('c5').value);
     select(pinned);
   }
 
@@ -115,7 +115,7 @@ export function comparison(getJSON, format) {
     const old=$('carrier').value;
     const channels=new Set(nextRows.flatMap(r=>r.signals.map(s=>s.mhz)));
     $('carrier').replaceChildren(new Option('All carriers','all'));
-    for (const mhz of [...channels].sort((a,b)=>(a??Infinity)-(b??Infinity))) {
+    for (const mhz of [...channels].sort((a,b)=>a-b)) {
       $('carrier').add(new Option(freq({mhz}),String(mhz)));
     }
     if ([...channels].some(mhz=>String(mhz)===old)) $('carrier').value=old;
@@ -174,7 +174,7 @@ export function comparison(getJSON, format) {
 
   $('refresh').addEventListener('click',load);
   for (const id of ['period','carrier']) $(id).addEventListener('change',()=>{limit=96;render(true);});
-  for (const id of ['c5','rx']) $(id).addEventListener('change',()=>{table();draw();});
+  $('c5').addEventListener('change',()=>{table();draw();});
   $('more').addEventListener('click',()=>{limit+=96;table();select(pinned);});
   for (const [id,direction] of [['prev',-1],['next',1]]) {
     $(id).addEventListener('click',()=>select(jump(direction)??pinned));
