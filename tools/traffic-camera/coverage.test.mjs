@@ -6,6 +6,7 @@ import { selectProfile } from './relief.mjs';
 import { routeFeatures, sectionAt, siteFeatures, endpointFeatures, colors, gapFeatures } from './coverage.mjs';
 import { readFileSync } from 'node:fs';
 import { cellAt } from './snow-data.mjs';
+import { profiles } from './profiles.mjs';
 
 const snow = JSON.parse(readFileSync(new URL('./api/snow/latest.json',import.meta.url)));
 const near = ([lat,lng],y,x) => Math.hypot(lat-y,lng-x) < .02;
@@ -37,12 +38,14 @@ test('only shared gaps get road highlights and closed cell boundaries on each ro
   }
 });
 
-test('all six drives have public city endpoints, camera lists, snow and profiles', () => {
+test('all six drives start at the RNO terminal and reach the selected city via the chosen pass', () => {
   assert.deepEqual(Object.keys(drives).sort(),['sf50','sf80','sf88','sj50','sj80','sj88']);
   for (const [key,drive] of Object.entries(drives)) {
     assert.ok(filters.includes(key));
-    assert.equal(drive.start,'Gardnerville');
-    assert.ok(near(drive.samples[0],38.94,-119.75));
+    assert.equal(drive.start,'Reno airport');
+    assert.deepEqual(drive.samples[0],profiles.rno.samples.at(-1));
+    assert.deepEqual(drive.samples[0],profiles.truckee.samples.at(-1));
+    assert.ok(near(drive.samples[0],39.50553,-119.77578));
     assert.ok(key.startsWith('sj') ? near(drive.samples.at(-1),37.338,-121.888) :
       near(drive.samples.at(-1),37.779,-122.418));
     assert.deepEqual(endpointFeatures(drive).features.map(f=>f.properties.name),[drive.start,drive.end]);
@@ -50,6 +53,18 @@ test('all six drives have public city endpoints, camera lists, snow and profiles
     assert.ok(drive.samples.some(s=>near(s,y,x)),key);
     assert.ok(drive.samples.every(([lat,lng])=>cellAt(snow,{lat,lng})>=0));
     const rows = results(key);
+    assert.equal(rows[0].id,'7780');
+    assert.ok(rows[0].name.includes('Reno airport'));
+    assert.ok(!rows.some(c=>c.id==='bigdaddyshwy395'));
+    if (key.endsWith('80')) {
+      assert.equal(rows[1].id,'7778');
+      assert.ok(drive.samples.slice(0,200).every(([lat])=>lat>39.44));
+    } else {
+      assert.equal(rows[1].id,'7788');
+      assert.ok(rows.some(c=>c.id==='7886'));
+      assert.ok(drive.samples[200][0]<39.4);
+    }
+    if (key.endsWith('50')) assert.ok(rows.some(c=>c.id==='7853'));
     assert.equal(rows.length,new Set(rows).size);
     assert.ok(rows.some(c=>c.area===drive.end));
     assert.ok(rows.every(c=>selectProfile(c,key)===key));

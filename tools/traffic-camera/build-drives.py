@@ -28,17 +28,17 @@ FIELDS = [brand+'_'+radio+'_environment' for brand in ['ATT','TMobile','Verizon'
 TO_METERS = Transformer.from_crs(4326,32610,always_xy=True).transform
 TO_DEGREES = Transformer.from_crs(32610,4326,always_xy=True).transform
 MILE = 1609.344
-# Public road waypoints from central Gardnerville to downtown destinations.
-START = (-119.7482,38.9407)
+# Start on the terminal loop at the endpoint of the two inbound RNO profiles.
+START = (-119.775783,39.50553)
 DESTINATIONS = {'sj':('San Jose',(-121.8885,37.33795)), 'sf':('San Francisco',(-122.418,37.7792))}
 PASSES = {
     '88': ('CA-88 · Carson Pass',[(-120.65039,38.40774),(-121.05158,38.235701)]),
-    '50': ('US-50 · Echo Summit',[(-120.02,38.825),(-120.797,38.727)]),
-    '80': ('I-80 · Donner Summit',[(-119.7814,39.5031),(-120.225,39.324),(-120.962,39.103)]),
+    '50': ('US-50 · Echo Summit',[(-119.896716,39.104309),(-120.029328,38.813262)]),
+    '80': ('I-80 · Donner Summit',[(-120.224982,39.324087)]),
 }
 SOUTH = [(-121.41308,37.76474),(-121.8886,37.43411)]
 VIA = {'sj88':SOUTH,'sj50':[(-121.490253,38.4386)]+SOUTH,
-       'sj80':[(-122.1108,38.0202),SOUTH[-1]]}
+       'sj80':[(-122.105971,38.09624),SOUTH[-1]]}
 
 
 def request(url, **params):
@@ -104,11 +104,13 @@ def routes(cache):
             key = city+code
             via = [START,*nodes,*VIA.get(key,[]),finish]
             coords = ';'.join(','.join(map(str,p)) for p in via)
-            data = cached(cache/(key+'.json'), 'https://router.project-osrm.org/route/v1/driving/'+coords,
+            data = cached(cache/('rno-'+key+'.json'), 'https://router.project-osrm.org/route/v1/driving/'+coords,
                           overview='full', geometries='geojson', steps='true')
             if data['code'] != 'Ok' or any(p['distance'] > 150 for p in data['waypoints']):
                 raise ValueError(f'Check road snapping for {key}')
             route = data['routes'][0]
+            if np.linalg.norm(np.subtract(route['geometry']['coordinates'][0],START)) > .0003:
+                raise ValueError(f'Route {key} must start at the RNO terminal loop')
             line = shapely.LineString(project(route['geometry']['coordinates']))
             distances = np.linspace(0,line.length,round(line.length/100)+1)
             centers = shapely.get_coordinates(shapely.line_interpolate_point(
@@ -165,7 +167,7 @@ def build(cache, sources, output):
                 for cell in set(ids[lo:hi]):
                     gaps.setdefault(cell, {}).setdefault(key, len(sections)-1)
         profiles[key] = dict(id=key,title=end+' · '+crossing.split(' · ')[0],crossing=crossing,
-                             start='Gardnerville',end=end,miles=round(line.length/MILE,2),
+                             start='Reno airport',end=end,miles=round(line.length/MILE,2),
                              samples=samples,sections=sections)
         for point,distance in zip(sites,shapely.distance(line,site_points)):
             if distance <= 5*MILE:
@@ -177,7 +179,7 @@ def build(cache, sources, output):
         footprints.append([ring,sections])
     def dump(data):
         return json.dumps(data,ensure_ascii=False,separators=(',',':'))
-    output.write_text('// Gardnerville to the Bay Area. OSM/OSRM, USGS 3DEP, FCC via Esri, FCC/HIFLD. See README.md.\n'
+    output.write_text('// Reno airport to the Bay Area. OSM/OSRM, USGS 3DEP, FCC via Esri, FCC/HIFLD. See README.md.\n'
                       'export const drives = {\n'+''.join('  '+key+': '+dump(v)+',\n' for key,v in profiles.items())+
                       '};\nexport const cellSites = '+dump(selected)+';\n')
     output.with_name('gap-cells.mjs').write_text(

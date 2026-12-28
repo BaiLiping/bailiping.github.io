@@ -1,8 +1,8 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
 import { setupSnow } from './snow.mjs?v=7';
-import { sceneStyle, emptyLine } from './scene-style.mjs?v=8';
-import { groupPoints, catalog } from './catalog.mjs?v=7';
-import { routeFeatures, endpointFeatures, siteFeatures, gapFeatures } from './coverage.mjs?v=8';
+import { sceneStyle, emptyLine } from './scene-style.mjs?v=9';
+import { groupPoints, catalog } from './catalog.mjs?v=9';
+import { routeFeatures, endpointFeatures, siteFeatures, gapFeatures } from './coverage.mjs?v=9';
 
 const pin = '<svg aria-hidden="true" viewBox="0 0 34 44"><path d="M17 42C12.8 35 1.5 24.9 1.5 17a15.5 15.5 0 0 1 31 0C32.5 24.9 21.2 35 17 42Z" stroke="white" stroke-width="2" fill="currentColor"/><path fill="white" fill-rule="evenodd" d="M8 13h4l2-2.5h6l2 2.5h4v11H8Zm9 1.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"/></svg>';
 
@@ -183,7 +183,9 @@ export function createScene({select, heights, state, trip, unavailable}) {
     const points = drive.samples.slice(start,end+1).map(([lat,lng]) => [lng,lat]);
     map.resize();
     const compact = container.clientWidth < 570;
-    const padding = {top: 60, left: compact ? 48 : 68, right: compact ? 45 : 65, bottom: 60};
+    // Leave room for the airport label below the controls and both city names on phones.
+    const padding = full ? {top: 74, left: container.clientWidth < 350 ? 97 : 68, right: 60, bottom: 69} :
+      {top: 60, left: compact ? 48 : 68, right: compact ? 45 : 65, bottom: 60};
     const view = map.cameraForBounds(bounds(points), {padding, bearing: 0, maxZoom: 12.35});
     if (view) map.jumpTo({...view, zoom:view.zoom-.1, pitch:full ? 26 : 35});
   }

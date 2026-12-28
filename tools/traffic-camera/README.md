@@ -15,7 +15,7 @@ Edit the local records in `cameras.mjs` and the Bay Area additions and westbound
 
 ## Bay Area drives
 
-Select **San Jose** or **San Francisco**, then choose the crossing. The starting point is central Gardnerville. Changing destinations retains the selected crossing. Each route is a static example for exploring cameras and mobile coverage. Check current road conditions before travel.
+Select **San Jose** or **San Francisco**, then choose the crossing. All six drives start on the terminal loop at [Reno–Tahoe International Airport (RNO)](https://www.renoairport.com/parking-transportation/address-directions/). Changing destinations retains the selected crossing. The **Reno airport** filter still shows the two inbound routes. Each route is a static example for exploring cameras and mobile coverage. Check current road conditions before travel.
 
 | Crossing | San Jose | San Francisco |
 | --- | --- | --- |
@@ -23,9 +23,9 @@ Select **San Jose** or **San Francisco**, then choose the crossing. The starting
 | US-50 over Echo Summit | [Sacramento and I-5](https://bailiping.com/tools/traffic-camera/#sj50) | [Sacramento and I-80](https://bailiping.com/tools/traffic-camera/#sf50) |
 | I-80 over Donner Summit | [Reno, Sacramento and I-680](https://bailiping.com/tools/traffic-camera/#sj80) | [Reno, Sacramento and the Bay Bridge](https://bailiping.com/tools/traffic-camera/#sf80) |
 
-**Dead zones** starts on. The opening map shows possible shared gaps on all six routes. Select a red area or use **Zoom to gap** to open a close-up. The shortcut starts on CA-88 near Mesa Vista when no drive is selected. **Next gap** advances along the selected drive. The close-up hides camera pins so they do not obscure the affected road. **Cameras** brings them back.
+**Dead zones** starts on. The opening map shows possible shared gaps on all six routes. Select a red area or use **Zoom to gap** to open a close-up. Without a selected drive the shortcut opens the first gap south of RNO on the San Jose drive via Carson Pass. **Next gap** advances along the selected drive. The close-up hides camera pins so they do not obscure the affected road. **Cameras** brings them back.
 
-The distance bar and map use the same segments. The list below the map jumps to any possible gap. The URL preserves the selected drive and gap number, for example [CA-88 near Mesa Vista](https://bailiping.com/tools/traffic-camera/#sj88/gap/1). Numbering is specific to this dataset. Mile estimates start in Gardnerville. Nearby town and pass names are approximate. **Full route** restores the whole drive.
+The distance bar and map use the same segments. The list below the map jumps to any possible gap. The URL preserves the selected drive and gap number, for example [CA-88 near Mesa Vista](https://bailiping.com/tools/traffic-camera/#sj88/gap/3). Numbering is specific to this dataset. All distances and profiles begin at the RNO terminal. Camera lists start with the Plumb Lane airport camera, then follow the selected drive. Nearby town and pass names are approximate. **Full route** restores the whole drive.
 
 The route camera lists combine existing locations with 333 additional Caltrans views in districts 3, 4 and 10. The review considered listed cameras along each road or its interchanges, usually within 400 m. It excluded placeholder images on December 28. Of the additions, 175 returned live playlist segments and 158 link to a regularly refreshed still. Check the public URLs against the Caltrans feeds before updating this curated list. The site refreshes visible stills once a minute.
 
@@ -39,7 +39,7 @@ For each 100 m road interval the midpoint selects a grid cell. Only a combined r
 - **Red** marks a possible shared dead zone. Every carrier must have an outdoor-only record and none can have an in-vehicle record. The shaded polygons in `gap-cells.mjs` are the original H3 cell footprints intersected by the sampled routes. Only cells with a qualifying road sample are shown. The thicker red stroke makes the road visible when zoomed out. Unmarked land away from the routes has not been assessed.
 - **Gray** means the cell or a carrier record is missing and in-vehicle service is unconfirmed. The map uses a dashed center line for these sections.
 
-**Cell sites** shows a subset of [public FCC/HIFLD cellular license records](https://www.arcgis.com/home/item.html?id=d539610631d04778a6322ce07790c465), dated August 26, 2025. The snapshot contains 137 distinct locations within five miles of at least one route. Selecting a dot shows the license callsign and Google Maps link. Locations may be incomplete or inaccurate. These records cannot confirm current operation, equipment or serving carrier. Site spacing plays no part in the coverage calculation.
+**Cell sites** shows a subset of [public FCC/HIFLD cellular license records](https://www.arcgis.com/home/item.html?id=d539610631d04778a6322ce07790c465), dated August 26, 2025. The snapshot contains 143 distinct locations within five miles of at least one route. Selecting a dot shows the license callsign and Google Maps link. Locations may be incomplete or inaccurate. These records cannot confirm current operation, equipment or serving carrier. Site spacing plays no part in the coverage calculation.
 
 To rebuild `drives.mjs`, install Python with requests, h3, NumPy, SciPy, Shapely 2, pyproj and rasterio. Run `python3 tools/traffic-camera/build-drives.py /path/to/cache /path/to/tiles`. Use an empty cache outside the site for a new release. Check the FCC vintage, site source, drive geometry, camera ordering and gap labels before publishing. The generator uses OSRM road geometry, OpenStreetMap labels, USGS heights, Esri's public summary of FCC coverage and the public HIFLD site layer. Route data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Snow has its own weekly schedule.
 
@@ -60,7 +60,7 @@ The colored overlay uses [USGS 3DEP](https://apps.nationalmap.gov/viewer/) one-a
 - Camera and route heights use bilinear sampling of the native grid, converted from meters and rounded to 10 ft.
 - The pointer reads ground height from the loaded terrain tiles at the current zoom. The readout removes the display multiplier before converting to feet or meters.
 - `profiles.mjs` contains equally spaced samples along ten example road routes from [OSRM](https://project-osrm.org/) and the [Heavenly Gondola alignment](https://www.openstreetmap.org/way/313466568). Route geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Profiles illustrate terrain and do not account for current closures.
-- Open Graph and Twitter cards use `tahoe-carson-dead-zones.jpg`, a 1200 × 630 snapshot of Lake Tahoe and Carson Valley. The map shows camera pins, snow cover from December 21–27, 2026 and possible shared cellular dead zones in red. The weekly snow refresh leaves this image unchanged. Previous image URLs remain available.
+- Open Graph and Twitter cards use `tahoe-rno-dead-zones.jpg`, a 1200 × 630 snapshot of Lake Tahoe and Carson Valley. The map shows camera pins, snow cover from December 21–27, 2026 and possible shared cellular dead zones on the drives from RNO in red. The weekly snow refresh leaves this image unchanged. Previous image URLs remain available.
 
 ## Satellite snow
 

@@ -1,6 +1,6 @@
 import { colorAt, selectProfile, stops } from './relief.mjs?v=7';
 import { profiles as local } from './profiles.mjs';
-import { drives } from './drives.mjs';
+import { drives } from './drives.mjs?v=9';
 
 const profiles = {...local, ...drives};
 

@@ -1,5 +1,5 @@
 import { cameras } from './cameras.mjs?v=2';
-import { highwayCameras, driveOrder } from './drive-cameras.mjs';
+import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=9';
 
 export const filters = ['all', 'valley', 'rno', 'truckee', 'tahoe', 'ca', 'heavenly', ...Object.keys(driveOrder)];
 

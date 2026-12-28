@@ -1,5 +1,5 @@
-import { cellSites, drives } from './drives.mjs';
-import { gapCells } from './gap-cells.mjs';
+import { cellSites, drives } from './drives.mjs?v=9';
+import { gapCells } from './gap-cells.mjs?v=9';
 
 export const colors = {covered: '#006dba', gap: '#db2539', unknown: '#69727c'};
 const labels = {covered: 'Some coverage', gap: 'Possible dead zone', unknown: 'Incomplete data'};
@@ -77,7 +77,7 @@ export function routeControls(changeRoute, focus) {
     gaps.value = '';
     slider.value = 0;
     reading.textContent = '';
-    slider.setAttribute('aria-valuetext','Start in Gardnerville');
+    if (current) slider.setAttribute('aria-valuetext','Start at '+current.start);
   }
 
   function show(drive) {
@@ -90,6 +90,7 @@ export function routeControls(changeRoute, focus) {
     $('#trip-title').textContent = drive.start + ' → ' + drive.end;
     $('#drive-length').textContent = Math.round(drive.miles)+' mi';
     $('#site-count').textContent = '(' + siteFeatures(drive).features.length + ')';
+    slider.setAttribute('aria-label','Explore mobile coverage from '+drive.start);
     slider.max = drive.samples.length-1;
     const stops = [], options = [];
     for (const [i,[start,end,status,place]] of drive.sections.entries()) {
@@ -115,7 +116,7 @@ export function routeControls(changeRoute, focus) {
     pointer.hidden = false;
     const where = wholeGap ? mile(current,start).toFixed(1)+'–'+mile(current,end).toFixed(1) :
       mile(current,index).toFixed(1);
-    const text = '≈ '+where+' mi from Gardnerville · '+(status === 'gap' ? place+' · ' : '')+labels[status];
+    const text = '≈ '+where+' mi from '+current.start+' · '+(status === 'gap' ? place+' · ' : '')+labels[status];
     reading.textContent = text;
     slider.setAttribute('aria-valuetext',text);
     const first = wholeGap ? start : Math.max(0,index-18);
