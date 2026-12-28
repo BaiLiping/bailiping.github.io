@@ -17,7 +17,7 @@ export function elevation() {
   const panel = $('#profile');
   const toggle = $('#profile-toggle');
   let notifyProfile = () => {};
-  let camera, metric = false, profile, low, high;
+  let camera, metric = false, profile, low, high, skiTrack = null;
 
   const value = feet => Math.round(feet * (metric ? .3048 : 1)).toLocaleString('en-US');
   const label = feet => value(feet) + (metric ? ' m' : ' ft');
@@ -71,7 +71,8 @@ export function elevation() {
   }
 
   function drawProfile(reset) {
-    profile = profiles[key.value];
+    profile = skiTrack || profiles[key.value];
+    $('#routing-credit').hidden = panel.hidden || Boolean(skiTrack) || key.value==='heavenly';
     const heights = profile.samples.map(p => p[2]);
     low = Math.min(...heights) - 100;
     high = Math.max(...heights) + 100;
@@ -119,10 +120,22 @@ export function elevation() {
     onProfile(fn) { notifyProfile = fn; },
     probeMap(feet) { probe(feet, 'Map'); },
     showHeight,
+    setTrack(track) {
+      if (skiTrack === track) return;
+      skiTrack = track;
+      key.querySelector('option[value="ski"]')?.remove();
+      if (track) key.add(new Option(track.name,'ski'));
+      key.value = track ? 'ski' : 'heavenly';
+      if (!panel.hidden) drawProfile(true);
+    },
     select(c, filter, reset) {
+      if (skiTrack) {
+        skiTrack = null;
+        key.querySelector('option[value="ski"]')?.remove();
+      }
       camera = c;
       showHeight();
-      key.disabled = Object.hasOwn(drives,filter);
+      key.disabled = filter==='heavenly' || Object.hasOwn(drives,filter);
       if (!c) {
         if (!panel.hidden) toggle.click();
         return;

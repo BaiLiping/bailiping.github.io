@@ -13,6 +13,26 @@ The December 28, 2026 catalog has 505 views, including 106 [Nevada 511](https://
 
 Edit the local records in `cameras.mjs` and the Bay Area additions and westbound ordering in `drive-cameras.mjs`. Region groups can overlap. Use `#rno` and `#truckee` for the airport lists, or append a camera ID such as `#rno/7780` to select a view. Use `#heavenly` for the resort. The default has no fragment. Run `node --test tools/traffic-camera/*.test.mjs` from the site root. Serve the repository over HTTP to check the map, playback and fallback links.
 
+## Heavenly ski map
+
+Select [Heavenly](https://bailiping.com/tools/traffic-camera/#heavenly) to show its runs, terrain parks, lifts and four cameras. **California** and **Nevada** turn the map toward each side. **Full mountain** restores the ski area overview. The dashed red lines show lifts. The difficulty buttons filter the runs. Choose a line on the map or select its name to highlight it, see its approximate length and vertical range, and share a link. **Profile** follows the selected path. Try [Ridge Run](https://bailiping.com/tools/traffic-camera/#heavenly/trail/313466690), [Big Dipper](https://bailiping.com/tools/traffic-camera/#heavenly/trail/313466502) or the [gondola](https://bailiping.com/tools/traffic-camera/#heavenly/trail/313466568).
+
+The December 28, 2026 snapshot includes 113 mapped downhill paths, two terrain parks and 23 lifts. Each mapped path counts once. The resort can split a path into upper and lower sections or list a whole bowl as a single area. Numbers after a name distinguish separate mapped lines. Coverage is incomplete, especially around learning areas. Use the [official winter map](https://www.skiheavenly.com/the-mountain/about-the-mountain/trail-map.aspx), [lift and trail status](https://www.skiheavenly.com/the-mountain/mountain-conditions/terrain-and-lift-status) and posted signs for current access. The overlay contains no operational or closure data.
+
+The paths and names are derived from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). The derived path database in `heavenly-data.mjs` is available under the same license. Each record retains the source way IDs. Names and ratings were reviewed against Heavenly’s 2026–27 map. A continuous line with mixed ratings uses the harder rating. Lines follow approximate centerlines. The displayed length follows the horizontal alignment. Profiles use USGS 3DEP ground heights sampled about every 12 m along the paths, rounded to 10 ft. A lift profile shows the ground underneath the cable.
+
+To rebuild, save the following [Overpass](https://overpass-turbo.eu/) query result as JSON. With NumPy, pyproj, rasterio and SciPy installed, run `python3 tools/traffic-camera/build-heavenly.py trails.json /path/to/USGS_1_n39w120.tif` from the site root. Review the resort footprint, any changed way IDs and ratings, and the camera alignment before publishing. The client loads the generated paths on demand when Heavenly is selected.
+
+```overpass
+[out:json][timeout:35];
+(
+  way["piste:type"](38.884,-119.96,38.97,-119.84);
+  way["aerialway"](38.884,-119.96,38.97,-119.84);
+  relation(12152028);
+);
+out geom;
+```
+
 ## Bay Area drives
 
 Select **San Jose** or **San Francisco**, then choose the crossing. All six drives start on the terminal loop at [Reno–Tahoe International Airport (RNO)](https://www.renoairport.com/parking-transportation/address-directions/). Changing destinations retains the selected crossing. The **Reno airport** filter still shows the two inbound routes. Each route is a static example for exploring cameras and mobile coverage. Check current road conditions before travel.

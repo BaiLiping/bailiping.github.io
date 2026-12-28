@@ -450,3 +450,61 @@ footer nav {color: var(--accent)}
   #gap-focus {font-size:11px; max-width:192px; white-space:normal}
   .map-frame:has(#routes:not([hidden])) #gap-tools {top:52px; right:8px}
 }
+
+/* Heavenly ski map */
+#ski-header, #ski-panel {padding:10px 15px; background:white; color:#1b3028; font:500 13px/1.35 var(--sans)}
+#ski-header, .ski-key, .ski-key label, .ski-key button, .ski-sources {display:flex; align-items:center; gap:9px}
+#ski-header {border-bottom:1px solid var(--rule)}
+#ski-header label {font:650 19px/1.15 var(--serif); margin-right:auto}
+#ski-track, .ski-views button, .ski-key button {font:600 13px/1.2 var(--sans); background:white; color:var(--accent); border:1px solid #aec1b4; border-radius:6px; min-height:34px; padding:6px 10px; cursor:pointer}
+.ski-views {display:flex; align-items:center}
+.ski-views button {white-space:nowrap; border-radius:0}
+.ski-views button:first-child {border-radius:6px 0 0 6px}
+.ski-views button:last-child {border-radius:0 6px 6px 0}
+.ski-views button+button {border-left:0}
+.map-column:has(#ski-header:not([hidden])) #scene-pins .pin {width:23px; height:30px}
+.map-column:has(#ski-header:not([hidden])) #scene-pins .active {width:28px; height:35px}
+#ski-track {flex:1; min-width:0; max-width:315px}
+#ski-track:focus-visible {outline:2px solid var(--accent)}
+#ski-panel {border-top:1px solid var(--rule); container-type:inline-size}
+.ski-key, .ski-sources {flex-wrap:wrap; gap:5px 7px}
+.ski-key button {color:#273633; gap:5px; font-size:12px; padding:5px 8px; border-color:var(--rule)}
+.ski-key button span {font:700 14px/1 var(--sans)}
+.ski-key button[data-grade=expert] span {letter-spacing:-2px; margin-right:2px}
+.ski-key button:hover, .ski-views button:hover {background:#ebf4ee}
+.ski-key button[aria-pressed=true] {border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); background:#edf6f1}
+.ski-key button[data-grade=all][aria-pressed=true] {background:var(--accent); color:#fff}
+.ski-key label {margin-left:auto; gap:5px; cursor:pointer; padding:3px 0; min-height:32px; font-weight:600}
+.ski-key input {accent-color:var(--accent); width:16px; height:16px; margin:0}
+.ski-key i {width:20px; border-top:3px dashed #c12a12}
+#ski-reading {display:block; font-weight:600; margin-block:7px 4px; font-variant-numeric:tabular-nums}
+.ski-sources {font-size:12px; color:#4d5653; gap:4px 14px}
+.ski-sources span {margin-right:auto}
+.ski-sources a {color:var(--accent); font-weight:600}
+.ski-sources a:hover {text-decoration:underline}
+#ski-header:not([hidden]) ~ #scene-controls #snow-toggle {margin-left:auto}
+@container(max-width:640px) {
+  .ski-key label {margin-left:3px}
+  .ski-key {gap:4px}
+  .ski-key button {padding:5px 6px}
+}
+@media(min-width:761px) {
+  .workspace:has(#ski-panel:not([hidden])) {flex-basis:max(855px,min(56vw,1000px))}
+  .workspace:has(#ski-panel:not([hidden])):has(#profile:not([hidden])) {flex-basis:1040px}
+}
+@media(max-width:1060px) {
+  #ski-header,#ski-panel {padding:8px 10px}
+  #ski-header {gap:6px}
+  #ski-header label {display:none}
+  #ski-track {max-width:none; padding-inline:5px}
+  .ski-views button {padding-inline:7px}
+}
+@media (min-width:761px) and (max-width:980px), (max-width:505px) {
+  #ski-header {flex-wrap:wrap}
+  #ski-track {flex-basis:100%}
+  .ski-views {width:100%}
+  .ski-views button {flex:auto; font-size:12px}
+}
+@media(max-width:760px) {
+  .map-column:has(#ski-panel:not([hidden])) .map-frame {height:clamp(335px,46svh,510px)}
+}

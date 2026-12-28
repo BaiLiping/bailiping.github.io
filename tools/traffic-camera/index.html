@@ -28,8 +28,8 @@
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
-  <link rel="stylesheet" href="./traffic.css?v=8">
-  <script type="module" src="./traffic.mjs?v=9"></script>
+  <link rel="stylesheet" href="./traffic.css?v=10">
+  <script type="module" src="./traffic.mjs?v=10"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -73,13 +73,24 @@
         <button data-filter="airport" aria-pressed="false">Reno airport <svg aria-hidden="true"><use href="#flight"/></svg></button>
         <button data-filter="tahoe" aria-pressed="false">Lake Tahoe</button>
         <button data-filter="ca" aria-pressed="false">California</button>
-        <button data-filter="heavenly" aria-pressed="false">Heavenly</button>
+        <button data-filter="heavenly" aria-pressed="false" title="Heavenly ski trails, lifts and cameras">Heavenly <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20 9 5l4 8 3-6 6 13H2ZM6 12l3 2 2-3"/></svg></button>
         <button data-filter="sj" aria-pressed="false">San Jose</button>
         <button data-filter="sf" aria-pressed="false">San Francisco</button>
       </div>
     </div>
     <section class="workspace" aria-label="Explore traffic cameras">
       <div class="map-column">
+        <div id="ski-header" hidden>
+          <label for="ski-track">Heavenly</label>
+          <select id="ski-track" aria-label="Select a Heavenly ski run or lift" disabled>
+            <option value="">All runs and lifts</option>
+          </select>
+          <div class="ski-views" role="group" aria-label="Heavenly map views">
+            <button type="button" id="ski-fit" data-ski-view="full">Full mountain</button>
+            <button type="button" data-ski-view="ca">California</button>
+            <button type="button" data-ski-view="nv">Nevada</button>
+          </div>
+        </div>
         <div id="trip-header" hidden>
           <strong id="trip-title"></strong>
           <select id="crossing" aria-label="Sierra crossing">
@@ -116,6 +127,23 @@
             <button data-route="truckee" aria-pressed="false">From Truckee</button>
           </div>
         </div>
+        <section id="ski-panel" aria-label="Heavenly ski map" hidden>
+          <div class="ski-key" role="group" aria-label="Filter runs by difficulty">
+            <button data-grade="all" aria-pressed="true">All runs</button>
+            <button data-grade="easy" aria-pressed="false"><span aria-hidden="true">●</span>Easy</button>
+            <button data-grade="intermediate" aria-pressed="false"><span aria-hidden="true">■</span>Intermediate</button>
+            <button data-grade="advanced" aria-pressed="false"><span aria-hidden="true">◆</span>Advanced</button>
+            <button data-grade="expert" aria-pressed="false"><span aria-hidden="true">◆◆</span>Expert</button>
+            <button data-grade="park" aria-pressed="false"><span aria-hidden="true">▲</span>Parks</button>
+            <label><input id="ski-lifts" type="checkbox" checked><i></i>Lifts</label>
+          </div>
+          <output id="ski-reading" for="ski-track" aria-live="polite">Loading trails…</output>
+          <div class="ski-sources">
+            <span>Approximate paths · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></span>
+            <a href="https://www.skiheavenly.com/the-mountain/about-the-mountain/trail-map.aspx">Official trail map ↗</a>
+            <a href="https://www.skiheavenly.com/the-mountain/mountain-conditions/terrain-and-lift-status">Open trails &amp; lifts ↗</a>
+          </div>
+        </section>
         <section id="coverage" aria-label="In-vehicle mobile coverage" hidden>
           <div class="coverage-actions">
             <select id="gap" aria-label="Zoom to a possible dead zone"></select>

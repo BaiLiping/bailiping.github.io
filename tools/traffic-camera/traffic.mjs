@@ -1,6 +1,6 @@
 import { catalog, filters, results, cameraHash } from './catalog.mjs?v=9';
 import { showCamera } from './player.mjs?v=9';
-import { elevation } from './elevation.mjs?v=9';
+import { elevation } from './elevation.mjs?v=10';
 import { drives } from './drives.mjs?v=9';
 import { routeControls } from './coverage.mjs?v=9';
 
@@ -12,7 +12,9 @@ const routes = $('#routes');
 const heights = elevation();
 let scene, current, matches = [], filter = 'all';
 const trip = routeControls(switchTo, section => scene?.inspect(section));
-const sceneState = () => ({rows: matches, camera: current, drive: drives[filter]});
+let requestedTrack;
+const sceneState = () => ({rows: matches, camera: current, drive: drives[filter],
+  heavenly: filter === 'heavenly', requestedTrack});
 
 // Keep old map links usable without carrying a redundant view parameter.
 const url = new URL(location.href);
@@ -55,7 +57,8 @@ const buttons = new Map(catalog.map(c => {
   return [c, button];
 }));
 
-function choose(camera, reset = false) {
+function choose(camera, reset = false, track) {
+  requestedTrack = track;
   const focusRow = list.contains(document.activeElement);
   if (current) buttons.get(current).hidden = false;
   current = camera;
@@ -64,7 +67,7 @@ function choose(camera, reset = false) {
   showCamera(camera);
   heights.select(camera, filter, reset);
   scene?.update(sceneState(), reset);
-  const hash = cameraHash(filter, camera);
+  const hash = track ? '#heavenly/trail/'+track : cameraHash(filter, camera);
   if (hash !== location.hash) history.replaceState(null, '', location.pathname + location.search + hash);
   if (!camera) return;
   buttons.get(camera).hidden = true;
@@ -83,9 +86,12 @@ function choose(camera, reset = false) {
   }
 }
 
-function render(id) {
+function render(id, track) {
   const airport = filter === 'rno' || filter === 'truckee';
   routes.hidden = !airport;
+  const resort = filter === 'heavenly';
+  $('#ski-header').hidden = $('#ski-panel').hidden = !resort;
+  $('#gap-tools').hidden = $('#gap-legend').hidden = resort || $('#scene-controls').hidden;
   trip.show(drives[filter]);
   const scope = airport ? 'airport' : drives[filter] ? filter.slice(0,2) : filter;
   for (const button of document.querySelectorAll('[data-filter]')) {
@@ -101,7 +107,7 @@ function render(id) {
   visible.clear();
   list.replaceChildren(...matches.map(c => buttons.get(c)));
   list.scrollTop = 0;
-  choose(matches.find(c => c.id === id) || matches[0], true);
+  choose(matches.find(c => c.id === id) || matches[0], true, track);
   list.querySelectorAll('img').forEach(img => observer.observe(img));
 }
 
@@ -116,7 +122,8 @@ function load() {
   const [area, id, number] = location.hash.slice(1).split('/');
   filter = filters.includes(area) ? area : 'all';
   search.value = '';
-  render(id);
+  const track = filter === 'heavenly' && id === 'trail' && /^\d+$/.test(number) ? number : undefined;
+  render(id,track);
   if (id === 'gap') trip.selectGap(Number(number));
 }
 
@@ -164,6 +171,7 @@ function unavailable() {
   $('.scene-tools').hidden = true;
   $('#gap-tools').hidden = true;
   $('#scene-controls').hidden = true;
+  $('#ski-reading').textContent = 'The trail layer needs a working 3D map. See the official map below.';
   $('#shade').disabled = true;
   const notice = $('#scene-loading');
   notice.textContent = 'The 3D map needs WebGL and a network connection. Cameras and route profiles are still available.';
@@ -172,6 +180,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=9').then(({createScene}) => {
+import('./scene.mjs?v=10').then(({createScene}) => {
   scene = createScene({select: choose, heights, trip, state: sceneState(), unavailable});
 }).catch(unavailable);
