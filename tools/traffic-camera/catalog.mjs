@@ -1,7 +1,8 @@
 import { cameras } from './cameras.mjs?v=2';
 import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=15';
+import { resorts, resortCameras, resortOf } from './resorts.mjs';
 
-export const filters = ['all', 'valley', 'rno', 'truckee', 'tahoe', 'ca', 'heavenly', ...Object.keys(driveOrder)];
+export const filters = ['all', 'valley', 'rno', 'truckee', 'tahoe', 'ca', ...Object.keys(resorts), ...Object.keys(driveOrder)];
 
 function links(camera) {
   const { id, query, embed, stream, preview } = camera;
@@ -13,9 +14,10 @@ function links(camera) {
     };
   }
   if (camera.resortIndex) {
+    const resort=resorts[resortOf(camera)];
     return {
-      provider: 'Heavenly',
-      url: 'https://www.skiheavenly.com/the-mountain/mountain-conditions/mountain-cams.aspx#webcam_brownrice_' + camera.resortIndex,
+      provider: camera.provider || resort.name,
+      url: camera.url || resort.cams+'#webcam_brownrice_'+camera.resortIndex,
       photo: preview,
     };
   }
@@ -43,7 +45,7 @@ function normalize(text) {
   return text.toLowerCase().replace(/highway|hwy/g, '').replace(/[^a-z0-9]/g, '');
 }
 
-export const catalog = [...cameras, ...highwayCameras].map(c => {
+export const catalog = [...cameras, ...highwayCameras, ...resortCameras].map(c => {
   const source = links(c);
   const airport = c.groups.includes('rno') || c.groups.includes('truckee');
   const extra = c.id === '7780' ? 'Reno Tahoe International Airport RNO terminal' :

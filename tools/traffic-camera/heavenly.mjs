@@ -1,4 +1,5 @@
-// Geometry loads only when the Heavenly filter is used. See build-heavenly.py.
+// One shared renderer. A resort's detailed paths load only on selection.
+import { resorts } from './resorts.mjs';
 const $ = selector => document.querySelector(selector);
 const levels = {
   easy: ['Easy', '#008342'], intermediate: ['Intermediate', '#075fd1'],
@@ -11,9 +12,18 @@ const white = '#ffffff';
 const lift = ['==',['get','grade'],'lift'];
 const runs = ['!=',['get','grade'],'lift'];
 const selected = ['==',['get','key'],-1];
-const overviewNames = ['Ridge Run','Big Dipper','Gunbarrel','Heavenly Gondola','Maggie’s',
-  'Boulder Bowl','Olympic Downhill','Sky Express','Stagecoach','California Trail',
-  'Skyline Trail','Galaxy','Round-a-Bout','Dipper Express','Aerial Tramway'];
+const overviewNames = {
+  heavenly: ['Ridge Run','Big Dipper','Gunbarrel','Heavenly Gondola','Maggie’s',
+    'Boulder Bowl','Olympic Downhill','Sky Express','Stagecoach','California Trail',
+    'Skyline Trail','Galaxy','Round-a-Bout','Dipper Express','Aerial Tramway'],
+  palisades: ['Mountain Run','Base to Base Gondola','KT-22 Express','Summit Express',
+    'Sherwood Express','Granite Chief','Gold Coast Express','Scott','Far East Express',
+    'Olympic Lady','Kangaroo','Lakeview','Red Dog Express','Roundhouse','Headwall Express',
+    'Emigrant','Siberia Bowl','Big Blue Express','Treeline Cirque','Solitude','Subway'],
+  kirkwood: ['The Wall','Solitude','Sunrise','Cornice Express','TC Express','Caples Crest',
+    'Bunny','Wagon Trail','Cold Shoulder','Covered Wagon','The Reut',
+    'Eagle Bowl','Whiskey Slide','Gold Rush','Thunder Saddle','Iron Horse'],
+};
 
 export function skiFeatures(tracks,grade='all',lifts=true) {
   const active = tracks.filter(t=>t.grade==='lift' ? lifts : grade==='all' || t.grade===grade);
@@ -58,47 +68,69 @@ function addLayers(map) {
   },paint:{'text-color':'#102439','text-halo-color':white,'text-halo-width':2}});
 }
 
-// Look uphill from the lake, with Nevada on the left and California on the right.
+// Each overview frames the mountain's own lift and trail layout.
 const views = {
-  full: {center:[-119.909,38.9393],bearing:140,pitch:31,zoom:12.41,width:520,height:380},
-  ca: {center:[-119.923,38.926],bearing:192,pitch:23,zoom:13.08,width:600,height:395},
-  nv: {center:[-119.8976,38.944],bearing:105,pitch:28,zoom:13.06,width:620,height:325},
+  heavenly: {
+    full: {center:[-119.909,38.9393],bearing:140,pitch:31,zoom:12.41,width:520,height:380},
+    ca: {center:[-119.923,38.926],bearing:192,pitch:23,zoom:13.08,width:600,height:395},
+    nv: {center:[-119.8976,38.944],bearing:105,pitch:28,zoom:13.06,width:620,height:325},
+  },
+  palisades: {
+    full: {center:[-120.244,39.172],bearing:-102,pitch:29,zoom:11.91,width:532,height:385},
+    olympic: {center:[-120.2514,39.1899],bearing:190,pitch:30,zoom:12.68,width:645,height:390},
+    alpine: {center:[-120.239,39.1561],bearing:141,pitch:28,zoom:12.77,width:428,height:387},
+  },
+  kirkwood: {
+    full: {center:[-120.0652,38.6765],bearing:211,pitch:26,zoom:13.05,width:657,height:385},
+    front: {center:[-120.0725,38.6792],bearing:202,pitch:28,zoom:13.35,width:532,height:390},
+    back: {center:[-120.0525,38.6702],bearing:250,pitch:28,zoom:13.48,width:540,height:390},
+  },
 };
 
-export function skiView(points,width,height,area='full') {
+export function skiView(points,width,height,area='full',resort='heavenly') {
+  const view=views[resort][area];
   if (!points) {
-    const view=views[area];
-    const scale=Math.min((width-78)/view.width,(height-90)/view.height);
-    return {center:view.center,bearing:view.bearing,pitch:view.pitch,zoom:view.zoom+Math.log2(Math.max(.28,scale))};
+    const narrow=width<510 && resort!=='heavenly';
+    const scale=Math.min((width-(narrow ? 88 : 78))/view.width,(height-90)/view.height);
+    const zoom=view.zoom+Math.log2(Math.max(.28,scale));
+    const center=view.center.slice();
+    if (narrow) {
+      // Reserve space on the left for the vertical map controls.
+      const delta=16*360/(512*2**zoom), angle=view.bearing*Math.PI/180;
+      center[0]-=delta*Math.cos(angle);
+      center[1]+=delta*Math.sin(angle)*Math.cos(center[1]*Math.PI/180);
+    }
+    return {center,bearing:view.bearing,pitch:view.pitch,zoom};
   }
-  const bearing = views[area].bearing, a=bearing*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
-  const xScale = Math.cos(38.94*Math.PI/180);
+  const bearing = view.bearing, a=bearing*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
+  const [lon0,lat0]=view.center;
+  const xScale = Math.cos(lat0*Math.PI/180);
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   for (const [lat,lng] of points) {
-    const x=(lng+119.91)*xScale, y=38.94-lat;
+    const x=(lng-lon0)*xScale, y=lat0-lat;
     const u=x*c+y*s, v=y*c-x*s;
     minX=Math.min(minX,u); maxX=Math.max(maxX,u);
     minY=Math.min(minY,v); maxY=Math.max(maxY,v);
   }
   const u=(minX+maxX)/2, v=(minY+maxY)/2;
-  const center=[-119.91+(u*c-v*s)/xScale,38.94-(v*c+u*s)];
+  const center=[lon0+(u*c-v*s)/xScale,lat0-(v*c+u*s)];
   const pixels=Math.min(Math.max(100,width-124)/(maxX-minX),Math.max(100,height-164)/(maxY-minY));
   const zoom=Math.min(15.8,Math.log2(pixels*360*xScale/512));
   return {center,bearing,pitch:31,zoom};
 }
 
-export function heavenly(map,heights) {
+export function skiMap(map,heights) {
   const picker=$('#ski-track'), reading=$('#ski-reading'), lifts=$('#ski-lifts');
   const buttons = [...document.querySelectorAll('[data-grade]')];
   const areas = [...document.querySelectorAll('[data-ski-view]')];
-  let tracks,active=false,grade='all',chosen=null,revision=0,area='full';
-  let baseHash='#heavenly';
+  let tracks,active=null,grade='all',chosen=null,revision=0,area='full';
+  let baseHash;
 
   function frame() {
     if (!active || !tracks) return;
     map.resize();
     const box=map.getContainer();
-    const view=skiView(chosen?.samples,box.clientWidth,box.clientHeight,area);
+    const view=skiView(chosen?.samples,box.clientWidth,box.clientHeight,area,active);
     map.jumpTo(view);
     if (!chosen) return;
     const selection=chosen;
@@ -119,7 +151,7 @@ export function heavenly(map,heights) {
     if (!chosen) {
       const count = g => tracks.filter(t=>t.grade===g).length;
       const runs=grade==='all' ? tracks.length-count('lift')-count('park') : count(grade);
-      const parks=grade==='all' ? ' · '+count('park')+' parks' : '';
+      const parks=grade==='all' && count('park') ? ' · '+count('park')+' parks' : '';
       reading.textContent = runs+(grade==='park' ? ' parks' : ' mapped runs')+parks+
         (lifts.checked ? ' · '+count('lift')+' lifts' : '')+' · Select a line for details.';
       return;
@@ -137,8 +169,9 @@ export function heavenly(map,heights) {
     map.getSource('ski').setData(data);
     const points=[];
     for (const {properties,geometry} of data.features) {
-      const rank=overviewNames.indexOf(properties.name);
-      if (grade==='all' && (rank<0 || (map.getContainer().clientWidth<510 && rank>=8))) continue;
+      const rank=overviewNames[active].indexOf(properties.name);
+      if (grade==='all' && properties.grade==='lift' && tracks.some(t=>t.name===properties.name && t.grade!=='lift')) continue;
+      if (grade==='all' && (rank<0 || (map.getContainer().clientWidth<510 && rank>=(active==='heavenly' ? 8 : 5)))) continue;
       const coords=geometry.coordinates;
       points.push({type:'Feature',properties:{...properties,rank:rank<0 ? 99 : rank},
         geometry:{type:'Point',coordinates:coords[Math.floor(coords.length/2)]}});
@@ -171,7 +204,7 @@ export function heavenly(map,heights) {
       choice.setData({type:'Feature',properties:{name:chosen.name},
         geometry:{type:'Point',coordinates:[lng,lat]}});
     } else choice.setData(skiFeatures([]));
-    const hash=chosen ? '#heavenly/trail/'+key : baseHash;
+    const hash=chosen ? '#'+active+'/trail/'+key : baseHash;
     if (location.hash!==hash) history.replaceState(null,'',hash);
     describe();
     heights.setTrack(chosen);
@@ -189,36 +222,43 @@ export function heavenly(map,heights) {
     choose(null);
   }
 
-  async function update(enabled,requested,fit,hash) {
+  async function update(resort,requested,fit,hash) {
     const task=++revision;
-    if (!enabled) {
-      if (active && tracks)
+    const entering=active!==resort;
+    if (entering) {
+      if (map.getSource('ski')) {
         for (const id of ['ski','ski-places','ski-choice']) map.getSource(id).setData(skiFeatures([]));
-      active=false;
+      }
+      active=resort;
+      tracks=null;
       chosen=null;
-      return;
+      picker.disabled=true;
+      picker.replaceChildren(new Option('Choose a run or lift',''));
+      reading.textContent='Loading trails…';
     }
-    const entering=!active;
-    active=true;
+    if (!active) return;
     baseHash=hash;
+    if (entering || requested) {
+      area='full';
+      grade='all';
+      lifts.checked=true;
+    }
     if (!tracks) {
       try {
-        const data = await import('./heavenly-data.mjs');
+        const data = await resorts[resort].load();
         if (task!==revision) return;
-        tracks=data.tracks.map(t=>({...t,start:t.grade==='lift' ? 'Base' : 'Start',
-          end:t.grade==='lift' ? 'Top' : 'Finish'}));
-        addLayers(map);
+        if (!map.getSource('ski')) addLayers(map);
+        tracks=data.tracks.map(t=>({start:t.grade==='lift' ? 'Base' : 'Start',
+          end:t.grade==='lift' ? 'Top' : 'Finish', ...t}));
+        for (const [i,name] of Object.keys(views[resort]).entries()) areas[i].dataset.skiView=name;
+        for (const b of buttons)
+          b.hidden=b.dataset.grade!=='all' && !tracks.some(t=>t.grade===b.dataset.grade);
         picker.disabled=false;
       } catch (error) {
         if (task===revision) reading.textContent='Trails unavailable. Use the official map below.';
         console.error(error);
         return;
       }
-    }
-    if (entering || requested) {
-      area='full';
-      grade='all';
-      lifts.checked=true;
     }
     options();
     choose(tracks.find(t=>t.ways[0]===Number(requested)),fit);

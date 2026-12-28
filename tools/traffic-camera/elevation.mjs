@@ -1,8 +1,10 @@
-import { colorAt, selectProfile, stops } from './relief.mjs?v=15';
+import { colorAt, selectProfile, stops } from './relief.mjs?v=16';
+import { resorts } from './resorts.mjs';
+import { skiProfiles } from './ski-profiles.mjs';
 import { profiles as local } from './profiles.mjs';
 import { drives } from './drives.mjs?v=15';
 
-const profiles = {...local, ...drives};
+const profiles = {...local, ...skiProfiles, ...drives};
 
 const $ = selector => document.querySelector(selector);
 const scaleTop = stops.at(-1)[0];
@@ -17,7 +19,7 @@ export function elevation() {
   const panel = $('#profile');
   const toggle = $('#profile-toggle');
   let notifyProfile = () => {};
-  let camera, metric = false, profile, low, high, skiTrack = null, activeDrive;
+  let camera, metric = false, profile, low, high, skiTrack = null, activeDrive, resort;
 
   const value = feet => Math.round(feet * (metric ? .3048 : 1)).toLocaleString('en-US');
   const label = feet => value(feet) + (metric ? ' m' : ' ft');
@@ -72,7 +74,7 @@ export function elevation() {
 
   function drawProfile(reset) {
     profile = skiTrack || activeDrive || profiles[key.value];
-    $('#routing-credit').hidden = panel.hidden || Boolean(skiTrack) || key.value==='heavenly';
+    $('#routing-credit').hidden = panel.hidden || Boolean(skiTrack) || Boolean(resorts[key.value]);
     const heights = profile.samples.map(p => p[2]);
     low = Math.min(...heights) - 100;
     high = Math.max(...heights) + 100;
@@ -125,10 +127,11 @@ export function elevation() {
       skiTrack = track;
       key.querySelector('option[value="ski"]')?.remove();
       if (track) key.add(new Option(track.name,'ski'));
-      key.value = track ? 'ski' : 'heavenly';
+      key.value = track ? 'ski' : resort;
       if (!panel.hidden) drawProfile(true);
     },
     select(c, filter, reset, drive) {
+      resort = resorts[filter] ? filter : null;
       activeDrive = drive;
       if (skiTrack) {
         skiTrack = null;
@@ -136,7 +139,7 @@ export function elevation() {
       }
       camera = c;
       showHeight();
-      key.disabled = filter==='heavenly' || Object.hasOwn(drives,filter);
+      key.disabled = Boolean(resort) || Object.hasOwn(drives,filter);
       if (!c) {
         if (!panel.hidden) toggle.click();
         return;

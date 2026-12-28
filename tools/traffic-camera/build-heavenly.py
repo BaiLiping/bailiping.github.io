@@ -8,13 +8,11 @@ from collections import Counter
 import json
 from pathlib import Path
 
-import numpy as np
-from pyproj import Geod
 import rasterio
-from scipy.ndimage import map_coordinates
+
+from ski_profiles import sample
 
 HERE = Path(__file__).parent
-EARTH = Geod(ellps='WGS84')
 # Reviewed against Heavenly's 2026–27 winter map. Keep unsignposted shortcuts,
 # tubing, ambiguous park links and unmapped sections out of the trail picker.
 SKIP = {
@@ -37,23 +35,6 @@ GRADES = {1382406255: 'intermediate', 1386306540: 'expert', 1386306541: 'expert'
           313466631: 'expert'}
 LIFTS = {'chair_lift','gondola','cable_car','rope_tow'}
 CARPETS = {258139827: 'Boulder Carpet', 1575986158: 'The Meadow Carpet'}
-
-
-def sample(points, terrain, transform):
-    # Distance along the horizontal alignment. Heights represent the ground,
-    # including under lifts. Keep both endpoints and space samples evenly.
-    lng,lat = np.array(points).T
-    lengths = EARTH.inv(lng[:-1],lat[:-1],lng[1:],lat[1:])[2]
-    d = np.r_[0,np.cumsum(lengths)]
-    at = np.linspace(0,d[-1],max(3,round(d[-1]/12)+1))
-    x,y = np.interp(at,d,lng),np.interp(at,d,lat)
-    col,row = (~transform)*(x,y)
-    z = map_coordinates(terrain,[row-.5,col-.5],order=1,mode='constant',cval=-1)
-    if not (np.all(np.isfinite(z)) and np.min(z)>1800 and np.max(z)<3200):
-        raise ValueError('Check track bounds and terrain source')
-    samples = [[round(float(a),6),round(float(b),6),int(h)]
-               for a,b,h in zip(y,x,np.round(z/3.048)*10)]
-    return round(d[-1]/1609.344,4), samples
 
 
 def build(extract, dem, output):

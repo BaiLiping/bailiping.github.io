@@ -1,3 +1,5 @@
+import { resortOf } from './resorts.mjs';
+
 export const stops = [
   [0, '#67bcad'], [2000, '#96cd88'], [4000, '#e3e7ae'], [6000, '#f9c071'],
   [8000, '#dc8362'], [10000, '#ba7495'], [12000, '#7869a2'],
@@ -17,7 +19,7 @@ export function selectProfile(c, filter) {
   const highway = c.groups.find(isDrive);
   if (highway && c.groups.every(key => key === 'ca' || key.startsWith('s'))) return highway;
   if (filter === 'rno' || filter === 'truckee') return filter;
-  if (c.resortIndex) return 'heavenly';
+  if (c.resortIndex) return resortOf(c);
   if (c.road === 'SR-207') return 'kingsbury';
   if (c.road === 'SR-431') return 'rose';
   if (c.road === 'SR-267') return 'brockway';

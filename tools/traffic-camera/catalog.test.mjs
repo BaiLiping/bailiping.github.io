@@ -18,7 +18,16 @@ test('each public view has a unique camera link and a matching Google Maps point
       assert.equal(new URL(url).protocol, 'https:');
     }
     assert.ok(Number.isFinite(c.feet) && c.feet >= -50 && c.feet < 12000);
-    if (c.resortIndex) {
+    if (c.provider === 'Roundshot') {
+      assert.equal(c.photo,c.url+'structure.json');
+      assert.equal(new URL(c.url).hostname,'palisadestahoe.roundshot.com');
+    } else if (c.provider === 'Palisades Tahoe') {
+      assert.equal(new URL(c.url).hostname,'www.palisadestahoe.com');
+      assert.equal(new URL(c.photo).hostname,'relay.ozolio.com');
+      assert.equal(new URL(c.photo).searchParams.get('cmd'),'poster');
+      assert.equal(c.embed,undefined);
+      assert.ok(new URL(c.url).hash.startsWith(c.area.startsWith('Alpine') ? '#tab=alpine' : '#tab=palisades'));
+    } else if (c.resortIndex) {
       assert.equal(new URL(c.url).hash, '#webcam_brownrice_' + c.resortIndex);
       assert.equal(c.embed, 'https://player.brownrice.com/embed/' + c.id);
     } else if (c.poster) {
@@ -112,6 +121,13 @@ test('default is a clean URL and focused views have their own links', () => {
 test('each mountain feed is a distinct camera and each road stream has a valid path', () => {
   assert.equal(results('heavenly').length,4);
   assert.equal(new Set(results('heavenly').map(c=>c.embed)).size,4);
+  assert.equal(results('palisades').length,9);
+  assert.equal(results('kirkwood').length,3);
+  assert.equal(results('palisades','Alpine').length,4);
+  assert.equal(results('kirkwood','Cornice')[0].id,'kirkwoodcornice');
+  const videos = catalog.filter(c=>c.resortIndex && c.embed);
+  assert.equal(new Set(videos.map(c=>c.embed)).size,7);
+  assert.equal(new Set(results('palisades').map(c=>c.photo)).size,9);
   assert.ok(catalog.every(c => !c.stream || !c.stream.includes('.stream.stream/')));
   for (const c of catalog.filter(c=>!c.embed && !c.stream)) {
     const alternative = nearby(c);

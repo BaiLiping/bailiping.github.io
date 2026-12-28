@@ -1,9 +1,9 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
 import { setupSnow } from './snow.mjs?v=7';
-import { sceneStyle, emptyLine } from './scene-style.mjs?v=15';
-import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=15';
-import { heavenly } from './heavenly.mjs';
-import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=15';
+import { sceneStyle, emptyLine } from './scene-style.mjs?v=16';
+import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=16';
+import { skiMap } from './heavenly.mjs?v=16';
+import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=16';
 
 const pin = '<svg aria-hidden="true" viewBox="0 0 34 44"><path d="M17 42C12.8 35 1.5 24.9 1.5 17a15.5 15.5 0 0 1 31 0C32.5 24.9 21.2 35 17 42Z" stroke="white" stroke-width="2" fill="currentColor"/><path fill="white" fill-rule="evenodd" d="M8 13h4l2-2.5h6l2 2.5h4v11H8Zm9 1.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"/></svg>';
 
@@ -143,11 +143,11 @@ export function createScene({select, heights, state, trip, unavailable}) {
   map.addControl(new FullscreenControl({container: $('.map-column')}), 'top-right');
   const pins = cameraPins(map, select);
   const snow = setupSnow(map, () => state.camera);
-  const mountain = heavenly(map,heights);
+  const mountain = skiMap(map,heights);
   const surface = map.getCanvas();
   surface.setAttribute('aria-label','3D terrain. Drag to pan, right-drag to rotate and tilt, scroll to zoom.');
   surface.addEventListener('webglcontextlost', unavailable, {once: true});
-  let ready = false, path = null, drive = null, resort = false, cursor, sitePopup;
+  let ready = false, path = null, drive = null, resort = null, cursor, sitePopup;
   let localPins = true;
   const toggler = $('#scene-pins-toggle'), tripPins = $('#trip-pins'), sites = $('#trip-sites');
   const gapToggle = $('#gap-toggle');
@@ -172,9 +172,9 @@ export function createScene({select, heights, state, trip, unavailable}) {
     if (ready) map.getSource('towers').setData(drive && sites.checked ? siteFeatures(drive) : emptyLine());
   }
   function setDrive() {
-    if (!ready || (drive === state.drive && resort === state.heavenly)) return;
+    if (!ready || (drive === state.drive && resort === state.resort)) return;
     drive = state.drive;
-    resort = state.heavenly;
+    resort = state.resort;
     cursor = null;
     map.getSource('drive').setData(drive ? routeFeatures(drive) : emptyLine());
     map.getSource('termini').setData(drive ? driveLabels(drive) : emptyLine());
@@ -273,7 +273,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
     $('#scene-focus').disabled = !state.camera;
     if (!ready) return;
     setDrive();
-    mountain.update(resort,state.requestedTrack,resetView,resort && cameraHash('heavenly',state.camera));
+    mountain.update(resort,state.requestedTrack,resetView,resort && cameraHash(resort,state.camera));
     if (resort) {
       if (!resetView) focus(state.camera,true);
     } else if (resetView) reset();
@@ -346,7 +346,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
     shade();
     if (drive && state.camera !== state.rows[0]) displayPins(true);
     if (resort) {
-      mountain.update(true,state.requestedTrack,state.camera===state.rows[0],cameraHash('heavenly',state.camera));
+      mountain.update(resort,state.requestedTrack,state.camera===state.rows[0],cameraHash(resort,state.camera));
       if (state.camera!==state.rows[0]) focus(state.camera,true);
     } else if (!heights.path && state.camera === state.rows[0] && state.rows.length < catalog.length) reset();
     else if (!heights.path && state.camera !== state.rows[0]) focus(state.camera);

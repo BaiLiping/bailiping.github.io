@@ -29,7 +29,7 @@ const approaches = {
     camera:'12ebi580woflynnroad', cameraLabel:'Flynn Road camera'},
   hamilton: {label:'CA-130 · Mount Hamilton', name:'Mount Hamilton', location:[-121.642915,37.341406],
     camera:'hamcam1', cameraLabel:'Summit webcam'},
-  j2: {label:'CR J2 · Tesla / Corral Hollow', crossing:'sj120',
+  j2: {label:'CR J2 · Tesla / Corral Hollow', shortcut:'sj120j2',
     name:'Corral Hollow Pass', location:[-121.610423,37.648965],
     extent:[[-121.749339,37.669763],[-121.45321,37.739412]],
     camera:'116wb580corralhollowrd', cameraLabel:'I-580 at Corral Hollow'},
@@ -132,7 +132,9 @@ export function routeControls(changeRoute, focus) {
   const zoom = $('#gap-zoom'), badge = $('#gap-focus'), toggle = $('#gap-toggle');
   let current, selected = 0;
   crossing.onchange = () => changeRoute(routeFor(current.id.slice(0,2)+crossing.value,approachFor(current.id)));
-  bay.onchange = () => changeRoute(routeFor(baseRoute(current.id),bay.value));
+  // J2 is visible from every San Jose approach but has a single surveyed
+  // alignment via Tioga. Selecting it must change both menus together.
+  bay.onchange = () => changeRoute(approaches[bay.value].shortcut || routeFor(baseRoute(current.id),bay.value));
   sites.addEventListener('change', () => { $('#site-note').hidden = !sites.checked; });
 
   function clearGap() {
@@ -159,7 +161,11 @@ export function routeControls(changeRoute, focus) {
     if (!info) return;
     const available = Object.entries(approaches).filter(([,item]) =>
       !item.crossing || item.crossing === baseRoute(drive.id));
-    bay.replaceChildren(...available.map(([id,item]) => new Option(item.label,id)));
+    bay.replaceChildren(...available.map(([id,item]) => {
+      const label = item.shortcut && baseRoute(drive.id)!==baseRoute(item.shortcut)
+        ? 'CR J2 · via Tioga Pass' : item.label;
+      return new Option(label,id);
+    }));
     bay.value = key;
     if (!info.location) return;
     $('#hamilton-roads').hidden = $('#patterson-camera').hidden = key !== 'hamilton';

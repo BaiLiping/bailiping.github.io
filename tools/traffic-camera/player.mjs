@@ -1,4 +1,5 @@
-import { nearby } from './catalog.mjs?v=15';
+import { nearby } from './catalog.mjs?v=16';
+import { isPanorama, loadPhoto } from './photos.mjs';
 
 const photo = document.querySelector('#photo');
 const preview = document.querySelector('#preview');
@@ -41,7 +42,9 @@ function showImage() {
     status('Live video is temporarily unavailable.', true);
   } else {
     const canPlay = current.stream || current.embed;
-    watchLabel(canPlay ? 'Watch live' : current.district ? 'Open image' : 'Camera page', canPlay ? 'play' : 'out');
+    const external = isPanorama(current) ? 'Open 360°' : current.provider==='Palisades Tahoe' ?
+      'Watch on site' : current.district ? 'Open image' : 'Camera page';
+    watchLabel(canPlay ? 'Watch live' : external, canPlay ? 'play' : 'out');
     if (!canPlay && !current.district && !current.preview) status('No live video listed by ' + current.provider + '.', true);
     else status(previewFailed ? 'Preview unavailable.' : '', previewFailed);
   }
@@ -65,10 +68,7 @@ function stop() {
 
 export function refreshPhoto() {
   if (playback || !current) return;
-  // One URL per minute prevents a long-open tab reusing a stale decoded frame.
-  const snapshot = new URL(current.photo);
-  if (!current.poster) snapshot.searchParams.set('t', Math.floor(Date.now() / 60000));
-  preview.src = snapshot.href;
+  loadPhoto(preview,current);
 }
 
 export function showCamera(c) {
@@ -77,7 +77,7 @@ export function showCamera(c) {
   stop();
   if (!c) return;
   photo.classList.toggle('poster', Boolean(c.poster));
-  photo.href = c.photo;
+  photo.href = isPanorama(c) ? c.url : c.photo;
   preview.alt = c.road + ' at ' + c.name;
   preview.removeAttribute('src');
   preview.classList.remove('narrow');

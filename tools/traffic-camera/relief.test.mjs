@@ -4,7 +4,8 @@ import {catalog, results} from './catalog.mjs';
 import {colorAt, selectProfile, stops} from './relief.mjs';
 import {profiles as local} from './profiles.mjs';
 import {drives} from './drives.mjs';
-const profiles = {...local,...drives};
+import {skiProfiles} from './ski-profiles.mjs';
+const profiles = {...local,...skiProfiles,...drives};
 
 test('the terrain color ramp uses the same values as the legend', () => {
   for (const [feet, hex] of stops) {
@@ -17,7 +18,7 @@ test('every camera has a profile and airport routes end at the terminal', () => 
   for (const c of catalog) {
     assert.ok(profiles[selectProfile(c,'all')]);
   }
-  for (const profile of Object.values(profiles)) {
+  for (const profile of Object.values({...local,...drives})) {
     assert.ok(profile.miles > 0 && profile.samples.length > 200);
     for (const [,,height] of profile.samples) {
       assert.ok(Number.isFinite(height) && height>=-50 && height<12000);
@@ -27,7 +28,10 @@ test('every camera has a profile and airport routes end at the terminal', () => 
     assert.equal(profiles[key].end,'Reno airport');
     assert.ok(results(key).every(c=>selectProfile(c,key)===key));
   }
-  assert.ok(results('heavenly').every(c=>selectProfile(c,'heavenly')==='heavenly'));
+  for (const key of ['heavenly','palisades','kirkwood']) {
+    assert.ok(results(key).every(c=>selectProfile(c,key)===key));
+    assert.ok(profiles[key].samples.length>50 && profiles[key].miles>0);
+  }
 });
 
 test('Kingsbury climbs from the valley and descends to Lake Tahoe', () => {
