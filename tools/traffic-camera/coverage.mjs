@@ -1,5 +1,5 @@
-import { cellSites, drives } from './drives.mjs?v=9';
-import { gapCells } from './gap-cells.mjs?v=9';
+import { cellSites, drives } from './drives.mjs?v=11';
+import { gapCells } from './gap-cells.mjs?v=11';
 
 export const colors = {covered: '#006dba', gap: '#db2539', unknown: '#69727c'};
 const labels = {covered: 'Some coverage', gap: 'Possible dead zone', unknown: 'Incomplete data'};
@@ -12,6 +12,20 @@ const point = (coordinates, properties) => ({
 });
 const coords = ([lat,lng]) => [lng,lat];
 
+// Reverse the display order of the same surveyed corridor. The published
+// samples and gap polygons stay in airport-first order for existing links.
+export function reverseDrive(drive) {
+  const last = drive.samples.length-1;
+  return {...drive, start:drive.end, end:drive.start, reversed:true,
+    samples:drive.samples.slice().reverse(),
+    sections:drive.sections.map(([a,b,...rest]) => [last-b,last-a,...rest]).reverse()};
+}
+
+export function cityRoute(city, current) {
+  const same = city + current.slice(2);
+  return drives[same] ? same : city === 'sj' ? 'sj88' : 'sf50';
+}
+
 // Show all surveyed corridors until a particular drive is selected. Polygon
 // boundaries come from the FCC grid. Line widths only aid visibility at scale.
 export function gapFeatures(drive) {
@@ -19,7 +33,8 @@ export function gapFeatures(drive) {
   for (const [ring,sections] of gapCells) {
     const key = drive?.id ?? Object.keys(sections)[0];
     if (sections[key] == null) continue;
-    features.push({type:'Feature', properties:{key,section:sections[key]},
+    const section = drive?.reversed ? drive.sections.length-1-sections[key] : sections[key];
+    features.push({type:'Feature', properties:{key,section},
       geometry:{type:'Polygon',coordinates:[[...ring,ring[0]]]}});
   }
   for (const route of drive ? [drive] : Object.values(drives)) {
@@ -86,7 +101,11 @@ export function routeControls(changeRoute, focus) {
     current = drive;
     panel.hidden = $('#trip-header').hidden = !drive;
     if (!drive) return;
+    const city = drive.id.slice(0,2);
+    crossing.replaceChildren(...Object.values(drives).filter(d => d.id.startsWith(city)).map(d =>
+      new Option(d.crossing + (d.id === 'sj4' ? ' (seasonal)' : ''), d.id.slice(2))));
     crossing.value = drive.id.slice(2);
+    $('#ebbetts').hidden = drive.id !== 'sj4';
     $('#trip-title').textContent = drive.start + ' → ' + drive.end;
     $('#drive-length').textContent = Math.round(drive.miles)+' mi';
     $('#site-count').textContent = '(' + siteFeatures(drive).features.length + ')';
@@ -126,6 +145,11 @@ export function routeControls(changeRoute, focus) {
 
   slider.oninput = () => inspect(Number(slider.value),false);
   slider.onchange = () => inspect(Number(slider.value),true);
+  $('#pass-zoom').onclick = () => {
+    // The highest sample on this crossing is at Ebbetts Pass.
+    const summit = current.samples.reduce((best,p,i) => p[2] > current.samples[best][2] ? i : best, 0);
+    inspect(summit,true);
+  };
   function selectGap(number) {
     if (!current || !Number.isInteger(number) || number < 1 || number >= gaps.options.length) return;
     if (!toggle.checked) toggle.click();
@@ -139,7 +163,11 @@ export function routeControls(changeRoute, focus) {
     inspect(Math.floor((start+end)/2),true,true);
   }
   function openSection(key, section) {
-    if (current?.id !== key) changeRoute(key);
+    if (current?.id !== key) {
+      changeRoute(key);
+      // The overview map always uses the stored section numbers.
+      if (current.reversed) section = current.sections.length-1-section;
+    }
     selectGap([...gaps.options].findIndex(o=>o.value===String(section)));
   }
   zoom.onclick = () => {

@@ -1,6 +1,6 @@
-import { colorAt, selectProfile, stops } from './relief.mjs?v=7';
+import { colorAt, selectProfile, stops } from './relief.mjs?v=11';
 import { profiles as local } from './profiles.mjs';
-import { drives } from './drives.mjs?v=9';
+import { drives } from './drives.mjs?v=11';
 
 const profiles = {...local, ...drives};
 
@@ -17,7 +17,7 @@ export function elevation() {
   const panel = $('#profile');
   const toggle = $('#profile-toggle');
   let notifyProfile = () => {};
-  let camera, metric = false, profile, low, high, skiTrack = null;
+  let camera, metric = false, profile, low, high, skiTrack = null, activeDrive;
 
   const value = feet => Math.round(feet * (metric ? .3048 : 1)).toLocaleString('en-US');
   const label = feet => value(feet) + (metric ? ' m' : ' ft');
@@ -71,7 +71,7 @@ export function elevation() {
   }
 
   function drawProfile(reset) {
-    profile = skiTrack || profiles[key.value];
+    profile = skiTrack || activeDrive || profiles[key.value];
     $('#routing-credit').hidden = panel.hidden || Boolean(skiTrack) || key.value==='heavenly';
     const heights = profile.samples.map(p => p[2]);
     low = Math.min(...heights) - 100;
@@ -128,7 +128,8 @@ export function elevation() {
       key.value = track ? 'ski' : 'heavenly';
       if (!panel.hidden) drawProfile(true);
     },
-    select(c, filter, reset) {
+    select(c, filter, reset, drive) {
+      activeDrive = drive;
       if (skiTrack) {
         skiTrack = null;
         key.querySelector('option[value="ski"]')?.remove();

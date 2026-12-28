@@ -12,8 +12,9 @@ export function colorAt(feet) {
 }
 
 export function selectProfile(c, filter) {
-  if (/^s[jf](88|50|80)$/.test(filter)) return filter;
-  const highway = c.groups.find(key => /^s[jf](88|50|80)$/.test(key));
+  const isDrive = key => /^s[jf]\d+$/.test(key);
+  if (isDrive(filter)) return filter;
+  const highway = c.groups.find(isDrive);
   if (highway && c.groups.every(key => key === 'ca' || key.startsWith('s'))) return highway;
   if (filter === 'rno' || filter === 'truckee') return filter;
   if (c.resortIndex) return 'heavenly';

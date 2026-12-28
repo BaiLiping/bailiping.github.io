@@ -1,5 +1,5 @@
-import { stops } from './relief.mjs?v=7';
-import { colors } from './coverage.mjs?v=9';
+import { stops } from './relief.mjs?v=11';
+import { colors } from './coverage.mjs?v=11';
 
 // The DEM is a local set of 256px XYZ tiles. Both sources use the same files
 // so the geometry and the hill shading can request different levels of detail.
@@ -49,6 +49,8 @@ export function sceneStyle(shaded, exaggeration) {
             geometry: {type: 'Point', coordinates: [-120.032,39.085]}},
           {type: 'Feature', properties: {name: 'RNO'},
             geometry: {type: 'Point', coordinates: [-119.7757,39.5055]}},
+          {type: 'Feature', properties: {name: 'Ebbetts Pass'},
+            geometry: {type: 'Point', coordinates: [-119.811909,38.544309]}},
         ]},
       },
     },

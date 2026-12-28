@@ -6,7 +6,7 @@ test('each public view has a unique camera link and a matching Google Maps point
   assert.equal(new Set(catalog.map(c => c.id)).size, catalog.length);
   assert.equal(new Set(catalog.map(c => c.url)).size, catalog.length);
   const fields = ['id','lat','lng','name','road','area','provider','query','url','photo',
-    'stream','preview','embed','groups','google','search','feet','resortIndex','district'];
+    'stream','preview','embed','groups','google','search','feet','resortIndex','district','poster'];
   for (const c of catalog) {
     assert.ok(Object.keys(c).every(key => fields.includes(key)));
     assert.ok(c.lat > 37 && c.lat < 40 && c.lng > -123 && c.lng < -119);
@@ -21,6 +21,12 @@ test('each public view has a unique camera link and a matching Google Maps point
     if (c.resortIndex) {
       assert.equal(new URL(c.url).hash, '#webcam_brownrice_' + c.resortIndex);
       assert.equal(c.embed, 'https://player.brownrice.com/embed/' + c.id);
+    } else if (c.poster) {
+      assert.equal(c.id,'arnold');
+      assert.equal(new URL(c.url).hostname,'corcoranicon.com');
+      assert.equal(new URL(c.embed).pathname,'/embed/live_stream');
+      assert.ok(new URL(c.embed).searchParams.has('channel'));
+      assert.equal(c.photo,c.preview);
     } else if (c.query) {
       assert.equal(new URL(c.url).searchParams.get('search'), c.query);
       assert.equal(new URL(c.photo).pathname, '/map/Cctv/' + c.id);

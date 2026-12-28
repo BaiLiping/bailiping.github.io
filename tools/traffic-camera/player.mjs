@@ -1,4 +1,4 @@
-import { nearby } from './catalog.mjs?v=9';
+import { nearby } from './catalog.mjs?v=11';
 
 const photo = document.querySelector('#photo');
 const preview = document.querySelector('#preview');
@@ -67,7 +67,7 @@ export function refreshPhoto() {
   if (playback || !current) return;
   // One URL per minute prevents a long-open tab reusing a stale decoded frame.
   const snapshot = new URL(current.photo);
-  snapshot.searchParams.set('t', Math.floor(Date.now() / 60000));
+  if (!current.poster) snapshot.searchParams.set('t', Math.floor(Date.now() / 60000));
   preview.src = snapshot.href;
 }
 
@@ -76,6 +76,7 @@ export function showCamera(c) {
   streamFailed = previewFailed = false;
   stop();
   if (!c) return;
+  photo.classList.toggle('poster', Boolean(c.poster));
   photo.href = c.photo;
   preview.alt = c.road + ' at ' + c.name;
   preview.removeAttribute('src');

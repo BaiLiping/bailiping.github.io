@@ -1,4 +1,4 @@
-"""Build the six static highway profiles and shared mobile coverage estimates.
+"""Build the static highway profiles and shared mobile coverage estimates.
 
 Use a separate cache for each release. The browser never has to submit a
 location, request a route or fetch carrier records. See README.md for sources.
@@ -35,10 +35,12 @@ PASSES = {
     '88': ('CA-88 · Carson Pass',[(-120.65039,38.40774),(-121.05158,38.235701)]),
     '50': ('US-50 · Echo Summit',[(-119.896716,39.104309),(-120.029328,38.813262)]),
     '80': ('I-80 · Donner Summit',[(-120.224982,39.324087)]),
+    # Keep the seasonal crossing on CA-4 over the summit and through Stockton.
+    '4': ('CA-4 · Ebbetts Pass',[(-119.811909,38.544309),(-121.12738,37.94242),(-121.25351,37.95993)]),
 }
 SOUTH = [(-121.41308,37.76474),(-121.8886,37.43411)]
 VIA = {'sj88':SOUTH,'sj50':[(-121.490253,38.4386)]+SOUTH,
-       'sj80':[(-122.105971,38.09624),SOUTH[-1]]}
+       'sj80':[(-122.105971,38.09624),SOUTH[-1]],'sj4':SOUTH}
 
 
 def request(url, **params):
@@ -101,6 +103,8 @@ def classify(values):
 def routes(cache):
     for code,(crossing,nodes) in PASSES.items():
         for city,(end,finish) in DESTINATIONS.items():
+            if code == '4' and city != 'sj':
+                continue
             key = city+code
             via = [START,*nodes,*VIA.get(key,[]),finish]
             coords = ';'.join(','.join(map(str,p)) for p in via)
@@ -183,7 +187,7 @@ def build(cache, sources, output):
                       'export const drives = {\n'+''.join('  '+key+': '+dump(v)+',\n' for key,v in profiles.items())+
                       '};\nexport const cellSites = '+dump(selected)+';\n')
     output.with_name('gap-cells.mjs').write_text(
-        '// Shared in-vehicle gaps on the six drives. H3 boundary and section index by route.\n'
+        '// Shared in-vehicle gaps on the drives. H3 boundary and section index by route.\n'
         'export const gapCells = [\n'+''.join('  '+dump(f)+',\n' for f in footprints)+'];\n')
 
 

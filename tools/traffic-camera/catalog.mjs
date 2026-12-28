@@ -1,5 +1,5 @@
 import { cameras } from './cameras.mjs?v=2';
-import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=9';
+import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=11';
 
 export const filters = ['all', 'valley', 'rno', 'truckee', 'tahoe', 'ca', 'heavenly', ...Object.keys(driveOrder)];
 
@@ -18,6 +18,9 @@ function links(camera) {
       url: 'https://www.skiheavenly.com/the-mountain/mountain-conditions/mountain-cams.aspx#webcam_brownrice_' + camera.resortIndex,
       photo: preview,
     };
+  }
+  if (embed && camera.provider) {
+    return {provider: camera.provider, url: camera.url, photo: preview};
   }
   if (embed) {
     return {
@@ -46,6 +49,7 @@ export const catalog = [...cameras, ...highwayCameras].map(c => {
   const extra = c.id === '7780' ? 'Reno Tahoe International Airport RNO terminal' :
     c.id === '7826' ? 'Daggett Pass Kingsbury summit' : '';
   const terms = [c.road, c.name, c.area, c.query, source.provider, extra,
+    c.road === 'SR-4' ? 'CA4' : '',
     c.groups.includes('ca') ? 'California CA' : 'Nevada NV', airport ? 'RNO' : ''].join(' ');
   return {
     ...c, ...source, groups: [...c.groups],
@@ -69,7 +73,7 @@ function truckeeOrder(a, b) {
   return a.road === 'I-80' ? a.lng - b.lng : b.lat - a.lat;
 }
 
-export function results(filter, text = '') {
+export function results(filter, text = '', toReno = false) {
   const terms = text.trim().split(/\s+/).map(normalize).map(term=>term.replace(/^i(?=\d+$)/,'')).filter(Boolean);
   const matches = (corridors.get(filter) || catalog).filter(c =>
     (filter === 'all' || c.groups.includes(filter)) &&
@@ -77,6 +81,7 @@ export function results(filter, text = '') {
   );
   if (filter === 'rno') matches.sort((a,b) => a.lat - b.lat);
   if (filter === 'truckee') matches.sort(truckeeOrder);
+  if (toReno && corridors.has(filter)) matches.reverse();
   return matches;
 }
 
@@ -97,8 +102,8 @@ export function nearby(camera, skipped = new Set()) {
 }
 
 // Only non-default views need a fragment. Also accept older #all/id bookmarks.
-export function cameraHash(filter, camera) {
-  const first = results(filter)[0];
+export function cameraHash(filter, camera, toReno = false) {
+  const first = results(filter, '', toReno)[0];
   if (!camera || first === camera) return filter === 'all' ? '' : '#' + filter;
   return '#' + (filter === 'all' ? 'camera' : filter) + '/' + camera.id;
 }

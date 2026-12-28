@@ -377,6 +377,17 @@ footer nav {color: var(--accent)}
 #trip-header, .coverage-actions, .coverage-actions label, .drive-scale, .key-line, .key-line span {display:flex; align-items:center; gap:9px}
 #trip-header {justify-content:space-between; border-bottom:1px solid var(--rule); flex-wrap:wrap}
 #trip-header strong {font:650 18px/1.25 var(--serif); letter-spacing:-.02em}
+.trip-direction {display:flex; align-items:center; gap:8px}
+#reverse-trip {display:grid; place-items:center; width:34px; height:34px; border-radius:6px; color:var(--accent); background:#edf4ef}
+#reverse-trip:hover {background:#dcece0}
+#reverse-trip svg {width:18px; height:18px}
+#ebbetts {flex:1 0 100%; display:flex; flex-wrap:wrap; gap:5px 12px; align-items:center; justify-content:space-between; color:#75420e}
+#ebbetts a, #ebbetts button {color:var(--accent); font-weight:650; text-decoration:underline; text-underline-offset:2px}
+.pass-actions {display:flex; gap:16px}
+#ebbetts button {padding-block:4px}
+.poster::after {content:"Video preview"; position:absolute; left:5px; bottom:5px; background:#142821df; border-radius:4px; padding:3px 6px; font:600 12px var(--sans); color:white}
+.thumb.poster {position:relative}
+.thumb.poster::after {content:"Video"; font-size:10px; padding:2px 4px; left:3px; bottom:3px}
 #coverage {border-top:1px solid var(--rule); container-type:inline-size}
 #crossing,#gap,#trip-fit {font:600 13px/1.2 var(--sans); color:var(--accent); background:white; border:1px solid #aec1b4; border-radius:6px; min-height:34px; padding:6px 9px; cursor:pointer; min-width:0}
 #trip-fit:hover {background:#edf4ef}

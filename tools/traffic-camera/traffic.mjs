@@ -1,8 +1,8 @@
-import { catalog, filters, results, cameraHash } from './catalog.mjs?v=9';
-import { showCamera } from './player.mjs?v=9';
-import { elevation } from './elevation.mjs?v=10';
-import { drives } from './drives.mjs?v=9';
-import { routeControls } from './coverage.mjs?v=9';
+import { catalog, filters, results, cameraHash } from './catalog.mjs?v=11';
+import { showCamera } from './player.mjs?v=11';
+import { elevation } from './elevation.mjs?v=11';
+import { drives } from './drives.mjs?v=11';
+import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=11';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
@@ -10,10 +10,11 @@ const list = $('#locations');
 const conditions = $('#conditions');
 const routes = $('#routes');
 const heights = elevation();
-let scene, current, matches = [], filter = 'all';
+let scene, current, drive, matches = [], filter = 'all';
+let toReno = new URL(location.href).searchParams.get('to') === 'reno';
 const trip = routeControls(switchTo, section => scene?.inspect(section));
 let requestedTrack;
-const sceneState = () => ({rows: matches, camera: current, drive: drives[filter],
+const sceneState = () => ({rows: matches, camera: current, drive,
   heavenly: filter === 'heavenly', requestedTrack});
 
 // Keep old map links usable without carrying a redundant view parameter.
@@ -36,7 +37,7 @@ const observer = new IntersectionObserver(entries => {
 
 function loadThumb(img) {
   img.dataset.loaded = Date.now();
-  img.src = img.dataset.src + '?t=' + Math.floor(Date.now() / 60000);
+  img.src = img.dataset.src + (img.parentNode.classList.contains('poster') ? '' : '?t=' + Math.floor(Date.now() / 60000));
 }
 
 setInterval(() => {
@@ -50,6 +51,7 @@ const buttons = new Map(catalog.map(c => {
   button.querySelector('small').textContent = c.resortIndex ? c.area :
     c.road + ' · ' + c.area + (c.district ? ' · Image' : !c.stream && !c.embed ? ' · Source only' : '');
   const img = button.querySelector('img');
+  if (c.poster) img.parentNode.classList.add('poster');
   img.dataset.src = c.photo;
   img.onerror = () => { img.hidden = true; };
   img.onload = () => { img.hidden = false; };
@@ -65,9 +67,9 @@ function choose(camera, reset = false, track) {
   $('#detail').hidden = !camera;
   $('#empty').hidden = !!camera;
   showCamera(camera);
-  heights.select(camera, filter, reset);
+  heights.select(camera, filter, reset, drive);
   scene?.update(sceneState(), reset);
-  const hash = track ? '#heavenly/trail/'+track : cameraHash(filter, camera);
+  const hash = track ? '#heavenly/trail/'+track : cameraHash(filter, camera, toReno);
   if (hash !== location.hash) history.replaceState(null, '', location.pathname + location.search + hash);
   if (!camera) return;
   buttons.get(camera).hidden = true;
@@ -92,7 +94,11 @@ function render(id, track) {
   const resort = filter === 'heavenly';
   $('#ski-header').hidden = $('#ski-panel').hidden = !resort;
   $('#gap-tools').hidden = $('#gap-legend').hidden = resort || $('#scene-controls').hidden;
-  trip.show(drives[filter]);
+  if (drive?.id !== filter || Boolean(drive?.reversed) !== toReno) {
+    drive = drives[filter];
+    if (drive && toReno) drive = reverseDrive(drive);
+  }
+  trip.show(drive);
   const scope = airport ? 'airport' : drives[filter] ? filter.slice(0,2) : filter;
   for (const button of document.querySelectorAll('[data-filter]')) {
     button.setAttribute('aria-pressed', button.dataset.filter === scope);
@@ -100,7 +106,7 @@ function render(id, track) {
   for (const button of document.querySelectorAll('[data-route]')) {
     button.setAttribute('aria-pressed', button.dataset.route === filter);
   }
-  matches = results(filter, search.value);
+  matches = results(filter, search.value, toReno);
   $('#count').textContent = matches.length;
   $('#count').setAttribute('aria-label', matches.length + ' matching cameras');
   observer.disconnect();
@@ -143,8 +149,23 @@ function step(delta) {
 $('.filters').onclick = event => {
   const value = event.target.closest('button')?.dataset.filter;
   if (value === 'sj' || value === 'sf') {
-    switchTo(value + (drives[filter] ? filter.slice(2) : value === 'sj' ? '88' : '50'));
+    switchTo(cityRoute(value, filter));
   } else if (value) switchTo(value === 'airport' ? 'rno' : value);
+};
+$('#reverse-trip').onclick = () => {
+  toReno = !toReno;
+  const next = new URL(location.href);
+  if (toReno) next.searchParams.set('to','reno');
+  else next.searchParams.delete('to');
+  history.replaceState(null, '', next);
+  switchTo(filter);
+};
+$('#arnold-camera').onclick = () => {
+  if (search.value) {
+    search.value = '';
+    render();
+  }
+  choose(matches.find(c => c.id === 'arnold'));
 };
 routes.onclick = event => {
   const value = event.target.closest('button')?.dataset.route;
@@ -170,6 +191,7 @@ function unavailable() {
   $('#landscape').replaceChildren();
   $('.scene-tools').hidden = true;
   $('#gap-tools').hidden = true;
+  $('#pass-zoom').hidden = true;
   $('#scene-controls').hidden = true;
   $('#ski-reading').textContent = 'The trail layer needs a working 3D map. See the official map below.';
   $('#shade').disabled = true;
@@ -180,6 +202,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=10').then(({createScene}) => {
+import('./scene.mjs?v=11').then(({createScene}) => {
   scene = createScene({select: choose, heights, trip, state: sceneState(), unavailable});
 }).catch(unavailable);
