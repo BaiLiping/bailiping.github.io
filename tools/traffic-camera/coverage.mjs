@@ -1,5 +1,5 @@
-import { cellSites, drives } from './drives.mjs?v=11';
-import { gapCells } from './gap-cells.mjs?v=11';
+import { cellSites, drives } from './drives.mjs?v=12';
+import { gapCells } from './gap-cells.mjs?v=12';
 
 export const colors = {covered: '#006dba', gap: '#db2539', unknown: '#69727c'};
 const labels = {covered: 'Some coverage', gap: 'Possible dead zone', unknown: 'Incomplete data'};
@@ -11,6 +11,24 @@ const point = (coordinates, properties) => ({
   type:'Feature', properties, geometry:{type:'Point', coordinates},
 });
 const coords = ([lat,lng]) => [lng,lat];
+
+// Named summits on the road centerline. The two-pass route has two distinct
+// zoom targets, even though its highest point is still Ebbetts Pass.
+const ebbetts = {name:'Ebbetts Pass', road:4, location:[-119.811909,38.544309]};
+const monitor = {name:'Monitor Pass', road:89, location:[-119.62146,38.675406]};
+const sonora = {name:'Sonora Pass', road:108, location:[-119.637181,38.327927]};
+const tioga = {name:'Tioga Pass', road:120, location:[-119.257885,37.910783]};
+const seasonal = {
+  sj4: {passes:[ebbetts], camera:'arnold', label:'Arnold webcam'},
+  sj89: {passes:[ebbetts,monitor], camera:'arnold', label:'Arnold webcam'},
+  sj108: {passes:[sonora], camera:'strawberry', label:'Strawberry webcam'},
+  sj120: {passes:[tioga], camera:'144ebmpa120buckmeadows', label:'Buck Meadows camera'},
+};
+
+export function passIndex(drive, [lng,lat]) {
+  const distance = ([y,x]) => (y-lat)**2 + ((x-lng)*Math.cos(lat*Math.PI/180))**2;
+  return drive.samples.reduce((best,p,i) => distance(p) < distance(drive.samples[best]) ? i : best, 0);
+}
 
 // Reverse the display order of the same surveyed corridor. The published
 // samples and gap polygons stay in airport-first order for existing links.
@@ -60,6 +78,13 @@ export function endpointFeatures(drive) {
     point(coords(drive.samples.at(-1)), {name:drive.end})]);
 }
 
+export function driveLabels(drive) {
+  const labels = endpointFeatures(drive);
+  for (const {location,name} of seasonal[drive.id]?.passes || [])
+    labels.features.push(point(location,{name}));
+  return labels;
+}
+
 export function siteFeatures(drive) {
   return collection(cellSites.filter(([,,,keys])=>keys.includes(drive.id))
     .map(([lng,lat,calls]) => point([lng,lat], {calls})));
@@ -95,17 +120,47 @@ export function routeControls(changeRoute, focus) {
     if (current) slider.setAttribute('aria-valuetext','Start at '+current.start);
   }
 
+  function showCrossings(drive) {
+    const options = [], group = document.createElement('optgroup');
+    group.label = 'Seasonal · Closed in winter';
+    for (const route of Object.values(drives)) {
+      if (!route.id.startsWith(drive.id.slice(0,2))) continue;
+      const option = new Option(route.crossing, route.id.slice(2));
+      if (seasonal[route.id]) group.append(option);
+      else options.push(option);
+    }
+    if (group.childElementCount) options.push(group);
+    crossing.replaceChildren(...options);
+    crossing.value = drive.id.slice(2);
+    const info = seasonal[drive.id];
+    $('#seasonal').hidden = !info;
+    if (!info) return;
+    $('#park-links').hidden = drive.id !== 'sj120';
+    $('#approach-camera').dataset.camera = info.camera;
+    $('#approach-camera').textContent = info.label;
+    $('#road-reports').replaceChildren(...info.passes.map(({road}) => {
+      const link = document.createElement('a');
+      link.href = 'https://roads.dot.ca.gov/?roadnumber='+road;
+      link.textContent = 'CA-'+road+' conditions ↗';
+      return link;
+    }));
+    $('#pass-zoom').replaceChildren(...info.passes.map(({name,location}) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Zoom to '+(info.passes.length > 1 ? name.split(' ')[0] : 'pass');
+      button.title = 'Zoom to '+name;
+      button.onclick = () => inspect(passIndex(drive,location),true);
+      return button;
+    }));
+  }
+
   function show(drive) {
     if (drive === current) return;
     clearGap();
     current = drive;
     panel.hidden = $('#trip-header').hidden = !drive;
     if (!drive) return;
-    const city = drive.id.slice(0,2);
-    crossing.replaceChildren(...Object.values(drives).filter(d => d.id.startsWith(city)).map(d =>
-      new Option(d.crossing + (d.id === 'sj4' ? ' (seasonal)' : ''), d.id.slice(2))));
-    crossing.value = drive.id.slice(2);
-    $('#ebbetts').hidden = drive.id !== 'sj4';
+    showCrossings(drive);
     $('#trip-title').textContent = drive.start + ' → ' + drive.end;
     $('#drive-length').textContent = Math.round(drive.miles)+' mi';
     $('#site-count').textContent = '(' + siteFeatures(drive).features.length + ')';
@@ -145,11 +200,6 @@ export function routeControls(changeRoute, focus) {
 
   slider.oninput = () => inspect(Number(slider.value),false);
   slider.onchange = () => inspect(Number(slider.value),true);
-  $('#pass-zoom').onclick = () => {
-    // The highest sample on this crossing is at Ebbetts Pass.
-    const summit = current.samples.reduce((best,p,i) => p[2] > current.samples[best][2] ? i : best, 0);
-    inspect(summit,true);
-  };
   function selectGap(number) {
     if (!current || !Number.isInteger(number) || number < 1 || number >= gaps.options.length) return;
     if (!toggle.checked) toggle.click();

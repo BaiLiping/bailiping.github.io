@@ -28,8 +28,8 @@
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
-  <link rel="stylesheet" href="./traffic.css?v=11">
-  <script type="module" src="./traffic.mjs?v=11"></script>
+  <link rel="stylesheet" href="./traffic.css?v=12">
+  <script type="module" src="./traffic.mjs?v=12"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -57,6 +57,11 @@
           <a href="https://www.nvroads.com/roadconditions?search=I-580">I-580 to Reno</a>
           <a href="https://quickmap.dot.ca.gov/">Caltrans QuickMap</a>
           <a href="https://roads.dot.ca.gov/?roadnumber=4">CA-4 · Ebbetts Pass</a>
+          <a href="https://roads.dot.ca.gov/?roadnumber=89">CA-89 · Monitor Pass</a>
+          <a href="https://roads.dot.ca.gov/?roadnumber=108">CA-108 · Sonora Pass</a>
+          <a href="https://roads.dot.ca.gov/?roadnumber=120">CA-120 · Tioga Pass</a>
+          <a href="https://www.nps.gov/yose/planyourvisit/conditions.htm">Yosemite · Tioga Road</a>
+          <a href="https://roads.dot.ca.gov/?roadnumber=395">US-395 · Eastern Sierra</a>
           <a href="https://www.renoairport.com/parking-transportation/address-directions/">Airport directions</a>
         </div>
       </details>
@@ -100,11 +105,18 @@
             </button>
           </div>
           <select id="crossing" aria-label="Sierra crossing"></select>
-          <div id="ebbetts" hidden>
-            <span>Ebbetts Pass closes in winter. <a href="https://roads.dot.ca.gov/?roadnumber=4">Check Caltrans ↗</a></span>
+          <div id="seasonal" hidden>
+            <span class="pass-reports">
+              <span>Closes in winter</span>
+              <span id="road-reports"></span>
+              <span id="park-links" hidden>
+                <a href="https://www.nps.gov/yose/planyourvisit/conditions.htm">Yosemite roads ↗</a>
+                <a href="https://www.nps.gov/yose/planyourvisit/fees.htm">Park fees ↗</a>
+              </span>
+            </span>
             <span class="pass-actions">
-              <button type="button" id="pass-zoom">Zoom to pass</button>
-              <button type="button" id="arnold-camera">Arnold webcam</button>
+              <span id="pass-zoom"></span>
+              <button type="button" id="approach-camera"></button>
             </span>
           </div>
         </div>

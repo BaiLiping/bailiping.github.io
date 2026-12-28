@@ -33,7 +33,7 @@ h1 {margin: 0; font-size: var(--title); letter-spacing: -.031em; font-weight: 68
 #conditions {position: relative}
 #conditions summary {display: flex; align-items: center; gap: .23em; font-weight: 600; color: var(--accent); list-style: none}
 #conditions summary::-webkit-details-marker {display: none}
-#conditions > div {position: absolute; z-index: 20; top: calc(100% + 10px); right: 0; width: max-content; min-width: 215px; padding: 5px; background: white; border: 1px solid var(--rule); border-radius: 9px; box-shadow: 0 6px 24px #1721191a; font: 500 15px var(--sans)}
+#conditions > div {position: absolute; z-index: 20; top: calc(100% + 10px); right: 0; width: max-content; min-width: 215px; max-height:65svh; overflow-y:auto; padding: 5px; background: white; border: 1px solid var(--rule); border-radius: 9px; box-shadow: 0 6px 24px #1721191a; font: 500 15px var(--sans)}
 #conditions a {display: block; padding: 12px; border-radius: 5px}
 #conditions a:hover {background: #ebf4ee}
 .toolbar {gap: var(--gap); margin: 0 2px var(--gap)}
@@ -381,10 +381,11 @@ footer nav {color: var(--accent)}
 #reverse-trip {display:grid; place-items:center; width:34px; height:34px; border-radius:6px; color:var(--accent); background:#edf4ef}
 #reverse-trip:hover {background:#dcece0}
 #reverse-trip svg {width:18px; height:18px}
-#ebbetts {flex:1 0 100%; display:flex; flex-wrap:wrap; gap:5px 12px; align-items:center; justify-content:space-between; color:#75420e}
-#ebbetts a, #ebbetts button {color:var(--accent); font-weight:650; text-decoration:underline; text-underline-offset:2px}
-.pass-actions {display:flex; gap:16px}
-#ebbetts button {padding-block:4px}
+#seasonal, .pass-reports, .pass-actions, #pass-zoom, #road-reports, #park-links {display:flex; flex-wrap:wrap; gap:3px 12px; align-items:center}
+#seasonal {flex:1 0 100%; min-width:0; justify-content:space-between; color:#75420e}
+#seasonal a, #seasonal button {color:var(--accent); font-weight:650; text-decoration:underline; text-underline-offset:2px; padding-block:4px}
+.pass-reports > span:first-child {background:#fff1d2; padding:4px 7px; border-radius:4px; font-weight:650}
+#crossing {max-width:100%}
 .poster::after {content:"Video preview"; position:absolute; left:5px; bottom:5px; background:#142821df; border-radius:4px; padding:3px 6px; font:600 12px var(--sans); color:white}
 .thumb.poster {position:relative}
 .thumb.poster::after {content:"Video"; font-size:10px; padding:2px 4px; left:3px; bottom:3px}

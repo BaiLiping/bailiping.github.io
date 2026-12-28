@@ -11,7 +11,7 @@ from rasterio.errors import NotGeoreferencedWarning
 from scipy.ndimage import map_coordinates
 
 # West, south, east, north in degrees. Keep in sync with scene-style.mjs.
-COVERAGE = (-122.78, 37.12, -119.14, 39.865)
+COVERAGE = (-122.78, 37.12, -119.04, 39.865)
 TILE = 256
 
 

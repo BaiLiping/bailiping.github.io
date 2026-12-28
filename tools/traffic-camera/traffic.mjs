@@ -1,8 +1,8 @@
-import { catalog, filters, results, cameraHash } from './catalog.mjs?v=11';
-import { showCamera } from './player.mjs?v=11';
-import { elevation } from './elevation.mjs?v=11';
-import { drives } from './drives.mjs?v=11';
-import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=11';
+import { catalog, filters, results, cameraHash } from './catalog.mjs?v=12';
+import { showCamera } from './player.mjs?v=12';
+import { elevation } from './elevation.mjs?v=12';
+import { drives } from './drives.mjs?v=12';
+import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=12';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
@@ -160,12 +160,13 @@ $('#reverse-trip').onclick = () => {
   history.replaceState(null, '', next);
   switchTo(filter);
 };
-$('#arnold-camera').onclick = () => {
+$('#approach-camera').onclick = event => {
   if (search.value) {
     search.value = '';
     render();
   }
-  choose(matches.find(c => c.id === 'arnold'));
+  const camera = matches.find(c => c.id === event.currentTarget.dataset.camera);
+  if (camera) choose(camera);
 };
 routes.onclick = event => {
   const value = event.target.closest('button')?.dataset.route;
@@ -202,6 +203,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=11').then(({createScene}) => {
+import('./scene.mjs?v=12').then(({createScene}) => {
   scene = createScene({select: choose, heights, trip, state: sceneState(), unavailable});
 }).catch(unavailable);

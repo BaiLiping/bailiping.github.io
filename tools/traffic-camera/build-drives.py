@@ -35,12 +35,20 @@ PASSES = {
     '88': ('CA-88 · Carson Pass',[(-120.65039,38.40774),(-121.05158,38.235701)]),
     '50': ('US-50 · Echo Summit',[(-119.896716,39.104309),(-120.029328,38.813262)]),
     '80': ('I-80 · Donner Summit',[(-120.224982,39.324087)]),
-    # Keep the seasonal crossing on CA-4 over the summit and through Stockton.
-    '4': ('CA-4 · Ebbetts Pass',[(-119.811909,38.544309),(-121.12738,37.94242),(-121.25351,37.95993)]),
+}
+# Keep the US-395 routes on the highway through Minden and Topaz. Pin CA-4
+# through Stockton, and CA-120 on New Priest Grade instead of the local shortcut.
+TOPAZ = [(-119.773835,38.958108),(-119.54833,38.68843)]
+EBBETTS = [(-119.811909,38.544309),(-121.12738,37.94242),(-121.25351,37.95993)]
+SEASONAL = {
+    '4': ('CA-4 · Ebbetts Pass',EBBETTS),
+    '89': ('CA-4 + CA-89 · Ebbetts & Monitor',TOPAZ+[(-119.62146,38.6754064)]+EBBETTS),
+    '108': ('CA-108 · Sonora Pass',TOPAZ+[(-119.6371813,38.3279273)]),
+    '120': ('CA-120 · Tioga Pass',TOPAZ+[(-119.2578,37.9108),(-120.282966,37.824318)]),
 }
 SOUTH = [(-121.41308,37.76474),(-121.8886,37.43411)]
 VIA = {'sj88':SOUTH,'sj50':[(-121.490253,38.4386)]+SOUTH,
-       'sj80':[(-122.105971,38.09624),SOUTH[-1]],'sj4':SOUTH}
+       'sj80':[(-122.105971,38.09624),SOUTH[-1]],**{'sj'+k:SOUTH for k in SEASONAL}}
 
 
 def request(url, **params):
@@ -101,9 +109,9 @@ def classify(values):
 
 
 def routes(cache):
-    for code,(crossing,nodes) in PASSES.items():
+    for code,(crossing,nodes) in {**PASSES,**SEASONAL}.items():
         for city,(end,finish) in DESTINATIONS.items():
-            if code == '4' and city != 'sj':
+            if code in SEASONAL and city != 'sj':
                 continue
             key = city+code
             via = [START,*nodes,*VIA.get(key,[]),finish]
@@ -128,13 +136,13 @@ def build(cache, sources, output):
     cache.mkdir(parents=True,exist_ok=True)
     records = dict(routes(cache))
     cells = fetch_cells(cache/'cells.json',{k for record in records.values() for k in record[-1]})
-    box = '(37.25,-122.5,39.6,-119.55)'
+    box = '(37.25,-122.5,39.6,-118.8)'
     query = ('[out:json][timeout:35];(node["place"~"^(city|town|village|hamlet)$"]'+box+
              ';node["mountain_pass"="yes"]["name"]'+box+';node["natural"="saddle"]["name"]'+box+';);out body;')
-    places = cached(cache/'places.json','https://overpass-api.de/api/interpreter',data=query)
+    places = cached(cache/'places-east.json','https://overpass-api.de/api/interpreter',data=query)
     nodes = [p for p in places['elements'] if p['tags'].get('name')]
     tree = cKDTree(project([[p['lon'],p['lat']] for p in nodes]))
-    raw = cached(cache/'hifld7.json',SITES,where='1=1',geometry='-122.7,37.1,-119.55,39.6',
+    raw = cached(cache/'hifld-east.json',SITES,where='1=1',geometry='-122.7,37.1,-118.8,39.6',
                  geometryType='esriGeometryEnvelope',inSR=4326,outSR=4326,
                  outFields='Callsign,LicStatus',f='geojson')
     sites = {}
@@ -183,8 +191,13 @@ def build(cache, sources, output):
         footprints.append([ring,sections])
     def dump(data):
         return json.dumps(data,ensure_ascii=False,separators=(',',':'))
-    output.write_text('// Reno airport to the Bay Area. OSM/OSRM, USGS 3DEP, FCC via Esri, FCC/HIFLD. See README.md.\n'
-                      'export const drives = {\n'+''.join('  '+key+': '+dump(v)+',\n' for key,v in profiles.items())+
+    header = '// Reno airport to the Bay Area. OSM/OSRM, USGS 3DEP, FCC via Esri, FCC/HIFLD. See README.md.\n'
+    def entries(crossings):
+        return ''.join('  '+k+': '+dump(v)+',\n' for k,v in profiles.items() if k[2:] in crossings)
+    output.with_name('seasonal-drives.mjs').write_text(
+        header+'export const seasonalDrives = {\n'+entries(SEASONAL)+'};\n')
+    output.write_text(header+"import { seasonalDrives } from './seasonal-drives.mjs?v=12';\n"
+                      'export const drives = {\n'+entries(PASSES)+'  ...seasonalDrives,\n'
                       '};\nexport const cellSites = '+dump(selected)+';\n')
     output.with_name('gap-cells.mjs').write_text(
         '// Shared in-vehicle gaps on the drives. H3 boundary and section index by route.\n'

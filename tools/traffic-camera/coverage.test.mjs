@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { drives, cellSites } from './drives.mjs';
 import { results, cameraHash, filters } from './catalog.mjs';
 import { selectProfile } from './relief.mjs';
-import { routeFeatures, sectionAt, siteFeatures, endpointFeatures, colors, gapFeatures, reverseDrive, cityRoute } from './coverage.mjs';
+import { routeFeatures, sectionAt, siteFeatures, endpointFeatures, colors, gapFeatures,
+  reverseDrive, cityRoute, driveLabels, passIndex } from './coverage.mjs';
 import { readFileSync } from 'node:fs';
 import { cellAt } from './snow-data.mjs';
 import { profiles } from './profiles.mjs';
@@ -39,7 +40,8 @@ test('only shared gaps get road highlights and closed cell boundaries on each ro
 });
 
 test('all drives start at the RNO terminal and reach the selected city via the chosen pass', () => {
-  assert.deepEqual(Object.keys(drives).sort(),['sf50','sf80','sf88','sj4','sj50','sj80','sj88']);
+  assert.deepEqual(Object.keys(drives).sort(),
+    ['sf50','sf80','sf88','sj108','sj120','sj4','sj50','sj80','sj88','sj89']);
   for (const [key,drive] of Object.entries(drives)) {
     assert.ok(filters.includes(key));
     assert.equal(drive.start,'Reno airport');
@@ -50,7 +52,8 @@ test('all drives start at the RNO terminal and reach the selected city via the c
       near(drive.samples.at(-1),37.779,-122.418));
     assert.deepEqual(endpointFeatures(drive).features.map(f=>f.properties.name),[drive.start,drive.end]);
     const [y,x] = {'88':[38.695,-119.991], '50':[38.81,-120.03], '80':[39.34,-120.34],
-      '4':[38.5443,-119.8119]}[key.slice(2)];
+      '4':[38.5443,-119.8119], '89':[38.6754,-119.62146],
+      '108':[38.3279,-119.63718], '120':[37.9108,-119.25788]}[key.slice(2)];
     assert.ok(drive.samples.some(s=>near(s,y,x)),key);
     assert.ok(drive.samples.every(([lat,lng])=>cellAt(snow,{lat,lng})>=0));
     const rows = results(key);
@@ -93,6 +96,37 @@ test('CA-4 connects San Jose to RNO via Stockton, Arnold, Ebbetts Pass and Markl
   assert.equal(cityRoute('sf','sj4'),'sf50');
   assert.equal(cityRoute('sf','sj88'),'sf88');
   assert.equal(cityRoute('sj','all'),'sj88');
+});
+
+test('seasonal routes follow the selected passes, with a separate zoom target for each', () => {
+  const expected = {
+    sj4: ['Ebbetts Pass'], sj89: ['Ebbetts Pass','Monitor Pass'],
+    sj108: ['Sonora Pass'], sj120: ['Tioga Pass'],
+  };
+  for (const [id,names] of Object.entries(expected)) {
+    const drive = reverseDrive(drives[id]);
+    const passes = driveLabels(drive).features.slice(2);
+    assert.deepEqual(passes.map(p=>p.properties.name),names);
+    let previous = -1;
+    for (const {geometry} of passes) {
+      const [x,y] = geometry.coordinates;
+      const i = passIndex(drive,geometry.coordinates);
+      const [lat,lng] = drive.samples[i];
+      assert.ok(i>previous && Math.hypot(lat-y,lng-x)<.001);
+      previous = i;
+    }
+    const rows = results(id,'',true);
+    assert.equal(rows.some(c=>c.id==='7839'),id!=='sj4');
+    assert.equal(rows.some(c=>c.id==='arnold'),id==='sj4'||id==='sj89');
+    assert.equal(rows.some(c=>c.id==='strawberry'),id==='sj108');
+    assert.equal(rows.some(c=>c.id==='us395conwaysummit'),id==='sj120');
+    assert.ok(rows.every(c => drive.samples.some(([lat,lng]) =>
+      69*Math.hypot(lat-c.lat,Math.cos(lat*Math.PI/180)*(lng-c.lng)) < .3)), id);
+    assert.equal(cityRoute('sf',id),'sf50');
+  }
+  assert.ok(!drives.sj89.samples.some(s=>near(s,38.694,-119.78)));
+  assert.ok(drives.sj120.samples.some(s=>near(s,37.9501,-119.1132)));
+  assert.ok(drives.sj120.samples.some(s=>near(s,37.8243,-120.283)));
 });
 
 test('reversing a drive keeps camera links, road samples and coverage cells aligned', () => {

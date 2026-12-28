@@ -22,8 +22,8 @@ test('each public view has a unique camera link and a matching Google Maps point
       assert.equal(new URL(c.url).hash, '#webcam_brownrice_' + c.resortIndex);
       assert.equal(c.embed, 'https://player.brownrice.com/embed/' + c.id);
     } else if (c.poster) {
-      assert.equal(c.id,'arnold');
-      assert.equal(new URL(c.url).hostname,'corcoranicon.com');
+      const hosts = {arnold:'corcoranicon.com', strawberry:'strawberrygeneral.com'};
+      assert.equal(new URL(c.url).hostname,hosts[c.id]);
       assert.equal(new URL(c.embed).pathname,'/embed/live_stream');
       assert.ok(new URL(c.embed).searchParams.has('channel'));
       assert.equal(c.photo,c.preview);
@@ -31,7 +31,7 @@ test('each public view has a unique camera link and a matching Google Maps point
       assert.equal(new URL(c.url).searchParams.get('search'), c.query);
       assert.equal(new URL(c.photo).pathname, '/map/Cctv/' + c.id);
     } else if (c.district) {
-      assert.match(c.district,/^d(3|4|10)$/);
+      assert.match(c.district,/^d(3|4|9|10)$/);
       assert.equal(c.url,c.photo);
       assert.equal(new URL(c.url).pathname, '/data/'+c.district+'/cctv/image/'+c.id+'/'+c.id+'.jpg');
     } else {
@@ -102,6 +102,13 @@ test('each mountain feed is a distinct camera and each road stream has a valid p
   assert.ok(catalog.every(c => !c.stream || !c.stream.includes('.stream.stream/')));
   for (const c of catalog.filter(c=>!c.embed && !c.stream)) {
     const alternative = nearby(c);
+    if (c.district === 'd9') {
+      // These remote stills have no video alternative within the 18-mile radius.
+      assert.equal(alternative,undefined);
+      assert.ok(catalog.filter(o=>o.stream || o.embed).every(o =>
+        69*Math.hypot(c.lat-o.lat,Math.cos(c.lat*Math.PI/180)*(c.lng-o.lng)) > 18));
+      continue;
+    }
     assert.ok(alternative?.stream || alternative?.embed);
     assert.notEqual(nearby(c,new Set([alternative.id]))?.id,alternative.id);
   }
