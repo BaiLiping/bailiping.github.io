@@ -1,5 +1,5 @@
 import { CLOUD, WATER, UNKNOWN, cellAt, corners, isSnow, isStale, latestClear,
-  recentDays, verifyIndex, worldview } from './snow-data.mjs';
+  recentDays, snowEnabled, snowLocation, verifyIndex, worldview } from './snow-data.mjs?v=6';
 
 const api = new URL('./api/snow/', import.meta.url);
 const $ = selector => document.querySelector(selector);
@@ -75,12 +75,8 @@ export function setupSnow(map, getCamera) {
   }
 
   function saveLocation() {
-    const next = new URL(location.href);
-    if (panel.hidden) next.searchParams.delete('snow');
-    else next.searchParams.set('snow', mode.value === 'week' ? 'latest' : dates.value);
-    if (panel.hidden || mode.value !== 'color') next.searchParams.delete('snowView');
-    else next.searchParams.set('snowView','color');
-    if (next.href !== location.href) history.replaceState(null,'',next);
+    const next = snowLocation(location.href, panel.hidden ? 'off' : mode.value, dates.value);
+    if (next !== location.href) history.replaceState(null,'',next);
   }
 
   function getGrid(day) {
@@ -165,7 +161,7 @@ export function setupSnow(map, getCamera) {
         const days = recentDays(index);
         $('#snow-range').textContent = days.length === 1 ? full(days[0].date) :
           short(days.at(-1).date)+' – '+full(days[0].date);
-        const expired = requested && requested !== 'latest' && !hasDay;
+        const expired = requested && requested !== 'latest' && snowEnabled(url) && !hasDay;
         $('#snow-warning').textContent = (expired ? 'Requested date unavailable. Showing latest. ' : '') +
           (isStale(index) ? 'Update overdue. Last observation '+full(index.latest)+'.' : '');
         $('#snow-options').hidden = false;
@@ -186,7 +182,7 @@ export function setupSnow(map, getCamera) {
     saveLocation();
   };
   mode.onchange = dates.onchange = render;
-  if (requested) enable();
+  if (snowEnabled(url)) enable();
   return {
     ready() {
       rendererReady = true;

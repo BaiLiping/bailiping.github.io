@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { cellAt, corners, isSnow, verifyIndex, recentDays, latestClear, isStale, worldview } from './snow-data.mjs';
+import { cellAt, corners, isSnow, verifyIndex, recentDays, latestClear, isStale, snowEnabled, snowLocation, worldview } from './snow-data.mjs';
 
 const directory = new URL('./api/snow/',import.meta.url);
 const index = JSON.parse(readFileSync(new URL('latest.json',directory),'utf8'));
@@ -53,4 +53,20 @@ test('the web map, image corners and camera lookup use the same Mercator grid', 
   assert.equal(cellAt(index,{lat:39.339039,lng:-120.347722}),134*768+256+107);
   assert.equal(cellAt(index,{lat:50,lng:-120}),-1);
   assert.ok(worldview('2026-12-27',true).includes('VIIRS_NOAA21_CorrectedReflectance_TrueColor'));
+});
+
+test('snow is on by default and toggle links keep camera and date choices', () => {
+  const base = 'https://bailiping.com/tools/traffic-camera/';
+  assert.ok(snowEnabled(new URL(base)));
+  assert.ok(snowEnabled(new URL(base+'?snow=latest')));
+  assert.equal(snowLocation(base+'?snow=latest','week'),base);
+  const airport = base+'#rno/7780';
+  const off = snowLocation(airport,'off');
+  assert.equal(off,base+'?snow=off#rno/7780');
+  assert.equal(snowEnabled(new URL(off)),false);
+  assert.equal(snowLocation(off,'week'),airport);
+  const color = snowLocation(airport,'color','2026-12-27');
+  assert.equal(color,base+'?snow=2026-12-27&snowView=color#rno/7780');
+  assert.equal(snowLocation(color,'day','2026-12-27'),base+'?snow=2026-12-27#rno/7780');
+  assert.equal(snowLocation(color,'week'),airport);
 });

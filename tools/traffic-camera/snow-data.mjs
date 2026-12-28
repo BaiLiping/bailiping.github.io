@@ -70,6 +70,20 @@ export function latestClear(grids) {
   return {values, ages};
 }
 
+// The clean page URL and existing camera bookmarks open with the weekly layer.
+export function snowEnabled(url) {
+  return url.searchParams.get('snow') !== 'off';
+}
+
+export function snowLocation(href, mode, date) {
+  const next = new URL(href);
+  if (mode === 'week') next.searchParams.delete('snow');
+  else next.searchParams.set('snow', mode === 'off' ? 'off' : date);
+  if (mode === 'color') next.searchParams.set('snowView','color');
+  else next.searchParams.delete('snowView');
+  return next.href;
+}
+
 export function worldview(day, trueColor = false) {
   const product = trueColor ? 'CorrectedReflectance_TrueColor' : 'NDSI_Snow_Cover';
   const layers = 'VIIRS_NOAA21_' + product + (trueColor ? '' : ',VIIRS_NOAA21_CorrectedReflectance_TrueColor');

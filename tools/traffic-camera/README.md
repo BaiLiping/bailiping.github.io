@@ -34,7 +34,7 @@ The colored overlay uses [USGS 3DEP](https://apps.nationalmap.gov/viewer/) one-a
 
 ## Satellite snow
 
-Use **Snow** beside the terrain controls or [open the latest seven-day view](https://bailiping.com/tools/traffic-camera/?snow=latest). Snow starts off on the main page. The 3D model stays interactive and its elevation measurements stay unchanged. Dates refer to UTC observation days.
+The [main page](https://bailiping.com/tools/traffic-camera/) opens with the latest seven-day snow layer. Use **Snow** to hide or restore it. A [snow-off link](https://bailiping.com/tools/traffic-camera/?snow=off) preserves an explicit choice to hide the layer. The 3D model stays interactive and its elevation measurements stay unchanged. Dates refer to UTC observation days.
 
 - **7-day snow** chooses the most recent clear land observation at each pixel in the seven days ending on the latest usable date. It keeps clear ground readings, even if an earlier day showed snow. The date beside the selected camera identifies the reading at that location.
 - **Daily snow** displays one NOAA-21 VIIRS Normalized Difference Snow Index (NDSI) snow product. White means the sensor detected snow. Purple means clouds or unavailable data. The sensor measures an area around the pin. The displayed grid spacing is about 475 m near Tahoe. Neither the index nor the color describes snow depth, pavement conditions or traction requirements.

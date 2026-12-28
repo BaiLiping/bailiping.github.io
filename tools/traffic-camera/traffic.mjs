@@ -161,6 +161,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=5').then(({createScene}) => {
+import('./scene.mjs?v=6').then(({createScene}) => {
   scene = createScene({select: choose, heights, state: {rows: matches, camera: current}, unavailable});
 }).catch(unavailable);
