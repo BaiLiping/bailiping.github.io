@@ -422,6 +422,15 @@ footer nav {color: var(--accent)}
 .key-line .gap-key::before {background:#db2539}
 .key-line .unknown-key::before {background:#69727c}
 #drive-reading:not(:empty) {display:block; font-weight:600; margin-top:7px}
+#near-camera {margin-top:5px; font-size:12px; color:var(--accent); font-weight:650; text-align:left; text-decoration:underline; text-underline-offset:2px}
+#scene-pins.route-pins .pin {width:23px; height:30px}
+#scene-pins.route-pins .active {width:27px; height:35px}
+#scene-pins.route-pins .bundle {width:25px; height:25px}
+#scene-pins.route-pins .bundle span {font-size:12px; border-width:1.5px}
+#scene-pins.route-pins .active b {font-size:11px; height:18px; min-width:18px; right:-8px; top:-5px}
+.video-only {display:grid; place-items:center; background:#16382e; color:white; font:600 15px/1.4 var(--sans)}
+#photo.video-only::after {content:"▶  Play live video"; border:1px solid #ffffff99; border-radius:8px; padding:10px 15px}
+.thumb.video-only::after {content:"▶  Video"; font-size:12px}
 #coverage p {margin:5px 0 0; color:#475e59; font-size:12px}
 #coverage a {font-weight:600; color:var(--accent)}
 #coverage a:hover {text-decoration:underline}

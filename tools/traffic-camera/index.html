@@ -28,8 +28,8 @@
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
-  <link rel="stylesheet" href="./traffic.css?v=16">
-  <script type="module" src="./traffic.mjs?v=16"></script>
+  <link rel="stylesheet" href="./traffic.css?v=17">
+  <script type="module" src="./traffic.mjs?v=17"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -139,6 +139,7 @@
             <span class="pass-actions">
               <span id="pass-zoom"></span>
               <button type="button" id="approach-camera" data-camera></button>
+              <button type="button" id="lee-camera" data-camera="leevining" hidden>Lee Vining camera</button>
             </span>
           </div>
         </div>
@@ -191,7 +192,7 @@
           <div class="coverage-actions">
             <select id="gap" aria-label="Zoom to a possible dead zone"></select>
             <button type="button" id="trip-fit">Full route</button>
-            <label><input id="trip-pins" type="checkbox">Cameras</label>
+            <label><input id="trip-pins" type="checkbox" checked>Cameras <span id="trip-count"></span></label>
             <label><input id="trip-sites" type="checkbox"><i class="site-symbol"></i>Cell sites <span id="site-count"></span></label>
           </div>
           <div class="drive-scale">
@@ -209,6 +210,7 @@
             <span class="unknown-key">Incomplete data</span>
           </div>
           <output id="drive-reading" for="drive-mile gap" aria-live="polite"></output>
+          <button type="button" id="near-camera" data-camera hidden></button>
           <p>Red areas show possible in-vehicle 4G/5G gaps shared by AT&amp;T, T-Mobile and Verizon. Estimates cover roughly 1 km cells. Voice may still work.</p>
           <p id="site-note" hidden>Purple dots show public cellular license locations within 5 miles of the route. The list is incomplete and activity is unverified. <a href="https://www.arcgis.com/home/item.html?id=d539610631d04778a6322ce07790c465">FCC/HIFLD sites</a></p>
           <p class="drive-sources"><a href="https://broadbandmap.fcc.gov/data-download">FCC coverage data</a> · <a href="https://www.arcgis.com/home/item.html?id=84cb5f340ab94f428d537cfbdca20746">June 2026 via Esri</a> · <a href="https://help.bdc.fcc.gov/hc/en-us/articles/6047425308187-Formatting-Mobile-Broadband-Availability-Coverage-Maps">FCC methods</a> · <a href="https://project-osrm.org/">OSRM</a> / <a href="https://www.openstreetmap.org/copyright">OSM</a></p>

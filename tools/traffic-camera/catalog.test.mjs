@@ -6,7 +6,8 @@ test('each public view has a unique camera link and a matching Google Maps point
   assert.equal(new Set(catalog.map(c => c.id)).size, catalog.length);
   assert.equal(new Set(catalog.map(c => c.url)).size, catalog.length);
   const fields = ['id','lat','lng','name','road','area','provider','query','url','photo',
-    'stream','preview','embed','groups','google','search','feet','resortIndex','district','poster'];
+    'stream','preview','embed','groups','google','search','feet','resortIndex','district','poster',
+    'videoOnly','approach'];
   for (const c of catalog) {
     assert.ok(Object.keys(c).every(key => fields.includes(key)));
     assert.ok(c.lat > 37 && c.lat < 40 && c.lng > -123 && c.lng < -119);
@@ -18,7 +19,14 @@ test('each public view has a unique camera link and a matching Google Maps point
       assert.equal(new URL(url).protocol, 'https:');
     }
     assert.ok(Number.isFinite(c.feet) && c.feet >= -50 && c.feet < 12000);
-    if (c.provider === 'Roundshot') {
+    if (c.videoOnly) {
+      assert.equal(c.photo,undefined);
+      assert.ok(c.embed || c.stream);
+    }
+    if (c.id==='leevining') {
+      assert.equal(c.url,'https://murpheysyosemite.com/live-webcam');
+      assert.equal(new URL(c.embed).hostname,'rtsp.me');
+    } else if (c.provider === 'Roundshot') {
       assert.equal(c.photo,c.url+'structure.json');
       assert.equal(new URL(c.url).hostname,'palisadestahoe.roundshot.com');
     } else if (c.provider === 'Palisades Tahoe') {
@@ -131,7 +139,8 @@ test('each mountain feed is a distinct camera and each road stream has a valid p
   assert.ok(catalog.every(c => !c.stream || !c.stream.includes('.stream.stream/')));
   for (const c of catalog.filter(c=>!c.embed && !c.stream)) {
     const alternative = nearby(c);
-    if (c.district === 'd9') {
+    if (c.id==='us395conwaysummit') assert.equal(alternative?.id,'leevining');
+    if (c.district === 'd9' && c.id!=='us395conwaysummit') {
       // These remote stills have no video alternative within the 18-mile radius.
       assert.equal(alternative,undefined);
       assert.ok(catalog.filter(o=>o.stream || o.embed).every(o =>

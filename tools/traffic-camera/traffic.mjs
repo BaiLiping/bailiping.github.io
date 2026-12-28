@@ -1,10 +1,10 @@
-import { catalog, filters, results, cameraHash } from './catalog.mjs?v=16';
-import { showCamera } from './player.mjs?v=16';
+import { catalog, filters, results, cameraHash } from './catalog.mjs?v=17';
+import { showCamera } from './player.mjs?v=17';
 import { elevation } from './elevation.mjs?v=16';
 import { resorts } from './resorts.mjs';
-import { loadPhoto, isPanorama } from './photos.mjs';
+import { loadPhoto, isPanorama } from './photos.mjs?v=17';
 import { drives } from './drives.mjs?v=15';
-import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=16';
+import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=17';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
@@ -52,13 +52,19 @@ const buttons = new Map(catalog.map(c => {
   button.dataset.id = c.id;
   button.querySelector('strong').textContent = c.name;
   button.querySelector('small').textContent = c.resortIndex ? c.area :
-    c.road + ' · ' + c.area + (c.district || (c.preview && !c.embed) ? ' · Image' : !c.stream && !c.embed ? ' · Source only' : '');
+    c.road + ' · ' + c.area + (c.approach ? ' · Nearby' : '') +
+    (c.district || (c.preview && !c.embed) ? ' · Image' : !c.stream && !c.embed ? ' · Source only' : '');
   const img = button.querySelector('img');
+  button.onclick = () => choose(c);
+  if (c.videoOnly) {
+    img.parentNode.classList.add('video-only');
+    img.remove();
+    return [c,button];
+  }
   if (c.poster) img.parentNode.classList.add('poster');
   thumbs.set(img,c);
   img.onerror = () => { img.hidden = true; };
   img.onload = () => { img.hidden = false; };
-  button.onclick = () => choose(c);
   return [c, button];
 }));
 
@@ -77,7 +83,8 @@ function choose(camera, reset = false, track) {
   if (!camera) return;
   buttons.get(camera).hidden = true;
   $('#name').textContent = camera.name;
-  $('#road').textContent = camera.resortIndex ? camera.area : camera.road;
+  $('#road').textContent = camera.resortIndex ? camera.area :
+    camera.road + (camera.approach ? ' · Nearby street' : '');
   $('#source').textContent = camera.resortIndex && !isPanorama(camera) ? 'Resort cams' : camera.provider;
   $('#source').href = camera.url;
   $('#google').href = camera.google;
@@ -218,6 +225,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=16').then(({createScene}) => {
+import('./scene.mjs?v=17').then(({createScene}) => {
   scene = createScene({select: choose, heights, trip, state: sceneState(), unavailable});
 }).catch(unavailable);

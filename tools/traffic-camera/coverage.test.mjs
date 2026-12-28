@@ -4,7 +4,8 @@ import { drives, cellSites } from './drives.mjs';
 import { results, cameraHash, filters } from './catalog.mjs';
 import { selectProfile } from './relief.mjs';
 import { routeFeatures, sectionAt, siteFeatures, endpointFeatures, colors, gapFeatures,
-  reverseDrive, cityRoute, driveLabels, passIndex, approachFor, baseRoute, routeFor } from './coverage.mjs';
+  reverseDrive, cityRoute, driveLabels, passIndex, approachFor, baseRoute, routeFor,
+  nearestCamera } from './coverage.mjs';
 import { readFileSync } from 'node:fs';
 import { cellAt } from './snow-data.mjs';
 import { profiles } from './profiles.mjs';
@@ -244,6 +245,23 @@ test('colored road sections meet and each mile selects the corresponding segment
       }
     }
     assert.equal(sectionAt(drive,drive.samples.length-1),drive.sections.at(-1));
+  }
+});
+
+test('all route camera shortcuts follow the selected road and direction', () => {
+  for (const drive of Object.values(drives)) {
+    const rows=results(drive.id);
+    const reversed=reverseDrive(drive);
+    assert.equal(rows.some(c=>c.id==='leevining'),baseRoute(drive.id)==='sj120');
+    for (const [a,b,status] of drive.sections) {
+      if (status!=='gap') continue;
+      const midpoint=(a+b)/2;
+      const first=nearestCamera(drive,midpoint);
+      const back=nearestCamera(reversed,drive.samples.length-1-midpoint);
+      assert.ok(rows.some(c=>c.id===first.camera.id));
+      assert.equal(first.camera.id,back.camera.id,drive.id);
+      assert.ok(Math.abs(first.miles+back.miles)<1e-6,drive.id);
+    }
   }
 });
 

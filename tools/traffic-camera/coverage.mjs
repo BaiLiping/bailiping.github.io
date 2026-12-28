@@ -1,5 +1,6 @@
 import { cellSites, drives } from './drives.mjs?v=15';
 import { gapCells } from './gap-cells.mjs?v=15';
+import { results } from './catalog.mjs?v=17';
 
 export const colors = {covered: '#006dba', gap: '#db2539', unknown: '#69727c'};
 const labels = {covered: 'Some coverage', gap: 'Possible dead zone', unknown: 'Incomplete data'};
@@ -53,6 +54,23 @@ export function routeFor(base, approach) {
 export function passIndex(drive, [lng,lat]) {
   const distance = ([y,x]) => (y-lat)**2 + ((x-lng)*Math.cos(lat*Math.PI/180))**2;
   return drive.samples.reduce((best,p,i) => distance(p) < distance(drive.samples[best]) ? i : best, 0);
+}
+
+// Use distance along the drive so nearby switchbacks and roads across a
+// canyon do not incorrectly win over a camera on the selected highway.
+const stations = new WeakMap();
+export function nearestCamera(drive,index) {
+  if (!stations.has(drive)) {
+    // Keep ties between views at one interchange stable in either direction.
+    const cameras = results(drive.id)
+      .filter(c=>c.stream || c.embed || c.preview || c.district)
+      .map(camera=>({camera,at:passIndex(drive,[camera.lng,camera.lat])}));
+    stations.set(drive,cameras);
+  }
+  const nearest = stations.get(drive).reduce((best,item)=>
+    !best || Math.abs(item.at-index)<Math.abs(best.at-index) ? item : best, null);
+  if (!nearest) return;
+  return {camera:nearest.camera, miles:mile(drive,nearest.at-index)};
 }
 
 // Reverse the display order of the same surveyed corridor. The published
@@ -129,6 +147,7 @@ export function routeControls(changeRoute, focus) {
   const bay = $('#bay');
   const slider = $('#drive-mile'), pointer = $('#drive-pointer'), reading = $('#drive-reading');
   const sites = $('#trip-sites');
+  const nearby = $('#near-camera');
   const zoom = $('#gap-zoom'), badge = $('#gap-focus'), toggle = $('#gap-toggle');
   let current, selected = 0;
   crossing.onchange = () => changeRoute(routeFor(current.id.slice(0,2)+crossing.value,approachFor(current.id)));
@@ -139,6 +158,7 @@ export function routeControls(changeRoute, focus) {
 
   function clearGap() {
     selected = 0;
+    nearby.hidden = true;
     zoom.textContent = 'Zoom to gap';
     badge.hidden = true;
     if (current && location.hash.startsWith('#'+current.id+'/gap/'))
@@ -194,7 +214,7 @@ export function routeControls(changeRoute, focus) {
     const info = seasonal[base];
     $('#seasonal').hidden = !info;
     if (!info) return;
-    $('#park-links').hidden = base !== 'sj120';
+    $('#park-links').hidden = $('#lee-camera').hidden = base !== 'sj120';
     $('#approach-camera').dataset.camera = info.camera;
     $('#approach-camera').textContent = info.label;
     $('#road-reports').replaceChildren(...info.passes.map(({road}) => {
@@ -224,6 +244,7 @@ export function routeControls(changeRoute, focus) {
     $('#trip-title').textContent = drive.start + ' → ' + drive.end;
     $('#drive-length').textContent = Math.round(drive.miles)+' mi';
     $('#site-count').textContent = '(' + siteFeatures(drive).features.length + ')';
+    $('#trip-count').textContent = '('+results(drive.id).length+')';
     slider.setAttribute('aria-label','Explore mobile coverage from '+drive.start);
     slider.max = drive.samples.length-1;
     const stops = [], options = [];
@@ -261,6 +282,17 @@ export function routeControls(changeRoute, focus) {
       reading.textContent = 'CR J2 · '+position+' · '+count+' possible dead zones'+uncertain;
     } else reading.textContent = position+' · '+text;
     slider.setAttribute('aria-valuetext',bounds ? mile(current,index).toFixed(1)+' mi from '+current.start+' · '+text : reading.textContent);
+    const closest = wholeGap && nearestCamera(current,(start+end)/2);
+    nearby.hidden = !closest;
+    if (closest) {
+      const {camera,miles} = closest;
+      const offset = Math.abs(miles) < .05 ? 'near the midpoint' :
+        '≈ '+Math.abs(miles).toFixed(1)+' mi '+(miles>0 ? 'ahead' : 'back');
+      nearby.dataset.camera = camera.id;
+      const location = camera.road+' · '+camera.name+(camera.approach ? ' (nearby street)' : '');
+      nearby.textContent = 'Nearest listed camera · '+location+' · '+offset;
+      nearby.title = camera.road+' · '+camera.area+' · Approximate distance from the middle of this gap';
+    }
     focus({index, start:first, end:last, zoom, approach:Boolean(bounds)});
   }
 

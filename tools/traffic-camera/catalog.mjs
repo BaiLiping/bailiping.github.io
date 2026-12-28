@@ -1,5 +1,5 @@
 import { cameras } from './cameras.mjs?v=2';
-import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=15';
+import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=17';
 import { resorts, resortCameras, resortOf } from './resorts.mjs';
 
 export const filters = ['all', 'valley', 'rno', 'truckee', 'tahoe', 'ca', ...Object.keys(resorts), ...Object.keys(driveOrder)];
@@ -21,7 +21,7 @@ function links(camera) {
       photo: preview,
     };
   }
-  if (preview && camera.provider) {
+  if ((preview || camera.videoOnly) && camera.provider) {
     return {provider: camera.provider, url: camera.url, photo: preview};
   }
   if (embed) {
@@ -37,7 +37,7 @@ function links(camera) {
   return {
     provider: 'Caltrans',
     url: stream ? base + '/vm/loc/' + district + '/' + id + '.htm' : photo,
-    photo,
+    photo: camera.videoOnly ? undefined : photo,
   };
 }
 

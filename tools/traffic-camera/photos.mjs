@@ -13,6 +13,7 @@ export async function loadPhoto(img,camera) {
   loads.set(img,token);
   const parent=img.parentElement;
   parent.removeAttribute('data-captured');
+  if (camera.videoOnly) return;
   const src=new URL(camera.photo);
   if (!isPanorama(camera)) {
     if (!camera.poster) src.searchParams.set('t',Math.floor(Date.now()/60000));

@@ -1,5 +1,5 @@
-import { nearby } from './catalog.mjs?v=16';
-import { isPanorama, loadPhoto } from './photos.mjs';
+import { nearby } from './catalog.mjs?v=17';
+import { isPanorama, loadPhoto } from './photos.mjs?v=17';
 
 const photo = document.querySelector('#photo');
 const preview = document.querySelector('#preview');
@@ -77,7 +77,10 @@ export function showCamera(c) {
   stop();
   if (!c) return;
   photo.classList.toggle('poster', Boolean(c.poster));
-  photo.href = isPanorama(c) ? c.url : c.photo;
+  photo.classList.toggle('video-only', Boolean(c.videoOnly));
+  photo.href = isPanorama(c) || c.videoOnly ? c.url : c.photo;
+  photo.setAttribute('aria-label',c.videoOnly ? 'Play live camera' : isPanorama(c) ? 'Open panorama' : 'Open full camera image');
+  preview.hidden = Boolean(c.videoOnly);
   preview.alt = c.road + ' at ' + c.name;
   preview.removeAttribute('src');
   preview.classList.remove('narrow');
@@ -101,7 +104,7 @@ async function start(retry = false) {
   const session = {};
   playback = session;
   streamFailed = false;
-  watchLabel('Back to image', 'stop');
+  watchLabel(c.videoOnly ? 'Close video' : 'Back to image', 'stop');
   if (c.embed) {
     const frame = document.createElement('iframe');
     frame.title = c.name + ' · ' + c.provider;
@@ -129,7 +132,7 @@ async function start(retry = false) {
       // during the short delay between attempts.
       const pending = {};
       playback = pending;
-      watchLabel('Back to image', 'stop');
+      watchLabel(c.videoOnly ? 'Close video' : 'Back to image', 'stop');
       status('Reconnecting…');
       pending.timer = setTimeout(() => {
         if (playback === pending) start(true);
@@ -193,6 +196,11 @@ async function start(retry = false) {
   }
 }
 
+photo.addEventListener('click', event => {
+  if (!current?.videoOnly || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  watch.click();
+});
 watch.addEventListener('click', event => {
   if (!current || (!current.stream && !current.embed) ||
       event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
