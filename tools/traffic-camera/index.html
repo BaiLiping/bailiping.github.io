@@ -23,9 +23,9 @@
   <link rel="preload" href="/assets/fonts/source-serif-4-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/leaflet.css">
-  <link rel="stylesheet" href="./traffic.css?v=2">
+  <link rel="stylesheet" href="./traffic.css?v=3">
   <script defer src="./vendor/leaflet.js"></script>
-  <script type="module" src="./traffic.mjs?v=2"></script>
+  <script type="module" src="./traffic.mjs?v=3"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -58,11 +58,17 @@
     </div>
     <noscript>Enable JavaScript for the map and live camera list. The road reports and camera directories are also available on this page.</noscript>
     <div class="toolbar">
-      <label class="search">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
-        <input id="search" aria-label="Search road or camera" type="search" placeholder="Search road or camera" autocomplete="off" spellcheck="false">
-        <output id="count" for="search" aria-live="polite"></output>
-      </label>
+      <div class="map-tools">
+        <div class="map-tabs" role="tablist" aria-label="Map view">
+          <button type="button" role="tab" id="view-2d" aria-controls="map" aria-selected="true">2D</button>
+          <button type="button" role="tab" id="view-3d" aria-controls="scene" aria-selected="false" tabindex="-1">3D</button>
+        </div>
+        <label class="search">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+          <input id="search" aria-label="Search road or camera" type="search" placeholder="Search road or camera" autocomplete="off" spellcheck="false">
+          <output id="count" for="search" aria-live="polite"></output>
+        </label>
+      </div>
       <div class="filters" role="group" aria-label="Filter cameras">
         <button data-filter="all" aria-pressed="true">All cameras</button>
         <button data-filter="valley" aria-pressed="false">Carson Valley</button>
@@ -75,12 +81,41 @@
     <section class="workspace" aria-label="Explore traffic cameras">
       <div class="map-column">
         <div class="map-frame">
-          <div id="map" aria-label="Camera map. Select a camera or zoom in on a numbered group." role="region"></div>
+          <div id="map" aria-label="Camera map. Select a camera or zoom in on a numbered group." role="tabpanel" aria-labelledby="view-2d"></div>
+          <div id="scene" role="tabpanel" aria-labelledby="view-3d" hidden>
+            <div id="landscape"></div>
+            <div id="scene-pins" role="group" aria-label="Cameras in the 3D view"></div>
+            <div class="scene-tools" role="group" aria-label="3D camera controls">
+              <button id="scene-fit" title="Reset 3D view" aria-label="Reset 3D view"><svg aria-hidden="true"><use href="#fit"/></svg></button>
+              <button id="scene-focus" title="Zoom to selected camera" aria-label="Zoom to selected camera">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg>
+              </button>
+              <button id="scene-pins-toggle" title="Show camera pins" aria-label="Show camera pins" aria-pressed="true">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>
+              </button>
+            </div>
+            <div id="scene-loading" role="status">Loading 3D terrain…</div>
+          </div>
+          <div id="view-message" role="status" hidden></div>
           <div id="routes" role="group" aria-label="Route to Reno–Tahoe International Airport" hidden>
             <button data-route="rno" aria-pressed="true">From Carson Valley</button>
             <button data-route="truckee" aria-pressed="false">From Truckee</button>
           </div>
           <div id="map-warning" role="status" hidden>Map unavailable. Choose a camera from the list.</div>
+        </div>
+        <div id="scene-controls" role="group" aria-label="Terrain controls" hidden>
+          <div class="rotation">
+            <button type="button" id="turn-left" aria-label="Rotate left" title="Rotate left">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2.2 8"/></svg>
+            </button>
+            <button type="button" id="turn-right" aria-label="Rotate right" title="Rotate right">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4v6h-6m6 0a9 9 0 1 0-2.2 8"/></svg>
+            </button>
+          </div>
+          <label class="tilt">Tilt <input type="range" min="0" max="78" value="65" step="1" id="tilt"><output id="tilt-value" for="tilt">65°</output></label>
+          <label class="stretch">Height <select id="stretch" aria-label="Terrain height multiplier" title="1× is true scale. The displayed elevations stay the same.">
+            <option value="1">1×</option><option value="1.5">1.5×</option><option value="2" selected>2×</option><option value="3">3×</option>
+          </select></label>
         </div>
         <section id="terrain" aria-label="Elevation and route profile">
           <div class="elevation-bar">
@@ -111,7 +146,7 @@
             </div>
             <div class="endpoints"><span id="from"></span><span id="to"></span></div>
           </div>
-          <div class="credits">Circles count cameras · Terrain estimates by <a href="https://apps.nationalmap.gov/viewer/">USGS 3DEP</a><span id="routing-credit" hidden> · <a href="https://project-osrm.org/">OSRM</a> / <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span></div>
+          <div class="credits">Circles count cameras · Terrain estimates by <a href="https://apps.nationalmap.gov/viewer/">USGS 3DEP</a><span class="scene-credit"> · Historical aerial imagery</span><span id="routing-credit" hidden> · <a href="https://project-osrm.org/">OSRM</a> / <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span></div>
         </section>
       </div>
       <div class="panel">

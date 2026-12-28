@@ -1,7 +1,8 @@
 import { catalog, filters, results, cameraHash } from './catalog.mjs?v=2';
-import { cameraMap } from './map.mjs?v=2';
+import { cameraMap } from './map.mjs?v=3';
 import { showCamera } from './player.mjs?v=2';
-import { elevation } from './elevation.mjs';
+import { elevation } from './elevation.mjs?v=3';
+import { setupViews } from './views.mjs';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
@@ -10,6 +11,7 @@ const conditions = $('#conditions');
 const routes = $('#routes');
 const map = cameraMap(choose);
 const heights = elevation(map);
+const views = setupViews(choose, heights, map);
 let current, matches = [], filter = 'all';
 
 // Fetch thumbnails only for the visible part of the list.
@@ -55,6 +57,7 @@ function choose(camera, reset = false) {
   showCamera(camera);
   map.update(matches, camera, filter === 'rno' || filter === 'truckee', reset);
   heights.select(camera, filter, reset);
+  views.update(matches, camera, filter, reset);
   const hash = cameraHash(filter, camera);
   if (hash !== location.hash) history.replaceState(null, '', location.pathname + location.search + hash);
   if (!camera) return;
@@ -143,3 +146,4 @@ document.addEventListener('keydown', event => {
   }
 });
 load();
+views.start();

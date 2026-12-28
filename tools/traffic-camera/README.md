@@ -13,6 +13,16 @@ The December 27, 2026 catalog includes 106 [Nevada 511](https://www.nvroads.com/
 
 Edit the public records in `cameras.mjs`. Region groups can overlap. Use `#rno` and `#truckee` for the airport lists, or append a camera ID such as `#rno/7780` to select a view. Use `#heavenly` for the resort. The default has no fragment. Run `node --test tools/traffic-camera/*.test.mjs` from the site root. Serve the repository over HTTP to check the map, playback and fallback links.
 
+## 3D terrain
+
+[Open 3D](https://bailiping.com/tools/traffic-camera/?view=3d) uses MapLibre GL JS. The normal link opens in 2D and loads no 3D tiles or WebGL code. The tabs share camera selection, the player, filters and the profile cursor. The URL can combine the view and a bookmark, such as `?view=3d#heavenly` or `?view=3d#rno/7780`.
+
+Drag to pan and use the wheel or pinch to zoom. Right-drag or use two fingers to turn and tilt. The arrows and tilt slider also control the viewpoint. The crosshair zooms to the selected camera. The camera button hides pins, the corner brackets reset the view and the four arrows open full screen.
+
+The view starts with 2× height for legibility. Choose 1× for true proportions. This multiplier never changes the reported elevations. The ground surface comes from the same USGS 3DEP source grid as the profiles. [USGS and USDA aerial imagery](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer) is historical. Labels, water, roads and building footprints come from [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Buildings appear at street zoom where data is available. Heights may be estimates. The terrain does not model road decks or current snow cover.
+
+The local `dem/` pyramid contains 256 px XYZ tiles, zoom levels 6–11, encoded in Terrarium RGB with whole-meter heights. Source pixels are bilinearly sampled and averaged over each output footprint. The most detailed tiles sample about every 59 m at Tahoe. The tiles cover the camera region and its surroundings. Data outside the local region can appear flat. To regenerate from the eight 1 arc-second GeoTIFFs listed below, install NumPy, SciPy and rasterio and run `python3 tools/traffic-camera/build-dem.py /path/to/tiles`. Keep the original file names such as `USGS_1_n39w120.tif`.
+
 ## Elevation and route data
 
 The colored overlay uses [USGS 3DEP](https://apps.nationalmap.gov/viewer/) one-arc-second elevation models accessed on December 27, 2026. The eight public tiles cover 38–40° N and 122–118° W. Their names follow the [USGS tile directory](https://prd-tnm.s3.amazonaws.com/index.html?prefix=StagedProducts/Elevation/1/TIFF/current/) pattern from `n39w119` to `n40w122`. The unprojected grid supplies approximate ground heights, not road deck, snow or lift heights.
@@ -28,4 +38,4 @@ A valid page can show a provider outage. Verify that the player clock advances. 
 
 ## Libraries
 
-Local distributions come from Leaflet 1.9.4 and hls.js 1.7.5 (light build). The latter loads on demand for browsers without native HLS. The files under `vendor/` include their licenses. The distributable files omit source map references and trailing whitespace.
+Local distributions come from Leaflet 1.9.4 and hls.js 1.7.5 (light build). The latter loads on demand for browsers without native HLS. The 3D tab uses the browser module, worker and stylesheet from [MapLibre GL JS 6.23.1](https://github.com/maplibre/maplibre-gl-js/releases/tag/v6.23.1). The files under `vendor/` include their licenses. The distributable files omit source map references and trailing whitespace.

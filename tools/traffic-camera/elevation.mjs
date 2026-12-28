@@ -14,6 +14,7 @@ export function elevation(controller) {
   const slider = $('#trace');
   const panel = $('#profile');
   const toggle = $('#profile-toggle');
+  let notifyProfile = () => {};
   let terrain, camera, metric = false, profile, point, route, low, high;
 
   const value = feet => Math.round(feet * (metric ? .3048 : 1)).toLocaleString('en-US');
@@ -91,6 +92,7 @@ export function elevation(controller) {
     $('#sample').style.top = pct((high-feet)/(high-low));
     point.setLatLng([lat,lng]);
     probe(feet, 'Profile');
+    notifyProfile();
   }
 
   function drawProfile(reset) {
@@ -141,11 +143,19 @@ export function elevation(controller) {
       route.remove();
       point.remove();
       controller.profile(null);
+      notifyProfile();
       showHeight();
     } else drawProfile(true);
   };
 
   return {
+    get path() { return panel.hidden ? null : profile?.samples; },
+    get position() { return this.path?.[Number(slider.value)]; },
+    onProfile(fn) { notifyProfile = fn; },
+    probe(latlng) {
+      if (!latlng) showHeight();
+      else if (terrain) probe(terrain.at(latlng), 'Map');
+    },
     select(c, filter, reset) {
       camera = c;
       showHeight();

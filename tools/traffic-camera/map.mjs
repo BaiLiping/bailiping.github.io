@@ -1,6 +1,6 @@
 import { groupPoints } from './catalog.mjs';
 
-const pin = '<svg aria-hidden="true" viewBox="0 0 34 44"><path d="M17 42C12.8 35 1.5 24.9 1.5 17a15.5 15.5 0 0 1 31 0C32.5 24.9 21.2 35 17 42Z" stroke="white" stroke-width="2" fill="currentColor"/><path fill="white" fill-rule="evenodd" d="M8 13h4l2-2.5h6l2 2.5h4v11H8Zm9 1.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"/></svg>';
+export const pin = '<svg aria-hidden="true" viewBox="0 0 34 44"><path d="M17 42C12.8 35 1.5 24.9 1.5 17a15.5 15.5 0 0 1 31 0C32.5 24.9 21.2 35 17 42Z" stroke="white" stroke-width="2" fill="currentColor"/><path fill="white" fill-rule="evenodd" d="M8 13h4l2-2.5h6l2 2.5h4v11H8Zm9 1.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"/></svg>';
 const coords = camera => [camera.lat, camera.lng];
 const airport = [39.50593, -119.77972];
 
@@ -23,7 +23,12 @@ export function cameraMap(select) {
   });
   tiles.on('load', () => {
     warning.hidden = !!document.querySelector('#map img.leaflet-tile-loaded');
-  }).addTo(map);
+  });
+  function setVisible(visible) {
+    if (visible) tiles.addTo(map);
+    else tiles.remove();
+  }
+  setVisible(new URL(location.href).searchParams.get('view') !== '3d');
 
   let rows = [], active, route = false, profileBounds;
   const markers = L.layerGroup().addTo(map);
@@ -139,7 +144,7 @@ export function cameraMap(select) {
     fit();
   });
   resize.observe(map.getContainer());
-  return {update, map, profile(points) {
+  return {update, map, setVisible, profile(points) {
     profileBounds = points;
     fit();
   }};
