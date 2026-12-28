@@ -1,4 +1,5 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
+import { setupSnow } from './snow.mjs';
 import { sceneStyle, emptyLine } from './scene-style.mjs';
 import { groupPoints, catalog } from './catalog.mjs?v=2';
 
@@ -139,6 +140,7 @@ export function createScene({select, heights, state, unavailable}) {
   map.addControl(navigation, 'top-left');
   map.addControl(new FullscreenControl({container: $('.map-column')}), 'top-right');
   const pins = cameraPins(map, select);
+  const snow = setupSnow(map, () => state.camera);
   const surface = map.getCanvas();
   surface.setAttribute('aria-label','3D terrain. Drag to pan, right-drag to rotate and tilt, scroll to zoom.');
   surface.addEventListener('webglcontextlost', unavailable, {once: true});
@@ -200,6 +202,7 @@ export function createScene({select, heights, state, unavailable}) {
   }
   function update(next, resetView) {
     state = next;
+    snow.update();
     pins.close();
     $('#scene-focus').disabled = !state.camera;
     if (!ready) return;
@@ -229,6 +232,7 @@ export function createScene({select, heights, state, unavailable}) {
   map.on('load', () => {
     ready = true;
     loading.hidden = true;
+    snow.ready();
     if (map.getTerrain().exaggeration !== Number(stretch.value)) stretch.onchange();
     shade();
     if (!heights.path && state.camera === state.rows[0] && state.rows.length < catalog.length) reset();
@@ -262,6 +266,7 @@ export function createScene({select, heights, state, unavailable}) {
       heights.onProfile(() => {});
       $('#shade').removeEventListener('change', shade);
       resize.disconnect();
+      snow.destroy();
       pins.destroy();
       surface.removeEventListener('webglcontextlost',unavailable);
       map.remove();

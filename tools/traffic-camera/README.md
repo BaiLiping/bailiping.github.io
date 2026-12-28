@@ -19,7 +19,7 @@ MapLibre GL JS renders the terrain. The camera directory, player and profile cha
 
 Drag to pan and use the wheel or pinch to zoom. Right-drag or use two fingers to turn and tilt. The arrows and tilt slider also control the viewpoint. The crosshair zooms to the selected camera. The camera button hides pins, the corner brackets reset the view and the four arrows open full screen.
 
-The view starts with 2× height for legibility. Choose 1× for true proportions. This multiplier never changes the reported elevations. The ground surface comes from the same USGS 3DEP source grid as the profiles. [USGS and USDA aerial imagery](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer) is historical. Labels, water, roads and building footprints come from [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Buildings appear at street zoom where data is available. Heights may be estimates. The terrain does not model road decks or current snow cover.
+The view starts with 2× height for legibility. Choose 1× for true proportions. This multiplier never changes the reported elevations. The ground surface comes from the same USGS 3DEP source grid as the profiles. [USGS and USDA aerial imagery](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer) is historical. Labels, water, roads and building footprints come from [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Buildings appear at street zoom where data is available. Heights may be estimates. The terrain represents ground height. Satellite observations provide a separate snow layer.
 
 The local `dem/` pyramid contains 256 px XYZ tiles, zoom levels 6–11, encoded in Terrarium RGB with whole-meter heights. Source pixels are bilinearly sampled and averaged over each output footprint. The most detailed tiles sample about every 59 m at Tahoe. The tiles cover the camera region and its surroundings. Data outside the local region can appear flat. To regenerate from the eight 1 arc-second GeoTIFFs listed below, install NumPy, SciPy and rasterio and run `python3 tools/traffic-camera/build-dem.py /path/to/tiles`. Keep the original file names such as `USGS_1_n39w120.tif`.
 
@@ -30,7 +30,25 @@ The colored overlay uses [USGS 3DEP](https://apps.nationalmap.gov/viewer/) one-a
 - Camera and route heights use bilinear sampling of the native grid, converted from meters and rounded to 10 ft.
 - The pointer reads ground height from the loaded terrain tiles at the current zoom. The readout removes the display multiplier before converting to feet or meters.
 - `profiles.mjs` contains equally spaced samples along ten example road routes from [OSRM](https://project-osrm.org/) and the [Heavenly Gondola alignment](https://www.openstreetmap.org/way/313466568). Route geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Profiles illustrate terrain and do not account for current closures.
-- Open Graph and Twitter cards use `tahoe-3d.jpg`, a 1200 × 630 snapshot of the 3D map looking over Kingsbury Grade toward Lake Tahoe. The previous `map-preview.png` remains available for existing links.
+- Open Graph and Twitter cards use `tahoe-snow-3d.jpg`, a 1200 × 630 snapshot looking over Kingsbury Grade toward Lake Tahoe with the December 21–27, 2026 satellite layer. The thumbnail is a dated illustration. The snow API updates independently. Previous image URLs remain available.
+
+## Satellite snow
+
+Use **Snow** beside the terrain controls or [open the latest seven-day view](https://bailiping.com/tools/traffic-camera/?snow=latest). Snow starts off on the main page. The 3D model stays interactive and its elevation measurements stay unchanged. Dates refer to UTC observation days.
+
+- **7-day snow** chooses the most recent clear land observation at each pixel in the seven days ending on the latest usable date. It keeps clear ground readings, even if an earlier day showed snow. The date beside the selected camera identifies the reading at that location.
+- **Daily snow** displays one NOAA-21 VIIRS Normalized Difference Snow Index (NDSI) snow product. White means the sensor detected snow. Purple means clouds or unavailable data. The sensor measures an area around the pin. The displayed grid spacing is about 475 m near Tahoe. Neither the index nor the color describes snow depth, pavement conditions or traction requirements.
+- **True color** shows the [corrected reflectance layer](https://worldview.earthdata.nasa.gov/?v=-121.43,38.17,-119.14,39.865&l=VIIRS_NOAA21_CorrectedReflectance_TrueColor) on the same terrain. Clouds may obscure the surface. The source link opens NASA Worldview for the chosen day. For the weekly view, the link opens the newest day.
+
+### Snow API
+
+The [weekly GitHub Actions workflow](../../.github/workflows/traffic-snow.yml) runs Mondays at 07:17 Pacific time and supports a manual run. It fetches the seven previous complete UTC days from [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/access-basics/) and validates both products before publishing each pair. The workflow retains up to 14 daily pairs plus the last usable observation if necessary. A total outage fails the run and preserves the published data. The page flags a latest observation at least nine days old.
+
+The [manifest](https://bailiping.com/tools/traffic-camera/api/snow/latest.json) records observation dates, filenames, layers and the Web Mercator footprint. Resolve each filename relative to the manifest. The date-specific `?snow=YYYY-MM-DD` option selects a daily layer. Add `&snowView=color` for true color. Expired dates fall back to the latest week with a notice.
+
+The collector reads six Level8 snow tiles from the [GIBS tile service](https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/WMTSCapabilities.xml) and maps the [published palette](https://gibs.earthdata.nasa.gov/colormaps/v1.3/MODIS_NDSI_Snow_Cover.xml) to numeric grid codes before compositing. Each 768 × 512 grayscale PNG stores 0 for no snow detected, 1–100 for the scaled NDSI snow signal, 237 for water, 250 for cloud and 255 for unknown. Each 1536 × 1024 JPEG is NASA’s WMS response for the matching footprint. See the [VIIRS snow product guide](https://nsidc.org/sites/default/files/documents/technical-reference/viirs_c2_snow_products_user_guide_version_30.pdf) for measurement limitations.
+
+To refresh locally, install Pillow 12.2.0 and run `python3 scripts/collect-snow.py` from the repository root. Run `python3 -m unittest discover -s tests -p test_traffic_snow.py` and `node --test tools/traffic-camera/snow.test.mjs` to validate the collector and files. After publication, `python3 scripts/collect-snow.py --verify-live` compares the manifest and all referenced files with the live site.
 
 ## Playback checks
 

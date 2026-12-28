@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "checked": "2026-12-28",
+  "latest": "2026-12-27",
+  "provider": "NASA GIBS · NOAA-21 VIIRS",
+  "layers": [
+    "VIIRS_NOAA21_NDSI_Snow_Cover",
+    "VIIRS_NOAA21_CorrectedReflectance_TrueColor"
+  ],
+  "projection": "EPSG:3857",
+  "zoom": 8,
+  "tileSize": 256,
+  "originTile": [
+    41,
+    97
+  ],
+  "size": [
+    768,
+    512
+  ],
+  "codes": {
+    "0": "no snow detected",
+    "1-100": "snow detected (scaled NDSI)",
+    "237": "water",
+    "250": "cloud",
+    "255": "no observation"
+  },
+  "days": [
+    {
+      "date": "2026-12-27",
+      "observedLandPixels": 179737,
+      "snow": "2026-12-27-5b3a017849d1.png",
+      "trueColor": "2026-12-27-544fd313a989.jpg"
+    },
+    {
+      "date": "2026-12-26",
+      "observedLandPixels": 11408,
+      "snow": "2026-12-26-9a6e01098a4f.png",
+      "trueColor": "2026-12-26-b1f01b81c901.jpg"
+    },
+    {
+      "date": "2026-12-25",
+      "observedLandPixels": 229867,
+      "snow": "2026-12-25-3d37f5714d4c.png",
+      "trueColor": "2026-12-25-2680ddfa0ebe.jpg"
+    },
+    {
+      "date": "2026-12-24",
+      "observedLandPixels": 15283,
+      "snow": "2026-12-24-7a3df30e6413.png",
+      "trueColor": "2026-12-24-884adb0b0756.jpg"
+    },
+    {
+      "date": "2026-12-23",
+      "observedLandPixels": 317153,
+      "snow": "2026-12-23-90d97749abd8.png",
+      "trueColor": "2026-12-23-d989657ce5ec.jpg"
+    },
+    {
+      "date": "2026-12-22",
+      "observedLandPixels": 321922,
+      "snow": "2026-12-22-2a1f44b7a84a.png",
+      "trueColor": "2026-12-22-72f65852ea51.jpg"
+    },
+    {
+      "date": "2026-12-21",
+      "observedLandPixels": 191858,
+      "snow": "2026-12-21-e0bb54de098b.png",
+      "trueColor": "2026-12-21-606231e80c8c.jpg"
+    }
+  ]
+}
