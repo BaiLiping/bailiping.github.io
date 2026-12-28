@@ -60,7 +60,7 @@ The colored overlay uses [USGS 3DEP](https://apps.nationalmap.gov/viewer/) one-a
 - Camera and route heights use bilinear sampling of the native grid, converted from meters and rounded to 10 ft.
 - The pointer reads ground height from the loaded terrain tiles at the current zoom. The readout removes the display multiplier before converting to feet or meters.
 - `profiles.mjs` contains equally spaced samples along ten example road routes from [OSRM](https://project-osrm.org/) and the [Heavenly Gondola alignment](https://www.openstreetmap.org/way/313466568). Route geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Profiles illustrate terrain and do not account for current closures.
-- Open Graph and Twitter cards use `tahoe-carson-preview.jpg`, a 1200 × 630 capture of the 3D terrain showing Lake Tahoe, Carson Valley and the Sierra Nevada with the December 21–27, 2026 snow layer. This dated image is independent of the weekly snow update. Previous image URLs remain available.
+- Open Graph and Twitter cards use `tahoe-carson-dead-zones.jpg`, a 1200 × 630 snapshot of Lake Tahoe and Carson Valley. The map shows camera pins, snow cover from December 21–27, 2026 and possible shared cellular dead zones in red. The weekly snow refresh leaves this image unchanged. Previous image URLs remain available.
 
 ## Satellite snow
 
