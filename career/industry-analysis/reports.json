@@ -1,40 +1,117 @@
 {
   "schema_version": 1,
-  "last_checked": "2026-12-21",
+  "last_checked": "2026-12-28",
   "schedule_label": "Weekly · Monday mornings (Europe/Stockholm)",
-  "coverage_note": "Reviewed 21 December 2026. Added a new UWB self-calibration study, an older industrial AMR benchmark, ABI Research's December warehouse update and Omdia's 6G pilot analysis. The radio evidence, analyst previews and market forecasts are distinguished; no radio-localization market estimate was verified.",
+  "coverage_note": "Reviewed 28 December 2026. Added a new radar heading-drift study, Gartner's earlier December warehouse robotics survey and Dell’Oro Group's December 6G forecast update. No new independent radio-localization market estimate or direct ISAC analyst report was verified. Evidence maturity and access limits remain separate.",
   "latest_brief": {
-    "date": "2026-12-21",
-    "title": "Anchor calibration and range bias matter for practical radio localization",
-    "summary": "This week's strongest new technical evidence is ScaleUWB, which self-calibrates a radio anchor network. A previously published industrial AMR benchmark supplies complementary robot-specific evidence, while ABI Research's warehouse update identifies retrofit and integration questions and Omdia reviews pre-standard 6G pilots. No new independent report sizing robot radio localization was verified.",
+    "date": "2026-12-28",
+    "title": "Radio-derived wall directions can constrain robot heading drift",
+    "summary": "The strongest new technical evidence is MARO, a radar-only odometry preprint that uses indoor wall directions to correct yaw drift. Gartner's earlier December survey provides commercial context on deployment costs, while Dell’Oro Group updates its 6G infrastructure outlook. No new independent estimate of the robot radio-localization market or direct ISAC analyst report was verified.",
     "takeaways": [
       {
-        "title": "Calibrate range biases before increasing estimator complexity",
-        "text": "ScaleUWB finds that per-anchor bias calibration contributes most to its accuracy improvement on one forest trajectory. Its 15.4 cm aligned median error is not absolute robot pose accuracy. Evaluate online-only results, edge coverage and external frame registration as separate requirements.",
+        "title": "Use repeated structural observations to constrain orientation",
+        "text": "MARO combines Doppler translation, radar scan registration and wall-direction observations. Its aligned trajectory error falls from 6.40 m to 1.56 m in the IQ1M evaluation. This motivates testing wall orientation factors in radio SLAM, with explicit treatment of 90-degree ambiguities and sparse geometry.",
         "sources": [
-          "scaleuwb-anchor-calibration-2026",
-          "dlr-cooperative-ranging-errors-2026"
+          "maro-radar-heading-2026",
+          "mmwave-radio-slam-2024"
         ]
       },
       {
-        "title": "Use a real industrial AMR benchmark for deployment questions",
-        "text": "The earlier Raab study combines anchor calibration and UWB-proprioceptive fusion on a commercial mobile robot. Its public warehouse dataset offers a way to test anchor placement, odometry drift and blocked links. ABI Research's new warehouse preview makes retrofit and orchestration costs relevant commercial evaluation criteria.",
+        "title": "Evaluate lifecycle integration as well as estimator accuracy",
+        "text": "Gartner's December survey highlights capital cost, ROI and fleet interoperability. Compare radio-aided estimators with established navigation stacks using uptime, recovery, installation and replacement costs, not just average trajectory error.",
         "sources": [
-          "raab-industrial-amr-uwb-2026",
-          "abi-warehouse-2h-2026"
+          "gartner-warehouse-robotics-2026-12",
+          "raab-industrial-amr-uwb-2026"
         ]
       },
       {
-        "title": "6G pilots are opportunities for validation, not proof of localization demand",
-        "text": "Omdia's December note describes regional pilots and prospective 6G connections. Measure the incremental localization benefit of network sensing and its cost before inferring robot adoption or sensing revenue.",
+        "title": "Keep the 6G capacity investment case distinct from sensing demand",
+        "text": "Dell’Oro's December forecast update retains an evolutionary RAN outlook and lowers cumulative 6G revenue expectations. Demonstrating localization benefit per sensing resource remains important; the forecast does not measure ISAC adoption.",
         "sources": [
-          "omdia-china-6g-pilots-2026",
-          "rcrtech-isac-economics-2026"
+          "delloro-6g-2026-12",
+          "delloro-6g-2026"
         ]
       }
     ]
   },
   "reports": [
+    {
+      "id": "maro-radar-heading-2026",
+      "title": "MARO: Bounding Heading Drift in Single-Chip Radar Odometry with Indoor Walls",
+      "publisher": "arXiv / Chen et al.",
+      "publisher_type": "Research publication",
+      "scope": "Robot localization",
+      "published": "2026-12-23",
+      "url": "https://arxiv.org/abs/2612.39231",
+      "access": "Open preprint; methods, metrics and failure cases reviewed",
+      "summary": [
+        "A single-chip mmWave radar estimates translational velocity and wall directions. Scan registration resolves the four-way heading ambiguity of orthogonal walls, while repeated wall observations correct accumulated yaw drift.",
+        "On 18 held-out IQ1M trajectories of 130–345 m, mean aligned translational ATE RMSE across 20 runs was 1.56 m versus 6.40 m with registration alone. Median heading error stayed below 4 degrees over 250 m. On twelve separately recorded loops, median drift was 3.4% of path length versus 8.0% for Radarize."
+      ],
+      "relevance": "Wall geometry provides a structural orientation constraint beyond Doppler velocity. Evaluate probabilistic wall-direction factors alongside motion and radio path factors, with explicit ambiguity handling and fallback to inertial or visual measurements.",
+      "limitations": "Standalone radar odometry, not cellular ISAC or absolute map-frame positioning. Relies on visible structured walls and learned radar occupancy. Two of 18 IQ1M traces experienced quadrant slips. Sparse or nonorthogonal geometry and sensor range can limit performance.",
+      "tags": [
+        "robotics",
+        "localization",
+        "radar",
+        "heading",
+        "odometry",
+        "wall geometry",
+        "sensor fusion"
+      ],
+      "added": "2026-12-28",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "gartner-warehouse-robotics-2026-12",
+      "title": "Gartner Says Rising Geopolitical Risks Threaten Long-Term Warehouse Robotics Investments",
+      "publisher": "Gartner",
+      "publisher_type": "Independent analyst",
+      "scope": "Robotics outlook",
+      "published": "2026-12-15",
+      "url": "https://www.gartner.com/en/newsroom/press-releases/2026-12-15-gartner-says-rising-geopolitical-risks-threaten-long-term-warehouse-robotics-investments",
+      "access": "Public survey announcement; underlying client research not reviewed",
+      "summary": [
+        "A survey of 348 supply-chain leaders in North America, Europe and Asia-Pacific during August–September 2026 found that respondents expected physical AI investment, including warehouse robotics, to increase by almost 30% on average over the following 24 months. Initial investment cost and uncertain return were cited as financial concerns by 34% and 27% respectively.",
+        "Gartner recommends assessing interoperability, component sourcing and lifecycle flexibility before committing to robot fleets."
+      ],
+      "relevance": "Radio localization should be benchmarked on integration effort, maintainability, hardware replacement and fleet interoperability, as well as drift and availability.",
+      "limitations": "Earlier December release newly included. Survey of organizations already using physical AI to some extent; spending intentions are not realized purchases, and the figures do not size the localization or radio market.",
+      "tags": [
+        "robotics",
+        "warehouse",
+        "interoperability",
+        "deployment cost",
+        "physical AI"
+      ],
+      "added": "2026-12-28",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "delloro-6g-2026-12",
+      "title": "Current 6G Trajectory is Evolutionary, According to Dell’Oro Group",
+      "publisher": "Dell’Oro Group",
+      "publisher_type": "Independent analyst",
+      "scope": "Network economics",
+      "published": "2026-12-22",
+      "url": "https://www.delloro.com/newsroom/6g-ran-market-forecast-2035/",
+      "access": "Public announcement · full research report paid",
+      "summary": [
+        "The December update projects worldwide 6G radio access network revenue approaching USD 30 billion by 2035. The cumulative 6G RAN revenue outlook is revised down around 5%, reflecting spectrum-sharing progress and moderated expectations for physical AI.",
+        "The analyst expects an evolutionary investment cycle, with existing macro sites and the 6.4–8.4 GHz range important to deployment economics."
+      ],
+      "relevance": "Robot sensing and localization must provide measurable incremental value under a network investment case dominated by capacity and efficiency. Test sensing quality and resource costs on realistic infrastructure.",
+      "limitations": "Separate December forecast update; June baseline retained. RAN revenue is not ISAC revenue, robot demand or radio-localization market size. Only the public announcement was reviewed.",
+      "tags": [
+        "6G",
+        "RAN",
+        "network economics",
+        "physical AI",
+        "market outlook"
+      ],
+      "added": "2026-12-28",
+      "checked": "2026-12-28"
+    },
     {
       "id": "scaleuwb-anchor-calibration-2026",
       "title": "ScaleUWB: Ultra-Wideband Localization via Incremental Anchor Self-Calibration",
@@ -943,14 +1020,26 @@
   ],
   "updates": [
     {
+      "date": "2026-12-28",
+      "title": "Radar heading constraints, warehouse investment and 6G economics",
+      "summary": "Reviewed releases from 19 through 28 December, including overlapping earlier December material. Added MARO (23 December), the Dell’Oro December report update (22 December), and Gartner's 15 December survey as earlier newly included commercial context. No new qualifying direct ISAC analyst report, independent radio-localization market sizing or production robot radio-localization deployment was verified. Omdia's technology-progress review was inaccessible beyond its indexed preview. Prior source check dates remain unchanged.",
+      "report_ids": [
+        "maro-radar-heading-2026",
+        "gartner-warehouse-robotics-2026-12",
+        "delloro-6g-2026-12"
+      ]
+    },
+    {
       "date": "2026-12-21",
       "title": "UWB anchor self-calibration, industrial AMR benchmarks and 6G pilots",
-      "summary": "Reviewed releases from 11 through 21 December. Added ScaleUWB (16 December), ABI Research's warehouse update (17 December), and Omdia's December 6G pilot analysis. Also added the July Raab industrial AMR preprint as an older baseline. No new independent radio-localization market estimate or confirmed production robot radio-localization deployment was verified. Prior source check dates remain unchanged.",
+      "summary": "Reviewed releases from 11 through 21 December. Added ScaleUWB (16 December), ABI Research's warehouse update (17 December), and Omdia's December 6G pilot analysis. Also added the July Raab industrial AMR preprint as an older baseline. No new independent radio-localization market estimate or confirmed production robot radio-localization deployment was verified. Prior source check dates remain unchanged. Previous editorial assessment: This week's strongest new technical evidence is ScaleUWB, which self-calibrates a radio anchor network. A previously published industrial AMR benchmark supplies complementary robot-specific evidence, while ABI Research's warehouse update identifies retrofit and integration questions and Omdia reviews pre-standard 6G pilots. No new independent report sizing robot radio localization was verified. ScaleUWB finds that per-anchor bias calibration contributes most to its accuracy improvement on one forest trajectory. Its 15.4 cm aligned median error is not absolute robot pose accuracy. Evaluate online-only results, edge coverage and external frame registration as separate requirements. The earlier Raab study combines anchor calibration and UWB-proprioceptive fusion on a commercial mobile robot. Its public warehouse dataset offers a way to test anchor placement, odometry drift and blocked links. ABI Research's new warehouse preview makes retrofit and orchestration costs relevant commercial evaluation criteria. Omdia's December note describes regional pilots and prospective 6G connections. Measure the incremental localization benefit of network sensing and its cost before inferring robot adoption or sensing revenue.",
       "report_ids": [
         "scaleuwb-anchor-calibration-2026",
         "raab-industrial-amr-uwb-2026",
         "abi-warehouse-2h-2026",
-        "omdia-china-6g-pilots-2026"
+        "omdia-china-6g-pilots-2026",
+        "dlr-cooperative-ranging-errors-2026",
+        "rcrtech-isac-economics-2026"
       ]
     },
     {
