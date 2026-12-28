@@ -12,7 +12,7 @@ export function colorAt(feet) {
 }
 
 export function selectProfile(c, filter) {
-  const isDrive = key => /^s[jf]\d+$/.test(key);
+  const isDrive = key => /^s[jf]\d+[ha]?$/.test(key);
   if (isDrive(filter)) return filter;
   const highway = c.groups.find(isDrive);
   if (highway && c.groups.every(key => key === 'ca' || key.startsWith('s'))) return highway;

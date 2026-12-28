@@ -1,8 +1,8 @@
-import { catalog, filters, results, cameraHash } from './catalog.mjs?v=13';
-import { showCamera } from './player.mjs?v=13';
-import { elevation } from './elevation.mjs?v=12';
-import { drives } from './drives.mjs?v=12';
-import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=12';
+import { catalog, filters, results, cameraHash } from './catalog.mjs?v=14';
+import { showCamera } from './player.mjs?v=14';
+import { elevation } from './elevation.mjs?v=14';
+import { drives } from './drives.mjs?v=14';
+import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=14';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
@@ -49,7 +49,7 @@ const buttons = new Map(catalog.map(c => {
   button.dataset.id = c.id;
   button.querySelector('strong').textContent = c.name;
   button.querySelector('small').textContent = c.resortIndex ? c.area :
-    c.road + ' · ' + c.area + (c.district ? ' · Image' : !c.stream && !c.embed ? ' · Source only' : '');
+    c.road + ' · ' + c.area + (c.district || (c.preview && !c.embed) ? ' · Image' : !c.stream && !c.embed ? ' · Source only' : '');
   const img = button.querySelector('img');
   if (c.poster) img.parentNode.classList.add('poster');
   img.dataset.src = c.photo;
@@ -160,14 +160,15 @@ $('#reverse-trip').onclick = () => {
   history.replaceState(null, '', next);
   switchTo(filter);
 };
-$('#approach-camera').onclick = event => {
+function selectShortcut(event) {
   if (search.value) {
     search.value = '';
     render();
   }
   const camera = matches.find(c => c.id === event.currentTarget.dataset.camera);
   if (camera) choose(camera);
-};
+}
+for (const button of document.querySelectorAll('[data-camera]')) button.onclick = selectShortcut;
 routes.onclick = event => {
   const value = event.target.closest('button')?.dataset.route;
   if (value) switchTo(value);
@@ -193,6 +194,7 @@ function unavailable() {
   $('.scene-tools').hidden = true;
   $('#gap-tools').hidden = true;
   $('#pass-zoom').hidden = true;
+  $('#bay-zoom').hidden = true;
   $('#scene-controls').hidden = true;
   $('#ski-reading').textContent = 'The trail layer needs a working 3D map. See the official map below.';
   $('#shade').disabled = true;
@@ -203,6 +205,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=13').then(({createScene}) => {
+import('./scene.mjs?v=14').then(({createScene}) => {
   scene = createScene({select: choose, heights, trip, state: sceneState(), unavailable});
 }).catch(unavailable);

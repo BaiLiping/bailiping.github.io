@@ -38,6 +38,11 @@ test('each public view has a unique camera link and a matching Google Maps point
     } else if (c.query) {
       assert.equal(new URL(c.url).searchParams.get('search'), c.query);
       assert.equal(new URL(c.photo).pathname, '/map/Cctv/' + c.id);
+    } else if (c.provider === 'UC Lick Observatory') {
+      assert.match(c.id, /^hamcam[12]$/);
+      assert.equal(c.url,'https://mthamilton.ucolick.org/hamcam/'+c.id+'.html');
+      assert.equal(c.photo,'https://mthamilton.ucolick.org/hamcam/Cam'+c.id.at(-1)+'.ts.JPG');
+      assert.equal(c.stream,undefined);
     } else if (c.district) {
       assert.match(c.district,/^d(3|4|9|10)$/);
       assert.equal(c.url,c.photo);

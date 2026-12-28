@@ -1,5 +1,5 @@
 import { cameras } from './cameras.mjs?v=2';
-import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=13';
+import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=14';
 
 export const filters = ['all', 'valley', 'rno', 'truckee', 'tahoe', 'ca', 'heavenly', ...Object.keys(driveOrder)];
 
@@ -19,7 +19,7 @@ function links(camera) {
       photo: preview,
     };
   }
-  if (embed && camera.provider) {
+  if (preview && camera.provider) {
     return {provider: camera.provider, url: camera.url, photo: preview};
   }
   if (embed) {

@@ -47,8 +47,20 @@ SEASONAL = {
     '120': ('CA-120 · Tioga Pass',TOPAZ+[(-119.2578,37.9108),(-120.282966,37.824318)]),
 }
 SOUTH = [(-121.41308,37.76474),(-121.8886,37.43411)]
-VIA = {'sj88':SOUTH,'sj50':[(-121.490253,38.4386)]+SOUTH,
+SACRAMENTO = [(-121.490253,38.4386)]
+DONNER_I5 = [(-121.493587,38.637525)]+SACRAMENTO
+HAMILTON = [(-121.253516,37.466135),(-121.614853,37.348952),(-121.797358,37.376378)]
+VIA = {'sj88':SOUTH,'sj50':SACRAMENTO+SOUTH,'sj80a':DONNER_I5+SOUTH,
        'sj80':[(-122.105971,38.09624),SOUTH[-1]],**{'sj'+k:SOUTH for k in SEASONAL}}
+# The original Donner route uses I-680 through Benicia. Offer Altamont and
+# Mount Hamilton independently of the Sierra crossing, keeping existing IDs.
+PASSES_SJ = {**PASSES,**SEASONAL}
+DIABLO = {k+'h':v for k,v in PASSES_SJ.items()}
+for code in PASSES_SJ:
+    via = {'80':DONNER_I5,'50':SACRAMENTO}.get(code,[])
+    if code in ('108','120'):
+        via = [(-121.22532,37.78362)]  # Stay on CA-120 through Manteca.
+    VIA['sj'+code+'h'] = via+HAMILTON
 
 
 def request(url, **params):
@@ -109,9 +121,9 @@ def classify(values):
 
 
 def routes(cache):
-    for code,(crossing,nodes) in {**PASSES,**SEASONAL}.items():
+    for code,(crossing,nodes) in {**PASSES_SJ,'80a':PASSES['80'],**DIABLO}.items():
         for city,(end,finish) in DESTINATIONS.items():
-            if code in SEASONAL and city != 'sj':
+            if code not in PASSES and city != 'sj':
                 continue
             key = city+code
             via = [START,*nodes,*VIA.get(key,[]),finish]
@@ -178,7 +190,12 @@ def build(cache, sources, output):
                 # Use one polygon even where several routes share the highway.
                 for cell in set(ids[lo:hi]):
                     gaps.setdefault(cell, {}).setdefault(key, len(sections)-1)
-        profiles[key] = dict(id=key,title=end+' · '+crossing.split(' · ')[0],crossing=crossing,
+        title = end+' · '+crossing.split(' · ')[0]
+        if key.endswith('h'):
+            title += ' · Mt Hamilton'
+        if key == 'sj80a':
+            title += ' · Altamont'
+        profiles[key] = dict(id=key,title=title,crossing=crossing,
                              start='Reno airport',end=end,miles=round(line.length/MILE,2),
                              samples=samples,sections=sections)
         for point,distance in zip(sites,shapely.distance(line,site_points)):
@@ -196,8 +213,12 @@ def build(cache, sources, output):
         return ''.join('  '+k+': '+dump(v)+',\n' for k,v in profiles.items() if k[2:] in crossings)
     output.with_name('seasonal-drives.mjs').write_text(
         header+'export const seasonalDrives = {\n'+entries(SEASONAL)+'};\n')
+    output.with_name('hamilton-drives.mjs').write_text(
+        header+'export const hamiltonDrives = {\n'+entries(DIABLO)+'};\n')
     output.write_text(header+"import { seasonalDrives } from './seasonal-drives.mjs?v=12';\n"
-                      'export const drives = {\n'+entries(PASSES)+'  ...seasonalDrives,\n'
+                      "import { hamiltonDrives } from './hamilton-drives.mjs?v=14';\n"
+                      'export const drives = {\n'+entries(PASSES)+'  ...seasonalDrives,\n'+
+                      entries({'80a'})+'  ...hamiltonDrives,\n'
                       '};\nexport const cellSites = '+dump(selected)+';\n')
     output.with_name('gap-cells.mjs').write_text(
         '// Shared in-vehicle gaps on the drives. H3 boundary and section index by route.\n'

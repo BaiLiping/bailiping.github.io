@@ -1,9 +1,9 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
 import { setupSnow } from './snow.mjs?v=7';
-import { sceneStyle, emptyLine } from './scene-style.mjs?v=12';
-import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=13';
+import { sceneStyle, emptyLine } from './scene-style.mjs?v=14';
+import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=14';
 import { heavenly } from './heavenly.mjs';
-import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=12';
+import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=14';
 
 const pin = '<svg aria-hidden="true" viewBox="0 0 34 44"><path d="M17 42C12.8 35 1.5 24.9 1.5 17a15.5 15.5 0 0 1 31 0C32.5 24.9 21.2 35 17 42Z" stroke="white" stroke-width="2" fill="currentColor"/><path fill="white" fill-rule="evenodd" d="M8 13h4l2-2.5h6l2 2.5h4v11H8Zm9 1.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"/></svg>';
 

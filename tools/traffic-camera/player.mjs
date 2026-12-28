@@ -1,4 +1,4 @@
-import { nearby } from './catalog.mjs?v=13';
+import { nearby } from './catalog.mjs?v=14';
 
 const photo = document.querySelector('#photo');
 const preview = document.querySelector('#preview');
@@ -42,7 +42,7 @@ function showImage() {
   } else {
     const canPlay = current.stream || current.embed;
     watchLabel(canPlay ? 'Watch live' : current.district ? 'Open image' : 'Camera page', canPlay ? 'play' : 'out');
-    if (!canPlay && !current.district) status('No live video listed by ' + current.provider + '.', true);
+    if (!canPlay && !current.district && !current.preview) status('No live video listed by ' + current.provider + '.', true);
     else status(previewFailed ? 'Preview unavailable.' : '', previewFailed);
   }
 }

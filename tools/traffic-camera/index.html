@@ -28,8 +28,8 @@
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
-  <link rel="stylesheet" href="./traffic.css?v=12">
-  <script type="module" src="./traffic.mjs?v=13"></script>
+  <link rel="stylesheet" href="./traffic.css?v=14">
+  <script type="module" src="./traffic.mjs?v=14"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -56,6 +56,9 @@
           <a href="https://www.nvroads.com/roadconditions?search=207">Kingsbury Grade</a>
           <a href="https://www.nvroads.com/roadconditions?search=I-580">I-580 to Reno</a>
           <a href="https://quickmap.dot.ca.gov/">Caltrans QuickMap</a>
+          <a href="https://roads.dot.ca.gov/?roadnumber=130">CA-130 · Mount Hamilton</a>
+          <a href="https://roads.santaclaracounty.gov/roads-and-traffic-info/view-closures-and-outages-county-maintained-roads">Santa Clara County roads</a>
+          <a href="https://www.stancounty.com/publicworks/roadclosures.shtm">Stanislaus County roads</a>
           <a href="https://roads.dot.ca.gov/?roadnumber=4">CA-4 · Ebbetts Pass</a>
           <a href="https://roads.dot.ca.gov/?roadnumber=89">CA-89 · Monitor Pass</a>
           <a href="https://roads.dot.ca.gov/?roadnumber=108">CA-108 · Sonora Pass</a>
@@ -104,7 +107,24 @@
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18l-5-5M21 16H3l5 5"/></svg>
             </button>
           </div>
-          <select id="crossing" aria-label="Sierra crossing"></select>
+          <label class="trip-choice" id="bay-choice" hidden>Bay Area approach
+            <select id="bay" aria-label="Bay Area approach"></select>
+          </label>
+          <label class="trip-choice">Sierra crossing
+            <select id="crossing" aria-label="Sierra crossing"></select>
+          </label>
+          <div id="bay-actions" hidden>
+            <span id="hamilton-roads" class="pass-reports" hidden>
+              <span>Narrow, winding road</span>
+              <a href="https://roads.dot.ca.gov/?roadnumber=130">CA-130 conditions ↗</a>
+              <span>Via Del Puerto Canyon</span>
+            </span>
+            <span class="pass-actions">
+              <button type="button" id="bay-zoom"></button>
+              <button type="button" id="bay-camera" data-camera></button>
+              <button type="button" id="patterson-camera" data-camera="105nbi5delpuertocanyonrd" hidden>I-5 at Patterson</button>
+            </span>
+          </div>
           <div id="seasonal" hidden>
             <span class="pass-reports">
               <span>Closes in winter</span>
@@ -116,7 +136,7 @@
             </span>
             <span class="pass-actions">
               <span id="pass-zoom"></span>
-              <button type="button" id="approach-camera"></button>
+              <button type="button" id="approach-camera" data-camera></button>
             </span>
           </div>
         </div>

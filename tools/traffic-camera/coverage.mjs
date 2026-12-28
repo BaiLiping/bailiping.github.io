@@ -1,5 +1,5 @@
-import { cellSites, drives } from './drives.mjs?v=12';
-import { gapCells } from './gap-cells.mjs?v=12';
+import { cellSites, drives } from './drives.mjs?v=14';
+import { gapCells } from './gap-cells.mjs?v=14';
 
 export const colors = {covered: '#006dba', gap: '#db2539', unknown: '#69727c'};
 const labels = {covered: 'Some coverage', gap: 'Possible dead zone', unknown: 'Incomplete data'};
@@ -24,6 +24,25 @@ const seasonal = {
   sj108: {passes:[sonora], camera:'strawberry', label:'Strawberry webcam'},
   sj120: {passes:[tioga], camera:'144ebmpa120buckmeadows', label:'Buck Meadows camera'},
 };
+const approaches = {
+  altamont: {label:'I-580 · Livermore / Altamont', name:'Altamont Pass', location:[-121.66043,37.71948],
+    camera:'12ebi580woflynnroad', cameraLabel:'Flynn Road camera'},
+  hamilton: {label:'CA-130 · Mount Hamilton', name:'Mount Hamilton', location:[-121.642915,37.341406],
+    camera:'hamcam1', cameraLabel:'Summit webcam'},
+  benicia: {label:'I-680 · Benicia'},
+};
+
+// Original links keep their alignment, including I-80 via Benicia.
+export const baseRoute = id => id.replace(/(\d)[ha]$/, '$1');
+export function approachFor(id) {
+  if (!id.startsWith('sj')) return;
+  return id.endsWith('h') ? 'hamilton' : id === 'sj80' ? 'benicia' : 'altamont';
+}
+export function routeFor(base, approach) {
+  if (!base.startsWith('sj')) return base;
+  if (approach === 'hamilton') return base+'h';
+  return base === 'sj80' && approach === 'altamont' ? 'sj80a' : base;
+}
 
 export function passIndex(drive, [lng,lat]) {
   const distance = ([y,x]) => (y-lat)**2 + ((x-lng)*Math.cos(lat*Math.PI/180))**2;
@@ -40,7 +59,8 @@ export function reverseDrive(drive) {
 }
 
 export function cityRoute(city, current) {
-  const same = city + current.slice(2);
+  if (current.startsWith(city) && drives[current]) return current;
+  const same = city + baseRoute(current).slice(2);
   return drives[same] ? same : city === 'sj' ? 'sj88' : 'sf50';
 }
 
@@ -80,8 +100,12 @@ export function endpointFeatures(drive) {
 
 export function driveLabels(drive) {
   const labels = endpointFeatures(drive);
-  for (const {location,name} of seasonal[drive.id]?.passes || [])
+  for (const {location,name} of seasonal[baseRoute(drive.id)]?.passes || [])
     labels.features.push(point(location,{name}));
+  const key = approachFor(drive.id), bay = approaches[key];
+  if (bay?.location) labels.features.push(point(bay.location,{name:bay.name}));
+  if (key === 'hamilton')
+    labels.features.push(point([-121.253516,37.466135],{name:'Del Puerto Canyon'}));
   return labels;
 }
 
@@ -96,11 +120,13 @@ export function sectionAt(drive,index) {
 
 export function routeControls(changeRoute, focus) {
   const panel = $('#coverage'), crossing = $('#crossing'), gaps = $('#gap');
+  const bay = $('#bay');
   const slider = $('#drive-mile'), pointer = $('#drive-pointer'), reading = $('#drive-reading');
   const sites = $('#trip-sites');
   const zoom = $('#gap-zoom'), badge = $('#gap-focus'), toggle = $('#gap-toggle');
   let current, selected = 0;
-  crossing.onchange = () => changeRoute(current.id.slice(0,2)+crossing.value);
+  crossing.onchange = () => changeRoute(routeFor(current.id.slice(0,2)+crossing.value,approachFor(current.id)));
+  bay.onchange = () => changeRoute(routeFor(baseRoute(current.id),bay.value));
   sites.addEventListener('change', () => { $('#site-note').hidden = !sites.checked; });
 
   function clearGap() {
@@ -120,22 +146,39 @@ export function routeControls(changeRoute, focus) {
     if (current) slider.setAttribute('aria-valuetext','Start at '+current.start);
   }
 
+  function showApproach(drive) {
+    const key = approachFor(drive.id), info = approaches[key];
+    $('#bay-choice').hidden = !info;
+    $('#bay-actions').hidden = !info?.location;
+    if (!info) return;
+    const available = Object.entries(approaches).filter(([id]) => id !== 'benicia' || baseRoute(drive.id) === 'sj80');
+    bay.replaceChildren(...available.map(([id,item]) => new Option(item.label,id)));
+    bay.value = key;
+    if (!info.location) return;
+    $('#hamilton-roads').hidden = $('#patterson-camera').hidden = key !== 'hamilton';
+    $('#bay-camera').dataset.camera = info.camera;
+    $('#bay-camera').textContent = info.cameraLabel;
+    $('#bay-zoom').textContent = 'Zoom to '+info.name;
+    $('#bay-zoom').onclick = () => inspect(passIndex(drive,info.location),true);
+  }
+
   function showCrossings(drive) {
+    const base = baseRoute(drive.id);
     const options = [], group = document.createElement('optgroup');
     group.label = 'Seasonal · Closed in winter';
     for (const route of Object.values(drives)) {
-      if (!route.id.startsWith(drive.id.slice(0,2))) continue;
+      if (baseRoute(route.id) !== route.id || !route.id.startsWith(drive.id.slice(0,2))) continue;
       const option = new Option(route.crossing, route.id.slice(2));
       if (seasonal[route.id]) group.append(option);
       else options.push(option);
     }
     if (group.childElementCount) options.push(group);
     crossing.replaceChildren(...options);
-    crossing.value = drive.id.slice(2);
-    const info = seasonal[drive.id];
+    crossing.value = base.slice(2);
+    const info = seasonal[base];
     $('#seasonal').hidden = !info;
     if (!info) return;
-    $('#park-links').hidden = drive.id !== 'sj120';
+    $('#park-links').hidden = base !== 'sj120';
     $('#approach-camera').dataset.camera = info.camera;
     $('#approach-camera').textContent = info.label;
     $('#road-reports').replaceChildren(...info.passes.map(({road}) => {
@@ -160,6 +203,7 @@ export function routeControls(changeRoute, focus) {
     current = drive;
     panel.hidden = $('#trip-header').hidden = !drive;
     if (!drive) return;
+    showApproach(drive);
     showCrossings(drive);
     $('#trip-title').textContent = drive.start + ' → ' + drive.end;
     $('#drive-length').textContent = Math.round(drive.miles)+' mi';

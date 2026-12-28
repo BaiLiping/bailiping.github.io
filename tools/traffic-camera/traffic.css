@@ -381,16 +381,18 @@ footer nav {color: var(--accent)}
 #reverse-trip {display:grid; place-items:center; width:34px; height:34px; border-radius:6px; color:var(--accent); background:#edf4ef}
 #reverse-trip:hover {background:#dcece0}
 #reverse-trip svg {width:18px; height:18px}
-#seasonal, .pass-reports, .pass-actions, #pass-zoom, #road-reports, #park-links {display:flex; flex-wrap:wrap; gap:3px 12px; align-items:center}
-#seasonal {flex:1 0 100%; min-width:0; justify-content:space-between; color:#75420e}
-#seasonal a, #seasonal button {color:var(--accent); font-weight:650; text-decoration:underline; text-underline-offset:2px; padding-block:4px}
+.trip-choice {display:grid; min-width:0; gap:3px; color:#475e59; font-size:12px}
+#seasonal, #bay-actions, .pass-reports, .pass-actions, #pass-zoom, #road-reports, #park-links {display:flex; flex-wrap:wrap; gap:3px 12px; align-items:center}
+#seasonal, #bay-actions {flex:1 0 100%; min-width:0; justify-content:space-between; color:#75420e}
+#bay-actions:has(+ #seasonal:not([hidden])) {border-bottom:1px solid var(--rule); padding-bottom:7px}
+:is(#seasonal,#bay-actions) :is(a,button) {color:var(--accent); font-weight:650; text-decoration:underline; text-underline-offset:2px; padding-block:4px}
 .pass-reports > span:first-child {background:#fff1d2; padding:4px 7px; border-radius:4px; font-weight:650}
-#crossing {max-width:100%}
+.trip-choice select {max-width:100%}
 .poster::after {content:"Video preview"; position:absolute; left:5px; bottom:5px; background:#142821df; border-radius:4px; padding:3px 6px; font:600 12px var(--sans); color:white}
 .thumb.poster {position:relative}
 .thumb.poster::after {content:"Video"; font-size:10px; padding:2px 4px; left:3px; bottom:3px}
 #coverage {border-top:1px solid var(--rule); container-type:inline-size}
-#crossing,#gap,#trip-fit {font:600 13px/1.2 var(--sans); color:var(--accent); background:white; border:1px solid #aec1b4; border-radius:6px; min-height:34px; padding:6px 9px; cursor:pointer; min-width:0}
+#bay,#crossing,#gap,#trip-fit {font:600 13px/1.2 var(--sans); color:var(--accent); background:white; border:1px solid #aec1b4; border-radius:6px; min-height:34px; padding:6px 9px; cursor:pointer; min-width:0}
 #trip-fit:hover {background:#edf4ef}
 .coverage-actions {flex-wrap:wrap}
 .coverage-actions label {gap:5px; cursor:pointer; white-space:nowrap; min-height:32px}
@@ -413,7 +415,7 @@ footer nav {color: var(--accent)}
 #coverage p {margin:5px 0 0; color:#475e59; font-size:12px}
 #coverage a {font-weight:600; color:var(--accent)}
 #coverage a:hover {text-decoration:underline}
-#coverage select:focus-visible, #crossing:focus-visible {outline:2px solid var(--accent); outline-offset:2px}
+#coverage select:focus-visible, .trip-choice select:focus-visible {outline:2px solid var(--accent); outline-offset:2px}
 @container(max-width:570px) {
   .coverage-actions {gap:3px 8px}
   .coverage-actions label:first-of-type {margin-left:0}
@@ -432,7 +434,7 @@ footer nav {color: var(--accent)}
 }
 @media (max-width:540px) {
   #trip-header {gap:5px}
-  #crossing {width:100%}
+  .trip-choice {width:100%}
 }
 
 /* Shared in-vehicle gaps on the surveyed highways */

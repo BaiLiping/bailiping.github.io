@@ -4,7 +4,7 @@ import { drives, cellSites } from './drives.mjs';
 import { results, cameraHash, filters } from './catalog.mjs';
 import { selectProfile } from './relief.mjs';
 import { routeFeatures, sectionAt, siteFeatures, endpointFeatures, colors, gapFeatures,
-  reverseDrive, cityRoute, driveLabels, passIndex } from './coverage.mjs';
+  reverseDrive, cityRoute, driveLabels, passIndex, approachFor, baseRoute, routeFor } from './coverage.mjs';
 import { readFileSync } from 'node:fs';
 import { cellAt } from './snow-data.mjs';
 import { profiles } from './profiles.mjs';
@@ -41,8 +41,10 @@ test('only shared gaps get road highlights and closed cell boundaries on each ro
 
 test('all drives start at the RNO terminal and reach the selected city via the chosen pass', () => {
   assert.deepEqual(Object.keys(drives).sort(),
-    ['sf50','sf80','sf88','sj108','sj120','sj4','sj50','sj80','sj88','sj89']);
+    ['sf50','sf80','sf88','sj108','sj108h','sj120','sj120h','sj4','sj4h','sj50','sj50h',
+      'sj80','sj80a','sj80h','sj88','sj88h','sj89','sj89h']);
   for (const [key,drive] of Object.entries(drives)) {
+    const base = baseRoute(key);
     assert.ok(filters.includes(key));
     assert.equal(drive.start,'Reno airport');
     assert.deepEqual(drive.samples[0],profiles.rno.samples.at(-1));
@@ -53,14 +55,14 @@ test('all drives start at the RNO terminal and reach the selected city via the c
     assert.deepEqual(endpointFeatures(drive).features.map(f=>f.properties.name),[drive.start,drive.end]);
     const [y,x] = {'88':[38.695,-119.991], '50':[38.81,-120.03], '80':[39.34,-120.34],
       '4':[38.5443,-119.8119], '89':[38.6754,-119.62146],
-      '108':[38.3279,-119.63718], '120':[37.9108,-119.25788]}[key.slice(2)];
+      '108':[38.3279,-119.63718], '120':[37.9108,-119.25788]}[base.slice(2)];
     assert.ok(drive.samples.some(s=>near(s,y,x)),key);
     assert.ok(drive.samples.every(([lat,lng])=>cellAt(snow,{lat,lng})>=0));
     const rows = results(key);
     assert.equal(rows[0].id,'7780');
     assert.ok(rows[0].name.includes('Reno airport'));
     assert.ok(!rows.some(c=>c.id==='bigdaddyshwy395'));
-    if (key.endsWith('80')) {
+    if (base.endsWith('80')) {
       assert.equal(rows[1].id,'7778');
       assert.ok(drive.samples.slice(0,200).every(([lat])=>lat>39.44));
     } else {
@@ -68,13 +70,57 @@ test('all drives start at the RNO terminal and reach the selected city via the c
       assert.ok(rows.some(c=>c.id==='7886'));
       assert.ok(drive.samples[200][0]<39.4);
     }
-    if (key.endsWith('50')) assert.ok(rows.some(c=>c.id==='7853'));
+    if (base.endsWith('50')) assert.ok(rows.some(c=>c.id==='7853'));
     assert.equal(rows.length,new Set(rows).size);
     assert.ok(rows.some(c=>c.area===drive.end));
     assert.ok(rows.every(c=>selectProfile(c,key)===key));
     assert.equal(cameraHash(key,rows[0]),'#'+key);
     assert.equal(cameraHash(key,rows[1]),'#'+key+'/'+rows[1].id);
   }
+});
+
+test('both San Jose approaches connect to every crossing, preserving legacy links and camera order', () => {
+  for (const code of ['88','50','80','4','89','108','120']) {
+    for (const approach of ['altamont','hamilton']) {
+      const base = 'sj'+code;
+      const id = routeFor(base,approach);
+      const drive = reverseDrive(drives[id]);
+      assert.equal(baseRoute(id),base);
+      assert.equal(approachFor(id),approach);
+      assert.equal(cityRoute('sj',id),id);
+      assert.equal(drives[id].crossing,drives[base].crossing);
+      const ham = approach === 'hamilton';
+      const rows = results(id,'',true);
+      assert.equal(rows.some(c=>c.id==='12ebi580woflynnroad'),!ham);
+      assert.equal(rows.some(c=>c.id==='105nbi5delpuertocanyonrd'),ham);
+      assert.equal(rows.some(c=>c.id==='hamcam1'),ham);
+      if (ham) assert.deepEqual(rows.slice(0,4).map(c=>c.id),
+        ['tvc70us101alumrockavenue','hamcam1','hamcam2','105nbi5delpuertocanyonrd']);
+      const names = driveLabels(drive).features.map(f=>f.properties.name);
+      assert.equal(names.includes('Mount Hamilton'),ham);
+      assert.equal(names.includes('Altamont Pass'),!ham);
+      assert.equal(names.includes('Del Puerto Canyon'),ham);
+      const stops = ham ? [[37.3414,-121.6429],[37.4661,-121.2535],[37.4673,-121.1836]] :
+        [[37.71948,-121.66043],[37.76474,-121.41308]];
+      let prev = -1;
+      for (const [y,x] of stops) {
+        const index = passIndex(drive,[x,y]);
+        assert.ok(index>prev && near(drive.samples[index],y,x),id);
+        prev = index;
+      }
+      // The airport camera is on Plumb Lane, outside the I-80 terminal loop.
+      for (const c of rows.slice(0,-1)) {
+        assert.ok(drive.samples.some(([lat,lng]) =>
+          69*Math.hypot(lat-c.lat,Math.cos(lat*Math.PI/180)*(lng-c.lng)) < .3),id+' '+c.id);
+      }
+    }
+  }
+  assert.equal(approachFor('sj80'),'benicia');
+  assert.equal(routeFor('sj80','benicia'),'sj80');
+  assert.equal(cityRoute('sf','sj80h'),'sf80');
+  assert.equal(cityRoute('sf','sj80a'),'sf80');
+  assert.equal(cityRoute('sf','sj120h'),'sf50');
+  assert.equal(routeFor('sf80','hamilton'),'sf80');
 });
 
 test('CA-4 connects San Jose to RNO via Stockton, Arnold, Ebbetts Pass and Markleeville', () => {
@@ -105,7 +151,8 @@ test('seasonal routes follow the selected passes, with a separate zoom target fo
   };
   for (const [id,names] of Object.entries(expected)) {
     const drive = reverseDrive(drives[id]);
-    const passes = driveLabels(drive).features.slice(2);
+    const passes = driveLabels(drive).features.slice(2,2+names.length);
+    assert.deepEqual(driveLabels(drives[id+'h']).features.slice(2,2+names.length),passes);
     assert.deepEqual(passes.map(p=>p.properties.name),names);
     let previous = -1;
     for (const {geometry} of passes) {

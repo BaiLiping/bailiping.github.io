@@ -1,5 +1,5 @@
-import { stops } from './relief.mjs?v=12';
-import { colors } from './coverage.mjs?v=12';
+import { stops } from './relief.mjs?v=14';
+import { colors } from './coverage.mjs?v=14';
 
 // The DEM is a local set of 256px XYZ tiles. Both sources use the same files
 // so the geometry and the hill shading can request different levels of detail.
