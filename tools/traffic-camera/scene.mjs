@@ -1,7 +1,8 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
 import { sceneStyle, emptyLine } from './scene-style.mjs';
 import { groupPoints, catalog } from './catalog.mjs?v=2';
-import { pin } from './map.mjs?v=3';
+
+const pin = '<svg aria-hidden="true" viewBox="0 0 34 44"><path d="M17 42C12.8 35 1.5 24.9 1.5 17a15.5 15.5 0 0 1 31 0C32.5 24.9 21.2 35 17 42Z" stroke="white" stroke-width="2" fill="currentColor"/><path fill="white" fill-rule="evenodd" d="M8 13h4l2-2.5h6l2 2.5h4v11H8Zm9 1.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"/></svg>';
 
 const $ = selector => document.querySelector(selector);
 const coords = camera => [camera.lng, camera.lat];
@@ -123,21 +124,7 @@ function cameraPins(map, select) {
   };
 }
 
-function stylesheet() {
-  if ($('#scene-css')?.sheet) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const link = document.createElement('link');
-    link.id = 'scene-css';
-    link.rel = 'stylesheet';
-    link.href = new URL('./vendor/maplibre/maplibre-gl.css',import.meta.url);
-    link.onload = resolve;
-    link.onerror = () => { link.remove(); reject(new Error('Missing map styles')); };
-    document.head.append(link);
-  });
-}
-
-export async function createScene({select, heights, state, unavailable}) {
-  await stylesheet();
+export function createScene({select, heights, state, unavailable}) {
   const container = $('#landscape');
   const tilt = $('#tilt'), stretch = $('#stretch');
   const loading = $('#scene-loading');
@@ -154,9 +141,8 @@ export async function createScene({select, heights, state, unavailable}) {
   const pins = cameraPins(map, select);
   const surface = map.getCanvas();
   surface.setAttribute('aria-label','3D terrain. Drag to pan, right-drag to rotate and tilt, scroll to zoom.');
-  const failed = () => { if (!suspended) unavailable(); };
-  surface.addEventListener('webglcontextlost', failed);
-  let ready = false, suspended = false, path = null;
+  surface.addEventListener('webglcontextlost', unavailable, {once: true});
+  let ready = false, path = null;
   const frame = points => {
     if (!points.length) return;
     // The profile can resize the canvas in the same click as a new route.
@@ -172,7 +158,7 @@ export async function createScene({select, heights, state, unavailable}) {
       // Recheck the screen positions once the terrain tiles have settled.
       const framing = map.getCenter();
       map.once('idle', () => {
-        if (suspended || map.getCenter().distanceTo(framing) > 10) return;
+        if (map.getCenter().distanceTo(framing) > 10) return;
         const w = container.clientWidth, h = container.clientHeight;
         const inside = ({x,y}) => x >= 18 && x < w-18 && y >= 40 && y < h-20;
         if (points.some(p => !inside(map.project(p)))) {
@@ -195,11 +181,11 @@ export async function createScene({select, heights, state, unavailable}) {
       zoom: Math.max(map.getZoom(), close ? 15.4 : 11.6)});
   }
   function draw() {
-    if (suspended || !ready) return;
+    if (!ready) return;
     pins.draw(state,heights.position);
   }
   function profile() {
-    if (!ready || suspended) return;
+    if (!ready) return;
     if (path !== heights.path) {
       path = heights.path;
       const source = map.getSource('profile');
@@ -209,14 +195,14 @@ export async function createScene({select, heights, state, unavailable}) {
     }
     draw();
   }
-  function shade(enabled) {
-    if (ready) map.setPaintProperty('imagery','raster-opacity',enabled ? .82 : 1);
+  function shade() {
+    if (ready) map.setPaintProperty('imagery','raster-opacity',$('#shade').checked ? .82 : 1);
   }
   function update(next, resetView) {
     state = next;
     pins.close();
     $('#scene-focus').disabled = !state.camera;
-    if (!ready || suspended) return;
+    if (!ready) return;
     if (resetView) reset();
     else if (!path) focus(state.camera);
     draw();
@@ -226,22 +212,32 @@ export async function createScene({select, heights, state, unavailable}) {
     $('#tilt-value').textContent = tilt.value + '°';
   }
   const resize = new ResizeObserver(() => {
-    if (!suspended && container.clientWidth) map.resize();
+    if (container.clientWidth) map.resize();
   });
   resize.observe(container);
   map.on('render', draw);
   map.on('pitch', syncTilt);
-  map.on('mousemove', e => heights.probe(e.lngLat));
-  map.on('click', e => heights.probe(e.lngLat));
-  map.on('mouseout', () => heights.probe(null));
+  function sample({lngLat}) {
+    // MapLibre reports meters including the display multiplier.
+    const meters = map.queryTerrainElevation(lngLat);
+    const scale = map.getTerrain()?.exaggeration;
+    heights.probeMap(meters > 0 && scale ? meters / scale / .3048 : null);
+  }
+  map.on('mousemove', sample);
+  map.on('click', sample);
+  map.on('mouseout', heights.showHeight);
   map.on('load', () => {
     ready = true;
     loading.hidden = true;
-    shade($('#shade').checked);
+    if (map.getTerrain().exaggeration !== Number(stretch.value)) stretch.onchange();
+    shade();
     if (!heights.path && state.camera === state.rows[0] && state.rows.length < catalog.length) reset();
+    else if (!heights.path && state.camera !== state.rows[0]) focus(state.camera);
     profile();
   });
 
+  $('#shade').addEventListener('change', shade);
+  heights.onProfile(profile);
   $('#scene-fit').onclick = reset;
   $('#scene-focus').onclick = () => focus(state.camera,true);
   $('#scene-pins-toggle').onclick = e => {
@@ -254,26 +250,20 @@ export async function createScene({select, heights, state, unavailable}) {
   $('#turn-left').onclick = () => map.rotateTo(map.getBearing()-30,{duration:duration()});
   $('#turn-right').onclick = () => map.rotateTo(map.getBearing()+30,{duration:duration()});
   tilt.oninput = () => map.setPitch(Number(tilt.value));
-  stretch.onchange = () => map.setTerrain({source:'surface',exaggeration: Number(stretch.value)});
+  stretch.onchange = () => {
+    if (ready) map.setTerrain({source:'surface',exaggeration: Number(stretch.value)});
+  };
   syncTilt();
 
   return {
-    update, profile, shade,
-    show(next) {
-      const changed = next.rows !== state.rows;
-      const selected = next.camera !== state.camera;
-      suspended = false;
-      map.resize();
-      if (changed || selected) update(next,changed);
-      profile();
-      draw();
-    },
-    suspend() { suspended = true; map.stop(); pins.close(); },
+    update,
     destroy() {
-      suspended = true;
+      ready = false;
+      heights.onProfile(() => {});
+      $('#shade').removeEventListener('change', shade);
       resize.disconnect();
       pins.destroy();
-      surface.removeEventListener('webglcontextlost',failed);
+      surface.removeEventListener('webglcontextlost',unavailable);
       map.remove();
     },
   };

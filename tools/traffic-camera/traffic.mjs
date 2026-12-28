@@ -1,18 +1,21 @@
 import { catalog, filters, results, cameraHash } from './catalog.mjs?v=2';
-import { cameraMap } from './map.mjs?v=3';
 import { showCamera } from './player.mjs?v=2';
-import { elevation } from './elevation.mjs?v=3';
-import { setupViews } from './views.mjs';
+import { elevation } from './elevation.mjs?v=4';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
 const list = $('#locations');
 const conditions = $('#conditions');
 const routes = $('#routes');
-const map = cameraMap(choose);
-const heights = elevation(map);
-const views = setupViews(choose, heights, map);
-let current, matches = [], filter = 'all';
+const heights = elevation();
+let scene, current, matches = [], filter = 'all';
+
+// Keep old map links usable without carrying a redundant view parameter.
+const url = new URL(location.href);
+if (url.searchParams.has('view')) {
+  url.searchParams.delete('view');
+  history.replaceState(null, '', url);
+}
 
 // Fetch thumbnails only for the visible part of the list.
 const visible = new Set();
@@ -55,9 +58,8 @@ function choose(camera, reset = false) {
   $('#detail').hidden = !camera;
   $('#empty').hidden = !!camera;
   showCamera(camera);
-  map.update(matches, camera, filter === 'rno' || filter === 'truckee', reset);
   heights.select(camera, filter, reset);
-  views.update(matches, camera, filter, reset);
+  scene?.update({rows: matches, camera}, reset);
   const hash = cameraHash(filter, camera);
   if (hash !== location.hash) history.replaceState(null, '', location.pathname + location.search + hash);
   if (!camera) return;
@@ -145,5 +147,20 @@ document.addEventListener('keydown', event => {
     conditions.querySelector('summary').focus();
   }
 });
+function unavailable() {
+  scene?.destroy();
+  scene = undefined;
+  $('#landscape').replaceChildren();
+  $('.scene-tools').hidden = true;
+  $('#scene-controls').hidden = true;
+  $('#shade').disabled = true;
+  const notice = $('#scene-loading');
+  notice.textContent = 'The 3D map needs WebGL and a network connection. Cameras and route profiles are still available.';
+  notice.hidden = false;
+}
+
 load();
-views.start();
+// The directory, player and profile chart can run even if WebGL is unavailable.
+import('./scene.mjs?v=4').then(({createScene}) => {
+  scene = createScene({select: choose, heights, state: {rows: matches, camera: current}, unavailable});
+}).catch(unavailable);

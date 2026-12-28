@@ -9,23 +9,23 @@
   <meta property="og:site_name" content="Bai Liping">
   <meta property="og:title" content="Traffic Camera">
   <meta property="og:url" content="https://bailiping.com/tools/traffic-camera/">
-  <meta property="og:image" content="https://bailiping.com/tools/traffic-camera/map-preview.png">
+  <meta property="og:image" content="https://bailiping.com/tools/traffic-camera/map-preview.png?v=3d">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Traffic cameras around Lake Tahoe, Carson Valley and Reno">
+  <meta property="og:image:alt" content="3D terrain and cameras around Lake Tahoe, Carson Valley and Reno">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Traffic Camera">
-  <meta name="twitter:image" content="https://bailiping.com/tools/traffic-camera/map-preview.png">
-  <meta name="twitter:image:alt" content="Traffic cameras around Lake Tahoe, Carson Valley and Reno">
+  <meta name="twitter:image" content="https://bailiping.com/tools/traffic-camera/map-preview.png?v=3d">
+  <meta name="twitter:image:alt" content="3D terrain and cameras around Lake Tahoe, Carson Valley and Reno">
   <meta name="theme-color" content="#185c3c">
   <link rel="icon" href="/favicon.ico">
   <link rel="preload" href="/assets/fonts/source-serif-4-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/home.css">
-  <link rel="stylesheet" href="./vendor/leaflet.css">
-  <link rel="stylesheet" href="./traffic.css?v=3">
-  <script defer src="./vendor/leaflet.js"></script>
-  <script type="module" src="./traffic.mjs?v=3"></script>
+  <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
+  <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
+  <link rel="stylesheet" href="./traffic.css?v=4">
+  <script type="module" src="./traffic.mjs?v=4"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -58,17 +58,11 @@
     </div>
     <noscript>Enable JavaScript for the map and live camera list. The road reports and camera directories are also available on this page.</noscript>
     <div class="toolbar">
-      <div class="map-tools">
-        <div class="map-tabs" role="tablist" aria-label="Map view">
-          <button type="button" role="tab" id="view-2d" aria-controls="map" aria-selected="true">2D</button>
-          <button type="button" role="tab" id="view-3d" aria-controls="scene" aria-selected="false" tabindex="-1">3D</button>
-        </div>
-        <label class="search">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
-          <input id="search" aria-label="Search road or camera" type="search" placeholder="Search road or camera" autocomplete="off" spellcheck="false">
-          <output id="count" for="search" aria-live="polite"></output>
-        </label>
-      </div>
+      <label class="search">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+        <input id="search" aria-label="Search road or camera" type="search" placeholder="Search road or camera" autocomplete="off" spellcheck="false">
+        <output id="count" for="search" aria-live="polite"></output>
+      </label>
       <div class="filters" role="group" aria-label="Filter cameras">
         <button data-filter="all" aria-pressed="true">All cameras</button>
         <button data-filter="valley" aria-pressed="false">Carson Valley</button>
@@ -81,8 +75,7 @@
     <section class="workspace" aria-label="Explore traffic cameras">
       <div class="map-column">
         <div class="map-frame">
-          <div id="map" aria-label="Camera map. Select a camera or zoom in on a numbered group." role="tabpanel" aria-labelledby="view-2d"></div>
-          <div id="scene" role="tabpanel" aria-labelledby="view-3d" hidden>
+          <div id="scene" role="region" aria-label="3D traffic camera map">
             <div id="landscape"></div>
             <div id="scene-pins" role="group" aria-label="Cameras in the 3D view"></div>
             <div class="scene-tools" role="group" aria-label="3D camera controls">
@@ -96,14 +89,12 @@
             </div>
             <div id="scene-loading" role="status">Loading 3D terrain…</div>
           </div>
-          <div id="view-message" role="status" hidden></div>
           <div id="routes" role="group" aria-label="Route to Reno–Tahoe International Airport" hidden>
             <button data-route="rno" aria-pressed="true">From Carson Valley</button>
             <button data-route="truckee" aria-pressed="false">From Truckee</button>
           </div>
-          <div id="map-warning" role="status" hidden>Map unavailable. Choose a camera from the list.</div>
         </div>
-        <div id="scene-controls" role="group" aria-label="Terrain controls" hidden>
+        <div id="scene-controls" role="group" aria-label="Terrain controls">
           <div class="rotation">
             <button type="button" id="turn-left" aria-label="Rotate left" title="Rotate left">
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2.2 8"/></svg>
@@ -146,7 +137,7 @@
             </div>
             <div class="endpoints"><span id="from"></span><span id="to"></span></div>
           </div>
-          <div class="credits">Circles count cameras · Terrain estimates by <a href="https://apps.nationalmap.gov/viewer/">USGS 3DEP</a><span class="scene-credit"> · Historical aerial imagery</span><span id="routing-credit" hidden> · <a href="https://project-osrm.org/">OSRM</a> / <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span></div>
+          <div class="credits">Circles count cameras · Terrain estimates by <a href="https://apps.nationalmap.gov/viewer/">USGS 3DEP</a> · Historical aerial imagery<span id="routing-credit" hidden> · <a href="https://project-osrm.org/">OSRM</a> / <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span></div>
         </section>
       </div>
       <div class="panel">

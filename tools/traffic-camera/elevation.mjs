@@ -1,4 +1,4 @@
-import { colorAt, makeRelief, selectProfile, stops } from './relief.mjs';
+import { colorAt, selectProfile, stops } from './relief.mjs?v=4';
 import { profiles } from './profiles.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -6,8 +6,7 @@ const scaleTop = stops.at(-1)[0];
 const pct = n => (100*n) + '%';
 const rgb = h => 'rgb(' + colorAt(h).join(',') + ')';
 
-export function elevation(controller) {
-  const map = controller.map;
+export function elevation() {
   const shade = $('#shade');
   const units = $('#units');
   const key = $('#corridor');
@@ -15,7 +14,7 @@ export function elevation(controller) {
   const panel = $('#profile');
   const toggle = $('#profile-toggle');
   let notifyProfile = () => {};
-  let terrain, camera, metric = false, profile, point, route, low, high;
+  let camera, metric = false, profile, low, high;
 
   const value = feet => Math.round(feet * (metric ? .3048 : 1)).toLocaleString('en-US');
   const label = feet => value(feet) + (metric ? ' m' : ' ft');
@@ -47,50 +46,23 @@ export function elevation(controller) {
     if (!panel.hidden) drawProfile(false);
   }
 
-  function shadeMap() {
-    if (!terrain) return;
-    if (shade.checked) terrain.layer.addTo(map);
-    else terrain.layer.remove();
-    $('#map').classList.toggle('shaded', shade.checked);
-    $('#scale').classList.toggle('off', !shade.checked);
-  }
-
   $('#ramp').style.background = 'linear-gradient(to right,' + stops.map(([h,color]) =>
     color+' '+pct(h/scaleTop)).join(',') + ')';
-  shade.addEventListener('change', shadeMap);
+  shade.addEventListener('change', () => $('#scale').classList.toggle('off', !shade.checked));
   units.onclick = () => { metric = !metric; setUnits(); };
   setUnits();
-
-  if (map) {
-    makeRelief(map).then(data => {
-      terrain = data;
-      shadeMap();
-      const sample = e => probe(terrain.at(e.latlng), 'Map');
-      map.on('mousemove click', sample);
-      map.on('mouseout', showHeight);
-    }).catch(() => {
-      shade.checked = false;
-      shade.disabled = true;
-      $('#scale').classList.add('off');
-      $('#scale').dataset.note = 'Terrain unavailable';
-    });
-  } else {
-    shade.disabled = toggle.disabled = true;
-    shade.checked = false;
-  }
 
   for (const [id, data] of Object.entries(profiles)) key.add(new Option(data.title, id));
 
   function readProfile() {
     const index = Number(slider.value);
-    const [lat, lng, feet] = profile.samples[index];
+    const feet = profile.samples[index][2];
     const fraction = index / (profile.samples.length - 1);
     const readout = distance(profile.miles * fraction) + ' · ' + label(feet);
     $('#height').textContent = readout;
     slider.setAttribute('aria-valuetext', readout);
     $('#ruler').style.left = $('#sample').style.left = pct(fraction);
     $('#sample').style.top = pct((high-feet)/(high-low));
-    point.setLatLng([lat,lng]);
     probe(feet, 'Profile');
     notifyProfile();
   }
@@ -103,13 +75,6 @@ export function elevation(controller) {
     slider.max = heights.length - 1;
     if (reset) {
       slider.value = heights.indexOf(Math.max(...heights));
-      const path = profile.samples.map(([y,x]) => [y,x]);
-      route?.remove();
-      point?.remove();
-      route = window.L.polyline(path, {color: '#173f54', weight: 4, interactive: false}).addTo(map);
-      point = window.L.circleMarker(path[0], {radius: 7, fillColor: '#de4b0d', fillOpacity: 1,
-        color: 'white', weight: 3, pane: 'tooltipPane', interactive: false}).addTo(map);
-      controller.profile(path);
     }
     const line = heights.map((h,i) => (i ? 'L' : 'M') +
       (800*i/(heights.length-1)).toFixed(2) + ',' + (90*(high-h)/(high-low)).toFixed(2)).join('');
@@ -140,9 +105,6 @@ export function elevation(controller) {
     $('#routing-credit').hidden = panel.hidden;
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
     if (panel.hidden) {
-      route.remove();
-      point.remove();
-      controller.profile(null);
       notifyProfile();
       showHeight();
     } else drawProfile(true);
@@ -152,10 +114,8 @@ export function elevation(controller) {
     get path() { return panel.hidden ? null : profile?.samples; },
     get position() { return this.path?.[Number(slider.value)]; },
     onProfile(fn) { notifyProfile = fn; },
-    probe(latlng) {
-      if (!latlng) showHeight();
-      else if (terrain) probe(terrain.at(latlng), 'Map');
-    },
+    probeMap(feet) { probe(feet, 'Map'); },
+    showHeight,
     select(c, filter, reset) {
       camera = c;
       showHeight();
