@@ -62,6 +62,12 @@ for code in PASSES_SJ:
         via = [(-121.22532,37.78362)]  # Stay on CA-120 through Manteca.
     VIA['sj'+code+'h'] = via+HAMILTON
 
+# CR J2 is one alternative for Tioga only. Use the through lane at the east
+# entrance and travel through Tracy, Corral Hollow and Tesla Road to Livermore.
+J2 = {'120j2': (SEASONAL['120'][0], TOPAZ+[(-119.258005,37.909974),SEASONAL['120'][1][-1]])}
+VIA['sj120j2'] = [SOUTH[0],(-121.4529837,37.7196624),(-121.6050111,37.650724),
+                  (-121.7189577,37.6650802),SOUTH[1]]
+
 
 def request(url, **params):
     response = requests.get(url, params=params, headers=AGENT, timeout=65)
@@ -121,7 +127,7 @@ def classify(values):
 
 
 def routes(cache):
-    for code,(crossing,nodes) in {**PASSES_SJ,'80a':PASSES['80'],**DIABLO}.items():
+    for code,(crossing,nodes) in {**PASSES_SJ,'80a':PASSES['80'],**DIABLO,**J2}.items():
         for city,(end,finish) in DESTINATIONS.items():
             if code not in PASSES and city != 'sj':
                 continue
@@ -182,6 +188,8 @@ def build(cache, sources, output):
             middle = (lo+hi)//2
             step = steps[np.searchsorted(ends,ends[-1]*middle/len(ids))]
             road = step.get('ref','').split(';')[0].replace(' ','-') or step['name'] or 'Connector'
+            if road == 'CR-J2':
+                road = 'CR J2 · '+step['name']
             distance,index = tree.query(centers[middle])
             place = ' · '+nodes[index]['tags']['name'] if distance<6500 else ''
             sections.append([lo,hi,states[middle],road+place])
@@ -195,6 +203,8 @@ def build(cache, sources, output):
             title += ' · Mt Hamilton'
         if key == 'sj80a':
             title += ' · Altamont'
+        if key == 'sj120j2':
+            title += ' · CR J2'
         profiles[key] = dict(id=key,title=title,crossing=crossing,
                              start='Reno airport',end=end,miles=round(line.length/MILE,2),
                              samples=samples,sections=sections)
@@ -218,7 +228,7 @@ def build(cache, sources, output):
     output.write_text(header+"import { seasonalDrives } from './seasonal-drives.mjs?v=12';\n"
                       "import { hamiltonDrives } from './hamilton-drives.mjs?v=14';\n"
                       'export const drives = {\n'+entries(PASSES)+'  ...seasonalDrives,\n'+
-                      entries({'80a'})+'  ...hamiltonDrives,\n'
+                      entries({'80a'})+'  ...hamiltonDrives,\n'+entries(J2)+
                       '};\nexport const cellSites = '+dump(selected)+';\n')
     output.with_name('gap-cells.mjs').write_text(
         '// Shared in-vehicle gaps on the drives. H3 boundary and section index by route.\n'

@@ -1,4 +1,4 @@
-import { nearby } from './catalog.mjs?v=14';
+import { nearby } from './catalog.mjs?v=15';
 
 const photo = document.querySelector('#photo');
 const preview = document.querySelector('#preview');

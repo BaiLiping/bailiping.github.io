@@ -41,7 +41,7 @@ test('only shared gaps get road highlights and closed cell boundaries on each ro
 
 test('all drives start at the RNO terminal and reach the selected city via the chosen pass', () => {
   assert.deepEqual(Object.keys(drives).sort(),
-    ['sf50','sf80','sf88','sj108','sj108h','sj120','sj120h','sj4','sj4h','sj50','sj50h',
+    ['sf50','sf80','sf88','sj108','sj108h','sj120','sj120h','sj120j2','sj4','sj4h','sj50','sj50h',
       'sj80','sj80a','sj80h','sj88','sj88h','sj89','sj89h']);
   for (const [key,drive] of Object.entries(drives)) {
     const base = baseRoute(key);
@@ -121,6 +121,35 @@ test('both San Jose approaches connect to every crossing, preserving legacy link
   assert.equal(cityRoute('sf','sj80a'),'sf80');
   assert.equal(cityRoute('sf','sj120h'),'sf50');
   assert.equal(routeFor('sf80','hamilton'),'sf80');
+});
+
+test('CR J2 is only a Tioga alternative and follows Tesla and Corral Hollow roads', () => {
+  const id = 'sj120j2', drive = reverseDrive(drives[id]);
+  assert.equal(baseRoute(id),'sj120');
+  assert.equal(approachFor(id),'j2');
+  assert.equal(routeFor('sj120','j2'),id);
+  for (const base of ['sj4','sj89','sj80','sj88','sj50','sj108','sf50']) {
+    assert.equal(routeFor(base,'j2'),base);
+  }
+  assert.equal(cityRoute('sj',id),id);
+  assert.equal(cityRoute('sf',id),'sf50');
+  assert.equal(drive.crossing,drives.sj120.crossing);
+  assert.deepEqual(driveLabels(drive).features.slice(2).map(f=>f.properties.name),
+    ['Tioga Pass','Corral Hollow Pass']);
+  let prev = -1;
+  for (const coord of [[-121.719,37.66508],[-121.610423,37.648965],[-121.51314,37.62997],
+      [-121.45675,37.67234],[-121.45298,37.71966],[-120.282966,37.824318],[-119.257885,37.910783]]) {
+    const i = passIndex(drive,coord);
+    const [y,x] = drive.samples[i];
+    assert.ok(i>prev && Math.hypot(y-coord[1],x-coord[0])<.001);
+    prev=i;
+  }
+  const rows = results(id,'',true);
+  assert.deepEqual(results(id,'CR J2').map(c=>c.id),['116wb580corralhollowrd']);
+  assert.ok(rows.some(c=>c.id==='144ebmpa120buckmeadows'));
+  assert.ok(!rows.some(c=>['hamcam1','hamcam2','12ebi580woflynnroad'].includes(c.id)));
+  assert.ok(rows.slice(0,-1).every(c=>drive.samples.some(([lat,lng])=>
+    69*Math.hypot(lat-c.lat,Math.cos(lat*Math.PI/180)*(lng-c.lng)) < .3)));
 });
 
 test('CA-4 connects San Jose to RNO via Stockton, Arnold, Ebbetts Pass and Markleeville', () => {

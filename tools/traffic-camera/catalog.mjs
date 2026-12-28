@@ -1,5 +1,5 @@
 import { cameras } from './cameras.mjs?v=2';
-import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=14';
+import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=15';
 
 export const filters = ['all', 'valley', 'rno', 'truckee', 'tahoe', 'ca', 'heavenly', ...Object.keys(driveOrder)];
 
@@ -47,6 +47,7 @@ export const catalog = [...cameras, ...highwayCameras].map(c => {
   const source = links(c);
   const airport = c.groups.includes('rno') || c.groups.includes('truckee');
   const extra = c.id === '7780' ? 'Reno Tahoe International Airport RNO terminal' :
+    c.id === '116wb580corralhollowrd' ? 'CR J2 CRJ2 Tesla Road' :
     c.id === '7826' ? 'Daggett Pass Kingsbury summit' : '';
   const terms = [c.road, c.name, c.area, c.query, source.provider, extra,
     c.groups.includes('ca') ? c.road.replace(/^SR-/, 'CA') : '',

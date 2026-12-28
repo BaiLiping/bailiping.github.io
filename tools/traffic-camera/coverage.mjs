@@ -1,5 +1,5 @@
-import { cellSites, drives } from './drives.mjs?v=14';
-import { gapCells } from './gap-cells.mjs?v=14';
+import { cellSites, drives } from './drives.mjs?v=15';
+import { gapCells } from './gap-cells.mjs?v=15';
 
 export const colors = {covered: '#006dba', gap: '#db2539', unknown: '#69727c'};
 const labels = {covered: 'Some coverage', gap: 'Possible dead zone', unknown: 'Incomplete data'};
@@ -29,17 +29,23 @@ const approaches = {
     camera:'12ebi580woflynnroad', cameraLabel:'Flynn Road camera'},
   hamilton: {label:'CA-130 · Mount Hamilton', name:'Mount Hamilton', location:[-121.642915,37.341406],
     camera:'hamcam1', cameraLabel:'Summit webcam'},
-  benicia: {label:'I-680 · Benicia'},
+  j2: {label:'CR J2 · Tesla / Corral Hollow', crossing:'sj120',
+    name:'Corral Hollow Pass', location:[-121.610423,37.648965],
+    extent:[[-121.749339,37.669763],[-121.45321,37.739412]],
+    camera:'116wb580corralhollowrd', cameraLabel:'I-580 at Corral Hollow'},
+  benicia: {label:'I-680 · Benicia', crossing:'sj80'},
 };
 
 // Original links keep their alignment, including I-80 via Benicia.
-export const baseRoute = id => id.replace(/(\d)[ha]$/, '$1');
+export const baseRoute = id => id === 'sj120j2' ? 'sj120' : id.replace(/(\d)[ha]$/, '$1');
 export function approachFor(id) {
   if (!id.startsWith('sj')) return;
+  if (id === 'sj120j2') return 'j2';
   return id.endsWith('h') ? 'hamilton' : id === 'sj80' ? 'benicia' : 'altamont';
 }
 export function routeFor(base, approach) {
   if (!base.startsWith('sj')) return base;
+  if (base === 'sj120' && approach === 'j2') return 'sj120j2';
   if (approach === 'hamilton') return base+'h';
   return base === 'sj80' && approach === 'altamont' ? 'sj80a' : base;
 }
@@ -151,15 +157,19 @@ export function routeControls(changeRoute, focus) {
     $('#bay-choice').hidden = !info;
     $('#bay-actions').hidden = !info?.location;
     if (!info) return;
-    const available = Object.entries(approaches).filter(([id]) => id !== 'benicia' || baseRoute(drive.id) === 'sj80');
+    const available = Object.entries(approaches).filter(([,item]) =>
+      !item.crossing || item.crossing === baseRoute(drive.id));
     bay.replaceChildren(...available.map(([id,item]) => new Option(item.label,id)));
     bay.value = key;
     if (!info.location) return;
     $('#hamilton-roads').hidden = $('#patterson-camera').hidden = key !== 'hamilton';
     $('#bay-camera').dataset.camera = info.camera;
     $('#bay-camera').textContent = info.cameraLabel;
-    $('#bay-zoom').textContent = 'Zoom to '+info.name;
-    $('#bay-zoom').onclick = () => inspect(passIndex(drive,info.location),true);
+    $('#bay-zoom').textContent = 'Zoom to '+(key==='j2' ? 'CR J2' : info.name);
+    $('#bay-zoom').onclick = () => {
+      const bounds = info.extent?.map(coord=>passIndex(drive,coord)).sort((a,b)=>a-b);
+      inspect(passIndex(drive,info.location),true,false,bounds);
+    };
   }
 
   function showCrossings(drive) {
@@ -223,7 +233,7 @@ export function routeControls(changeRoute, focus) {
     overview();
   }
 
-  function inspect(index, zoom, wholeGap = false) {
+  function inspect(index, zoom, wholeGap = false, bounds) {
     if (!wholeGap) clearGap();
     const section = sectionAt(current,index);
     const [start,end,status,place] = section;
@@ -232,14 +242,20 @@ export function routeControls(changeRoute, focus) {
     slider.value = index;
     pointer.style.left = percent(current,index);
     pointer.hidden = false;
-    const where = wholeGap ? mile(current,start).toFixed(1)+'–'+mile(current,end).toFixed(1) :
+    const first = bounds?.[0] ?? (wholeGap ? start : Math.max(0,index-18));
+    const last = bounds?.[1] ?? (wholeGap ? end : Math.min(current.samples.length-1,index+18));
+    const where = wholeGap || bounds ? mile(current,first).toFixed(1)+'–'+mile(current,last).toFixed(1) :
       mile(current,index).toFixed(1);
-    const text = '≈ '+where+' mi from '+current.start+' · '+(status === 'gap' ? place+' · ' : '')+labels[status];
-    reading.textContent = text;
-    slider.setAttribute('aria-valuetext',text);
-    const first = wholeGap ? start : Math.max(0,index-18);
-    const last = wholeGap ? end : Math.min(current.samples.length-1,index+18);
-    focus({index, start:first, end:last, zoom});
+    const position = '≈ '+where+' mi from '+current.start;
+    const text = (status === 'gap' ? place+' · ' : '')+labels[status];
+    if (bounds) {
+      const sections=current.sections.filter(([a,b])=>b>first && a<last);
+      const count=sections.filter(s=>s[2]==='gap').length;
+      const uncertain=sections.some(s=>s[2]==='unknown') ? ' · Some data missing' : '';
+      reading.textContent = 'CR J2 · '+position+' · '+count+' possible dead zones'+uncertain;
+    } else reading.textContent = position+' · '+text;
+    slider.setAttribute('aria-valuetext',bounds ? mile(current,index).toFixed(1)+' mi from '+current.start+' · '+text : reading.textContent);
+    focus({index, start:first, end:last, zoom, approach:Boolean(bounds)});
   }
 
   slider.oninput = () => inspect(Number(slider.value),false);
