@@ -1,4 +1,4 @@
-import {add,text} from './charts.mjs?v=c5-1';
+import {add,text} from './charts.mjs?v=lte-1';
 import {HOUR} from './model.mjs';
 import {values} from './comparison-data.mjs?v=rh-1';
 

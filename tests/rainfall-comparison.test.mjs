@@ -119,3 +119,16 @@ test('The page contains an independent first render and a readable table without
   assert.ok(html.includes('id="comparison"'));
   assert.ok(html.includes('href="rainfall.css?v=') && html.includes('src="rainfall.mjs?v='));
 });
+
+test('The page opens directly to the comparison with no weather or experiment tabs',()=>{
+  const read=name=>readFileSync(new URL('../rainfall-estimator/'+name,import.meta.url),'utf8');
+  const html=read('index.html');
+  assert.match(html,/<main id="comparison">/);
+  assert.match(html,/<h1>LTE comparison<\/h1>/);
+  assert.equal(html.match(/<section\b/g)?.length,1);
+  assert.match(html,/<section id="lte-view" aria-label="[^"]+">/);
+  assert.doesNotMatch(html,/weather-view|radio-view|weather-tools|class="tabs"|#rainfall|#radio|Rainfall Estimator|api\/latest\.json/i);
+  const entry=read('rainfall.mjs');
+  assert.match(entry,/comparison\(getJSON,/);
+  assert.doesNotMatch(entry,/location\.hash|hashchange|forecast|api\/latest\.json/);
+});

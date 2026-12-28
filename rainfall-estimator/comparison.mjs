@@ -1,5 +1,5 @@
 import {unpackSnapshot,joinHours,windowRows,coverage,csv,names,freq,values,humidityText} from './comparison-data.mjs?v=rh-1';
-import {drawComparison} from './comparison-chart.mjs?v=rh-1';
+import {drawComparison} from './comparison-chart.mjs?v=lte-1';
 
 const $=id=>document.getElementById('lte-'+id);
 const number=n=>n.toLocaleString('en-GB');
@@ -69,7 +69,7 @@ export function comparison(getJSON, format) {
   }
 
   function draw() {
-    if ($('view').hidden || !rows.length) return;
+    if (!rows.length) return;
     plot=drawComparison($('chart'),rows,$('c5').value);
     select(pinned);
   }
@@ -140,7 +140,7 @@ export function comparison(getJSON, format) {
     const timeout=setTimeout(()=>controller.abort(),12000);
     try {
       // Keep the last known data for either feed independently, including on
-      // the first visit. A delayed or unreachable source must not blank the tab.
+      // the first visit. A delayed or unreachable source must not blank the chart.
       const [humidity,lte]=await Promise.allSettled(['api/humidity.json','api/lte.json']
         .map(url=>getJSON(url,controller.signal)));
       const missing=[];
@@ -168,6 +168,7 @@ export function comparison(getJSON, format) {
     }
   }
 
+  $('refresh').hidden=false;
   $('refresh').addEventListener('click',load);
   for (const id of ['period','carrier']) $(id).addEventListener('change',()=>{limit=96;render(true);});
   $('c5').addEventListener('change',()=>{table();draw();});
@@ -197,6 +198,8 @@ export function comparison(getJSON, format) {
   const due=()=>Date.now()-lastCheck>=10*60000;
   window.addEventListener('resize',draw);
   if (typeof ResizeObserver==='function') new ResizeObserver(draw).observe($('chart'));
-  setInterval(()=>{if (!$('view').hidden && !document.hidden && due()) load();},60000);
-  return {open(){if (all.length) draw();if (!feeds || due()) load();}};
+  const check=()=>{if (!document.hidden && due()) load();};
+  document.addEventListener('visibilitychange',check);
+  setInterval(check,60000);
+  load();
 }
