@@ -24,8 +24,16 @@ test('each public view has a unique camera link and a matching Google Maps point
     } else if (c.poster) {
       const hosts = {arnold:'corcoranicon.com', strawberry:'strawberrygeneral.com'};
       assert.equal(new URL(c.url).hostname,hosts[c.id]);
-      assert.equal(new URL(c.embed).pathname,'/embed/live_stream');
-      assert.ok(new URL(c.embed).searchParams.has('channel'));
+      const stream = new URL(c.embed);
+      assert.equal(stream.hostname,'www.youtube.com');
+      if (c.id === 'strawberry') {
+        // Use the store's direct player. Its channel-wide embed is unavailable.
+        assert.equal(stream.pathname,'/embed/'+new URL(c.preview).pathname.split('/')[2]);
+        assert.equal(stream.searchParams.get('mute'),'1');
+      } else {
+        assert.equal(stream.pathname,'/embed/live_stream');
+        assert.ok(stream.searchParams.has('channel'));
+      }
       assert.equal(c.photo,c.preview);
     } else if (c.query) {
       assert.equal(new URL(c.url).searchParams.get('search'), c.query);

@@ -1,7 +1,7 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
 import { setupSnow } from './snow.mjs?v=7';
 import { sceneStyle, emptyLine } from './scene-style.mjs?v=12';
-import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=12';
+import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=13';
 import { heavenly } from './heavenly.mjs';
 import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=12';
 
