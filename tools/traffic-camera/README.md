@@ -30,7 +30,7 @@ The colored overlay uses [USGS 3DEP](https://apps.nationalmap.gov/viewer/) one-a
 - Camera and route heights use bilinear sampling of the native grid, converted from meters and rounded to 10 ft.
 - The pointer reads ground height from the loaded terrain tiles at the current zoom. The readout removes the display multiplier before converting to feet or meters.
 - `profiles.mjs` contains equally spaced samples along ten example road routes from [OSRM](https://project-osrm.org/) and the [Heavenly Gondola alignment](https://www.openstreetmap.org/way/313466568). Route geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Profiles illustrate terrain and do not account for current closures.
-- `map-preview.png` is a 1200 × 630 capture of the regional 3D map with map and imagery credits. Use the same image for Open Graph and Twitter cards.
+- Open Graph and Twitter cards use `tahoe-3d.jpg`, a 1200 × 630 snapshot of the 3D map looking over Kingsbury Grade toward Lake Tahoe. The previous `map-preview.png` remains available for existing links.
 
 ## Playback checks
 
