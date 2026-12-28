@@ -1,7 +1,8 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
-import { setupSnow } from './snow.mjs?v=6';
-import { sceneStyle, emptyLine } from './scene-style.mjs';
-import { groupPoints, catalog } from './catalog.mjs?v=2';
+import { setupSnow } from './snow.mjs?v=7';
+import { sceneStyle, emptyLine } from './scene-style.mjs?v=7';
+import { groupPoints, catalog } from './catalog.mjs?v=7';
+import { routeFeatures, endpointFeatures, siteFeatures } from './coverage.mjs';
 
 const pin = '<svg aria-hidden="true" viewBox="0 0 34 44"><path d="M17 42C12.8 35 1.5 24.9 1.5 17a15.5 15.5 0 0 1 31 0C32.5 24.9 21.2 35 17 42Z" stroke="white" stroke-width="2" fill="currentColor"/><path fill="white" fill-rule="evenodd" d="M8 13h4l2-2.5h6l2 2.5h4v11H8Zm9 1.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"/></svg>';
 
@@ -125,13 +126,13 @@ function cameraPins(map, select) {
   };
 }
 
-export function createScene({select, heights, state, unavailable}) {
+export function createScene({select, heights, state, trip, unavailable}) {
   const container = $('#landscape');
-  const tilt = $('#tilt'), stretch = $('#stretch');
+  const stretch = $('#stretch');
   const loading = $('#scene-loading');
   const map = new TerrainMap({
-    container, ...openingView(state), maxPitch: 78, minZoom: 6.5, maxZoom: 16.5,
-    maxBounds: [[-121.41,38.2],[-119.16,39.84]],
+    container, ...openingView(state), maxPitch: 78, minZoom: 5.3, maxZoom: 16.5,
+    maxBounds: [[-124.6,36.1],[-117.65,40.86]],
     style: sceneStyle($('#shade').checked, Number(stretch.value)),
     renderWorldCopies: false, pixelRatio: Math.min(devicePixelRatio, 1.65),
     attributionControl: {compact: container.clientWidth < 650},
@@ -144,7 +145,45 @@ export function createScene({select, heights, state, unavailable}) {
   const surface = map.getCanvas();
   surface.setAttribute('aria-label','3D terrain. Drag to pan, right-drag to rotate and tilt, scroll to zoom.');
   surface.addEventListener('webglcontextlost', unavailable, {once: true});
-  let ready = false, path = null;
+  let ready = false, path = null, drive, cursor, sitePopup;
+  let localPins = true;
+  const toggler = $('#scene-pins-toggle'), tripPins = $('#trip-pins'), sites = $('#trip-sites');
+  function displayPins(visible) {
+    if (drive) tripPins.checked = visible;
+    else localPins = visible;
+    $('#scene-pins').hidden = !visible;
+    toggler.setAttribute('aria-pressed',String(visible));
+    pins.close();
+    draw();
+  }
+  function displaySites() {
+    sitePopup?.remove();
+    if (ready) map.getSource('towers').setData(drive && sites.checked ? siteFeatures(drive) : emptyLine());
+  }
+  function setDrive() {
+    if (!ready || drive === state.drive) return;
+    drive = state.drive;
+    cursor = null;
+    map.getSource('drive').setData(drive ? routeFeatures(drive) : emptyLine());
+    map.getSource('termini').setData(drive ? endpointFeatures(drive) : emptyLine());
+    displayPins(drive ? tripPins.checked : localPins);
+    displaySites();
+  }
+  function viewDrive(start=0, end=drive.samples.length-1, full=true) {
+    const points = drive.samples.slice(start,end+1).map(([lat,lng]) => [lng,lat]);
+    map.resize();
+    const compact = container.clientWidth < 570;
+    const padding = {top: 60, left: compact ? 48 : 68, right: compact ? 45 : 65, bottom: 60};
+    const view = map.cameraForBounds(bounds(points), {padding, bearing: 0, maxZoom: 13});
+    if (view) map.jumpTo({...view, zoom:view.zoom-.1, pitch:full ? 26 : 46});
+  }
+  function inspect({index,start,end,zoom}) {
+    if (!ready || !drive) return;
+    sitePopup?.remove();
+    cursor = drive.samples[index];
+    if (zoom) viewDrive(start,end,false);
+    draw();
+  }
   const frame = points => {
     if (!points.length) return;
     // The profile can resize the canvas in the same click as a new route.
@@ -170,6 +209,12 @@ export function createScene({select, heights, state, unavailable}) {
     }
   };
   function reset() {
+    if (drive) {
+      cursor = null;
+      trip.overview();
+      sitePopup?.remove();
+      return viewDrive();
+    }
     if (path) return frame(path.map(([lat,lng]) => [lng,lat]));
     if (state.rows.length && state.rows.length < catalog.length && state.rows.length !== 1)
       return frame(state.rows.map(coords));
@@ -184,10 +229,11 @@ export function createScene({select, heights, state, unavailable}) {
   }
   function draw() {
     if (!ready) return;
-    pins.draw(state,heights.position);
+    pins.draw(state,cursor || heights.position);
   }
   function profile() {
     if (!ready) return;
+    cursor = null;
     if (path !== heights.path) {
       path = heights.path;
       const source = map.getSource('profile');
@@ -206,35 +252,66 @@ export function createScene({select, heights, state, unavailable}) {
     pins.close();
     $('#scene-focus').disabled = !state.camera;
     if (!ready) return;
+    setDrive();
     if (resetView) reset();
-    else if (!path) focus(state.camera);
+    else if (drive || !path) {
+      if (drive) {
+        cursor = null;
+        trip.overview();
+        displayPins(true);
+      }
+      focus(state.camera);
+    }
     draw();
-  }
-  function syncTilt() {
-    tilt.value = Math.round(map.getPitch());
-    $('#tilt-value').textContent = tilt.value + '°';
   }
   const resize = new ResizeObserver(() => {
     if (container.clientWidth) map.resize();
   });
   resize.observe(container);
   map.on('render', draw);
-  map.on('pitch', syncTilt);
   function sample({lngLat}) {
     // MapLibre reports meters including the display multiplier.
     const meters = map.queryTerrainElevation(lngLat);
     const scale = map.getTerrain()?.exaggeration;
-    heights.probeMap(meters > 0 && scale ? meters / scale / .3048 : null);
+    heights.probeMap(meters != null && scale ? meters / scale / .3048 : null);
   }
   map.on('mousemove', sample);
   map.on('click', sample);
   map.on('mouseout', heights.showHeight);
+  map.on('mouseenter','cell-sites',()=>{ surface.style.cursor = 'pointer'; });
+  map.on('mouseleave','cell-sites',()=>{ surface.style.cursor = ''; });
+  map.on('click','cell-sites', event => {
+    const site = event.features[0];
+    const [lng,lat] = site.geometry.coordinates;
+    const info = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = 'Cell site · ' + site.properties.calls;
+    const link = document.createElement('a');
+    link.href = 'https://www.google.com/maps/search/?api=1&query='+lat+','+lng;
+    link.textContent = 'Google Maps ↗';
+    info.append(title,document.createElement('br'), 'FCC/HIFLD · Activity unverified',document.createElement('br'),link);
+    sitePopup?.remove();
+    sitePopup = new Popup({offset: 10}).setLngLat([lng,lat]).setDOMContent(info).addTo(map);
+  });
+  map.on('click','drive-line', event => {
+    if (!drive || map.queryRenderedFeatures(event.point,{layers:['cell-sites']}).length) return;
+    const [start,end] = drive.sections[event.features[0].properties.section];
+    let best = Infinity, at = start;
+    for (let i=start; i<end; ++i) {
+      const [lat,lng] = drive.samples[i];
+      const distance = event.lngLat.distanceTo([lng,lat]);
+      if (distance<best) { best=distance; at=i; }
+    }
+    trip.inspect(at,false);
+  });
   map.on('load', () => {
     ready = true;
     loading.hidden = true;
+    setDrive();
     snow.ready();
     if (map.getTerrain().exaggeration !== Number(stretch.value)) stretch.onchange();
     shade();
+    if (drive && state.camera !== state.rows[0]) displayPins(true);
     if (!heights.path && state.camera === state.rows[0] && state.rows.length < catalog.length) reset();
     else if (!heights.path && state.camera !== state.rows[0]) focus(state.camera);
     profile();
@@ -243,26 +320,25 @@ export function createScene({select, heights, state, unavailable}) {
   $('#shade').addEventListener('change', shade);
   heights.onProfile(profile);
   $('#scene-fit').onclick = reset;
-  $('#scene-focus').onclick = () => focus(state.camera,true);
-  $('#scene-pins-toggle').onclick = e => {
-    const layer = $('#scene-pins');
-    layer.hidden = !layer.hidden;
-    e.currentTarget.setAttribute('aria-pressed', String(!layer.hidden));
-    pins.close();
-    draw();
+  $('#scene-focus').onclick = () => {
+    if (drive) displayPins(true);
+    focus(state.camera,true);
   };
+  toggler.onclick = () => displayPins($('#scene-pins').hidden);
+  tripPins.onchange = () => displayPins(tripPins.checked);
+  sites.onchange = displaySites;
   $('#turn-left').onclick = () => map.rotateTo(map.getBearing()-30,{duration:duration()});
   $('#turn-right').onclick = () => map.rotateTo(map.getBearing()+30,{duration:duration()});
-  tilt.oninput = () => map.setPitch(Number(tilt.value));
   stretch.onchange = () => {
     if (ready) map.setTerrain({source:'surface',exaggeration: Number(stretch.value)});
   };
-  syncTilt();
 
   return {
-    update,
+    update, inspect,
     destroy() {
       ready = false;
+      sitePopup?.remove();
+      tripPins.onchange = sites.onchange = null;
       heights.onProfile(() => {});
       $('#shade').removeEventListener('change', shade);
       resize.disconnect();

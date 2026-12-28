@@ -263,9 +263,6 @@ footer nav {color: var(--accent)}
 .rotation button:last-child {border-left: none; border-radius: 0 6px 6px 0}
 .rotation button:hover {background: #edf4ef}
 .rotation button svg {width: 18px; height: 18px}
-.tilt {flex: 1; min-width: 0}
-.tilt input {flex: 1; min-width: 32px; width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer}
-#tilt-value {font-variant-numeric: tabular-nums; min-width: 3ch}
 #stretch {border: 1px solid #aec1b4; background: white; padding: 5px 6px; border-radius: 6px; font: inherit; color: var(--accent); height: 33px; cursor: pointer}
 #landscape .maplibregl-ctrl-attrib {font: 11px/1.5 var(--sans)}
 #landscape .maplibregl-ctrl-attrib:not(.maplibregl-compact) {padding: 2px 6px}
@@ -310,12 +307,12 @@ footer nav {color: var(--accent)}
 }
 
 /* Dated satellite data is independent of the current camera image. */
-#snow-toggle {display: inline-flex; align-items: center; gap: 6px; justify-content: center; min-height: 33px; padding: 6px 11px; color: var(--accent); background: white; border: 1px solid #aec1b4; border-radius: 6px; font-size: 13px; font-weight: 600}
+#snow-toggle {display: inline-flex; align-items: center; gap: 6px; margin-left: auto; justify-content: center; min-height: 33px; padding: 6px 11px; color: var(--accent); background: white; border: 1px solid #aec1b4; border-radius: 6px; font-size: 13px; font-weight: 600}
 #snow-toggle svg {width: 17px; height: 17px}
 #snow-toggle:hover {background: #eff7f3}
 #snow-toggle[aria-pressed=true] {color: white; background: var(--accent); border-color: var(--accent)}
 #snow-panel {background: #f5f8fa; border-top: 1px solid var(--rule); padding: 10px 15px; font: 500 13px/1.35 var(--sans); color: #23332f; container-type: inline-size}
-#snow-options, .snow-info, #snow-key, #snow-key span, #snow-source {display: flex; align-items: center; gap: 10px}
+#snow-options, .snow-info, #snow-key, #snow-source {display: flex; align-items: center; gap: 10px}
 #snow-options, .snow-info {flex-wrap: wrap; row-gap: 6px}
 #snow-options select {padding: 6px; color: var(--black); font: inherit; border: 1px solid #aebfb9; border-radius: 6px; background: white; min-width: 0}
 #snow-source {margin-left: auto; gap: 3px; font-weight: 600}
@@ -324,9 +321,8 @@ footer nav {color: var(--accent)}
 .snow-info {justify-content: space-between; margin-block: 6px}
 #snow-reading {font-weight: 600}
 #snow-reading:empty {display: none}
-#snow-key span {gap: 5px}
-#snow-key span::before {content: ""; width: 14px; height: 12px; border-radius: 3px; border: 1px solid #839598; background: #f3faff}
-#snow-key span+span::before {background: #9186ad; border-color: #726596}
+#snow-key {gap: 5px}
+#snow-key::before {content: ""; width: 14px; height: 12px; border-radius: 3px; border: 1px solid #839598; background: #f3faff}
 .snow-note {font-size: 12px; color: #4c6066}
 #snow-warning {font-weight: 600; color: #944816}
 .workspace:has(#snow-panel:not([hidden])) {flex-basis: max(660px, min(43vw, 710px))}
@@ -344,19 +340,6 @@ footer nav {color: var(--accent)}
 @media (max-width: 760px) {
   .workspace:has(#snow-panel:not([hidden])) {flex-basis: auto}
 }
-@media (max-width: 410px) {
-  #scene-controls {gap: 6px; padding-inline: 8px}
-  #scene-controls label {gap: 4px}
-  #snow-toggle {padding-inline: 6px}
-  #snow-toggle svg {display: none}
-  #stretch {padding: 2px}
-}
-@media (max-width: 365px) {
-  #scene-controls {gap: 4px; padding-inline: 5px}
-  .rotation button {width: 27px}
-  #scene-controls label {gap: 2px}
-  #scene-controls {font-size: 11px}
-}
 
 #snow-stamp {position: absolute; z-index: 1; bottom: 0; left: 0; padding: 3px 7px; color: #23332f; font: 500 11px/1.45 var(--sans); background: #ffffffe8; pointer-events: none}
 .map-frame {container-type: inline-size}
@@ -366,4 +349,76 @@ footer nav {color: var(--accent)}
 }
 @media(min-width: 761px) {
   .workspace:has(#snow-panel:not([hidden])):has(#profile:not([hidden])) {flex-basis: max(765px, min(47vw, 800px))}
+}
+
+/* Bay Area drives */
+.filters button {padding-inline:clamp(8px,1vw,18px); font-size:min(1em,18px)}
+@media (min-width:1251px) and (max-width:1450px) {
+  .filters button {padding-inline:10px; font-size:16px}
+}
+@media (min-width:761px) and (max-width:1250px) {
+  .filters button {font-size:14px; padding-inline:7px}
+  .filters {gap:5px}
+}
+@media (max-width:870px) {
+  .filters {display:grid; grid-template-columns:repeat(4,minmax(0,1fr))}
+  .filters button {grid-column:span 1; padding-inline:3px}
+}
+@media (max-width:540px) {
+  .filters {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .filters button {grid-column:span 2; font-size:clamp(12px,3.3vw,14px)}
+  .filters button:is([data-filter=sf],[data-filter=sj]) {grid-column:span 3}
+}
+@media (max-width:650px) {
+  .filters button {font-size:clamp(12px,3.3vw,14px)}
+  .filters button svg {display:none}
+}
+#trip-header, #coverage {font:500 13px/1.35 var(--sans); background:#fff; color:#1b3028; padding:10px 15px}
+#trip-header, .coverage-actions, .coverage-actions label, .drive-scale, .key-line, .key-line span {display:flex; align-items:center; gap:9px}
+#trip-header {justify-content:space-between; border-bottom:1px solid var(--rule); flex-wrap:wrap}
+#trip-header strong {font:650 18px/1.25 var(--serif); letter-spacing:-.02em}
+#coverage {border-top:1px solid var(--rule); container-type:inline-size}
+#crossing,#gap,#trip-fit {font:600 13px/1.2 var(--sans); color:var(--accent); background:white; border:1px solid #aec1b4; border-radius:6px; min-height:34px; padding:6px 9px; cursor:pointer; min-width:0}
+#trip-fit:hover {background:#edf4ef}
+.coverage-actions {flex-wrap:wrap}
+.coverage-actions label {gap:5px; cursor:pointer; white-space:nowrap; min-height:32px}
+.coverage-actions label:first-of-type {margin-left:auto}
+.coverage-actions input {margin:0; width:16px; height:16px; accent-color:var(--accent); cursor:pointer}
+.site-symbol {width:9px; height:9px; background:#7324af; border-radius:50%}
+#gap {flex:1; max-width:325px; color:#922033}
+.drive-scale {font-size:12px; font-variant-numeric:tabular-nums; margin:4px 0}
+.drive-track {position:relative; flex:1; min-width:0; height:25px}
+#coverage-bar {position:absolute; inset:6px 0; border-radius:4px}
+#drive-mile {position:absolute; inset:0; margin:0; width:100%; height:100%; opacity:0; cursor:crosshair}
+.drive-track:focus-within {outline:2px solid var(--accent); outline-offset:2px}
+#drive-pointer {position:absolute; width:4px; background:#162b25; box-shadow:0 0 0 1px white; height:23px; top:1px; border-radius:4px; transform:translateX(-50%); pointer-events:none}
+.key-line {gap:6px 15px; flex-wrap:wrap; font-weight:600; font-size:12px}
+.key-line span {gap:5px}
+.key-line span::before {content:""; width:16px; height:5px; border-radius:2px; background:#006dba}
+.key-line .gap-key::before {background:#db2539}
+.key-line .unknown-key::before {background:#69727c}
+#drive-reading:not(:empty) {display:block; font-weight:600; margin-top:7px}
+#coverage p {margin:5px 0 0; color:#475e59; font-size:12px}
+#coverage a {font-weight:600; color:var(--accent)}
+#coverage a:hover {text-decoration:underline}
+#coverage select:focus-visible, #crossing:focus-visible {outline:2px solid var(--accent); outline-offset:2px}
+@container(max-width:570px) {
+  .coverage-actions {gap:3px 8px}
+  .coverage-actions label:first-of-type {margin-left:0}
+  #gap {flex:1 0 calc(100% - 90px); max-width:calc(100% - 86px)}
+  .key-line {font-size:11px; gap:4px 10px}
+  .key-line span::before {width:11px}
+}
+@media (min-width:761px) {
+  .workspace:has(#coverage:not([hidden])) {flex-basis:max(855px,min(53vw,980px))}
+  .workspace:has(#coverage:not([hidden])):has(#profile:not([hidden])) {flex-basis:1040px}
+  .map-column:has(#coverage:not([hidden])) .map-frame {min-height:300px}
+}
+@media (max-width:1050px) {
+  #trip-header,#coverage {padding:8px 10px}
+  #trip-header strong {font-size:16px}
+}
+@media (max-width:540px) {
+  #trip-header {gap:5px}
+  #crossing {width:100%}
 }

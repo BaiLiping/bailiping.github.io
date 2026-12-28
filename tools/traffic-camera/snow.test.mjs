@@ -10,27 +10,26 @@ const index = JSON.parse(readFileSync(new URL('latest.json',directory),'utf8'));
 test('published files belong to each observation and match the manifest', () => {
   verifyIndex(index);
   for (const day of index.days) {
-    for (const file of [day.snow, day.trueColor]) {
-      const body = readFileSync(new URL(file,directory));
-      assert.ok(file.includes(createHash('sha256').update(body).digest('hex').slice(0,12)));
-      if (file === day.snow) {
-        assert.equal(body.readUInt32BE(0),0x89504e47);
-        assert.equal(body.readUInt32BE(16),index.size[0]);
-        assert.equal(body.readUInt32BE(20),index.size[1]);
-        assert.equal(body[24],8);
-        assert.equal(body[25],0);
-      } else assert.equal(body.readUInt16BE(0),0xffd8);
-    }
+    assert.deepEqual(Object.keys(day).sort(), ['date','observedLandPixels','snow']);
+    const body = readFileSync(new URL(day.snow,directory));
+    assert.ok(day.snow.includes(createHash('sha256').update(body).digest('hex').slice(0,12)));
+    assert.equal(body.readUInt32BE(0),0x89504e47);
+    assert.equal(body.readUInt32BE(16),index.size[0]);
+    assert.equal(body.readUInt32BE(20),index.size[1]);
+    assert.equal(body[24],8);
+    assert.equal(body[25],0);
   }
   assert.throws(()=>verifyIndex({...index, days:[]}));
   assert.throws(()=>verifyIndex({...index, zoom:9}));
+  assert.throws(()=>verifyIndex({...index, layers:[...index.layers,'other']}));
 });
 
 test('each pixel takes its latest clear observation, including snow that melted', () => {
-  const d = latestClear([Uint8Array.of(0,250,255,237,85,250),Uint8Array.of(85,71,250,50,0,250),Uint8Array.of(60,0,0,0,0,255)]);
-  assert.deepEqual([...d.values],[0,71,0,237,85,250]);
+  const d = latestClear([Uint8Array.of(0,255,255,237,85,255),Uint8Array.of(85,71,255,50,0,255),Uint8Array.of(60,0,0,0,0,255)]);
+  assert.deepEqual([...d.values],[0,71,0,237,85,255]);
   assert.deepEqual([...d.ages],[0,1,2,0,0,0]);
-  assert.equal(isSnow(250),false);
+  assert.equal(isSnow(255),false);
+  assert.equal(isSnow(237),false);
   assert.equal(isSnow(0),false);
   assert.equal(isSnow(1),true);
   assert.equal(isSnow(100),true);
@@ -46,13 +45,15 @@ test('the weekly window expires by elapsed date even if there are gaps', () => {
 
 test('the web map, image corners and camera lookup use the same Mercator grid', () => {
   const [[west,north],[east],[,south]] = corners(index);
-  assert.equal(west,-122.34375);
+  assert.equal(west,-123.75);
   assert.equal(east,-118.125);
-  assert.ok(Math.abs(north-39.9097362)<1e-6 && Math.abs(south-37.7185903)<1e-6);
-  assert.equal(cellAt(index,{lat:38.9766,lng:-119.8886}),219*768+256+190);
-  assert.equal(cellAt(index,{lat:39.339039,lng:-120.347722}),134*768+256+107);
+  assert.ok(Math.abs(north-40.9798981)<1e-6 && Math.abs(south-36.5978891)<1e-6);
+  assert.equal(cellAt(index,{lat:38.9766,lng:-119.8886}),475*1024+512+190);
+  assert.equal(cellAt(index,{lat:39.339039,lng:-120.347722}),390*1024+512+107);
+  assert.ok(cellAt(index,{lat:37.338,lng:-121.888}) >= 0);
+  assert.ok(cellAt(index,{lat:37.779,lng:-122.418}) >= 0);
   assert.equal(cellAt(index,{lat:50,lng:-120}),-1);
-  assert.ok(worldview('2026-12-27',true).includes('VIIRS_NOAA21_CorrectedReflectance_TrueColor'));
+  assert.equal(new URL(worldview('2026-12-27')).searchParams.get('l'),'VIIRS_NOAA21_NDSI_Snow_Cover');
 });
 
 test('snow is on by default and toggle links keep camera and date choices', () => {
@@ -65,8 +66,9 @@ test('snow is on by default and toggle links keep camera and date choices', () =
   assert.equal(off,base+'?snow=off#rno/7780');
   assert.equal(snowEnabled(new URL(off)),false);
   assert.equal(snowLocation(off,'week'),airport);
-  const color = snowLocation(airport,'color','2026-12-27');
-  assert.equal(color,base+'?snow=2026-12-27&snowView=color#rno/7780');
-  assert.equal(snowLocation(color,'day','2026-12-27'),base+'?snow=2026-12-27#rno/7780');
-  assert.equal(snowLocation(color,'week'),airport);
+  const oldLink = base+'?snow=2026-12-27&snowView=color#rno/7780';
+  const daily = snowLocation(airport,'day','2026-12-27');
+  assert.equal(daily,base+'?snow=2026-12-27#rno/7780');
+  assert.equal(snowLocation(oldLink,'day','2026-12-27'),daily);
+  assert.equal(snowLocation(oldLink,'week'),airport);
 });

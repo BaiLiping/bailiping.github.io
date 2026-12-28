@@ -1,24 +1,21 @@
-// The NOAA-21 daily snow layers are numeric classifications. Never use the
-// brightness of the visible satellite image to decide whether there is snow.
-export const CLOUD = 250, WATER = 237, UNKNOWN = 255;
+// Preserve the distinction between a clear zero and an unavailable reading.
+export const WATER = 237, UNKNOWN = 255;
+const layer = 'VIIRS_NOAA21_NDSI_Snow_Cover';
 const DAY = 86400000;
 export const isSnow = value => value >= 1 && value <= 100;
 
 export function verifyIndex(index) {
   const validDay = date => /^\d{4}-\d{2}-\d{2}$/.test(date) &&
     Number.isFinite(Date.parse(date)) && new Date(date).toISOString().startsWith(date);
-  if (index?.version !== 1 || index.projection !== 'EPSG:3857' ||
-      index.layers?.[0] !== 'VIIRS_NOAA21_NDSI_Snow_Cover' ||
-      index.layers?.[1] !== 'VIIRS_NOAA21_CorrectedReflectance_TrueColor' ||
-      index.tileSize !== 256 || index.zoom !== 8 || index.originTile?.join() !== '41,97' ||
-      index.size?.join() !== '768,512' || !Array.isArray(index.days) ||
+  if (index?.version !== 2 || index.projection !== 'EPSG:3857' ||
+      index.layers?.length !== 1 || index.layers[0] !== layer ||
+      index.tileSize !== 256 || index.zoom !== 8 || index.originTile?.join() !== '40,96' ||
+      index.size?.join() !== '1024,1024' || !Array.isArray(index.days) ||
       !index.days.some(d => d.date === index.latest && d.observedLandPixels > 0) ||
       !validDay(index.checked)) throw new Error('Unrecognized snow coverage');
   for (const [i,item] of index.days.entries()) {
     if (!validDay(item.date) || item.date >= index.checked || (i && item.date >= index.days[i-1].date) ||
-        !item.snow.startsWith(item.date) || !item.trueColor.startsWith(item.date) ||
-        !/^\d{4}-\d\d-\d\d-[0-9a-f]{12}\.png$/.test(item.snow) ||
-        !/^\d{4}-\d\d-\d\d-[0-9a-f]{12}\.jpg$/.test(item.trueColor))
+        !item.snow.startsWith(item.date) || !/^\d{4}-\d\d-\d\d-[0-9a-f]{12}\.png$/.test(item.snow))
       throw new Error('Invalid snow observation');
   }
   return index;
@@ -61,7 +58,7 @@ export function latestClear(grids) {
     const grid = grids[day];
     if (grid.length !== values.length) throw new Error('Snow grids do not align');
     for (let i=0; i<values.length; i++) {
-      if ((values[i] === CLOUD || values[i] === UNKNOWN) && grid[i] <= 100) {
+      if (values[i] === UNKNOWN && grid[i] <= 100) {
         values[i] = grid[i];
         ages[i] = day;
       }
@@ -79,14 +76,11 @@ export function snowLocation(href, mode, date) {
   const next = new URL(href);
   if (mode === 'week') next.searchParams.delete('snow');
   else next.searchParams.set('snow', mode === 'off' ? 'off' : date);
-  if (mode === 'color') next.searchParams.set('snowView','color');
-  else next.searchParams.delete('snowView');
+  next.searchParams.delete('snowView');
   return next.href;
 }
 
-export function worldview(day, trueColor = false) {
-  const product = trueColor ? 'CorrectedReflectance_TrueColor' : 'NDSI_Snow_Cover';
-  const layers = 'VIIRS_NOAA21_' + product + (trueColor ? '' : ',VIIRS_NOAA21_CorrectedReflectance_TrueColor');
-  return 'https://worldview.earthdata.nasa.gov/?v=-121.43,38.17,-119.14,39.865&l=' +
-    layers + '&lg=false&t=' + day + '-T14%3A00%3A00Z';
+export function worldview(day) {
+  return 'https://worldview.earthdata.nasa.gov/?v=-122.78,37.12,-119.14,39.865&l=' +
+    layer + '&lg=false&t=' + day + '-T14%3A00%3A00Z';
 }

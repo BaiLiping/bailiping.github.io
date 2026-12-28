@@ -6,10 +6,10 @@ test('each public view has a unique camera link and a matching Google Maps point
   assert.equal(new Set(catalog.map(c => c.id)).size, catalog.length);
   assert.equal(new Set(catalog.map(c => c.url)).size, catalog.length);
   const fields = ['id','lat','lng','name','road','area','provider','query','url','photo',
-    'stream','preview','embed','groups','google','search','feet','resortIndex'];
+    'stream','preview','embed','groups','google','search','feet','resortIndex','district'];
   for (const c of catalog) {
     assert.ok(Object.keys(c).every(key => fields.includes(key)));
-    assert.ok(c.lat > 38 && c.lat < 40 && c.lng > -121 && c.lng < -119);
+    assert.ok(c.lat > 37 && c.lat < 40 && c.lng > -123 && c.lng < -119);
     assert.ok(c.name && c.road && c.area);
     const google = new URL(c.google);
     assert.equal(google.origin, 'https://www.google.com');
@@ -17,13 +17,17 @@ test('each public view has a unique camera link and a matching Google Maps point
     for (const url of [c.url,c.photo,c.stream,c.embed].filter(Boolean)) {
       assert.equal(new URL(url).protocol, 'https:');
     }
-    assert.ok(c.feet > 0 && c.feet < 12000);
+    assert.ok(Number.isFinite(c.feet) && c.feet >= -50 && c.feet < 12000);
     if (c.resortIndex) {
       assert.equal(new URL(c.url).hash, '#webcam_brownrice_' + c.resortIndex);
       assert.equal(c.embed, 'https://player.brownrice.com/embed/' + c.id);
     } else if (c.query) {
       assert.equal(new URL(c.url).searchParams.get('search'), c.query);
       assert.equal(new URL(c.photo).pathname, '/map/Cctv/' + c.id);
+    } else if (c.district) {
+      assert.match(c.district,/^d(3|4|10)$/);
+      assert.equal(c.url,c.photo);
+      assert.equal(new URL(c.url).pathname, '/data/'+c.district+'/cctv/image/'+c.id+'/'+c.id+'.jpg');
     } else {
       assert.ok(c.stream || c.embed);
       assert.ok(c.url.endsWith('/' + c.id + (c.embed ? '.html' : '.htm')));
@@ -31,7 +35,7 @@ test('each public view has a unique camera link and a matching Google Maps point
   }
 });
 
-test('both airport approaches end at Plumb Lane and cover all I-580 views', () => {
+test('both airport approaches end at Plumb Lane and cover Nevada I-580 views', () => {
   const valley = results('rno');
   const west = results('truckee');
   assert.equal(valley.at(-1).id, '7780');
@@ -39,7 +43,8 @@ test('both airport approaches end at Plumb Lane and cover all I-580 views', () =
   assert.ok(valley.every((c,i) => !i || c.lat >= valley[i-1].lat));
   assert.equal(west[0].area, 'Truckee');
   assert.ok(west.findIndex(c => c.road === 'I-580') > 0);
-  assert.ok(catalog.filter(c => c.road === 'I-580').every(c => valley.includes(c) || west.includes(c)));
+  assert.ok(catalog.filter(c => c.road === 'I-580' && c.query).every(c => valley.includes(c) || west.includes(c)));
+  assert.ok([...valley,...west].every(c => c.lat > 38.8 && c.lng > -121));
   for (const id of ['7852','7837','7882','7886','7793','7794','7785','7897','7900','7901','7788','7780']) {
     assert.ok(valley.some(c => c.id === id), id);
   }

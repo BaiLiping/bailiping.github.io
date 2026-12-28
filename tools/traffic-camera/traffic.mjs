@@ -1,6 +1,8 @@
-import { catalog, filters, results, cameraHash } from './catalog.mjs?v=2';
-import { showCamera } from './player.mjs?v=2';
-import { elevation } from './elevation.mjs?v=4';
+import { catalog, filters, results, cameraHash } from './catalog.mjs?v=7';
+import { showCamera } from './player.mjs?v=7';
+import { elevation } from './elevation.mjs?v=7';
+import { drives } from './drives.mjs';
+import { routeControls } from './coverage.mjs';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
@@ -9,6 +11,8 @@ const conditions = $('#conditions');
 const routes = $('#routes');
 const heights = elevation();
 let scene, current, matches = [], filter = 'all';
+const trip = routeControls(key => switchTo(key), section => scene?.inspect(section));
+const sceneState = () => ({rows: matches, camera: current, drive: drives[filter]});
 
 // Keep old map links usable without carrying a redundant view parameter.
 const url = new URL(location.href);
@@ -42,7 +46,7 @@ const buttons = new Map(catalog.map(c => {
   button.dataset.id = c.id;
   button.querySelector('strong').textContent = c.name;
   button.querySelector('small').textContent = c.resortIndex ? c.area :
-    c.road + ' · ' + c.area + (!c.stream && !c.embed ? ' · Source only' : '');
+    c.road + ' · ' + c.area + (c.district ? ' · Image' : !c.stream && !c.embed ? ' · Source only' : '');
   const img = button.querySelector('img');
   img.dataset.src = c.photo;
   img.onerror = () => { img.hidden = true; };
@@ -59,7 +63,7 @@ function choose(camera, reset = false) {
   $('#empty').hidden = !!camera;
   showCamera(camera);
   heights.select(camera, filter, reset);
-  scene?.update({rows: matches, camera}, reset);
+  scene?.update(sceneState(), reset);
   const hash = cameraHash(filter, camera);
   if (hash !== location.hash) history.replaceState(null, '', location.pathname + location.search + hash);
   if (!camera) return;
@@ -82,8 +86,10 @@ function choose(camera, reset = false) {
 function render(id) {
   const airport = filter === 'rno' || filter === 'truckee';
   routes.hidden = !airport;
+  trip.show(drives[filter]);
+  const scope = airport ? 'airport' : drives[filter] ? filter.slice(0,2) : filter;
   for (const button of document.querySelectorAll('[data-filter]')) {
-    button.setAttribute('aria-pressed', button.dataset.filter === (airport ? 'airport' : filter));
+    button.setAttribute('aria-pressed', button.dataset.filter === scope);
   }
   for (const button of document.querySelectorAll('[data-route]')) {
     button.setAttribute('aria-pressed', button.dataset.route === filter);
@@ -127,7 +133,9 @@ function step(delta) {
 
 $('.filters').onclick = event => {
   const value = event.target.closest('button')?.dataset.filter;
-  if (value) switchTo(value === 'airport' ? 'rno' : value);
+  if (value === 'sj' || value === 'sf') {
+    switchTo(value + (drives[filter] ? filter.slice(2) : value === 'sj' ? '88' : '50'));
+  } else if (value) switchTo(value === 'airport' ? 'rno' : value);
 };
 routes.onclick = event => {
   const value = event.target.closest('button')?.dataset.route;
@@ -161,6 +169,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=6').then(({createScene}) => {
-  scene = createScene({select: choose, heights, state: {rows: matches, camera: current}, unavailable});
+import('./scene.mjs?v=7').then(({createScene}) => {
+  scene = createScene({select: choose, heights, trip, state: sceneState(), unavailable});
 }).catch(unavailable);

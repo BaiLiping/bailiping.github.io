@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { coverage, sceneStyle } from './scene-style.mjs';
 import { catalog } from './catalog.mjs';
 import { profiles } from './profiles.mjs';
+import { drives } from './drives.mjs';
 
 function xyz(lng, lat, z) {
   return [
@@ -16,7 +17,7 @@ test('the 3D terrain covers all cameras and every route sample', () => {
   const [west,south,east,north] = coverage;
   const inside = (lat,lng) => lat >= south && lat <= north && lng >= west && lng <= east;
   for (const c of catalog) assert.ok(inside(c.lat,c.lng), c.id);
-  for (const p of Object.values(profiles)) {
+  for (const p of Object.values({...profiles,...drives})) {
     assert.ok(p.samples.every(([lat,lng]) => inside(lat,lng)), p.title);
   }
 });

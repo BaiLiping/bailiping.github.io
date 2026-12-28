@@ -11,14 +11,14 @@ from rasterio.errors import NotGeoreferencedWarning
 from scipy.ndimage import map_coordinates
 
 # West, south, east, north in degrees. Keep in sync with scene-style.mjs.
-COVERAGE = (-121.43, 38.17, -119.14, 39.865)
+COVERAGE = (-122.78, 37.12, -119.14, 39.865)
 TILE = 256
 
 
 def load_sources(directory):
-    grid = np.empty((7200, 14400), dtype=np.float32)
-    for i, north in enumerate((40, 39)):
-        for j, west in enumerate((122, 121, 120, 119)):
+    grid = np.empty((14400, 21600), dtype=np.float32)
+    for i, north in enumerate((41, 40, 39, 38)):
+        for j, west in enumerate((124, 123, 122, 121, 120, 119)):
             name = f"n{north}w{west}"
             source = directory / f"USGS_1_{name}.tif"
             if not source.exists():
@@ -32,7 +32,8 @@ def load_sources(directory):
                                            atol=1e-6, rtol=0)):
                     raise ValueError(f"Unexpected grid in {source}")
                 grid[i*3600:(i+1)*3600, j*3600:(j+1)*3600] = dataset.read(1)[pad:-pad, pad:-pad]
-    if not np.isfinite(grid).all() or grid.min() < -15 or grid.max() > 5000:
+    # The Bay Area tile contains surveyed land down to -103 m near San Rafael.
+    if not np.isfinite(grid).all() or grid.min() < -120 or grid.max() > 5000:
         raise ValueError("Check source coverage and units. Expected terrain heights in meters.")
     return grid
 
@@ -49,8 +50,8 @@ def encode(grid, zoom, x, y):
     pos = (np.arange(TILE*sub) + .5) / (TILE*sub)
     longitude = (x + pos) * 360 / (2 ** zoom) - 180
     latitude = np.degrees(np.arctan(np.sinh(np.pi * (1 - 2*(y+pos)/(2 ** zoom)))))
-    cols = (122 + longitude)*3600 - .5
-    rows = (40 - latitude)*3600 - .5
+    cols = (124 + longitude)*3600 - .5
+    rows = (41 - latitude)*3600 - .5
     # Coarse edge tiles include margins outside the source mosaic.
     samples = map_coordinates(grid, np.meshgrid(rows, cols, indexing="ij"), order=1, mode="nearest")
     meters = samples.reshape(TILE, sub, TILE, sub).mean(axis=(1,3))

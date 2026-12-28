@@ -1,6 +1,7 @@
 import { cameras } from './cameras.mjs?v=2';
+import { highwayCameras, driveOrder } from './drive-cameras.mjs';
 
-export const filters = ['all', 'valley', 'rno', 'truckee', 'tahoe', 'ca', 'heavenly'];
+export const filters = ['all', 'valley', 'rno', 'truckee', 'tahoe', 'ca', 'heavenly', ...Object.keys(driveOrder)];
 
 function links(camera) {
   const { id, query, embed, stream, preview } = camera;
@@ -25,12 +26,13 @@ function links(camera) {
       photo: preview,
     };
   }
-  const district = new URL(stream).pathname.split('/')[1].toLowerCase();
+  const district = camera.district || new URL(stream).pathname.split('/')[1].toLowerCase();
   const base = 'https://cwwp2.dot.ca.gov';
+  const photo = base + '/data/' + district + '/cctv/image/' + id + '/' + id + '.jpg';
   return {
     provider: 'Caltrans',
-    url: base + '/vm/loc/' + district + '/' + id + '.htm',
-    photo: base + '/data/' + district + '/cctv/image/' + id + '/' + id + '.jpg',
+    url: stream ? base + '/vm/loc/' + district + '/' + id + '.htm' : photo,
+    photo,
   };
 }
 
@@ -38,7 +40,7 @@ function normalize(text) {
   return text.toLowerCase().replace(/highway|hwy/g, '').replace(/[^a-z0-9]/g, '');
 }
 
-export const catalog = cameras.map(c => {
+export const catalog = [...cameras, ...highwayCameras].map(c => {
   const source = links(c);
   const airport = c.groups.includes('rno') || c.groups.includes('truckee');
   const extra = c.id === '7780' ? 'Reno Tahoe International Airport RNO terminal' :
@@ -46,12 +48,20 @@ export const catalog = cameras.map(c => {
   const terms = [c.road, c.name, c.area, c.query, source.provider, extra,
     c.groups.includes('ca') ? 'California CA' : 'Nevada NV', airport ? 'RNO' : ''].join(' ');
   return {
-    ...c, ...source,
+    ...c, ...source, groups: [...c.groups],
     google: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.lat + ',' + c.lng),
     // Match word starts. For example, “Forni” must not match every California pin.
     search: [...new Set([normalize(c.road), ...terms.toLowerCase().split(/[^a-z0-9]+/)])],
   };
 });
+
+const byId = new Map(catalog.map(c => [c.id,c]));
+const corridors = new Map();
+for (const [key, ids] of Object.entries(driveOrder)) {
+  const rows = ids.map(id => byId.get(id));
+  for (const row of rows) row.groups.push(key);
+  corridors.set(key,rows);
+}
 
 // Follow US-395 and I-580 north, or I-80 east and then I-580 south to Plumb Lane.
 function truckeeOrder(a, b) {
@@ -60,8 +70,8 @@ function truckeeOrder(a, b) {
 }
 
 export function results(filter, text = '') {
-  const terms = text.trim().split(/\s+/).map(normalize).filter(Boolean);
-  const matches = catalog.filter(c =>
+  const terms = text.trim().split(/\s+/).map(normalize).map(term=>term.replace(/^i(?=\d+$)/,'')).filter(Boolean);
+  const matches = (corridors.get(filter) || catalog).filter(c =>
     (filter === 'all' || c.groups.includes(filter)) &&
     terms.every(term => c.search.some(word => word.startsWith(term)))
   );

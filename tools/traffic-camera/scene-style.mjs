@@ -1,8 +1,9 @@
-import { stops } from './relief.mjs';
+import { stops } from './relief.mjs?v=7';
+import { colors } from './coverage.mjs';
 
 // The DEM is a local set of 256px XYZ tiles. Both sources use the same files
 // so the geometry and the hill shading can request different levels of detail.
-export const coverage = [-121.43, 38.17, -119.14, 39.865];
+export const coverage = [-122.78, 37.12, -119.14, 39.865];
 export const emptyLine = () => ({ type: 'FeatureCollection', features: [] });
 const range = (...entries) => ['interpolate', ['linear'], ['zoom'], ...entries];
 const labels = {
@@ -37,6 +38,9 @@ export function sceneStyle(shaded, exaggeration) {
       },
       osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
       profile: { type: 'geojson', data: emptyLine() },
+      drive: { type: 'geojson', data: emptyLine(), tolerance: 0 },
+      termini: { type: 'geojson', data: emptyLine() },
+      towers: { type: 'geojson', data: emptyLine() },
       landmarks: {
         type: 'geojson',
         data: {type: 'FeatureCollection', features: [
@@ -78,12 +82,32 @@ export function sceneStyle(shaded, exaggeration) {
       { id: 'route', type: 'line', source: 'profile', paint: {
         'line-color': '#71e3ff', 'line-width': 3,
       }},
+      { id: 'drive-edge', type: 'line', source: 'drive', layout: {'line-join':'round'}, paint: {
+        'line-color': '#fff', 'line-width': range(6,7,10,9,15,12),
+      }},
+      { id: 'drive-line', type: 'line', source: 'drive', layout: {'line-join':'round'}, paint: {
+        'line-color': ['match',['get','status'],'covered',colors.covered,'gap',colors.gap,colors.unknown],
+        'line-width': range(6,4.5,10,6,15,8),
+      }},
+      { id: 'drive-gaps', type: 'line', source: 'drive', filter: ['==','status','gap'],
+        layout: {'line-cap':'round','line-join':'round'}, paint: {
+          'line-color': colors.gap, 'line-width': range(6,6,10,7,15,9),
+        }},
+      { id: 'drive-unknown', type: 'line', source: 'drive', filter: ['==','status','unknown'],
+        paint: {'line-color':'#fff', 'line-dasharray':[2,2], 'line-width':1.5} },
       { id: 'buildings', type: 'fill-extrusion', source: 'osm', 'source-layer': 'building',
         minzoom: 14, filter: ['!', ['has', 'hide_3d']], paint: {
           'fill-extrusion-base': ['coalesce', ['get','render_min_height'], 0],
           'fill-extrusion-height': ['coalesce', ['get','render_height'], 0],
           'fill-extrusion-color': '#ede7db', 'fill-extrusion-opacity': range(14,0,15,.88),
         }},
+      { id: 'cell-sites', type: 'circle', source: 'towers', paint: {
+        'circle-radius': range(6,4,10,6,14,8), 'circle-color':'#7324af',
+        'circle-stroke-width':1.7, 'circle-stroke-color':'white',
+      }},
+      { id: 'drive-ends', type: 'circle', source: 'termini', paint: {
+        'circle-color':'#113b31','circle-radius':6,'circle-stroke-width':2,'circle-stroke-color':'#fff',
+      }},
       { id: 'towns', type: 'symbol', source: 'osm', 'source-layer': 'place',
         filter: ['in','class','city','town','village'], layout: {
           ...title, 'text-size': range(8,12,13,16), 'text-padding': 12,
@@ -98,6 +122,10 @@ export function sceneStyle(shaded, exaggeration) {
         ...title, 'text-size': range(8,13,12,19), 'text-letter-spacing': .09,
         'text-transform': 'uppercase',
       }, paint: {...labels,'text-halo-color':'rgba(13,50,68,.65)'} },
+      { id: 'drive-cities', type: 'symbol', source: 'termini', layout: {
+        ...title, 'text-size': 14, 'text-variable-anchor': ['bottom','top','left','right'],
+        'text-radial-offset': .8, 'text-padding': 6,
+      }, paint: {...labels,'text-halo-width':2} },
     ],
   };
 }

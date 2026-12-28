@@ -1,5 +1,8 @@
-import { colorAt, selectProfile, stops } from './relief.mjs?v=4';
-import { profiles } from './profiles.mjs';
+import { colorAt, selectProfile, stops } from './relief.mjs?v=7';
+import { profiles as local } from './profiles.mjs';
+import { drives } from './drives.mjs';
+
+const profiles = {...local, ...drives};
 
 const $ = selector => document.querySelector(selector);
 const scaleTop = stops.at(-1)[0];
@@ -119,6 +122,7 @@ export function elevation() {
     select(c, filter, reset) {
       camera = c;
       showHeight();
+      key.disabled = Object.hasOwn(drives,filter);
       if (!c) {
         if (!panel.hidden) toggle.click();
         return;

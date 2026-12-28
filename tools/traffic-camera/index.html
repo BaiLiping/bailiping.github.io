@@ -9,23 +9,23 @@
   <meta property="og:site_name" content="Bai Liping">
   <meta property="og:title" content="Traffic Camera">
   <meta property="og:url" content="https://bailiping.com/tools/traffic-camera/">
-  <meta property="og:image" content="https://bailiping.com/tools/traffic-camera/tahoe-snow-3d.jpg">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Snow-covered peaks above Lake Tahoe and Kingsbury Grade on the 3D traffic camera map">
+  <meta property="og:image" content="https://bailiping.com/tools/traffic-camera/tahoe-carson-snow.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="858">
+  <meta property="og:image:height" content="713">
+  <meta property="og:image:alt" content="3D map of Lake Tahoe and Carson Valley with snow on the Sierra Nevada and pins for traffic cameras">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Traffic Camera">
-  <meta name="twitter:image" content="https://bailiping.com/tools/traffic-camera/tahoe-snow-3d.jpg">
-  <meta name="twitter:image:alt" content="Snow-covered peaks above Lake Tahoe and Kingsbury Grade on the 3D traffic camera map">
+  <meta name="twitter:image" content="https://bailiping.com/tools/traffic-camera/tahoe-carson-snow.png">
+  <meta name="twitter:image:alt" content="3D map of Lake Tahoe and Carson Valley with snow on the Sierra Nevada and pins for traffic cameras">
   <meta name="theme-color" content="#185c3c">
   <link rel="icon" href="/favicon.ico">
   <link rel="preload" href="/assets/fonts/source-serif-4-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
-  <link rel="stylesheet" href="./traffic.css?v=5">
-  <script type="module" src="./traffic.mjs?v=6"></script>
+  <link rel="stylesheet" href="./traffic.css?v=7">
+  <script type="module" src="./traffic.mjs?v=7"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -60,7 +60,7 @@
     <div class="toolbar">
       <label class="search">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
-        <input id="search" aria-label="Search road or camera" type="search" placeholder="Search road or camera" autocomplete="off" spellcheck="false">
+        <input id="search" aria-label="Search road or camera" type="search" placeholder="Find a camera" autocomplete="off" spellcheck="false">
         <output id="count" for="search" aria-live="polite"></output>
       </label>
       <div class="filters" role="group" aria-label="Filter cameras">
@@ -70,10 +70,20 @@
         <button data-filter="tahoe" aria-pressed="false">Lake Tahoe</button>
         <button data-filter="ca" aria-pressed="false">California</button>
         <button data-filter="heavenly" aria-pressed="false">Heavenly</button>
+        <button data-filter="sj" aria-pressed="false">San Jose</button>
+        <button data-filter="sf" aria-pressed="false">San Francisco</button>
       </div>
     </div>
     <section class="workspace" aria-label="Explore traffic cameras">
       <div class="map-column">
+        <div id="trip-header" hidden>
+          <strong id="trip-title"></strong>
+          <select id="crossing" aria-label="Sierra crossing">
+            <option value="88">CA-88 · Carson Pass</option>
+            <option value="50">US-50 · Echo Summit</option>
+            <option value="80">I-80 · Donner Summit</option>
+          </select>
+        </div>
         <div class="map-frame">
           <div id="scene" role="region" aria-label="3D traffic camera map">
             <div id="landscape"></div>
@@ -95,6 +105,32 @@
             <button data-route="truckee" aria-pressed="false">From Truckee</button>
           </div>
         </div>
+        <section id="coverage" aria-label="In-vehicle mobile coverage" hidden>
+          <div class="coverage-actions">
+            <select id="gap" aria-label="Zoom to a possible dead zone"></select>
+            <button type="button" id="trip-fit">Full route</button>
+            <label><input id="trip-pins" type="checkbox">Cameras</label>
+            <label><input id="trip-sites" type="checkbox"><i class="site-symbol"></i>Cell sites <span id="site-count"></span></label>
+          </div>
+          <div class="drive-scale">
+            <span>0 mi</span>
+            <div class="drive-track">
+              <div id="coverage-bar"></div>
+              <span id="drive-pointer" hidden></span>
+              <input type="range" min="0" step="1" value="0" id="drive-mile" aria-label="Explore mobile coverage from Gardnerville">
+            </div>
+            <span id="drive-length"></span>
+          </div>
+          <div class="key-line">
+            <span class="gap-key">Possible dead zone</span>
+            <span class="covered-key">Some coverage</span>
+            <span class="unknown-key">Incomplete data</span>
+          </div>
+          <output id="drive-reading" for="drive-mile gap" aria-live="polite"></output>
+          <p>Red means no modeled in-vehicle 4G/5G on any of AT&amp;T, T-Mobile or Verizon. Estimates cover roughly 1 km cells. Voice may still work.</p>
+          <p id="site-note" hidden>Purple dots show public cellular license locations within 5 miles of the route. The list is incomplete and activity is unverified. <a href="https://www.arcgis.com/home/item.html?id=d539610631d04778a6322ce07790c465">FCC/HIFLD sites</a></p>
+          <p class="drive-sources"><a href="https://broadbandmap.fcc.gov/data-download">FCC coverage data</a> · <a href="https://www.arcgis.com/home/item.html?id=84cb5f340ab94f428d537cfbdca20746">June 2026 via Esri</a> · <a href="https://help.bdc.fcc.gov/hc/en-us/articles/6047425308187-Formatting-Mobile-Broadband-Availability-Coverage-Maps">FCC methods</a> · <a href="https://project-osrm.org/">OSRM</a> / <a href="https://www.openstreetmap.org/copyright">OSM</a></p>
+        </section>
         <div id="scene-controls" role="group" aria-label="Terrain controls">
           <div class="rotation">
             <button type="button" id="turn-left" aria-label="Rotate left" title="Rotate left">
@@ -104,7 +140,6 @@
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4v6h-6m6 0a9 9 0 1 0-2.2 8"/></svg>
             </button>
           </div>
-          <label class="tilt">Tilt <input type="range" min="0" max="78" value="65" step="1" id="tilt"><output id="tilt-value" for="tilt">65°</output></label>
           <label class="stretch">Height <select id="stretch" aria-label="Terrain height multiplier" title="1× is true scale. The displayed elevations stay the same.">
             <option value="1">1×</option><option value="1.5">1.5×</option><option value="2" selected>2×</option><option value="3">3×</option>
           </select></label>
@@ -114,17 +149,16 @@
         </div>
         <section id="snow-panel" aria-label="Satellite snow cover" hidden>
           <div id="snow-options" hidden>
-            <select id="snow-mode" aria-label="Satellite view">
+            <select id="snow-mode" aria-label="Snow observation period">
               <option value="week">7-day snow</option>
               <option value="day">Daily snow</option>
-              <option value="color">True color</option>
             </select>
             <span id="snow-range"></span>
             <select id="snow-date" aria-label="Satellite observation date (UTC)" hidden></select>
             <a id="snow-source" href="https://worldview.earthdata.nasa.gov/">NASA Worldview <svg aria-hidden="true"><use href="#out"/></svg></a>
           </div>
           <div class="snow-info">
-            <div id="snow-key" hidden><span>Snow</span><span>Cloud / no data</span></div>
+            <span id="snow-key" hidden>Snow</span>
             <span id="snow-reading" aria-live="polite"></span>
           </div>
           <div class="snow-note"><span id="snow-message" role="status"></span> NOAA-21 VIIRS · Updated weekly · Check cameras for road conditions. <span id="snow-warning"></span></div>

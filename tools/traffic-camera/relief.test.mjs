@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalog, results} from './catalog.mjs';
 import {colorAt, selectProfile, stops} from './relief.mjs';
-import {profiles} from './profiles.mjs';
+import {profiles as local} from './profiles.mjs';
+import {drives} from './drives.mjs';
+const profiles = {...local,...drives};
 
 test('the terrain color ramp uses the same values as the legend', () => {
   for (const [feet, hex] of stops) {
@@ -18,7 +20,7 @@ test('every camera has a profile and airport routes end at the terminal', () => 
   for (const profile of Object.values(profiles)) {
     assert.ok(profile.miles > 0 && profile.samples.length > 200);
     for (const [,,height] of profile.samples) {
-      assert.ok(height>0 && height<12000);
+      assert.ok(Number.isFinite(height) && height>=-50 && height<12000);
     }
   }
   for (const key of ['rno','truckee']) {
