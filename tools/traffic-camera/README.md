@@ -23,7 +23,9 @@ Select **San Jose** or **San Francisco**, then choose the crossing. The starting
 | US-50 over Echo Summit | [Sacramento and I-5](https://bailiping.com/tools/traffic-camera/#sj50) | [Sacramento and I-80](https://bailiping.com/tools/traffic-camera/#sf50) |
 | I-80 over Donner Summit | [Reno, Sacramento and I-680](https://bailiping.com/tools/traffic-camera/#sj80) | [Reno, Sacramento and the Bay Bridge](https://bailiping.com/tools/traffic-camera/#sf80) |
 
-The distance bar and map use the same segments. Choose a possible dead zone to zoom in, or move along the bar to inspect any point. Mile estimates start in Gardnerville. Nearby town and pass names are approximate. **Full route** restores the whole drive. **Cameras** adds the route's camera pins. Selecting a camera in the list also enables pins.
+**Dead zones** starts on. The opening map shows possible shared gaps on all six routes. Select a red area or use **Zoom to gap** to open a close-up. The shortcut starts on CA-88 near Mesa Vista when no drive is selected. **Next gap** advances along the selected drive. The close-up hides camera pins so they do not obscure the affected road. **Cameras** brings them back.
+
+The distance bar and map use the same segments. The list below the map jumps to any possible gap. The URL preserves the selected drive and gap number, for example [CA-88 near Mesa Vista](https://bailiping.com/tools/traffic-camera/#sj88/gap/1). Numbering is specific to this dataset. Mile estimates start in Gardnerville. Nearby town and pass names are approximate. **Full route** restores the whole drive.
 
 The route camera lists combine existing locations with 333 additional Caltrans views in districts 3, 4 and 10. The review considered listed cameras along each road or its interchanges, usually within 400 m. It excluded placeholder images on December 28. Of the additions, 175 returned live playlist segments and 158 link to a regularly refreshed still. Check the public URLs against the Caltrans feeds before updating this curated list. The site refreshes visible stills once a minute.
 
@@ -34,7 +36,7 @@ The [FCC Broadband Data Collection](https://broadbandmap.fcc.gov/data-download) 
 For each 100 m road interval the midpoint selects a grid cell. Only a combined result is published. The [FCC environment field](https://help.bdc.fcc.gov/hc/en-us/articles/6047425308187-Formatting-Mobile-Broadband-Availability-Coverage-Maps) distinguishes outdoor-only (0) from outdoor and in-vehicle (1) coverage for LTE 5/1 and 5G 7/1 or 35/3 Mbps. The line and bar follow these rules.
 
 - **Blue** means at least one of AT&T, T-Mobile or Verizon has an in-vehicle record for at least one technology.
-- **Red** marks a possible shared dead zone. Every carrier must have an outdoor-only record and none can have an in-vehicle record.
+- **Red** marks a possible shared dead zone. Every carrier must have an outdoor-only record and none can have an in-vehicle record. The shaded polygons in `gap-cells.mjs` are the original H3 cell footprints intersected by the sampled routes. Only cells with a qualifying road sample are shown. The thicker red stroke makes the road visible when zoomed out. Unmarked land away from the routes has not been assessed.
 - **Gray** means the cell or a carrier record is missing and in-vehicle service is unconfirmed. The map uses a dashed center line for these sections.
 
 **Cell sites** shows a subset of [public FCC/HIFLD cellular license records](https://www.arcgis.com/home/item.html?id=d539610631d04778a6322ce07790c465), dated August 26, 2025. The snapshot contains 137 distinct locations within five miles of at least one route. Selecting a dot shows the license callsign and Google Maps link. Locations may be incomplete or inaccurate. These records cannot confirm current operation, equipment or serving carrier. Site spacing plays no part in the coverage calculation.
@@ -58,7 +60,7 @@ The colored overlay uses [USGS 3DEP](https://apps.nationalmap.gov/viewer/) one-a
 - Camera and route heights use bilinear sampling of the native grid, converted from meters and rounded to 10 ft.
 - The pointer reads ground height from the loaded terrain tiles at the current zoom. The readout removes the display multiplier before converting to feet or meters.
 - `profiles.mjs` contains equally spaced samples along ten example road routes from [OSRM](https://project-osrm.org/) and the [Heavenly Gondola alignment](https://www.openstreetmap.org/way/313466568). Route geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Profiles illustrate terrain and do not account for current closures.
-- Open Graph and Twitter cards use `tahoe-carson-snow.png`, an 858 × 713 snapshot of Lake Tahoe, Carson Valley and the Sierra Nevada with the December 21–27, 2026 satellite layer. The thumbnail is a dated illustration. The snow API updates independently. Previous image URLs remain available.
+- Open Graph and Twitter cards use `tahoe-carson-preview.jpg`, a 1200 × 630 capture of the 3D terrain showing Lake Tahoe, Carson Valley and the Sierra Nevada with the December 21–27, 2026 snow layer. This dated image is independent of the weekly snow update. Previous image URLs remain available.
 
 ## Satellite snow
 

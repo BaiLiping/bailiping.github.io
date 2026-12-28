@@ -1,4 +1,5 @@
-import { cellSites } from './drives.mjs';
+import { cellSites, drives } from './drives.mjs';
+import { gapCells } from './gap-cells.mjs';
 
 export const colors = {covered: '#006dba', gap: '#db2539', unknown: '#69727c'};
 const labels = {covered: 'Some coverage', gap: 'Possible dead zone', unknown: 'Incomplete data'};
@@ -10,6 +11,26 @@ const point = (coordinates, properties) => ({
   type:'Feature', properties, geometry:{type:'Point', coordinates},
 });
 const coords = ([lat,lng]) => [lng,lat];
+
+// Show all surveyed corridors until a particular drive is selected. Polygon
+// boundaries come from the FCC grid. Line widths only aid visibility at scale.
+export function gapFeatures(drive) {
+  const features = [];
+  for (const [ring,sections] of gapCells) {
+    const key = drive?.id ?? Object.keys(sections)[0];
+    if (sections[key] == null) continue;
+    features.push({type:'Feature', properties:{key,section:sections[key]},
+      geometry:{type:'Polygon',coordinates:[[...ring,ring[0]]]}});
+  }
+  for (const route of drive ? [drive] : Object.values(drives)) {
+    for (const [section,[start,end,status]] of route.sections.entries()) {
+      if (status !== 'gap') continue;
+      features.push({type:'Feature', properties:{key:route.id,section},
+        geometry:{type:'LineString',coordinates:route.samples.slice(start,end+1).map(coords)}});
+    }
+  }
+  return collection(features);
+}
 
 // A section includes its last vertex so neighboring line strings meet exactly.
 export function routeFeatures(drive) {
@@ -37,11 +58,21 @@ export function routeControls(changeRoute, focus) {
   const panel = $('#coverage'), crossing = $('#crossing'), gaps = $('#gap');
   const slider = $('#drive-mile'), pointer = $('#drive-pointer'), reading = $('#drive-reading');
   const sites = $('#trip-sites');
-  let current;
+  const zoom = $('#gap-zoom'), badge = $('#gap-focus'), toggle = $('#gap-toggle');
+  let current, selected = 0;
   crossing.onchange = () => changeRoute(current.id.slice(0,2)+crossing.value);
   sites.addEventListener('change', () => { $('#site-note').hidden = !sites.checked; });
 
+  function clearGap() {
+    selected = 0;
+    zoom.textContent = 'Zoom to gap';
+    badge.hidden = true;
+    if (current && location.hash.startsWith('#'+current.id+'/gap/'))
+      history.replaceState(null,'','#'+current.id);
+  }
+
   function overview() {
+    clearGap();
     pointer.hidden = true;
     gaps.value = '';
     slider.value = 0;
@@ -51,6 +82,7 @@ export function routeControls(changeRoute, focus) {
 
   function show(drive) {
     if (drive === current) return;
+    clearGap();
     current = drive;
     panel.hidden = $('#trip-header').hidden = !drive;
     if (!drive) return;
@@ -73,6 +105,7 @@ export function routeControls(changeRoute, focus) {
   }
 
   function inspect(index, zoom, wholeGap = false) {
+    if (!wholeGap) clearGap();
     const section = sectionAt(current,index);
     const [start,end,status,place] = section;
     const id = current.sections.indexOf(section);
@@ -92,12 +125,31 @@ export function routeControls(changeRoute, focus) {
 
   slider.oninput = () => inspect(Number(slider.value),false);
   slider.onchange = () => inspect(Number(slider.value),true);
+  function selectGap(number) {
+    if (!current || !Number.isInteger(number) || number < 1 || number >= gaps.options.length) return;
+    if (!toggle.checked) toggle.click();
+    selected = number;
+    gaps.selectedIndex = number;
+    const [start,end,,place] = current.sections[Number(gaps.value)];
+    zoom.textContent = 'Next gap ›';
+    badge.textContent = place + ' · ≈ ' + (mile(current,end)-mile(current,start)).toFixed(1)+' mi';
+    badge.hidden = false;
+    history.replaceState(null,'','#'+current.id+'/gap/'+number);
+    inspect(Math.floor((start+end)/2),true,true);
+  }
+  function openSection(key, section) {
+    if (current?.id !== key) changeRoute(key);
+    selectGap([...gaps.options].findIndex(o=>o.value===String(section)));
+  }
+  zoom.onclick = () => {
+    if (!current) return changeRoute('sj88',1);
+    selectGap(selected % (gaps.options.length-1) + 1);
+  };
   gaps.onchange = () => {
     if (gaps.value === '') return $('#trip-fit').click();
-    const [start,end] = current.sections[Number(gaps.value)];
-    inspect(Math.floor((start+end)/2),true,true);
+    selectGap(gaps.selectedIndex);
   };
   $('#trip-fit').onclick = () => $('#scene-fit').click();
   $('#scene-fit').addEventListener('click',overview);
-  return {show, overview, inspect};
+  return {show, overview, inspect, selectGap, openSection, get selected() {return selected;}};
 }

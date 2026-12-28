@@ -3,12 +3,39 @@ import assert from 'node:assert/strict';
 import { drives, cellSites } from './drives.mjs';
 import { results, cameraHash, filters } from './catalog.mjs';
 import { selectProfile } from './relief.mjs';
-import { routeFeatures, sectionAt, siteFeatures, endpointFeatures, colors } from './coverage.mjs';
+import { routeFeatures, sectionAt, siteFeatures, endpointFeatures, colors, gapFeatures } from './coverage.mjs';
 import { readFileSync } from 'node:fs';
 import { cellAt } from './snow-data.mjs';
 
 const snow = JSON.parse(readFileSync(new URL('./api/snow/latest.json',import.meta.url)));
 const near = ([lat,lng],y,x) => Math.hypot(lat-y,lng-x) < .02;
+
+test('opening map shows the union of route gap cells without counting shared cells twice', () => {
+  const areas = features => features.filter(f=>f.geometry.type==='Polygon').map(f=>JSON.stringify(f.geometry.coordinates));
+  const all = areas(gapFeatures().features);
+  const individual = Object.values(drives).flatMap(d=>areas(gapFeatures(d).features));
+  assert.ok(all.length > 0 && individual.length > all.length);
+  assert.equal(new Set(all).size,all.length);
+  assert.deepEqual(new Set(all),new Set(individual));
+});
+
+test('only shared gaps get road highlights and closed cell boundaries on each route', () => {
+  for (const drive of Object.values(drives)) {
+    const {features} = gapFeatures(drive);
+    assert.equal(features.filter(f=>f.geometry.type==='LineString').length,
+      drive.sections.filter(s=>s[2]==='gap').length);
+    for (const {properties,geometry} of features) {
+      assert.equal(properties.key,drive.id);
+      assert.equal(drive.sections[properties.section][2],'gap');
+      if (geometry.type==='Polygon') {
+        const [ring] = geometry.coordinates;
+        assert.equal(ring.length,7);
+        assert.deepEqual(ring[0],ring.at(-1));
+        assert.ok(ring.every(([x,y])=>x>-123 && x<-119 && y>37 && y<40));
+      }
+    }
+  }
+});
 
 test('all six drives have public city endpoints, camera lists, snow and profiles', () => {
   assert.deepEqual(Object.keys(drives).sort(),['sf50','sf80','sf88','sj50','sj80','sj88']);

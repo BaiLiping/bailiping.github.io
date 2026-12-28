@@ -2,7 +2,7 @@ import { catalog, filters, results, cameraHash } from './catalog.mjs?v=7';
 import { showCamera } from './player.mjs?v=7';
 import { elevation } from './elevation.mjs?v=7';
 import { drives } from './drives.mjs';
-import { routeControls } from './coverage.mjs';
+import { routeControls } from './coverage.mjs?v=8';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
@@ -11,7 +11,7 @@ const conditions = $('#conditions');
 const routes = $('#routes');
 const heights = elevation();
 let scene, current, matches = [], filter = 'all';
-const trip = routeControls(key => switchTo(key), section => scene?.inspect(section));
+const trip = routeControls(switchTo, section => scene?.inspect(section));
 const sceneState = () => ({rows: matches, camera: current, drive: drives[filter]});
 
 // Keep old map links usable without carrying a redundant view parameter.
@@ -105,17 +105,19 @@ function render(id) {
   list.querySelectorAll('img').forEach(img => observer.observe(img));
 }
 
-function switchTo(next) {
+function switchTo(next, gap) {
   filter = next;
   search.value = '';
   render();
+  if (gap) trip.selectGap(gap);
 }
 
 function load() {
-  const [area, id] = location.hash.slice(1).split('/');
+  const [area, id, number] = location.hash.slice(1).split('/');
   filter = filters.includes(area) ? area : 'all';
   search.value = '';
   render(id);
+  if (id === 'gap') trip.selectGap(Number(number));
 }
 
 function step(delta) {
@@ -160,6 +162,7 @@ function unavailable() {
   scene = undefined;
   $('#landscape').replaceChildren();
   $('.scene-tools').hidden = true;
+  $('#gap-tools').hidden = true;
   $('#scene-controls').hidden = true;
   $('#shade').disabled = true;
   const notice = $('#scene-loading');
@@ -169,6 +172,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=7').then(({createScene}) => {
+import('./scene.mjs?v=8').then(({createScene}) => {
   scene = createScene({select: choose, heights, trip, state: sceneState(), unavailable});
 }).catch(unavailable);

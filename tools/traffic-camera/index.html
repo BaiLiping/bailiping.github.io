@@ -9,14 +9,18 @@
   <meta property="og:site_name" content="Bai Liping">
   <meta property="og:title" content="Traffic Camera">
   <meta property="og:url" content="https://bailiping.com/tools/traffic-camera/">
-  <meta property="og:image" content="https://bailiping.com/tools/traffic-camera/tahoe-carson-snow.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="858">
-  <meta property="og:image:height" content="713">
+  <meta property="og:description" content="Explore traffic cameras, snow cover and possible cellular dead zones on a 3D map of Lake Tahoe, Carson Valley and the roads to the Bay Area.">
+  <meta property="og:image" content="https://bailiping.com/tools/traffic-camera/tahoe-carson-preview.jpg">
+  <meta property="og:image:secure_url" content="https://bailiping.com/tools/traffic-camera/tahoe-carson-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="3D map of Lake Tahoe and Carson Valley with snow on the Sierra Nevada and pins for traffic cameras">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Traffic Camera">
-  <meta name="twitter:image" content="https://bailiping.com/tools/traffic-camera/tahoe-carson-snow.png">
+  <meta name="twitter:description" content="Explore traffic cameras, snow cover and possible cellular dead zones on a 3D map of Lake Tahoe, Carson Valley and the roads to the Bay Area.">
+  <meta name="twitter:image" content="https://bailiping.com/tools/traffic-camera/tahoe-carson-preview.jpg">
+  <link rel="image_src" href="https://bailiping.com/tools/traffic-camera/tahoe-carson-preview.jpg">
   <meta name="twitter:image:alt" content="3D map of Lake Tahoe and Carson Valley with snow on the Sierra Nevada and pins for traffic cameras">
   <meta name="theme-color" content="#185c3c">
   <link rel="icon" href="/favicon.ico">
@@ -24,8 +28,8 @@
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
-  <link rel="stylesheet" href="./traffic.css?v=7">
-  <script type="module" src="./traffic.mjs?v=7"></script>
+  <link rel="stylesheet" href="./traffic.css?v=8">
+  <script type="module" src="./traffic.mjs?v=8"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -88,6 +92,13 @@
           <div id="scene" role="region" aria-label="3D traffic camera map">
             <div id="landscape"></div>
             <div id="scene-pins" role="group" aria-label="Cameras in the 3D view"></div>
+            <div id="gap-tools" role="group" aria-label="Possible cellular dead zones">
+              <label title="Show shared 4G/5G gaps along the six Bay Area routes">
+                <input type="checkbox" id="gap-toggle" checked>Dead zones
+              </label>
+              <button type="button" id="gap-zoom">Zoom to gap</button>
+              <div id="gap-focus" hidden></div>
+            </div>
             <div class="scene-tools" role="group" aria-label="3D camera controls">
               <button id="scene-fit" title="Reset 3D view" aria-label="Reset 3D view"><svg aria-hidden="true"><use href="#fit"/></svg></button>
               <button id="scene-focus" title="Zoom to selected camera" aria-label="Zoom to selected camera">
@@ -127,7 +138,7 @@
             <span class="unknown-key">Incomplete data</span>
           </div>
           <output id="drive-reading" for="drive-mile gap" aria-live="polite"></output>
-          <p>Red means no modeled in-vehicle 4G/5G on any of AT&amp;T, T-Mobile or Verizon. Estimates cover roughly 1 km cells. Voice may still work.</p>
+          <p>Red areas show possible in-vehicle 4G/5G gaps shared by AT&amp;T, T-Mobile and Verizon. Estimates cover roughly 1 km cells. Voice may still work.</p>
           <p id="site-note" hidden>Purple dots show public cellular license locations within 5 miles of the route. The list is incomplete and activity is unverified. <a href="https://www.arcgis.com/home/item.html?id=d539610631d04778a6322ce07790c465">FCC/HIFLD sites</a></p>
           <p class="drive-sources"><a href="https://broadbandmap.fcc.gov/data-download">FCC coverage data</a> · <a href="https://www.arcgis.com/home/item.html?id=84cb5f340ab94f428d537cfbdca20746">June 2026 via Esri</a> · <a href="https://help.bdc.fcc.gov/hc/en-us/articles/6047425308187-Formatting-Mobile-Broadband-Availability-Coverage-Maps">FCC methods</a> · <a href="https://project-osrm.org/">OSRM</a> / <a href="https://www.openstreetmap.org/copyright">OSM</a></p>
         </section>
@@ -143,6 +154,7 @@
           <label class="stretch">Height <select id="stretch" aria-label="Terrain height multiplier" title="1× is true scale. The displayed elevations stay the same.">
             <option value="1">1×</option><option value="1.5">1.5×</option><option value="2" selected>2×</option><option value="3">3×</option>
           </select></label>
+          <div id="gap-legend"><i></i>Possible 4G/5G gaps on Bay Area routes · <a href="https://www.arcgis.com/home/item.html?id=84cb5f340ab94f428d537cfbdca20746">FCC data</a></div>
           <button type="button" id="snow-toggle" aria-pressed="false" aria-controls="snow-panel" title="Show satellite snow cover">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3l3 3 3-3M9 21l3-3 3 3M3 10l4-1-1-4m12 14-1-4 4-1M6 19l1-4-4-1m18-4-4-1 1-4"/></svg>Snow
           </button>

@@ -140,6 +140,7 @@ def build(cache, sources, output):
     site_keys = {p:[] for p in sites}
     grid = runpy.run_path(str(HERE/'build-dem.py'))['load_sources'](sources)
     profiles = {}
+    gaps = {}
     for key,(crossing,end,route,line,distances,centers,ids) in records.items():
         xy = shapely.get_coordinates(shapely.line_interpolate_point(line,distances))
         lng,lat = TO_DEGREES(*xy.T)
@@ -158,6 +159,11 @@ def build(cache, sources, output):
             distance,index = tree.query(centers[middle])
             place = ' · '+nodes[index]['tags']['name'] if distance<6500 else ''
             sections.append([lo,hi,states[middle],road+place])
+            if states[middle] == 'gap':
+                # Retain actual H3 footprints, without publishing carrier records.
+                # Use one polygon even where several routes share the highway.
+                for cell in set(ids[lo:hi]):
+                    gaps.setdefault(cell, {}).setdefault(key, len(sections)-1)
         profiles[key] = dict(id=key,title=end+' · '+crossing.split(' · ')[0],crossing=crossing,
                              start='Gardnerville',end=end,miles=round(line.length/MILE,2),
                              samples=samples,sections=sections)
@@ -165,11 +171,18 @@ def build(cache, sources, output):
             if distance <= 5*MILE:
                 site_keys[point].append(key)
     selected = [[x,y,', '.join(sorted(sites[x,y])),keys] for (x,y),keys in sorted(site_keys.items()) if keys]
+    footprints = []
+    for cell, sections in sorted(gaps.items()):
+        ring = [[round(lng,6),round(lat,6)] for lat,lng in h3.cell_to_boundary(cell)]
+        footprints.append([ring,sections])
     def dump(data):
         return json.dumps(data,ensure_ascii=False,separators=(',',':'))
     output.write_text('// Gardnerville to the Bay Area. OSM/OSRM, USGS 3DEP, FCC via Esri, FCC/HIFLD. See README.md.\n'
                       'export const drives = {\n'+''.join('  '+key+': '+dump(v)+',\n' for key,v in profiles.items())+
                       '};\nexport const cellSites = '+dump(selected)+';\n')
+    output.with_name('gap-cells.mjs').write_text(
+        '// Shared in-vehicle gaps on the six drives. H3 boundary and section index by route.\n'
+        'export const gapCells = [\n'+''.join('  '+dump(f)+',\n' for f in footprints)+'];\n')
 
 
 if __name__ == '__main__':

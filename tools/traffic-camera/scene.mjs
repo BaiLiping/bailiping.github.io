@@ -1,8 +1,8 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
 import { setupSnow } from './snow.mjs?v=7';
-import { sceneStyle, emptyLine } from './scene-style.mjs?v=7';
+import { sceneStyle, emptyLine } from './scene-style.mjs?v=8';
 import { groupPoints, catalog } from './catalog.mjs?v=7';
-import { routeFeatures, endpointFeatures, siteFeatures } from './coverage.mjs';
+import { routeFeatures, endpointFeatures, siteFeatures, gapFeatures } from './coverage.mjs?v=8';
 
 const pin = '<svg aria-hidden="true" viewBox="0 0 34 44"><path d="M17 42C12.8 35 1.5 24.9 1.5 17a15.5 15.5 0 0 1 31 0C32.5 24.9 21.2 35 17 42Z" stroke="white" stroke-width="2" fill="currentColor"/><path fill="white" fill-rule="evenodd" d="M8 13h4l2-2.5h6l2 2.5h4v11H8Zm9 1.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"/></svg>';
 
@@ -18,7 +18,7 @@ function openingView(state) {
   if (state.camera && (state.rows.length === 1 || state.camera !== state.rows[0])) {
     return {center: coords(state.camera), zoom: 12.6, bearing: -22, pitch: 62};
   }
-  return {center: [-119.95,39.02], zoom: 9.84 + Math.log2(Math.max(.36, scale)) + (box.clientWidth < 500 ? .38 : 0), pitch: 67, bearing: -18};
+  return {center: [-119.96,38.94], zoom: 9.49 + Math.log2(Math.max(.36, scale)) + (box.clientWidth < 500 ? .38 : 0), pitch: 63, bearing: -18};
 }
 
 // Project the same public camera coordinates onto the raised terrain. Clustering
@@ -145,9 +145,18 @@ export function createScene({select, heights, state, trip, unavailable}) {
   const surface = map.getCanvas();
   surface.setAttribute('aria-label','3D terrain. Drag to pan, right-drag to rotate and tilt, scroll to zoom.');
   surface.addEventListener('webglcontextlost', unavailable, {once: true});
-  let ready = false, path = null, drive, cursor, sitePopup;
+  let ready = false, path = null, drive = null, cursor, sitePopup;
   let localPins = true;
   const toggler = $('#scene-pins-toggle'), tripPins = $('#trip-pins'), sites = $('#trip-sites');
+  const gapToggle = $('#gap-toggle');
+  let routeColors;
+  function displayGaps() {
+    if (!ready) return;
+    routeColors ??= map.getPaintProperty('drive-line','line-color');
+    map.setPaintProperty('drive-line','line-color',gapToggle.checked ? routeColors : '#264054');
+    map.setLayoutProperty('drive-unknown','visibility',gapToggle.checked ? 'visible' : 'none');
+    map.getSource('blackouts').setData(gapToggle.checked ? gapFeatures(drive) : emptyLine());
+  }
   function displayPins(visible) {
     if (drive) tripPins.checked = visible;
     else localPins = visible;
@@ -166,6 +175,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
     cursor = null;
     map.getSource('drive').setData(drive ? routeFeatures(drive) : emptyLine());
     map.getSource('termini').setData(drive ? endpointFeatures(drive) : emptyLine());
+    displayGaps();
     displayPins(drive ? tripPins.checked : localPins);
     displaySites();
   }
@@ -174,14 +184,17 @@ export function createScene({select, heights, state, trip, unavailable}) {
     map.resize();
     const compact = container.clientWidth < 570;
     const padding = {top: 60, left: compact ? 48 : 68, right: compact ? 45 : 65, bottom: 60};
-    const view = map.cameraForBounds(bounds(points), {padding, bearing: 0, maxZoom: 13});
-    if (view) map.jumpTo({...view, zoom:view.zoom-.1, pitch:full ? 26 : 46});
+    const view = map.cameraForBounds(bounds(points), {padding, bearing: 0, maxZoom: 12.35});
+    if (view) map.jumpTo({...view, zoom:view.zoom-.1, pitch:full ? 26 : 35});
   }
   function inspect({index,start,end,zoom}) {
     if (!ready || !drive) return;
     sitePopup?.remove();
     cursor = drive.samples[index];
-    if (zoom) viewDrive(start,end,false);
+    if (zoom) {
+      if (trip.selected && tripPins.checked) displayPins(false);
+      viewDrive(start,end,false);
+    }
     draw();
   }
   const frame = points => {
@@ -293,9 +306,17 @@ export function createScene({select, heights, state, trip, unavailable}) {
     sitePopup?.remove();
     sitePopup = new Popup({offset: 10}).setLngLat([lng,lat]).setDOMContent(info).addTo(map);
   });
-  map.on('click','drive-line', event => {
-    if (!drive || map.queryRenderedFeatures(event.point,{layers:['cell-sites']}).length) return;
-    const [start,end] = drive.sections[event.features[0].properties.section];
+  map.on('click', event => {
+    const hits = map.queryRenderedFeatures(event.point,{layers:['cell-sites','drive-gaps','gap-areas','drive-line']});
+    if (hits.some(f => f.layer.id === 'cell-sites')) return;
+    const gap = hits.find(f=>f.layer.id==='drive-gaps') || hits.find(f=>f.layer.id==='gap-areas');
+    if (gap && gapToggle.checked) {
+      trip.openSection(gap.properties.key, gap.properties.section);
+      return;
+    }
+    const line = hits.find(f => f.layer.id === 'drive-line');
+    if (!drive || !line) return;
+    const [start,end] = drive.sections[line.properties.section];
     let best = Infinity, at = start;
     for (let i=start; i<end; ++i) {
       const [lat,lng] = drive.samples[i];
@@ -305,6 +326,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
     trip.inspect(at,false);
   });
   map.on('load', () => {
+    const initialGap = trip.selected;
     ready = true;
     loading.hidden = true;
     setDrive();
@@ -315,18 +337,31 @@ export function createScene({select, heights, state, trip, unavailable}) {
     if (!heights.path && state.camera === state.rows[0] && state.rows.length < catalog.length) reset();
     else if (!heights.path && state.camera !== state.rows[0]) focus(state.camera);
     profile();
+    if (initialGap) trip.selectGap(initialGap);
   });
 
   $('#shade').addEventListener('change', shade);
   heights.onProfile(profile);
   $('#scene-fit').onclick = reset;
   $('#scene-focus').onclick = () => {
-    if (drive) displayPins(true);
+    if (drive) {
+      trip.overview();
+      cursor = null;
+      displayPins(true);
+    }
     focus(state.camera,true);
   };
   toggler.onclick = () => displayPins($('#scene-pins').hidden);
   tripPins.onchange = () => displayPins(tripPins.checked);
   sites.onchange = displaySites;
+  gapToggle.onchange = () => {
+    displayGaps();
+    if (!gapToggle.checked && trip.selected) {
+      cursor = null;
+      trip.overview();
+      draw();
+    }
+  };
   $('#turn-left').onclick = () => map.rotateTo(map.getBearing()-30,{duration:duration()});
   $('#turn-right').onclick = () => map.rotateTo(map.getBearing()+30,{duration:duration()});
   stretch.onchange = () => {
@@ -338,7 +373,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
     destroy() {
       ready = false;
       sitePopup?.remove();
-      tripPins.onchange = sites.onchange = null;
+      gapToggle.onchange = tripPins.onchange = sites.onchange = null;
       heights.onProfile(() => {});
       $('#shade').removeEventListener('change', shade);
       resize.disconnect();

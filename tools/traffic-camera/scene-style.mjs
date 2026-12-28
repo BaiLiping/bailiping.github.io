@@ -1,5 +1,5 @@
 import { stops } from './relief.mjs?v=7';
-import { colors } from './coverage.mjs';
+import { colors } from './coverage.mjs?v=8';
 
 // The DEM is a local set of 256px XYZ tiles. Both sources use the same files
 // so the geometry and the hill shading can request different levels of detail.
@@ -39,6 +39,7 @@ export function sceneStyle(shaded, exaggeration) {
       osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
       profile: { type: 'geojson', data: emptyLine() },
       drive: { type: 'geojson', data: emptyLine(), tolerance: 0 },
+      blackouts: { type: 'geojson', data: emptyLine(), tolerance: 0 },
       termini: { type: 'geojson', data: emptyLine() },
       towers: { type: 'geojson', data: emptyLine() },
       landmarks: {
@@ -73,6 +74,10 @@ export function sceneStyle(shaded, exaggeration) {
         filter: ['==', 'admin_level', 4], paint: {
           'line-color': '#faf7f0', 'line-width': 1, 'line-opacity': .48, 'line-dasharray': [6,4],
         }},
+      { id: 'gap-areas', type: 'fill', source: 'blackouts', filter: ['==','$type','Polygon'],
+        paint: {'fill-color':'#ee163a', 'fill-opacity':range(7,.85,10,.64,13,.4)} },
+      { id: 'gap-boundary', type: 'line', source: 'blackouts', filter: ['==','$type','Polygon'],
+        paint: {'line-color':'#9d0029', 'line-width': range(8,1,12,2), 'line-opacity':.88} },
       { id: 'roads', type: 'line', source: 'osm', 'source-layer': 'transportation', filter: major,
         paint: {'line-color': '#ffe395', 'line-width': range(7, .65, 11, 1.8, 15, 2.8),
           'line-opacity': range(9, .8, 13, .6, 16, .26)} },
@@ -89,9 +94,13 @@ export function sceneStyle(shaded, exaggeration) {
         'line-color': ['match',['get','status'],'covered',colors.covered,'gap',colors.gap,colors.unknown],
         'line-width': range(6,4.5,10,6,15,8),
       }},
-      { id: 'drive-gaps', type: 'line', source: 'drive', filter: ['==','status','gap'],
+      { id: 'gap-edge', type: 'line', source: 'blackouts', filter: ['==','$type','LineString'],
         layout: {'line-cap':'round','line-join':'round'}, paint: {
-          'line-color': colors.gap, 'line-width': range(6,6,10,7,15,9),
+          'line-color':'#fff', 'line-width':range(6,13,10,12,15,14),
+        }},
+      { id: 'drive-gaps', type: 'line', source: 'blackouts', filter: ['==','$type','LineString'],
+        layout: {'line-cap':'round','line-join':'round'}, paint: {
+          'line-color': '#d8002c', 'line-width': range(6,9,10,8,15,10),
         }},
       { id: 'drive-unknown', type: 'line', source: 'drive', filter: ['==','status','unknown'],
         paint: {'line-color':'#fff', 'line-dasharray':[2,2], 'line-width':1.5} },
