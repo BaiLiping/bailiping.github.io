@@ -40,7 +40,7 @@ function overlay(values, width, height) {
 export function setupSnow(map, getCamera) {
   const toggle = $('#snow-toggle'), panel = $('#snow-panel');
   const mode = $('#snow-mode'), dates = $('#snow-date');
-  const source = $('#snow-source'), legend = $('#snow-key');
+  const source = $('#snow-source');
   const message = $('#snow-message'), reading = $('#snow-reading');
   const url = new URL(location.href);
   const requested = url.searchParams.get('snow');
@@ -102,7 +102,6 @@ export function setupSnow(map, getCamera) {
     if (rendererReady) remove();
     frame = null;
     report();
-    legend.hidden = true;
     message.textContent = 'Loading observations…';
     try {
       if (!rendererReady) return;
@@ -122,7 +121,6 @@ export function setupSnow(map, getCamera) {
       const stamp = $('#snow-stamp');
       stamp.textContent = 'NASA VIIRS · ' + (week ? $('#snow-range').textContent : full(record.date));
       stamp.hidden = false;
-      legend.hidden = false;
       report();
       message.textContent = week ? 'Latest clear observation per location.' : 'Daily snow cover.';
     } catch (error) {

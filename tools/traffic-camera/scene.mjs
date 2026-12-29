@@ -1,8 +1,9 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
-import { setupSnow } from './snow.mjs?v=9';
-import { sceneStyle, emptyLine } from './scene-style.mjs?v=17';
+import { setupSnow } from './snow.mjs?v=10';
+import { peakControls } from './peaks.mjs';
+import { sceneStyle, emptyLine } from './scene-style.mjs?v=20';
 import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=17';
-import { skiMap } from './heavenly.mjs?v=16';
+import { skiMap } from './heavenly.mjs?v=20';
 import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=17';
 
 const pin = '<svg aria-hidden="true" viewBox="0 0 34 44"><path d="M17 42C12.8 35 1.5 24.9 1.5 17a15.5 15.5 0 0 1 31 0C32.5 24.9 21.2 35 17 42Z" stroke="white" stroke-width="2" fill="currentColor"/><path fill="white" fill-rule="evenodd" d="M8 13h4l2-2.5h6l2 2.5h4v11H8Zm9 1.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"/></svg>';
@@ -32,6 +33,16 @@ function cameraPins(map, select) {
   dot.hidden = true;
   layer.after(dot);
   let popup;
+  let reserved = '';
+  function reserve(cameras) {
+    if (map.isMoving()) return;
+    const key = cameras.map(c=>c.id).join(',');
+    if (key === reserved) return;
+    reserved = key;
+    map.getSource('pinSpaces').setData({type:'FeatureCollection', features:cameras.map(c=>({
+      type:'Feature', properties:{}, geometry:{type:'Point',coordinates:coords(c)},
+    }))});
+  }
   function choose(c) {
     popup?.remove();
     const exit = $('#landscape .maplibregl-ctrl-shrink');
@@ -78,7 +89,7 @@ function cameraPins(map, select) {
         position(dot,x,y+7);
       }
       dot.hidden = !point;
-      if (layer.hidden) return;
+      if (layer.hidden) return reserve([]);
       const present = new Set();
       const width = layer.clientWidth, height = layer.clientHeight;
       const projected = new Map();
@@ -118,6 +129,7 @@ function cameraPins(map, select) {
         }
         button.onclick = () => showGroup(group.rows);
       }
+      reserve([...present]);
       for (const [c,element] of nodes) {
         if (!present.has(c)) {
           element.remove();
@@ -143,6 +155,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
   map.addControl(navigation, 'top-left');
   map.addControl(new FullscreenControl({container: $('.map-column')}), 'top-right');
   const pins = cameraPins(map, select);
+  const peaks = peakControls(map,duration);
   const snow = setupSnow(map, () => state.camera);
   const mountain = skiMap(map,heights);
   const surface = map.getCanvas();
@@ -196,6 +209,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
   }
   function inspect({index,start,end,zoom,approach}) {
     if (!ready || !drive) return;
+    peaks.close();
     sitePopup?.remove();
     cursor = drive.samples[index];
     if (zoom) {
@@ -228,6 +242,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
     }
   };
   function reset() {
+    peaks.close();
     if (resort) return mountain.frame();
     if (drive) {
       cursor = null;
@@ -268,6 +283,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
   }
   function update(next, resetView) {
     state = next;
+    peaks.close();
     snow.update();
     pins.close();
     $('#scene-focus').disabled = !state.camera;
@@ -317,6 +333,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
     sitePopup = new Popup({offset: 10}).setLngLat([lng,lat]).setDOMContent(info).addTo(map);
   });
   map.on('click', event => {
+    if (ready && peaks.hit(event.point)) return;
     if (resort) return mountain.hit(event.point);
     const hits = map.queryRenderedFeatures(event.point,{layers:['cell-sites','drive-gaps','gap-areas','drive-line']});
     if (hits.some(f => f.layer.id === 'cell-sites')) return;
@@ -356,8 +373,13 @@ export function createScene({select, heights, state, trip, unavailable}) {
 
   $('#shade').addEventListener('change', shade);
   heights.onProfile(profile);
-  $('#scene-fit').onclick = () => resort ? mountain.reset() : reset();
+  $('#scene-fit').onclick = () => {
+    peaks.close();
+    if (resort) mountain.reset();
+    else reset();
+  };
   $('#scene-focus').onclick = () => {
+    peaks.close();
     if (drive) {
       trip.overview();
       cursor = null;
@@ -392,6 +414,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
       $('#shade').removeEventListener('change', shade);
       resize.disconnect();
       snow.destroy();
+      peaks.destroy();
       mountain.destroy();
       pins.destroy();
       surface.removeEventListener('webglcontextlost',unavailable);

@@ -54,14 +54,14 @@ function addLayers(map) {
     'text-variable-anchor':['bottom','top','left','right'],'text-radial-offset':.45,
     'text-padding':6,'text-max-width':10,
   },paint:{'text-color':['case',lift,'#90230f','#102439'],'text-halo-color':white,
-    'text-halo-width':1.8}},'drive-cities');
+    'text-halo-width':1.8}},'summits');
   map.addLayer({id:'ski-label',source:'ski',type:'symbol',minzoom:13.3,layout:{
     'text-field':['get','name'],'text-font':['Noto Sans Bold'],'symbol-placement':'line-center',
     'text-size':['interpolate',['linear'],['zoom'],11,10,14,13,16,15],
     'text-max-angle':32,'text-padding':5,'text-pitch-alignment':'viewport',
     'text-keep-upright':true,'text-offset':[0,-.8],
   },paint:{'text-color':['case',lift,'#842312','#102439'],'text-halo-color':white,
-    'text-halo-width':1.7}},'drive-cities');
+    'text-halo-width':1.7}},'summits');
   map.addLayer({id:'ski-name',source:'ski-choice',type:'symbol',layout:{
     'text-field':['get','name'],'text-font':['Noto Sans Bold'],'text-size':14,
     'text-variable-anchor':['bottom','top','left','right'],'text-radial-offset':1,

@@ -1,5 +1,6 @@
 import { stops } from './relief.mjs?v=16';
 import { colors } from './coverage.mjs?v=17';
+import { summits } from './peak-data.mjs';
 
 // The DEM is a local set of 256px XYZ tiles. Both sources use the same files
 // so the geometry and the hill shading can request different levels of detail.
@@ -42,6 +43,8 @@ export function sceneStyle(shaded, exaggeration) {
       blackouts: { type: 'geojson', data: emptyLine(), tolerance: 0 },
       termini: { type: 'geojson', data: emptyLine() },
       towers: { type: 'geojson', data: emptyLine() },
+      summits: {type:'geojson', data:{type:'FeatureCollection', features:summits}},
+      pinSpaces: {type:'geojson', data:emptyLine()},
       landmarks: {
         type: 'geojson',
         data: {type: 'FeatureCollection', features: [
@@ -117,13 +120,29 @@ export function sceneStyle(shaded, exaggeration) {
       { id: 'drive-ends', type: 'circle', source: 'termini', paint: {
         'circle-color':'#113b31','circle-radius':6,'circle-stroke-width':2,'circle-stroke-color':'#fff',
       }},
+      { id: 'peaks', type: 'symbol', source: 'osm', 'source-layer': 'mountain_peak', minzoom: 11,
+        filter: ['all',['==','class','peak'],['!in','name',...summits.map(f=>f.properties.name)]],
+        layout: {...title, 'text-size': 12, 'text-padding': 18}, paint: labels },
       { id: 'towns', type: 'symbol', source: 'osm', 'source-layer': 'place',
         filter: ['in','class','city','town','village'], layout: {
-          ...title, 'text-size': range(8,12,13,16), 'text-padding': 12,
+          ...title, 'text-size': range(8,12,13,16), 'text-padding': 8,
+          'text-variable-anchor':['center','top','bottom','left','right'], 'text-radial-offset':1,
         }, paint: labels },
-      { id: 'peaks', type: 'symbol', source: 'osm', 'source-layer': 'mountain_peak', minzoom: 11,
-        filter: ['==','class','peak'], layout: {...title, 'text-size': 12, 'text-padding': 18},
-        paint: labels },
+      { id: 'summits', type: 'symbol', source: 'summits', minzoom: 8,
+        filter: ['<=',['get','zoom'],['zoom']], layout: {
+          ...title, 'symbol-sort-key':['get','rank'], 'icon-image':'summit',
+          'icon-padding':1, 'text-variable-anchor':['bottom','top','left','right','bottom-right','bottom-left'],
+          'text-radial-offset':.8, 'text-padding':4, 'text-size':range(8,11,11,13,14,15),
+          'text-max-width':10,
+        }, paint:{
+          'text-opacity':['case',['boolean',['feature-state','open'],false],0,1],
+          'text-color':'#282451','text-halo-color':'#fffffff2','text-halo-width':1.9,
+        } },
+      // DOM camera pins are outside MapLibre's collision system. Reserve their
+      // screen space before placing peak and town labels.
+      { id:'pin-spaces', type:'symbol', source:'pinSpaces', layout:{
+          'icon-image':'pin-space','icon-anchor':'bottom','icon-allow-overlap':true,
+        } },
       { id: 'road-names', type: 'symbol', source: 'osm', 'source-layer': 'transportation_name',
         minzoom: 12, layout: { ...title, 'symbol-placement': 'line', 'text-size': 12,
           'text-field': ['coalesce',['get','ref'],['get','name']] }, paint: labels },
