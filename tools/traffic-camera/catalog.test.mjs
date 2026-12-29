@@ -7,7 +7,7 @@ test('each public view has a unique camera link and a matching Google Maps point
   assert.equal(new Set(catalog.map(c => c.url)).size, catalog.length);
   const fields = ['id','lat','lng','name','road','area','provider','query','url','photo',
     'stream','preview','embed','groups','google','search','feet','resortIndex','district','poster',
-    'videoOnly','approach'];
+    'videoOnly','approach','alertId'];
   for (const c of catalog) {
     assert.ok(Object.keys(c).every(key => fields.includes(key)));
     assert.ok(c.lat > 37 && c.lat < 40 && c.lng > -123 && c.lng < -119);
@@ -23,7 +23,21 @@ test('each public view has a unique camera link and a matching Google Maps point
       assert.equal(c.photo,undefined);
       assert.ok(c.embed || c.stream);
     }
-    if (c.id==='leevining') {
+    if (c.alertId) {
+      assert.equal(c.provider,'ALERTWildfire');
+      assert.equal(new URL(c.url).hostname,'www.alertwildfire.org');
+      assert.equal(new URL(c.url).searchParams.get('currentFirecam'),
+        c.alertId==='18268' ? 'nv-genoa-peak-1' : 'nv-minden-1');
+      assert.equal(c.photo,undefined);
+    } else if (c.id==='carsoncitycam') {
+      assert.equal(c.url,'https://carsoncitycam.com/#presets-grid');
+      assert.equal(new URL(c.embed).hostname,'www.youtube.com');
+      assert.equal(new URL(c.preview).pathname.split('/')[2],new URL(c.embed).pathname.split('/')[2]);
+    } else if (c.id==='mindenairport') {
+      assert.equal(new URL(c.url).hostname,'hdontap.com');
+      assert.equal(new URL(c.preview).hostname,'storage.hdontap.com');
+      assert.equal(c.embed,undefined);
+    } else if (c.id==='leevining') {
       assert.equal(c.url,'https://murpheysyosemite.com/live-webcam');
       assert.equal(new URL(c.embed).hostname,'rtsp.me');
     } else if (c.provider === 'Roundshot') {
@@ -94,7 +108,7 @@ test('road, region and pass searches include cameras on both sides of Tahoe', ()
     assert.ok(results('ca').some(c => c.road === road));
   }
   assert.equal(results('ca','Donner Summit')[0].name, 'Donner Summit');
-  assert.equal(results('tahoe','Genoa').length, 0);
+  assert.deepEqual(results('tahoe','Genoa').map(c=>c.id),['genoapeak']);
   assert.ok(results('all','US-395 Gardnerville').length >= 2);
   assert.equal(results('rno','Plumb')[0].id,'7780');
   assert.deepEqual(results('all','Forni').map(c => c.id), ['fornied50wb1','fornied50wb2']);
@@ -107,6 +121,19 @@ test('the Gardnerville mountain view is easy to find and keeps its NDOT link', (
   assert.equal(camera.query,'US-395 @ Gardnerville RWIS');
   for (const term of ['Tahoe mountains','mountain view','Carson Range','US-395 Gardnerville camera']) {
     assert.deepEqual(results('all',term),[camera]);
+  }
+});
+
+test('the scenic group locates all four webcams without mixing them into airport drives', () => {
+  const views = results('scenic');
+  assert.deepEqual(views.map(c=>c.id),['carsoncitycam','genoapeak','mindenwildfire','mindenairport']);
+  assert.deepEqual(results('valley','scenic webcams'),views);
+  assert.deepEqual(results('scenic','wildfire').map(c=>c.alertId),['18268','15870']);
+  assert.equal(results('scenic','Heavenly')[0].id,'carsoncitycam');
+  assert.equal(results('all','KMEV')[0].id,'mindenairport');
+  for (const c of views) {
+    assert.equal(cameraHash('all',c),'#camera/'+c.id);
+    assert.ok(!results('rno').includes(c));
   }
 });
 

@@ -1,9 +1,34 @@
-// Public camera sites from Nevada 511, Caltrans Tahoe Weather Cam and Heavenly. See README.md.
+// Public traffic, community and mountain cameras. See README.md for sources.
 export const cameras = [
   {"id": "7848", "road": "SR-207", "name": "Kingsbury Grade", "area": "Carson Valley", "lat": 38.9607, "lng": -119.8467, "groups": ["valley", "tahoe"], "query": "SR-207 Kingsbury RWIS", "stream": "https://d2wse2.its.nv.gov/renoxcd02/ebc8378f-4aec-4149-bc1a-753a9154d725_hspflirxcd02_public.stream/playlist.m3u8", "feet": 5370},
   {"id": "7876", "road": "SR-88", "name": "Centerville", "area": "Carson Valley", "lat": 38.91045, "lng": -119.77915, "groups": ["valley", "rno"], "query": "SR88 @ SR756 Centerville", "stream": "https://d2wse2.its.nv.gov/renoxcd02/6daba636-f1fc-49b2-adf9-320c3e032398_hspflirxcd02_public.stream/playlist.m3u8", "feet": 4730},
   {"id": "7826", "road": "SR-207", "name": "Tramway Drive", "area": "Lake Tahoe", "lat": 38.9766, "lng": -119.8886, "groups": ["tahoe", "valley"], "query": "SR207 @ Tramway", "stream": "https://d2wse2.its.nv.gov/renoxcd02/083c191c-248e-4855-8b4c-97182ef53f69_hspflirxcd02_public.stream/playlist.m3u8", "feet": 7340},
   {"id": "7852", "road": "US-395", "name": "US-395 Gardnerville", "area": "Carson Valley", "lat": 38.9204, "lng": -119.7223, "groups": ["valley", "rno"], "query": "US-395 @ Gardnerville RWIS", "stream": "https://d2wse2.its.nv.gov/renoxcd02/44734406-68e7-4c19-bfc5-2942181d2aa2_hspflirxcd02_public.stream/playlist.m3u8", "feet": 4810},
+  {
+    id:'carsoncitycam', name:'Carson City Cam', road:'Rotating webcam', area:'Carson City',
+    lat:39.1638, lng:-119.7674, feet:4680, groups:['valley','scenic'],
+    provider:'Carson City Cam', url:'https://carsoncitycam.com/#presets-grid',
+    preview:'https://i.ytimg.com/vi/dA0R00HYNlY/maxresdefault_live.jpg',
+    embed:'https://www.youtube.com/embed/dA0R00HYNlY?autoplay=1&mute=1&playsinline=1&rel=0',
+  },
+  {
+    id:'genoapeak', name:'Genoa Peak', road:'Ridge webcam', area:'Lake Tahoe',
+    lat:39.043013, lng:-119.881413, feet:9120, groups:['valley','scenic','tahoe'],
+    provider:'ALERTWildfire', alertId:'18268',
+    url:'https://www.alertwildfire.org/?currentFirecam=nv-genoa-peak-1&viewMode=Grid',
+  },
+  {
+    id:'mindenwildfire', name:'Minden · Wildfire camera', road:'Valley webcam', area:'Minden',
+    lat:38.955833, lng:-119.765278, feet:4730, groups:['valley','scenic'],
+    provider:'ALERTWildfire', alertId:'15870',
+    url:'https://www.alertwildfire.org/?currentFirecam=nv-minden-1&viewMode=Grid',
+  },
+  {
+    id:'mindenairport', name:'Minden–Tahoe Airport', road:'Rotating webcam', area:'Minden',
+    lat:39.000950, lng:-119.756469, feet:4700, groups:['valley','scenic'],
+    provider:'HDOnTap', url:'https://hdontap.com/stream/705043/minden-tahoe-airport-live-webcam/',
+    preview:'https://storage.hdontap.com/wowza_stream_thumbnails/snapshot_hosb6_douglascounty_minden-airport.stream.jpg',
+  },
   {"id": "bigdaddyshwy395", "road": "US-395", "name": "Big Daddy’s · Gardnerville", "area": "Carson Valley", "lat": 38.94838, "lng": -119.75878, "groups": ["valley", "rno"], "embed": "https://player.brownrice.com/embed/candydancecam/live", "preview": "https://streamer2.brownrice.com/cam-images/candydancecam.jpg", "feet": 4740},
   {"id": "genoa", "road": "SR-206", "name": "Genoa · Main Street", "area": "Carson Valley", "lat": 39.00414, "lng": -119.84672, "groups": ["valley"], "embed": "https://player.brownrice.com/player/playlist/88", "preview": "https://live6.brownrice.com/cam-images/communityinkgenoa.jpg", "feet": 4800},
   {"id": "7837", "road": "US-395", "name": "Airport Road · Minden", "area": "Carson Valley", "lat": 38.9993, "lng": -119.7802, "groups": ["valley", "rno"], "query": "US395 @ Airport Rd", "stream": "https://d2wse2.its.nv.gov/renoxcd02/6d2490ff-1896-4369-b7e4-92fd1a542642_hspflirxcd02_public.stream/playlist.m3u8", "feet": 4680},

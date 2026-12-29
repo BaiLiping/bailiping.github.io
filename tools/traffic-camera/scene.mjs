@@ -1,10 +1,10 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
 import { setupSnow } from './snow.mjs?v=10';
 import { peakControls } from './peaks.mjs';
-import { sceneStyle, emptyLine } from './scene-style.mjs?v=22';
-import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=22';
+import { sceneStyle, emptyLine } from './scene-style.mjs?v=23';
+import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=23';
 import { skiMap } from './heavenly.mjs?v=20';
-import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=22';
+import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=23';
 
 const pin = '<svg aria-hidden="true" viewBox="0 0 34 44"><path d="M17 42C12.8 35 1.5 24.9 1.5 17a15.5 15.5 0 0 1 31 0C32.5 24.9 21.2 35 17 42Z" stroke="white" stroke-width="2" fill="currentColor"/><path fill="white" fill-rule="evenodd" d="M8 13h4l2-2.5h6l2 2.5h4v11H8Zm9 1.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"/></svg>';
 
@@ -82,7 +82,7 @@ function cameraPins(map, select) {
       for (const marker of nodes.values()) marker.remove();
       dot.remove();
     },
-    draw({rows, camera, drive}, point) {
+    draw({rows, camera, drive, scenic}, point) {
       layer.classList.toggle('route-pins',Boolean(drive));
       if (point) {
         const {x,y} = map.project([point[1],point[0]]);
@@ -98,7 +98,7 @@ function cameraPins(map, select) {
         if (p.x > 12 && p.y > 30 && p.x < width-12 && p.y < height) projected.set(c,p);
       }
       const groups = groupPoints([...projected.keys()], projected.has(camera) ? camera : null,
-        c => projected.get(c), width < 600 ? 49 : 46);
+        c => projected.get(c), scenic ? 38 : width < 600 ? 49 : 46);
       for (const group of groups) {
         const [c] = group.rows;
         const active = c === camera;
@@ -222,11 +222,13 @@ export function createScene({select, heights, state, trip, unavailable}) {
     // Measure it before calculating the oblique view.
     map.resize();
     const compact = container.clientWidth < 570;
-    const airport = !$('#routes').hidden;
-    const padding = {top: airport ? 68 : 40, bottom: 38, left: 56, right: compact ? 26 : 48};
-    const view = map.cameraForBounds(bounds(points), {padding, bearing: -12, maxZoom: 13.6});
+    const subfilters = !$('#routes').hidden;
+    const padding = {top: subfilters ? 68 : 40, bottom: 38, left: 56, right: compact ? 26 : 48};
+    // Keep the airport and Minden tower distinct on narrow screens.
+    const scenic = state.scenic && !path;
+    const view = map.cameraForBounds(bounds(points), {padding, bearing:scenic ? -26 : -12, maxZoom:13.6});
     if (view) {
-      map.jumpTo({...view, zoom: view.zoom-.22, pitch: 54});
+      map.jumpTo({...view, zoom:view.zoom-(scenic ? .1 : .22), pitch:scenic ? 40 : 54});
       // Perspective and relief can push a near endpoint outside the flat fit.
       // Recheck the screen positions once the terrain tiles have settled.
       const framing = map.getCenter();

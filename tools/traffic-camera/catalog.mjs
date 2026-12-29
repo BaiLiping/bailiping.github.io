@@ -1,8 +1,8 @@
-import { cameras } from './cameras.mjs?v=22';
+import { cameras } from './cameras.mjs?v=23';
 import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=17';
 import { resorts, resortCameras, resortOf } from './resorts.mjs';
 
-export const filters = ['all', 'valley', 'rno', 'truckee', 'tahoe', 'ca', ...Object.keys(resorts), ...Object.keys(driveOrder)];
+export const filters = ['all', 'valley', 'scenic', 'rno', 'truckee', 'tahoe', 'ca', ...Object.keys(resorts), ...Object.keys(driveOrder)];
 
 function links(camera) {
   const { id, query, embed, stream, preview } = camera;
@@ -21,7 +21,7 @@ function links(camera) {
       photo: preview,
     };
   }
-  if ((preview || camera.videoOnly) && camera.provider) {
+  if ((preview || camera.videoOnly || camera.alertId) && camera.provider) {
     return {provider: camera.provider, url: camera.url, photo: preview};
   }
   if (embed) {
@@ -50,10 +50,14 @@ export const catalog = [...cameras, ...highwayCameras, ...resortCameras].map(c =
   const airport = c.groups.includes('rno') || c.groups.includes('truckee');
   const extra = c.id === '7780' ? 'Reno Tahoe International Airport RNO terminal' :
     c.id === '7852' ? 'Tahoe mountains mountain view northwest Carson Range camera' :
+    c.id === 'carsoncitycam' ? 'Heavenly Sunset Slide Mountain' :
+    c.id === 'mindenairport' ? 'KMEV MEV runways' :
+    c.alertId ? 'wildfire ALERTWest UNR' :
     c.id === '116wb580corralhollowrd' ? 'CR J2 CRJ2 Tesla Road' :
     c.groups.includes('palisades') ? 'Palisades Tahoe' :
     c.id === '7826' ? 'Daggett Pass Kingsbury summit' : '';
   const terms = [c.road, c.name, c.area, c.query, source.provider, extra,
+    c.groups.includes('scenic') ? 'scenic webcams' : '',
     c.groups.includes('ca') ? c.road.replace(/^SR-/, 'CA') : '',
     c.groups.includes('ca') ? 'California CA' : 'Nevada NV', airport ? 'RNO' : ''].join(' ');
   return {

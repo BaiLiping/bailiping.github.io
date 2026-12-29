@@ -1,11 +1,12 @@
-import { nearby } from './catalog.mjs?v=22';
-import { isPanorama, loadPhoto } from './photos.mjs?v=17';
+import { nearby } from './catalog.mjs?v=23';
+import { isPanorama, loadPhoto } from './photos.mjs?v=23';
 
 const photo = document.querySelector('#photo');
 const preview = document.querySelector('#preview');
 const player = document.querySelector('#player');
 const message = document.querySelector('#media-message');
 const watch = document.querySelector('#watch');
+const frameInfo = document.querySelector('#frame-info');
 const failed = new Set();
 let current, playback, previewFailed = false, streamFailed = false;
 
@@ -42,10 +43,11 @@ function showImage() {
     status('Live video is temporarily unavailable.', true);
   } else {
     const canPlay = current.stream || current.embed;
-    const external = isPanorama(current) ? 'Open 360°' : current.provider==='Palisades Tahoe' ?
-      'Watch on site' : current.district ? 'Open image' : 'Camera page';
+    const external = isPanorama(current) ? 'Open 360°' : current.alertId ? 'Open viewer' :
+      ['Palisades Tahoe','HDOnTap'].includes(current.provider) ? 'Watch on site' :
+      current.district ? 'Open image' : 'Camera page';
     watchLabel(canPlay ? 'Watch live' : external, canPlay ? 'play' : 'out');
-    if (!canPlay && !current.district && !current.preview) status('No live video listed by ' + current.provider + '.', true);
+    if (!canPlay && !current.district && !current.preview && !current.alertId) status('No live video listed by ' + current.provider + '.', true);
     else status(previewFailed ? 'Preview unavailable.' : '', previewFailed);
   }
 }
@@ -78,18 +80,32 @@ export function showCamera(c) {
   if (!c) return;
   photo.classList.toggle('poster', Boolean(c.poster));
   photo.classList.toggle('video-only', Boolean(c.videoOnly));
-  photo.href = isPanorama(c) || c.videoOnly ? c.url : c.photo;
+  photo.href = isPanorama(c) || c.videoOnly || c.alertId ? c.url : c.photo;
   photo.setAttribute('aria-label',c.videoOnly ? 'Play live camera' : isPanorama(c) ? 'Open panorama' : 'Open full camera image');
+  photo.parentElement.classList.toggle('wildfire',Boolean(c.alertId));
+  document.querySelector('#camera-note').hidden = !c.groups.includes('scenic');
+  document.querySelector('#alert-credit').hidden = !c.alertId;
+  document.querySelector('#carson-presets').hidden = c.id!=='carsoncitycam';
+  frameInfo.textContent = c.id==='carsoncitycam' ? 'Approximate downtown pin.' :
+    c.provider==='HDOnTap' ? 'Runway preview. Watch the rotating live camera on HDOnTap.' : '';
   preview.hidden = Boolean(c.videoOnly);
   preview.alt = c.road + ' at ' + c.name;
   preview.removeAttribute('src');
   preview.classList.remove('narrow');
   preview.onload = () => {
+    if (c.alertId) {
+      photo.href = preview.currentSrc;
+      frameInfo.textContent = preview.dataset.frameInfo;
+    }
     preview.classList.toggle('narrow', preview.naturalWidth / preview.naturalHeight < 1.55);
     previewFailed = false;
     showImage();
   };
   preview.onerror = () => {
+    if (c.alertId) {
+      photo.href = c.url;
+      frameInfo.textContent = '';
+    }
     previewFailed = true;
     showImage();
   };

@@ -28,8 +28,8 @@
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
-  <link rel="stylesheet" href="./traffic.css?v=21">
-  <script type="module" src="./traffic.mjs?v=22"></script>
+  <link rel="stylesheet" href="./traffic.css?v=23">
+  <script type="module" src="./traffic.mjs?v=23"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -169,6 +169,8 @@
           <div id="routes" role="group" aria-label="Route to Reno–Tahoe International Airport" hidden>
             <button data-route="rno" aria-pressed="true">From Carson Valley</button>
             <button data-route="truckee" aria-pressed="false">From Truckee</button>
+            <button data-route="valley" aria-pressed="false" hidden>All views</button>
+            <button data-route="scenic" aria-pressed="false" hidden>Scenic webcams</button>
           </div>
         </div>
         <section id="ski-panel" aria-label="Heavenly ski map" hidden>
@@ -298,6 +300,11 @@
               <button id="next" aria-label="Next camera" title="Next camera"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
             </div>
             <p><span id="road"></span> · <a id="source"></a> · <span id="camera-height" title="Approximate ground elevation"></span></p>
+            <div id="camera-note" hidden>
+              <span id="frame-info"></span>
+              <a id="carson-presets" href="https://carsoncitycam.com/#presets-grid" hidden>Heavenly snapshots &amp; timelapse ↗</a>
+              <span id="alert-credit" hidden>Nevada Seismological Laboratory, UNR · <a href="https://www.alertwest.org/crediting-and-branding">ALERTWest's Situational Awareness Platform</a></span>
+            </div>
             <div class="actions">
               <a class="primary" id="watch"><svg aria-hidden="true"><use href="#play"/></svg><span>Watch live</span></a>
               <a id="google">Google Maps <svg aria-hidden="true"><use href="#out"/></svg></a>

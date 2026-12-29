@@ -1,10 +1,10 @@
-import { catalog, filters, results, cameraHash } from './catalog.mjs?v=22';
-import { showCamera } from './player.mjs?v=22';
+import { catalog, filters, results, cameraHash } from './catalog.mjs?v=23';
+import { showCamera } from './player.mjs?v=23';
 import { elevation } from './elevation.mjs?v=16';
 import { resorts } from './resorts.mjs';
-import { loadPhoto, isPanorama } from './photos.mjs?v=17';
+import { loadPhoto, isPanorama } from './photos.mjs?v=23';
 import { drives } from './drives.mjs?v=15';
-import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=22';
+import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=23';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
@@ -16,7 +16,7 @@ let scene, current, drive, matches = [], filter = 'all';
 let toReno = new URL(location.href).searchParams.get('to') === 'reno';
 const trip = routeControls(switchTo, section => scene?.inspect(section));
 let requestedTrack;
-const sceneState = () => ({rows: matches, camera: current, drive,
+const sceneState = () => ({rows: matches, camera: current, drive, scenic: filter==='scenic',
   resort: resorts[filter] ? filter : null, requestedTrack});
 
 // Keep old map links usable without carrying a redundant view parameter.
@@ -51,7 +51,8 @@ const buttons = new Map(catalog.map(c => {
   const button = $('#row').content.firstElementChild.cloneNode(true);
   button.dataset.id = c.id;
   button.querySelector('strong').textContent = c.name;
-  button.querySelector('small').textContent = c.resortIndex ? c.area :
+  button.querySelector('small').textContent = c.alertId ? c.area+' · ALERTWildfire · Image' :
+    c.provider==='HDOnTap' ? 'Runway webcam · HDOnTap' : c.resortIndex ? c.area :
     c.road + ' · ' + c.area + (c.approach ? ' · Nearby' : '') +
     (c.district || (c.preview && !c.embed) ? ' · Image' : !c.stream && !c.embed ? ' · Source only' : '');
   const img = button.querySelector('img');
@@ -61,6 +62,7 @@ const buttons = new Map(catalog.map(c => {
     img.remove();
     return [c,button];
   }
+  if (c.alertId) img.parentNode.classList.add('wildfire');
   if (c.poster) img.parentNode.classList.add('poster');
   thumbs.set(img,c);
   img.onerror = () => { img.hidden = true; };
@@ -100,7 +102,9 @@ function choose(camera, reset = false, track) {
 
 function render(id, track) {
   const airport = filter === 'rno' || filter === 'truckee';
-  routes.hidden = !airport;
+  const valley = filter === 'valley' || filter === 'scenic';
+  routes.hidden = !airport && !valley;
+  routes.setAttribute('aria-label',valley ? 'Carson Valley cameras' : 'Route to Reno–Tahoe International Airport');
   const resort = resorts[filter];
   $('#ski-header').hidden = $('#ski-panel').hidden = !resort;
   if (resort) {
@@ -119,11 +123,12 @@ function render(id, track) {
     if (drive && toReno) drive = reverseDrive(drive);
   }
   trip.show(drive);
-  const scope = airport ? 'airport' : drives[filter] ? filter.slice(0,2) : filter;
+  const scope = airport ? 'airport' : valley ? 'valley' : drives[filter] ? filter.slice(0,2) : filter;
   for (const button of document.querySelectorAll('[data-filter]')) {
     button.setAttribute('aria-pressed', button.dataset.filter === scope);
   }
   for (const button of document.querySelectorAll('[data-route]')) {
+    button.hidden = valley !== ['valley','scenic'].includes(button.dataset.route);
     button.setAttribute('aria-pressed', button.dataset.route === filter);
   }
   matches = results(filter, search.value, toReno);
@@ -224,6 +229,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=22').then(({createScene}) => {
+import('./scene.mjs?v=23').then(({createScene}) => {
   scene = createScene({select: choose, heights, trip, state: sceneState(), unavailable});
 }).catch(unavailable);
