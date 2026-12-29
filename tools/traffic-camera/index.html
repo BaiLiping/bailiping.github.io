@@ -28,8 +28,8 @@
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
-  <link rel="stylesheet" href="./traffic.css?v=20">
-  <script type="module" src="./traffic.mjs?v=20"></script>
+  <link rel="stylesheet" href="./traffic.css?v=21">
+  <script type="module" src="./traffic.mjs?v=21"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -152,7 +152,6 @@
               <label title="Show shared 4G/5G gaps along the Bay Area routes">
                 <input type="checkbox" id="gap-toggle" checked>Dead zones
               </label>
-              <button type="button" id="gap-zoom">Zoom to gap</button>
               <div id="gap-focus" hidden></div>
             </div>
             <div class="scene-tools" role="group" aria-label="3D camera controls">
@@ -191,7 +190,7 @@
         </section>
         <section id="coverage" aria-label="In-vehicle mobile coverage" hidden>
           <div class="coverage-actions">
-            <select id="gap" aria-label="Zoom to a possible dead zone"></select>
+            <select id="gap" aria-label="Possible dead zones along this route"></select>
             <button type="button" id="trip-fit">Full route</button>
             <label><input id="trip-pins" type="checkbox" checked>Cameras <span id="trip-count"></span></label>
             <label><input id="trip-sites" type="checkbox"><i class="site-symbol"></i>Cell sites <span id="site-count"></span></label>
@@ -225,9 +224,6 @@
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4v6h-6m6 0a9 9 0 1 0-2.2 8"/></svg>
             </button>
           </div>
-          <label class="stretch">Height <select id="stretch" aria-label="Terrain height multiplier" title="1× is true scale. The displayed elevations stay the same.">
-            <option value="1">1×</option><option value="1.5">1.5×</option><option value="2" selected>2×</option><option value="3">3×</option>
-          </select></label>
           <div id="gap-legend"><i></i>Possible 4G/5G gaps on Bay Area routes · <a href="https://www.arcgis.com/home/item.html?id=84cb5f340ab94f428d537cfbdca20746">FCC data</a></div>
           <div class="map-layers">
             <details id="peak-menu">

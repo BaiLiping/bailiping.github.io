@@ -262,7 +262,6 @@ footer nav {color: var(--accent)}
 .rotation button:last-child {border-left: none; border-radius: 0 6px 6px 0}
 .rotation button:hover {background: #edf4ef}
 .rotation button svg {width: 18px; height: 18px}
-#stretch {border: 1px solid #aec1b4; background: white; padding: 5px 6px; border-radius: 6px; font: inherit; color: var(--accent); height: 33px; cursor: pointer}
 #landscape .maplibregl-ctrl-attrib {font: 11px/1.5 var(--sans)}
 #landscape .maplibregl-ctrl-attrib:not(.maplibregl-compact) {padding: 2px 6px}
 @media (min-width: 1101px) and (max-width: 1250px) {
@@ -279,7 +278,6 @@ footer nav {color: var(--accent)}
   #scene-controls label {gap: 5px}
   .rotation button {width: 33px}
   #scene-controls {font-size: 12px; gap: 9px}
-  #stretch {padding: 4px}
 }
 @media (max-width: 410px) {
   .search {padding-inline: 7px; gap: 5px}
@@ -461,12 +459,10 @@ footer nav {color: var(--accent)}
 }
 
 /* Shared in-vehicle gaps on the surveyed highways */
-#gap-tools {position:absolute; z-index:4; top:12px; right:57px; display:grid; grid-template-columns:auto auto; align-items:center; background:#fff; border-radius:7px; box-shadow:0 1px 6px #14271445; overflow:hidden; font:600 13px/1.3 var(--sans)}
-#gap-tools label, #gap-zoom {display:flex; align-items:center; justify-content:center; min-height:35px; padding:6px 10px; cursor:pointer; gap:6px}
+#gap-tools {position:absolute; z-index:4; top:12px; right:57px; background:#fff; border-radius:7px; box-shadow:0 1px 6px #14271445; overflow:hidden; font:600 13px/1.3 var(--sans)}
+#gap-tools label {display:flex; align-items:center; justify-content:center; min-height:35px; padding:6px 10px; cursor:pointer; gap:6px}
 #gap-toggle {width:16px; height:16px; margin:0; accent-color:#cc002b; cursor:pointer}
-#gap-zoom {color:#9e0929; border-left:1px solid #e6d6d9; background:#fff5f6}
-#gap-zoom:hover {background:#ffe5eb}
-#gap-focus {grid-column:1/-1; text-align:center; font-size:12px; padding:6px 8px; background:#a7082a; color:white}
+#gap-focus {text-align:center; font-size:12px; padding:6px 8px; background:#a7082a; color:white}
 #gap-tools :focus-visible {outline-offset:-3px}
 .map-frame:has(#routes:not([hidden])) #gap-tools {top:62px; right:12px}
 #gap-legend {font-size:12px; color:#4d5653; margin-inline:auto; text-align:center}
@@ -475,25 +471,23 @@ footer nav {color: var(--accent)}
 #gap-legend a:hover {text-decoration:underline}
 .map-column:has(#coverage:not([hidden]), #gap-toggle:not(:checked)) #gap-legend {display:none}
 #scene-controls {container-type:inline-size; flex-wrap:wrap; row-gap:6px}
-@container (min-width:800px) {
+@container (min-width:700px) {
   #gap-legend {flex:1}
 }
-@container (max-width:799px) {
+@container (max-width:699px) {
   #gap-legend {order:1; flex-basis:100%}
 }
 @container (max-width:400px) {
   .map-layers {gap:4px}
   #peak-menu summary, #snow-toggle {padding-inline:6px}
   .rotation button {width:31px}
-  #stretch {padding-inline:2px}
 }
 @container (max-width:330px) {
-  .map-layers svg {display:none}
   .rotation button {width:28px}
 }
 @container(max-width:490px) {
   #gap-tools {top:8px; right:51px; font-size:12px}
-  #gap-tools label, #gap-zoom {padding:6px 8px}
+  #gap-tools label {padding:6px 8px}
   #gap-focus {font-size:11px; max-width:192px; white-space:normal}
   .map-frame:has(#routes:not([hidden])) #gap-tools {top:52px; right:8px}
 }

@@ -148,7 +148,7 @@ export function routeControls(changeRoute, focus) {
   const slider = $('#drive-mile'), pointer = $('#drive-pointer'), reading = $('#drive-reading');
   const sites = $('#trip-sites');
   const nearby = $('#near-camera');
-  const zoom = $('#gap-zoom'), badge = $('#gap-focus'), toggle = $('#gap-toggle');
+  const badge = $('#gap-focus'), toggle = $('#gap-toggle');
   let current, selected = 0;
   crossing.onchange = () => changeRoute(routeFor(current.id.slice(0,2)+crossing.value,approachFor(current.id)));
   // J2 is visible from every San Jose approach but has a single surveyed
@@ -159,7 +159,6 @@ export function routeControls(changeRoute, focus) {
   function clearGap() {
     selected = 0;
     nearby.hidden = true;
-    zoom.textContent = 'Zoom to gap';
     badge.hidden = true;
     if (current && location.hash.startsWith('#'+current.id+'/gap/'))
       history.replaceState(null,'','#'+current.id);
@@ -304,7 +303,6 @@ export function routeControls(changeRoute, focus) {
     selected = number;
     gaps.selectedIndex = number;
     const [start,end,,place] = current.sections[Number(gaps.value)];
-    zoom.textContent = 'Next gap ›';
     badge.textContent = place + ' · ≈ ' + (mile(current,end)-mile(current,start)).toFixed(1)+' mi';
     badge.hidden = false;
     history.replaceState(null,'','#'+current.id+'/gap/'+number);
@@ -318,10 +316,6 @@ export function routeControls(changeRoute, focus) {
     }
     selectGap([...gaps.options].findIndex(o=>o.value===String(section)));
   }
-  zoom.onclick = () => {
-    if (!current) return changeRoute('sj88',1);
-    selectGap(selected % (gaps.options.length-1) + 1);
-  };
   gaps.onchange = () => {
     if (gaps.value === '') return $('#trip-fit').click();
     selectGap(gaps.selectedIndex);

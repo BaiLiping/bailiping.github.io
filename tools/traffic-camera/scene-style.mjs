@@ -1,5 +1,5 @@
 import { stops } from './relief.mjs?v=16';
-import { colors } from './coverage.mjs?v=17';
+import { colors } from './coverage.mjs?v=21';
 import { summits } from './peak-data.mjs';
 
 // The DEM is a local set of 256px XYZ tiles. Both sources use the same files
@@ -15,7 +15,7 @@ const title = {
   'text-field': ['coalesce', ['get', 'name_en'], ['get', 'name']],
 };
 
-export function sceneStyle(shaded, exaggeration) {
+export function sceneStyle(shaded) {
   const tiles = new URL('./dem/', import.meta.url).href + '{z}/{x}/{y}.png';
   const dem = {
     type: 'raster-dem', tileSize: 256, encoding: 'terrarium', tiles: [tiles],
@@ -25,7 +25,7 @@ export function sceneStyle(shaded, exaggeration) {
   return {
     version: 8,
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-    terrain: { source: 'surface', exaggeration },
+    terrain: { source: 'surface', exaggeration: 2 },
     sky: {
       'sky-color': '#6ba2cf', 'horizon-color': '#f6f5ee', 'fog-color': '#dceafa',
       'sky-horizon-blend': .7, 'horizon-fog-blend': .84, 'fog-ground-blend': .18,

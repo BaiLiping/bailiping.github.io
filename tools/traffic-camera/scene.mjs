@@ -1,10 +1,10 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
 import { setupSnow } from './snow.mjs?v=10';
 import { peakControls } from './peaks.mjs';
-import { sceneStyle, emptyLine } from './scene-style.mjs?v=20';
+import { sceneStyle, emptyLine } from './scene-style.mjs?v=21';
 import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=17';
 import { skiMap } from './heavenly.mjs?v=20';
-import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=17';
+import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=21';
 
 const pin = '<svg aria-hidden="true" viewBox="0 0 34 44"><path d="M17 42C12.8 35 1.5 24.9 1.5 17a15.5 15.5 0 0 1 31 0C32.5 24.9 21.2 35 17 42Z" stroke="white" stroke-width="2" fill="currentColor"/><path fill="white" fill-rule="evenodd" d="M8 13h4l2-2.5h6l2 2.5h4v11H8Zm9 1.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"/></svg>';
 
@@ -142,12 +142,11 @@ function cameraPins(map, select) {
 
 export function createScene({select, heights, state, trip, unavailable}) {
   const container = $('#landscape');
-  const stretch = $('#stretch');
   const loading = $('#scene-loading');
   const map = new TerrainMap({
     container, ...openingView(state), maxPitch: 78, minZoom: 5.3, maxZoom: 16.5,
     maxBounds: [[-124.6,36.1],[-117.65,40.86]],
-    style: sceneStyle($('#shade').checked, Number(stretch.value)),
+    style: sceneStyle($('#shade').checked),
     renderWorldCopies: false, pixelRatio: Math.min(devicePixelRatio, 1.65),
     attributionControl: {compact: container.clientWidth < 650},
   });
@@ -359,7 +358,6 @@ export function createScene({select, heights, state, trip, unavailable}) {
     loading.hidden = true;
     setDrive();
     snow.ready();
-    if (map.getTerrain().exaggeration !== Number(stretch.value)) stretch.onchange();
     shade();
     if (drive && state.camera !== state.rows[0]) displayPins(true);
     if (resort) {
@@ -400,9 +398,6 @@ export function createScene({select, heights, state, trip, unavailable}) {
   };
   $('#turn-left').onclick = () => map.rotateTo(map.getBearing()-30,{duration:duration()});
   $('#turn-right').onclick = () => map.rotateTo(map.getBearing()+30,{duration:duration()});
-  stretch.onchange = () => {
-    if (ready) map.setTerrain({source:'surface',exaggeration: Number(stretch.value)});
-  };
 
   return {
     update, inspect,

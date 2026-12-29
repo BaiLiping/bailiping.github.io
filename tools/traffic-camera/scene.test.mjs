@@ -24,7 +24,7 @@ test('the 3D terrain covers all cameras and every route sample', () => {
 });
 
 test('each advertised terrain tile is a local RGB PNG of the correct size', () => {
-  const {minzoom,maxzoom,tileSize,tiles,encoding} = sceneStyle(true,1).sources.surface;
+  const {minzoom,maxzoom,tileSize,tiles,encoding} = sceneStyle(true).sources.surface;
   const [west,south,east,north] = coverage;
   assert.equal(encoding, 'terrarium');
   for (let z=minzoom; z<=maxzoom; z++) {
@@ -41,13 +41,12 @@ test('each advertised terrain tile is a local RGB PNG of the correct size', () =
   }
 });
 
-test('changing vertical scale does not change height data or colors', () => {
-  const flat = sceneStyle(true,1);
-  const raised = sceneStyle(true,3);
-  assert.equal(raised.terrain.exaggeration,3);
-  assert.deepEqual(raised.sources.surface,flat.sources.surface);
-  assert.deepEqual(raised.layers,flat.layers);
-  assert.notEqual(raised.terrain.source,raised.layers.find(l=>l.type==='hillshade').source);
+test('terrain stays at 2× with or without the elevation overlay', () => {
+  for (const shaded of [true,false]) {
+    const style = sceneStyle(shaded);
+    assert.deepEqual(style.terrain,{source:'surface',exaggeration:2});
+    assert.notEqual(style.terrain.source,style.layers.find(l=>l.type==='hillshade').source);
+  }
 });
 
 test('named summits have distinct USGS IDs, terrain and valid zoom levels', () => {
@@ -68,7 +67,7 @@ test('named summits have distinct USGS IDs, terrain and valid zoom levels', () =
 });
 
 test('the opening view includes Tahoe landmarks and leaves summit labels below camera pins', () => {
-  const style = sceneStyle(true,2);
+  const style = sceneStyle(true);
   const features = style.sources.summits.data.features;
   const opening = features.filter(f=>f.properties.zoom<=8).map(f=>f.properties.name);
   for (const name of ['Mount Tallac','Mount Rose','Freel Peak','Round Top'])

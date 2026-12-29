@@ -4,7 +4,7 @@ import { elevation } from './elevation.mjs?v=16';
 import { resorts } from './resorts.mjs';
 import { loadPhoto, isPanorama } from './photos.mjs?v=17';
 import { drives } from './drives.mjs?v=15';
-import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=17';
+import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=21';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
@@ -137,11 +137,10 @@ function render(id, track) {
   list.querySelectorAll('img').forEach(img => observer.observe(img));
 }
 
-function switchTo(next, gap) {
+function switchTo(next) {
   filter = next;
   search.value = '';
   render();
-  if (gap) trip.selectGap(gap);
 }
 
 function load() {
@@ -225,6 +224,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=20').then(({createScene}) => {
+import('./scene.mjs?v=21').then(({createScene}) => {
   scene = createScene({select: choose, heights, trip, state: sceneState(), unavailable});
 }).catch(unavailable);
