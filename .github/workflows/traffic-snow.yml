@@ -2,7 +2,7 @@ name: Refresh Tahoe satellite snow
 
 on:
   schedule:
-    - cron: '17 7 * * 1'
+    - cron: '17 7 * * *'
       timezone: America/Los_Angeles
   workflow_dispatch:
 
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - name: Validate the collector and fetch the previous seven UTC days
+      - name: Fetch the last complete UTC day from NASA GIBS and fill recent gaps
         run: |
           set -euo pipefail
           python -m pip install 'Pillow==12.2.0'
@@ -52,7 +52,7 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh weekly Tahoe satellite snow cover'
+          git commit -m 'Refresh daily Tahoe satellite snow cover'
           for attempt in 1 2 3; do
             if git push origin HEAD:main; then exit 0; fi
             sleep $((attempt * 5))

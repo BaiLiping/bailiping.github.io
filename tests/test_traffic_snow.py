@@ -63,6 +63,28 @@ class SnowTests(unittest.TestCase):
             self.assertEqual(grid.getpixel((256*(i%4),256*(i//4))),i)
         self.assertEqual(count,1024*1024)
 
+    def test_daily_run_fetches_yesterday_and_backfills_gaps_after_a_missed_run(self):
+        requests = []
+
+        def capture(day):
+            requests.append(day)
+            return example(day)
+
+        with TemporaryDirectory() as tmp, redirect_stdout(StringIO()):
+            target = Path(tmp)
+            snow.collect(target, date(2026, 12, 28), example)
+            daily = snow.collect(target, date(2026, 12, 29), capture)
+            self.assertEqual(requests, ['2026-12-28'])
+            self.assertEqual(daily['checked'], '2026-12-29')
+            self.assertEqual(daily['latest'], '2026-12-28')
+            self.assertEqual(len(daily['days']), 8)
+
+            requests.clear()
+            (target / daily['days'][1]['snow']).unlink()
+            resumed = snow.collect(target, date(2026, 12, 31), capture)
+            self.assertEqual(requests, ['2026-12-30', '2026-12-29', '2026-12-27'])
+            self.assertTrue(all((target / d['snow']).is_file() for d in resumed['days']))
+
     def test_outage_and_missing_days_preserve_previous_observations(self):
         def offline(_):
             raise OSError('API unavailable')

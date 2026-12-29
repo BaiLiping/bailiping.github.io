@@ -26,7 +26,8 @@ export function recentDays(index) {
   return index.days.filter(d => d.date <= index.latest && end - Date.parse(d.date) < 7*DAY);
 }
 
-export const isStale = (index, now = Date.now()) => now - Date.parse(index.latest) >= 9*DAY;
+// Before the daily check, the last published observation can be two UTC dates old.
+export const isStale = (index, now = Date.now()) => now - Date.parse(index.latest) >= 3*DAY;
 
 // Coordinates of the four OUTER corners, in MapLibre image-source order.
 export function corners(index) {
@@ -67,7 +68,7 @@ export function latestClear(grids) {
   return {values, ages};
 }
 
-// The clean page URL and existing camera bookmarks open with the weekly layer.
+// The clean page URL and existing camera bookmarks open the rolling seven-day view.
 export function snowEnabled(url) {
   return url.searchParams.get('snow') !== 'off';
 }

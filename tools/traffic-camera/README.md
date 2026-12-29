@@ -88,7 +88,7 @@ For each 100 m road interval the midpoint selects a grid cell. Only a combined r
 
 **Cell sites** shows a subset of [public FCC/HIFLD cellular license records](https://www.arcgis.com/home/item.html?id=d539610631d04778a6322ce07790c465), dated August 26, 2025. The snapshot contains 184 distinct locations within five miles of at least one route. Selecting a dot shows the license callsign and Google Maps link. Locations may be incomplete or inaccurate. These records cannot confirm current operation, equipment or serving carrier. Site spacing plays no part in the coverage calculation.
 
-To rebuild `drives.mjs`, `seasonal-drives.mjs`, `hamilton-drives.mjs` and `gap-cells.mjs`, install Python with requests, h3, NumPy, SciPy, Shapely 2, pyproj and rasterio. Run `python3 tools/traffic-camera/build-drives.py /path/to/cache /path/to/tiles`. Use an empty cache outside the site for a new release. Check the FCC vintage, site source, drive geometry, camera ordering and gap labels before publishing. The generator uses OSRM road geometry, OpenStreetMap labels, USGS heights, Esri's public summary of FCC coverage and the public HIFLD site layer. Route data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Snow has its own weekly schedule.
+To rebuild `drives.mjs`, `seasonal-drives.mjs`, `hamilton-drives.mjs` and `gap-cells.mjs`, install Python with requests, h3, NumPy, SciPy, Shapely 2, pyproj and rasterio. Run `python3 tools/traffic-camera/build-drives.py /path/to/cache /path/to/tiles`. Use an empty cache outside the site for a new release. Check the FCC vintage, site source, drive geometry, camera ordering and gap labels before publishing. The generator uses OSRM road geometry, OpenStreetMap labels, USGS heights, Esri's public summary of FCC coverage and the public HIFLD site layer. Route data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The snow layer refreshes daily.
 
 ## 3D terrain
 
@@ -107,7 +107,7 @@ The colored overlay uses [USGS 3DEP](https://apps.nationalmap.gov/viewer/) one-a
 - Camera and route heights use bilinear sampling of the native grid, converted from meters and rounded to 10 ft.
 - The pointer reads ground height from the loaded terrain tiles at the current zoom. The readout removes the display multiplier before converting to feet or meters.
 - `profiles.mjs` contains equally spaced samples along ten example road routes from [OSRM](https://project-osrm.org/) and the [Heavenly Gondola alignment](https://www.openstreetmap.org/way/313466568). Route geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Profiles illustrate terrain and do not account for current closures.
-- Open Graph and Twitter cards use `tahoe-rno-dead-zones.jpg`, a 1200 × 630 snapshot of Lake Tahoe and Carson Valley. The map shows camera pins, snow cover from December 21–27, 2026 and possible shared cellular dead zones on the drives from RNO in red. The weekly snow refresh leaves this image unchanged. Previous image URLs remain available.
+- Open Graph and Twitter cards use `tahoe-rno-dead-zones.jpg`, a 1200 × 630 snapshot of Lake Tahoe and Carson Valley. The map shows camera pins, snow cover from December 21–27, 2026 and possible shared cellular dead zones on the drives from RNO in red. The daily snow refresh leaves this image unchanged. Previous image URLs remain available.
 
 ## Satellite snow
 
@@ -115,11 +115,13 @@ The [main page](https://bailiping.com/tools/traffic-camera/) opens with the late
 
 - **7-day snow** chooses the most recent clear land observation at each pixel in the seven days ending on the latest usable date. It keeps clear ground readings, even if an earlier day showed snow. The date beside the selected camera identifies the reading at that location.
 - **Daily snow** displays one NOAA-21 VIIRS Normalized Difference Snow Index (NDSI) snow product. White means the sensor detected snow. Other areas remain transparent. An unavailable observation does not establish bare ground. The sensor measures an area around the pin. The displayed grid spacing is about 475 m near Tahoe. Neither the index nor the color describes snow depth, pavement conditions or traction requirements.
-The source link opens NASA Worldview for the selected date or the newest day in the weekly view.
+The source link opens NASA Worldview for the selected date or the newest day in the seven-day view.
 
 ### Snow API
 
-The [weekly GitHub Actions workflow](../../.github/workflows/traffic-snow.yml) runs Mondays at 07:17 Pacific time and supports a manual run. It fetches the seven previous complete UTC days from [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/access-basics/) and validates each day before publishing. The workflow retains up to 14 daily snow grids plus the last usable observation if necessary. A total outage fails the run and preserves the published data. The page flags a latest observation at least nine days old.
+The [GitHub Actions workflow](../../.github/workflows/traffic-snow.yml) runs daily at 07:17 Pacific time and supports a manual run. It requests the previous complete UTC day from the [NASA GIBS API](https://nasa-gibs.github.io/gibs-api-docs/access-basics/) and fills missing or obscured days in the previous seven UTC dates. A normal daily update needs 16 new tiles. Each run validates the data before publishing and verifies the live files afterward. The default map combines the newest clear readings over seven days. Select **Daily snow** to inspect one observation date.
+
+The workflow retains up to 14 daily snow grids plus the last usable observation if necessary. If the API is unavailable, the published data stays in place. The map warns when the latest usable observation is three or more UTC dates old.
 
 The [manifest](https://bailiping.com/tools/traffic-camera/api/snow/latest.json) records observation dates, filenames, layers and the Web Mercator footprint. Resolve each filename relative to the manifest. The date-specific `?snow=YYYY-MM-DD` option selects a daily layer. Older links with a view parameter open snow for the same date. Expired dates fall back to the latest week with a notice.
 

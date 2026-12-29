@@ -1,4 +1,4 @@
-"""Publish the last week's daily NOAA-21 VIIRS coverage for Traffic Camera."""
+"""Refresh Traffic Camera's NOAA-21 VIIRS snow data daily from NASA GIBS."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -89,6 +89,12 @@ def collect(output=OUTPUT, today=None, read=observation):
     warnings = []
     for offset in range(1,8):
         day = (today - timedelta(days=offset)).isoformat()
+        # Always request the newest complete UTC day, including on manual reruns.
+        # Backfill gaps in the seven-day view without refetching good older grids.
+        saved = records.get(day)
+        if (offset > 1 and saved and saved['observedLandPixels'] > 0
+                and (output / saved['snow']).is_file()):
+            continue
         try:
             mask, observed = read(day)
         except (ValueError, OSError) as exc:

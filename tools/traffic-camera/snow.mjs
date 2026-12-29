@@ -1,5 +1,5 @@
 import { WATER, cellAt, corners, isSnow, isStale, latestClear,
-  recentDays, snowEnabled, snowLocation, verifyIndex, worldview } from './snow-data.mjs?v=7';
+  recentDays, snowEnabled, snowLocation, verifyIndex, worldview } from './snow-data.mjs?v=8';
 
 const api = new URL('./api/snow/', import.meta.url);
 const $ = selector => document.querySelector(selector);
@@ -153,7 +153,7 @@ export function setupSnow(map, getCamera) {
           short(days.at(-1).date)+' – '+full(days[0].date);
         const expired = requested && requested !== 'latest' && snowEnabled(url) && !hasDay;
         $('#snow-warning').textContent = (expired ? 'Requested date unavailable. Showing latest. ' : '') +
-          (isStale(index) ? 'Update overdue. Last observation '+full(index.latest)+'.' : '');
+          (isStale(index) ? 'Snow data may be outdated. Last observation '+full(index.latest)+'.' : '');
         $('#snow-options').hidden = false;
       }
       render();

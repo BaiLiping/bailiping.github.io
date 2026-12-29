@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "checked": "2026-12-28",
-  "latest": "2026-12-27",
+  "checked": "2026-12-29",
+  "latest": "2026-12-28",
   "provider": "NASA GIBS · NOAA-21 VIIRS",
   "layers": [
     "VIIRS_NOAA21_NDSI_Snow_Cover"
@@ -24,6 +24,11 @@
     "255": "no observation"
   },
   "days": [
+    {
+      "date": "2026-12-28",
+      "observedLandPixels": 119794,
+      "snow": "2026-12-28-1bf1cc1af39d.png"
+    },
     {
       "date": "2026-12-27",
       "observedLandPixels": 401244,

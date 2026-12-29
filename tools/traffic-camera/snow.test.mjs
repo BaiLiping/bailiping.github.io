@@ -35,12 +35,16 @@ test('each pixel takes its latest clear observation, including snow that melted'
   assert.equal(isSnow(100),true);
 });
 
-test('the weekly window expires by elapsed date even if there are gaps', () => {
+test('the seven-day window expires by elapsed date even if there are gaps', () => {
   const days = ['2027-01-03','2027-01-01','2026-12-28','2026-12-27'].map(date=>({date}));
   const state = {latest:days[0].date,days};
   assert.deepEqual(recentDays(state),days.slice(0,3));
-  assert.equal(isStale(state,Date.parse('2027-01-11')),false);
-  assert.equal(isStale(state,Date.parse('2027-01-12')),true);
+});
+
+test('daily updates allow two UTC dates of lag before warning about old observations', () => {
+  const state = {latest:'2027-01-03'};
+  assert.equal(isStale(state,Date.parse('2027-01-05T23:59:59Z')),false);
+  assert.equal(isStale(state,Date.parse('2027-01-06T00:00:00Z')),true);
 });
 
 test('the web map, image corners and camera lookup use the same Mercator grid', () => {
