@@ -12,7 +12,7 @@
   },
   "monthly_search_budget": 240,
   "last_run": {
-    "checked_at": "2026-12-29T06:28:37.305Z",
+    "checked_at": "2026-12-29T07:22:02.616Z",
     "state": "error",
     "message": "The fare lookup could not be completed. The next scheduled run will try again."
   },
@@ -621,6 +621,15 @@
       "date": "2026-12-29",
       "slot": "morning",
       "checked_at": "2026-12-29T06:28:37.305Z",
+      "status": "error",
+      "price": null,
+      "searches": 1,
+      "provider": "google_flights"
+    },
+    {
+      "date": "2026-12-29",
+      "slot": "morning",
+      "checked_at": "2026-12-29T07:22:02.616Z",
       "status": "error",
       "price": null,
       "searches": 1,
