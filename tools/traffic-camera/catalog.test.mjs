@@ -130,6 +130,7 @@ test('each mountain feed is a distinct camera and each road stream has a valid p
   assert.equal(results('heavenly').length,4);
   assert.equal(new Set(results('heavenly').map(c=>c.embed)).size,4);
   assert.equal(results('palisades').length,9);
+  assert.deepEqual(results('all','Palisades Tahoe'),results('palisades'));
   assert.equal(results('kirkwood').length,3);
   assert.equal(results('palisades','Alpine').length,4);
   assert.equal(results('kirkwood','Cornice')[0].id,'kirkwoodcornice');

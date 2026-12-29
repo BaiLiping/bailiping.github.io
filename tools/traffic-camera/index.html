@@ -28,13 +28,14 @@
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
-  <link rel="stylesheet" href="./traffic.css?v=17">
+  <link rel="stylesheet" href="./traffic.css?v=18">
   <script type="module" src="./traffic.mjs?v=17"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="mountain" viewBox="0 0 24 24"><path d="M2 20 9 5l4 8 3-6 6 13H2ZM6 12l3 2 2-3"/></symbol>
     <symbol id="flight" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M21.5 2.5c-1.1-1.1-2.7-.4-3.9.8L13 8 3.2 5.3 1 7.5l8.4 4.7-4.1 4.9-3.6-.6-1.4 1.4 4.3 1.6 1.6 4.2 1.4-1.4-.6-3.6 4.9-4.1 4.7 8.4 2.2-2.2L16 11l4.7-4.6c1.2-1.2 1.9-2.8.8-3.9Z"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
     <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/></symbol>
@@ -82,9 +83,9 @@
         <button data-filter="airport" aria-pressed="false">Reno airport <svg aria-hidden="true"><use href="#flight"/></svg></button>
         <button data-filter="tahoe" aria-pressed="false">Lake Tahoe</button>
         <button data-filter="ca" aria-pressed="false">California</button>
-        <button data-filter="heavenly" aria-pressed="false" title="Heavenly ski trails, lifts and cameras">Heavenly <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20 9 5l4 8 3-6 6 13H2ZM6 12l3 2 2-3"/></svg></button>
-        <button data-filter="palisades" aria-label="Palisades Tahoe" aria-pressed="false" title="Palisades Tahoe and Alpine Meadows trails, lifts and cameras">Palisades<span class="tahoe-suffix"> Tahoe</span></button>
-        <button data-filter="kirkwood" aria-pressed="false" title="Kirkwood ski trails, lifts and cameras">Kirkwood</button>
+        <button data-filter="heavenly" aria-pressed="false" title="Heavenly ski trails, lifts and cameras">Heavenly <svg aria-hidden="true"><use href="#mountain"/></svg></button>
+        <button data-filter="palisades" aria-pressed="false" title="Palisades and Alpine Meadows ski trails, lifts and cameras">Palisades <svg aria-hidden="true"><use href="#mountain"/></svg></button>
+        <button data-filter="kirkwood" aria-pressed="false" title="Kirkwood ski trails, lifts and cameras">Kirkwood <svg aria-hidden="true"><use href="#mountain"/></svg></button>
         <button data-filter="sj" aria-pressed="false">San Jose</button>
         <button data-filter="sf" aria-pressed="false">San Francisco</button>
       </div>
@@ -320,7 +321,7 @@
         <a href="https://cwwp2.dot.ca.gov/vm/streamlist.htm">Caltrans</a> ·
         <a href="https://tahoeweathercam.com/">Tahoe Weather Cam</a> ·
         <a href="https://www.skiheavenly.com/the-mountain/mountain-conditions/mountain-cams.aspx">Heavenly</a> ·
-        <a href="https://www.palisadestahoe.com/mountain-information/webcams">Palisades Tahoe</a> ·
+        <a href="https://www.palisadestahoe.com/mountain-information/webcams">Palisades</a> ·
         <a href="https://www.kirkwood.com/the-mountain/mountain-conditions/mountain-cams.aspx">Kirkwood</a>
       </nav>
       <span>Camera images may be delayed.</span>

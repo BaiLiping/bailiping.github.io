@@ -13,7 +13,7 @@ from ski_profiles import sample
 HERE = Path(__file__).parent
 # Resort, winter sports boundaries, USGS tile and default lift profile.
 RESORTS = {
-    'palisades': ('Palisades Tahoe', [13336421,6704136], 'n40w121', 847810336),
+    'palisades': ('Palisades', [13336421,6704136], 'n40w121', 847810336),
     'kirkwood': ('Kirkwood', [319472357], 'n39w121', 10281878),
 }
 # Reconcile signed names and ratings with the resorts' winter maps and

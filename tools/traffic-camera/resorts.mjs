@@ -12,7 +12,7 @@ export const resorts = {
     load:()=>import('./heavenly-data.mjs'),
   },
   palisades: {
-    name:'Palisades Tahoe', sides:['Olympic Valley','Alpine'],
+    name:'Palisades', sides:['Olympic Valley','Alpine'],
     cams:palisades+'webcams', map:palisades+'trail-maps', status:palisades+'mountain-report',
     load:()=>import('./palisades-data.mjs'),
   },
@@ -39,6 +39,7 @@ function video(id,name,heading,area,lat,lng,feet,index,oid) {
   // Ozolio permits camera previews but requires the resort site for playback.
   const tab=area===alpine ? 'alpine' : 'palisades';
   return {...camera('palisades',id,name,area,lat,lng,feet,index),
+    provider:'Palisades Tahoe',
     url:resorts.palisades.cams+'#tab='+tab+':~:text='+encodeURIComponent(heading),
     preview:'https://relay.ozolio.com/pub.api?cmd=poster&oid='+oid};
 }

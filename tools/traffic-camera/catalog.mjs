@@ -50,6 +50,7 @@ export const catalog = [...cameras, ...highwayCameras, ...resortCameras].map(c =
   const airport = c.groups.includes('rno') || c.groups.includes('truckee');
   const extra = c.id === '7780' ? 'Reno Tahoe International Airport RNO terminal' :
     c.id === '116wb580corralhollowrd' ? 'CR J2 CRJ2 Tesla Road' :
+    c.groups.includes('palisades') ? 'Palisades Tahoe' :
     c.id === '7826' ? 'Daggett Pass Kingsbury summit' : '';
   const terms = [c.road, c.name, c.area, c.query, source.provider, extra,
     c.groups.includes('ca') ? c.road.replace(/^SR-/, 'CA') : '',
