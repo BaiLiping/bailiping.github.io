@@ -100,6 +100,16 @@ test('road, region and pass searches include cameras on both sides of Tahoe', ()
   assert.deepEqual(results('all','Forni').map(c => c.id), ['fornied50wb1','fornied50wb2']);
 });
 
+test('the Gardnerville mountain view is easy to find and keeps its NDOT link', () => {
+  const camera = results('all','US-395 Gardnerville')[0];
+  assert.equal(camera.name,'US-395 Gardnerville');
+  assert.equal(cameraHash('all',camera),'#camera/7852');
+  assert.equal(camera.query,'US-395 @ Gardnerville RWIS');
+  for (const term of ['Tahoe mountains','mountain view','Carson Range','US-395 Gardnerville camera']) {
+    assert.deepEqual(results('all',term),[camera]);
+  }
+});
+
 test('clustering keeps every camera, even at shared coordinates', () => {
   for (const scope of filters) {
     const rows = results(scope);

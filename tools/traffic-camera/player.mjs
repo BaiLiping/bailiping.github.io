@@ -1,4 +1,4 @@
-import { nearby } from './catalog.mjs?v=17';
+import { nearby } from './catalog.mjs?v=22';
 import { isPanorama, loadPhoto } from './photos.mjs?v=17';
 
 const photo = document.querySelector('#photo');
