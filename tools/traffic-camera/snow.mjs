@@ -1,5 +1,5 @@
 import { WATER, cellAt, corners, isSnow, isStale, latestClear,
-  recentDays, snowEnabled, snowLocation, verifyIndex, worldview } from './snow-data.mjs?v=8';
+  recentDays, snowEnabled, snowLocation, snowSelection, verifyIndex, worldview } from './snow-data.mjs?v=9';
 
 const api = new URL('./api/snow/', import.meta.url);
 const $ = selector => document.querySelector(selector);
@@ -72,7 +72,9 @@ export function setupSnow(map, getCamera) {
   }
 
   function saveLocation() {
-    const next = snowLocation(location.href, panel.hidden ? 'off' : mode.value, dates.value);
+    // Keep an explicitly dated bookmark pinned, even when it matches today's default.
+    const pinned = dates.value !== index?.latest || dates.value === requested;
+    const next = snowLocation(location.href, panel.hidden ? 'off' : mode.value, pinned ? dates.value : null);
     if (next !== location.href) history.replaceState(null,'',next);
   }
 
@@ -145,14 +147,13 @@ export function setupSnow(map, getCamera) {
         if (task !== sequence) return;
         index = result;
         dates.replaceChildren(...index.days.map(day => new Option(full(day.date),day.date)));
-        const hasDay = index.days.some(d=>d.date===requested);
-        dates.value = hasDay ? requested : index.latest;
-        mode.value = hasDay ? 'day' : 'week';
+        const selection = snowSelection(requested,index);
+        dates.value = selection.date;
+        mode.value = selection.mode;
         const days = recentDays(index);
         $('#snow-range').textContent = days.length === 1 ? full(days[0].date) :
           short(days.at(-1).date)+' – '+full(days[0].date);
-        const expired = requested && requested !== 'latest' && snowEnabled(url) && !hasDay;
-        $('#snow-warning').textContent = (expired ? 'Requested date unavailable. Showing latest. ' : '') +
+        $('#snow-warning').textContent = (selection.expired ? 'Requested date unavailable. Showing latest. ' : '') +
           (isStale(index) ? 'Snow data may be outdated. Last observation '+full(index.latest)+'.' : '');
         $('#snow-options').hidden = false;
       }

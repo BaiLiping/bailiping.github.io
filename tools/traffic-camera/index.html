@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
   <link rel="stylesheet" href="./traffic.css?v=18">
-  <script type="module" src="./traffic.mjs?v=18"></script>
+  <script type="module" src="./traffic.mjs?v=19"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -236,11 +236,11 @@
         <section id="snow-panel" aria-label="Satellite snow cover" hidden>
           <div id="snow-options" hidden>
             <select id="snow-mode" aria-label="Snow observation period">
-              <option value="week">7-day snow</option>
               <option value="day">Daily snow</option>
+              <option value="week">7-day snow</option>
             </select>
-            <span id="snow-range"></span>
-            <select id="snow-date" aria-label="Satellite observation date (UTC)" hidden></select>
+            <span id="snow-range" hidden></span>
+            <select id="snow-date" aria-label="Satellite observation date (UTC)"></select>
             <a id="snow-source" href="https://worldview.earthdata.nasa.gov/">NASA Worldview <svg aria-hidden="true"><use href="#out"/></svg></a>
           </div>
           <div class="snow-info">

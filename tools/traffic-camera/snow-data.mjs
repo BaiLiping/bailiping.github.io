@@ -68,15 +68,24 @@ export function latestClear(grids) {
   return {values, ages};
 }
 
-// The clean page URL and existing camera bookmarks open the rolling seven-day view.
 export function snowEnabled(url) {
   return url.searchParams.get('snow') !== 'off';
 }
 
+// Plain camera and route links follow the latest usable daily observation.
+export function snowSelection(requested, index) {
+  const pinned = index.days.some(day => day.date === requested);
+  return {
+    mode: requested === 'week' ? 'week' : 'day',
+    date: pinned ? requested : index.latest,
+    expired: Boolean(requested && !pinned && !['week', 'latest', 'off'].includes(requested)),
+  };
+}
+
 export function snowLocation(href, mode, date) {
   const next = new URL(href);
-  if (mode === 'week') next.searchParams.delete('snow');
-  else next.searchParams.set('snow', mode === 'off' ? 'off' : date);
+  if (mode === 'day' && !date) next.searchParams.delete('snow');
+  else next.searchParams.set('snow', mode === 'day' ? date : mode);
   next.searchParams.delete('snowView');
   return next.href;
 }

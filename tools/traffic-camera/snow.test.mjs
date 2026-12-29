@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { cellAt, corners, isSnow, verifyIndex, recentDays, latestClear, isStale, snowEnabled, snowLocation, worldview } from './snow-data.mjs';
+import { cellAt, corners, isSnow, verifyIndex, recentDays, latestClear, isStale, snowEnabled, snowLocation, snowSelection, worldview } from './snow-data.mjs';
 
 const directory = new URL('./api/snow/',import.meta.url);
 const index = JSON.parse(readFileSync(new URL('latest.json',directory),'utf8'));
@@ -60,19 +60,34 @@ test('the web map, image corners and camera lookup use the same Mercator grid', 
   assert.equal(new URL(worldview('2026-12-27')).searchParams.get('l'),'VIIRS_NOAA21_NDSI_Snow_Cover');
 });
 
-test('snow is on by default and toggle links keep camera and date choices', () => {
+test('daily snow defaults to the latest usable day even when a newer date has no land data', () => {
+  const state = {latest:'2026-12-28',days:[{date:'2026-12-29',observedLandPixels:0},{date:'2026-12-28',observedLandPixels:1}]};
+  const daily = {mode:'day',date:state.latest,expired:false};
+  assert.deepEqual(snowSelection(null,state),daily);
+  assert.deepEqual(snowSelection('latest',state),daily);
+  assert.deepEqual(snowSelection('off',state),daily);
+  assert.deepEqual(snowSelection('week',state),{...daily,mode:'week'});
+  assert.deepEqual(snowSelection('2026-12-29',state),{...daily,date:'2026-12-29'});
+  assert.deepEqual(snowSelection('2026-12-01',state),{...daily,expired:true});
+});
+
+test('daily snow uses the clean URL and links preserve camera, route and date choices', () => {
   const base = 'https://bailiping.com/tools/traffic-camera/';
   assert.ok(snowEnabled(new URL(base)));
   assert.ok(snowEnabled(new URL(base+'?snow=latest')));
-  assert.equal(snowLocation(base+'?snow=latest','week'),base);
+  assert.equal(snowLocation(base+'?snow=latest','day'),base);
   const airport = base+'#rno/7780';
   const off = snowLocation(airport,'off');
   assert.equal(off,base+'?snow=off#rno/7780');
   assert.equal(snowEnabled(new URL(off)),false);
-  assert.equal(snowLocation(off,'week'),airport);
+  assert.equal(snowLocation(off,'day'),airport);
   const oldLink = base+'?snow=2026-12-27&snowView=color#rno/7780';
   const daily = snowLocation(airport,'day','2026-12-27');
   assert.equal(daily,base+'?snow=2026-12-27#rno/7780');
   assert.equal(snowLocation(oldLink,'day','2026-12-27'),daily);
-  assert.equal(snowLocation(oldLink,'week'),airport);
+  assert.equal(snowLocation(oldLink,'week'),base+'?snow=week#rno/7780');
+  const route = base+'?to=reno#sj120j2';
+  const week = snowLocation(route,'week');
+  assert.equal(week,base+'?to=reno&snow=week#sj120j2');
+  assert.equal(snowLocation(week,'day'),route);
 });
