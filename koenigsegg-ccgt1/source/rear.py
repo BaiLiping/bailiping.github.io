@@ -12,7 +12,7 @@ ink = mat("Vermilion_script", "#d31119", 0.21, 0.28)
 satin = mat("Carbon_twill_satin", "#2c3037", 0.42, 0.29)
 diff = mat("Carbon_twill_diffuser", "#34383e", 0.46, 0.32)
 hot = mat("Rear_Lightguide", "#ff685b", 0.08, 0.14, 1, 3.2)
-surround = mat("Ghost_Fibre_return", "#d3dae2", 0.4, 0.28)
+surround = body_paint("_return")
 edgeglow = mat("Tail_LED_prism", "#ff0211", 0.15, 0.24, 1, 1.5)
 wingmat = mat("Carbon_twill_wing", "#252932", 0.39, 0.27)
 liner = mat("Diffuser_liner", "#101217", 0.83, 0.68)
@@ -832,7 +832,7 @@ def tail():
             yc = 717 + 4 * i
 
             def lamp(a, b, d):
-                # Tuck the rear of the outer bucket under the rolled white
+                # Tuck the rear of the outer bucket under the rolled painted
                 # lip. Keep the red guide and the front face at full width.
                 taper = ease((a - 856) / 31) * ease((b - 723) / 31) * ease((22 - d) / 17)
                 return tail_point(lamp_plane(a, b) - d, b - 3 * taper, s * (a - 10 * taper))

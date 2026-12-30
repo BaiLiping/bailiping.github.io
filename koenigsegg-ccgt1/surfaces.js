@@ -1,6 +1,6 @@
 // Supplement the original diffuse and specular maps with reflections of nearby
 // light panels. Distances are in car lengths so parallax survives orbit and zoom.
-const paint = /^Ghost_Fibre/i;
+export const paint = /^Body_paint/i;
 const glazing = /^Glazing/i;
 
 // Relax small changes in the normal field across shared triangles. The model's
@@ -216,7 +216,7 @@ function finishWeave(m, light) {
     m.clearcoatRoughness = .15;
   }
   const rear = /^Carbon_twill_(valance|fence|wing)$/.test(m.name);
-  m.customProgramCacheKey = () => key + (light ? '|ghost' : blade ? '|blade-twill' : inlet ? '|chevron' : rear ? '|rear-carbon' : '|carbon');
+  m.customProgramCacheKey = () => key + (light ? '|paint' : blade ? '|blade-twill' : inlet ? '|chevron' : rear ? '|rear-carbon' : '|carbon');
   m.onBeforeCompile = function(shader, renderer) {
     compile.call(this, shader, renderer);
     shader.vertexShader = 'varying vec3 strand;\n' +
@@ -318,7 +318,7 @@ function runningLights(m, millimetres) {
     return;
   }
   const wing = m.name === 'Carbon_twill_wing';
-  if (!wing && m.name !== 'Ghost_Fibre_return') return;
+  if (!wing && m.name !== 'Body_paint_return') return;
   const compile = m.onBeforeCompile;
   const key = m.customProgramCacheKey();
   m.customProgramCacheKey = () => key + (wing ? '|wing-reflection' : '|rear-reflection');

@@ -5,7 +5,13 @@ F = "Pivot_Front_Lid"
 A = "Pivot_Rear_Clam"
 R = "Pivot_Roof"
 W = "Pivot_Active_Wing"
-paint = mat("Ghost_Fibre", "#d3dae2", 0.4, 0.28)
+
+
+def body_paint(suffix=""):
+    return mat("Body_paint" + suffix, "#e3090d", 0.4, 0.28)
+
+
+paint = body_paint()
 carbon = mat("Carbon_twill", "#262932", 0.5, 0.32)
 dark = mat("Shadow", "#080a10", 0.1, 0.52)
 edge = mat("Seal", "#171b20", 0.1, 0.41)
@@ -352,7 +358,7 @@ def tail_section(u):
 
 def tail_edge(u):
     z, cap, low = tail_section(u)
-    # The clamshell curls over the lamps. The white lip falls away into
+    # The clamshell curls over the lamps. The painted lip falls away into
     # the fixed bumper in one diagonal seam at each rear wheel opening.
     turn = ease((z - 869) / 39)
     capx = lamp_plane(z, cap) - lerp(9, 17, ease((z - 456) / 126))
@@ -524,7 +530,7 @@ def radiator_station(u):
 
 def inlet_fibre():
     # The upper returns expose a greyer, woven finish in the launch close-up.
-    # Preserve the white perimeter and project the same graduated finish on
+    # Preserve the painted perimeter and project the same graduated finish on
     # both sides. UVs follow the panel when the clamshell is lifted or pulled.
     import numpy as np
 
@@ -554,13 +560,22 @@ def inlet_fibre():
     image.pixels.foreach_set(rgba.ravel())
     image.update()
     image.pack()
-    m = paint.copy()
-    m.name = "Ghost_Fibre_cooling"
+    m = body_paint("_cooling")
     tex = m.node_tree.nodes.new("ShaderNodeTexImage")
     tex.image = image
     tex.extension = "EXTEND"
+    tex.location = (-860, 100)
+    # Keep the ramp shading as a multiplier so glTF exports both the paint
+    # colour and the greyscale texture.
+    tint = m.node_tree.nodes.new("ShaderNodeMix")
+    tint.location = (-480, 100)
+    tint.data_type = "RGBA"
+    tint.blend_type = "MULTIPLY"
+    tint.inputs["Factor"].default_value = 1.0
+    tint.inputs["A"].default_value = m.diffuse_color
     shader = m.node_tree.nodes.get("Principled BSDF")
-    m.node_tree.links.new(tex.outputs["Color"], shader.inputs["Base Color"])
+    m.node_tree.links.new(tex.outputs["Color"], tint.inputs["B"])
+    m.node_tree.links.new(tint.outputs["Result"], shader.inputs["Base Color"])
     for obj in bpy.data.objects:
         if not obj.name.startswith("Front_Fender") or obj.parent.name != F:
             continue
@@ -1877,7 +1892,7 @@ def greenhouse():
             panel = patch(
                 p,
                 "Removable_Hardtop" if p == R else "Rear_Haunch",
-                mat("Ghost_Fibre_roof", "#d3dae2", 0.4, 0.28) if p == R else paint,
+                body_paint("_roof") if p == R else paint,
                 roofsurface,
                 vals(0, 1, 88),
                 vals(0, 1, 84),

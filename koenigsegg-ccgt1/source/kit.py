@@ -58,9 +58,10 @@ def mat(name, hexcolor, metal=0, rough=0.4, alpha=1, glow=0):
     b.inputs["Base Color"].default_value = col
     b.inputs["Metallic"].default_value = metal
     b.inputs["Roughness"].default_value = rough
-    if name.startswith(("Ghost_Fibre", "Carbon_twill", "Carbon inlet", "Glazing")):
-        b.inputs["Coat Weight"].default_value = 0.65 if name.startswith("Ghost") else 0.35
-        b.inputs["Coat Roughness"].default_value = 0.115 if name.startswith("Ghost") else 0.18
+    painted = name.startswith("Body_paint")
+    if painted or name.startswith(("Carbon_twill", "Carbon inlet", "Glazing")):
+        b.inputs["Coat Weight"].default_value = 0.65 if painted else 0.35
+        b.inputs["Coat Roughness"].default_value = 0.115 if painted else 0.18
     if glow:
         b.inputs["Emission Color"].default_value = col
         b.inputs["Emission Strength"].default_value = glow
