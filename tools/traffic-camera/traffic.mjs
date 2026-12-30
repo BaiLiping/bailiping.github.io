@@ -1,11 +1,11 @@
-import { catalog, filters, results, cameraHash } from './catalog.mjs?v=26';
-import { showCamera } from './player.mjs?v=26';
+import { catalog, filters, results, cameraHash, unlistedCamera } from './catalog.mjs?v=27';
+import { showCamera, offerVideo } from './player.mjs?v=27';
 import { elevation } from './elevation.mjs?v=16';
 import { resorts } from './resorts.mjs';
 import { loadPhoto, isPanorama } from './photos.mjs?v=24';
-import { unavailablePhoto } from './caltrans.mjs';
+import { unavailablePhoto } from './caltrans.mjs?v=27';
 import { drives } from './drives.mjs?v=15';
-import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=26';
+import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=27';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
@@ -13,12 +13,12 @@ const list = $('#locations');
 const conditions = $('#conditions');
 const routes = $('#routes');
 const heights = elevation();
-let scene, current, drive, matches = [], filter = 'all';
+let scene, current, missing, drive, matches = [], filter = 'all';
 let sfRoute = 'sf50';
 let toReno = new URL(location.href).searchParams.get('to') === 'reno';
 const trip = routeControls(switchTo, section => scene?.inspect(section));
 let requestedTrack;
-const sceneState = () => ({rows: matches, camera: current, drive, scenic: filter==='scenic', bay:filter==='sf-video',
+const sceneState = () => ({rows: matches, camera: current, missing, drive, scenic: filter==='scenic', bay:filter==='sf-video',
   resort: resorts[filter] ? filter : null, requestedTrack});
 
 // Keep old map links usable without carrying a redundant view parameter.
@@ -60,8 +60,7 @@ const buttons = new Map(catalog.map(c => {
   button.querySelector('small').textContent = c.alertId ? c.area+' · ALERTWildfire · Image' :
     c.provider==='HDOnTap' ? 'Runway webcam · HDOnTap' : c.resortIndex ? c.area :
     c.road + ' · ' + c.area + (c.approach ? ' · Nearby' : '') +
-    (c.district || (c.preview && !c.embed) ? ' · Image' : c.groups.includes('sf-video') ? ' · Video' :
-      !c.stream && !c.embed ? ' · Source only' : '');
+    (c.stream || c.embed ? ' · Video' : ' · Image');
   const img = button.querySelector('img');
   button.onclick = event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -89,33 +88,48 @@ const buttons = new Map(catalog.map(c => {
   return [c, button];
 }));
 
-function choose(camera, reset = false, track) {
+function choose(camera, {reset = false, track, unlisted, play = true} = {}) {
   requestedTrack = track;
   const focusRow = list.contains(document.activeElement);
   if (current) buttons.get(current).hidden = false;
   current = camera;
+  missing = unlisted;
   $('#detail').hidden = !camera;
   $('#empty').hidden = !!camera;
-  showCamera(camera, filter);
+  showCamera(camera, filter, play);
   heights.select(camera, filter, reset, drive);
   scene?.update(sceneState(), reset);
+  if (!camera) {
+    $('#empty h2').textContent = missing ? 'No live video at ' + missing.name : 'No matching cameras';
+    const link = $('#near-video');
+    // Keep an old bookmark at its own location until the visitor chooses a feed.
+    if (missing) {
+      offerVideo(link, missing, filter);
+      reveal('#empty');
+      return;
+    }
+    link.hidden = true;
+  }
   const hash = track ? '#'+filter+'/trail/'+track : cameraHash(filter, camera, toReno);
   if (hash !== location.hash) history.replaceState(null, '', location.pathname + location.search + hash);
   if (!camera) return;
   buttons.get(camera).hidden = true;
   $('#name').textContent = camera.name;
   $('#road').textContent = camera.resortIndex ? camera.area :
-    camera.road + (camera.approach ? ' · Nearby street' : '') + (camera.district ? ' · Still image' : '');
+    camera.road + (camera.approach ? ' · Nearby street' : '');
   $('#source').textContent = camera.resortIndex && !isPanorama(camera) ? 'Resort cams' : camera.provider;
-  $('#source').href = camera.url;
+  if (camera.provider === 'Caltrans') $('#source').removeAttribute('href');
+  else $('#source').href = camera.url;
   $('#google').href = camera.google;
   $('#google').setAttribute('aria-label', 'Open ' + camera.name + ' in Google Maps');
   $('#prev').disabled = $('#next').disabled = matches.length <= 1;
-  if (!reset) {
-    if (focusRow) $('#name').focus({preventScroll: true});
-    if (matchMedia('(max-width: 760px)').matches) {
-      $('#detail').scrollIntoView({block: 'nearest', behavior: 'instant'});
-    }
+  if (!reset && focusRow) $('#name').focus({preventScroll: true});
+  if (play) reveal('#detail');
+}
+
+function reveal(selector) {
+  if (matchMedia('(max-width: 760px)').matches) {
+    $(selector).scrollIntoView({block: 'nearest', behavior: 'instant'});
   }
 }
 
@@ -163,7 +177,10 @@ function render(id, track) {
   visible.clear();
   list.replaceChildren(...matches.map(c => buttons.get(c)));
   list.scrollTop = 0;
-  choose(matches.find(c => c.id === id) || matches[0], true, track);
+  // Play on an explicit camera selection, never just from typing or filtering.
+  const selected = matches.find(c => c.id === id);
+  const unlisted = unlistedCamera(id);
+  choose(unlisted ? undefined : selected || matches[0], {reset:true, track, unlisted, play:Boolean(selected)});
   list.querySelectorAll('img').forEach(img => observer.observe(img.parentElement));
 }
 
@@ -254,6 +271,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=26').then(({createScene}) => {
+import('./scene.mjs?v=27').then(({createScene}) => {
   scene = createScene({select: choose, heights, trip, state: sceneState(), unavailable});
 }).catch(unavailable);

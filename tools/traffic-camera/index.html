@@ -28,8 +28,8 @@
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
-  <link rel="stylesheet" href="./traffic.css?v=26">
-  <script type="module" src="./traffic.mjs?v=26"></script>
+  <link rel="stylesheet" href="./traffic.css?v=27">
+  <script type="module" src="./traffic.mjs?v=27"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -306,7 +306,6 @@
             <p><span id="road"></span> · <a id="source"></a> · <span id="camera-height" title="Approximate ground elevation"></span></p>
             <div id="camera-note" hidden>
               <span id="frame-info"></span>
-              <a id="near-video" hidden></a>
               <a id="carson-presets" href="https://carsoncitycam.com/#presets-grid" hidden>Heavenly snapshots &amp; timelapse ↗</a>
               <span id="alert-credit" hidden>Nevada Seismological Laboratory, UNR · <a href="https://www.alertwest.org/crediting-and-branding">ALERTWest's Situational Awareness Platform</a></span>
             </div>
@@ -318,6 +317,7 @@
         </section>
         <div id="empty" hidden>
           <h2>No matching cameras</h2>
+          <a id="near-video" hidden aria-live="polite"></a>
           <button id="reset">Show all cameras</button>
         </div>
         <div id="locations" role="group" aria-label="More cameras"></div>

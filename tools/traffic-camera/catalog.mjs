@@ -45,7 +45,7 @@ function normalize(text) {
   return text.toLowerCase().replace(/highway|hwy/g, '').replace(/[^a-z0-9]/g, '');
 }
 
-export const catalog = [...cameras, ...highwayCameras, ...resortCameras].map(c => {
+const inventory = [...cameras, ...highwayCameras, ...resortCameras].map(c => {
   const source = links(c);
   const airport = c.groups.includes('rno') || c.groups.includes('truckee');
   const extra = c.id === '7780' ? 'Reno Tahoe International Airport RNO terminal' :
@@ -70,12 +70,24 @@ export const catalog = [...cameras, ...highwayCameras, ...resortCameras].map(c =
   };
 });
 
-const byId = new Map(catalog.map(c => [c.id,c]));
+// Keep old links recognizable, but never offer an image-only DOT site as a
+// traffic camera. Scenic, observatory and resort viewers have their own sources.
+function listed(c) {
+  return Boolean(c.stream || c.embed) || !['Caltrans','Nevada 511'].includes(c.provider);
+}
+
+export const catalog = inventory.filter(listed);
+const byId = new Map(inventory.map(c => [c.id,c]));
 const corridors = new Map();
 for (const [key, ids] of Object.entries(driveOrder)) {
   const rows = ids.map(id => byId.get(id));
   for (const row of rows) row.groups.push(key);
-  corridors.set(key,rows);
+  corridors.set(key,rows.filter(listed));
+}
+
+export function unlistedCamera(id) {
+  const c = byId.get(id);
+  return c && !listed(c) ? c : undefined;
 }
 
 // Follow US-395 and I-580 north, or I-80 east and then I-580 south to Plumb Lane.
@@ -115,6 +127,21 @@ export function nearby(camera, skipped = new Set(), candidates = catalog, radius
     }
   }
   return nearest;
+}
+
+// Keep a route or region when it contains the alternative. The other camera
+// must have its own ID, pin, and clearly identified distance.
+export function nearbyVideo(camera, scope, skipped) {
+  const other = nearby(camera, skipped);
+  if (!other) return;
+  const miles = milesBetween(camera, other);
+  const distance = miles < .1 ? 'under 0.1 mi' : '≈ ' + miles.toFixed(1) + ' mi';
+  const group = scope !== 'all' && results(scope).includes(other) ? scope : 'camera';
+  return {
+    camera: other,
+    href: '#' + group + '/' + other.id,
+    text: 'Watch nearby video · ' + other.road + ' · ' + other.name + ' · ' + distance,
+  };
 }
 
 // Only non-default views need a fragment. Also accept older #all/id bookmarks.

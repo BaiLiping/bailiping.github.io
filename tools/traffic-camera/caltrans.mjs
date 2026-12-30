@@ -33,45 +33,32 @@ export function unavailablePhoto(img) {
   }
 }
 
-export function alternatives(camera, rows) {
-  const scale=Math.cos(camera.lat*Math.PI/180);
-  return rows.filter(c=>c.provider==='Caltrans' && c.photo && c.id!==camera.id)
-    .map(c=>({camera:c, miles:69*Math.hypot(c.lat-camera.lat,scale*(c.lng-camera.lng))}))
-    .filter(({camera:c,miles})=>miles <= (c.road===camera.road ? 18 : 4))
-    .sort((a,b)=>Number(a.camera.road!==camera.road)-Number(b.camera.road!==camera.road) || a.miles-b.miles)
-    .slice(0,4);
-}
-
-function hasImage(camera) {
-  return new Promise(resolve=>{
-    const img=new Image();
-    const timeout=setTimeout(()=>resolve(false),4000);
-    img.crossOrigin='anonymous';
-    img.onload=()=>{clearTimeout(timeout); resolve(unavailablePhoto(img) ? null : img);};
-    img.onerror=()=>{clearTimeout(timeout); resolve(false);};
-    img.src=camera.photo+'?t='+Math.floor(Date.now()/60000);
-  });
-}
-
-// Keep the selected camera and its map pin intact. Offer a verified alternative
-// only while the original outage message is still visible.
-export async function suggestCamera(parent,camera,rows,showPreview) {
-  for (const {camera:next,miles} of alternatives(camera,rows)) {
-    if (!parent.isConnected) return;
-    const img=await hasImage(next);
-    if (!img) continue;
-    if (!parent.isConnected) return;
-    const link=document.createElement('a');
-    link.href='#camera/'+next.id;
-    link.textContent='Nearby · '+next.road+' · '+next.name+' · '+
-      (miles<.05 ? 'same location' : '≈ '+miles.toFixed(1)+' mi');
-    link.title='Working image · Approximate straight-line distance';
-    if (showPreview) {
-      img.alt='';
-      link.className='nearby-view';
-      link.prepend(img);
+// Caltrans and Nevada 511 can both serve fresh thumbnails for offline streams.
+// Check for a segment in an open HLS playlist without starting a second player.
+export async function hasLivePlaylist(url, signal) {
+  const timeout = new AbortController();
+  const cancel = () => timeout.abort();
+  const timer = setTimeout(cancel, 4500);
+  signal.addEventListener('abort',cancel);
+  try {
+    for (let depth=0; depth<2; depth++) {
+      if (signal.aborted) return false;
+      const response = await fetch(url, {signal:timeout.signal, cache:'no-store'});
+      if (!response.ok) return false;
+      const text = await response.text();
+      if (!text.startsWith('#EXTM3U') || text.includes('#EXT-X-ENDLIST')) return false;
+      const file = text.split(/\r?\n/).find(line => line && !line.startsWith('#'));
+      if (!file) return false;
+      if (text.includes('#EXTINF:')) return true;
+      if (!text.includes('#EXT-X-STREAM-INF:')) return false;
+      url = new URL(file,response.url || url);
+      if (url.protocol !== 'https:') return false;
     }
-    parent.append(link);
-    return;
+    return false;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort',cancel);
   }
 }

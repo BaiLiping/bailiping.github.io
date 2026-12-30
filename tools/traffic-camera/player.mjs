@@ -1,5 +1,5 @@
-import { catalog, milesBetween, nearby, results } from './catalog.mjs?v=26';
-import { suggestCamera, unavailablePhoto } from './caltrans.mjs';
+import { nearbyVideo } from './catalog.mjs?v=27';
+import { hasLivePlaylist, unavailablePhoto } from './caltrans.mjs?v=27';
 import { isPanorama, loadPhoto } from './photos.mjs?v=24';
 
 const photo = document.querySelector('#photo');
@@ -8,10 +8,48 @@ const player = document.querySelector('#player');
 const message = document.querySelector('#media-message');
 const watch = document.querySelector('#watch');
 const frameInfo = document.querySelector('#frame-info');
-const nearVideo = document.querySelector('#near-video');
-const bayVideos = results('sf-video');
 const failed = new Set();
-let current, playback, previewFailed = false, streamFailed = false;
+let current, scope, playback, previewFailed = false, streamFailed = false;
+let suggestion;
+
+async function findVideo(camera, filter, signal) {
+  const skip = new Set(failed);
+  for (let i=0; i<4 && !signal.aborted; i++) {
+    const option = nearbyVideo(camera, filter, skip);
+    if (!option) return;
+    const {id, embed, stream} = option.camera;
+    if (embed || await hasLivePlaylist(stream, signal)) return option;
+    skip.add(id);
+  }
+}
+
+// Preview refreshes may rebuild the message. Share one check per selection
+// and discard its result if the visitor moved on or retried the camera.
+export async function offerVideo(link, camera, filter) {
+  link.removeAttribute('href');
+  link.removeAttribute('title');
+  link.textContent = 'Checking nearby cameras…';
+  link.hidden = false;
+  if (!suggestion) {
+    const controller = new AbortController();
+    suggestion = {controller, result:findVideo(camera, filter, controller.signal)};
+  }
+  const {controller, result} = suggestion;
+  const other = await result;
+  if (controller.signal.aborted || !link.isConnected) return;
+  if (!other) {
+    link.hidden = true;
+    return;
+  }
+  link.href = other.href;
+  link.textContent = other.text;
+  link.title = 'Different camera, approximate straight-line distance';
+}
+
+function cancelSuggestion() {
+  suggestion?.controller.abort();
+  suggestion = undefined;
+}
 
 function status(text, fallback = false, connecting = false) {
   message.textContent = text;
@@ -22,21 +60,9 @@ function status(text, fallback = false, connecting = false) {
   else if (message.parentElement !== photo.parentElement) photo.parentElement.append(message);
   message.classList.toggle('notice',connecting && still);
   if (fallback) {
-    const link = document.createElement('a');
-    link.href = current.url;
-    link.textContent = 'Open ' + current.provider;
-    const options = document.createElement('span');
-    options.append(link);
-    const caltrans = current.provider === 'Caltrans';
-    const alternate = !caltrans && nearby(current, failed);
-    if (alternate) {
-      const shortcut = document.createElement('a');
-      shortcut.href = '#camera/' + alternate.id;
-      shortcut.textContent = 'Nearby · ' + alternate.name;
-      options.append(shortcut);
-    }
-    message.append(options);
-    if (caltrans) suggestCamera(options,current,catalog,previewFailed || preview.hidden);
+    const shortcut = document.createElement('a');
+    message.append(shortcut);
+    offerVideo(shortcut, current, scope);
   }
   message.hidden = !text;
 }
@@ -48,18 +74,20 @@ function watchLabel(text, symbol) {
 
 function showImage() {
   if (!current || playback) return;
+  const canPlay = current.stream || current.embed;
+  // An unavailable preview must not cover the link to a working video.
+  const noPreview = Boolean(current.videoOnly || (previewFailed && canPlay));
+  preview.hidden = noPreview;
+  photo.classList.toggle('video-only', noPreview);
   if (streamFailed) {
     watchLabel('Retry live', 'play');
-    status(!previewFailed && !preview.hidden && preview.naturalWidth ?
-      'Video unavailable. Showing the camera image.' : 'Live video is temporarily unavailable.', true);
+    status('Live video is temporarily unavailable.', true);
   } else {
-    const canPlay = current.stream || current.embed;
     const external = isPanorama(current) ? 'Open 360°' : current.alertId ? 'Open viewer' :
-      ['Palisades Tahoe','HDOnTap'].includes(current.provider) ? 'Watch on site' :
-      current.district ? 'Open Caltrans' : 'Camera page';
+      ['Palisades Tahoe','HDOnTap'].includes(current.provider) ? 'Watch on site' : 'Camera page';
     watchLabel(canPlay ? 'Watch live' : external, canPlay ? 'play' : 'out');
-    if (!canPlay && !current.district && !current.preview && !current.alertId) status('No live video listed by ' + current.provider + '.', true);
-    else status(previewFailed ? (current.provider==='Caltrans' ? 'Caltrans image unavailable.' : 'Preview unavailable.') : '', previewFailed);
+    if (!canPlay && previewFailed) status('Preview unavailable.', true);
+    else status('');
   }
 }
 
@@ -84,36 +112,25 @@ export function refreshPhoto() {
   loadPhoto(preview,current);
 }
 
-export function showCamera(c, scope) {
+export function showCamera(c, filter, play = false) {
+  cancelSuggestion();
   current = c;
+  scope = filter;
   streamFailed = previewFailed = false;
-  stop();
+  stop(false);
   if (!c) return;
   photo.classList.toggle('poster', Boolean(c.poster));
-  photo.classList.toggle('video-only', Boolean(c.videoOnly));
-  // A preview is always a link to the camera or its player, never a static file.
-  photo.href = watch.href = c.url;
+  // Copied links and new tabs should reach the same player as a normal click.
+  photo.href = watch.href = c.stream || c.embed ? '#camera/' + c.id : c.url;
   photo.setAttribute('aria-label',c.stream || c.embed ? 'Play live camera' :
     isPanorama(c) ? 'Open panorama' : 'Open '+c.provider+' camera page');
   photo.parentElement.classList.toggle('wildfire',Boolean(c.alertId));
-  // A working still can be all Caltrans offers, especially on the Bay Bridge.
-  const alternative = c.district==='d4' && nearby(c,failed,bayVideos,6);
-  nearVideo.hidden = !alternative;
-  if (alternative) {
-    const miles = milesBetween(c,alternative);
-    const distance = miles<.1 ? 'under 0.1 mi' : '≈ '+miles.toFixed(1)+' mi';
-    const group = alternative.groups.includes(scope) ? scope : scope==='all' ? 'camera' : 'sf-video';
-    nearVideo.href = '#'+group+'/'+alternative.id;
-    nearVideo.textContent = 'Nearby video · '+alternative.road+' · '+alternative.name+' · '+distance;
-    nearVideo.title = 'Open a separate camera. Approximate straight-line distance.';
-  }
-  document.querySelector('#camera-note').hidden = !alternative && !c.groups.includes('scenic') && c.id!=='baybridge';
+  document.querySelector('#camera-note').hidden = !c.groups.includes('scenic') && c.id!=='baybridge';
   document.querySelector('#alert-credit').hidden = !c.alertId;
   document.querySelector('#carson-presets').hidden = c.id!=='carsoncitycam';
   frameInfo.textContent = c.id==='carsoncitycam' ? 'Approximate downtown pin.' :
     c.id==='baybridge' ? 'Approximate pin on the San Francisco approach.' :
     c.provider==='HDOnTap' ? 'Runway preview. Watch the rotating live camera on HDOnTap.' : '';
-  preview.hidden = Boolean(c.videoOnly);
   preview.alt = c.road + ' at ' + c.name;
   preview.removeAttribute('src');
   if (c.provider === 'Caltrans') preview.crossOrigin = 'anonymous';
@@ -132,18 +149,21 @@ export function showCamera(c, scope) {
     previewFailed = true;
     showImage();
   };
+  showImage();
   refreshPhoto();
+  if (play && (c.stream || c.embed)) start();
 }
 
 // Chrome can advertise native HLS and report canplay without advancing the clock.
 // Prefer Media Source playback when available. Retain the native path for Safari.
 async function start(attempt = 0) {
+  cancelSuggestion();
   const c = current;
   const session = {};
   const retries = c.provider === 'Caltrans' ? 2 : 1;
   playback = session;
   streamFailed = false;
-  watchLabel(c.videoOnly ? 'Close video' : 'Back to image', 'stop');
+  watchLabel('Close video', 'stop');
   if (c.embed) {
     const frame = document.createElement('iframe');
     frame.title = c.name + ' · ' + c.provider;
@@ -171,7 +191,7 @@ async function start(attempt = 0) {
       // during the short delay between attempts.
       const pending = {};
       playback = pending;
-      watchLabel(c.videoOnly ? 'Close video' : 'Back to image', 'stop');
+      watchLabel('Close video', 'stop');
       status('Reconnecting…',false,true);
       pending.timer = setTimeout(() => {
         if (playback === pending) start(attempt+1);
@@ -255,5 +275,5 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && playback && !document.pictureInPictureElement) stop();
   if (!document.hidden) refreshPhoto();
 });
-window.addEventListener('pagehide', () => stop());
+window.addEventListener('pagehide', () => {stop(); cancelSuggestion();});
 setInterval(() => { if (!document.hidden) refreshPhoto(); }, 60000);

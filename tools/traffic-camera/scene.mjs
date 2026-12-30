@@ -1,10 +1,10 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
 import { setupSnow } from './snow.mjs?v=25';
 import { peakControls } from './peaks.mjs';
-import { sceneStyle, emptyLine } from './scene-style.mjs?v=26';
-import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=26';
+import { sceneStyle, emptyLine } from './scene-style.mjs?v=27';
+import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=27';
 import { skiMap } from './heavenly.mjs?v=20';
-import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=26';
+import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=27';
 
 const pin = '<svg aria-hidden="true" viewBox="0 0 34 44"><path d="M17 42C12.8 35 1.5 24.9 1.5 17a15.5 15.5 0 0 1 31 0C32.5 24.9 21.2 35 17 42Z" stroke="white" stroke-width="2" fill="currentColor"/><path fill="white" fill-rule="evenodd" d="M8 13h4l2-2.5h6l2 2.5h4v11H8Zm9 1.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"/></svg>';
 
@@ -17,8 +17,8 @@ const bounds = points => points.reduce((region, p) => region.extend(p), new LngL
 function openingView(state) {
   const box = $('#landscape');
   const scale = Math.min(box.clientWidth / 920, box.clientHeight / 620);
-  if (state.camera && (state.rows.length === 1 || state.camera !== state.rows[0])) {
-    return {center: coords(state.camera), zoom: 12.6, bearing: -22, pitch: 62};
+  if (state.missing || (state.camera && (state.rows.length === 1 || state.camera !== state.rows[0]))) {
+    return {center: coords(state.missing || state.camera), zoom: 12.6, bearing: -22, pitch: 62};
   }
   return {center: [-119.96,38.94], zoom: 9.49 + Math.log2(Math.max(.36, scale)) + (box.clientWidth < 500 ? .38 : 0), pitch: 63, bearing: -18};
 }
@@ -294,7 +294,8 @@ export function createScene({select, heights, state, trip, unavailable}) {
     mountain.update(resort,state.requestedTrack,resetView,resort && cameraHash(resort,state.camera));
     if (resort) {
       if (!resetView) focus(state.camera,true);
-    } else if (resetView) reset();
+    } else if (state.missing) focus(state.missing);
+    else if (resetView && state.camera === state.rows[0]) reset();
     else if (drive || !path) {
       if (drive) {
         cursor = null;
@@ -367,7 +368,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
       mountain.update(resort,state.requestedTrack,state.camera===state.rows[0],cameraHash(resort,state.camera));
       if (state.camera!==state.rows[0]) focus(state.camera,true);
     } else if (!heights.path && state.camera === state.rows[0] && state.rows.length < catalog.length) reset();
-    else if (!heights.path && state.camera !== state.rows[0]) focus(state.camera);
+    else if (!heights.path && state.camera !== state.rows[0]) focus(state.missing || state.camera);
     profile();
     if (initialGap) trip.selectGap(initialGap);
   });

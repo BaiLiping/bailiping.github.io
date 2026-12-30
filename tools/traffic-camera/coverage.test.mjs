@@ -73,7 +73,9 @@ test('all drives start at the RNO terminal and reach the selected city via the c
     }
     if (base.endsWith('50')) assert.ok(rows.some(c=>c.id==='7853'));
     assert.equal(rows.length,new Set(rows).size);
-    assert.ok(rows.some(c=>c.area===drive.end));
+    // The final I-680 stretch into San Jose has only stills after Sheridan Road.
+    const lastArea=key.startsWith('sj') && !key.endsWith('h') ? 'Fremont' : drive.end;
+    assert.equal(rows.at(-1).area,lastArea,key);
     assert.ok(rows.every(c=>selectProfile(c,key)===key));
     assert.equal(cameraHash(key,rows[0]),'#'+key);
     assert.equal(cameraHash(key,rows[1]),'#'+key+'/'+rows[1].id);
@@ -196,7 +198,8 @@ test('seasonal routes follow the selected passes, with a separate zoom target fo
     assert.equal(rows.some(c=>c.id==='7839'),id!=='sj4');
     assert.equal(rows.some(c=>c.id==='arnold'),id==='sj4'||id==='sj89');
     assert.equal(rows.some(c=>c.id==='strawberry'),id==='sj108');
-    assert.equal(rows.some(c=>c.id==='us395conwaysummit'),id==='sj120');
+    assert.ok(!rows.some(c=>c.id==='us395conwaysummit'));
+    assert.equal(rows.some(c=>c.id==='leevining'),id==='sj120');
     assert.ok(rows.every(c => drive.samples.some(([lat,lng]) =>
       69*Math.hypot(lat-c.lat,Math.cos(lat*Math.PI/180)*(lng-c.lng)) < .3)), id);
     assert.equal(cityRoute('sf',id),'sf50');
@@ -259,6 +262,7 @@ test('all route camera shortcuts follow the selected road and direction', () => 
       const first=nearestCamera(drive,midpoint);
       const back=nearestCamera(reversed,drive.samples.length-1-midpoint);
       assert.ok(rows.some(c=>c.id===first.camera.id));
+      assert.ok(first.camera.stream || first.camera.embed);
       assert.equal(first.camera.id,back.camera.id,drive.id);
       assert.ok(Math.abs(first.miles+back.miles)<1e-6,drive.id);
     }

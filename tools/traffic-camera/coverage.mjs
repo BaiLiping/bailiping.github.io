@@ -1,6 +1,6 @@
 import { cellSites, drives } from './drives.mjs?v=15';
 import { gapCells } from './gap-cells.mjs?v=15';
-import { results } from './catalog.mjs?v=26';
+import { results } from './catalog.mjs?v=27';
 
 export const colors = {covered: '#006dba', gap: '#db2539', unknown: '#69727c'};
 const labels = {covered: 'Some coverage', gap: 'Possible dead zone', unknown: 'Incomplete data'};
@@ -63,7 +63,7 @@ export function nearestCamera(drive,index) {
   if (!stations.has(drive)) {
     // Keep ties between views at one interchange stable in either direction.
     const cameras = results(drive.id)
-      .filter(c=>c.stream || c.embed || c.preview || c.district)
+      .filter(c=>c.stream || c.embed)
       .map(camera=>({camera,at:passIndex(drive,[camera.lng,camera.lat])}));
     stations.set(drive,cameras);
   }
@@ -289,7 +289,7 @@ export function routeControls(changeRoute, focus) {
         '≈ '+Math.abs(miles).toFixed(1)+' mi '+(miles>0 ? 'ahead' : 'back');
       nearby.dataset.camera = camera.id;
       const location = camera.road+' · '+camera.name+(camera.approach ? ' (nearby street)' : '');
-      nearby.textContent = 'Nearest listed camera · '+location+' · '+offset;
+      nearby.textContent = 'Nearest video · '+location+' · '+offset;
       nearby.title = camera.road+' · '+camera.area+' · Approximate distance from the middle of this gap';
     }
     focus({index, start:first, end:last, zoom, approach:Boolean(bounds)});

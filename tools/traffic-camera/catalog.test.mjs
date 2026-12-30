@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cameraHash, catalog, filters, groupPoints, milesBetween, nearby, results} from './catalog.mjs';
+import {cameraHash, catalog, filters, groupPoints, milesBetween, nearby, nearbyVideo, results, unlistedCamera} from './catalog.mjs';
 
 test('each public view has a unique camera link and a matching Google Maps point', () => {
   assert.equal(new Set(catalog.map(c => c.id)).size, catalog.length);
   assert.equal(new Set(catalog.map(c => c.url)).size, catalog.length);
   const fields = ['id','lat','lng','name','road','area','provider','query','url','photo',
-    'stream','preview','embed','groups','google','search','feet','resortIndex','district','poster',
+    'stream','preview','embed','groups','google','search','feet','resortIndex','poster',
     'videoOnly','approach','alertId'];
   for (const c of catalog) {
     assert.ok(Object.keys(c).every(key => fields.includes(key)));
@@ -82,10 +82,11 @@ test('each public view has a unique camera link and a matching Google Maps point
       assert.equal(c.url,'https://mthamilton.ucolick.org/hamcam/'+c.id+'.html');
       assert.equal(c.photo,'https://mthamilton.ucolick.org/hamcam/Cam'+c.id.at(-1)+'.ts.JPG');
       assert.equal(c.stream,undefined);
-    } else if (c.district) {
-      assert.match(c.district,/^d(3|4|9|10)$/);
-      assert.equal(new URL(c.url).pathname, '/vm/loc/'+c.district+'/'+c.id+'.htm');
-      assert.equal(new URL(c.photo).pathname, '/data/'+c.district+'/cctv/image/'+c.id+'/'+c.id+'.jpg');
+    } else if (c.provider==='Caltrans') {
+      const district=new URL(c.stream).pathname.split('/')[1].toLowerCase();
+      assert.match(district,/^d(3|4|9|10)$/);
+      assert.equal(new URL(c.url).pathname, '/vm/loc/'+district+'/'+c.id+'.htm');
+      if (!c.videoOnly) assert.equal(new URL(c.photo).pathname, '/data/'+district+'/cctv/image/'+c.id+'/'+c.id+'.jpg');
     } else {
       assert.ok(c.stream || c.embed);
       assert.ok(c.url.endsWith('/' + c.id + (c.embed ? '.html' : '.htm')));
@@ -106,7 +107,24 @@ test('both airport approaches end at Plumb Lane and cover Nevada I-580 views', (
   for (const id of ['7852','7837','7882','7886','7793','7794','7785','7897','7900','7901','7788','7780']) {
     assert.ok(valley.some(c => c.id === id), id);
   }
-  assert.ok(valley.some(c => !c.stream && !c.embed && c.url.includes('nvroads.com')));
+  assert.ok([...valley,...west].every(c => c.stream || c.embed));
+});
+
+test('every public traffic pin, search result and route entry has a video player', () => {
+  const active = new Set(catalog);
+  for (const key of filters) {
+    for (const c of results(key)) {
+      assert.ok(active.has(c),key+' '+c.id);
+      if (c.provider==='Caltrans' || c.provider==='Nevada 511') {
+        assert.ok(c.stream || c.embed,c.id);
+        assert.equal(unlistedCamera(c.id),undefined);
+      }
+    }
+  }
+  assert.equal(results('rno','Duck Hill test').length,0);
+  assert.equal(results('all','Tower W2X').length,0);
+  assert.equal(unlistedCamera('7842').provider,'Nevada 511');
+  assert.equal(unlistedCamera('not-a-camera'),undefined);
 });
 
 test('road, region and pass searches include cameras on both sides of Tahoe', () => {
@@ -128,7 +146,8 @@ test('California can narrow to cameras with a video source without changing exis
   assert.ok(video.length>0 && video.length<all.length);
   assert.ok(video.some(c=>c.id==='hwy80atdonnersummit'));
   assert.equal(results('ca-video','Twin Cities').length,0);
-  assert.ok(all.some(c=>c.id==='hwy5attwincities'));
+  assert.ok(!all.some(c=>c.id==='hwy5attwincities'));
+  assert.ok(all.some(c=>c.provider==='Roundshot'));
   assert.equal(cameraHash('ca-video',video[0]),'#ca-video');
   assert.equal(cameraHash('ca',all[0]),'#ca');
 });
@@ -145,13 +164,25 @@ test('SF Bay video includes the bridge and keeps local streets off Reno driving 
     assert.ok(!drive.some(c=>c.id==='tv314i280atindianast'));
     assert.equal(drive.at(-1).id,'tv304i80us101');
   }
-  const still = catalog.find(c=>c.id==='tvd04i80attowerw2xupperdeck');
+  const still = unlistedCamera('tvd04i80attowerw2xupperdeck');
   assert.equal(still.stream,undefined);
+  assert.equal(nearbyVideo(still,'sf80').href,'#sf80/baybridge');
+  assert.equal(nearbyVideo(still,'all').href,'#camera/baybridge');
+  assert.match(nearbyVideo(still,'all').text,/Bay Bridge .*0\.2 mi/);
   const alternate = nearby(still,new Set(),videos,6);
   assert.equal(alternate.id,'baybridge');
   assert.ok(milesBetween(still,alternate)<.3);
   assert.notEqual(nearby(still,new Set(['baybridge']),videos,6)?.id,'baybridge');
   assert.equal(nearby(still,new Set(),videos,.01),undefined);
+});
+
+test('old still-only bookmarks offer a video within 18 miles or no substitute', () => {
+  assert.equal(nearbyVideo(unlistedCamera('us395conwaysummit'),'sj120').href,'#sj120/leevining');
+  for (const id of ['us395sr108sonorajunction','us395bridgeport']) {
+    const c=unlistedCamera(id);
+    assert.equal(nearbyVideo(c,'all'),undefined);
+    assert.ok(catalog.filter(o=>o.stream || o.embed).every(o=>milesBetween(c,o)>18));
+  }
 });
 
 test('the Gardnerville mountain view is easy to find and keeps its NDOT link', () => {
@@ -217,14 +248,6 @@ test('each mountain feed is a distinct camera and each road stream has a valid p
   assert.ok(catalog.every(c => !c.stream || !c.stream.includes('.stream.stream/')));
   for (const c of catalog.filter(c=>!c.embed && !c.stream)) {
     const alternative = nearby(c);
-    if (c.id==='us395conwaysummit') assert.equal(alternative?.id,'leevining');
-    if (c.district === 'd9' && c.id!=='us395conwaysummit') {
-      // These remote stills have no video alternative within the 18-mile radius.
-      assert.equal(alternative,undefined);
-      assert.ok(catalog.filter(o=>o.stream || o.embed).every(o =>
-        69*Math.hypot(c.lat-o.lat,Math.cos(c.lat*Math.PI/180)*(c.lng-o.lng)) > 18));
-      continue;
-    }
     assert.ok(alternative?.stream || alternative?.embed);
     assert.notEqual(nearby(c,new Set([alternative.id]))?.id,alternative.id);
   }
