@@ -34,10 +34,34 @@ def sample(index=0):
 
 
 def example(day):
-    return day.encode(), 30
+    return day.encode(), 30, [snow.SNOW]
 
 
 class SnowTests(unittest.TestCase):
+    def test_supplemental_satellites_fill_only_missing_land_from_the_same_day(self):
+        readings = [[0, 237, 255, 255, 255, 71], [56, 23, 0, 255, 237, 0], [92, 0, 41, 79, 255, 94]]
+        def layer_data(day, layer):
+            self.assertEqual(day, '2026-12-29')
+            row = readings[snow.LAYERS.index(layer)]
+            return encode(Image.frombytes('L', (len(row), 1), bytes(row)), 'PNG'), 0
+        mask, observed, layers = snow.daily_observation('2026-12-29', layer_data)
+        self.assertEqual(list(Image.open(BytesIO(mask)).tobytes()), [0, 237, 0, 79, 255, 71])
+        self.assertEqual(observed, 4)
+        self.assertEqual(layers, list(snow.LAYERS))
+
+    def test_partial_outage_does_not_replace_a_more_complete_same_day(self):
+        def only_last(day, layer):
+            if layer != snow.LAYERS[-1]:
+                raise OSError('Unavailable')
+            return encode(Image.new('L', (2,1), 32), 'PNG'), 2
+        with TemporaryDirectory() as tmp, redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            target = Path(tmp)
+            today = date(2026,12,30)
+            first = snow.collect(target,today,example)
+            retry = snow.collect(target,today,lambda d:snow.daily_observation(d,only_last))
+            self.assertEqual(first,retry)
+            self.assertEqual(snow.daily_observation('2026-12-29',only_last)[1:], (2,[snow.LAYERS[-1]]))
+
     def test_obscured_pixels_are_missing_but_bare_ground_and_water_are_preserved(self):
         for index, value in [(0,0), (1,1), (80,80), (100,100), (103,237), (105,255), (109,255)]:
             self.assertEqual(snow.decode_tile(sample(index)).getpixel((0,0)), value)
@@ -95,7 +119,7 @@ class SnowTests(unittest.TestCase):
             self.assertEqual(first['latest'],'2026-12-27')
             self.assertEqual(first['layers'],[snow.SNOW])
             self.assertNotIn('250', first['codes'])
-            self.assertEqual(set(first['days'][0]),{'date','observedLandPixels','snow'})
+            self.assertEqual(set(first['days'][0]),{'date','observedLandPixels','snow','layers'})
             before = {p.name:p.read_bytes() for p in target.iterdir()}
             with self.assertRaises(RuntimeError):
                 snow.collect(target,date(2027,1,4),offline)
@@ -113,7 +137,7 @@ class SnowTests(unittest.TestCase):
             target = Path(tmp)
             snow.collect(target,date(2026,12,28),example)
             snow.collect(target,date(2027,1,4),example)
-            manifest = snow.collect(target,date(2027,1,11),lambda d:(d.encode(),0))
+            manifest = snow.collect(target,date(2027,1,11),lambda d:(d.encode(),0,[snow.SNOW]))
             self.assertEqual(len(manifest['days']),14)
             self.assertEqual(manifest['latest'],'2027-01-03')
             self.assertEqual(len(list(target.glob('*.png'))),14)

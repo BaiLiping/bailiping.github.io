@@ -1,5 +1,6 @@
 import { WATER, cellAt, corners, isSnow, isStale, latestClear,
-  recentDays, snowEnabled, snowLocation, snowSelection, verifyIndex, worldview } from './snow-data.mjs?v=9';
+  observationLayers, recentDays, snowEnabled, snowLocation, snowSelection,
+  sourceLabels, verifyIndex, worldview } from './snow-data.mjs?v=24';
 
 const api = new URL('./api/snow/', import.meta.url);
 const $ = selector => document.querySelector(selector);
@@ -45,6 +46,7 @@ export function setupSnow(map, getCamera) {
   const url = new URL(location.href);
   const requested = url.searchParams.get('snow');
   let index, composite, waterOpacity, rendererReady = false, frame, sequence = 0;
+  let lastCheck = 0, warning = '';
   const cache = new Map();
 
   function remove() {
@@ -96,7 +98,9 @@ export function setupSnow(map, getCamera) {
     const [width,height] = index.size;
     dates.hidden = week;
     $('#snow-range').hidden = !week;
-    source.href = worldview(days[0].date);
+    const labels = sourceLabels(days);
+    $('#snow-sensors').textContent = labels.sensors;
+    source.href = worldview(days[0].date,observationLayers(days[0]));
     source.title = 'Open ' + full(days[0].date) + ' in NASA Worldview';
     saveLocation();
     if (rendererReady) remove();
@@ -119,10 +123,11 @@ export function setupSnow(map, getCamera) {
       waterOpacity = map.getPaintProperty('lakes','fill-opacity');
       map.setPaintProperty('lakes','fill-opacity',1);
       const stamp = $('#snow-stamp');
-      stamp.textContent = 'NASA VIIRS · ' + (week ? $('#snow-range').textContent : full(record.date));
+      stamp.textContent = 'NASA ' + labels.instruments + ' · ' + (week ? $('#snow-range').textContent : full(record.date));
       stamp.hidden = false;
       report();
-      message.textContent = week ? 'Latest clear observation per location.' : 'Daily snow cover.';
+      message.textContent = week ? 'Latest clear observation per location.' :
+        'Daily cover. For missing readings, try 7-day snow.';
     } catch (error) {
       if (sequence !== task) return;
       remove();
@@ -132,6 +137,51 @@ export function setupSnow(map, getCamera) {
     }
   }
 
+  async function readIndex() {
+    const response = await fetch(new URL('latest.json',api),{cache:'no-cache'});
+    if (!response.ok) throw new Error('Missing snow index');
+    return verifyIndex(await response.json());
+  }
+
+  function useIndex(result,choice) {
+    index = result;
+    lastCheck = Date.now();
+    composite = null;
+    cache.clear();
+    dates.replaceChildren(...index.days.map(day => new Option(full(day.date),day.date)));
+    const selection = snowSelection(choice,index);
+    dates.value = selection.date;
+    mode.value = selection.mode;
+    const days = recentDays(index);
+    $('#snow-range').textContent = days.length === 1 ? full(days[0].date) :
+      short(days.at(-1).date)+' – '+full(days[0].date);
+    warning = (selection.expired ? 'Requested date unavailable. Showing latest. ' : '') +
+      (isStale(index) ? 'Snow data may be outdated. Last observation '+full(index.latest)+'.' : '');
+    $('#snow-warning').textContent = warning;
+    $('#snow-options').hidden = false;
+  }
+
+  // Long-lived map tabs should pick up the daily publication. Preserve explicit
+  // dates, and keep the last rendered layer if the index cannot be reached.
+  const hour = 3600000;
+  async function refresh() {
+    if (!index || document.hidden || panel.hidden || Date.now()-lastCheck < 55*60000) return;
+    const task = sequence;
+    lastCheck = Date.now();
+    try {
+      const next = await readIndex();
+      if (sequence !== task || next.checked < index.checked) return;
+      $('#snow-warning').textContent = warning;
+      if (JSON.stringify(next) === JSON.stringify(index)) return;
+      useIndex(next,new URL(location.href).searchParams.get('snow'));
+      render();
+    } catch {
+      if (sequence === task) $('#snow-warning').textContent = 'Refresh failed. Showing the previous observations.';
+    }
+  }
+  const timer = setInterval(refresh,hour);
+  document.addEventListener('visibilitychange',refresh);
+
   async function enable() {
     const task = ++sequence;
     panel.hidden = false;
@@ -139,23 +189,12 @@ export function setupSnow(map, getCamera) {
     message.textContent = 'Loading observations…';
     try {
       if (!index) {
-        const response = await fetch(new URL('latest.json',api),{cache:'no-cache'});
-        if (!response.ok) throw new Error('Missing snow index');
-        const result = verifyIndex(await response.json());
+        const result = await readIndex();
         if (task !== sequence) return;
-        index = result;
-        dates.replaceChildren(...index.days.map(day => new Option(full(day.date),day.date)));
-        const selection = snowSelection(requested,index);
-        dates.value = selection.date;
-        mode.value = selection.mode;
-        const days = recentDays(index);
-        $('#snow-range').textContent = days.length === 1 ? full(days[0].date) :
-          short(days.at(-1).date)+' – '+full(days[0].date);
-        $('#snow-warning').textContent = (selection.expired ? 'Requested date unavailable. Showing latest. ' : '') +
-          (isStale(index) ? 'Snow data may be outdated. Last observation '+full(index.latest)+'.' : '');
-        $('#snow-options').hidden = false;
+        useIndex(result,requested);
       }
       render();
+      refresh();
     } catch {
       if (task === sequence) message.textContent = 'Snow data unavailable. Turn Snow off and on to retry.';
     }
@@ -178,6 +217,13 @@ export function setupSnow(map, getCamera) {
       if (!panel.hidden && index) render();
     },
     update: report,
-    destroy() { ++sequence; rendererReady=false; toggle.onclick=null; panel.hidden=true; },
+    destroy() {
+      ++sequence;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange',refresh);
+      rendererReady=false;
+      toggle.onclick=null;
+      panel.hidden=true;
+    },
   };
 }

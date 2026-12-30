@@ -1,6 +1,19 @@
 // Preserve the distinction between a clear zero and an unavailable reading.
 export const WATER = 237, UNKNOWN = 255;
-const layer = 'VIIRS_NOAA21_NDSI_Snow_Cover';
+const sensors = {
+  VIIRS_NOAA21_NDSI_Snow_Cover:'NOAA-21',
+  VIIRS_NOAA20_NDSI_Snow_Cover:'NOAA-20',
+  MODIS_Aqua_NDSI_Snow_Cover:'Aqua',
+};
+const layers = Object.keys(sensors);
+const validLayers = list => Array.isArray(list) && list.length > 0 &&
+  list.every((layer,i)=>Object.hasOwn(sensors,layer) && (!i || layers.indexOf(layer)>layers.indexOf(list[i-1])));
+export const observationLayers = day => day.layers || [layers[0]];
+export function sourceLabels(days) {
+  const used = layers.filter(layer=>days.some(day=>observationLayers(day).includes(layer)));
+  const types = [...new Set(used.map(layer=>layer.split('_')[0]))];
+  return {sensors:used.map(layer=>sensors[layer]).join(' · '), instruments:types.join(' / ')};
+}
 const DAY = 86400000;
 export const isSnow = value => value >= 1 && value <= 100;
 
@@ -8,13 +21,14 @@ export function verifyIndex(index) {
   const validDay = date => /^\d{4}-\d{2}-\d{2}$/.test(date) &&
     Number.isFinite(Date.parse(date)) && new Date(date).toISOString().startsWith(date);
   if (index?.version !== 2 || index.projection !== 'EPSG:3857' ||
-      index.layers?.length !== 1 || index.layers[0] !== layer ||
+      !validLayers(index.layers) ||
       index.tileSize !== 256 || index.zoom !== 8 || index.originTile?.join() !== '40,96' ||
       index.size?.join() !== '1024,1024' || !Array.isArray(index.days) ||
       !index.days.some(d => d.date === index.latest && d.observedLandPixels > 0) ||
       !validDay(index.checked)) throw new Error('Unrecognized snow coverage');
   for (const [i,item] of index.days.entries()) {
     if (!validDay(item.date) || item.date >= index.checked || (i && item.date >= index.days[i-1].date) ||
+        !validLayers(observationLayers(item)) || observationLayers(item).some(layer=>!index.layers.includes(layer)) ||
         !item.snow.startsWith(item.date) || !/^\d{4}-\d\d-\d\d-[0-9a-f]{12}\.png$/.test(item.snow))
       throw new Error('Invalid snow observation');
   }
@@ -90,7 +104,7 @@ export function snowLocation(href, mode, date) {
   return next.href;
 }
 
-export function worldview(day) {
+export function worldview(day, sources = [layers[0]]) {
   return 'https://worldview.earthdata.nasa.gov/?v=-122.78,37.12,-119.14,39.865&l=' +
-    layer + '&lg=false&t=' + day + '-T14%3A00%3A00Z';
+    sources.join(',') + '&lg=false&t=' + day + '-T14%3A00%3A00Z';
 }

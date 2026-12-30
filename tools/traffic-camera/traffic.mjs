@@ -1,10 +1,11 @@
-import { catalog, filters, results, cameraHash } from './catalog.mjs?v=23';
-import { showCamera } from './player.mjs?v=23';
+import { catalog, filters, results, cameraHash } from './catalog.mjs?v=24';
+import { showCamera } from './player.mjs?v=24';
 import { elevation } from './elevation.mjs?v=16';
 import { resorts } from './resorts.mjs';
-import { loadPhoto, isPanorama } from './photos.mjs?v=23';
+import { loadPhoto, isPanorama } from './photos.mjs?v=24';
+import { unavailablePhoto } from './caltrans.mjs';
 import { drives } from './drives.mjs?v=15';
-import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=23';
+import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=24';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
@@ -29,7 +30,10 @@ if (url.searchParams.has('view')) {
 // Fetch thumbnails only for the visible part of the list.
 const visible = new Set();
 const observer = new IntersectionObserver(entries => {
-  for (const {target, isIntersecting} of entries) {
+  for (const {target:holder, isIntersecting} of entries) {
+    // Keep retrying a visible thumbnail even while its failed image is hidden.
+    const target = holder.querySelector('img');
+    if (!target) continue;
     if (isIntersecting && target.isConnected) {
       visible.add(target);
       if (!target.src || Date.now() - Number(target.dataset.loaded) > 60000) loadThumb(target);
@@ -64,9 +68,17 @@ const buttons = new Map(catalog.map(c => {
   }
   if (c.alertId) img.parentNode.classList.add('wildfire');
   if (c.poster) img.parentNode.classList.add('poster');
+  if (c.provider === 'Caltrans') img.crossOrigin = 'anonymous';
   thumbs.set(img,c);
-  img.onerror = () => { img.hidden = true; };
-  img.onload = () => { img.hidden = false; };
+  img.onerror = () => {
+    img.hidden = true;
+    img.parentNode.dataset.unavailable = c.stream || c.embed ? 'Try video' : 'No image';
+  };
+  img.onload = () => {
+    if (c.provider === 'Caltrans' && unavailablePhoto(img)) return img.onerror();
+    delete img.parentNode.dataset.unavailable;
+    img.hidden = false;
+  };
   return [c, button];
 }));
 
@@ -86,7 +98,7 @@ function choose(camera, reset = false, track) {
   buttons.get(camera).hidden = true;
   $('#name').textContent = camera.name;
   $('#road').textContent = camera.resortIndex ? camera.area :
-    camera.road + (camera.approach ? ' · Nearby street' : '');
+    camera.road + (camera.approach ? ' · Nearby street' : '') + (camera.district ? ' · Still image' : '');
   $('#source').textContent = camera.resortIndex && !isPanorama(camera) ? 'Resort cams' : camera.provider;
   $('#source').href = camera.url;
   $('#google').href = camera.google;
@@ -101,10 +113,12 @@ function choose(camera, reset = false, track) {
 }
 
 function render(id, track) {
-  const airport = filter === 'rno' || filter === 'truckee';
-  const valley = filter === 'valley' || filter === 'scenic';
-  routes.hidden = !airport && !valley;
-  routes.setAttribute('aria-label',valley ? 'Carson Valley cameras' : 'Route to Reno–Tahoe International Airport');
+  const views = filter === 'rno' || filter === 'truckee' ? ['rno','truckee'] :
+    filter === 'valley' || filter === 'scenic' ? ['valley','scenic'] :
+    filter === 'ca' || filter === 'ca-video' ? ['ca','ca-video'] : [];
+  routes.hidden = !views.length;
+  routes.setAttribute('aria-label',views[0] === 'ca' ? 'California cameras' :
+    views[0] === 'valley' ? 'Carson Valley cameras' : 'Route to Reno–Tahoe International Airport');
   const resort = resorts[filter];
   $('#ski-header').hidden = $('#ski-panel').hidden = !resort;
   if (resort) {
@@ -123,12 +137,12 @@ function render(id, track) {
     if (drive && toReno) drive = reverseDrive(drive);
   }
   trip.show(drive);
-  const scope = airport ? 'airport' : valley ? 'valley' : drives[filter] ? filter.slice(0,2) : filter;
+  const scope = views[0]==='rno' ? 'airport' : views[0] || (drives[filter] ? filter.slice(0,2) : filter);
   for (const button of document.querySelectorAll('[data-filter]')) {
     button.setAttribute('aria-pressed', button.dataset.filter === scope);
   }
   for (const button of document.querySelectorAll('[data-route]')) {
-    button.hidden = valley !== ['valley','scenic'].includes(button.dataset.route);
+    button.hidden = !views.includes(button.dataset.route);
     button.setAttribute('aria-pressed', button.dataset.route === filter);
   }
   matches = results(filter, search.value, toReno);
@@ -139,7 +153,7 @@ function render(id, track) {
   list.replaceChildren(...matches.map(c => buttons.get(c)));
   list.scrollTop = 0;
   choose(matches.find(c => c.id === id) || matches[0], true, track);
-  list.querySelectorAll('img').forEach(img => observer.observe(img));
+  list.querySelectorAll('img').forEach(img => observer.observe(img.parentElement));
 }
 
 function switchTo(next) {
@@ -229,6 +243,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=23').then(({createScene}) => {
+import('./scene.mjs?v=24').then(({createScene}) => {
   scene = createScene({select: choose, heights, trip, state: sceneState(), unavailable});
 }).catch(unavailable);

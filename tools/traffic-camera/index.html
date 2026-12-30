@@ -28,8 +28,8 @@
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
-  <link rel="stylesheet" href="./traffic.css?v=23">
-  <script type="module" src="./traffic.mjs?v=23"></script>
+  <link rel="stylesheet" href="./traffic.css?v=24">
+  <script type="module" src="./traffic.mjs?v=24"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -171,6 +171,8 @@
             <button data-route="truckee" aria-pressed="false">From Truckee</button>
             <button data-route="valley" aria-pressed="false" hidden>All views</button>
             <button data-route="scenic" aria-pressed="false" hidden>Scenic webcams</button>
+            <button data-route="ca" aria-pressed="false" hidden>All views</button>
+            <button data-route="ca-video" aria-pressed="false" hidden>With video</button>
           </div>
         </div>
         <section id="ski-panel" aria-label="Heavenly ski map" hidden>
@@ -252,7 +254,7 @@
             <a id="snow-source" href="https://worldview.earthdata.nasa.gov/">NASA Worldview <svg aria-hidden="true"><use href="#out"/></svg></a>
           </div>
           <div id="snow-reading" aria-live="polite"></div>
-          <div class="snow-note"><span id="snow-message" role="status"></span> NOAA-21 VIIRS · Updated daily · Check cameras for road conditions. <span id="snow-warning"></span></div>
+          <div class="snow-note"><span id="snow-message" role="status"></span> <span id="snow-sensors"></span> · Updated daily · Check cameras for road conditions. <span id="snow-warning"></span></div>
         </section>
         <section id="terrain" aria-label="Elevation and route profile">
           <div class="elevation-bar">

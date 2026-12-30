@@ -1,8 +1,8 @@
-import { cameras } from './cameras.mjs?v=23';
+import { cameras } from './cameras.mjs?v=24';
 import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=17';
 import { resorts, resortCameras, resortOf } from './resorts.mjs';
 
-export const filters = ['all', 'valley', 'scenic', 'rno', 'truckee', 'tahoe', 'ca', ...Object.keys(resorts), ...Object.keys(driveOrder)];
+export const filters = ['all', 'valley', 'scenic', 'rno', 'truckee', 'tahoe', 'ca', 'ca-video', ...Object.keys(resorts), ...Object.keys(driveOrder)];
 
 function links(camera) {
   const { id, query, embed, stream, preview } = camera;
@@ -36,7 +36,7 @@ function links(camera) {
   const photo = base + '/data/' + district + '/cctv/image/' + id + '/' + id + '.jpg';
   return {
     provider: 'Caltrans',
-    url: stream ? base + '/vm/loc/' + district + '/' + id + '.htm' : photo,
+    url: base + '/vm/loc/' + district + '/' + id + '.htm',
     photo: camera.videoOnly ? undefined : photo,
   };
 }
@@ -85,7 +85,8 @@ function truckeeOrder(a, b) {
 export function results(filter, text = '', toReno = false) {
   const terms = text.trim().split(/\s+/).map(normalize).map(term=>term.replace(/^i(?=\d+$)/,'')).filter(Boolean);
   const matches = (corridors.get(filter) || catalog).filter(c =>
-    (filter === 'all' || c.groups.includes(filter)) &&
+    (filter === 'all' || c.groups.includes(filter) ||
+      (filter === 'ca-video' && c.groups.includes('ca') && (c.stream || c.embed))) &&
     terms.every(term => c.search.some(word => word.startsWith(term)))
   );
   if (filter === 'rno') matches.sort((a,b) => a.lat - b.lat);

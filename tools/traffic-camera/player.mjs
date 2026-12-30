@@ -1,5 +1,6 @@
-import { nearby } from './catalog.mjs?v=23';
-import { isPanorama, loadPhoto } from './photos.mjs?v=23';
+import { catalog, nearby } from './catalog.mjs?v=24';
+import { suggestCamera, unavailablePhoto } from './caltrans.mjs';
+import { isPanorama, loadPhoto } from './photos.mjs?v=24';
 
 const photo = document.querySelector('#photo');
 const preview = document.querySelector('#preview');
@@ -10,16 +11,22 @@ const frameInfo = document.querySelector('#frame-info');
 const failed = new Set();
 let current, playback, previewFailed = false, streamFailed = false;
 
-function status(text, fallback = false) {
+function status(text, fallback = false, connecting = false) {
   message.textContent = text;
-  message.classList.toggle('notice', fallback && !previewFailed);
+  player.classList.toggle('connecting',connecting);
+  const still = !previewFailed && !preview.hidden && preview.naturalWidth>0;
+  // An outage message and a nearby link should not obscure the working still.
+  if (fallback && still) photo.parentElement.after(message);
+  else if (message.parentElement !== photo.parentElement) photo.parentElement.append(message);
+  message.classList.toggle('notice',connecting && still);
   if (fallback) {
     const link = document.createElement('a');
     link.href = current.url;
     link.textContent = 'Open ' + current.provider;
     const options = document.createElement('span');
     options.append(link);
-    const alternate = nearby(current, failed);
+    const caltrans = current.provider === 'Caltrans';
+    const alternate = !caltrans && nearby(current, failed);
     if (alternate) {
       const shortcut = document.createElement('a');
       shortcut.href = '#camera/' + alternate.id;
@@ -27,6 +34,7 @@ function status(text, fallback = false) {
       options.append(shortcut);
     }
     message.append(options);
+    if (caltrans) suggestCamera(options,current,catalog,previewFailed || preview.hidden);
   }
   message.hidden = !text;
 }
@@ -40,19 +48,21 @@ function showImage() {
   if (!current || playback) return;
   if (streamFailed) {
     watchLabel('Retry live', 'play');
-    status('Live video is temporarily unavailable.', true);
+    status(!previewFailed && !preview.hidden && preview.naturalWidth ?
+      'Video unavailable. Showing the camera image.' : 'Live video is temporarily unavailable.', true);
   } else {
     const canPlay = current.stream || current.embed;
     const external = isPanorama(current) ? 'Open 360°' : current.alertId ? 'Open viewer' :
       ['Palisades Tahoe','HDOnTap'].includes(current.provider) ? 'Watch on site' :
-      current.district ? 'Open image' : 'Camera page';
+      current.district && !previewFailed ? 'Open image' : 'Camera page';
+    if (current.district) watch.href = previewFailed ? current.url : current.photo;
     watchLabel(canPlay ? 'Watch live' : external, canPlay ? 'play' : 'out');
     if (!canPlay && !current.district && !current.preview && !current.alertId) status('No live video listed by ' + current.provider + '.', true);
-    else status(previewFailed ? 'Preview unavailable.' : '', previewFailed);
+    else status(previewFailed ? (current.provider==='Caltrans' ? 'Caltrans image unavailable.' : 'Preview unavailable.') : '', previewFailed);
   }
 }
 
-function stop() {
+function stop(redraw = true) {
   if (playback) {
     const { timer, hls, video } = playback;
     playback = null;
@@ -65,7 +75,7 @@ function stop() {
     }
   }
   player.replaceChildren();
-  showImage();
+  if (redraw) showImage();
 }
 
 export function refreshPhoto() {
@@ -91,14 +101,18 @@ export function showCamera(c) {
   preview.hidden = Boolean(c.videoOnly);
   preview.alt = c.road + ' at ' + c.name;
   preview.removeAttribute('src');
+  if (c.provider === 'Caltrans') preview.crossOrigin = 'anonymous';
+  else preview.removeAttribute('crossorigin');
   preview.classList.remove('narrow');
   preview.onload = () => {
+    if (c.provider === 'Caltrans' && unavailablePhoto(preview)) return preview.onerror();
     if (c.alertId) {
       photo.href = preview.currentSrc;
       frameInfo.textContent = preview.dataset.frameInfo;
     }
     preview.classList.toggle('narrow', preview.naturalWidth / preview.naturalHeight < 1.55);
     previewFailed = false;
+    if (player.classList.contains('connecting')) message.classList.add('notice');
     showImage();
   };
   preview.onerror = () => {
@@ -109,15 +123,16 @@ export function showCamera(c) {
     previewFailed = true;
     showImage();
   };
-  watch.href = c.url;
+  watch.href = c.district ? c.photo : c.url;
   refreshPhoto();
 }
 
 // Chrome can advertise native HLS and report canplay without advancing the clock.
 // Prefer Media Source playback when available. Retain the native path for Safari.
-async function start(retry = false) {
+async function start(attempt = 0) {
   const c = current;
   const session = {};
+  const retries = c.provider === 'Caltrans' ? 2 : 1;
   playback = session;
   streamFailed = false;
   watchLabel(c.videoOnly ? 'Close video' : 'Back to image', 'stop');
@@ -132,7 +147,7 @@ async function start(retry = false) {
     return;
   }
 
-  status(retry ? 'Reconnecting…' : 'Connecting to ' + c.provider + '…');
+  status(attempt ? 'Reconnecting…' : 'Connecting to ' + c.provider + '…',false,true);
   const video = document.createElement('video');
   video.muted = true;
   video.controls = video.playsInline = video.autoplay = true;
@@ -142,17 +157,17 @@ async function start(retry = false) {
 
   function fail() {
     if (session !== playback) return;
-    if (!retry && !document.hidden) {
-      stop();
+    if (attempt < retries && !document.hidden) {
+      stop(false);
       // Keep cancellation on selection, navigation and tab changes effective
       // during the short delay between attempts.
       const pending = {};
       playback = pending;
       watchLabel(c.videoOnly ? 'Close video' : 'Back to image', 'stop');
-      status('Reconnecting…');
+      status('Reconnecting…',false,true);
       pending.timer = setTimeout(() => {
-        if (playback === pending) start(true);
-      }, 1100);
+        if (playback === pending) start(attempt+1);
+      }, 1100*(attempt+1));
     } else {
       failed.add(c.id);
       streamFailed = true;
@@ -184,9 +199,10 @@ async function start(retry = false) {
   video.addEventListener('error', fail);
   try {
     const native = video.canPlayType('application/vnd.apple.mpegurl');
-    if (!retry || !native) await import('./vendor/hls.light.min.js');
+    const useNative = native && attempt === retries;
+    if (!useNative) await import('./vendor/hls.light.min.js');
     if (session !== playback) return;
-    if ((retry && native) || !window.Hls?.isSupported()) {
+    if (useNative || !window.Hls?.isSupported()) {
       if (!native) return fail();
       video.src = c.stream;
     } else {
@@ -230,5 +246,5 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && playback && !document.pictureInPictureElement) stop();
   if (!document.hidden) refreshPhoto();
 });
-window.addEventListener('pagehide', stop);
+window.addEventListener('pagehide', () => stop());
 setInterval(() => { if (!document.hidden) refreshPhoto(); }, 60000);

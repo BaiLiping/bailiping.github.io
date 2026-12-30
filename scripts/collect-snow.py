@@ -1,4 +1,4 @@
-"""Refresh Traffic Camera's NOAA-21 VIIRS snow data daily from NASA GIBS."""
+"""Refresh Traffic Camera's same-day VIIRS and MODIS snow data from NASA GIBS."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -11,11 +11,12 @@ import sys
 import time
 from urllib.request import Request, urlopen
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 OUTPUT = Path(__file__).resolve().parents[1] / 'tools/traffic-camera/api/snow'
 GIBS = 'https://gibs.earthdata.nasa.gov'
 SNOW = 'VIIRS_NOAA21_NDSI_Snow_Cover'
+LAYERS = (SNOW, 'VIIRS_NOAA20_NDSI_Snow_Cover', 'MODIS_Aqua_NDSI_Snow_Cover')
 # Whole Web Mercator XYZ tiles at the native GIBS Level8 zoom.
 ZOOM, TILE = 8, 256
 LEFT, TOP, COLS, ROWS = 40, 96, 4, 4
@@ -35,8 +36,8 @@ def fetch(url):
             time.sleep(2**attempt)
 
 
-def snow_url(day, x, y):
-    return (f'{GIBS}/wmts/epsg3857/best/{SNOW}/default/{day}/'
+def snow_url(day, x, y, layer=SNOW):
+    return (f'{GIBS}/wmts/epsg3857/best/{layer}/default/{day}/'
             f'GoogleMapsCompatible_Level{ZOOM}/{ZOOM}/{y}/{x}.png')
 
 
@@ -61,13 +62,13 @@ def decode_tile(data):
         return Image.frombytes('L', tile.size, tile.tobytes().translate(lookup))
 
 
-def observation(day, get=fetch):
+def observation(day, get=fetch, layer=SNOW):
     grid = Image.new('L', SIZE, UNKNOWN)
     coords = [(x,y) for x in range(COLS) for y in range(ROWS)]
 
     def tile(xy):
         x,y = xy
-        return decode_tile(get(snow_url(day, LEFT+x, TOP+y)))
+        return decode_tile(get(snow_url(day, LEFT+x, TOP+y, layer)))
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         for (x,y), data in zip(coords, pool.map(tile, coords)):
@@ -80,7 +81,39 @@ def observation(day, get=fetch):
     return out.getvalue(), sum(counts[:101])
 
 
-def collect(output=OUTPUT, today=None, read=observation):
+def daily_observation(day, read=observation):
+    """Only add same-date land readings where the preferred satellite saw nothing."""
+    combined = None
+    sources = []
+    for layer in LAYERS:
+        try:
+            data, _ = read(day, layer=layer)
+            with Image.open(BytesIO(data)) as img:
+                grid = img.copy()
+        except (OSError, ValueError) as exc:
+            print(f'::warning::{day} {layer} unavailable ({exc})', file=sys.stderr)
+            continue
+        if combined is None:
+            combined = grid
+        else:
+            # A zero is observed bare ground. Do not overwrite that or water.
+            missing = combined.point(lambda x: 255 if x == UNKNOWN else 0)
+            clear = grid.point(lambda x: 255 if x <= 100 else 0)
+            mask = ImageChops.multiply(missing, clear)
+            if not mask.getbbox():
+                continue
+            combined.paste(grid, mask=mask)
+        sources.append(layer)
+        if not combined.histogram()[UNKNOWN]:
+            break
+    if combined is None:
+        raise ValueError('No complete satellite grid for this date')
+    out = BytesIO()
+    combined.save(out, format='PNG')
+    return out.getvalue(), sum(combined.histogram()[:101]), sources
+
+
+def collect(output=OUTPUT, today=None, read=daily_observation):
     today = today or datetime.now(timezone.utc).date()
     index = output / 'latest.json'
     previous = json.loads(index.read_text()) if index.exists() else {}
@@ -96,13 +129,19 @@ def collect(output=OUTPUT, today=None, read=observation):
                 and (output / saved['snow']).is_file()):
             continue
         try:
-            mask, observed = read(day)
+            mask, observed, sources = read(day)
         except (ValueError, OSError) as exc:
             warnings.append(f'{day} unavailable ({exc})')
             continue
+        if (saved and (output / saved['snow']).is_file()
+                and observed < saved['observedLandPixels']
+                and not set(saved.get('layers', [SNOW])).issubset(sources)):
+            warnings.append(f'{day} missing a previous source, keeping better coverage')
+            files[saved['snow']] = (output / saved['snow']).read_bytes()
+            continue
         name = f'{day}-{sha256(mask).hexdigest()[:12]}.png'
         files[name] = mask
-        records[day] = {'date': day, 'observedLandPixels': observed, 'snow': name}
+        records[day] = {'date': day, 'observedLandPixels': observed, 'snow': name, 'layers': sources}
         print(f'{day} · {observed:,} observed land pixels', flush=True)
     for notice in warnings:
         print(f'::warning::{notice}',file=sys.stderr)
@@ -116,9 +155,12 @@ def collect(output=OUTPUT, today=None, read=observation):
     days = ordered[:14]
     if latest not in days:
         days.append(latest)
+    for day in days:
+        day.setdefault('layers', [SNOW])
+    layers = [layer for layer in LAYERS if any(layer in day['layers'] for day in days)]
     manifest = {
         'version': 2, 'checked': today.isoformat(), 'latest': latest['date'],
-        'provider': 'NASA GIBS · NOAA-21 VIIRS', 'layers': [SNOW],
+        'provider': 'NASA GIBS · VIIRS and MODIS', 'layers': layers,
         'projection': 'EPSG:3857', 'zoom': ZOOM, 'tileSize': TILE,
         'originTile': [LEFT,TOP], 'size': list(SIZE),
         'codes': {'0': 'no snow detected', '1-100': 'snow detected (scaled NDSI)',

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { cellAt, corners, isSnow, verifyIndex, recentDays, latestClear, isStale, snowEnabled, snowLocation, snowSelection, worldview } from './snow-data.mjs';
+import { cellAt, corners, isSnow, verifyIndex, recentDays, latestClear, isStale, snowEnabled, snowLocation, snowSelection, worldview, observationLayers, sourceLabels } from './snow-data.mjs';
 
 const directory = new URL('./api/snow/',import.meta.url);
 const index = JSON.parse(readFileSync(new URL('latest.json',directory),'utf8'));
@@ -10,7 +10,7 @@ const index = JSON.parse(readFileSync(new URL('latest.json',directory),'utf8'));
 test('published files belong to each observation and match the manifest', () => {
   verifyIndex(index);
   for (const day of index.days) {
-    assert.deepEqual(Object.keys(day).sort(), ['date','observedLandPixels','snow']);
+    assert.deepEqual(Object.keys(day).sort(), ['date','layers','observedLandPixels','snow']);
     const body = readFileSync(new URL(day.snow,directory));
     assert.ok(day.snow.includes(createHash('sha256').update(body).digest('hex').slice(0,12)));
     assert.equal(body.readUInt32BE(0),0x89504e47);
@@ -22,6 +22,16 @@ test('published files belong to each observation and match the manifest', () => 
   assert.throws(()=>verifyIndex({...index, days:[]}));
   assert.throws(()=>verifyIndex({...index, zoom:9}));
   assert.throws(()=>verifyIndex({...index, layers:[...index.layers,'other']}));
+});
+
+test('daily source labels and Worldview links follow the sensors used on that date', () => {
+  const layers=['VIIRS_NOAA21_NDSI_Snow_Cover','VIIRS_NOAA20_NDSI_Snow_Cover','MODIS_Aqua_NDSI_Snow_Cover'];
+  assert.deepEqual(observationLayers({}),[layers[0]]);
+  assert.deepEqual(sourceLabels([{layers}]), {sensors:'NOAA-21 · NOAA-20 · Aqua',instruments:'VIIRS / MODIS'});
+  assert.deepEqual(sourceLabels([{layers:[layers[2]]}]),{sensors:'Aqua',instruments:'MODIS'});
+  assert.equal(new URL(worldview('2026-12-29',layers)).searchParams.get('l'),layers.join(','));
+  const invalid = {...index.days[0], layers:['Unknown']};
+  assert.throws(()=>verifyIndex({...index,days:[invalid]}));
 });
 
 test('each pixel takes its latest clear observation, including snow that melted', () => {

@@ -76,8 +76,8 @@ test('each public view has a unique camera link and a matching Google Maps point
       assert.equal(c.stream,undefined);
     } else if (c.district) {
       assert.match(c.district,/^d(3|4|9|10)$/);
-      assert.equal(c.url,c.photo);
-      assert.equal(new URL(c.url).pathname, '/data/'+c.district+'/cctv/image/'+c.id+'/'+c.id+'.jpg');
+      assert.equal(new URL(c.url).pathname, '/vm/loc/'+c.district+'/'+c.id+'.htm');
+      assert.equal(new URL(c.photo).pathname, '/data/'+c.district+'/cctv/image/'+c.id+'/'+c.id+'.jpg');
     } else {
       assert.ok(c.stream || c.embed);
       assert.ok(c.url.endsWith('/' + c.id + (c.embed ? '.html' : '.htm')));
@@ -112,6 +112,17 @@ test('road, region and pass searches include cameras on both sides of Tahoe', ()
   assert.ok(results('all','US-395 Gardnerville').length >= 2);
   assert.equal(results('rno','Plumb')[0].id,'7780');
   assert.deepEqual(results('all','Forni').map(c => c.id), ['fornied50wb1','fornied50wb2']);
+});
+
+test('California can narrow to cameras with a video source without changing existing links', () => {
+  const all=results('ca'), video=results('ca-video');
+  assert.deepEqual(video,all.filter(c=>c.stream || c.embed));
+  assert.ok(video.length>0 && video.length<all.length);
+  assert.ok(video.some(c=>c.id==='hwy80atdonnersummit'));
+  assert.equal(results('ca-video','Twin Cities').length,0);
+  assert.ok(all.some(c=>c.id==='hwy5attwincities'));
+  assert.equal(cameraHash('ca-video',video[0]),'#ca-video');
+  assert.equal(cameraHash('ca',all[0]),'#ca');
 });
 
 test('the Gardnerville mountain view is easy to find and keeps its NDOT link', () => {

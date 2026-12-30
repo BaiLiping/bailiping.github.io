@@ -2,9 +2,11 @@
   "version": 2,
   "checked": "2026-12-30",
   "latest": "2026-12-29",
-  "provider": "NASA GIBS · NOAA-21 VIIRS",
+  "provider": "NASA GIBS · VIIRS and MODIS",
   "layers": [
-    "VIIRS_NOAA21_NDSI_Snow_Cover"
+    "VIIRS_NOAA21_NDSI_Snow_Cover",
+    "VIIRS_NOAA20_NDSI_Snow_Cover",
+    "MODIS_Aqua_NDSI_Snow_Cover"
   ],
   "projection": "EPSG:3857",
   "zoom": 8,
@@ -26,48 +28,77 @@
   "days": [
     {
       "date": "2026-12-29",
-      "observedLandPixels": 3039,
-      "snow": "2026-12-29-ab5cd29b7a38.png"
+      "observedLandPixels": 76795,
+      "snow": "2026-12-29-cf14c837b1ad.png",
+      "layers": [
+        "VIIRS_NOAA21_NDSI_Snow_Cover",
+        "VIIRS_NOAA20_NDSI_Snow_Cover",
+        "MODIS_Aqua_NDSI_Snow_Cover"
+      ]
     },
     {
       "date": "2026-12-28",
       "observedLandPixels": 119794,
-      "snow": "2026-12-28-1bf1cc1af39d.png"
+      "snow": "2026-12-28-1bf1cc1af39d.png",
+      "layers": [
+        "VIIRS_NOAA21_NDSI_Snow_Cover"
+      ]
     },
     {
       "date": "2026-12-27",
       "observedLandPixels": 401244,
-      "snow": "2026-12-27-332f432e15eb.png"
+      "snow": "2026-12-27-332f432e15eb.png",
+      "layers": [
+        "VIIRS_NOAA21_NDSI_Snow_Cover"
+      ]
     },
     {
       "date": "2026-12-26",
       "observedLandPixels": 34355,
-      "snow": "2026-12-26-9ab36ad88bc5.png"
+      "snow": "2026-12-26-9ab36ad88bc5.png",
+      "layers": [
+        "VIIRS_NOAA21_NDSI_Snow_Cover"
+      ]
     },
     {
       "date": "2026-12-25",
       "observedLandPixels": 550587,
-      "snow": "2026-12-25-3e989c826ef4.png"
+      "snow": "2026-12-25-3e989c826ef4.png",
+      "layers": [
+        "VIIRS_NOAA21_NDSI_Snow_Cover"
+      ]
     },
     {
       "date": "2026-12-24",
       "observedLandPixels": 33016,
-      "snow": "2026-12-24-e9b069625f5c.png"
+      "snow": "2026-12-24-e9b069625f5c.png",
+      "layers": [
+        "VIIRS_NOAA21_NDSI_Snow_Cover"
+      ]
     },
     {
       "date": "2026-12-23",
       "observedLandPixels": 648802,
-      "snow": "2026-12-23-939809970cf2.png"
+      "snow": "2026-12-23-939809970cf2.png",
+      "layers": [
+        "VIIRS_NOAA21_NDSI_Snow_Cover"
+      ]
     },
     {
       "date": "2026-12-22",
       "observedLandPixels": 748003,
-      "snow": "2026-12-22-c5f93776f3f5.png"
+      "snow": "2026-12-22-c5f93776f3f5.png",
+      "layers": [
+        "VIIRS_NOAA21_NDSI_Snow_Cover"
+      ]
     },
     {
       "date": "2026-12-21",
       "observedLandPixels": 467996,
-      "snow": "2026-12-21-a431cf86e87e.png"
+      "snow": "2026-12-21-a431cf86e87e.png",
+      "layers": [
+        "VIIRS_NOAA21_NDSI_Snow_Cover"
+      ]
     }
   ]
 }
