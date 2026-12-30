@@ -28,8 +28,8 @@
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
-  <link rel="stylesheet" href="./traffic.css?v=24">
-  <script type="module" src="./traffic.mjs?v=25"></script>
+  <link rel="stylesheet" href="./traffic.css?v=26">
+  <script type="module" src="./traffic.mjs?v=26"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -173,6 +173,8 @@
             <button data-route="scenic" aria-pressed="false" hidden>Scenic webcams</button>
             <button data-route="ca" aria-pressed="false" hidden>All views</button>
             <button data-route="ca-video" aria-pressed="false" hidden>With video</button>
+            <button data-route="sf" aria-pressed="false" hidden>Reno route</button>
+            <button data-route="sf-video" aria-pressed="false" hidden>SF Bay video</button>
           </div>
         </div>
         <section id="ski-panel" aria-label="Heavenly ski map" hidden>
@@ -291,7 +293,7 @@
       <div class="panel">
         <section id="detail" aria-label="Selected camera" hidden>
           <div class="media">
-            <a id="photo" aria-label="Open full camera image"><img id="preview" alt=""></a>
+            <a id="photo" aria-label="Open camera page"><img id="preview" alt=""></a>
             <div id="player"></div>
             <div id="media-message" role="status" hidden></div>
           </div>
@@ -304,6 +306,7 @@
             <p><span id="road"></span> · <a id="source"></a> · <span id="camera-height" title="Approximate ground elevation"></span></p>
             <div id="camera-note" hidden>
               <span id="frame-info"></span>
+              <a id="near-video" hidden></a>
               <a id="carson-presets" href="https://carsoncitycam.com/#presets-grid" hidden>Heavenly snapshots &amp; timelapse ↗</a>
               <span id="alert-credit" hidden>Nevada Seismological Laboratory, UNR · <a href="https://www.alertwest.org/crediting-and-branding">ALERTWest's Situational Awareness Platform</a></span>
             </div>
@@ -319,11 +322,11 @@
         </div>
         <div id="locations" role="group" aria-label="More cameras"></div>
         <template id="row">
-          <button class="camera-row">
+          <a class="camera-row">
             <span class="thumb"><img alt="" decoding="async"></span>
             <span class="caption"><strong></strong><small></small></span>
             <svg aria-hidden="true"><use href="#chevron"/></svg>
-          </button>
+          </a>
         </template>
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { catalog, nearby } from './catalog.mjs?v=24';
+import { catalog, milesBetween, nearby, results } from './catalog.mjs?v=26';
 import { suggestCamera, unavailablePhoto } from './caltrans.mjs';
 import { isPanorama, loadPhoto } from './photos.mjs?v=24';
 
@@ -8,6 +8,8 @@ const player = document.querySelector('#player');
 const message = document.querySelector('#media-message');
 const watch = document.querySelector('#watch');
 const frameInfo = document.querySelector('#frame-info');
+const nearVideo = document.querySelector('#near-video');
+const bayVideos = results('sf-video');
 const failed = new Set();
 let current, playback, previewFailed = false, streamFailed = false;
 
@@ -54,8 +56,7 @@ function showImage() {
     const canPlay = current.stream || current.embed;
     const external = isPanorama(current) ? 'Open 360°' : current.alertId ? 'Open viewer' :
       ['Palisades Tahoe','HDOnTap'].includes(current.provider) ? 'Watch on site' :
-      current.district && !previewFailed ? 'Open image' : 'Camera page';
-    if (current.district) watch.href = previewFailed ? current.url : current.photo;
+      current.district ? 'Open Caltrans' : 'Camera page';
     watchLabel(canPlay ? 'Watch live' : external, canPlay ? 'play' : 'out');
     if (!canPlay && !current.district && !current.preview && !current.alertId) status('No live video listed by ' + current.provider + '.', true);
     else status(previewFailed ? (current.provider==='Caltrans' ? 'Caltrans image unavailable.' : 'Preview unavailable.') : '', previewFailed);
@@ -83,20 +84,34 @@ export function refreshPhoto() {
   loadPhoto(preview,current);
 }
 
-export function showCamera(c) {
+export function showCamera(c, scope) {
   current = c;
   streamFailed = previewFailed = false;
   stop();
   if (!c) return;
   photo.classList.toggle('poster', Boolean(c.poster));
   photo.classList.toggle('video-only', Boolean(c.videoOnly));
-  photo.href = isPanorama(c) || c.videoOnly || c.alertId ? c.url : c.photo;
-  photo.setAttribute('aria-label',c.videoOnly ? 'Play live camera' : isPanorama(c) ? 'Open panorama' : 'Open full camera image');
+  // A preview is always a link to the camera or its player, never a static file.
+  photo.href = watch.href = c.url;
+  photo.setAttribute('aria-label',c.stream || c.embed ? 'Play live camera' :
+    isPanorama(c) ? 'Open panorama' : 'Open '+c.provider+' camera page');
   photo.parentElement.classList.toggle('wildfire',Boolean(c.alertId));
-  document.querySelector('#camera-note').hidden = !c.groups.includes('scenic');
+  // A working still can be all Caltrans offers, especially on the Bay Bridge.
+  const alternative = c.district==='d4' && nearby(c,failed,bayVideos,6);
+  nearVideo.hidden = !alternative;
+  if (alternative) {
+    const miles = milesBetween(c,alternative);
+    const distance = miles<.1 ? 'under 0.1 mi' : '≈ '+miles.toFixed(1)+' mi';
+    const group = alternative.groups.includes(scope) ? scope : scope==='all' ? 'camera' : 'sf-video';
+    nearVideo.href = '#'+group+'/'+alternative.id;
+    nearVideo.textContent = 'Nearby video · '+alternative.road+' · '+alternative.name+' · '+distance;
+    nearVideo.title = 'Open a separate camera. Approximate straight-line distance.';
+  }
+  document.querySelector('#camera-note').hidden = !alternative && !c.groups.includes('scenic') && c.id!=='baybridge';
   document.querySelector('#alert-credit').hidden = !c.alertId;
   document.querySelector('#carson-presets').hidden = c.id!=='carsoncitycam';
   frameInfo.textContent = c.id==='carsoncitycam' ? 'Approximate downtown pin.' :
+    c.id==='baybridge' ? 'Approximate pin on the San Francisco approach.' :
     c.provider==='HDOnTap' ? 'Runway preview. Watch the rotating live camera on HDOnTap.' : '';
   preview.hidden = Boolean(c.videoOnly);
   preview.alt = c.road + ' at ' + c.name;
@@ -106,24 +121,17 @@ export function showCamera(c) {
   preview.classList.remove('narrow');
   preview.onload = () => {
     if (c.provider === 'Caltrans' && unavailablePhoto(preview)) return preview.onerror();
-    if (c.alertId) {
-      photo.href = preview.currentSrc;
-      frameInfo.textContent = preview.dataset.frameInfo;
-    }
+    if (c.alertId) frameInfo.textContent = preview.dataset.frameInfo;
     preview.classList.toggle('narrow', preview.naturalWidth / preview.naturalHeight < 1.55);
     previewFailed = false;
     if (player.classList.contains('connecting')) message.classList.add('notice');
     showImage();
   };
   preview.onerror = () => {
-    if (c.alertId) {
-      photo.href = c.url;
-      frameInfo.textContent = '';
-    }
+    if (c.alertId) frameInfo.textContent = '';
     previewFailed = true;
     showImage();
   };
-  watch.href = c.district ? c.photo : c.url;
   refreshPhoto();
 }
 
@@ -229,7 +237,8 @@ async function start(attempt = 0) {
 }
 
 photo.addEventListener('click', event => {
-  if (!current?.videoOnly || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if ((!current?.stream && !current?.embed) ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   watch.click();
 });

@@ -1,8 +1,8 @@
-import { cameras } from './cameras.mjs?v=24';
-import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=17';
+import { cameras } from './cameras.mjs?v=26';
+import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=26';
 import { resorts, resortCameras, resortOf } from './resorts.mjs';
 
-export const filters = ['all', 'valley', 'scenic', 'rno', 'truckee', 'tahoe', 'ca', 'ca-video', ...Object.keys(resorts), ...Object.keys(driveOrder)];
+export const filters = ['all', 'valley', 'scenic', 'rno', 'truckee', 'tahoe', 'ca', 'ca-video', 'sf-video', ...Object.keys(resorts), ...Object.keys(driveOrder)];
 
 function links(camera) {
   const { id, query, embed, stream, preview } = camera;
@@ -57,6 +57,8 @@ export const catalog = [...cameras, ...highwayCameras, ...resortCameras].map(c =
     c.groups.includes('palisades') ? 'Palisades Tahoe' :
     c.id === '7826' ? 'Daggett Pass Kingsbury summit' : '';
   const terms = [c.road, c.name, c.area, c.query, source.provider, extra,
+    c.groups.includes('sf-video') ? 'SF Bay video' : '',
+    c.id==='baybridge' || c.id.startsWith('tvd') && c.road==='I-80' ? 'Bay Bridge SFOBB' : '',
     c.groups.includes('scenic') ? 'scenic webcams' : '',
     c.groups.includes('ca') ? c.road.replace(/^SR-/, 'CA') : '',
     c.groups.includes('ca') ? 'California CA' : 'Nevada NV', airport ? 'RNO' : ''].join(' ');
@@ -95,15 +97,19 @@ export function results(filter, text = '', toReno = false) {
   return matches;
 }
 
+export function milesBetween(a,b) {
+  const scale = Math.cos(a.lat * Math.PI / 180);
+  return 69 * Math.hypot(b.lat-a.lat,scale*(b.lng-a.lng));
+}
+
 // A nearby view is an explicit choice, never substituted for the selected site.
-export function nearby(camera, skipped = new Set()) {
-  const scale = Math.cos(camera.lat * Math.PI / 180);
+export function nearby(camera, skipped = new Set(), candidates = catalog, radius = 18) {
   let nearest, best = Infinity;
-  for (const other of catalog) {
+  for (const other of candidates) {
     if (other.id === camera.id || skipped.has(other.id) || !(other.stream || other.embed)) continue;
-    const miles = 69 * Math.hypot(other.lat-camera.lat, scale*(other.lng-camera.lng));
+    const miles = milesBetween(camera,other);
     const score = miles + (other.road === camera.road ? 0 : 1.5);
-    if (miles <= 18 && score < best) {
+    if (miles <= radius && score < best) {
       nearest = other;
       best = score;
     }

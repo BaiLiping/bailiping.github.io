@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cameraHash, catalog, filters, groupPoints, nearby, results} from './catalog.mjs';
+import {cameraHash, catalog, filters, groupPoints, milesBetween, nearby, results} from './catalog.mjs';
 
 test('each public view has a unique camera link and a matching Google Maps point', () => {
   assert.equal(new Set(catalog.map(c => c.id)).size, catalog.length);
@@ -12,6 +12,8 @@ test('each public view has a unique camera link and a matching Google Maps point
     assert.ok(Object.keys(c).every(key => fields.includes(key)));
     assert.ok(c.lat > 37 && c.lat < 40 && c.lng > -123 && c.lng < -119);
     assert.ok(c.name && c.road && c.area);
+    assert.notEqual(c.url,c.photo,c.id);
+    assert.doesNotMatch(new URL(c.url).pathname,/\.(jpe?g|png|gif|webp|m3u8)$/i,c.id);
     const google = new URL(c.google);
     assert.equal(google.origin, 'https://www.google.com');
     assert.equal(google.searchParams.get('query'), [c.lat,c.lng].join(','));
@@ -29,6 +31,12 @@ test('each public view has a unique camera link and a matching Google Maps point
       assert.equal(new URL(c.url).searchParams.get('currentFirecam'),
         c.alertId==='18268' ? 'nv-genoa-peak-1' : 'nv-minden-1');
       assert.equal(c.photo,undefined);
+    } else if (c.id==='baybridge') {
+      const video = new URL(c.url).searchParams.get('v');
+      assert.equal(c.provider,'ABC7 Bay Area');
+      assert.equal(new URL(c.embed).hostname,'www.youtube.com');
+      assert.equal(new URL(c.embed).pathname,'/embed/'+video);
+      assert.equal(new URL(c.preview).pathname,'/vi/'+video+'/maxresdefault_live.jpg');
     } else if (c.id==='carsoncitycam') {
       assert.equal(c.url,'https://carsoncitycam.com/#presets-grid');
       assert.equal(new URL(c.embed).hostname,'www.youtube.com');
@@ -123,6 +131,27 @@ test('California can narrow to cameras with a video source without changing exis
   assert.ok(all.some(c=>c.id==='hwy5attwincities'));
   assert.equal(cameraHash('ca-video',video[0]),'#ca-video');
   assert.equal(cameraHash('ca',all[0]),'#ca');
+});
+
+test('SF Bay video includes the bridge and keeps local streets off Reno driving routes', () => {
+  const videos = results('sf-video');
+  assert.equal(videos[0].id,'baybridge');
+  assert.deepEqual(results('all','SF Bay video'),videos);
+  assert.ok(videos.every(c=>c.groups.includes('ca') && (c.stream || c.embed)));
+  assert.ok(videos.filter(c=>c.area==='San Francisco').length>=15);
+  for (const id of ['sf50','sf80','sf88']) {
+    const drive = results(id);
+    assert.ok(drive.includes(videos[0]));
+    assert.ok(!drive.some(c=>c.id==='tv314i280atindianast'));
+    assert.equal(drive.at(-1).id,'tv304i80us101');
+  }
+  const still = catalog.find(c=>c.id==='tvd04i80attowerw2xupperdeck');
+  assert.equal(still.stream,undefined);
+  const alternate = nearby(still,new Set(),videos,6);
+  assert.equal(alternate.id,'baybridge');
+  assert.ok(milesBetween(still,alternate)<.3);
+  assert.notEqual(nearby(still,new Set(['baybridge']),videos,6)?.id,'baybridge');
+  assert.equal(nearby(still,new Set(),videos,.01),undefined);
 });
 
 test('the Gardnerville mountain view is easy to find and keeps its NDOT link', () => {
