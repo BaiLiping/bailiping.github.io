@@ -1,4 +1,4 @@
-"""Refresh Traffic Camera's same-day VIIRS and MODIS snow data from NASA GIBS."""
+"""Check NASA GIBS for newly available daily VIIRS and MODIS snow observations."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -25,6 +25,10 @@ WATER, UNKNOWN = 237, 255
 USER_AGENT = 'TrafficCamera/1.0 (+https://bailiping.com/tools/traffic-camera/)'
 
 
+class AwaitingData(ValueError):
+    """GIBS lists this date, but has not populated its regional tiles yet."""
+
+
 def fetch(url):
     for attempt in range(3):
         try:
@@ -49,6 +53,10 @@ def decode_tile(data):
             raise ValueError('Unexpected NASA snow tile format')
         palette = tile.getpalette()
         alpha = tile.info.get('transparency')
+        # A not-yet-published tile can return HTTP 200 and a transparent black
+        # palette. Its all-zero pixels must never be treated as bare ground.
+        if alpha == 0 and tile.getextrema() == (0, 0) and not any(palette or []):
+            raise AwaitingData('Empty GIBS tile')
         if not isinstance(alpha, bytes) or len(alpha) < 101 or len(palette or []) != 768:
             raise ValueError('Missing snow observations or palette')
         colors = [tuple(palette[i:i+3]) for i in range(0, len(palette), 3)]
@@ -70,6 +78,10 @@ def observation(day, get=fetch, layer=SNOW):
         x,y = xy
         return decode_tile(get(snow_url(day, LEFT+x, TOP+y, layer)))
 
+    # Check the tile containing Tahoe before requesting the other 15.
+    probe = (2,1)
+    grid.paste(tile(probe), (TILE*probe[0],TILE*probe[1]))
+    coords.remove(probe)
     with ThreadPoolExecutor(max_workers=3) as pool:
         for (x,y), data in zip(coords, pool.map(tile, coords)):
             grid.paste(data, (TILE*x,TILE*y))
@@ -85,11 +97,15 @@ def daily_observation(day, read=observation):
     """Only add same-date land readings where the preferred satellite saw nothing."""
     combined = None
     sources = []
+    waiting = 0
     for layer in LAYERS:
         try:
             data, _ = read(day, layer=layer)
             with Image.open(BytesIO(data)) as img:
                 grid = img.copy()
+        except AwaitingData:
+            waiting += 1
+            continue
         except (OSError, ValueError) as exc:
             print(f'::warning::{day} {layer} unavailable ({exc})', file=sys.stderr)
             continue
@@ -106,6 +122,8 @@ def daily_observation(day, read=observation):
         sources.append(layer)
         if not combined.histogram()[UNKNOWN]:
             break
+    if waiting == len(LAYERS):
+        raise AwaitingData('Waiting for regional observations')
     if combined is None:
         raise ValueError('No complete satellite grid for this date')
     out = BytesIO()
@@ -113,31 +131,33 @@ def daily_observation(day, read=observation):
     return out.getvalue(), sum(combined.histogram()[:101]), sources
 
 
-def collect(output=OUTPUT, today=None, read=daily_observation):
+def collect(output=OUTPUT, today=None, read=daily_observation, refresh_week=False):
     today = today or datetime.now(timezone.utc).date()
     index = output / 'latest.json'
     previous = json.loads(index.read_text()) if index.exists() else {}
     records = {entry['date']: entry for entry in previous.get('days', [])}
     files = {}
     warnings = []
-    for offset in range(1,8):
+    for offset in range(8):
+        if offset == 7 and records.get(today.isoformat(), {}).get('observedLandPixels', 0) > 0:
+            break
         day = (today - timedelta(days=offset)).isoformat()
-        # Always request the newest complete UTC day, including on manual reruns.
-        # Backfill gaps in the seven-day view without refetching good older grids.
+        # Revisit both sides of UTC midnight as late passes arrive. Backfill
+        # missing days, or recheck the full rolling window on a manual run.
         saved = records.get(day)
-        if (offset > 1 and saved and saved['observedLandPixels'] > 0
+        if (not refresh_week and offset > 1 and saved and saved['observedLandPixels'] > 0
                 and (output / saved['snow']).is_file()):
             continue
         try:
             mask, observed, sources = read(day)
+        except AwaitingData:
+            print(f'{day} · waiting for NASA coverage', flush=True)
+            continue
         except (ValueError, OSError) as exc:
             warnings.append(f'{day} unavailable ({exc})')
             continue
-        if (saved and (output / saved['snow']).is_file()
-                and observed < saved['observedLandPixels']
-                and not set(saved.get('layers', [SNOW])).issubset(sources)):
-            warnings.append(f'{day} missing a previous source, keeping better coverage')
-            files[saved['snow']] = (output / saved['snow']).read_bytes()
+        if saved and (output / saved['snow']).is_file() and observed < saved['observedLandPixels']:
+            print(f'{day} · fewer readings, keeping better coverage')
             continue
         name = f'{day}-{sha256(mask).hexdigest()[:12]}.png'
         files[name] = mask
@@ -146,6 +166,9 @@ def collect(output=OUTPUT, today=None, read=daily_observation):
     for notice in warnings:
         print(f'::warning::{notice}',file=sys.stderr)
     if not files:
+        if previous and not warnings and all((output / r['snow']).is_file() for r in records.values()):
+            print('No new observations yet. Keeping the published snow data.')
+            return previous
         raise RuntimeError('No complete NASA images. Kept the published snow API.')
     ordered = [records[k] for k in sorted(records, reverse=True)]
     latest = next((r for r in ordered if r['observedLandPixels'] > 0),None)
@@ -198,4 +221,4 @@ def verify_live(output=OUTPUT, get=fetch):
 if __name__ == '__main__':
     if sys.argv[1:] == ['--verify-live']:
         sys.exit(0 if verify_live() else 1)
-    collect()
+    collect(refresh_week='--refresh-week' in sys.argv[1:])

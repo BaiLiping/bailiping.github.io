@@ -2,8 +2,7 @@ name: Refresh Tahoe satellite snow
 
 on:
   schedule:
-    - cron: '17 7 * * *'
-      timezone: America/Los_Angeles
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -37,12 +36,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - name: Fetch the last complete UTC day from NASA GIBS and fill recent gaps
+      - name: Check NASA GIBS for new observations and fill recent gaps
         run: |
           set -euo pipefail
           python -m pip install 'Pillow==12.2.0'
           python -m unittest discover -s tests -p test_traffic_snow.py
-          python scripts/collect-snow.py | tee -a "$GITHUB_STEP_SUMMARY"
+          python scripts/collect-snow.py ${{ github.event_name == 'workflow_dispatch' && '--refresh-week' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
           node --test tools/traffic-camera/snow.test.mjs
       - name: Publish only validated snow data
         run: |
@@ -72,7 +71,7 @@ jobs:
           builds="repos/$GITHUB_REPOSITORY/pages/builds"
           for attempt in {1..30}; do
             if python scripts/collect-snow.py --verify-live; then
-              echo 'Verified [snow data](https://bailiping.com/tools/traffic-camera/api/snow/latest.json) on the [3D map](https://bailiping.com/tools/traffic-camera/?snow=latest).' >> "$GITHUB_STEP_SUMMARY"
+              echo 'Verified [snow data](https://bailiping.com/tools/traffic-camera/api/snow/latest.json) on the [3D map](https://bailiping.com/tools/traffic-camera/).' >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             # Branch-based Pages does not automatically build GITHUB_TOKEN pushes.

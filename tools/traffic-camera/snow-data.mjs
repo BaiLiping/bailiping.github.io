@@ -27,7 +27,7 @@ export function verifyIndex(index) {
       !index.days.some(d => d.date === index.latest && d.observedLandPixels > 0) ||
       !validDay(index.checked)) throw new Error('Unrecognized snow coverage');
   for (const [i,item] of index.days.entries()) {
-    if (!validDay(item.date) || item.date >= index.checked || (i && item.date >= index.days[i-1].date) ||
+    if (!validDay(item.date) || item.date > index.checked || (i && item.date >= index.days[i-1].date) ||
         !validLayers(observationLayers(item)) || observationLayers(item).some(layer=>!index.layers.includes(layer)) ||
         !item.snow.startsWith(item.date) || !/^\d{4}-\d\d-\d\d-[0-9a-f]{12}\.png$/.test(item.snow))
       throw new Error('Invalid snow observation');
@@ -40,7 +40,7 @@ export function recentDays(index) {
   return index.days.filter(d => d.date <= index.latest && end - Date.parse(d.date) < 7*DAY);
 }
 
-// Before the daily check, the last published observation can be two UTC dates old.
+// A recent check can still have old observations when conditions obscure the ground.
 export const isStale = (index, now = Date.now()) => now - Date.parse(index.latest) >= 3*DAY;
 
 // Coordinates of the four OUTER corners, in MapLibre image-source order.
@@ -86,11 +86,11 @@ export function snowEnabled(url) {
   return url.searchParams.get('snow') !== 'off';
 }
 
-// Plain camera and route links follow the latest usable daily observation.
+// Plain camera and route links use seven days. Explicit daily links stay daily.
 export function snowSelection(requested, index) {
   const pinned = index.days.some(day => day.date === requested);
   return {
-    mode: requested === 'week' ? 'week' : 'day',
+    mode: pinned || requested === 'latest' ? 'day' : 'week',
     date: pinned ? requested : index.latest,
     expired: Boolean(requested && !pinned && !['week', 'latest', 'off'].includes(requested)),
   };
@@ -98,8 +98,8 @@ export function snowSelection(requested, index) {
 
 export function snowLocation(href, mode, date) {
   const next = new URL(href);
-  if (mode === 'day' && !date) next.searchParams.delete('snow');
-  else next.searchParams.set('snow', mode === 'day' ? date : mode);
+  if (mode === 'week') next.searchParams.delete('snow');
+  else next.searchParams.set('snow', mode === 'day' ? date || 'latest' : mode);
   next.searchParams.delete('snowView');
   return next.href;
 }

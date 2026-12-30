@@ -1,6 +1,6 @@
 import { WATER, cellAt, corners, isSnow, isStale, latestClear,
   observationLayers, recentDays, snowEnabled, snowLocation, snowSelection,
-  sourceLabels, verifyIndex, worldview } from './snow-data.mjs?v=24';
+  sourceLabels, verifyIndex, worldview } from './snow-data.mjs?v=25';
 
 const api = new URL('./api/snow/', import.meta.url);
 const $ = selector => document.querySelector(selector);
@@ -109,7 +109,11 @@ export function setupSnow(map, getCamera) {
     message.textContent = 'Loading observations…';
     try {
       if (!rendererReady) return;
-      if (week && !composite) composite = latestClear(await Promise.all(days.map(getGrid)));
+      if (week && !composite) {
+        const grids = await Promise.all(days.map(getGrid));
+        if (sequence !== task) return;
+        composite = latestClear(grids);
+      }
       const data = week ? composite : {values:await getGrid(record)};
       if (sequence !== task) return;
       frame = {...data,days};
@@ -155,17 +159,17 @@ export function setupSnow(map, getCamera) {
     const days = recentDays(index);
     $('#snow-range').textContent = days.length === 1 ? full(days[0].date) :
       short(days.at(-1).date)+' – '+full(days[0].date);
-    warning = (selection.expired ? 'Requested date unavailable. Showing latest. ' : '') +
+    warning = (selection.expired ? 'Requested date unavailable. Showing 7-day snow. ' : '') +
       (isStale(index) ? 'Snow data may be outdated. Last observation '+full(index.latest)+'.' : '');
     $('#snow-warning').textContent = warning;
     $('#snow-options').hidden = false;
   }
 
-  // Long-lived map tabs should pick up the daily publication. Preserve explicit
-  // dates, and keep the last rendered layer if the index cannot be reached.
-  const hour = 3600000;
+  // Check only the small index between publications. Preserve explicit dates
+  // and keep the rendered layer if the index cannot be reached.
+  const interval = 10*60000;
   async function refresh() {
-    if (!index || document.hidden || panel.hidden || Date.now()-lastCheck < 55*60000) return;
+    if (!index || document.hidden || panel.hidden || Date.now()-lastCheck < interval-30000) return;
     const task = sequence;
     lastCheck = Date.now();
     try {
@@ -179,7 +183,7 @@ export function setupSnow(map, getCamera) {
       if (sequence === task) $('#snow-warning').textContent = 'Refresh failed. Showing the previous observations.';
     }
   }
-  const timer = setInterval(refresh,hour);
+  const timer = setInterval(refresh,interval);
   document.addEventListener('visibilitychange',refresh);
 
   async function enable() {

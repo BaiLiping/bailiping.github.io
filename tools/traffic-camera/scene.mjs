@@ -1,5 +1,5 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
-import { setupSnow } from './snow.mjs?v=24';
+import { setupSnow } from './snow.mjs?v=25';
 import { peakControls } from './peaks.mjs';
 import { sceneStyle, emptyLine } from './scene-style.mjs?v=24';
 import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=24';

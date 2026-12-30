@@ -87,7 +87,38 @@ class SnowTests(unittest.TestCase):
             self.assertEqual(grid.getpixel((256*(i%4),256*(i//4))),i)
         self.assertEqual(count,1024*1024)
 
-    def test_daily_run_fetches_yesterday_and_backfills_gaps_after_a_missed_run(self):
+    def test_unpublished_layer_stops_after_one_probe_without_creating_bare_ground(self):
+        tile = Image.new('P', (256,256), 0)
+        tile.putpalette(bytes(768))
+        empty = encode(tile, 'PNG', transparency=0)
+        requested = []
+        def get(url):
+            requested.append(url)
+            return empty
+        with self.assertRaises(snow.AwaitingData):
+            snow.daily_observation('2026-12-30', lambda day, layer:snow.observation(day,get,layer))
+        self.assertEqual(requested, [snow.snow_url('2026-12-30',42,97,layer) for layer in snow.LAYERS])
+
+    def test_today_is_published_when_ready_and_a_repeat_has_no_diff(self):
+        today = date(2026,12,30)
+        def delayed(day):
+            if day == today.isoformat():
+                raise snow.AwaitingData()
+            return example(day)
+        with TemporaryDirectory() as tmp, redirect_stdout(StringIO()):
+            target = Path(tmp)
+            first = snow.collect(target,today,delayed)
+            self.assertEqual(first['latest'],'2026-12-29')
+            self.assertEqual(len(first['days']),7)
+            current = snow.collect(target,today,example)
+            self.assertEqual(current['latest'],today.isoformat())
+            self.assertEqual(current['latest'],current['checked'])
+            before = {p.name:p.read_bytes() for p in target.iterdir()}
+            self.assertEqual(snow.collect(target,today,example),current)
+            self.assertEqual(snow.collect(target,today,delayed),current)
+            self.assertEqual(before,{p.name:p.read_bytes() for p in target.iterdir()})
+
+    def test_hourly_run_rechecks_today_and_yesterday_and_fills_gaps(self):
         requests = []
 
         def capture(day):
@@ -98,16 +129,19 @@ class SnowTests(unittest.TestCase):
             target = Path(tmp)
             snow.collect(target, date(2026, 12, 28), example)
             daily = snow.collect(target, date(2026, 12, 29), capture)
-            self.assertEqual(requests, ['2026-12-28'])
+            self.assertEqual(requests, ['2026-12-29', '2026-12-28'])
             self.assertEqual(daily['checked'], '2026-12-29')
-            self.assertEqual(daily['latest'], '2026-12-28')
+            self.assertEqual(daily['latest'], '2026-12-29')
             self.assertEqual(len(daily['days']), 8)
 
             requests.clear()
             (target / daily['days'][1]['snow']).unlink()
             resumed = snow.collect(target, date(2026, 12, 31), capture)
-            self.assertEqual(requests, ['2026-12-30', '2026-12-29', '2026-12-27'])
+            self.assertEqual(requests, ['2026-12-31', '2026-12-30', '2026-12-28'])
             self.assertTrue(all((target / d['snow']).is_file() for d in resumed['days']))
+            requests.clear()
+            snow.collect(target,date(2026,12,31),capture,refresh_week=True)
+            self.assertEqual(requests,[f'2026-12-{day}' for day in range(31,24,-1)])
 
     def test_outage_and_missing_days_preserve_previous_observations(self):
         def offline(_):
@@ -116,7 +150,7 @@ class SnowTests(unittest.TestCase):
         with TemporaryDirectory() as tmp, redirect_stdout(StringIO()), redirect_stderr(StringIO()):
             target = Path(tmp)
             first = snow.collect(target,date(2026,12,28),example)
-            self.assertEqual(first['latest'],'2026-12-27')
+            self.assertEqual(first['latest'],'2026-12-28')
             self.assertEqual(first['layers'],[snow.SNOW])
             self.assertNotIn('250', first['codes'])
             self.assertEqual(set(first['days'][0]),{'date','observedLandPixels','snow','layers'})
@@ -139,7 +173,7 @@ class SnowTests(unittest.TestCase):
             snow.collect(target,date(2027,1,4),example)
             manifest = snow.collect(target,date(2027,1,11),lambda d:(d.encode(),0,[snow.SNOW]))
             self.assertEqual(len(manifest['days']),14)
-            self.assertEqual(manifest['latest'],'2027-01-03')
+            self.assertEqual(manifest['latest'],'2027-01-04')
             self.assertEqual(len(list(target.glob('*.png'))),14)
 
 
