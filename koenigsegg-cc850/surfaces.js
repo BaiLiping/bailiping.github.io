@@ -98,7 +98,9 @@ export function finishSurfaces(model, length, paintGain, windowGain) {
       finishGrain(m, length < 10 ? 1000 : 18);
       if (/^(Footwell carpet|Carbon_twill_inner_cell|Carbon_twill_inner_door|Carbon_twill_cockpit|Dash Alcantara|Graphite Alcantara|Satin vent trim|Speaker shadow)/i.test(m.name))
         cabinLight(m);
-      if (paint.test(m.name) || /Carbon_twill|carbon inlet|braided cable|carbon . cockpit/i.test(m.name)) finishWeave(m, paint.test(m.name));
+      if (/^(Carbon inlet CC850|Carbon_twill_cam|Heat blanket gold|Heat shield emboss|Engine loom |Harness textile)/i.test(m.name))
+        engineFinish(m);
+      else if (paint.test(m.name) || /Carbon_twill|carbon inlet|braided cable|carbon . cockpit/i.test(m.name)) finishWeave(m, paint.test(m.name));
     }
     const glass = glazing.test(m.name);
     if (!glass && !paint.test(m.name)) return;
@@ -197,6 +199,55 @@ function finishGrain(m, millimetres) {
             roughnessFactor = clamp(roughnessFactor+.145*nap,.48,1.);
           ` : ''}
         }
+      }`);
+  };
+}
+
+// Twill follows the curvature of the CC850 air boxes. Sample the pattern in
+// local millimetres and attenuate it beyond the resolution of the display.
+function engineFinish(m) {
+  const foil = /^Heat /.test(m.name);
+  const sleeve = /loom|textile/i.test(m.name);
+  const inlet = m.name === 'Carbon inlet CC850';
+  const preset = foil ? 'thermal' : sleeve ? 'sleeve' : inlet ? 'plenum' : 'cover';
+  if (inlet) {
+    m.color.setHex(0x1d2126);
+    m.metalness=.31;
+    m.roughness=.235;
+    m.clearcoat=.67;
+    m.clearcoatRoughness=.145;
+  }
+  if (foil) m.roughness=.364;
+  const prior=m.onBeforeCompile, key=m.customProgramCacheKey();
+  m.customProgramCacheKey=()=>key+'|cc850-'+preset;
+  m.onBeforeCompile=function(shader,renderer) {
+    prior.call(this,shader,renderer);
+    const varying='varying vec3 localMillimetres;\n';
+    shader.vertexShader=varying+shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nlocalMillimetres=position*18.;');
+    const uv = inlet
+      ? 'vec2(p.x + .26*p.y + .00097*z*z, z - p.y*.54 + .23*p.x) / 5.85'
+      : sleeve ? 'vec2(p.x+.36*p.y, p.z-.82*p.y)/1.52'
+      : foil ? 'vec2(p.x+.5*p.y+.24*z, z-.78*p.y)/2.53'
+      : 'vec2(p.x+.11*p.y, z-.83*p.y)/4.3';
+    shader.fragmentShader=varying+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+      #include <roughnessmap_fragment>
+      {
+        vec3 p=localMillimetres;
+        float z=abs(p.z);
+        vec2 uv=${uv};
+        vec2 q=vec2(uv.x+uv.y,uv.x-uv.y);
+        float filterWidth=max(length(dFdx(q)),length(dFdy(q)));
+        float detail=1.-smoothstep(.31,1.35,filterWidth);
+        float interlace=smoothstep(-.24,.24,cos(1.570796*(floor(q.x)+floor(q.y))+.7854));
+        vec2 arch=sin(3.141593*fract(q));
+        float textureValue=mix(arch.x,arch.y,interlace)-.64;
+        float glint=(interlace-.5)*.8+textureValue*.71;
+        float filament=.065*sin(31.41593*mix(q.x,q.y,interlace))*(1.-smoothstep(.09,.27,filterWidth));
+        float weave=detail*(glint+filament);
+        ${foil ? 'weave=.6*detail*cos(q.x*6.283)*cos(q.y*6.283)+.28*sin(p.z*.65+p.x*.18)*sin(p.y*.47+p.x*.16);' : ''}
+        diffuseColor.rgb*=max(.36,1.+weave*${sleeve ? '.56' : foil ? '.39' : '.78'});
+        roughnessFactor=clamp(roughnessFactor+weave*${sleeve ? '.1' : '.164'},.13,.77);
       }`);
   };
 }

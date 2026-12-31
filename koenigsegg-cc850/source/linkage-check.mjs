@@ -54,13 +54,13 @@ for(const sign of [-1,1]){
   const lower=new Vector3(-936,642,sign*596).divideScalar(18);
   const upper=new Vector3(-1307,772,sign*596).divideScalar(18);
   for(let i=0;i<=200;i++){
-    lid.rotation.z=-.49*i/200;
+    lid.rotation.z=-.625*i/200;
     lift(lid.rotation.z,0);
     const target=upper.clone().sub(lid.position).applyQuaternion(lid.quaternion).add(lid.position);
     const direction=target.clone().sub(lower).normalize();
     const length=target.distanceTo(lower)*18;
-    minimumOverlap=Math.min(minimumOverlap, 287+326-length);
-    assert.ok(length>326 && length<613);
+    minimumOverlap=Math.min(minimumOverlap, 355+326-length);
+    assert.ok(length>326 && length<681);
     for(const part of members){
       const shaft=part.name.includes('Shaft');
       const p=shaft ? upper : lower;

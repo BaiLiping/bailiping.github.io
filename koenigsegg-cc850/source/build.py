@@ -275,4 +275,7 @@ for o in bpy.data.objects:
     xyz[:] = (np.stack((x, z, y), axis=1) - org) / 1000
     data.vertices.foreach_set("co", xyz.ravel())
     data.update()
+import powerunit
+
+powerunit.build()
 import export

@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#koenigsegg-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './cc850.glb?v=866989305704';
+    const modelFile = overrideModel || './cc850.glb?v=fdd4ab6945e8';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -15,29 +15,29 @@
     preload.href = modelFile;
     document.head.append(preload);
   </script>
-  <meta name="site-map-summary" content="Explore the red CC850, its gated six-speed shifter, analogue instruments and twin-turbo V8. Compare the 3D model with ten Koenigsegg studio views.">
+  <meta name="site-map-summary" content="Explore the red CC850, its gated shifter, V8, wiring and rear suspension. Compare the 3D model with ten studio views and an open engine bay at Goodwood.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="2022 Koenigsegg CC850">
   <meta property="og:url" content="https://bailiping.com/koenigsegg-cc850/">
-  <meta property="og:image" content="https://bailiping.com/koenigsegg-cc850/preview.jpg?v=c8f86d9085">
+  <meta property="og:image" content="https://bailiping.com/koenigsegg-cc850/preview.jpg?v=acbaa96b76">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Front three-quarter view of the red 2022 Koenigsegg CC850 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2022 Koenigsegg CC850">
-  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-cc850/preview.jpg?v=c8f86d9085">
+  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-cc850/preview.jpg?v=acbaa96b76">
   <meta name="twitter:image:alt" content="Front three-quarter view of the red 2022 Koenigsegg CC850 3D model">
   <link rel="canonical" href="https://bailiping.com/koenigsegg-cc850/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2022 Koenigsegg CC850 | Bai Liping</title>
-  <link rel="stylesheet" href="./studio.css?v=c6d370d78453">
+  <link rel="stylesheet" href="./studio.css?v=b42d4c6c58cc">
 </head>
 <body>
   <noscript>
     <figure style="position:fixed;inset:0;z-index:31;background:white;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;text-align:center;padding:1em">
-      <img src="./preview.jpg?v=c8f86d9085" alt="2022 Koenigsegg CC850 in Gloss Red" width="1200" height="630" style="width:100%;max-width:1200px;height:100%;object-fit:contain">
-      <figcaption>The interactive model requires JavaScript.<br><a href="./preview.jpg?v=c8f86d9085">View the CC850 still</a> · <a href="/cars/">Back to Cars</a></figcaption>
+      <img src="./preview.jpg?v=acbaa96b76" alt="2022 Koenigsegg CC850 in Gloss Red" width="1200" height="630" style="width:100%;max-width:1200px;height:100%;object-fit:contain">
+      <figcaption>The interactive model requires JavaScript.<br><a href="./preview.jpg?v=acbaa96b76">View the CC850 still</a> · <a href="/cars/">Back to Cars</a></figcaption>
     </figure>
   </noscript>
   <header id="studio-header">
@@ -47,7 +47,7 @@
       <a href="#koenigsegg-views">Koenigsegg views</a>
     </nav>
   </header>
-  <section id="photo-room" aria-label="Koenigsegg factory views" hidden>
+  <section id="photo-room" aria-label="Koenigsegg reference views" hidden>
     <figure>
       <div class="photo-frame">
         <img id="photo" width="7680" height="4296" alt="">
@@ -62,13 +62,13 @@
     </figure>
     <div id="photo-footer">
       <div class="photo-tools">
-        <button id="previous-view" type="button" aria-label="Previous factory view">‹</button>
-        <select id="photo-angle" aria-label="Factory camera angle"></select>
-        <button id="next-view" type="button" aria-label="Next factory view">›</button>
+        <button id="previous-view" type="button" aria-label="Previous reference view">‹</button>
+        <select id="photo-angle" aria-label="Reference camera angle"></select>
+        <button id="next-view" type="button" aria-label="Next reference view">›</button>
         <button type="button" id="compare-view" aria-pressed="false" aria-controls="comparison-controls" disabled>Compare</button>
         <button id="match-view" type="button" disabled>Match in 3D</button>
       </div>
-      <p><span id="photo-count"></span> · CC850 · <span id="credit-label">Images</span> © <a id="credit-source" href="https://www.koenigsegg.com/model/cc850">Koenigsegg Automotive AB</a></p>
+      <p><span id="photo-count"></span> · CC850 · <span id="credit-label">Images</span> © <a id="credit-source" href="https://www.koenigsegg.com/model/cc850">Koenigsegg Automotive AB</a><span id="credit-terms" hidden> · <a id="photo-license"></a> · WebP</span></p>
     </div>
   </section>
   <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a red Koenigsegg CC850"></canvas>
@@ -78,12 +78,25 @@
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
-    <p id="detail-caption" hidden></p>
+    <p id="detail-caption" aria-live="polite" hidden></p>
     <div id="mechanical-tools" hidden>
       <div class="detail-actions">
+        <select id="engine-view" aria-label="Engine viewing angle" hidden>
+          <option value="engine">V8 engine</option>
+          <option value="wiring">Wiring</option>
+          <option value="coils">Ignition coils</option>
+          <option value="injectors">Injector rail</option>
+          <option value="connector">Loom plug</option>
+          <option value="turbo">Turbo lines</option>
+          <option value="intake">Air intake</option>
+          <option value="bay">Engine bay</option>
+          <option value="triplex">Triplex</option>
+          <option value="powertrain">Powertrain</option>
+        </select>
         <select id="circuits" aria-label="Highlight a system">
           <option value="original">Original finishes</option>
           <option value="ignition">Electrical · orange</option>
+          <option value="injection">Injector leads · gold</option>
           <option value="fuel">Fuel · teal</option>
           <option value="fluids">Oil &amp; cooling · blue</option>
         </select>
@@ -153,6 +166,10 @@
             <button type="button" data-detail="hinge-right">Right door hinge</button>
             <button type="button" data-detail="engine">V8 engine</button>
             <button type="button" data-detail="wiring">Wiring &amp; injectors</button>
+            <button type="button" data-detail="coils">Ignition coils</button>
+            <button type="button" data-detail="injectors">Injector rail</button>
+            <button type="button" data-detail="connector">Loom plug</button>
+            <button type="button" data-detail="turbo">Turbo lines</button>
             <button type="button" data-detail="bay">Engine bay</button>
             <button type="button" data-detail="powertrain">Powertrain</button>
             <button type="button" data-detail="gearbox">Gearbox</button>
@@ -169,6 +186,7 @@
             <p>In Cabin view, drag to look around or select a view under Inside the cabin. Press 0 to centre it and restore zoom.</p>
             <p>Choose Gated shifter to move the lever. N selects neutral, R selects reverse and D selects automatic mode.</p>
             <p>Click a panel to move it. Double-click a part for x-ray. Drag an assembly to detach it. Alt-drag moves a single part. On touchscreens, hold the part before dragging.</p>
+            <p>Choose Wiring &amp; injectors to lift off the intake. Use the first menu to inspect a component and the second to trace a circuit. Select Original finishes to restore the material colours.</p>
             <p>In Gear train, choose 1–9 or reverse and press Rotate. Orange shows the first stage, teal the second. The readout gives tooth counts and the input to output speed ratio before the final drive.</p>
             <p><a href="#assembly">Play the assembly sequence</a></p>
             <p>D opens both doors. 1 and 2 operate them separately. F and L open the front and rear clamshells. O lifts the roof. A raises the rear spoiler.</p>
@@ -182,8 +200,14 @@
             <a href="https://news.cision.com/koenigsegg/r/the-new-koenigsegg-cc850--all-press-material%2Cc3620204">Studio images · Koenigsegg Automotive AB</a><br>
             <a href="https://www.motortrend.com/features/koenigsegg-light-speed-transmission-manual-automatic-how-it-works-explained">Shifter and gearbox cutaways · MotorTrend</a><br>
             <a href="https://www.koenigsegg.com/dihedral-synchro-helix-doors">Door linkage · Koenigsegg</a><br>
+            <p>The intake, rear frame and damper leads follow photographs of the open CC850. The wiring under the intake uses related Koenigsegg V8s as a guide. Connector pins, wire colours and routes are illustrative.</p>
+            <a href="?frame=10&amp;compare=1#koenigsegg-views">Open engine bay · Goodwood</a><br>
+            <a href="https://krakenperformance.com/cdn/shop/files/IMG_6677.jpg">Rear bay photograph · Kraken Performance</a><br>
+            <a href="https://www.youtube.com/watch?v=A5o0a_0r7qE&amp;t=97s">Open engine cover · GTBOARD.com, 1:37</a><br>
+            <a href="https://www.youtube.com/watch?v=TvVnSzFbv3c&amp;t=515s">Jesko cam covers and wiring · Koenigsegg, 8:35</a><br>
+            <a href="./source/engine-notes.md">Engine details and photographic evidence</a><br>
             <a href="./source/README.md">Build notes and references</a><br>
-            <a href="#rear">Rear three-quarter view</a> · <a href="./cc850.glb?v=866989305704" download>Download GLB</a> · <a href="./source/CC850.blend?v=ef2ccb48f2a5" download>Blender master</a>
+            <a href="#rear">Rear three-quarter view</a> · <a href="./cc850.glb?v=fdd4ab6945e8" download>Download GLB</a> · <a href="./source/CC850.blend?v=9db9a3dc02dd" download>Blender master</a>
           </div></details>
         </section>
       </details>
@@ -191,12 +215,12 @@
     </div>
   </div>
   <script type="module">
-    import { referenceViews } from './studio.js?v=dd82cafea748';
+    import { referenceViews } from './studio.js?v=2fdbefc9dcdd';
     import { studioLights, createStudioFloor, backdrop } from './lighting.js?v=f53489ab8457';
     import { gatedShifter } from './gate.js?v=e1efd453f002';
-    import { inspector, description as gearDescription } from './drive.js?v=2e4575e17f80';
+    import { inspector, description as gearDescription } from './drive.js?v=e146d9b76897';
     import { doorHinges, rearLifts } from './hinges.js?v=9d50499a2fb2';
-    import { finishSurfaces, paint } from './surfaces.js?v=7520c61ecbbd';
+    import { finishSurfaces, paint } from './surfaces.js?v=3fde68b6040f';
     import * as THREE from './vendor/three-r170.js?v=43776b6033d4';
     const { GLTFLoader, DRACOLoader } = THREE;
     const MODEL_URL = modelFile;
@@ -213,7 +237,7 @@
     function showFallback(message) {
       loaderEl.classList.add('failed');
       const poster = loaderEl.querySelector('img');
-      poster.src = './preview.jpg?v=c8f86d9085';
+      poster.src = './preview.jpg?v=acbaa96b76';
       poster.hidden = false;
       loadStatus.textContent = message;
       const link = document.createElement('a');
@@ -335,6 +359,22 @@
       [/Removable_Hardtop/i,'Removable hardtop','Roof panel with a tinted centre strip'],
       [/Taillamp_/i,'Rear light','Smoked housing, lens and illuminated guide'],
       [/Exhaust_(Tip|Rim|Outlet|Bore)/i,'Exhaust outlet','Single central outlet with a rolled edge'],
+      [/V8_Intake_Crown|V8_Intake_(Plate|Cover|Lettering)/i,'Carbon intake','Joined centre section and twin outer chambers'],
+      [/V8_Intake_Return_Clamp/i,'Band clamp','Secures the carbon duct coupling'],
+      [/Damper_Adjuster/i,'Damper reservoir','Knurled adjuster and lock rings'],
+      [/Bay_Lamp/i,'Engine bay lamp','Under the rear clamshell'],
+      [/Ignition_Feed_Contact/i,'Connector contact','Illustrative pin arrangement'],
+      [/Ignition_Feed|Harness_Bulkhead/i,'Bulkhead connector','The plug separates from the chassis socket'],
+      [/Ignition_Earth/i,'Ground strap','Braided return between the cylinder head and timing cover'],
+      [/Ignition_Thermo/i,'Temperature lead','Estimated exhaust sensor connection'],
+      [/Ignition_(Power|Accessory)/i,'Accessory harness','Connector and leads beside the belt drive'],
+      [/Ignition_(Bank|Module|Junction)/i,'Bank junction','Feeds the ignition and injector harnesses'],
+      [/Ignition_(Drop|Branch|Strain|Wrap|P_Clip|Stand)/i,'Ignition branch','Sleeved drop from the common loom'],
+      [/Ignition_(Plug|Latch|Socket|Keeper|Guide|Gland)/i,'Coil connector','Locking tab, terminal seals and short conductors'],
+      [/Injector_(Seal|Boot|Gland|Band|Branch)/i,'Injector connector','Sealed branch from the rail loom'],
+      [/Fuel_Rail/i,'Fuel rail','Feed, end fittings and retaining saddles'],
+      [/V8_Exhaust_(Blanket|Hem|Fold|Seal|Band|Lacing)/,'Thermal sleeve','Insulated exhaust primary with retained seam'],
+      [/V8_Turbo_Mouth/i,'Compressor coupling','Rolled sleeve at the end of the pressure pipe'],
       [/Triplex_|Suspension_Triplex/i,'Triplex damper','Transverse damper and rocker assembly'],
       [/Damper_Wire|Chassis_Sensor_Loom|Bay_Sensor_Lead/i,'Sensor harness','Estimated electrical route'],
       [/Damper_(Cap|Reservoir|Retainer)/i,'Damper reservoir','External reservoir and retention hardware'],
@@ -345,7 +385,7 @@
       [/Hinge_(Spindle|Bearing|Gearcase)/i, 'Door rotation bearing', 'The door turns on the moving carrier'],
       [/Hinge_/i, 'Dihedral door hinge', 'Linked door mechanism · estimated geometry'],
       [/Ignition_Conductor|Ignition_Loom|Ignition_Boot/i, 'Ignition harness', 'Branches connect the individual coils'],
-      [/Injector_(Loom|Lead|Plug)/i, 'Injector wiring', 'Electrical leads run beside the fuel rail'],
+      [/Injector_/i, 'Injector wiring', 'Electrical leads run beside the fuel rail'],
       [/Turbo_Oil_Line/i, 'Turbo oil line', 'Braided line with crimped ends'],
       [/Boost_Sensor/i, 'Charge pressure sensor', 'Estimated sensor location and harness'],
       [/Charge_Clamp/i, 'Intake coupling', 'Retains the charge pipe'],
@@ -355,9 +395,10 @@
       [/Brake_Cooling|Rear_Brake_Duct/i, 'Brake cooling duct', 'Directs air towards the brakes'],
       [/^Brake_/i, 'Carbon-ceramic brake', '410 mm front discs · 395 mm rear discs'],
       [/Suspension|Wishbone|Damper/i, 'Suspension', 'Double wishbones and inboard dampers'],
-      [/Runner_(Flange|Seal|Throat|Port)/i, 'Intake port', 'Runner interface at the cylinder head'],
+      [/Runner_/i, 'Intake port', 'Runner interface at the cylinder head'],
       [/Valley_Harness/i, 'Crossover harness', 'Shielded run between the cylinder banks'],
       [/V8_Coil/i, 'Ignition coil', 'One coil per spark plug'],
+      [/V8_Cam/i,'Cam cover','Carbon shell and recessed fasteners'],
       [/V8_Timing/i, 'Timing case', 'Ribbed alloy housing'],
       [/V8_Fuel_rail/i, 'Fuel rail', 'Supplies the four injectors on this bank'],
       [/V8_Intake/i, 'Intake manifold', 'Carbon-fibre intake tracts'],
@@ -457,7 +498,7 @@
       doorL: { node: 'Pivot_Door_L', side: -1, hint: 'Left door' },
       doorR: { node: 'Pivot_Door_R', side: 1, hint: 'Right door' },
       hood: { node: 'Pivot_Front_Lid', angle: .48, hint: 'Front clamshell' },
-      lid: { node: 'Pivot_Rear_Clam', angle: -.49, hint: 'Rear clamshell' },
+      lid: { node: 'Pivot_Rear_Clam', angle: -.625, hint: 'Rear clamshell' },
       roof: { node: 'Pivot_Roof', lift: 29, hint: 'Removable hardtop' },
       wing: { node: 'Pivot_Active_Wing', angle: -.26, hint: 'Retractable spoiler' }
     };
@@ -476,12 +517,18 @@
       deck: {title:'Roof and engine cover', theta:-1.745, phi:.51, radius:326, fit:1.42, lens:15.5, focus:[-766,770,0]},
       tail: {title:'Rear lights and active wing', theta:Math.PI, phi:1.482, radius:177, fit:1.5, focus:[-1930,610,0]},
       diffuser: {title:'Central exhaust and rear diffuser', theta:-2.77, phi:1.458, radius:138, fit:1.57, focus:[-1920,344,-60]},
-      bay: {title:'Engine bay · rear clamshell removed', theta:Math.PI, phi:.662, radius:179, focus:[-1352,480,0], isolated:true, bay:true},
+      bay: {title:'Engine bay · rear clamshell removed', theta:-2.93, phi:.748, radius:209, fit:1.28, lens:31, focus:[-1230,510,0], isolated:true, bay:true},
+      triplex: {title:'Rear damper and sensor leads', theta:-2.94, phi:.72, radius:108, fit:1.35, lens:26, focus:[-1502,534,0], isolated:true, bay:true},
       powertrain: {title:'V8 and Light Speed Transmission · rear-wheel drive', theta:-2.16, phi:1.09, radius:178, focus:[-1020,394,0], isolated:true, coupled:true},
       gearbox: {title:'Nine-speed Light Speed Transmission', theta:-2.43, phi:1.15, radius:71, focus:[-1330,322,0], isolated:true, transmission:true},
       gears: {title:'Gear train · patent example', theta:1.20, phi:1.29, radius:53, focus:[-1331,317,-23], isolated:true, transmission:true, cutaway:true},
-      engine: {title:'5.0 L twin-turbo V8', theta:-2.28, phi:1.16, radius:157, focus:[-905,391,0], isolated:true},
-      wiring: {title:'Wiring & injectors · intake removed', theta:-1.12, phi:.84, radius:169, focus:[-870,335,-14], isolated:true, bare:true}
+      engine: {title:'5.0 L twin-turbo V8', theta:-2.4, phi:1.235, radius:148, fit:1.00, lens:26, focus:[-962,444,0], isolated:true},
+      intake: {title:'Carbon intake and couplings', theta:-2.66, phi:.82, radius:103, fit:1.45, lens:22, focus:[-1050,608,0], isolated:true},
+      wiring: {title:'Wiring · intake removed', theta:-1.23, phi:.958, radius:148, fit:.94, lens:26, focus:[-894,404,-42], isolated:true, bare:true},
+      coils: {title:'Ignition coils and branches', theta:-1.41, phi:.82, radius:50, fit:1.58, lens:23, focus:[-879,541,-275], isolated:true, bare:true},
+      injectors: {title:'Fuel rail and injector plugs', theta:-1.51, phi:.32, radius:46, fit:1.61, lens:19, focus:[-880,582,-119], isolated:true, bare:true},
+      connector: {title:'Bulkhead connector and feed', theta:-.56, phi:1.17, radius:34, fit:1.4, lens:23, focus:[-675,543,-430], isolated:true, bare:true},
+      turbo: {title:'Turbo oil feed and coolant return', theta:-1.89, phi:1.10, radius:87, fit:1.39, lens:25, focus:[-1025,408,-464], isolated:true, bare:true}
     });
     const detailSources = {
       wheel:['Wheel photo','?frame=5&compare=1#koenigsegg-views'],
@@ -492,8 +539,15 @@
       deck:['High rear','?frame=3&compare=1#koenigsegg-views'],
       tail:['Studio view','?frame=4&compare=1#koenigsegg-views'],
       diffuser:['Studio view','?frame=4&compare=1#koenigsegg-views'],
-      bay:['Specifications','https://www.koenigsegg.com/technical-specifications-cc850'],
-      engine:['Specifications','https://www.koenigsegg.com/technical-specifications-cc850'],
+      bay:['Open bay comparison','?frame=10&compare=1#koenigsegg-views'],
+      triplex:['CC850 photo','https://krakenperformance.com/cdn/shop/files/IMG_6677.jpg'],
+      engine:['CC850 bay photo','https://krakenperformance.com/cdn/shop/files/IMG_6677.jpg'],
+      intake:['CC850 at 1:37','https://www.youtube.com/watch?v=A5o0a_0r7qE&t=97s'],
+      wiring:['Jesko at 8:35','https://www.youtube.com/watch?v=TvVnSzFbv3c&t=515s'],
+      coils:['Jesko at 8:35','https://www.youtube.com/watch?v=TvVnSzFbv3c&t=515s'],
+      injectors:['Factory specifications','https://www.koenigsegg.com/technical-specifications-cc850'],
+      connector:['Wiring notes','./source/engine-notes.md'],
+      turbo:['Jesko at 10:23','https://www.youtube.com/watch?v=TvVnSzFbv3c&t=623s'],
       gearbox:['Jesko reference','https://www.koenigsegg.com/lst'],
       gears:['Tooth counts','https://patentimages.storage.googleapis.com/21/5b/97/78c17ea57a4b34/EP4191093B1.pdf#page=19']
     };
@@ -1074,7 +1128,7 @@
     function zoomTo(radius) {
       state.targetRadius = state.interiorView
         ? THREE.MathUtils.clamp(radius, 16, cabinRadius)
-        : THREE.MathUtils.clamp(radius, inspection?.transmission ? 8 : inspection ? 19 : 78, 820);
+        : THREE.MathUtils.clamp(radius, inspection?.transmission ? 8 : inspection?.bare ? 8 : inspection ? 17 : 78, 820);
     }
     // Wheel zoom
     canvas.addEventListener('wheel', (e) => {
@@ -1260,7 +1314,7 @@
       updateHudText();
     }
     window.addEventListener('keydown', e => {
-      if (e.target.closest?.('#mechanical-tools') && (e.key === ' ' || e.key === 'Enter' || (e.target.tagName === 'SELECT' && /^([0-9]|r|R)$/.test(e.key)))) return;
+      if (e.target.closest?.('#mechanical-tools') && (e.target.tagName === 'SELECT' || e.key === ' ' || e.key === 'Enter')) return;
       if (carHidden() || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
       runCommand(e.key.toLowerCase());
     });
@@ -1431,7 +1485,7 @@
       } else if (parent === 'Pivot_Exhaust_System') {
         if (/Exhaust_(Tip|Rim|Bore|Outlet|Silencer)/.test(name)) offset.x = -17;
       } else if (parent === 'Pivot_V8_Engine') {
-        if (/V8_Intake_/.test(name)) offset.y = 23;
+        if (/^(V8_Intake_|V8_Turbo_feeds|V8_Turbo_clamps|Charge_|Boost_Sensor|Sensor_)/.test(name)) offset.y = 23;
         else if (/^(V8_Fuel_(rails|injectors|Collar)|Injector_|Fuel_(Rail_|Pressure_|Hardline))/.test(name)) offset.y = 10;
       } else if (shell.test(parent)) {
         if (/^Headlamp|^Grille|^Splitter/.test(name)) offset.x = 23;

@@ -53,10 +53,20 @@ function showAngle() {
   if (!option) return;
   error.hidden = true;
   photo.hidden = false;
-  photo.alt = 'Koenigsegg CC850 in silver, ' + option.label.toLowerCase() + ' view';
   const frame = referenceViews.get(option.label);
-  document.getElementById('credit-label').textContent = 'Studio images';
-  document.getElementById('credit-source').href = 'https://news.cision.com/koenigsegg/r/the-new-koenigsegg-cc850--all-press-material%2Cc3620204';
+  photo.alt = frame.credit
+    ? 'Koenigsegg CC850 in silver at Goodwood with the rear clamshell raised'
+    : 'Koenigsegg CC850 in silver, ' + option.label.toLowerCase() + ' view';
+  const source = document.getElementById('credit-source');
+  document.getElementById('credit-label').textContent = frame.credit ? 'Goodwood' : 'Studio images';
+  source.href = frame.sourcePhoto || 'https://news.cision.com/koenigsegg/r/the-new-koenigsegg-cc850--all-press-material%2Cc3620204';
+  source.textContent = frame.credit || 'Koenigsegg Automotive AB';
+  document.getElementById('credit-terms').hidden = !frame.license;
+  if (frame.license) {
+    const license = document.getElementById('photo-license');
+    license.href = frame.licenseUrl;
+    license.textContent = frame.license;
+  }
   photo.width = frame.width;
   photo.height = frame.height;
   frameBox.style.setProperty('--photo-aspect', String(frame.width / frame.height));
@@ -88,7 +98,7 @@ document.getElementById('next-view').addEventListener('click', () => moveAngle(1
 async function loadAngles() {
   if (angles.length) return;
   try {
-    sourcePromise ??= fetch('./koenigsegg-views.json?v=cc850-7').then(response => {
+    sourcePromise ??= fetch('./koenigsegg-views.json?v=23f2a74bbf0b').then(response => {
       if (!response.ok) throw new Error('Camera list unavailable');
       return response.json();
     });

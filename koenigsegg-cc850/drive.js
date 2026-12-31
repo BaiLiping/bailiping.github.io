@@ -55,13 +55,18 @@ export function description(name) {
   if (/^LST_/.test(name)) return [name.slice(4).replaceAll('_',' '),'Koenigsegg patent example'];
 }
 
+// Highlight the conductors and hoses, leaving the shape of the hardware,
+// retaining clips, colour-coded locks and heat-shrink labels legible.
 const wires = {
-  ignition:/^(LST_Case_(?:Valve_Lead|Valve_Harness|Wiring_Clip|Plug_|Valve_lock|Loom_Tape|Bulkhead_Socket)|Ignition_|Valley_(?:Harness|Loom|P_Clip|Control)|Injector_(?!Sleeve)|Fuel_Pressure_|Cam_Signal|V8_(?:Electrical|ECU|Junction|Plug|Secondary|Coil)|Chassis_Sensor_|Harness_Bulkhead|Boost_Sensor|Sensor_|Bay_Sensor_|Damper_Wire|Damper_Strain)/,
-  fuel:/^(V8_Fuel_|Fuel_(?:Rail_|Hardline|Pressure_)|Injector_)/,
-  fluids:/^(Turbo_Oil|Turbo_Union|Oil_|Coolant_|V8_Oil|V8_Turbo_lines|Return_Hose|Service_Hose|Cooler_Line|Bay_Catch_Tank)/
+  ignition:/^(LST_Case_(?:Valve_Lead|Valve_Harness|Wiring_Clip|Plug_|Valve_lock|Loom_Tape|Bulkhead_Socket)|Ignition_(?:Loom|Branch_Boot|Drop|Conductor|Earth_Braid|Junction_Lead|Feed|Thermocouple|Power_Tail|Accessory_Loom)|Valley_Harness|Injector_(?:Conductor|Lead|Loom|Boot)|Fuel_Pressure_Wire|Cam_Signal|Chassis_Sensor_Loom|Harness_Bulkhead|Boost_Sensor_Loom|Sensor_Lead|Bay_(?:Sensor|Lamp_Lead)|Damper_Wire)/,
+  injection:/^(Injector_(?:Loom|Conductor|Boot|Lead|Plug|Gland|Branch)|Valley_Harness|Fuel_Pressure_Wire)/,
+  fuel:/^(V8_Fuel_|Fuel_(?:Rail_|Hardline|Pressure_Body)|Injector_Sleeve)/,
+  fluids:/^(Turbo_(?:Oil|Union|Actuator_Hose)|Oil_|Coolant_|V8_(?:Oil|Water|Turbo_lines)|Return_Hose|Service_Hose|Cooler_Line|Bay_Catch_Tank)/
 };
 export function inspector({parts, clearHover, wake, selectView}) {
   const controls = document.getElementById('mechanical-tools');
+  const view = document.getElementById('engine-view');
+  const engineViews = new Set(Array.from(view.options,o=>o.value));
   const gear = document.getElementById('ratio');
   const leads = document.getElementById('valve-leads');
   const selector = document.getElementById('circuits');
@@ -118,9 +123,9 @@ export function inspector({parts, clearHover, wake, selectView}) {
       explanation.setAttribute('aria-label', 'Stage one '+label(first)+', stage two '+label(second)+', gear ratio '+ratio.toFixed(3)+' to one');
     } else if (active==='gearbox' && leads.getAttribute('aria-pressed')==='true') {
       for (const part of parts) if (part.visible && wires.ignition.test(part.name)) tint(part,0xd36812);
-    } else if (path && ['wiring','engine','bay','powertrain'].includes(active)) {
+    } else if (path && engineViews.has(active)) {
       for (const part of parts) if (part.visible && path.test(part.name)) {
-        tint(part,{ignition:0xd36812,fuel:0x007e89,fluids:0x3268ce}[selector.value]);
+        tint(part,{ignition:0xff7814,injection:0xf4b51d,fuel:0x008995,fluids:0x2d72df}[selector.value]);
       }
     }
     wake(false);
@@ -143,7 +148,9 @@ export function inspector({parts, clearHover, wake, selectView}) {
     active=key;
     const cutaway=key==='gears';
     const transmission=cutaway || key==='gearbox';
-    const wiring=['bay','powertrain','engine','wiring'].includes(key);
+    const wiring=engineViews.has(key);
+    view.hidden=!wiring;
+    if (wiring) view.value=key;
     controls.hidden=!(wiring || transmission);
     controls.querySelector('#gear-mode').hidden=!transmission;
     controls.querySelector('#gear-animation').hidden=!cutaway;
@@ -155,16 +162,22 @@ export function inspector({parts, clearHover, wake, selectView}) {
     button.textContent=cutaway?'Show case':'See gears';
     const peer=controls.querySelector('#assembly-mode');
     peer.hidden=!wiring;
-    peer.textContent=({engine:'Remove intake',wiring:'Fit intake',bay:'Isolate engine',powertrain:'See gearbox'})[key] || '';
+    peer.textContent=({engine:'Remove intake',intake:'Remove intake',bay:'Isolate engine',triplex:'Engine bay',powertrain:'See gearbox'})[key] || 'Fit intake';
     if (cutaway) for (const part of parts) {
       const group=driveGroup(part.name);
       if (!group) continue;
       const axis=group==='Differential'?'z':'x';
       rotors.push({part, group, axis, rest:part.rotation[axis]});
     }
-    selector.value=key==='wiring'?'ignition':'original';
+    selector.value='original';
     update();
   }
+  view.addEventListener('change',()=>{
+    const circuit=selector.value;
+    selectView(view.value);
+    selector.value=circuit;
+    update();
+  });
   selector.addEventListener('change',update);
   gear.addEventListener('change',update);
   leads.addEventListener('click',()=>{
@@ -173,7 +186,14 @@ export function inspector({parts, clearHover, wake, selectView}) {
   });
   button.addEventListener('click',()=>play(!spinning));
   controls.querySelector('#gear-mode').addEventListener('click',()=>selectView(active==='gears'?'gearbox':'gears'));
-  controls.querySelector('#assembly-mode').addEventListener('click',()=>selectView(active==='engine'?'wiring':active==='powertrain'?'gearbox':'engine'));
+  controls.querySelector('#assembly-mode').addEventListener('click',()=>{
+    const circuit=selector.value;
+    selectView(({engine:'wiring',intake:'wiring',powertrain:'gearbox',triplex:'bay'})[active] || 'engine');
+    if (engineViews.has(active)) {
+      selector.value=circuit;
+      update();
+    }
+  });
   return {open,close,get spinning(){return spinning;},tick(dt) {
     if (!spinning) return;
     for (const {part,group,axis} of rotors) part.rotation[axis]+=dt*1.35*train.rates[group];

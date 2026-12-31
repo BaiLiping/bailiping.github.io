@@ -302,3 +302,11 @@ a { color: inherit; text-underline-offset: .2em; }
   #gate {position:fixed;left:8px;top:calc(var(--header-height) + 10px);grid-template-columns:repeat(5,31px);padding:3px;gap:2px}
   #gate button {min-height:31px;font-size:13px}
 }
+
+/* Keep both inspection menus usable beside the intake control. */
+@media (max-width: 550px) {
+  #mechanical-tools:has(#engine-view:not([hidden])) {width:min(100%,360px)}
+  .detail-actions:has(#engine-view:not([hidden])) {display:grid;grid-template-columns: minmax(0, .94fr) minmax(0, 1.16fr)}
+  .detail-actions :is(#engine-view,#circuits) {min-width:0;width:100%}
+  #assembly-mode {grid-column:1/-1}
+}

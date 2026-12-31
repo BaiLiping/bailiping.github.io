@@ -6,7 +6,7 @@ from math import *
 from scipy.optimize import least_squares
 
 root = Path(__file__).resolve().parent
-frames = json.loads((root / "inventory.json").read_text())["frames"][:10]
+frames = json.loads((root / "inventory.json").read_text())["frames"][:11]
 pts = dict(
     roof=(0, 1127, 0),
     tip=(2209, 100, 0),
@@ -402,6 +402,62 @@ def detail(i, f):
     )
 
 
+def goodwood(f):
+    # Andrew Basterfield, 13 July 2023. Full-frame picks on a 1200 px preview.
+    # The moving panels are excluded from the fixed-body pose fit.
+    marks = dict(
+        hubFL=(206, 468),
+        hubRL=(801, 508),
+        topFL=(206, 410),
+        bottomFL=(206, 524),
+        topRL=(801, 422),
+        bottomRL=(801, 591),
+        frontL=(209, 540),
+        backL=(803, 627),
+        arch=(823, 401),
+        nose=(70, 468),
+        noseLamp=(144, 402),
+        intakeL=(664, 446),
+        windshield=(455, 270),
+        roof=(563, 237),
+        sill=(395, 478),
+        light=(1017, 414),
+        blade=(867, 339),
+        strut=(867, 394),
+        rearLip=(1114, 449),
+        tipTail=(1125, 489),
+    )
+    coords = dict(
+        pts,
+        arch=(-1400, 753, -1010),
+        nose=(2145, 311, -806),
+        noseLamp=(1950, 532, -704),
+        windshield=(562, 1051, -402),
+        sill=(525, 249, -899),
+        light=(-1970, 717, -705),
+        blade=(-1107, 775, -196),
+        strut=(-1540, 583, -410),
+        rearLip=(-2091, 541, -55),
+        tipTail=(-2154, 254, 0),
+    )
+    camera = solve(
+        10,
+        f,
+        (-150, 786, 0),
+        (-126, 12, 0, 5100, 0.248),
+        coords,
+        marks,
+        (3500, 5900),
+        (1200, 801),
+    )
+    camera["viewer"]["panels"] = {"left": 1, "right": 1, "lid": 1.0}
+    camera["viewer"]["credit"] = "Andrew Basterfield"
+    camera["viewer"]["sourcePhoto"] = f["source"]
+    camera["viewer"]["license"] = f["license"]
+    camera["viewer"]["licenseUrl"] = f["license_url"]
+    return camera
+
+
 cams = {}
 gallery = []
 for i, f in enumerate(frames):
@@ -410,11 +466,13 @@ for i, f in enumerate(frames):
         cam = solve(
             i, f, (0, 570, 0), init, pts, m, (3900, 10500 if i in (1, 4) else 50000)
         )
+    elif i == 10:
+        cam = goodwood(f)
     else:
         cam = detail(i, f)
     if i in (6, 7, 9):
         cam["viewer"]["clip"] = {6: 27, 7: 28, 9: 10}[i]
-    if i >= 6:
+    if 6 <= i <= 9:
         cam["viewer"]["interior"] = ["cockpit", "cockpit", "shifter", "instruments"][
             i - 6
         ]
