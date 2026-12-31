@@ -97,7 +97,7 @@ function cameraPins(map, select) {
         const p = map.project(coords(c));
         if (p.x > 12 && p.y > 30 && p.x < width-12 && p.y < height) projected.set(c,p);
       }
-      const spacing = region==='south' ? 30 : scenic || region==='sf-video' ? 38 : width < 600 ? 49 : 46;
+      const spacing = region==='south' ? 28 : scenic || region==='sf-video' ? 38 : width < 600 ? 49 : 46;
       const groups = groupPoints([...projected.keys()], projected.has(camera) ? camera : null,
         c => projected.get(c), spacing);
       for (const group of groups) {
@@ -229,11 +229,14 @@ export function createScene({select, heights, state, trip, unavailable}) {
     const scenic = state.scenic && !path;
     const south = state.region==='south' && !path;
     const regional = south || (state.region==='sf-video' && !path);
-    // Keep the north end of US-395 below the dead-zone control on phones.
-    if (south && compact) padding.top = 120;
+    // Keep all four pins between the controls and the two-line map credits.
+    if (south && compact) {
+      padding.top = 124;
+      padding.bottom = 62;
+    }
     const view = map.cameraForBounds(bounds(points), {padding, bearing:regional ? 0 : scenic ? -26 : -12, maxZoom:13.6});
     if (view) {
-      map.jumpTo({...view, zoom:view.zoom-(scenic || regional ? .1 : .22), pitch:south && compact ? 26 : scenic || regional ? 40 : 54});
+      map.jumpTo({...view, zoom:view.zoom-(scenic || regional ? .1 : .22), pitch:south && compact ? 22 : scenic || regional ? 40 : 54});
       // Perspective and relief can push a near endpoint outside the flat fit.
       // Recheck the screen positions once the terrain tiles have settled.
       const framing = map.getCenter();
