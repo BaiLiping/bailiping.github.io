@@ -402,11 +402,15 @@ def tail():
 
         def quarter(u, t):
             X, Y, Z = bumper(1, t)
-            endY = 526 - ((526 - 164) * t)
+            endY = 526 - 362 * t
+            # The rear opening follows the tyre down to the centre line,
+            # then turns inboard towards the edge of the carbon tray.
+            arch_x = -1756 - 29 * ease(t / 0.45) + 25 * ease((t - 0.52) / 0.48)
+            arch_z = 992 + 11 * sin(t * pi) - 18 * t**3
             return (
-                lerp(X, -1756 - 29 * t, u) - 21 * sin(pi * u) - 31 * sin(pi * t) * u,
-                lerp(Y, endY, u) + 22 * sin(pi * u) * t,
-                lerp(Z, s * (992 - 12 * t), u) + s * 22 * sin(pi * u) - s * 10 * t * t,
+                lerp(X, arch_x, u) - 17 * sin(pi * u),
+                lerp(Y, endY, u) + 28 * sin(pi * u) * t,
+                lerp(Z, s * arch_z, u) + s * 19 * sin(pi * u),
             )
 
         patch(
@@ -421,6 +425,7 @@ def tail():
         import finish
 
         finish.diffuser(s, bumper, quarter)
+        finish.returns(s, quarter)
         tube(
             p,
             "Exhaust_Merge__",

@@ -12,7 +12,7 @@ The [Engage Shift System](https://www.koenigsegg.com/model/cc850) combines a six
 
 ## Detail views
 
-- [Wheel and brakes](https://bailiping.com/koenigsegg-cc850/#wheel) shows five sculpted openings, recessed pockets, the splined centre nut, drilled disc, main caliper and secondary parking brake.
+- [Wheel and brakes](https://bailiping.com/koenigsegg-cc850/#wheel) shows five sculpted openings, recessed pockets, the splined centre nut, drilled disc, main caliper and secondary parking brake. A rolled arch edge joins the liner and the ends of the side skirts have separate caps.
 - [Headlights](https://bailiping.com/koenigsegg-cc850/#headlights) exposes the individual projector lenses, reflectors and three light guides inside each cover.
 - [Side intake](https://bailiping.com/koenigsegg-cc850/#cooler) and [front grille](https://bailiping.com/koenigsegg-cc850/#nose) show the recessed cooling passages, fins and screens.
 - [Rear lights](https://bailiping.com/koenigsegg-cc850/#tail) and [central exhaust](https://bailiping.com/koenigsegg-cc850/#diffuser) show the three light wells on each side, the formed carbon tunnels and the rolled outlet.
@@ -31,13 +31,13 @@ The [Engage Shift System](https://www.koenigsegg.com/model/cc850) combines a six
 
 The model spans 2218 mm with the mirrors. The factory comparison uses the body width. These dimensions constrain the model and leave the local curves and panel gaps to be estimated from the images.
 
-The 1,943 meshes contain 2,799,552 triangles before compression. The Blender scene uses metres with X forward, Y left and Z up. The generator uses millimetres with X forward, Y up and Z right. The viewer divides these coordinates by 18. The [GLB](../cc850.glb) stores the assembled car and its 25 pivots. The viewer animates the assemblies, wheels, gears and doors.
+The 1,974 meshes contain 2,820,240 triangles before compression. The Blender scene uses metres with X forward, Y left and Z up. The generator uses millimetres with X forward, Y up and Z right. The viewer divides these coordinates by 18. The [GLB](../cc850.glb) stores the assembled car and its 25 pivots. The viewer animates the assemblies, wheels, gears and doors.
 
 ## Studio photographs
 
 The [Koenigsegg press kit](https://news.cision.com/koenigsegg/r/the-new-koenigsegg-cc850--all-press-material%2Cc3620204) supplies the ten comparison images. Images © Koenigsegg Automotive AB. Each WebP preserves the native dimensions of its source. Five exterior views, one wheel and four cockpit details were available. The set lacks a full orbit, a right profile and a square rear view. The oblique cabin comparisons remove the near door to provide camera access.
 
-The [inventory](inventory.json) lists 44 references. [Camera data](cameras.json) contains the picked landmarks, fitted poses and residuals. The [frame review](frame-review.json) describes the visible differences for GLB revision c806d43c49f7. The front, left profile and high rear views supported the named layout checks. Seven views have limited agreement because of camera uncertainty, cropped features or simplified geometry. The remaining 34 reference records are alternate views, repeated images or technical studies. The measured residuals are for the points used to fit each camera.
+The [inventory](inventory.json) lists 44 references. [Camera data](cameras.json) contains the picked landmarks, fitted poses and residuals. The [frame review](frame-review.json) describes the visible differences for GLB revision 866989305704. The front, left profile and high rear views supported the named layout checks. Seven views have limited agreement because of camera uncertainty, cropped features or simplified geometry. The remaining 34 reference records are alternate views, repeated images or technical studies. The measured residuals are for the points used to fit each camera.
 
 ## Rebuilding
 

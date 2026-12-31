@@ -72,7 +72,7 @@ def inlet(s):
             1.3,
         )
     # Closing panels behind the wheels prevent a view through to the other side.
-    for suffix, x, r, direction in [("Rear", XR, 367, -1), ("Front", XF, 350, 1)]:
+    for suffix, x, r, direction in [("Front", XF, 350, 1)]:
 
         def arch(q, t):
             a = lerp(-0.6, 0.41, q)
@@ -101,7 +101,7 @@ def inlet(s):
         )
     for x, dx in [(-976, 1), (893, -1)]:
         # Satin inner sill end, screw heads and return under the painted lip.
-        box(B, "Sill_End__", ink, (x, 174, 885 * s), (36, 120, 168), 11)
+        box(B, "Sill_End__", ink, (x, 172, 846 * s), (36, 116, 153), 11)
         box(B, "Sill_Floor__", weave, (x + dx * 45, 120, 839 * s), (144, 22, 221), 7)
         for z in [831, 920]:
             cyl(
@@ -113,6 +113,180 @@ def inlet(s):
                 4.1,
                 8,
             )
+
+
+def returns(s, quarter):
+    # Roll the painted edge into an uninterrupted inner perimeter. The backing
+    # follows the bumper section, so the gap cannot open up at the transition.
+    samples = vals(0, 1, 63)
+
+    def flange(t):
+        x, y, z = quarter(1, t)
+        return [
+            (x + dx, y, z - s * dz)
+            for dx, dz in ((0, 0), (2, 0.6), (3.1, 2.4), (3.2, 6), (2.8, 14), (0, 23))
+        ]
+
+    grid(B, "Rear_Arch_Fillet", paint, [flange(t) for t in samples], s < 0)
+
+    def liner(t, k):
+        x, y, z = flange(t)[-1]
+        return x + 6 * sin(pi * k) - 19 * k * k, y, lerp(z, s * 630, k)
+
+    patch(B, "Rear_Arch_Liner", ink, liner, samples, vals(0, 1, 14), s < 0)
+    line(B, "Rear_Arch_Gasket", carbonLip, lambda t: liner(t, 0.006), samples, 3.8)
+    for k in (0.24, 0.58, 0.82):
+        line(B, "Rear_Liner_Bead__", weave, lambda t: liner(t, k), samples, 2.9)
+    for t in (0.15, 0.38, 0.65, 0.90):
+        q = Vector(liner(t, 0.098))
+        cyl(B, "Rear_Liner_Clip__", frame, q, q + Vector((3, 0, 0)), 5, 16)
+    grid(
+        B,
+        "Rear_Arch_End",
+        ink,
+        [
+            [
+                liner(1, k),
+                Vector(liner(1, k)) + Vector((-30, -21, -s * 8)),
+                (-1846, 141, lerp(845, 618, k) * s),
+            ]
+            for k in vals(0, 1, 24)
+        ],
+    )
+    # Under the return a dark transverse splash panel closes the wheelhouse.
+    grid(
+        B,
+        "Rear_Arch_Shield",
+        ink,
+        [
+            [
+                liner(t, 0.99),
+                (-1905, lerp(512, 121, t), s * 608),
+                (-1988, lerp(503, 124, t), s * 622),
+            ]
+            for t in samples
+        ],
+    )
+    # End faces on the two open moulded sill rails, including the body-colour
+    # outer return and the darker backing between rail and liner.
+    for x, dx in [(-1000, 1), (920, -1)]:
+
+        def section(a, delta):
+            z = 939 + 52 * ease((-x - 222) / 716) + 45 * ease((x - 393) / 425)
+            return (
+                x + dx * delta,
+                135
+                + 31 * copysign(abs(sin(a)) ** 0.61, sin(a))
+                + 15 * bell((x + 627) / 179) * max(0, sin(a)),
+                s * (z - 104 + 104 * copysign(abs(cos(a)) ** 0.65, cos(a))),
+            )
+
+        points = [section(a, 0) for a in vals(0, tau, 22)[:-1]]
+        mesh(B, "Sill_End_Cap__", edge, points, [tuple(range(22))])
+        tube(B, "Sill_End_Bead__", weave, points, 1.9, 8, True)
+        ytop = 260 if x > 0 else 300
+
+        def close(q, t):
+            z = lerp(686, 939 if x > 0 else 973, q)
+            return x + dx * (2 + 5 * t + 6 * q), lerp(146, ytop, t), s * (z + t * 8)
+
+        patch(B, "Sill_Closure__", ink, close, vals(0, 1, 10), vals(0, 1, 7))
+        for t in [0.37, 0.76]:
+            line(
+                B, "Sill_Rib__", weave, lambda q: close(q, t), vals(0.0, 0.99, 20), 1.9
+            )
+
+    # Match the lower splash guard to the actual tyre arc. The return folds
+    # towards the diffuser floor instead of ending in an open, single sheet.
+    def lower_rear(y, z):
+        radius = 383.5
+        inside = XR - sqrt(max(0, radius**2 - (y - RR) ** 2))
+        return inside, y, s * z
+
+    for y, z in ((150, 945), (224, 968)):
+        a = lower_rear(y, z)
+        cyl(
+            B,
+            "Rear_Lower_Clip__",
+            frame,
+            a,
+            Vector(a) + Vector((0.5, 0, s * 2)),
+            3.2,
+            12,
+        )
+
+    def tuck(y, t):
+        x, _, _ = lower_rear(y, 0)
+        back = -1766 - 62 * ease((185 - y) / 69)
+        z = 944 + 16 * ease((y - 124) / 95)
+        return lerp(x, back, t), y, s * (z - 10 * t - 38 * t * t)
+
+    patch(
+        B, "Rear_Arch_Splash_Guard", ink, tuck, vals(116, 268, 31), vals(0, 1, 7), s < 0
+    )
+    grid(
+        B,
+        "Rear_Lower_Closeout",
+        ink,
+        [
+            [tuck(y, 0), lower_rear(y, 747), lower_rear(y, 618)]
+            for y in vals(116, 268, 28)
+        ],
+    )
+    grid(
+        B,
+        "Rear_Valance_Heel",
+        ink,
+        [
+            [tuck(y, 1), (-1822, y, s * 805), (-1896, y, s * 696)]
+            for y in vals(116, 224, 28)
+        ],
+    )
+    # Bridge the back face at the forward end of the sill and the front tub.
+    for sign in (-1, 1):
+        cx = XF
+
+        def wheel_arc(y):
+            return cx + sign * sqrt(375**2 - (y - RF) ** 2)
+
+        def wing(y, t):
+            x = wheel_arc(y)
+            end = 1679 if sign > 0 else 919
+            return lerp(x, end, t), y, s * (950 - 19 * t - 5 * t * t)
+
+        patch(
+            B,
+            "Front_Arch_Lower_Return",
+            ink,
+            wing,
+            vals(115, 284, 24),
+            vals(0, 1, 8),
+            s > 0,
+        )
+        grid(
+            B,
+            "Front_Tub_Skirt",
+            ink,
+            [[wing(y, 0), (wheel_arc(y), y, s * 617)] for y in vals(115, 284, 28)],
+        )
+    grid(
+        B,
+        "Rear_Front_Shield",
+        ink,
+        [
+            [(-1000, y, s * 953), (-1054, y, s * 948), (-1057, y, s * 640)]
+            for y in (119, 165, 204, 238)
+        ],
+    )
+    grid(
+        B,
+        "Sill_Front_Skirt",
+        ink,
+        [
+            [(885, y, s * 951), (941, y, s * 968), (961, y, s * 665)]
+            for y in (113, 135, 155, 183)
+        ],
+    )
 
 
 def rear_lights(s):
