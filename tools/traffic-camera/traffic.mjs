@@ -1,11 +1,11 @@
-import { catalog, filters, results, cameraHash, unlistedCamera } from './catalog.mjs?v=27';
-import { showCamera, offerVideo } from './player.mjs?v=27';
-import { elevation } from './elevation.mjs?v=16';
+import { catalog, filters, results, cameraHash, unlistedCamera } from './catalog.mjs?v=28';
+import { showCamera, offerVideo } from './player.mjs?v=28';
+import { elevation } from './elevation.mjs?v=28';
 import { resorts } from './resorts.mjs';
 import { loadPhoto, isPanorama } from './photos.mjs?v=24';
 import { unavailablePhoto } from './caltrans.mjs?v=27';
 import { drives } from './drives.mjs?v=15';
-import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=27';
+import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=28';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
@@ -18,7 +18,7 @@ let sfRoute = 'sf50';
 let toReno = new URL(location.href).searchParams.get('to') === 'reno';
 const trip = routeControls(switchTo, section => scene?.inspect(section));
 let requestedTrack;
-const sceneState = () => ({rows: matches, camera: current, missing, drive, scenic: filter==='scenic', bay:filter==='sf-video',
+const sceneState = () => ({rows: matches, camera: current, missing, drive, scenic: filter==='scenic', region:filter,
   resort: resorts[filter] ? filter : null, requestedTrack});
 
 // Keep old map links usable without carrying a redundant view parameter.
@@ -135,9 +135,9 @@ function reveal(selector) {
 
 function render(id, track) {
   if (filter.startsWith('sf') && drives[filter]) sfRoute = filter;
-  if (filter==='sf-video' && !$('#profile').hidden) $('#profile-toggle').click();
+  if ((filter==='sf-video' || filter==='south') && !$('#profile').hidden) $('#profile-toggle').click();
   const views = filter === 'rno' || filter === 'truckee' ? ['rno','truckee'] :
-    filter === 'valley' || filter === 'scenic' ? ['valley','scenic'] :
+    ['valley','south','scenic'].includes(filter) ? ['valley','south','scenic'] :
     filter === sfRoute || filter === 'sf-video' ? ['sf','sf-video'] :
     filter === 'ca' || filter === 'ca-video' ? ['ca','ca-video'] : [];
   routes.hidden = !views.length;
@@ -271,6 +271,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=27').then(({createScene}) => {
+import('./scene.mjs?v=28').then(({createScene}) => {
   scene = createScene({select: choose, heights, trip, state: sceneState(), unavailable});
 }).catch(unavailable);

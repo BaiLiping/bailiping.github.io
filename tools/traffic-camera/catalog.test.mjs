@@ -45,6 +45,16 @@ test('each public view has a unique camera link and a matching Google Maps point
       assert.equal(new URL(c.url).hostname,'hdontap.com');
       assert.equal(new URL(c.preview).hostname,'storage.hdontap.com');
       assert.equal(c.embed,undefined);
+    } else if (c.id==='hopevalley') {
+      assert.equal(c.url,'https://www.desolationhotel.com/hope-valley/live-stream');
+      const player=new URL(c.embed);
+      assert.equal(player.origin+player.pathname,'https://www.youtube.com/embed/live_stream');
+      assert.equal(player.searchParams.get('channel'),'UCcdgoCyjN0TFSXycjkridBQ');
+      assert.match(c.preview,/^https:\/\/i\.ytimg\.com\/vi\/[^/]+\/maxresdefault_live\.jpg$/);
+    } else if (c.id==='bearvalley') {
+      assert.equal(c.url,'https://www.bvadventures.com/webcam');
+      assert.equal(new URL(c.embed).hostname,'player.castr.com');
+      assert.equal(c.videoOnly,true);
     } else if (c.id==='leevining') {
       assert.equal(c.url,'https://murpheysyosemite.com/live-webcam');
       assert.equal(new URL(c.embed).hostname,'rtsp.me');
@@ -76,7 +86,7 @@ test('each public view has a unique camera link and a matching Google Maps point
       assert.equal(c.photo,c.preview);
     } else if (c.query) {
       assert.equal(new URL(c.url).searchParams.get('search'), c.query);
-      assert.equal(new URL(c.photo).pathname, '/map/Cctv/' + c.id);
+      if (!c.videoOnly) assert.equal(new URL(c.photo).pathname, '/map/Cctv/' + c.id);
     } else if (c.provider === 'UC Lick Observatory') {
       assert.match(c.id, /^hamcam[12]$/);
       assert.equal(c.url,'https://mthamilton.ucolick.org/hamcam/'+c.id+'.html');
@@ -103,11 +113,27 @@ test('both airport approaches end at Plumb Lane and cover Nevada I-580 views', (
   assert.equal(west[0].area, 'Truckee');
   assert.ok(west.findIndex(c => c.road === 'I-580') > 0);
   assert.ok(catalog.filter(c => c.road === 'I-580' && c.query).every(c => valley.includes(c) || west.includes(c)));
-  assert.ok([...valley,...west].every(c => c.lat > 38.8 && c.lng > -121));
+  assert.deepEqual(valley.slice(0,3).map(c=>c.id),['7839','7894','7876']);
+  assert.ok([...valley,...west].every(c => c.lat >= valley[0].lat && c.lng > -121));
   for (const id of ['7852','7837','7882','7886','7793','7794','7785','7897','7900','7901','7788','7780']) {
     assert.ok(valley.some(c => c.id === id), id);
   }
   assert.ok([...valley,...west].every(c => c.stream || c.embed));
+});
+
+test('South of Centerville lists live views in both states from north to south', () => {
+  const south=results('south');
+  assert.deepEqual(south.map(c=>c.id),['7894','hopevalley','7839','bearvalley']);
+  assert.deepEqual(results('south','California'),results('ca-video','south of Centerville'));
+  assert.deepEqual(results('south','US 395').map(c=>c.id),['7894','7839']);
+  assert.deepEqual(results('rno','Centerville').map(c=>c.id),['7876']);
+  const valley=results('valley','south of Centerville');
+  assert.deepEqual(new Set(valley),new Set(south));
+  for (const c of south) {
+    assert.ok(c.lat < results('valley','Centerville')[0].lat);
+    assert.ok(c.stream || c.embed);
+    assert.equal(results('rno').includes(c),c.provider==='Nevada 511');
+  }
 });
 
 test('every public traffic pin, search result and route entry has a video player', () => {

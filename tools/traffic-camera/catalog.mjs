@@ -1,8 +1,8 @@
-import { cameras } from './cameras.mjs?v=26';
-import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=26';
+import { cameras } from './cameras.mjs?v=28';
+import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=28';
 import { resorts, resortCameras, resortOf } from './resorts.mjs';
 
-export const filters = ['all', 'valley', 'scenic', 'rno', 'truckee', 'tahoe', 'ca', 'ca-video', 'sf-video', ...Object.keys(resorts), ...Object.keys(driveOrder)];
+export const filters = ['all', 'valley', 'south', 'scenic', 'rno', 'truckee', 'tahoe', 'ca', 'ca-video', 'sf-video', ...Object.keys(resorts), ...Object.keys(driveOrder)];
 
 function links(camera) {
   const { id, query, embed, stream, preview } = camera;
@@ -10,7 +10,7 @@ function links(camera) {
     return {
       provider: 'Nevada 511',
       url: 'https://www.nvroads.com/cctv?search=' + encodeURIComponent(query),
-      photo: 'https://www.nvroads.com/map/Cctv/' + id,
+      photo: camera.videoOnly ? undefined : 'https://www.nvroads.com/map/Cctv/' + id,
     };
   }
   if (camera.resortIndex) {
@@ -58,6 +58,7 @@ const inventory = [...cameras, ...highwayCameras, ...resortCameras].map(c => {
     c.id === '7826' ? 'Daggett Pass Kingsbury summit' : '';
   const terms = [c.road, c.name, c.area, c.query, source.provider, extra,
     c.groups.includes('sf-video') ? 'SF Bay video' : '',
+    c.groups.includes('south') ? 'SouthCenterville' : '',
     c.id==='baybridge' || c.id.startsWith('tvd') && c.road==='I-80' ? 'Bay Bridge SFOBB' : '',
     c.groups.includes('scenic') ? 'scenic webcams' : '',
     c.groups.includes('ca') ? c.road.replace(/^SR-/, 'CA') : '',
@@ -97,13 +98,15 @@ function truckeeOrder(a, b) {
 }
 
 export function results(filter, text = '', toReno = false) {
-  const terms = text.trim().split(/\s+/).map(normalize).map(term=>term.replace(/^i(?=\d+$)/,'')).filter(Boolean);
+  const query = text.replace(/\bsouth\s+(?:of\s+)?centerville\b/gi, 'southcenterville');
+  const terms = query.trim().split(/\s+/).map(normalize).map(term=>term.replace(/^i(?=\d+$)/,'')).filter(Boolean);
   const matches = (corridors.get(filter) || catalog).filter(c =>
     (filter === 'all' || c.groups.includes(filter) ||
       (filter === 'ca-video' && c.groups.includes('ca') && (c.stream || c.embed))) &&
     terms.every(term => c.search.some(word => word.startsWith(term)))
   );
   if (filter === 'rno') matches.sort((a,b) => a.lat - b.lat);
+  if (filter === 'south') matches.sort((a,b) => b.lat - a.lat);
   if (filter === 'truckee') matches.sort(truckeeOrder);
   if (toReno && corridors.has(filter)) matches.reverse();
   return matches;

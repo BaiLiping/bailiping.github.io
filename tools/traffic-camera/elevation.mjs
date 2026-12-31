@@ -1,7 +1,7 @@
-import { colorAt, selectProfile, stops } from './relief.mjs?v=16';
+import { colorAt, selectProfile, stops } from './relief.mjs?v=28';
 import { resorts } from './resorts.mjs';
 import { skiProfiles } from './ski-profiles.mjs';
-import { profiles as local } from './profiles.mjs';
+import { profiles as local } from './profiles.mjs?v=28';
 import { drives } from './drives.mjs?v=15';
 
 const profiles = {...local, ...skiProfiles, ...drives};

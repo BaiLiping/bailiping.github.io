@@ -34,6 +34,21 @@ test('every camera has a profile and airport routes end at the terminal', () => 
   }
 });
 
+test('the inbound US-395 profile reaches both southern cameras before Gardnerville', () => {
+  const {start,miles,samples}=profiles.rno;
+  assert.equal(start,'Holbrook Junction');
+  assert.ok(miles>64 && miles<66);
+  let prev=-1;
+  for (const id of ['7839','7894','7852','7837','7780']) {
+    const c=results('rno').find(row=>row.id===id);
+    const i=samples.findIndex(([y,x])=>Math.hypot(y-c.lat,x-c.lng)<.002);
+    assert.ok(i>prev,c.name);
+    prev=i;
+  }
+  assert.equal(selectProfile(results('south','hope valley')[0],'south'),'carson');
+  assert.equal(selectProfile(results('south','bear valley')[0],'south'),'sj4');
+});
+
 test('Kingsbury climbs from the valley and descends to Lake Tahoe', () => {
   const heights = profiles.kingsbury.samples.map(s=>s[2]);
   assert.ok(heights[0] < 5000 && heights.at(-1) > 6200);

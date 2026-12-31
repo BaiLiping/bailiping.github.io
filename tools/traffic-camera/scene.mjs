@@ -1,10 +1,10 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
 import { setupSnow } from './snow.mjs?v=25';
 import { peakControls } from './peaks.mjs';
-import { sceneStyle, emptyLine } from './scene-style.mjs?v=27';
-import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=27';
+import { sceneStyle, emptyLine } from './scene-style.mjs?v=28';
+import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=28';
 import { skiMap } from './heavenly.mjs?v=20';
-import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=27';
+import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=28';
 
 const pin = '<svg aria-hidden="true" viewBox="0 0 34 44"><path d="M17 42C12.8 35 1.5 24.9 1.5 17a15.5 15.5 0 0 1 31 0C32.5 24.9 21.2 35 17 42Z" stroke="white" stroke-width="2" fill="currentColor"/><path fill="white" fill-rule="evenodd" d="M8 13h4l2-2.5h6l2 2.5h4v11H8Zm9 1.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"/></svg>';
 
@@ -82,7 +82,7 @@ function cameraPins(map, select) {
       for (const marker of nodes.values()) marker.remove();
       dot.remove();
     },
-    draw({rows, camera, drive, scenic, bay}, point) {
+    draw({rows, camera, drive, scenic, region}, point) {
       layer.classList.toggle('route-pins',Boolean(drive));
       if (point) {
         const {x,y} = map.project([point[1],point[0]]);
@@ -97,8 +97,9 @@ function cameraPins(map, select) {
         const p = map.project(coords(c));
         if (p.x > 12 && p.y > 30 && p.x < width-12 && p.y < height) projected.set(c,p);
       }
+      const spacing = region==='south' ? 30 : scenic || region==='sf-video' ? 38 : width < 600 ? 49 : 46;
       const groups = groupPoints([...projected.keys()], projected.has(camera) ? camera : null,
-        c => projected.get(c), scenic || bay ? 38 : width < 600 ? 49 : 46);
+        c => projected.get(c), spacing);
       for (const group of groups) {
         const [c] = group.rows;
         const active = c === camera;
@@ -224,12 +225,15 @@ export function createScene({select, heights, state, trip, unavailable}) {
     const compact = container.clientWidth < 570;
     const subfilters = !$('#routes').hidden;
     const padding = {top: subfilters ? 68 : 40, bottom: 38, left: 56, right: compact ? 26 : 48};
-    // Keep nearby cameras distinct in the two local webcam views.
+    // Keep nearby cameras distinct in the regional webcam views.
     const scenic = state.scenic && !path;
-    const bay = state.bay && !path;
-    const view = map.cameraForBounds(bounds(points), {padding, bearing:bay ? 0 : scenic ? -26 : -12, maxZoom:13.6});
+    const south = state.region==='south' && !path;
+    const regional = south || (state.region==='sf-video' && !path);
+    // Keep the north end of US-395 below the dead-zone control on phones.
+    if (south && compact) padding.top = 120;
+    const view = map.cameraForBounds(bounds(points), {padding, bearing:regional ? 0 : scenic ? -26 : -12, maxZoom:13.6});
     if (view) {
-      map.jumpTo({...view, zoom:view.zoom-(scenic || bay ? .1 : .22), pitch:scenic || bay ? 40 : 54});
+      map.jumpTo({...view, zoom:view.zoom-(scenic || regional ? .1 : .22), pitch:south && compact ? 26 : scenic || regional ? 40 : 54});
       // Perspective and relief can push a near endpoint outside the flat fit.
       // Recheck the screen positions once the terrain tiles have settled.
       const framing = map.getCenter();

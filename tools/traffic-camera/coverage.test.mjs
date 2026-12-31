@@ -168,12 +168,28 @@ test('CA-4 connects San Jose to RNO via Stockton, Arnold, Ebbetts Pass and Markl
   const peak = drive.samples.reduce((a,b) => a[2] > b[2] ? a : b);
   assert.ok(near(peak,...stops[2]) && Math.abs(peak[2]-8732)<50);
   assert.deepEqual(results('sj4','CA-4',true).map(c=>c.id),
-    ['71wb4wilsonway','72wb4filbert','166eb4eosr99','167wb4eojacktonerd','arnold']);
+    ['71wb4wilsonway','72wb4filbert','166eb4eosr99','167wb4eojacktonerd','arnold','bearvalley']);
   assert.ok(rows.every(c => drive.samples.some(([lat,lng]) =>
     69*Math.hypot(lat-c.lat,Math.cos(lat*Math.PI/180)*(lng-c.lng)) < .3)), 'on-route cameras');
   assert.equal(cityRoute('sf','sj4'),'sf50');
   assert.equal(cityRoute('sf','sj88'),'sf88');
   assert.equal(cityRoute('sj','all'),'sj88');
+});
+
+test('Alpine County cameras follow the correct highway and driving order on each crossing', () => {
+  for (const [id,drive] of Object.entries(drives)) {
+    const rows=results(id);
+    for (const [camera, crossings] of [['hopevalley',['sj88','sf88']],['bearvalley',['sj4','sj89']]]) {
+      const index=rows.findIndex(c=>c.id===camera);
+      assert.equal(index!==-1,crossings.includes(baseRoute(id)),id);
+      if (index===-1) continue;
+      const c=rows[index];
+      const station=row=>passIndex(drive,[row.lng,row.lat]);
+      assert.ok(station(rows[index-1])<station(c) && station(c)<station(rows[index+1]));
+      assert.ok(near(drive.samples[station(c)],c.lat,c.lng));
+      assert.equal(results(id,'',true).at(-index-1).id,camera);
+    }
+  }
 });
 
 test('seasonal routes follow the selected passes, with a separate zoom target for each', () => {

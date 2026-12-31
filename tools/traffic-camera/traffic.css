@@ -65,6 +65,9 @@ input::placeholder {color: #505458; opacity: 1}
 #routes {top: 10px; right: 58px; padding: 3px; display: flex}
 #routes button {padding: 9px 12px; border-radius: 5px}
 #routes button[aria-pressed=true] {background: var(--accent); color: white}
+@media(max-width: 1070px) {
+  #routes button span {display:none}
+}
 .panel {display: flex; flex-direction: column; --inset: clamp(12px, 1.15vw, 20px)}
 #detail {padding: 6px 6px 0}
 .media {position: relative; aspect-ratio: 16/9; overflow: hidden; border-radius: 6px; background: #eff2f0}
@@ -507,6 +510,7 @@ footer nav {color: var(--accent)}
 }
 @container (max-width:570px) {
   .map-frame:has(#routes [data-route="sf"][aria-pressed="true"]) #gap-tools {left:52px; right:auto}
+  .map-frame:has(#routes [data-route="south"][aria-pressed="true"]) #gap-tools {left:54px; right:auto; top:59px}
 }
 
 /* Heavenly ski map */

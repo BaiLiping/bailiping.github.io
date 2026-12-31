@@ -1,4 +1,4 @@
-import { nearbyVideo } from './catalog.mjs?v=27';
+import { nearbyVideo } from './catalog.mjs?v=28';
 import { hasLivePlaylist, unavailablePhoto } from './caltrans.mjs?v=27';
 import { isPanorama, loadPhoto } from './photos.mjs?v=24';
 
@@ -125,12 +125,15 @@ export function showCamera(c, filter, play = false) {
   photo.setAttribute('aria-label',c.stream || c.embed ? 'Play live camera' :
     isPanorama(c) ? 'Open panorama' : 'Open '+c.provider+' camera page');
   photo.parentElement.classList.toggle('wildfire',Boolean(c.alertId));
-  document.querySelector('#camera-note').hidden = !c.groups.includes('scenic') && c.id!=='baybridge';
+  document.querySelector('#centerville-link').hidden = c.id!=='7876';
   document.querySelector('#alert-credit').hidden = !c.alertId;
   document.querySelector('#carson-presets').hidden = c.id!=='carsoncitycam';
   frameInfo.textContent = c.id==='carsoncitycam' ? 'Approximate downtown pin.' :
     c.id==='baybridge' ? 'Approximate pin on the San Francisco approach.' :
+    c.id==='hopevalley' ? 'Snow conditions on the hotel grounds near Highway 88.' :
+    c.id==='bearvalley' ? 'Looking south from the store toward Highway 4 and the meadow.' :
     c.provider==='HDOnTap' ? 'Runway preview. Watch the rotating live camera on HDOnTap.' : '';
+  document.querySelector('#camera-note').hidden = !frameInfo.textContent && !c.alertId && c.id!=='7876';
   preview.alt = c.road + ' at ' + c.name;
   preview.removeAttribute('src');
   if (c.provider === 'Caltrans') preview.crossOrigin = 'anonymous';
