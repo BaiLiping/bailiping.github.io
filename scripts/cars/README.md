@@ -38,6 +38,7 @@ The square-front [Chevrolet view](https://bailiping.com/chevrolet-corvette-zr1x/
 ## Other models
 
 - [F-150 Raptor R, Model Y and Civic Type R](optics/README.md)
+- [CC850 Blender master and build](../../koenigsegg-cc850/source/README.md)
 - [CCGT1 Blender master and build](../../koenigsegg-ccgt1/source/README.md)
 - [911 GT3](../../porsche-911-gt3/source/README.md)
 - [911 Turbo S Cabriolet](../../porsche-911-turbo-s-cabriolet/source/README.md)

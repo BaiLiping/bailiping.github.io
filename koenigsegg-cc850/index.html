@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="modulepreload" href="./vendor/three-r170.js?v=43776b6033d4">
+  <script>
+    if (location.hash === '#koenigsegg-views') document.documentElement.classList.add('show-photos');
+    const overrideModel = new URLSearchParams(location.search).get('model');
+    const modelFile = overrideModel || './cc850.glb?v=90de5acb251f';
+    const preload = document.createElement('link');
+    preload.rel = 'preload';
+    preload.as = 'fetch';
+    preload.crossOrigin = 'anonymous';
+    preload.href = modelFile;
+    document.head.append(preload);
+  </script>
+  <meta name="site-map-summary" content="Explore the silver CC850, its gated six-speed shifter, analogue instruments and twin-turbo V8. Compare the 3D model with ten Koenigsegg studio views.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="2022 Koenigsegg CC850">
+  <meta property="og:url" content="https://bailiping.com/koenigsegg-cc850/">
+  <meta property="og:image" content="https://bailiping.com/koenigsegg-cc850/preview.jpg?v=810e38e5a3">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Front three-quarter view of the silver 2022 Koenigsegg CC850 3D model">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="2022 Koenigsegg CC850">
+  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-cc850/preview.jpg?v=810e38e5a3">
+  <meta name="twitter:image:alt" content="Front three-quarter view of the silver 2022 Koenigsegg CC850 3D model">
+  <link rel="canonical" href="https://bailiping.com/koenigsegg-cc850/" />
+  <link rel="icon" href="/favicon.ico" />
+  <title>2022 Koenigsegg CC850 | Bai Liping</title>
+  <link rel="stylesheet" href="./studio.css?v=7c6f20d9dde6">
+</head>
+<body>
+  <noscript>
+    <figure style="position:fixed;inset:0;z-index:31;background:white;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;text-align:center;padding:1em">
+      <img src="./preview.jpg?v=810e38e5a3" alt="2022 Koenigsegg CC850 in Silver" width="1200" height="630" style="width:100%;max-width:1200px;height:100%;object-fit:contain">
+      <figcaption>The interactive model requires JavaScript.<br><a href="./preview.jpg?v=810e38e5a3">View the CC850 still</a> · <a href="/cars/">Back to Cars</a></figcaption>
+    </figure>
+  </noscript>
+  <header id="studio-header">
+    <div class="identity"><a class="cars-back" href="/cars/" aria-label="Back to Cars">‹ Cars</a><h1>2022 Koenigsegg CC850</h1><span class="finish"><i aria-hidden="true"></i><span>Silver</span></span></div>
+    <nav class="mode-switch" aria-label="Model and photographs">
+      <a href="#model" aria-current="true">3D model</a>
+      <a href="#koenigsegg-views">Koenigsegg views</a>
+    </nav>
+  </header>
+  <section id="photo-room" aria-label="Koenigsegg factory views" hidden>
+    <figure>
+      <div class="photo-frame">
+        <img id="photo" width="7680" height="4296" alt="">
+      </div>
+      <div id="comparison-controls" hidden>
+        <span>Photo</span>
+        <input type="range" id="comparison-split" min="0" max="100" value="50"
+               aria-label="Photo coverage" aria-valuetext="50 percent photo">
+        <span>3D model</span>
+      </div>
+      <p id="photo-error" role="status" hidden>This view is unavailable. <a href="https://www.koenigsegg.com/model/cc850">Visit Koenigsegg</a></p>
+    </figure>
+    <div id="photo-footer">
+      <div class="photo-tools">
+        <button id="previous-view" type="button" aria-label="Previous factory view">‹</button>
+        <select id="photo-angle" aria-label="Factory camera angle"></select>
+        <button id="next-view" type="button" aria-label="Next factory view">›</button>
+        <button type="button" id="compare-view" aria-pressed="false" aria-controls="comparison-controls" disabled>Compare</button>
+        <button id="match-view" type="button" disabled>Match in 3D</button>
+      </div>
+      <p><span id="photo-count"></span> · CC850 · <span id="credit-label">Images</span> © <a id="credit-source" href="https://www.koenigsegg.com/model/cc850">Koenigsegg Automotive AB</a></p>
+    </div>
+  </section>
+  <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a silver Koenigsegg CC850"></canvas>
+  <div id="callout"><span class="title"></span><span class="sub"></span></div>
+  <div id="loader">
+    <img hidden width="1200" height="630" alt="Silver Koenigsegg CC850 3D model">
+    <span id="load-status" role="status">Preparing interactive model…</span>
+  </div>
+  <div id="bar" inert>
+    <p id="detail-caption" hidden></p>
+    <div id="mechanical-tools" hidden>
+      <div class="detail-actions">
+        <select id="circuits" aria-label="Highlight a system">
+          <option value="original">Original finishes</option>
+          <option value="ignition">Electrical · orange</option>
+          <option value="fuel">Fuel · teal</option>
+          <option value="fluids">Oil &amp; cooling · blue</option>
+        </select>
+        <button type="button" id="assembly-mode">Remove intake</button>
+        <span id="gear-animation" hidden>
+          <select id="ratio" aria-label="Gear selection">
+            <option value="1">Gear 1</option>
+            <option value="2">Gear 2</option>
+            <option value="3">Gear 3</option>
+            <option value="4">Gear 4</option>
+            <option value="5">Gear 5</option>
+            <option value="6">Gear 6</option>
+            <option value="7">Gear 7</option>
+            <option value="8">Gear 8</option>
+            <option value="9">Gear 9</option>
+            <option value="R">Reverse</option>
+          </select>
+          <button type="button" id="turn-gears" aria-pressed="false">Rotate</button>
+        </span>
+        <button type="button" id="valve-leads" aria-pressed="false" hidden>Trace leads</button>
+        <button type="button" id="gear-mode">See gears</button>
+      </div>
+      <output id="gear-info" aria-live="polite"></output>
+    </div>
+    <p id="drag-hint"><span class="mouse">Drag to orbit · Scroll to zoom · Click to interact</span><span class="touch">Drag to orbit · Pinch to zoom · Tap to interact</span><span class="cabin-hint mouse">Drag to look around · Scroll to zoom</span><span class="cabin-hint touch">Drag to look around · Pinch to zoom</span></p>
+    <div id="tools" role="group" aria-label="Model controls">
+      <button type="button" id="exploded-view" aria-pressed="false">Exploded view</button>
+      <button type="button" data-command="i" aria-pressed="false">Cabin view</button>
+      <details id="more"><summary>Controls</summary>
+        <section class="controls-panel" aria-label="Additional model controls">
+          <h2>Body panels</h2>
+          <div class="panel-buttons">
+            <button type="button" data-panel="doorL" aria-pressed="false" aria-keyshortcuts="1" disabled>Left door</button>
+            <button type="button" data-panel="doorR" aria-pressed="false" aria-keyshortcuts="2" disabled>Right door</button>
+            <button type="button" data-panel="hood" aria-pressed="false" aria-keyshortcuts="F" disabled>Front clamshell</button>
+            <button type="button" data-panel="lid" aria-pressed="false" aria-keyshortcuts="L" disabled>Rear clamshell</button>
+            <button type="button" data-panel="roof" aria-pressed="false" aria-keyshortcuts="O" disabled>Lift roof</button>
+            <button type="button" data-panel="wing" aria-pressed="false" aria-keyshortcuts="A" disabled>Rear spoiler</button>
+          </div>
+          <h2 class="inspection-title">Inside the cabin</h2>
+          <div class="panel-buttons cabin-views">
+            <button type="button" data-cabin="cabin">Driver’s seat</button>
+            <button type="button" data-cabin="cockpit">Dashboard</button>
+            <button type="button" data-cabin="instruments">Instruments</button>
+            <button type="button" data-cabin="shifter">Gated shifter</button>
+            <button type="button" data-cabin="seats">Seats &amp; belts</button>
+            <a class="compare-dials" href="?frame=9&amp;compare=1#koenigsegg-views">Compare dials</a>
+          </div>
+          <h2 class="inspection-title">Close-ups</h2>
+          <div class="panel-buttons close-ups">
+            <button type="button" data-detail="hinge">Left door hinge</button>
+            <button type="button" data-detail="hinge-right">Right door hinge</button>
+            <button type="button" data-detail="engine">V8 engine</button>
+            <button type="button" data-detail="wiring">Wiring &amp; injectors</button>
+            <button type="button" data-detail="bay">Engine bay</button>
+            <button type="button" data-detail="powertrain">Powertrain</button>
+            <button type="button" data-detail="gearbox">Gearbox</button>
+            <button type="button" data-detail="gears">Gear train</button>
+            <button type="button" data-detail="profile">Tail profile</button>
+            <button type="button" data-detail="deck">Roof &amp; deck</button>
+            <button type="button" data-detail="tail">Rear lights</button>
+            <button type="button" data-detail="diffuser">Exhaust &amp; diffuser</button>
+          </div>
+          <a class="top-view" href="#top">View from directly above</a>
+          <a class="top-view" href="?frame=3&amp;compare=1#koenigsegg-views">Compare the rear deck</a>
+          <p id="info">2022 CC850 · Silver</p>
+          <details class="notes"><summary>Gestures and shortcuts</summary>
+            <p>In Cabin view, drag to look around or select a view under Inside the cabin. Press 0 to centre it and restore zoom.</p>
+            <p>Click a panel to move it. Double-click a part for x-ray. Drag an assembly to detach it. Alt-drag moves a single part. On touchscreens, hold the part before dragging.</p>
+            <p>In Gear train, choose 1–9 or reverse and press Rotate. Orange shows the first stage, teal the second. The readout gives tooth counts and the input to output speed ratio before the final drive.</p>
+            <p><a href="#assembly">Play the assembly sequence</a></p>
+            <p>D opens both doors. 1 and 2 operate them separately. F and L open the front and rear clamshells. O lifts the roof. A raises the rear spoiler.</p>
+            <p>I cabin · E explode · X x-ray · R reset · S steer · W roll wheels · H hide controls · + and − zoom · 0 restore zoom</p>
+          </details>
+          <details class="notes"><summary>Model references</summary><div class="sources">
+            <p>The silver CC850 debuted in 2022. Its Engage Shift System pairs a gated six-speed manual mode and clutch pedal with a nine-speed automatic mode.</p>
+            <p>This independent model follows the launch photographs. The hidden chassis, V8, wiring, suspension and door mechanism are estimates based on related Koenigsegg models. Gear tooth counts follow a patent example. The lever and instruments show a parked car.</p>
+            <a href="https://www.koenigsegg.com/model/cc850">CC850 · Koenigsegg</a><br>
+            <a href="https://www.koenigsegg.com/technical-specifications-cc850">Factory specifications</a><br>
+            <a href="https://news.cision.com/koenigsegg/r/the-new-koenigsegg-cc850--all-press-material%2Cc3620204">Studio images · Koenigsegg Automotive AB</a><br>
+            <a href="https://www.motortrend.com/features/koenigsegg-light-speed-transmission-manual-automatic-how-it-works-explained">Shifter and gearbox cutaways · MotorTrend</a><br>
+            <a href="https://www.koenigsegg.com/dihedral-synchro-helix-doors">Door linkage · Koenigsegg</a><br>
+            <a href="./source/README.md">Build notes and references</a><br>
+            <a href="#rear">Rear three-quarter view</a> · <a href="./cc850.glb?v=90de5acb251f" download>Download GLB</a> · <a href="./source/CC850.blend?v=bccdfd4af342" download>Blender master</a>
+          </div></details>
+        </section>
+      </details>
+      <button type="button" data-command="r">Reset</button>
+    </div>
+  </div>
+  <script type="module">
+    import { referenceViews } from './studio.js?v=dd82cafea748';
+    import { studioLights, createStudioFloor, backdrop } from './lighting.js?v=f53489ab8457';
+    import { inspector, description as gearDescription } from './drive.js?v=2e4575e17f80';
+    import { doorHinges, rearLifts } from './hinges.js?v=9d50499a2fb2';
+    import { finishSurfaces, paint } from './surfaces.js?v=7520c61ecbbd';
+    import * as THREE from './vendor/three-r170.js?v=43776b6033d4';
+    const { GLTFLoader, DRACOLoader } = THREE;
+    const MODEL_URL = modelFile;
+    const review = new URLSearchParams(location.search).get('review') === '1';
+    const canvas = document.getElementById('stage');
+    const infoEl = document.getElementById('info');
+    const barEl = document.getElementById('bar');
+    const calloutEl = document.getElementById('callout');
+    const calloutTitle = calloutEl.querySelector('.title');
+    const calloutSub = calloutEl.querySelector('.sub');
+    const loaderEl = document.getElementById('loader');
+    const loadStatus = document.getElementById('load-status');
+
+    function showFallback(message) {
+      loaderEl.classList.add('failed');
+      const poster = loaderEl.querySelector('img');
+      poster.src = './preview.jpg?v=810e38e5a3';
+      poster.hidden = false;
+      loadStatus.textContent = message;
+      const link = document.createElement('a');
+      link.href = '#koenigsegg-views';
+      link.textContent = 'View the photographs';
+      loadStatus.append(' ', link);
+    }
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: review, antialias: true, powerPreference: 'high-performance' });
+    } catch (error) {
+      showFallback('The interactive model requires WebGL 2.');
+      throw error;
+    }
+    // Supersample the parked view, with a pixel budget for large displays.
+    const stillRatio = () => review ? 1 : Math.max(1, Math.min(2, Math.max(1.5, devicePixelRatio),
+      Math.sqrt(5000000 / (innerWidth * innerHeight))));
+    renderer.setPixelRatio(stillRatio());
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.93;
+    const scene = new THREE.Scene();
+    const BG_HEX = backdrop;
+    const studioFogDensity = 0.000064;
+    scene.background = new THREE.Color(BG_HEX);
+    scene.fog = new THREE.FogExp2(BG_HEX, studioFogDensity);
+    // Long side banks read in the paint as a continuous horizon. Their light
+    // falls off toward the dark ceiling and the floor below the beltline.
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const panorama = document.createElement('canvas');
+    panorama.width = 768;
+    panorama.height = 384;
+    const context = panorama.getContext('2d');
+    const pixels = context.createImageData(panorama.width, panorama.height);
+    const radiance = pixels.data;
+    const gaussian = u => Math.exp(-u*u);
+    for (let y = 0; y < panorama.height; y++) {
+      const el = (.5 - (y + .5) / panorama.height) * Math.PI;
+      for (let x = 0; x < panorama.width; x++) {
+        const az = ((x + .5) / panorama.width - .5) * Math.PI * 2;
+        const major = Math.cos(az-.18);
+        const minor = Math.sin(az-.18);
+        const sky = .032 + .16 * gaussian((el - .98) / .86);
+        const banks = gaussian((el - .47 - major*.14) / .22) * (.11 + .77*minor**2);
+        const overhead = .83*gaussian((el - 1.14) / .22) * (.13 + .82*major**2);
+        const strip = .88*gaussian((el-.16 - .07*minor)/.045)*Math.abs(minor);
+        const floor = .135 * THREE.MathUtils.smoothstep(-el,.15,.55);
+        const sideStrip = .49 * gaussian((major-.55)/.055)*gaussian((el-.29)/.58);
+        const luminance = sky + banks + overhead + strip + floor + sideStrip;
+        const offset = 4 * (y * panorama.width + x);
+        radiance[offset] = Math.round(236 * luminance);
+        radiance[offset+1] = Math.round(247 * luminance);
+        radiance[offset+2] = Math.round(255 * luminance);
+        radiance[offset+3] = 255;
+      }
+    }
+    context.putImageData(pixels, 0, 0);
+    const studio = new THREE.CanvasTexture(panorama);
+    scene.environment = pmrem.fromEquirectangular(studio).texture;
+    studio.dispose();
+    pmrem.dispose();
+    const exteriorEnvironmentGain = 1.56;
+    const exteriorRimGain = 1.05;
+    const exteriorKeyGain = 1.08;
+    scene.environmentIntensity = exteriorEnvironmentGain;
+    const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 1.0, 4000);
+    const hemi = new THREE.HemisphereLight(0xf4f6fa, 0x73777c, .41);
+    scene.add(hemi);
+    const keyLight = new THREE.DirectionalLight(0xfffefa, exteriorKeyGain);
+    keyLight.position.set(170, 310, -75);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 20;
+    keyLight.shadow.camera.far = 900;
+    const sc = 270;
+    keyLight.shadow.camera.left = -sc;
+    keyLight.shadow.camera.right = sc;
+    keyLight.shadow.camera.top = sc;
+    keyLight.shadow.camera.bottom = -sc;
+    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.intensity = .68;
+    keyLight.shadow.radius = 3.5;
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0xe0e7f3, exteriorRimGain);
+    rimLight.position.set(-100, 240, 225);
+    scene.add(rimLight);
+    // -----------------------------------------------------------------------
+    // Studio floor
+    // -----------------------------------------------------------------------
+    studioLights(keyLight, rimLight);
+    const groundShadows = createStudioFloor(THREE, scene, renderer, 1000 / 18, { denseShadow: !overrideModel });
+
+    // Match the narrowest terms before the general assembly descriptions.
+    const partDescriptions = [
+      [/Roof_Glass/i,'Tinted roof glass','A clear aperture above the centre console'],
+      [/Roof_Channel/i,'Roof channel','Glazed panel ahead of the engine cover'],
+      [/Rear_Haunch|Sail_Panel/i,'Engine cover','Paired ridges run down to the rear deck'],
+      [/Rear_Fender/i,'Rear clamshell','Lift the cover to inspect the engine bay'],
+      [/Rear_Lift_/i,'Clamshell support','Telescoping rod between two pivots · estimated geometry'],
+      [/Rear_Central_Duct/i,'Cooling duct','Recessed opening in the rear clamshell'],
+      [/Wing_Pylon|Wing_Joint/i,'Rear wing mount','Twin supports raise the rear spoiler'],
+      [/Wing_/i,'Retractable spoiler','Select Rear spoiler to raise it'],
+      [/Rear_Wordmark|Taillamp_Wordmark/i,'Rear wordmark','Koenigsegg lettering between the lights'],
+      [/Headlamp_/i,'Headlamp','Three light guides follow the edge of each lamp'],
+      [/Intake_(Return|Surround|Fins|Grille)|Side_Intake/i,'Side intake','Sculpted opening ahead of the rear wheel'],
+      [/Front_Fender/i,'Front clamshell','Lift the front panel to inspect the suspension'],
+      [/Removable_Hardtop/i,'Removable hardtop','Roof panel with a tinted centre strip'],
+      [/Taillamp_/i,'Rear light','Smoked housing, lens and illuminated guide'],
+      [/Exhaust_(Tip|Rim|Outlet|Bore)/i,'Exhaust outlet','Single central outlet with a rolled edge'],
+      [/Triplex_|Suspension_Triplex/i,'Triplex damper','Transverse damper and rocker assembly'],
+      [/Damper_Wire|Chassis_Sensor_Loom|Bay_Sensor_Lead/i,'Sensor harness','Estimated electrical route'],
+      [/Damper_(Cap|Reservoir|Retainer)/i,'Damper reservoir','External reservoir and retention hardware'],
+      [/Bay_Cooler|Cooler_/i,'Rear cooling assembly','Duct, matrix and hose runs'],
+      [/Bay_Cross_Brace|Brace_|Rear_Bridge|Gearbox_Cradle/i,'Rear subframe','Cross-bracing above the transmission'],
+      [/Gearbox_Heat_Shield|Shield_Perforations/i,'Heat shield','Perforated guard behind the rear brace'],
+      [/Hinge_(Link|Milled|Web|Coupler)/i, 'Dihedral hinge link', 'Parallel arms guide the door outwards and up'],
+      [/Hinge_(Spindle|Bearing|Gearcase)/i, 'Door rotation bearing', 'The door turns on the moving carrier'],
+      [/Hinge_/i, 'Dihedral door hinge', 'Linked door mechanism · estimated geometry'],
+      [/Ignition_Conductor|Ignition_Loom|Ignition_Boot/i, 'Ignition harness', 'Branches connect the individual coils'],
+      [/Injector_(Loom|Lead|Plug)/i, 'Injector wiring', 'Electrical leads run beside the fuel rail'],
+      [/Turbo_Oil_Line/i, 'Turbo oil line', 'Braided line with crimped ends'],
+      [/Boost_Sensor/i, 'Charge pressure sensor', 'Estimated sensor location and harness'],
+      [/Charge_Clamp/i, 'Intake coupling', 'Retains the charge pipe'],
+      [/Tyre/i, 'Michelin tyre', '265/35 R20 front · 325/30 R21 rear'],
+      [/Centerlock/i, 'Centre lock', 'One central fastener secures the wheel'],
+      [/^(Spoke|Rim)_/i, 'Telephone-dial wheel', '20 inches at the front · 21 inches at the rear'],
+      [/Brake_Cooling|Rear_Brake_Duct/i, 'Brake cooling duct', 'Directs air towards the brakes'],
+      [/^Brake_/i, 'Carbon-ceramic brake', '410 mm front discs · 395 mm rear discs'],
+      [/Suspension|Wishbone|Damper/i, 'Suspension', 'Double wishbones and inboard dampers'],
+      [/Runner_(Flange|Seal|Throat|Port)/i, 'Intake port', 'Runner interface at the cylinder head'],
+      [/Valley_Harness/i, 'Crossover harness', 'Shielded run between the cylinder banks'],
+      [/V8_Coil/i, 'Ignition coil', 'One coil per spark plug'],
+      [/V8_Timing/i, 'Timing case', 'Ribbed alloy housing'],
+      [/V8_Fuel_rail/i, 'Fuel rail', 'Supplies the four injectors on this bank'],
+      [/V8_Intake/i, 'Intake manifold', 'Carbon-fibre intake tracts'],
+      [/V8_Turbo/i, 'Turbocharger', 'One of two ceramic ball bearing turbochargers'],
+      [/V8_/i, '5.0-litre twin-turbo V8', 'Flat-plane crankshaft · up to 1,385 hp on E85'],
+      [/Exhaust/i, 'Exhaust system', 'Inconel manifolds feed a central outlet'],
+      [/Chassis/i, 'Chassis', 'Carbon-fibre monocoque with integrated fuel tanks'],
+      [/ESS_/i, 'Engage Shift System', 'Six-speed manual or nine-speed automatic'],
+      [/Chronocluster_/i, 'Instrument cluster', 'Concentric scales for engine speed, road speed and boost'],
+      [/Harness_Outboard/i,'Seat belt','Three-point belt'],
+      [/Harness_/i, 'Seat belt', 'Three-point restraint'],
+      [/Dash_Speaker/i,'Dashboard speaker','Perforated cover'],
+      [/Pedal_/i,'Pedal box','Clutch for pulling away, brake and accelerator'],
+      [/Steering_/i, 'Steering wheel', 'Round rim with integrated controls'],
+      [/Seat_/i, 'Sport bucket seat', 'Carbon-fibre shell with memory foam'],
+      [/Windscreen/i, 'Windscreen', 'Wraparound glazing'],
+      [/Side_Splitter/i, 'Side skirt', 'Painted sill extension'],
+      [/Splitter/i, 'Front splitter', 'Works with the underfloor to generate downforce'],
+      [/Diffuser/i, 'Rear diffuser', 'Guides air from the underfloor'],
+      [/Door_Skin/i, 'Door panel', 'Silver bodywork']
+    ];
+
+    function operatedPanel(pivot) {
+      if (/^Pivot_Hinge_/.test(pivot.name)) return pivot.name.endsWith('_L') ? 'doorL' : 'doorR';
+      return panelByNode[pivot.name];
+    }
+    function describePart(mesh) {
+      const drive = gearDescription(mesh.name);
+      if (drive) return {title:drive[0],spec:drive[1]};
+      const match = partDescriptions.find(([pattern]) => pattern.test(mesh.name));
+      // glTF node names lose Blender's dot before the three-digit copy index.
+      const title = match?.[1] ?? mesh.name.replace(/^CC850_/, '').replace(/[_.]?\d{3}$/, '').replaceAll('_', ' ');
+      const panelKey = operatedPanel(getAssemblyPivotForMesh(mesh, false));
+      const spec = panelKey
+        ? [match?.[2], panels[panelKey].hint + ' · click to toggle'].filter(Boolean).join(' · ')
+        : match?.[2] ?? 'Koenigsegg CC850';
+      return { title, spec };
+    }
+
+    // Radius is the equivalent orbit distance at a 30° vertical field of view.
+    const exteriorView = { theta: -.925, phi: 1.418, radius: 319, fov: 24 };
+    const state = {
+      // Spherical orbit camera around target
+      theta: exteriorView.theta,      // azimuth (front 3/4 initial angle)
+      phi: exteriorView.phi,        // polar from +Y up
+      radius: exteriorView.radius,
+      targetTheta: exteriorView.theta,
+      targetPhi: exteriorView.phi,
+      targetRadius: exteriorView.radius,
+      targetCenter: new THREE.Vector3(4.5, 27.5, 0),
+      // Mechanical parameters range from 0 to 1.
+      explodeTarget: 0.0,
+      explode: 0.0,
+      hoodTarget: 0.0,
+      hood: 0.0,
+      doorLTarget: 0.0,
+      doorL: 0.0,
+      doorRTarget: 0.0,
+      doorR: 0.0,
+      interiorView: false,
+      cabinBlend: 0,
+      rearLens: 0,
+      frontLens: 1,
+      cabinYaw: 0,
+      cabinPitch: 0,
+      roofTarget: 0, roof: 0,
+      wingTarget: 0, wing: 0,
+      lidTarget: 0.0,
+      lid: 0.0,
+      xrayTarget: 0.0,
+      xray: 0.0,
+      steerMode: false,
+      spinMode: false,
+      wheelSpinAngle: 0.0,
+      steerPhase: 0.0,
+      hudHidden: false,
+      loaded: false,
+    };
+    // Map of named Blender pivot groups & rest transforms
+    const pivots = {};
+    let moveHinge;
+    let selectedView = null;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const carHidden = () => document.documentElement.classList.contains('show-photos');
+    const explosionButton = document.getElementById('exploded-view');
+    const assemblyView = { theta: exteriorView.theta, phi: exteriorView.phi, compactInset: 0, center: new THREE.Vector3(), points: [] };
+    const introHoldMs = 1200;
+    const introAssemblyMs = 2100;
+    let intro = null;
+    function stopIntro() {
+      if (!intro) return;
+      intro = null;
+      state.explodeTarget = state.explode;
+      updateHudText();
+    }
+    const panels = {
+      doorL: { node: 'Pivot_Door_L', side: -1, hint: 'Left door' },
+      doorR: { node: 'Pivot_Door_R', side: 1, hint: 'Right door' },
+      hood: { node: 'Pivot_Front_Lid', angle: .48, hint: 'Front clamshell' },
+      lid: { node: 'Pivot_Rear_Clam', angle: -.49, hint: 'Rear clamshell' },
+      roof: { node: 'Pivot_Roof', lift: 29, hint: 'Removable hardtop' },
+      wing: { node: 'Pivot_Active_Wing', angle: -.26, hint: 'Retractable spoiler' }
+    };
+    const panelByNode = Object.fromEntries(Object.entries(panels).map(([key, panel]) => [panel.node, key]));
+    const panelKeys = Object.keys(panels);
+    const panelButtons = [...document.querySelectorAll('[data-panel]')];
+    let details;
+    const inspections = Object.assign(Object.create(null), {
+      hinge: {title:'Left door hinge', theta:-3.122, phi:1.372, radius:60, focus:[710,482,-899], open:'doorL'},
+      'hinge-right': {title:'Right door hinge', theta:3.122, phi:1.372, radius:60, focus:[710,482,899], open:'doorR'},
+      profile: {title:'Tail profile', theta:-1.5392, phi:1.5624, radius:176, fit:1.62, lens:4, focus:[-1100,584,-500]},
+      deck: {title:'Roof and engine cover', theta:-1.745, phi:.51, radius:326, fit:1.42, lens:15.5, focus:[-766,770,0]},
+      tail: {title:'Rear lights and active wing', theta:Math.PI, phi:1.482, radius:177, fit:1.5, focus:[-1930,610,0]},
+      diffuser: {title:'Central exhaust and rear diffuser', theta:-2.77, phi:1.458, radius:138, fit:1.57, focus:[-1920,344,-60]},
+      bay: {title:'Engine bay · rear clamshell removed', theta:Math.PI, phi:.662, radius:179, focus:[-1352,480,0], isolated:true, bay:true},
+      powertrain: {title:'V8 and Light Speed Transmission · rear-wheel drive', theta:-2.16, phi:1.09, radius:178, focus:[-1020,394,0], isolated:true, coupled:true},
+      gearbox: {title:'Nine-speed Light Speed Transmission', theta:-2.43, phi:1.15, radius:71, focus:[-1330,322,0], isolated:true, transmission:true},
+      gears: {title:'Gear train · patent example', theta:1.20, phi:1.29, radius:53, focus:[-1331,317,-23], isolated:true, transmission:true, cutaway:true},
+      engine: {title:'5.0 L twin-turbo V8', theta:-2.28, phi:1.16, radius:157, focus:[-905,391,0], isolated:true},
+      wiring: {title:'Wiring & injectors · intake removed', theta:-1.12, phi:.84, radius:169, focus:[-870,335,-14], isolated:true, bare:true}
+    });
+    const detailSources = {
+      profile:['Factory comparison','?frame=2&compare=1#koenigsegg-views'],
+      deck:['High rear','?frame=3&compare=1#koenigsegg-views'],
+      tail:['Studio view','?frame=4&compare=1#koenigsegg-views'],
+      diffuser:['Studio view','?frame=4&compare=1#koenigsegg-views'],
+      bay:['Specifications','https://www.koenigsegg.com/technical-specifications-cc850'],
+      engine:['Specifications','https://www.koenigsegg.com/technical-specifications-cc850'],
+      gearbox:['Jesko reference','https://www.koenigsegg.com/lst'],
+      gears:['Tooth counts','https://patentimages.storage.googleapis.com/21/5b/97/78c17ea57a4b34/EP4191093B1.pdf#page=19']
+    };
+    const closeup = document.getElementById('detail-caption');
+    let inspection = null;
+    const hiddenForDetail = new Set();
+    function leaveDetail() {
+      if (!inspection) return;
+      details.close();
+      for (const obj of hiddenForDetail) obj.visible = true;
+      if (inspection.isolated) {
+        for (const part of enclosedGearbox) part.visible = false;
+        gearboxExposed = false;
+      }
+      hiddenForDetail.clear();
+      barEl.classList.remove('mechanical','cutaway');
+      groundShadows.floor.visible = true;
+      inspection = null;
+      closeup.hidden = true;
+      if (inspections[location.hash.slice(1)]) history.replaceState(null, '', '#model');
+    }
+    function inspectPart(key) {
+      const pose = inspections[key];
+      if (!state.loaded || !pose || overrideModel) return;
+      runCommand('r');
+      if (location.hash !== '#' + key) history.replaceState(null, '', '#' + key);
+      inspection = pose;
+      closeup.textContent = pose.title + (pose.bare ? ' · estimated paths' : '');
+      const source = detailSources[key];
+      if (source) {
+        const link=document.createElement('a');
+        link.href=source[1];
+        link.textContent=source[0];
+        closeup.append(' · ',link);
+      }
+      barEl.classList.toggle('mechanical', !!pose.isolated);
+      barEl.classList.toggle('cutaway', !!pose.cutaway);
+      closeup.hidden = false;
+      if (pose.isolated) {
+        for (const part of allPickableMeshes) {
+          const n = part.name;
+          const engine = part.parent === pivots.Pivot_V8_Engine;
+          const gearbox = /^LST_/.test(n);
+          const housing = /^LST_Case/.test(n);
+          const covered = /^(V8_Intake|V8_Filler|V8_Turbo_feeds|V8_Turbo_clamps|Charge_|Boost_Sensor|Sensor_)/.test(n);
+          let keep;
+          if (pose.transmission) keep = gearbox && (pose.cutaway ? !housing : housing);
+          else if (pose.coupled) keep = engine || housing;
+          else if (pose.bay) keep = !part.parent?.name.match(/^Pivot_(Rear_Clam|Active_Wing)$/)
+              && !/^(Rear_(Lift_(Cylinder|Shaft)|Wheelhouse|Tub|Arch_Bead)|Rear_Cowl|Rear_Haunch|Rear_NACA|Sail_Panel|Roof_Scoop|Pylon_)/.test(n)
+              && (!gearbox || housing);
+          else keep = engine && !(pose.bare && covered);
+          if (!keep) {
+            if (part.visible || /^(Door_Glass|Quarter_Glass)/.test(n)) hiddenForDetail.add(part);
+            part.visible = false;
+          } else if (pose.cutaway) part.visible = true;
+        }
+        // Keep the visibility cache and the actual gear meshes in sync. The
+        // housing may have been removed while the complete car was exploded.
+        gearboxExposed = !!pose.cutaway;
+        groundShadows.floor.visible = !!pose.bay;
+      }
+      details.open(key);
+      for (const panel of panelKeys) state[panel] = state[panel + 'Target'] = Number(panel === pose.open);
+      state.xray = state.cabinBlend = state.explode = 0;
+      state.targetCenter.fromArray(pose.focus).divideScalar(18);
+      state.theta = state.targetTheta = pose.theta;
+      state.phi = state.targetPhi = pose.phi;
+      state.radius = state.targetRadius = pose.radius;
+      state.frontLens = 0;
+      state.rearLens = 0;
+      lensFov = null;
+      updateHudText();
+      wake(true);
+    }
+    for (const button of document.querySelectorAll('[data-detail]')) {
+      button.addEventListener('click', () => {
+        document.querySelector('#more').open = false;
+        inspectPart(button.dataset.detail);
+      });
+    }
+    function togglePanel(key) {
+      if (inspection && inspection.open !== key) runCommand('r');
+      if (!pivots[panels[key].node]) return;
+      stopIntro();
+      const target = key + 'Target';
+      state[target] = 1 - state[target];
+      updateHudText();
+      wake(true);
+    }
+    for (const button of panelButtons) {
+      button.addEventListener('click', () => togglePanel(button.dataset.panel));
+    }
+    for (const button of document.querySelectorAll('[data-command]')) {
+      button.addEventListener('click', () => runCommand(button.dataset.command));
+    }
+    function setExplosion(amount) {
+      clearCabinHash();
+      if (inspection) { leaveDetail(); state.targetRadius = exteriorView.radius; }
+      if (amount > 0 && (state.interiorView || selectedView || !state.explodeTarget)) {
+        selectedView = null;
+        state.targetRadius = exteriorView.radius;
+      }
+      if (amount > 0 && state.explodeTarget === 0) {
+        state.targetTheta = state.theta;
+        state.targetPhi = state.phi;
+        for (const key of panelKeys) state[key + 'Target'] = 0;
+        assemblyView.theta = state.theta;
+        assemblyView.phi = state.phi;
+        fitExplodedCamera();
+      }
+      state.interiorView = false;
+      state.explodeTarget = amount;
+      updateHudText();
+      wake(true);
+    }
+    explosionButton.addEventListener('click', () => {
+      stopIntro();
+      if (state.explodeTarget > 0.05) {
+        for (const part of pullOffsets.values()) {
+          part.tgt.set(0, 0, 0);
+          part.parked = false;
+        }
+        setExplosion(0);
+      } else {
+        setExplosion(1);
+      }
+    });
+    const restPos = new Map();
+    const restRot = new Map();
+    // A pull can be applied to a pivot or a single mesh.
+    const explodedParts = new Map();
+    const wingSupports = new Map();
+    let moveLifts;
+    const mirrorParts = [];
+    const windowParts = [];
+    const pullOffsets = new Map();       // Object3D -> { cur: Vector3, tgt: Vector3, parked: bool }
+    const exteriorBodySet = new Set();   // Fast O(1) lookup during X-ray raycasting
+    const exteriorXrayMaterials = [];
+    const allPickableMeshes = [];
+    const enclosedGearbox = [];
+    const outsideGearbox = [];
+    let gearboxExposed = true;
+    const hits = [];
+    let needsRender = true;
+    let needsShadow = true;
+    let prevXrayRendered = -1.0, prevGlazingBlend = -1.0;
+    let lastHoverRaycastMs = 0;
+    let framePending = false;
+    function scheduleFrame() {
+      if (framePending || document.hidden) return;
+      framePending = true;
+      requestAnimationFrame(animate);
+    }
+    function wake(withShadow = false) {
+      scheduleFrame();
+      needsRender = true;
+      if (withShadow) needsShadow = true;
+    }
+    function getPullState(obj) {
+      if (!pullOffsets.has(obj)) {
+        pullOffsets.set(obj, {
+          cur: new THREE.Vector3(),
+          tgt: new THREE.Vector3(),
+          basePos: explodedParts.get(obj)?.home || obj.position.clone(),
+          parked: false,
+        });
+      }
+      return pullOffsets.get(obj);
+    }
+    // -----------------------------------------------------------------------
+    // Load the articulated glTF model
+    // -----------------------------------------------------------------------
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('./vendor/');
+    dracoLoader.setWorkerLimit(Math.min(4, navigator.hardwareConcurrency || 2));
+    dracoLoader.preload();
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
+    let rootCar = null;
+    const shell = /^(Pivot_Body_Assembly|Pivot_Door_[LR]|Pivot_Hinge_.*|Pivot_Front_Lid|Pivot_Rear_Clam|Pivot_Roof|Pivot_Active_Wing)$/;
+    const shadowCaster = /Tyre_|Chassis_|V8_|Rim_|Seat_|LST_Case|Exhaust_/i;
+    const loadModel = () => loader.load(
+      MODEL_URL,
+      (gltf) => {
+        rootCar = gltf.scene;
+        // Blender Z-up -> glTF already exports Y-up cleanly (X forward, Y up, Z right)!
+        scene.add(rootCar);
+        const sharedMaterials = new Map();
+        rootCar.traverse((obj) => {
+          if (obj.name.startsWith('Pivot_')) {
+            pivots[obj.name] = obj;
+            restPos.set(obj, obj.position.clone());
+            restRot.set(obj, obj.rotation.clone());
+          }
+          if (obj.isMesh) {
+            let assembly = obj.parent;
+            while (assembly && !assembly.name.startsWith('Pivot_')) assembly = assembly.parent;
+            const isExterior = shell.test(assembly?.name) || /^LST_Case/.test(obj.name);
+            const isGlass = /Glazing|Lamp_Lens/i.test(obj.material?.name);
+            const isCaster = !isGlass && (isExterior || shadowCaster.test(obj.name));
+            obj.castShadow = isCaster;
+            if (isCaster) groundShadows.addCaster(obj);
+            obj.receiveShadow = !isGlass;
+            allPickableMeshes.push(obj);
+            if (assembly?.name === 'Pivot_Active_Wing' && /^Wing_(Pylon|Leading_Edge)/.test(obj.name)) {
+              wingSupports.set(obj, obj.position.clone());
+            }
+            if (/^Pivot_Door_/.test(assembly?.name)) {
+              const key = panelByNode[assembly.name];
+              if (/^(Door_Glass|Quarter_Glass)/.test(obj.name)) windowParts.push({obj, key});
+              if (/^Mirror_/.test(obj.name)) {
+                const side = panels[key].side;
+                const origin = new THREE.Vector3(472, 762, 831 * side).divideScalar(18).sub(restPos.get(assembly));
+                mirrorParts.push({obj, key, side, origin, home:obj.position.clone().sub(origin)});
+              }
+            }
+            const insideCase = /^LST_(?!Case)/.test(obj.name);
+            (insideCase ? enclosedGearbox : outsideGearbox).push(obj);
+            if (isExterior) exteriorBodySet.add(obj);
+
+            // The same material can occur on the lift-off shell and in the
+            // cabin. Only the former gets a transparency channel for x-ray.
+            if (obj.material) {
+              const matKey = obj.material.uuid + (obj.geometry.hasAttribute('_contact') ? '-ao' : '') + (isExterior ? '-body' : '-internal');
+              let shared = sharedMaterials.get(matKey);
+              if (!shared) {
+                shared = obj.material.clone();
+                const filtering = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+                for (const texture of [shared.map, shared.normalMap, shared.emissiveMap]) {
+                  if (texture) texture.anisotropy = filtering;
+                }
+                if (paint.test(shared.name)) {
+                  shared.metalness = .63;
+                  shared.roughness = .26;
+                  shared.clearcoat = .65;
+                  shared.clearcoatRoughness = .12;
+                }
+                if (/^Carbon inlet/i.test(shared.name)) {
+                  shared.roughness = .18;
+                  shared.clearcoat = .78;
+                  shared.clearcoatRoughness = .10;
+                }
+                if (/^Carbon_twill$/i.test(shared.name)) {
+                  shared.color.setHex(0x161a21);
+                  shared.metalness = .24;
+                  shared.roughness = .285;
+                }
+                if (isGlass) {
+                  const pane = /Glazing/i.test(shared.name);
+                  shared.transmission = 0;
+                  shared.transparent = true;
+                  shared.depthWrite = false;
+                  shared.forceSinglePass = true;
+                  const roofPane = shared.name === 'Glazing_skylight';
+                  shared.opacity = roofPane ? .76 : pane ? .65 : .11;
+                  shared.roughness = pane ? .085 : .036;
+                  shared.userData.cabinOpacity = pane ? .15 : .12;
+                  if (pane) shared.color.setRGB(.007, .015, .020);
+                  if (roofPane) {
+                    shared.color.setRGB(.009,.028,.03);
+                    shared.roughness = .064;
+                    shared.metalness = .39;
+                  }
+                  shared.envMap = scene.environment;
+                  shared.envMapIntensity = pane ? 1.73 : 1.03;
+                }
+                shared.userData.origOpacity = shared.opacity ?? 1.0;
+                shared.userData.origTransparent = !!shared.transparent;
+                shared.userData.origDepthWrite = shared.depthWrite !== false;
+                shared.userData.isGlass = isGlass;
+                sharedMaterials.set(matKey, shared);
+                if (isExterior) exteriorXrayMaterials.push(shared);
+              }
+              obj.material = shared;
+              obj.userData.baseMat = shared;
+            }
+          }
+        });
+        moveHinge = doorHinges(THREE, pivots, restPos);
+        moveLifts = rearLifts(THREE,pivots,allPickableMeshes);
+        if (!overrideModel) finishSurfaces(rootCar, 4364 / 18, 1.25, 1.42);
+        dracoLoader.dispose();
+        for (const button of panelButtons) {
+          button.disabled = !pivots[panels[button.dataset.panel].node];
+        }
+        rootCar.updateMatrixWorld(true);
+        if (pivots.Pivot_Body_Assembly) {
+          measureExplodedView();
+          if (location.hash === '#rear') {
+            showRearView(true);
+          } else if (location.hash === '#top') {
+            showTopView(true);
+          } else if (location.hash === '#assembly' ||
+              (!overrideModel && ['', '#model'].includes(location.hash) && !document.documentElement.dataset.matchView)) {
+            startAssembly(true);
+          }
+        }
+        explosionButton.disabled = !pivots.Pivot_Body_Assembly;
+        if (overrideModel) {
+          document.querySelector('.close-ups').hidden = true;
+          document.querySelectorAll('.inspection-title,.cabin-views').forEach(el=>el.hidden=true);
+        }
+        details = inspector({parts:allPickableMeshes, clearHover:()=>setHoverMesh(null,0,0), wake, selectView:inspectPart});
+        state.loaded = true;
+        if (Object.hasOwn(cabinViews,location.hash.slice(1))) chooseCabin(location.hash.slice(1));
+        else if (inspections[location.hash.slice(1)]) inspectPart(location.hash.slice(1));
+        if (document.documentElement.dataset.matchView) matchKoenigseggView(document.documentElement.dataset.matchView);
+        document.getElementById('match-view').disabled = !!overrideModel;
+        document.getElementById('compare-view').disabled = !!overrideModel;
+        updateHudText();
+        wake(true);
+      },
+      (xhr) => {
+        if (xhr.total > 0) {
+          const pct = Math.round((xhr.loaded / xhr.total) * 100);
+          loadStatus.textContent = pct === 100 ? 'Preparing interactive model…' : `Loading interactive model · ${pct}%`;
+        }
+      },
+      (err) => {
+        console.error(err);
+        showFallback('The 3D model could not be loaded.');
+      }
+    );
+    // Pointer controls, ray picking and dragging in the camera plane.
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let hoveredMesh = null;
+    let hoverCloneMat = null;
+    let draggingMode = null; // 'orbit' | 'pull' | 'touchPart'
+    let grabbedTarget = null;
+    let grabbedMesh = null;
+    const dragPlane = new THREE.Plane();
+    const dragHitStart = new THREE.Vector3();
+    const dragObjStartOffset = new THREE.Vector3();
+    const dragCurrHit = new THREE.Vector3();
+    const dragCamDir = new THREE.Vector3();
+    const dragDeltaWorld = new THREE.Vector3();
+    const dragInvQ = new THREE.Quaternion();
+    let prevPointerX = 0, prevPointerY = 0;
+    let pressX = 0, pressY = 0, pressTime = 0;
+    let primaryPointer = null;
+    const touches = new Map();
+    let pinchStart = null;
+    function pinchDistance() {
+      const [a, b] = touches.values();
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+    function clearDrag() {
+      draggingMode = null;
+      grabbedTarget = null;
+      grabbedMesh = null;
+      canvas.classList.remove('grabbing');
+    }
+    function getAssemblyPivotForMesh(mesh, singlePartMode) {
+      if (singlePartMode) return mesh;
+      let cur = mesh;
+      while (cur && cur.parent) {
+        if (cur.name.startsWith('Pivot_')) return cur;
+        cur = cur.parent;
+      }
+      return mesh;
+    }
+    function updatePointer(e) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+    function pickMesh() {
+      if (!state.loaded) return null;
+      raycaster.setFromCamera(pointer, camera);
+      hits.length = 0;
+      raycaster.intersectObjects(gearboxExposed ? allPickableMeshes : outsideGearbox, false, hits);
+      // In x-ray mode skip the shell to let the user pick interior parts.
+      for (let i = 0; i < hits.length; i++) {
+        const h = hits[i];
+        if (!h.object.visible || hiddenForDetail.has(h.object)) continue;
+        if (state.xray > 0.45 && exteriorBodySet.has(h.object)) continue;
+        return h;
+      }
+      return null;
+    }
+    function setHoverMesh(mesh, clientX, clientY) {
+      if (hoveredMesh !== mesh) {
+        if (hoveredMesh && hoveredMesh.userData.baseMat) {
+          hoveredMesh.material = hoveredMesh.userData.baseMat;
+        }
+        if (hoverCloneMat) {
+          hoverCloneMat.dispose();
+          hoverCloneMat = null;
+        }
+        hoveredMesh = mesh;
+        if (mesh && mesh.userData.baseMat) {
+          hoverCloneMat = mesh.userData.baseMat.clone();
+          // Three.js does not copy shader hooks with a material clone.
+          hoverCloneMat.onBeforeCompile = mesh.userData.baseMat.onBeforeCompile;
+          hoverCloneMat.customProgramCacheKey = mesh.userData.baseMat.customProgramCacheKey;
+          if (hoverCloneMat.emissive) {
+            hoverCloneMat.emissive.setHex(0x1f5ad6);
+            hoverCloneMat.emissiveIntensity = 0.28;
+          }
+          mesh.material = hoverCloneMat;
+        }
+        wake(false);
+        updateHudText();
+      }
+      if (mesh) {
+        const info = describePart(mesh);
+        calloutTitle.textContent = info.title;
+        calloutSub.textContent = info.spec;
+        calloutEl.style.left = `${Math.min(clientX, window.innerWidth - 280)}px`;
+        calloutEl.style.top = `${Math.max(clientY, 28)}px`;
+        calloutEl.classList.add('visible');
+        canvas.classList.add('hover-part');
+      } else {
+        calloutEl.classList.remove('visible');
+        canvas.classList.remove('hover-part');
+      }
+    }
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    canvas.addEventListener('pointerdown', (e) => {
+      stopIntro();
+      canvas.setPointerCapture(e.pointerId);
+      if (e.pointerType === 'touch') {
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.size === 2) {
+          if (grabbedTarget) getPullState(grabbedTarget).tgt.copy(dragObjStartOffset);
+          clearDrag();
+          pinchStart = { distance: pinchDistance(), radius: state.targetRadius };
+          wake(true);
+          return;
+        }
+      }
+      if (primaryPointer !== null) return;
+      primaryPointer = e.pointerId;
+      updatePointer(e);
+      prevPointerX = e.clientX;
+      prevPointerY = e.clientY;
+      pressTime = performance.now();
+      pressX = e.clientX;
+      pressY = e.clientY;
+      const hit = pickMesh();
+      if (hit && e.button === 0 && (!state.interiorView || e.altKey)) {
+        // Grab & pull assembly (hold Alt to grab any individual bolt/part!)
+        draggingMode = e.pointerType === 'touch' ? 'touchPart' : 'pull';
+        grabbedMesh = hit.object;
+        grabbedTarget = getAssemblyPivotForMesh(hit.object, e.altKey);
+        const ps = getPullState(grabbedTarget);
+        dragObjStartOffset.copy(ps.cur);
+        camera.getWorldDirection(dragCamDir);
+        dragPlane.setFromNormalAndCoplanarPoint(dragCamDir.negate(), hit.point);
+        raycaster.ray.intersectPlane(dragPlane, dragHitStart);
+        canvas.classList.add('grabbing');
+        wake(true);
+      } else {
+        draggingMode = 'orbit';
+        setHoverMesh(null, 0, 0);
+        canvas.classList.add('grabbing');
+        wake(false);
+      }
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinchStart) {
+        if (touches.size >= 2) {
+          zoomTo(pinchStart.radius * pinchStart.distance / Math.max(1, pinchDistance()));
+          wake();
+        }
+        return;
+      }
+      if (primaryPointer !== null && primaryPointer !== e.pointerId) return;
+      updatePointer(e);
+      if (draggingMode === 'touchPart') {
+        if (Math.hypot(e.clientX - pressX, e.clientY - pressY) < 7) return;
+        if (performance.now() - pressTime >= 350) {
+          draggingMode = 'pull';
+          grabbedTarget = grabbedMesh;
+          dragObjStartOffset.copy(getPullState(grabbedTarget).cur);
+        } else {
+          draggingMode = 'orbit';
+          grabbedTarget = grabbedMesh = null;
+        }
+      }
+      if (draggingMode === 'orbit') {
+        const dx = e.clientX - prevPointerX;
+        const dy = e.clientY - prevPointerY;
+        prevPointerX = e.clientX;
+        prevPointerY = e.clientY;
+        if (state.interiorView) {
+          state.cabinYaw = THREE.MathUtils.euclideanModulo(state.cabinYaw + dx * .005 + Math.PI, 2*Math.PI) - Math.PI;
+          state.cabinPitch = THREE.MathUtils.clamp(state.cabinPitch + dy * 0.004, -1.50-THREE.MathUtils.degToRad(cabinPose.pitch), 1.50-THREE.MathUtils.degToRad(cabinPose.pitch));
+        } else {
+          state.targetTheta -= dx * 0.0065;
+          state.targetPhi = THREE.MathUtils.clamp(state.targetPhi - dy * 0.006, 0.008, Math.PI * 0.485);
+        }
+        wake(false);
+      } else if (draggingMode === 'pull' && grabbedTarget) {
+        raycaster.setFromCamera(pointer, camera);
+        if (raycaster.ray.intersectPlane(dragPlane, dragCurrHit)) {
+          dragDeltaWorld.copy(dragCurrHit).sub(dragHitStart);
+          if (grabbedTarget.parent) {
+            grabbedTarget.parent.getWorldQuaternion(dragInvQ).invert();
+            dragDeltaWorld.applyQuaternion(dragInvQ);
+          }
+          const ps = getPullState(grabbedTarget);
+          ps.tgt.copy(dragObjStartOffset).add(dragDeltaWorld.multiplyScalar(0.92));
+          updateHudText();
+          wake(true);
+        }
+        calloutEl.style.left = `${Math.min(e.clientX, window.innerWidth - 280)}px`;
+        calloutEl.style.top = `${Math.max(e.clientY, 28)}px`;
+      } else {
+        if (state.interiorView && !e.altKey) {
+          if (hoveredMesh) setHoverMesh(null, 0, 0);
+          return;
+        }
+        const now = performance.now();
+        if (now - lastHoverRaycastMs >= 35) {
+          lastHoverRaycastMs = now;
+          const hit = pickMesh();
+          setHoverMesh(hit ? hit.object : null, e.clientX, e.clientY);
+        } else if (hoveredMesh) {
+          calloutEl.style.left = `${Math.min(e.clientX, window.innerWidth - 280)}px`;
+          calloutEl.style.top = `${Math.max(e.clientY, 28)}px`;
+        }
+      }
+    });
+    canvas.addEventListener('pointercancel', e => {
+      touches.delete(e.pointerId);
+      if (!touches.size) pinchStart = null;
+      if (primaryPointer !== e.pointerId) return;
+      if (grabbedTarget) getPullState(grabbedTarget).tgt.copy(dragObjStartOffset);
+      clearDrag();
+      primaryPointer = null;
+      updateHudText();
+      wake(true);
+    });
+    canvas.addEventListener('pointerleave', () => {
+      if (primaryPointer === null) setHoverMesh(null, 0, 0);
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      touches.delete(e.pointerId);
+      if (!touches.size) pinchStart = null;
+      if (e.pointerId !== primaryPointer) return;
+      primaryPointer = null;
+      if ((draggingMode === 'pull' || draggingMode === 'touchPart') && grabbedTarget) {
+        const ps = getPullState(grabbedTarget);
+        const pullDist = ps.tgt.length();
+        const clickedPanel = operatedPanel(grabbedTarget);
+        if (clickedPanel && Math.hypot(e.clientX - pressX, e.clientY - pressY) < 7) {
+          togglePanel(clickedPanel);
+          ps.tgt.copy(dragObjStartOffset);
+        } else if (e.shiftKey || pullDist > 38 || (pullDist > 3 && Math.hypot(e.clientX - pressX, e.clientY - pressY) >= 12)) {
+          ps.parked = true;
+        } else {
+          ps.tgt.set(0, 0, 0);
+          ps.parked = false;
+        }
+        wake(true);
+      }
+      draggingMode = null;
+      grabbedTarget = null;
+      grabbedMesh = null;
+      canvas.classList.remove('grabbing');
+      updateHudText();
+    });
+    canvas.addEventListener('dblclick', (e) => {
+      updatePointer(e);
+      const hit = pickMesh();
+      if (hit) {
+        setHoverMesh(null, 0, 0);
+        state.xrayTarget = state.xrayTarget > 0.5 ? 0.0 : 1.0;
+        updateHudText();
+        wake(false);
+      }
+    });
+    function zoomTo(radius) {
+      state.targetRadius = state.interiorView
+        ? THREE.MathUtils.clamp(radius, 16, cabinRadius)
+        : THREE.MathUtils.clamp(radius, inspection?.transmission ? 8 : inspection ? 19 : 78, 820);
+    }
+    // Wheel zoom
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      stopIntro();
+      zoomTo(state.targetRadius * (1 + e.deltaY * 0.001));
+      wake(false);
+    }, { passive: false });
+    const photoFraming = { height: 1, offset: 0 };
+    let lensFov = null;
+    let frameHeight = 1;
+    let frameOffset = 0;
+    let opticsMoving = false;
+    function measurePhotoFrame() {
+      const box = document.querySelector('.photo-frame').getBoundingClientRect();
+      photoFraming.height = box.height / innerHeight;
+      photoFraming.offset = innerHeight / 2 - (box.top + box.height / 2);
+    }
+    function matchKoenigseggView(name) {
+      const pose = referenceViews.get(name);
+      if (!pose || (overrideModel && name !== '__capture')) return;
+      if (!state.loaded) {
+        document.documentElement.dataset.matchView = name;
+        return;
+      }
+      delete document.documentElement.dataset.matchView;
+      runCommand('r');
+      selectedView = name;
+      measurePhotoFrame();
+      lensFov = null;
+      state.theta = state.targetTheta = pose.theta;
+      state.phi = state.targetPhi = pose.phi;
+      state.radius = state.targetRadius = pose.radius;
+      state.targetCenter.fromArray(pose.center);
+      state.frontLens = 1;
+      state.rearLens = state.cabinBlend = state.explode = state.xray = 0;
+      for (const key of panelKeys) {
+        const name = key === 'doorL' ? 'left' : key === 'doorR' ? 'right' : key;
+        state[key] = state[key + 'Target'] = pose.panels?.[name] ?? 0;
+      }
+      updateHudText();
+      for (const offset of pullOffsets.values()) offset.cur.copy(offset.tgt);
+      wake(true);
+    }
+    window.addEventListener('match-koenigsegg-view', event => matchKoenigseggView(event.detail));
+    function showRearView(immediate = false) {
+      leaveDetail();
+      stopIntro();
+      selectedView = 'rear';
+      state.interiorView = false;
+      state.explodeTarget = state.xrayTarget = 0;
+      state.targetTheta = -2.40;
+      state.targetPhi = 1.35;
+      state.targetRadius = 306;
+      if (immediate) {
+        state.theta = state.targetTheta;
+        state.phi = state.targetPhi;
+        state.radius = state.targetRadius;
+        state.rearLens = 1;
+        state.targetCenter.copy(REAR_CENTER);
+      }
+      wake(true);
+    }
+    function showTopView(immediate = false) {
+      leaveDetail();
+      stopIntro();
+      selectedView = 'top';
+      state.interiorView = false;
+      state.explodeTarget = state.xrayTarget = 0;
+      state.targetTheta = Math.PI / 2;
+      state.targetPhi = 0;
+      state.targetRadius = 344;
+      if (immediate) {
+        state.theta = state.targetTheta;
+        state.phi = state.targetPhi;
+        state.radius = state.targetRadius;
+        state.targetCenter.copy(TOP_CENTER);
+        state.frontLens = 1;
+        state.rearLens = state.cabinBlend = state.explode = 0;
+      }
+      wake(true);
+    }
+    document.querySelector('a[href="#top"]').addEventListener('click', () => {
+      document.getElementById('more').open = false;
+      if (state.loaded && location.hash === '#top') showTopView();
+    });
+    function startAssembly(opening = false) {
+      if (!pivots.Pivot_Body_Assembly) return;
+      state.targetTheta = state.theta;
+      state.targetPhi = state.phi;
+      if (opening || reducedMotion.matches) state.explode = 1;
+      intro = reducedMotion.matches ? null : { elapsed: 0, previous: null };
+      setExplosion(1);
+    }
+    document.querySelector('a[href="#assembly"]').addEventListener('click', () => {
+      document.getElementById('more').open = false;
+      if (state.loaded && location.hash === '#assembly') startAssembly();
+    });
+    const rearLink = document.querySelector('a[href="#rear"]');
+    rearLink.addEventListener('click', () => {
+      document.getElementById('more').open = false;
+      if (state.loaded && location.hash === '#rear') showRearView();
+    });
+    window.addEventListener('hashchange', () => {
+      if (Object.hasOwn(cabinViews,location.hash.slice(1))) chooseCabin(location.hash.slice(1));
+      else if (state.interiorView && location.hash === '#model') runCommand('r');
+      if (inspections[location.hash.slice(1)]) inspectPart(location.hash.slice(1));
+      else if (inspection && location.hash === '#model') runCommand('r');
+      if (state.loaded && location.hash === '#top') showTopView();
+      if (state.loaded && location.hash === '#assembly') startAssembly();
+      if (state.loaded && location.hash === '#rear') showRearView();
+    });
+    // Keyboard and toolbar controls.
+    function runCommand(k) {
+      if (!state.loaded || k.length !== 1 || !'d12lfoaiexswrh+=-_0'.includes(k)) return;
+      stopIntro();
+      if (inspection && 'ri'.includes(k)) leaveDetail();
+      if (inspection && 'dswx'.includes(k)) runCommand('r');
+      if (k === 'd') {
+        const open = (state.doorLTarget < 0.5 || state.doorRTarget < 0.5) ? 1.0 : 0.0;
+        state.doorLTarget = open;
+        state.doorRTarget = open;
+        wake(true);
+      } else if ('12lfoa'.includes(k)) {
+        togglePanel({ '1': 'doorL', '2': 'doorR', l: 'lid', f: 'hood', o: 'roof', a: 'wing' }[k]);
+      } else if (k === 'i') {
+        selectedView = null;
+        if (!state.interiorView) {
+          chooseCabin('cabin');
+          return;
+        }
+        clearCabinHash();
+        state.interiorView = false;
+        state.targetTheta = exteriorView.theta;
+        state.targetPhi = exteriorView.phi;
+        state.targetRadius = exteriorView.radius;
+        wake(true);
+      } else if (k === 'e') {
+        setExplosion(state.explodeTarget < 0.2 ? 0.55 : (state.explodeTarget < 0.85 ? 1 : 0));
+      } else if (k === 'x') {
+        setHoverMesh(null, 0, 0);
+        state.xrayTarget = state.xrayTarget > 0.5 ? 0.0 : 1.0;
+        wake(false);
+      } else if (k === 's') {
+        state.steerMode = !state.steerMode;
+        wake(true);
+      } else if (k === 'w') {
+        state.spinMode = !state.spinMode;
+        wake(true);
+      } else if (k === 'r') {
+        clearCabinHash();
+        setHoverMesh(null, 0, 0);
+        selectedView = null;
+        state.explodeTarget = 0.0;
+        for (const key of Object.keys(panels)) state[key + 'Target'] = 0;
+        state.interiorView = false;
+        state.xrayTarget = 0.0;
+        state.steerMode = false;
+        state.spinMode = false;
+        state.wheelSpinAngle = state.steerPhase = 0;
+        state.targetTheta = exteriorView.theta;
+        state.targetPhi = exteriorView.phi;
+        state.targetRadius = exteriorView.radius;
+        for (const ps of pullOffsets.values()) {
+          ps.tgt.set(0, 0, 0);
+          ps.parked = false;
+        }
+        wake(true);
+      } else if (k === 'h') {
+        state.hudHidden = !state.hudHidden;
+        document.documentElement.classList.toggle('hide-hud', state.hudHidden);
+      } else if (k === '+' || k === '=') {
+        zoomTo(state.targetRadius * 0.86);
+        wake(false);
+      } else if (k === '-' || k === '_') {
+        zoomTo(state.targetRadius * 1.16);
+        wake(false);
+      } else if (k === '0') {
+        if (state.interiorView) state.cabinYaw = state.cabinPitch = 0;
+        state.targetRadius = state.interiorView ? cabinRadius : inspection?.radius ?? exteriorView.radius;
+        wake(false);
+      }
+      updateHudText();
+    }
+    window.addEventListener('keydown', e => {
+      if (e.target.closest?.('#mechanical-tools') && (e.key === ' ' || e.key === 'Enter' || (e.target.tagName === 'SELECT' && /^([0-9]|r|R)$/.test(e.key)))) return;
+      if (carHidden() || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      runCommand(e.key.toLowerCase());
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (intro) intro.previous = null;
+      if (!document.hidden) wake();
+    });
+    reducedMotion.addEventListener('change', () => {
+      if (intro && reducedMotion.matches) {
+        stopIntro();
+        wake(true);
+      }
+    });
+    function showPartInfo(title, detail) {
+      const accent = document.createElement('span');
+      accent.className = 'accent';
+      accent.textContent = title;
+      infoEl.replaceChildren(accent, ' · ' + detail);
+    }
+    function updateHudText() {
+      if (!state.loaded) return;
+      for (const button of panelButtons) button.setAttribute('aria-pressed', String(!!state[button.dataset.panel + 'Target']));
+      barEl.classList.toggle('in-cabin', state.interiorView);
+      for (const b of document.querySelectorAll('[data-cabin]'))
+        b.setAttribute('aria-pressed',String(state.interiorView && cabinViews[b.dataset.cabin]===cabinPose));
+      document.querySelector('[data-command="i"]').setAttribute('aria-pressed', String(state.interiorView));
+      const showingExplosion = intro ? intro.elapsed <= introHoldMs : state.explodeTarget > 0.05;
+      explosionButton.setAttribute('aria-pressed', String(showingExplosion));
+      const tags = [];
+      if (draggingMode === 'pull' && grabbedMesh) {
+        const info = describePart(grabbedMesh);
+        const ps = getPullState(grabbedTarget);
+        const mm = Math.round(ps.cur.length() * 18); // real-car mm equivalent
+        showPartInfo(info.title, `pulling · ${mm} mm`);
+        return;
+      }
+      if (hoveredMesh) {
+        const info = describePart(hoveredMesh);
+        showPartInfo(info.title, info.spec);
+        return;
+      }
+      if (state.xrayTarget > 0.5) tags.push('x-ray');
+      if (state.doorLTarget > 0.5 && state.doorRTarget > 0.5) tags.push('doors open');
+      else if (state.doorLTarget > 0.5) tags.push('driver door open');
+      else if (state.doorRTarget > 0.5) tags.push('passenger door open');
+      if (state.interiorView) tags.push('cabin view');
+      if (intro) tags.push(intro.elapsed <= introHoldMs ? 'exploded view' : 'assembling');
+      else if (state.explodeTarget > 0.05) tags.push(`exploded ${Math.round(state.explodeTarget * 100)}%`);
+      if (inspection?.isolated) tags.push(inspection.title);
+      if (state.hoodTarget) tags.push('front clamshell open');
+      if (state.roofTarget) tags.push('roof lifted');
+      if (state.wingTarget) tags.push('spoiler');
+      if (state.lidTarget > 0.5) tags.push(document.querySelector('[data-panel="lid"]').textContent.toLowerCase() + ' open');
+      if (state.spinMode) tags.push('wheels spinning');
+      if (state.steerMode) tags.push('steering');
+      const detached = [...pullOffsets.values()].filter(part => part.parked).length;
+      if (detached) tags.push(`${detached} detached`);
+      if (tags.length === 0) tags.push('assembled');
+      infoEl.textContent = `2022 Koenigsegg CC850 · Silver · ${tags.join(' · ')}`;
+    }
+    // Demand-driven render loop.
+    const clock = new THREE.Clock();
+    const poseTarget = new THREE.Vector3();
+    function frontLensTarget() {
+      return Number(!inspection && (!selectedView || selectedView === 'top' || referenceViews.has(selectedView)) && !state.interiorView);
+    }
+    const FOCUS_EXTERIOR = new THREE.Vector3(4.5, 27.5, 0);
+    const TOP_CENTER = new THREE.Vector3(0, 35, 0);
+    const REAR_CENTER = new THREE.Vector3(-4, 33, 0);
+    // All eye positions are in the same full-size, Y-up space as the
+    // cabin model. Zoom changes the lens while the eye stays in the car.
+    const cabinViews = {
+      cabin: {eye:[-292,863,-345], yaw:10, pitch:-23.5, vertical:64, horizontal:62},
+      cockpit: {eye:[-381,836,0], yaw:0, pitch:-11, vertical:70, horizontal:85},
+      instruments: {eye:[110,724,-345], yaw:0, pitch:-17, vertical:75, horizontal:99},
+      shifter: {eye:[-242,816,-389], yaw:49, pitch:-31, vertical:39, horizontal:48},
+      seats: {eye:[438,923,0], yaw:180, pitch:-16, vertical:62, horizontal:82}
+    };
+    let cabinPose = cabinViews.cabin;
+    const cabinRadius = 36;
+    const FOCUS_INTERIOR = new THREE.Vector3();
+    const cabinUp = new THREE.Vector3(0, 1, 0);
+    function chooseCabin(key) {
+      if (!state.loaded || !Object.hasOwn(cabinViews,key)) return;
+      stopIntro();
+      leaveDetail();
+      setHoverMesh(null,0,0);
+      selectedView = null;
+      state.interiorView = true;
+      state.cabinYaw = state.cabinPitch = 0;
+      state.explode = state.explodeTarget = state.xray = state.xrayTarget = 0;
+      state.cabinBlend = 1;
+      state.frontLens = state.rearLens = 0;
+      cabinPose = cabinViews[key];
+      const yaw = THREE.MathUtils.degToRad(cabinPose.yaw);
+      const pitch = THREE.MathUtils.degToRad(cabinPose.pitch);
+      const direction = new THREE.Vector3(Math.cos(pitch)*Math.cos(yaw),Math.sin(pitch),Math.cos(pitch)*Math.sin(yaw));
+      FOCUS_INTERIOR.fromArray(cabinPose.eye).divideScalar(18).addScaledVector(direction,cabinRadius);
+      state.theta = state.targetTheta = Math.atan2(-direction.z,-direction.x);
+      state.phi = state.targetPhi = Math.acos(-direction.y);
+      state.radius = state.targetRadius = cabinRadius;
+      state.targetCenter.copy(FOCUS_INTERIOR);
+      lensFov = null;
+      if (location.hash !== '#'+key) history.replaceState(null,'','#'+key);
+      updateHudText();
+      wake(true);
+    }
+    function clearCabinHash() {
+      if (Object.hasOwn(cabinViews,location.hash.slice(1))) history.replaceState(null,'','#model');
+    }
+    for (const button of document.querySelectorAll('[data-cabin]')) {
+      button.addEventListener('click',()=>{
+        document.getElementById('more').open=false;
+        chooseCabin(button.dataset.cabin);
+      });
+    }
+    let wasMoving = false;
+    let lastShadowTime = -Infinity;
+    let shadowDirty = true;
+    let motionRatio = Math.min(stillRatio(), 1.25);
+    let lastResolutionChange = 0;
+    let slowFrames = 0;
+    let fastFrames = 0;
+    const _ev = new THREE.Vector3();
+    // Offsets are in the same 1:18 millimetres as the exported rig. Child
+    // panels inherit the body lift before moving clear of their openings.
+    function getExplodeOffset(name, ex, out) {
+      out.set(0, 0, 0);
+      switch (name) {
+        case 'Pivot_Body_Assembly':       out.y = 101; break;
+        case 'Pivot_Front_Lid':           out.set(49, 24, 0); break;
+        case 'Pivot_Rear_Clam':           out.set(-54, 18, 0); break;
+        case 'Pivot_Active_Wing':         out.set(-16, 36, 0); break;
+        case 'Pivot_Roof':                out.set(0, 41, 0); break;
+        case 'Pivot_Door_L':              out.set(-16, 1, -92); break;
+        case 'Pivot_Door_R':              out.set(22, 23, 93); break;
+        case 'Pivot_V8_Engine':           out.set(-57, 27, -62); break;
+        case 'Pivot_Exhaust_System':      out.set(-99, 2, 0); break;
+        case 'Pivot_Interior_Cabin':      out.set(156, 49, -30); break;
+        case 'Pivot_Corner_FL':
+        case 'Pivot_Corner_RL':           out.z = -42; break;
+        case 'Pivot_Corner_FR':           out.z = 44; break;
+        case 'Pivot_Corner_RR':           out.set(-62, 0, 45); break;
+      }
+      out.multiplyScalar(ex);
+      return out;
+    }
+    function partOffset(mesh) {
+      const name = mesh.name;
+      // A multi-material glTF part has a group between its meshes and
+      // the pivot. Keep all of its finishes together when it separates.
+      let assembly = mesh.parent;
+      while (assembly && !assembly.name.startsWith('Pivot_')) assembly = assembly.parent;
+      const parent = assembly?.name || '';
+      const offset = new THREE.Vector3();
+      if (parent.startsWith('Pivot_WheelSpin')) {
+        const side = parent.endsWith('L') ? -1 : 1;
+        if (/Tyre_/.test(name)) offset.z = side * 43;
+        else if (/Centerlock_/.test(name)) offset.z = side * 55;
+        else if (/Rim_(Telephone|Polished|Aperture|Inner_Web|Scallop|Hub|Turned_Lip)/.test(name)) offset.z = side * 16;
+      } else if (parent === 'Pivot_Interior_Cabin') {
+        if (/Steering_|Chronocluster_/.test(name)) offset.set(2, 12, -16);
+        else if (/Dash_/.test(name)) offset.set(15, 7, 0);
+        else if (/Seat_|Harness_/.test(name)) offset.y = 10;
+      } else if (parent === 'Pivot_Drivetrain_Chassis') {
+        if (/LST_Case/.test(name)) offset.set(-22, 23, 32);
+      } else if (parent === 'Pivot_Exhaust_System') {
+        if (/Exhaust_(Tip|Rim|Bore|Outlet|Silencer)/.test(name)) offset.x = -17;
+      } else if (parent === 'Pivot_V8_Engine') {
+        if (/V8_Intake_/.test(name)) offset.y = 23;
+        else if (/^(V8_Fuel_(rails|injectors|Collar)|Injector_|Fuel_(Rail_|Pressure_|Hardline))/.test(name)) offset.y = 10;
+      } else if (shell.test(parent)) {
+        if (/^Headlamp|^Grille|^Splitter/.test(name)) offset.x = 23;
+        else if (/Taillamp|Diffuser/.test(name)) offset.x = -22;
+        else if (/Windscreen|Wiper|Door_Glass|Quarter_Glass/.test(name)) offset.y = 16;
+      }
+      return offset;
+    }
+    function measureExplodedView() {
+      // Fit the actual exploded meshes, including accessories and the far
+      // wheels. Cache their box corners so resizing needs no geometry traversal.
+      for (const [name, pivot] of Object.entries(pivots))
+        pivot.position.copy(restPos.get(pivot)).add(getExplodeOffset(name, 1, _ev));
+      for (const mesh of allPickableMeshes) {
+        const offset = partOffset(mesh);
+        if (offset.lengthSq()) {
+          explodedParts.set(mesh, { home: mesh.position.clone(), offset });
+          mesh.position.add(offset);
+        }
+      }
+      rootCar.updateMatrixWorld(true);
+      for (const mesh of allPickableMeshes) {
+        if (!mesh.visible) continue;
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        const {min, max} = mesh.geometry.boundingBox;
+        for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z])
+          assemblyView.points.push(new THREE.Vector3(x, y, z).applyMatrix4(mesh.matrixWorld));
+      }
+      for (const [pivot, home] of restPos) pivot.position.copy(home);
+      for (const [mesh, part] of explodedParts) mesh.position.copy(part.home);
+      rootCar.updateMatrixWorld(true);
+      fitExplodedCamera();
+    }
+    function fitExplodedCamera() {
+      const compact = camera.aspect > 1 ? THREE.MathUtils.clamp((540 - innerHeight) / 120, 0, 1) : 0;
+      const headerHeight = document.getElementById('studio-header').offsetHeight;
+      const footerHeight = barEl.offsetHeight + 24;
+      assemblyView.compactInset = compact * (footerHeight - headerHeight) / innerHeight;
+      assemblyView.availableHeight = Math.max(.18, 1 - compact * (footerHeight + headerHeight + 18) / innerHeight);
+      if (!state.loaded) state.targetCenter.copy(FOCUS_EXTERIOR);
+      if (!assemblyView.points.length) return;
+      const { theta, phi, center } = assemblyView;
+      const eye = new THREE.Vector3(Math.sin(phi)*Math.cos(theta), Math.cos(phi), Math.sin(phi)*Math.sin(theta));
+      const right = new THREE.Vector3(Math.sin(theta), 0, -Math.cos(theta));
+      const up = new THREE.Vector3().crossVectors(eye, right);
+      // Solve at the actual exterior lens, then convert the result back
+      // to the common 30° orbit radius used by the zoom controls.
+      const vertical = Math.tan(THREE.MathUtils.degToRad(exteriorView.fov / 2));
+      const side = vertical * camera.aspect * 0.9;
+      const top = vertical * Math.min(.90, 1 - 2 * (headerHeight + 17) / innerHeight);
+      const bottom = vertical * THREE.MathUtils.clamp(1 - 2 * (barEl.offsetHeight + 30) / innerHeight, 0.12, 0.85);
+      // Each mesh corner bounds the camera positions that keep it in frame.
+      // Find their common interval, reserving the space occupied by the controls.
+      let leftLimit = Infinity, rightLimit = -Infinity;
+      let lowerLimit = Infinity, upperLimit = -Infinity;
+      let farDepth = Infinity, nearDepth = -Infinity;
+      for (const point of assemblyView.points) {
+        const x = point.dot(right), y = point.dot(up), z = point.dot(eye);
+        leftLimit = Math.min(leftLimit, x - side * z);
+        rightLimit = Math.max(rightLimit, x + side * z);
+        lowerLimit = Math.min(lowerLimit, y - bottom * z);
+        upperLimit = Math.max(upperLimit, y + top * z);
+        farDepth = Math.min(farDepth, z);
+        nearDepth = Math.max(nearDepth, z);
+      }
+      const eyeDepth = Math.max((rightLimit - leftLimit) / (2 * side),
+                                (upperLimit - lowerLimit) / (top + bottom));
+      const centerDepth = (nearDepth + farDepth) / 2;
+      const centerY = (lowerLimit + upperLimit + (bottom - top) * eyeDepth) / 2;
+      center.copy(right).multiplyScalar((leftLimit + rightLimit) / 2)
+        .addScaledVector(up, centerY).addScaledVector(eye, centerDepth);
+      assemblyView.distance = (eyeDepth - centerDepth) * vertical / Math.tan(Math.PI / 12);
+    }
+    function advanceIntro(now) {
+      if (!intro) return;
+      if (intro.elapsed === 0 && state.explode < 0.995) {
+        intro.previous = null;
+        return;
+      }
+      const holding = intro.elapsed <= introHoldMs;
+      if (intro.previous !== null) intro.elapsed += Math.max(0, now - intro.previous);
+      intro.previous = now;
+      const progress = THREE.MathUtils.clamp((intro.elapsed - introHoldMs) / introAssemblyMs, 0, 1);
+      const ease = progress * progress * (3 - 2 * progress);
+      state.explodeTarget = 1 - ease;
+      if (progress === 1) intro = null;
+      if (!intro || (holding && progress > 0)) updateHudText();
+    }
+    function animate(now) {
+      framePending = false;
+      if (carHidden() && !document.documentElement.classList.contains('compare-photos')) return;
+      const frameTime = clock.getDelta();
+      const dt = Math.min(frameTime, 0.08);
+      // The wheel integrator is capped above, but an easing transition should
+      // finish in real time even when a slow GPU skips several frames.
+      const transitionTime = wasMoving ? Math.min(frameTime, 0.75) : 1 / 60;
+      const damp = 1.0 - Math.exp(-8.5 * transitionTime);
+      // Resume a camera transition gently even after a background tab or a long GPU frame.
+      const cameraDamp = 1 - Math.exp(-6 * Math.min(transitionTime, 1 / 20));
+      if (!state.loaded) {
+        if (needsRender) {
+          camera.position.set(
+            state.targetCenter.x + state.radius * Math.sin(state.phi) * Math.cos(state.theta),
+            state.targetCenter.y + state.radius * Math.cos(state.phi),
+            state.targetCenter.z + state.radius * Math.sin(state.phi) * Math.sin(state.theta)
+          );
+          camera.lookAt(state.targetCenter);
+          renderer.render(scene, camera);
+          needsRender = false;
+        }
+        return;
+      }
+      const presenting = !!intro;
+      if (presenting) {
+        advanceIntro(now);
+      }
+      // Detect whether camera or any mechanical rig is actively moving
+      const camDelta =
+        Math.abs(state.targetTheta - state.theta) +
+        Math.abs(state.targetPhi - state.phi) +
+        Math.abs(state.targetRadius - state.radius) * 0.01 +
+        Math.abs(Number(state.interiorView) - state.cabinBlend) +
+        Math.abs(Number(selectedView === 'rear') - state.rearLens) +
+        Math.abs(frontLensTarget() - state.frontLens);
+      const photoPose = referenceViews.get(selectedView);
+      // The factory interior cameras look through the near door opening.
+      for (const side of ['L','R']) {
+        const door = pivots['Pivot_Door_'+side];
+        if (door) door.visible = photoPose?.omitDoor !== side;
+      }
+      const focusTarget = inspection ? poseTarget.fromArray(inspection.focus).divideScalar(18) : state.interiorView ? FOCUS_INTERIOR : (photoPose ? poseTarget.fromArray(photoPose.center) :
+        selectedView === 'top' ? TOP_CENTER : selectedView === 'rear' ? REAR_CENTER : FOCUS_EXTERIOR);
+      const focusDelta = state.targetCenter.distanceToSquared(focusTarget);
+      const mechDelta = panelKeys.reduce((sum, key) => sum + Math.abs(state[key + 'Target'] - state[key]), 0);
+      const xrayDelta = Math.abs(state.xrayTarget - state.xray);
+      let pullActive = false;
+      for (const ps of pullOffsets.values()) {
+        if (ps.cur.distanceToSquared(ps.tgt) > 1e-4) {
+          pullActive = true;
+          break;
+        }
+      }
+      // Skip the enclosed gear train while the casing is intact in the assembled car.
+      const exposeGearbox = !!inspection?.cutaway || (!inspection?.isolated && (presenting || state.explode > .001 || state.explodeTarget > 0 ||
+        state.xray > .001 || state.xrayTarget > 0 ||
+        [...pullOffsets].some(([part, offset]) => /^LST_/.test(part.name) && (offset.cur.lengthSq() > .0001 || offset.tgt.lengthSq() > .0001))));
+      if (gearboxExposed !== exposeGearbox) {
+        gearboxExposed = exposeGearbox;
+        for (const part of enclosedGearbox) part.visible = exposeGearbox;
+      }
+      const continuousAnim = state.spinMode || state.steerMode || details.spinning;
+      if (details.spinning) details.tick(dt);
+      const geoMoving = state.explode !== state.explodeTarget || mechDelta > 5e-4 || pullActive || continuousAnim;
+      const active = presenting || needsRender || opticsMoving || camDelta > 2e-4 || focusDelta > 1e-3 || xrayDelta > 5e-4 || geoMoving;
+      const ratio = geoMoving || opticsMoving || camDelta > 2e-4 || focusDelta > 1e-3 ? motionRatio : stillRatio();
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+      if (!active) {
+        wasMoving = false;
+        if (shadowDirty) {
+          groundShadows.update();
+          renderer.shadowMap.needsUpdate = true;
+        }
+        renderer.render(scene, camera); // final full-resolution frame, then sleep
+        shadowDirty = false;
+        return;
+      }
+      scheduleFrame();
+      if (wasMoving && frameTime > 0) {
+        slowFrames = frameTime > 0.04 ? slowFrames + (frameTime > 0.15 ? 2 : 1) : 0;
+        fastFrames = frameTime < 0.021 ? fastFrames + 1 : 0;
+        if (now - lastResolutionChange > 900 && (slowFrames >= 4 || fastFrames >= 30)) {
+          motionRatio = slowFrames >= 4 ? Math.max(0.75, motionRatio - 0.25) : Math.min(Math.min(stillRatio(), 1.25), motionRatio + 0.25);
+          lastResolutionChange = now;
+          slowFrames = fastFrames = 0;
+        }
+      }
+      wasMoving = true;
+      // Camera orbit smooth damping
+      const turn = state.targetTheta - state.theta;
+      state.targetTheta = state.theta + Math.atan2(Math.sin(turn), Math.cos(turn));
+      state.theta += (state.targetTheta - state.theta) * cameraDamp;
+      state.phi += (state.targetPhi - state.phi) * cameraDamp;
+      state.radius += (state.targetRadius - state.radius) * cameraDamp;
+      state.targetCenter.lerp(focusTarget, cameraDamp);
+      // Smoothly spring-damp interactive parameters
+      state.explode += (state.explodeTarget - state.explode) * damp;
+      if (Math.abs(state.explodeTarget - state.explode) < 5e-4) state.explode = state.explodeTarget;
+      for (const key of panelKeys) {
+        const target = state[key + 'Target'];
+        state[key] += (target - state[key]) * damp;
+        if (Math.abs(target - state[key]) < .0005) state[key] = target;
+      }
+      state.xray += (state.xrayTarget - state.xray) * damp;
+      // Preserve horizontal framing on portrait screens.
+      state.cabinBlend += (Number(state.interiorView) - state.cabinBlend) * cameraDamp;
+      // A side-window fill reveals the grain on surfaces facing away from the windscreen.
+      rimLight.intensity = THREE.MathUtils.lerp(exteriorRimGain, 1.79, state.cabinBlend);
+      keyLight.intensity = THREE.MathUtils.lerp(exteriorKeyGain, 1.42, state.cabinBlend);
+      scene.environmentIntensity = exteriorEnvironmentGain - .23 * state.cabinBlend;
+      renderer.toneMappingExposure = .95 + .13 * state.cabinBlend + (inspection ? .12 : 0);
+      // Keep the exterior lens while parts move through the assembly.
+      state.frontLens = state.frontLens + (frontLensTarget() - state.frontLens) * cameraDamp;
+      state.rearLens += (Number(selectedView === 'rear') - state.rearLens) * cameraDamp;
+      const presetFov = photoPose?.fov ?? (selectedView === 'top' ? 2.45 : selectedView === 'rear' ? 19 : exteriorView.fov);
+      const targetLens = inspection?.lens ?? THREE.MathUtils.lerp(30, presetFov, Math.min(1, state.frontLens + state.rearLens));
+      const opticalStep = lensFov === null ? 1 : cameraDamp;
+      lensFov = THREE.MathUtils.lerp(lensFov ?? targetLens, targetLens, opticalStep);
+      const lensTangent = Math.tan(THREE.MathUtils.degToRad(lensFov / 2));
+      const dolly = Math.tan(Math.PI / 12) / lensTangent;
+      // Fit the rear silhouette above the toolbar when a phone is turned sideways.
+      const availableHeight = assemblyView.availableHeight || 1;
+      const rearScale = Math.max(1, 1.66 / camera.aspect, .76 / availableHeight);
+      const portraitMargin = THREE.MathUtils.clamp(1.5 - camera.aspect, 0, 1);
+      const minimumAspect = inspection ? (inspection.fit ?? .92) : 1.60 + .05 * portraitMargin;
+      const exteriorScale = THREE.MathUtils.lerp(Math.max(1, minimumAspect / camera.aspect, .76 / availableHeight), rearScale, state.rearLens);
+      // Preserve distance to the car when the viewport changes aspect ratio.
+      scene.fog.density = studioFogDensity / (inspection?.lens ? dolly : THREE.MathUtils.lerp(1, dolly, Math.min(1, state.frontLens + state.rearLens)));
+      // A raised deck carries the wing up with it. Reserve room above
+      // the body, while leaving photo registration and cabin optics intact.
+      const rise = inspection || photoPose || selectedView === 'top' ? 0 :
+        Math.max(state.lid, .52 * state.hood, .47 * state.roof, .22 * state.wing) * (1 - state.explode);
+      const assembledRadius = THREE.MathUtils.lerp(state.radius * dolly * (1 + .26 * rise), cabinRadius, state.cabinBlend);
+      const explodedRadius = state.radius / exteriorView.radius * (assemblyView.distance || 440 * exteriorScale) * dolly;
+      const effRadius = THREE.MathUtils.lerp(assembledRadius, explodedRadius, state.explode);
+      // At the driver's eye point, widen the lens on portrait screens instead of
+      // backing the camera out through the seat or the rear glass.
+      const cabinLens = Math.max(Math.tan(THREE.MathUtils.degToRad(cabinPose.vertical/2)),
+        Math.tan(THREE.MathUtils.degToRad(cabinPose.horizontal/2))/camera.aspect);
+      const cabinFov = THREE.MathUtils.radToDeg(2 * Math.atan(cabinLens * Math.min(1, state.radius / cabinRadius)));
+      // A matched photo keeps its camera distance and perspective on every screen.
+      const targetHeight = THREE.MathUtils.lerp(photoPose ? photoFraming.height : 1 / exteriorScale, 1, state.explode);
+      const targetOffset = photoPose ? photoFraming.offset * (1 - state.explode) : 0;
+      // The parts already ease into place. A second delay on portrait framing
+      // can crop the car if a frame drops near the end of the opening animation.
+      frameHeight = presenting && !selectedView ? targetHeight
+        : THREE.MathUtils.lerp(frameHeight, targetHeight, opticalStep);
+      frameOffset = THREE.MathUtils.lerp(frameOffset, targetOffset, opticalStep);
+      opticsMoving = Math.abs(lensFov - targetLens) > .003 || Math.abs(frameHeight - targetHeight) > .0001 ||
+        Math.abs(frameOffset - targetOffset) > .05;
+      const framingFov = THREE.MathUtils.radToDeg(2 * Math.atan(lensTangent / frameHeight));
+      const fov = THREE.MathUtils.lerp(framingFov, cabinFov, state.cabinBlend);
+      if (Math.abs(frameOffset) > .05) camera.setViewOffset(innerWidth, innerHeight, 0, frameOffset, innerWidth, innerHeight);
+      else if (camera.view?.enabled) camera.clearViewOffset();
+      // Keep sub-millimetre trim and shut lines distinct in the long-lens profile.
+      // Return to a short clip plane in the cockpit and during close inspection.
+      const near = photoPose?.clip ? photoPose.clip/18 : THREE.MathUtils.lerp(THREE.MathUtils.clamp((effRadius - 185) * .19, 1, 150),.26,state.cabinBlend);
+      const far = Math.max(4000, effRadius + 1200);
+      if (Math.abs(camera.fov - fov) > 0.002 || Math.abs(camera.near - near) > .002 || Math.abs(camera.far - far) > 1) {
+        camera.near = near;
+        camera.fov = fov;
+        camera.far = far;
+        camera.updateProjectionMatrix();
+      }
+      const effX = THREE.MathUtils.lerp(state.targetCenter.x, assemblyView.center.x, state.explode);
+      // On short landscape screens, aim the assembled exterior above the toolbar.
+      const compactLift = (photoPose ? 0 : effRadius) * lensTangent / frameHeight * assemblyView.compactInset * (1 - state.explode) * (1 - state.cabinBlend);
+      const detailShift = inspection?.isolated && innerHeight > 490 ? (inspection.cutaway ? .092 : .066) : 0;
+      const effY = THREE.MathUtils.lerp(state.targetCenter.y, assemblyView.center.y, state.explode) - compactLift + 19 * rise * (1 - state.cabinBlend) - effRadius*lensTangent*detailShift/frameHeight;
+      const effZ = THREE.MathUtils.lerp(state.targetCenter.z, assemblyView.center.z, state.explode);
+      camera.position.set(
+        effX + effRadius * Math.sin(state.phi) * Math.cos(state.theta),
+        effY + effRadius * Math.cos(state.phi),
+        effZ + effRadius * Math.sin(state.phi) * Math.sin(state.theta)
+      );
+      // At the exact pole the world-up vector is parallel to the view axis.
+      // Choose an explicit screen-up direction so the nose points right.
+      if (state.phi < .00001) camera.up.set(-Math.cos(state.theta), 0, -Math.sin(state.theta));
+      else camera.up.set(0, 1, 0);
+      camera.lookAt(effX, effY, effZ);
+      if (photoPose?.roll) camera.rotateZ(photoPose.roll);
+      if (state.cabinBlend > 0.0001) {
+        camera.rotateOnWorldAxis(cabinUp, state.cabinYaw * state.cabinBlend);
+        camera.rotateX(state.cabinPitch * state.cabinBlend);
+      }
+      // Wheel spin & steering phase
+      if (state.spinMode) {
+        state.wheelSpinAngle += 2.6 * dt;
+      }
+      if (state.steerMode) {
+        state.steerPhase += 1.4 * dt;
+      }
+      const steerRad = state.steerMode ? Math.sin(state.steerPhase) * 0.44 : 0.0;
+      // Update pivots ONLY when geometry is moving or first frame
+      if (geoMoving || needsShadow) {
+        const ex = state.explode;
+        for (const [pname, piv] of Object.entries(pivots)) {
+          const rp = restPos.get(piv);
+          const rr = restRot.get(piv);
+          if (!rp || !rr) continue;
+          const ps = pullOffsets.get(piv);
+          if (ps) ps.cur.lerp(ps.tgt, damp);
+          const ev = getExplodeOffset(pname, ex, _ev);
+          piv.position.copy(rp).add(ev);
+          if (ps) piv.position.add(ps.cur);
+          const panelKey = panelByNode[pname];
+          if (panelKey) {
+            const { angle, side, lift } = panels[panelKey];
+            const opening = state[panelKey];
+            if (side) {
+              // Legacy overrides may still have the original unlinked pivots.
+              if (!pivots.Pivot_Hinge_Carrier_L) {
+                piv.position.z += 320 / 18 * side * opening;
+                piv.position.y -= 225 / 18 * opening;
+                piv.rotation.z = rr.z - 1.56 * opening;
+              }
+              // Apply the articulated linkage after restoring every pivot below.
+              continue;
+            } else if (lift) {
+              // Clear the seal behind the removable hardtop.
+              piv.position.x += 42 / 18 * THREE.MathUtils.smoothstep(opening, 0, .22);
+              piv.position.y += lift * opening * THREE.MathUtils.smoothstep(opening, .09, .38);
+            } else {
+              piv.rotation.z = rr.z + opening * angle;
+              if (panelKey === 'wing') piv.position.y += 8.2 * opening;
+            }
+          } else if (pname === 'Pivot_Corner_FL' || pname === 'Pivot_Corner_FR') {
+            piv.rotation.set(rr.x, rr.y + steerRad, rr.z);
+          } else if (pname.startsWith('Pivot_WheelSpin_')) {
+            piv.rotation.set(rr.x, rr.y, rr.z - state.wheelSpinAngle);
+          }
+        }
+        moveHinge?.(-1, state.doorL, ex);
+        moveHinge?.(1, state.doorR, ex);
+        moveLifts?.(panels.lid.angle * state.lid, ex);
+        for (const [mesh, part] of explodedParts) {
+          mesh.position.copy(part.home).addScaledVector(part.offset, ex);
+        }
+        // Both supports lift with the clamshell and separate with the
+        // wing, but only the airfoil tilts during braking.
+        for (const [support, home] of wingSupports) {
+          support.rotation.z = -state.wing * panels.wing.angle;
+          support.position.copy(home).applyQuaternion(support.quaternion);
+          support.scale.y = 1 + 1.55 * state.wing;
+        }
+        // Retract the frameless panes and fold the mirrors at their feet,
+        // keeping the outer housings inside the width of the raised doors.
+        for (const {obj, key} of windowParts) {
+          const down = THREE.MathUtils.smoothstep(state[key], 0, .35) * (1 - ex);
+          obj.position.y -= 14 * down;
+          obj.visible = down < .985 && !hiddenForDetail.has(obj);
+        }
+        for (const {obj, key, origin, home, side} of mirrorParts) {
+          obj.rotation.y = -1.42 * side * THREE.MathUtils.smoothstep(state[key], .04, .72);
+          obj.position.copy(home).applyQuaternion(obj.quaternion).add(origin);
+        }
+        // A manual pull adds to the part's current assembly position.
+        for (const [obj, ps] of pullOffsets.entries()) {
+          if (obj.isMesh) {
+            ps.cur.lerp(ps.tgt, damp);
+            if (!explodedParts.has(obj) && !wingSupports.has(obj) && !/^(Mirror_|Rear_Lift_(Cylinder|Shaft))/.test(obj.name)) obj.position.copy(ps.basePos);
+            obj.position.add(ps.cur);
+          }
+        }
+        shadowDirty = true;
+        if (now - lastShadowTime > 100) {
+          groundShadows.update();
+          renderer.shadowMap.needsUpdate = true;
+          lastShadowTime = now;
+          shadowDirty = false;
+        }
+        needsShadow = false;
+      }
+      // Update the shared shell materials only when opacity changes.
+      if (Math.abs(state.xray - prevXrayRendered) > 5e-4 || Math.abs(state.cabinBlend - prevGlazingBlend) > 5e-4) {
+        prevXrayRendered = state.xray;
+        prevGlazingBlend = state.cabinBlend;
+        for (let i = 0; i < exteriorXrayMaterials.length; i++) {
+          const mat = exteriorXrayMaterials[i];
+          const opacity = THREE.MathUtils.lerp(mat.userData.origOpacity,
+            mat.userData.cabinOpacity ?? mat.userData.origOpacity, state.cabinBlend);
+          if (state.xray > 0.01) {
+            mat.transparent = true;
+            const targetOp = mat.userData.isGlass ? 0.08 : 0.16;
+            mat.opacity = THREE.MathUtils.lerp(opacity, targetOp, state.xray);
+            mat.depthWrite = state.xray < 0.35;
+          } else {
+            mat.transparent = mat.userData.origTransparent;
+            mat.opacity = opacity;
+            mat.depthWrite = mat.userData.origDepthWrite;
+          }
+        }
+      }
+      renderer.render(scene, camera);
+      if (!loaderEl.classList.contains('done')) {
+        if (intro) intro.previous = performance.now();
+        loaderEl.classList.add('done');
+        loaderEl.setAttribute('aria-hidden', 'true');
+        barEl.inert = false;
+      }
+      needsRender = false;
+    }
+    window.addEventListener('studio-mode-change', () => {
+      if (inspection && carHidden()) runCommand('r');
+      state.hudHidden = false;
+      setHoverMesh(null, 0, 0);
+      // Time spent on another tab does not count towards the opening assembly.
+      if (intro) intro.previous = null;
+      wake();
+    });
+    window.addEventListener('resize', () => {
+      if (referenceViews.has(selectedView) && selectedView !== '__capture') measurePhotoFrame();
+      lensFov = null;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+        renderer.setPixelRatio(stillRatio());
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      fitExplodedCamera();
+      wake(false);
+    });
+    // Local review renders at the full native image aspect and resolution.
+    if (review) {
+      loaderEl.style.transition = 'none';
+      const silhouette = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide });
+      window.__setOutlineMode = enabled => {
+        scene.overrideMaterial = enabled ? silhouette : null;
+        scene.background = enabled ? null : new THREE.Color(BG_HEX);
+        groundShadows.floor.visible = !enabled;
+        document.body.style.backgroundColor = enabled ? 'transparent' : '';
+        wake(true);
+      };
+      window.__setCaptureFrame = pose => {
+        if (!state.loaded) return false;
+        document.documentElement.classList.add('hide-hud');
+        referenceViews.set('__capture', pose);
+        matchKoenigseggView('__capture');
+        photoFraming.height = 1;
+        photoFraming.offset = 0;
+        return true;
+      };
+    }
+    loadModel();
+    wake();
+  </script>
+</body>
+</html>
