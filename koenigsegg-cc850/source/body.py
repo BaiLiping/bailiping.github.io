@@ -1,10 +1,9 @@
 """CC850 front and rear surfaces fitted to the 2022 factory studio views."""
 from joins import *
+import optic as light_modules
 from mathutils.bvhtree import BVHTree
 
 black = mat("Air passage", "#090c10", 0.04, 0.62)
-led = mat("Daylight LED", "#e5f7ff", 0.05, 0.20, 1, 2.1)
-tint = mat("Lamp_Lens", "#354a5b", 0.48, 0.082, 0.14)
 optic = mat("Projector glass", "#192d41", 0.63, 0.085)
 bezel = mat("Anodised bezel", "#323943", 0.62, 0.24)
 alloy = mat("Rim aluminium", "#b4bbc6", 0.78, 0.26)
@@ -98,97 +97,7 @@ def lights(s, ob):
         x = 1930 - 69 * u - 94 * t - 21 * u * u
         return x, mount(x, z) + d, s * z
 
-    contour = loop2(0, 0, 1, 1, 0.62, 80)
-
-    def ring(r, d):
-        return [lamp(u * r, t * r, d) for u, t in contour]
-
-    opening(ob, ring(1, 0))
-    skin(
-        F,
-        "Headlamp_Reveal",
-        paint,
-        [
-            ring(r, d)
-            for r, d in [
-                (1.063, 0.6),
-                (1.02, 1.3),
-                (0.992, -1),
-                (0.968, -8),
-                (0.95, -24),
-            ]
-        ],
-    )
-    skin(
-        F,
-        "Headlamp_Backing",
-        black,
-        [
-            ring(r, d)
-            for r, d in [
-                (1, -2),
-                (0.98, -26),
-                (0.88, -35),
-                (0.7, -37),
-                (0.4, -37),
-                (0.1, -37),
-                (0.001, -37),
-            ]
-        ],
-    )
-    tube(F, "Headlamp_Gasket", edge, ring(0.978, -0.1), 3.7, 10, True)
-    tube(F, "Headlamp_Bezel", bezel, ring(0.947, -6), 3.3, 10, True)
-    skin(
-        F,
-        "Headlamp_Lens",
-        tint,
-        [ring(r, 2 + 6 * (1 - r * r)) for r in vals(0.002, 0.966, 15)],
-    )
-    for i, c in enumerate([-0.555, 0, 0.555]):
-        base = 0.13 + 0.022 * i
-
-        def ell(k, d):
-            return [
-                lamp(c + 0.20 * k * a, base + 0.30 * k * b, d)
-                for a, b in loop2(0, 0, 1, 1, 0.62, 36)
-            ]
-
-        skin(
-            F,
-            "Headlamp_Projector_Baffle__",
-            bezel,
-            [ell(1, -29), ell(1, -15), ell(0.88, -14), ell(0.77, -24)],
-        )
-        skin(
-            F,
-            "Headlamp_Optic__",
-            optic,
-            [ell(k, -27 + 8 * (1 - k * k)) for k in vals(0.001, 0.81, 8)],
-        )
-        tube(F, "Headlamp_Inner_Bead__", metal, ell(0.77, -22), 0.95, 6, True)
-        path = [
-            (c - 0.21, -0.415),
-            (c + 0.115, -0.415),
-            (c + 0.17, -0.401),
-            (c + 0.202, -0.36),
-            (c + 0.215, -0.285),
-            (c + 0.218, 0.032),
-        ]
-        pts = [
-            lamp(lerp(a[0], b[0], f), lerp(a[1], b[1], f), -7)
-            for a, b in zip(path, path[1:])
-            for f in vals(0, 1, 6)[:-1]
-        ]
-        tube(F, "Headlamp_Channel__", bezel, pts, 9, 10)
-        tube(F, "Headlamp_DRL__", led, [(a + 2, b + 6, c) for a, b, c in pts], 5.5, 12)
-    # Small slot under the light pod.
-    inset(
-        F,
-        "Headlamp_Vent",
-        dark,
-        loop2(0, 0, 0.78, 0.089, 0.42),
-        lambda u, t, d: lamp(u, t - 0.89, 1.1),
-    )
+    light_modules.headlamp(s, ob, lamp)
 
 
 def lower_edge(u, t, s):
@@ -213,7 +122,7 @@ def lower_edge(u, t, s):
 
 def apron(s):
     us = sorted(set(vals(0, 1, 100) + vals(0.407, 0.592, 38)))
-    patch(
+    bumper = patch(
         B,
         "Front_Bumper",
         paint,
@@ -248,13 +157,10 @@ def apron(s):
     # The upper brake slots follow the transverse panel join.
     def slot(a, b, d):
         u = 0.676 + 0.13 * a * (0.96 + 0.04 * b) + 0.01 * b
-        x, y, z = lower_edge(u, 0.085 - 0.075 * b, s)
+        x, y, z = lower_edge(u, 0.106 - 0.084 * b, s)
         return x + d, y, z
 
-    inset(B, "Brake_Cooling_Return", paint, loop2(0, 0, 1.09, 1.38, 0.48), slot, 1)
-    inset(
-        B, "Brake_Cooling_Opening", black, loop2(0, 0, 1, 1, 0.48), slot, 3, 1.5, edge
-    )
+    light_modules.scoop(bumper, slot, True)
 
     # Lateral sections join the nose to the forward wheel cut.
     def outline(x, t):
@@ -262,8 +168,6 @@ def apron(s):
         a = ease((X - 1682) / 177)
         q = (X - 6 * t * t, lerp(Y, max(arch(x), 145), t), Z + s * (8 * t - 21 * t * t))
         p = lower_edge(1, t, s)
-        f = clip((x - 1660) / 505)
-        bend = sin(pi * f)
         # Round the corner in plan, preserving the line under the lamps.
         return (q[0] + a * (p[0] - 1859 + 6 * t * t), lerp(q[1], p[1], a), q[2])
 
@@ -379,18 +283,9 @@ def front():
             x = 1460 + 31 * b - 34 * a
             u = 0.456 + 0.074 * a
             X, Y, Z = hood(x, u, s)
-            return X, Y + 3.1 + d, Z
+            return X, Y + d, Z
 
-        inset(F, "Radiator_Exit", shadow, loop2(0, 0, 1, 1, 0.48), vent, 0, 1.9, bezel)
-        for i in range(-2, 3):
-            line(
-                F,
-                "Radiator_Fin__",
-                edge,
-                lambda t: vent(t, i * 0.35, 2),
-                vals(-0.89, 0.89, 18),
-                1.6,
-            )
+        light_modules.scoop(f, vent, False)
 
     shield(
         lambda z, b, d: Vector(hood(2071 - b, abs(z) / 950, 1 if z > 0 else -1))
@@ -523,141 +418,9 @@ def tail():
             vals(0, 1, 26),
             s < 0,
         )
-        grid(
-            B,
-            "Diffuser_Gasket",
-            edge,
-            [
-                [
-                    bumper(u, 1),
-                    (bumper(u, 1)[0] + 3, bumper(u, 1)[1] - 6, bumper(u, 1)[2]),
-                    (bumper(u, 1)[0] + 18, bumper(u, 1)[1] - 22, bumper(u, 1)[2]),
-                    (-1955, 159, s * u * 796),
-                ]
-                for u in vals(0, 1, 70)
-            ],
-            s < 0,
-        )
-        grid(
-            B,
-            "Diffuser_Upper",
-            carbon,
-            [
-                [
-                    bumper(u, 1),
-                    Vector(bumper(u, 1)) + Vector((7, -10, 0)),
-                    (-1920, 225, s * u * 823),
-                ]
-                for u in vals(0, 1, 86)
-            ],
-            s < 0,
-        )
+        import finish
 
-        def tunnel(u, t):
-            x = lerp(-1650, -2107 + 74 * u * u, t)
-            y = (
-                117
-                + (44 + 90 * ease((u - 0.65) / 0.3)) * ease(t)
-                + 137 * ease((0.24 - u) / 0.15) * ease(t)
-            )
-            return x, y, s * (u * 790)
-
-        patch(B, "Diffuser_Tray", carbon, tunnel, vals(0, 1, 86), vals(0, 1, 33), s > 0)
-        # Continuous inward return and a dark, rolled surround for each tunnel.
-        grid(
-            B,
-            "Rear_Valance_Return",
-            paint,
-            [
-                [
-                    quarter(u, 1),
-                    Vector(quarter(u, 1)) + Vector((9, -2, -16 * s)),
-                    Vector(quarter(u, 1)) + Vector((16, 18, -98 * s)),
-                ]
-                for u in vals(0, 1, 38)
-            ],
-        )
-        grid(
-            B,
-            "Diffuser_Upper_Lip",
-            carbon,
-            [
-                [
-                    tunnel(u, 1),
-                    Vector(tunnel(u, 1)) + Vector((2, 12, 0)),
-                    Vector(tunnel(u, 1)) + Vector((40, 9, 0)),
-                ]
-                for u in vals(0, 1, 88)
-            ],
-        )
-        patch(
-            B,
-            "Diffuser_Floor",
-            carbon,
-            lambda u, t: (
-                lerp(-1960, -2105 + 42 * u, t),
-                117 + 8 * u + 5 * t,
-                s * (80 + 608 * u),
-            ),
-            vals(0, 1, 42),
-            [0, 1],
-        )
-
-        def hood_edge(u, t):
-            z = 121 + 585 * u
-            y = 281 - 74 * ease((u - 0.73) / 0.26) + 15 * sin(pi * u)
-            return -2103 + 44 * u + 127 * t, y + 25 * t, s * z
-
-        patch(
-            B, "Diffuser_Brow", carbon, hood_edge, vals(0, 1, 48), vals(0, 1, 8), s > 0
-        )
-        line(B, "Diffuser_Bead", bezel, lambda u: hood_edge(u, 0), vals(0, 1, 46), 5.5)
-        # Closed side of the deep return, rounded towards the wheel.
-        grid(
-            B,
-            "Diffuser_Corner",
-            carbon,
-            [
-                [
-                    hood_edge(1, t),
-                    (-2039 + 119 * t, 156 + 16 * t, s * 675),
-                    (-2000 + 87 * t, 128, s * 614),
-                ]
-                for t in vals(0, 1, 14)
-            ],
-        )
-        for z in [240, 453, 638]:
-            x = -2108 + 0.078 * (z - 240)
-            a = [
-                (-1690, 134, s * z),
-                (x + 34, 250, s * z),
-                (x + 5, 200, s * z),
-                (x, 151, s * z),
-                (x + 24, 97, s * z),
-                (-1800, 99, s * z),
-            ]
-            slab(B, "Diffuser_Strake__", carbon, a, (0, 0, s * 7))
-        patch(
-            B,
-            "Diffuser_Vent",
-            shadow,
-            lambda u, t: (-2005 + 80 * u * u, 110 + t * (244 - 55 * u), s * u * 765),
-            vals(0, 1, 52),
-            [0, 1],
-        )
-        for z in range(143, 690, 12):
-            x = -2007 + 80 * (z / 765) ** 2
-            line(
-                B,
-                "Diffuser_Fins__",
-                bezel,
-                lambda y: (x, y, s * z),
-                [155, 333 - 54 * (z / 765)],
-                1.5,
-            )
-        for u in [0.31, 0.79]:
-            x, y, z = bumper(u, 0.31)
-            cyl(B, "Rear_Sensor__", paint, (x + 1, y, z), (x - 2, y, z), 7.4, 24)
+        finish.diffuser(s, bumper, quarter)
         tube(
             p,
             "Exhaust_Merge__",

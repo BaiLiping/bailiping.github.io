@@ -77,11 +77,11 @@ def retain(o):
                 "Rim_Register",
                 "Rim_Turned_edge",
                 "Rim_Drop",
-                "Centerlock_",
-                "Rim_Valve",
             )
         ) or (n.startswith("Tyre_") and "tread" in o.data.materials[0].name)
     if p == "Pivot_Interior_Cabin":
+        if n == "Harness_Release.001":
+            return False
         if n.startswith("Harness_"):
             return n.startswith(
                 (
@@ -105,11 +105,6 @@ def retain(o):
                     "KSS_Damper",
                     "KSS_Roller",
                     "KSS_Pivot",
-                    "KSS_Clam",
-                    "KSS_Hazard",
-                    "KSS_Window",
-                    "KSS_Rocker",
-                    "KSS_Buttons",
                 )
             )
         return not n.startswith(
@@ -161,7 +156,7 @@ def color(m, code, metal=None, rough=None):
 for m in list(bpy.data.materials):
     n = m.name
     if n.startswith("Body_paint"):
-        color(m, "c3cbd3", 0.65, 0.255)
+        color(m, "e3090d", 0.4, 0.28)
     if n in (
         "Ivory leather",
         "Ivory leather quilting",
@@ -193,8 +188,10 @@ for o in list(bpy.data.objects):
         o.name = n.replace("Trofeo_RS", "Pilot_Sport_Cup_2_R")
     if n.startswith(("Mirror_Housing", "Mirror_Stalk", "Taillamp_Wordmark")):
         o.data.materials[0] = bpy.data.materials["Carbon_twill"]
-    if n.startswith(("Centerlock_Cap", "Centerlock_Turned_face")):
-        o.data.materials[0] = bpy.data.materials["Caliper enamel"]
+    if n.startswith(("Door_Pull", "Seat_Shell", "Seat_Bolster", "Seat_Seatpan_rim")):
+        o.data.materials[0] = bpy.data.materials["Carbon_twill_cockpit"]
+    if n.startswith("Seat_Firewall_liner"):
+        o.data.materials[0] = bpy.data.materials["Graphite Alcantara"]
     if n.startswith("Steering_Airbag"):
         o.data.materials[0] = bpy.data.materials["Vermilion leather"]
     if n.startswith("Side_Splitter"):
@@ -224,11 +221,13 @@ for name in ["FL", "FR", "RL", "RR"]:
         346.75 if name.startswith("F") else 364.2
     ) * 0.001
 
-import body, wheels, cabin
+import body, wheels, cabin, finish, trim
 
 body.build()
 wheels.build()
 cabin.build()
+finish.build()
+trim.build()
 # Narrow the shoulder line and raise the hardtop to the launch dimensions.
 for o in bpy.data.objects:
     if o.type != "MESH":

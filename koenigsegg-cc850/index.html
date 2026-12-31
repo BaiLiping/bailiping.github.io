@@ -7,7 +7,7 @@
   <script>
     if (location.hash === '#koenigsegg-views') document.documentElement.classList.add('show-photos');
     const overrideModel = new URLSearchParams(location.search).get('model');
-    const modelFile = overrideModel || './cc850.glb?v=90de5acb251f';
+    const modelFile = overrideModel || './cc850.glb?v=c806d43c49f7';
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'fetch';
@@ -15,33 +15,33 @@
     preload.href = modelFile;
     document.head.append(preload);
   </script>
-  <meta name="site-map-summary" content="Explore the silver CC850, its gated six-speed shifter, analogue instruments and twin-turbo V8. Compare the 3D model with ten Koenigsegg studio views.">
+  <meta name="site-map-summary" content="Explore the red CC850, its gated six-speed shifter, analogue instruments and twin-turbo V8. Compare the 3D model with ten Koenigsegg studio views.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="2022 Koenigsegg CC850">
   <meta property="og:url" content="https://bailiping.com/koenigsegg-cc850/">
-  <meta property="og:image" content="https://bailiping.com/koenigsegg-cc850/preview.jpg?v=810e38e5a3">
+  <meta property="og:image" content="https://bailiping.com/koenigsegg-cc850/preview.jpg?v=bb5b4135c9">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Front three-quarter view of the silver 2022 Koenigsegg CC850 3D model">
+  <meta property="og:image:alt" content="Front three-quarter view of the red 2022 Koenigsegg CC850 3D model">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2022 Koenigsegg CC850">
-  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-cc850/preview.jpg?v=810e38e5a3">
-  <meta name="twitter:image:alt" content="Front three-quarter view of the silver 2022 Koenigsegg CC850 3D model">
+  <meta name="twitter:image" content="https://bailiping.com/koenigsegg-cc850/preview.jpg?v=bb5b4135c9">
+  <meta name="twitter:image:alt" content="Front three-quarter view of the red 2022 Koenigsegg CC850 3D model">
   <link rel="canonical" href="https://bailiping.com/koenigsegg-cc850/" />
   <link rel="icon" href="/favicon.ico" />
   <title>2022 Koenigsegg CC850 | Bai Liping</title>
-  <link rel="stylesheet" href="./studio.css?v=7c6f20d9dde6">
+  <link rel="stylesheet" href="./studio.css?v=c6d370d78453">
 </head>
 <body>
   <noscript>
     <figure style="position:fixed;inset:0;z-index:31;background:white;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;text-align:center;padding:1em">
-      <img src="./preview.jpg?v=810e38e5a3" alt="2022 Koenigsegg CC850 in Silver" width="1200" height="630" style="width:100%;max-width:1200px;height:100%;object-fit:contain">
-      <figcaption>The interactive model requires JavaScript.<br><a href="./preview.jpg?v=810e38e5a3">View the CC850 still</a> · <a href="/cars/">Back to Cars</a></figcaption>
+      <img src="./preview.jpg?v=bb5b4135c9" alt="2022 Koenigsegg CC850 in Gloss Red" width="1200" height="630" style="width:100%;max-width:1200px;height:100%;object-fit:contain">
+      <figcaption>The interactive model requires JavaScript.<br><a href="./preview.jpg?v=bb5b4135c9">View the CC850 still</a> · <a href="/cars/">Back to Cars</a></figcaption>
     </figure>
   </noscript>
   <header id="studio-header">
-    <div class="identity"><a class="cars-back" href="/cars/" aria-label="Back to Cars">‹ Cars</a><h1>2022 Koenigsegg CC850</h1><span class="finish"><i aria-hidden="true"></i><span>Silver</span></span></div>
+    <div class="identity"><a class="cars-back" href="/cars/" aria-label="Back to Cars">‹ Cars</a><h1>2022 Koenigsegg CC850</h1><span class="finish"><i aria-hidden="true"></i><span>Gloss Red</span></span></div>
     <nav class="mode-switch" aria-label="Model and photographs">
       <a href="#model" aria-current="true">3D model</a>
       <a href="#koenigsegg-views">Koenigsegg views</a>
@@ -71,10 +71,10 @@
       <p><span id="photo-count"></span> · CC850 · <span id="credit-label">Images</span> © <a id="credit-source" href="https://www.koenigsegg.com/model/cc850">Koenigsegg Automotive AB</a></p>
     </div>
   </section>
-  <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a silver Koenigsegg CC850"></canvas>
+  <canvas id="stage" aria-describedby="drag-hint" aria-label="Interactive 3D model of a red Koenigsegg CC850"></canvas>
   <div id="callout"><span class="title"></span><span class="sub"></span></div>
   <div id="loader">
-    <img hidden width="1200" height="630" alt="Silver Koenigsegg CC850 3D model">
+    <img hidden width="1200" height="630" alt="Gloss Red Koenigsegg CC850 3D model">
     <span id="load-status" role="status">Preparing interactive model…</span>
   </div>
   <div id="bar" inert>
@@ -108,6 +108,17 @@
       </div>
       <output id="gear-info" aria-live="polite"></output>
     </div>
+    <div id="gate" role="group" aria-label="Engage Shift System lever position" hidden>
+      <button value="N" aria-label="Neutral" aria-pressed="true">N</button>
+      <button value="1" aria-label="First gear" aria-pressed="false">1</button>
+      <button value="3" aria-label="Third gear" aria-pressed="false">3</button>
+      <button value="5" aria-label="Fifth gear" aria-pressed="false">5</button>
+      <button value="R" aria-label="Reverse" aria-pressed="false">R</button>
+      <button value="2" aria-label="Second gear" aria-pressed="false">2</button>
+      <button value="4" aria-label="Fourth gear" aria-pressed="false">4</button>
+      <button value="6" aria-label="Sixth gear" aria-pressed="false">6</button>
+      <button value="D" aria-label="Automatic drive" aria-pressed="false">D</button>
+    </div>
     <p id="drag-hint"><span class="mouse">Drag to orbit · Scroll to zoom · Click to interact</span><span class="touch">Drag to orbit · Pinch to zoom · Tap to interact</span><span class="cabin-hint mouse">Drag to look around · Scroll to zoom</span><span class="cabin-hint touch">Drag to look around · Pinch to zoom</span></p>
     <div id="tools" role="group" aria-label="Model controls">
       <button type="button" id="exploded-view" aria-pressed="false">Exploded view</button>
@@ -134,6 +145,10 @@
           </div>
           <h2 class="inspection-title">Close-ups</h2>
           <div class="panel-buttons close-ups">
+            <button type="button" data-detail="wheel">Wheel &amp; brakes</button>
+            <button type="button" data-detail="headlights">Headlights</button>
+            <button type="button" data-detail="cooler">Side intake</button>
+            <button type="button" data-detail="nose">Nose &amp; grille</button>
             <button type="button" data-detail="hinge">Left door hinge</button>
             <button type="button" data-detail="hinge-right">Right door hinge</button>
             <button type="button" data-detail="engine">V8 engine</button>
@@ -149,9 +164,10 @@
           </div>
           <a class="top-view" href="#top">View from directly above</a>
           <a class="top-view" href="?frame=3&amp;compare=1#koenigsegg-views">Compare the rear deck</a>
-          <p id="info">2022 CC850 · Silver</p>
+          <p id="info">2022 CC850 · Gloss Red</p>
           <details class="notes"><summary>Gestures and shortcuts</summary>
             <p>In Cabin view, drag to look around or select a view under Inside the cabin. Press 0 to centre it and restore zoom.</p>
+            <p>Choose Gated shifter to move the lever. N selects neutral, R selects reverse and D selects automatic mode.</p>
             <p>Click a panel to move it. Double-click a part for x-ray. Drag an assembly to detach it. Alt-drag moves a single part. On touchscreens, hold the part before dragging.</p>
             <p>In Gear train, choose 1–9 or reverse and press Rotate. Orange shows the first stage, teal the second. The readout gives tooth counts and the input to output speed ratio before the final drive.</p>
             <p><a href="#assembly">Play the assembly sequence</a></p>
@@ -159,15 +175,15 @@
             <p>I cabin · E explode · X x-ray · R reset · S steer · W roll wheels · H hide controls · + and − zoom · 0 restore zoom</p>
           </details>
           <details class="notes"><summary>Model references</summary><div class="sources">
-            <p>The silver CC850 debuted in 2022. Its Engage Shift System pairs a gated six-speed manual mode and clutch pedal with a nine-speed automatic mode.</p>
-            <p>This independent model follows the launch photographs. The hidden chassis, V8, wiring, suspension and door mechanism are estimates based on related Koenigsegg models. Gear tooth counts follow a patent example. The lever and instruments show a parked car.</p>
+            <p>This model uses gloss red paint. The 2022 launch car in the reference photos wears silver. Its Engage Shift System pairs a gated six-speed manual mode and clutch pedal with a nine-speed automatic mode.</p>
+            <p>This independent model follows the launch photographs. The hidden chassis, V8, wiring, suspension and door mechanism are estimates based on related Koenigsegg models. Gear tooth counts follow a patent example. In Gated shifter, choose a position to move the lever. The instruments stay in the parked state. The lever motion illustrates the gate independently of the gear train.</p>
             <a href="https://www.koenigsegg.com/model/cc850">CC850 · Koenigsegg</a><br>
             <a href="https://www.koenigsegg.com/technical-specifications-cc850">Factory specifications</a><br>
             <a href="https://news.cision.com/koenigsegg/r/the-new-koenigsegg-cc850--all-press-material%2Cc3620204">Studio images · Koenigsegg Automotive AB</a><br>
             <a href="https://www.motortrend.com/features/koenigsegg-light-speed-transmission-manual-automatic-how-it-works-explained">Shifter and gearbox cutaways · MotorTrend</a><br>
             <a href="https://www.koenigsegg.com/dihedral-synchro-helix-doors">Door linkage · Koenigsegg</a><br>
             <a href="./source/README.md">Build notes and references</a><br>
-            <a href="#rear">Rear three-quarter view</a> · <a href="./cc850.glb?v=90de5acb251f" download>Download GLB</a> · <a href="./source/CC850.blend?v=bccdfd4af342" download>Blender master</a>
+            <a href="#rear">Rear three-quarter view</a> · <a href="./cc850.glb?v=c806d43c49f7" download>Download GLB</a> · <a href="./source/CC850.blend?v=5e02b4f37535" download>Blender master</a>
           </div></details>
         </section>
       </details>
@@ -177,6 +193,7 @@
   <script type="module">
     import { referenceViews } from './studio.js?v=dd82cafea748';
     import { studioLights, createStudioFloor, backdrop } from './lighting.js?v=f53489ab8457';
+    import { gatedShifter } from './gate.js?v=e1efd453f002';
     import { inspector, description as gearDescription } from './drive.js?v=2e4575e17f80';
     import { doorHinges, rearLifts } from './hinges.js?v=9d50499a2fb2';
     import { finishSurfaces, paint } from './surfaces.js?v=7520c61ecbbd';
@@ -196,7 +213,7 @@
     function showFallback(message) {
       loaderEl.classList.add('failed');
       const poster = loaderEl.querySelector('img');
-      poster.src = './preview.jpg?v=810e38e5a3';
+      poster.src = './preview.jpg?v=bb5b4135c9';
       poster.hidden = false;
       loadStatus.textContent = message;
       const link = document.createElement('a');
@@ -305,6 +322,13 @@
       [/Wing_Pylon|Wing_Joint/i,'Rear wing mount','Twin supports raise the rear spoiler'],
       [/Wing_/i,'Retractable spoiler','Select Rear spoiler to raise it'],
       [/Rear_Wordmark|Taillamp_Wordmark/i,'Rear wordmark','Koenigsegg lettering between the lights'],
+      [/Headlamp_Projector|Headlamp_Condenser/i,'Projector lens','Coated optics inside the individual reflector'],
+      [/Headlamp_DRL/i,'Daytime running light','L-shaped light guide with an opal diffuser'],
+      [/Brake_Parking/i,'Parking brake','Auxiliary rear caliper'],
+      [/Brake_Floating_Bobbin/i,'Floating rotor mount','Connects the ceramic disc to its carrier'],
+      [/Centerlock_(Spline|Nut)/i,'Centre nut','Splines for the wheel tool'],
+      [/Intake_Stone_Guard/i,'Cooler screen','Hexagonal protective mesh'],
+      [/ESS_(Walnut|Flag|Wood)/,'Walnut shift knob','Swedish flag under the top lens'],
       [/Headlamp_/i,'Headlamp','Three light guides follow the edge of each lamp'],
       [/Intake_(Return|Surround|Fins|Grille)|Side_Intake/i,'Side intake','Sculpted opening ahead of the rear wheel'],
       [/Front_Fender/i,'Front clamshell','Lift the front panel to inspect the suspension'],
@@ -353,7 +377,7 @@
       [/Side_Splitter/i, 'Side skirt', 'Painted sill extension'],
       [/Splitter/i, 'Front splitter', 'Works with the underfloor to generate downforce'],
       [/Diffuser/i, 'Rear diffuser', 'Guides air from the underfloor'],
-      [/Door_Skin/i, 'Door panel', 'Silver bodywork']
+      [/Door_Skin/i, 'Door panel', 'Gloss Red bodywork']
     ];
 
     function operatedPanel(pivot) {
@@ -440,8 +464,12 @@
     const panelByNode = Object.fromEntries(Object.entries(panels).map(([key, panel]) => [panel.node, key]));
     const panelKeys = Object.keys(panels);
     const panelButtons = [...document.querySelectorAll('[data-panel]')];
-    let details;
+    let details, shifter;
     const inspections = Object.assign(Object.create(null), {
+      wheel: {title:'Telephone-dial wheel and twin rear calipers', theta:-1.47, phi:1.482, radius:102, fit:1.24, lens:24, focus:[-1400,364,-1002]},
+      headlights: {title:'Headlight projectors and light guides', theta:-.39, phi:1.10, radius:46, fit:1.64, lens:22, focus:[1950,532,-704]},
+      cooler: {title:'Side intake and cooler screen', theta:-.92, phi:1.415, radius:83, fit:1.5, lens:25, focus:[-586,424,-921]},
+      nose: {title:'Cooling inlets and central grille', theta:-.30, phi:1.405, radius:152, fit:1.85, lens:22, focus:[1928,333,0]},
       hinge: {title:'Left door hinge', theta:-3.122, phi:1.372, radius:60, focus:[710,482,-899], open:'doorL'},
       'hinge-right': {title:'Right door hinge', theta:3.122, phi:1.372, radius:60, focus:[710,482,899], open:'doorR'},
       profile: {title:'Tail profile', theta:-1.5392, phi:1.5624, radius:176, fit:1.62, lens:4, focus:[-1100,584,-500]},
@@ -456,6 +484,10 @@
       wiring: {title:'Wiring & injectors · intake removed', theta:-1.12, phi:.84, radius:169, focus:[-870,335,-14], isolated:true, bare:true}
     });
     const detailSources = {
+      wheel:['Wheel photo','?frame=5&compare=1#koenigsegg-views'],
+      headlights:['Front photo','?frame=0&compare=1#koenigsegg-views'],
+      cooler:['Side photo','?frame=2&compare=1#koenigsegg-views'],
+      nose:['Front photo','?frame=0&compare=1#koenigsegg-views'],
       profile:['Factory comparison','?frame=2&compare=1#koenigsegg-views'],
       deck:['High rear','?frame=3&compare=1#koenigsegg-views'],
       tail:['Studio view','?frame=4&compare=1#koenigsegg-views'],
@@ -695,8 +727,8 @@
                   if (texture) texture.anisotropy = filtering;
                 }
                 if (paint.test(shared.name)) {
-                  shared.metalness = .63;
-                  shared.roughness = .26;
+                  shared.metalness = .41;
+                  shared.roughness = .215;
                   shared.clearcoat = .65;
                   shared.clearcoatRoughness = .12;
                 }
@@ -743,7 +775,7 @@
         });
         moveHinge = doorHinges(THREE, pivots, restPos);
         moveLifts = rearLifts(THREE,pivots,allPickableMeshes);
-        if (!overrideModel) finishSurfaces(rootCar, 4364 / 18, 1.25, 1.42);
+        if (!overrideModel) finishSurfaces(rootCar, 4364 / 18, 1.45, 1.5);
         dracoLoader.dispose();
         for (const button of panelButtons) {
           button.disabled = !pivots[panels[button.dataset.panel].node];
@@ -765,6 +797,7 @@
           document.querySelector('.close-ups').hidden = true;
           document.querySelectorAll('.inspection-title,.cabin-views').forEach(el=>el.hidden=true);
         }
+        shifter = gatedShifter(THREE, allPickableMeshes, reducedMotion, wake);
         details = inspector({parts:allPickableMeshes, clearHover:()=>setHoverMesh(null,0,0), wake, selectView:inspectPart});
         state.loaded = true;
         if (Object.hasOwn(cabinViews,location.hash.slice(1))) chooseCabin(location.hash.slice(1));
@@ -1251,6 +1284,7 @@
       if (!state.loaded) return;
       for (const button of panelButtons) button.setAttribute('aria-pressed', String(!!state[button.dataset.panel + 'Target']));
       barEl.classList.toggle('in-cabin', state.interiorView);
+      shifter.show(state.interiorView && cabinPose === cabinViews.shifter);
       for (const b of document.querySelectorAll('[data-cabin]'))
         b.setAttribute('aria-pressed',String(state.interiorView && cabinViews[b.dataset.cabin]===cabinPose));
       document.querySelector('[data-command="i"]').setAttribute('aria-pressed', String(state.interiorView));
@@ -1286,7 +1320,7 @@
       const detached = [...pullOffsets.values()].filter(part => part.parked).length;
       if (detached) tags.push(`${detached} detached`);
       if (tags.length === 0) tags.push('assembled');
-      infoEl.textContent = `2022 Koenigsegg CC850 · Silver · ${tags.join(' · ')}`;
+      infoEl.textContent = `2022 Koenigsegg CC850 · Gloss Red · ${tags.join(' · ')}`;
     }
     // Demand-driven render loop.
     const clock = new THREE.Clock();
@@ -1548,7 +1582,7 @@
         gearboxExposed = exposeGearbox;
         for (const part of enclosedGearbox) part.visible = exposeGearbox;
       }
-      const continuousAnim = state.spinMode || state.steerMode || details.spinning;
+      const continuousAnim = shifter.tick(dt) || state.spinMode || state.steerMode || details.spinning;
       if (details.spinning) details.tick(dt);
       const geoMoving = state.explode !== state.explodeTarget || mechDelta > 5e-4 || pullActive || continuousAnim;
       const active = presenting || needsRender || opticsMoving || camDelta > 2e-4 || focusDelta > 1e-3 || xrayDelta > 5e-4 || geoMoving;
