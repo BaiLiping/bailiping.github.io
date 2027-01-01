@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "latest": "2026-12-31",
   "provider": "NASA GIBS · VIIRS and MODIS",
   "layers": [
@@ -28,10 +28,11 @@
   "days": [
     {
       "date": "2026-12-31",
-      "observedLandPixels": 1477,
-      "snow": "2026-12-31-2fea1229b64e.png",
+      "observedLandPixels": 207529,
+      "snow": "2026-12-31-886cab539719.png",
       "layers": [
-        "VIIRS_NOAA21_NDSI_Snow_Cover"
+        "VIIRS_NOAA21_NDSI_Snow_Cover",
+        "VIIRS_NOAA20_NDSI_Snow_Cover"
       ]
     },
     {
