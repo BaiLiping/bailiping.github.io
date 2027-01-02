@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Picture Collections | Bai Liping</title>
-<meta name="description" content="Photo and video collections from Gothenburg, Stockholm, Vienna, Beijing, Nanjing, and Chengdu, plus Buildings, Buddhist Art, and curated galleries of John Thomson, Liang Sicheng, Wu Guanzhong, and Fan Ho.">
+<meta name="description" content="Photo and video collections from Gothenburg, Stockholm, Vienna, Beijing, Nanjing, Chengdu, and Nevada, plus Buildings, Buddhist Art, and curated galleries of John Thomson, Liang Sicheng, Wu Guanzhong, and Fan Ho.">
 <style>
 :root{
   --bg:#eef0ea; --panel:#fdfdfb; --ink:#1b2320; --mut:#5b665f; --line:#d8dcd1;
@@ -94,6 +94,7 @@ h2{font-family:var(--serif);font-weight:600;font-size:clamp(21px,2.8vw,27px);mar
 <a href="#vienna"><span class="b">Vienna</span> <span class="n">28</span></a>
 <a href="#beijing"><span class="b">Beijing</span> <span class="n">34</span></a>
 <a href="#nanjing-chengdu"><span class="b">Nanjing/Chengdu</span> <span class="n">12</span></a>
+<a href="#nevada"><span class="b">Nevada</span> <span class="n">4</span></a>
 <a href="#buildings"><span class="b">Buildings</span> <span class="n">18</span></a>
 <a href="#buddhist-art"><span class="b">Buddhist Art</span> <span class="n">5</span></a>
 <a href="#john-thomson-collection"><span class="b">John Thomson Collection</span> <span class="n">46</span></a>
@@ -587,6 +588,24 @@ h2{font-family:var(--serif);font-weight:600;font-size:clamp(21px,2.8vw,27px);mar
 <img src="assets/thumb/beijing-053.jpg" alt="Framed portrait of a child in a cream-colored shirt among pink flowers" loading="lazy" width="560" height="452"></a><div class="sp"></div></div>
 </section>
 
+<section id="nevada">
+  <div class="shead">
+    <h2>Nevada</h2>
+    <span class="cnt">4 photos</span>
+  </div>
+  <p class="blurb">Morning light over Minden, January 2, 2027. Photos © Nevada Seismological Laboratory.</p>
+  <div class="g">
+    <a class="t" href="assets/full/nevada-001.jpg" style="--ar:1.7778">
+      <img src="assets/thumb/nevada-001.jpg" alt="Golden light on the snowy slopes above Minden beneath low purple clouds" loading="lazy" width="560" height="315"></a>
+    <a class="t" href="assets/full/nevada-002.jpg" style="--ar:1.7778">
+      <img src="assets/thumb/nevada-002.jpg" alt="Sunlight breaks through the clouds onto the foothills while Minden lies in shadow" loading="lazy" width="560" height="315"></a>
+    <a class="t" href="assets/full/nevada-003.jpg" style="--ar:1.7778">
+      <img src="assets/thumb/nevada-003.jpg" alt="Sunlit rooftops and snow-covered trees in Minden below the mountains" loading="lazy" width="560" height="315"></a>
+    <a class="t" href="assets/full/nevada-004.jpg" style="--ar:1.7778">
+      <img src="assets/thumb/nevada-004.jpg" alt="A narrow band of pink light stretches across the snowy hills behind Minden" loading="lazy" width="560" height="315"></a>
+  </div>
+</section>
+
 <section id="buildings">
   <div class="shead">
     <h2>Buildings</h2>
@@ -933,6 +952,12 @@ const BUDDHIST_ART_TILES = [
   {"k":"i","f":"buddhist-art-005","c":"Buddhist Art · Painted Guanyin"}
 ];
 CATALOG.splice(200, 0, ...BUILDING_TILES, ...BUDDHIST_ART_TILES);
+CATALOG.push(
+  {"k":"i","f":"nevada-001","c":"Nevada"},
+  {"k":"i","f":"nevada-002","c":"Nevada"},
+  {"k":"i","f":"nevada-003","c":"Nevada"},
+  {"k":"i","f":"nevada-004","c":"Nevada"}
+);
 
 // Photo numbers follow the catalog. Previous and Next follow the thumbnails on the page.
 const mediaByPath = new Map();
