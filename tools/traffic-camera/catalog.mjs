@@ -1,4 +1,4 @@
-import { cameras, scenicCameras } from './cameras.mjs?v=30';
+import { cameras, scenicCameras } from './cameras.mjs?v=31';
 import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=28';
 import { resorts, resortCameras, resortOf } from './resorts.mjs';
 
@@ -67,7 +67,8 @@ const inventory = [...cameras, ...highwayCameras, ...resortCameras, ...scenicCam
     c.groups.includes('sf-video') ? 'SF Bay video' : '',
     c.groups.includes('south') ? 'SouthCenterville' : '',
     c.id==='baybridge' || c.id.startsWith('tvd') && c.road==='I-80' ? 'Bay Bridge SFOBB' : '',
-    c.groups.includes('scenic') ? 'scenic views webcams nature landscape Lake Tahoe' : '',
+    c.groups.includes('scenic') ? 'scenic views webcams nature landscape' : '',
+    c.groups.includes('scenic') && c.groups.includes('tahoe') ? 'Lake Tahoe' : '',
     c.groups.includes('ca') ? c.road.replace(/^SR-/, 'CA') : '',
     c.groups.includes('ca') ? 'California CA' : 'Nevada NV', airport ? 'RNO' : ''].join(' ');
   return {
@@ -85,6 +86,13 @@ function listed(c) {
 }
 
 export const catalog = inventory.filter(listed);
+// Keep the opening road cameras first. Put the scenic cameras together near
+// the top of All cameras, without changing any region or drive's own order.
+const scenic = catalog.filter(c=>c.groups.includes('scenic'));
+const scenicOrder = c => c.firecam ? 2 : c.resortIndex ? 1 : 0;
+scenic.sort((a,b) => scenicOrder(a)-scenicOrder(b));
+const allViews = catalog.filter(c=>!c.groups.includes('scenic'));
+allViews.splice(2, 0, ...scenic);
 const byId = new Map(inventory.map(c => [c.id,c]));
 const corridors = new Map();
 for (const [key, ids] of Object.entries(driveOrder)) {
@@ -107,7 +115,8 @@ function truckeeOrder(a, b) {
 export function results(filter, text = '', toReno = false) {
   const query = text.replace(/\balert\s+wildfire\b/gi, 'alertwildfire').replace(/\bsouth\s+(?:of\s+)?centerville\b/gi, 'southcenterville');
   const terms = query.trim().split(/\s+/).map(normalize).map(term=>term.replace(/^i(?=\d+$)/,'')).filter(Boolean);
-  const matches = (corridors.get(filter) || catalog).filter(c =>
+  const rows = filter==='all' ? allViews : filter==='scenic' ? scenic : corridors.get(filter) || catalog;
+  const matches = rows.filter(c =>
     (filter === 'all' || c.groups.includes(filter) ||
       (filter === 'ca-video' && c.groups.includes('ca') && (c.stream || c.embed))) &&
     terms.every(term => c.search.some(word => word.startsWith(term)))

@@ -1,6 +1,6 @@
 import { cellSites, drives } from './drives.mjs?v=15';
 import { gapCells } from './gap-cells.mjs?v=15';
-import { results } from './catalog.mjs?v=30';
+import { results } from './catalog.mjs?v=31';
 
 export const colors = {covered: '#006dba', gap: '#db2539', unknown: '#69727c'};
 const labels = {covered: 'Some coverage', gap: 'Possible dead zone', unknown: 'Incomplete data'};

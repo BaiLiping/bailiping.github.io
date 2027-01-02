@@ -28,8 +28,8 @@
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
-  <link rel="stylesheet" href="./traffic.css?v=30">
-  <script type="module" src="./traffic.mjs?v=30"></script>
+  <link rel="stylesheet" href="./traffic.css?v=31">
+  <script type="module" src="./traffic.mjs?v=31"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -79,16 +79,26 @@
       </label>
       <div class="filters" role="group" aria-label="Filter cameras">
         <button data-filter="all" aria-pressed="true">All cameras</button>
-        <button data-filter="scenic" aria-pressed="false" title="Lake Tahoe landscapes">Scenic views</button>
+        <button data-filter="scenic" aria-pressed="false" title="Lake Tahoe, Carson Valley and Washoe County">Scenic views</button>
         <button data-filter="valley" aria-pressed="false">Carson Valley</button>
         <button data-filter="airport" aria-pressed="false">Reno airport <svg aria-hidden="true"><use href="#flight"/></svg></button>
         <button data-filter="tahoe" aria-pressed="false">Lake Tahoe</button>
-        <button data-filter="ca" aria-pressed="false">California</button>
-        <button data-filter="heavenly" aria-pressed="false" title="Heavenly ski trails, lifts and cameras">Heavenly <svg aria-hidden="true"><use href="#mountain"/></svg></button>
-        <button data-filter="palisades" aria-pressed="false" title="Palisades and Alpine Meadows ski trails, lifts and cameras">Palisades <svg aria-hidden="true"><use href="#mountain"/></svg></button>
-        <button data-filter="kirkwood" aria-pressed="false" title="Kirkwood ski trails, lifts and cameras">Kirkwood <svg aria-hidden="true"><use href="#mountain"/></svg></button>
-        <button data-filter="sj" aria-pressed="false">San Jose</button>
-        <button data-filter="sf" aria-pressed="false">San Francisco</button>
+        <details class="filter-menu" name="camera-filters">
+          <summary>California <svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+          <div>
+            <button data-filter="ca" aria-pressed="false">All California cameras</button>
+            <button data-filter="sj" aria-pressed="false">San Jose</button>
+            <button data-filter="sf" aria-pressed="false">San Francisco</button>
+          </div>
+        </details>
+        <details class="filter-menu" name="camera-filters">
+          <summary><svg aria-hidden="true"><use href="#mountain"/></svg> Ski resorts <svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+          <div>
+            <button data-filter="heavenly" aria-pressed="false">Heavenly</button>
+            <button data-filter="palisades" aria-pressed="false" title="Palisades and Alpine Meadows">Palisades</button>
+            <button data-filter="kirkwood" aria-pressed="false">Kirkwood</button>
+          </div>
+        </details>
       </div>
     </div>
     <section class="workspace" aria-label="Explore traffic and scenic cameras">
@@ -310,6 +320,7 @@
               <button id="enlarge" type="button" aria-haspopup="dialog" hidden>Enlarge image</button>
               <a id="centerville-link" href="#south" hidden>Cameras south of Centerville</a>
               <a id="carson-presets" href="https://carsoncitycam.com/#presets-grid" hidden>Heavenly snapshots &amp; timelapse ↗</a>
+              <span id="marble-note" hidden>This camera rotates. Tower supports appear at some angles.</span>
               <span id="lab-credit" class="camera-credit" hidden><a href="https://www.unr.edu/nevada-seismo-lab/research">Nevada Seismological Laboratory</a> · University of Nevada, Reno</span>
             </div>
             <div class="actions">

@@ -1,16 +1,16 @@
-import { catalog, filters, results, cameraHash, unlistedCamera } from './catalog.mjs?v=30';
-import { showCamera, offerVideo } from './player.mjs?v=30';
-import { elevation } from './elevation.mjs?v=30';
+import { catalog, filters, results, cameraHash, unlistedCamera } from './catalog.mjs?v=31';
+import { showCamera, offerVideo } from './player.mjs?v=31';
+import { elevation } from './elevation.mjs?v=31';
 import { resorts } from './resorts.mjs';
 import { loadPhoto, isPanorama } from './photos.mjs?v=30';
 import { unavailablePhoto } from './caltrans.mjs?v=27';
 import { drives } from './drives.mjs?v=15';
-import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=30';
+import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=31';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
 const list = $('#locations');
-const conditions = $('#conditions');
+const menus = document.querySelectorAll('#conditions, .filter-menu');
 const routes = $('#routes');
 const heights = elevation();
 let scene, current, missing, drive, matches = [], filter = 'all';
@@ -202,8 +202,8 @@ function switchTo(next) {
 function load() {
   const [area, id, number] = location.hash.slice(1).split('/');
   filter = filters.includes(area) ? area : 'all';
-  // Keep the four old Carson Valley bookmarks on their original camera.
-  if (filter==='scenic' && ['carsoncitycam','mindenairport','mindenwildfire','genoapeak'].includes(id)) filter='valley';
+  // Preserve old bookmarks for cameras that are now only in the valley list.
+  if (filter==='scenic' && ['carsoncitycam','mindenairport','genoapeak'].includes(id)) filter='valley';
   search.value = '';
   const track = resorts[filter] && id === 'trail' && /^\d+$/.test(number) ? number : undefined;
   render(id,track);
@@ -224,10 +224,14 @@ function step(delta) {
 }
 
 $('.filters').onclick = event => {
-  const value = event.target.closest('button')?.dataset.filter;
+  const option = event.target.closest('button[data-filter]');
+  if (!option) return;
+  const menu = option.closest('details');
+  if (menu) closeMenu(menu);
+  const value = option.dataset.filter;
   if (value === 'sj' || value === 'sf') {
     switchTo(cityRoute(value, filter==='sf-video' ? sfRoute : filter));
-  } else if (value) switchTo(value === 'airport' ? 'rno' : value);
+  } else switchTo(value === 'airport' ? 'rno' : value);
 };
 $('#reverse-trip').onclick = () => {
   toReno = !toReno;
@@ -255,15 +259,33 @@ $('#next').onclick = () => step(1);
 $('#reset').onclick = () => { switchTo('all'); search.focus(); };
 search.addEventListener('input', () => render());
 window.addEventListener('hashchange', load);
-document.addEventListener('click', event => {
-  if (!conditions.contains(event.target)) conditions.open = false;
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && conditions.open) {
-    conditions.open = false;
-    conditions.querySelector('summary').focus();
+function closeMenu(menu) {
+  menu.open = false;
+  menu.querySelector('summary').focus({preventScroll:true});
+}
+
+function closeOutside(event) {
+  for (const menu of menus) {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
   }
+}
+document.addEventListener('click', closeOutside);
+document.addEventListener('focusin', closeOutside);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    for (const menu of menus) if (menu.open) closeMenu(menu);
+    return;
+  }
+  const menu = event.target.closest('.filter-menu');
+  if (!menu || !['ArrowUp','ArrowDown'].includes(event.key)) return;
+  event.preventDefault();
+  menu.open = true;
+  const items = [...menu.querySelectorAll('button')];
+  const index = items.indexOf(event.target);
+  const next = event.key === 'ArrowDown' ? index+1 : (index<0 ? items.length : index)-1;
+  items[(next+items.length)%items.length].focus();
 });
+
 function unavailable() {
   scene?.destroy();
   scene = undefined;
@@ -282,6 +304,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=30').then(({createScene}) => {
+import('./scene.mjs?v=31').then(({createScene}) => {
   scene = createScene({select: choose, heights, trip, state: sceneState(), unavailable});
 }).catch(unavailable);

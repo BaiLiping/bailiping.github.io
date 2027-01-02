@@ -18,7 +18,7 @@ export const cameras = [
   },
   {
     id:'mindenwildfire', name:'Minden · Wildfire camera', road:'Valley webcam', area:'Minden',
-    lat:38.955833, lng:-119.765278, feet:4730, groups:['valley'],
+    lat:38.955833, lng:-119.765278, feet:4730, groups:['valley','scenic'],
     firecam:'nv-minden-1',
   },
   {
@@ -42,7 +42,7 @@ export const cameras = [
   {"id": "hwy267atbrockwaysummit", "road": "SR-267", "name": "Brockway Summit", "area": "Tahoe Vista", "lat": 39.26079, "lng": -120.071841, "groups": ["ca", "tahoe"], "stream": "https://wzmedia.dot.ca.gov/D3/267_Brockway_Summit_PLA267_EB.stream/playlist.m3u8", "feet": 7190},
   {"id": "heavenlydipper", "road": "Heavenly", "name": "Top of Dipper", "area": "Heavenly · CA", "lat": 38.927579, "lng": -119.902599, "groups": ["heavenly", "tahoe", "ca"], "embed": "https://player.brownrice.com/embed/heavenlydipper", "preview": "https://live9.brownrice.com/cam-images/heavenlydipper.jpg", "resortIndex": 1, "feet": 9780},
   {"id": "heavenlymidstation", "road": "Heavenly", "name": "Midstation at the Gondola", "area": "Heavenly · CA", "lat": 38.940008, "lng": -119.918561, "groups": ["heavenly", "tahoe", "ca"], "embed": "https://player.brownrice.com/embed/heavenlymidstation", "preview": "https://player.brownrice.com/snapshot/heavenlymidstation", "resortIndex": 2, "feet": 9120},
-  {"id": "heavenlytram", "road": "Heavenly", "name": "Top of Tram", "area": "Heavenly · CA", "lat": 38.928931, "lng": -119.930987, "groups": ["heavenly", "tahoe", "ca"], "embed": "https://player.brownrice.com/embed/heavenlytram", "preview": "https://live9.brownrice.com/cam-images/heavenlytram.jpg", "resortIndex": 3, "feet": 8220},
+  {"id": "heavenlytram", "road": "Heavenly", "name": "Top of Tram", "area": "Heavenly · CA", "lat": 38.928931, "lng": -119.930987, "groups": ["heavenly", "tahoe", "ca", "scenic"], "embed": "https://player.brownrice.com/embed/heavenlytram", "preview": "https://live9.brownrice.com/cam-images/heavenlytram.jpg", "resortIndex": 3, "feet": 8220},
   {"id": "heavenlyeastpeak", "road": "Heavenly", "name": "East Peak", "area": "Heavenly · NV", "lat": 38.942029, "lng": -119.896396, "groups": ["heavenly", "tahoe"], "embed": "https://player.brownrice.com/embed/heavenlyeastpeak", "preview": "https://live7.brownrice.com/cam-images/heavenlyeastpeak.jpg", "resortIndex": 4, "feet": 8640},
   {"id": "7886", "road": "I-580", "name": "Fairview", "area": "Carson City", "lat": 39.15034, "lng": -119.74546, "groups": ["rno"], "query": "I580 @ Fairview", "stream": "https://d2wse2.its.nv.gov/renoxcd02/49552511-8296-4a39-ac95-e7c817a2cfc0_hspflirxcd02_public.stream/playlist.m3u8", "feet": 4670},
   {"id": "7887", "road": "I-580", "name": "5th St", "area": "Carson City", "lat": 39.16172, "lng": -119.74009, "groups": ["rno"], "query": "I580 @ 5th St", "stream": "https://d2wse2.its.nv.gov/renoxcd02/bd13a5f3-0eba-4e98-bcbe-a078e68dc973_hspflirxcd02_public.stream/playlist.m3u8", "feet": 4630},
@@ -212,7 +212,7 @@ export const cameras = [
   {"id": "7939", "road": "US-50", "name": "Arrowhead", "area": "Carson City", "lat": 39.18922, "lng": -119.70375, "groups": ["reno"], "query": "US50 at Arrowhead", "stream": "https://d2wse2.its.nv.gov/renoxcd03/0b562bd5-6151-487c-bc56-241e5d40fce1_hspflirxcd03_public.stream/playlist.m3u8", "feet": 4650},
 ];
 
-// Handpicked Tahoe landscapes. Check the full frame and alternate directions
+// Handpicked scenic views. Check the full frame and alternate directions
 // for obstructions before adding a new camera to this short list.
 export const scenicCameras = [
   {
@@ -229,9 +229,40 @@ export const scenicCameras = [
     embed:'https://www.youtube.com/embed/0m_laVpVw0k?autoplay=1&mute=1&playsinline=1&rel=0',
   },
   {
+    id:'fallenleaflake1', name:'Fallen Leaf Lake 1', road:'Lakeshore webcam', area:'Fallen Leaf Lake, CA',
+    lat:38.8792, lng:-120.065697, feet:6400, groups:['scenic','tahoe','ca'],
+    firecam:'ca-fallen-leaf-lake-1',
+  },
+  {
+    id:'edgewoodtahoe1', name:'Edgewood Tahoe Resort 1', road:'Lakeshore webcam', area:'Stateline, NV',
+    lat:38.970798, lng:-119.946198, feet:6270, groups:['scenic','tahoe'],
+    firecam:'nv-edgewood-tahoe-resort-1',
+  },
+  // These two lookouts share a location but publish different views.
+  ...[1,2].map(n => ({
+    id:'heavenlyskiarea'+n, name:'Heavenly Ski Area '+n, road:'Ridge webcam', area:'South Lake Tahoe',
+    lat:38.927341, lng:-119.931679, feet:8320, groups:['scenic','tahoe','ca'],
+    firecam:'ca-heavenly-ski-area-'+n,
+  })),
+  {
     id:'diamondpeak', name:'Diamond Peak', road:'Forest webcam', area:'Incline Village',
     lat:39.247391, lng:-119.922249, feet:7440, groups:['scenic','tahoe'],
     firecam:'nv-diamond-peak-nv-1',
+  },
+  {
+    id:'hillsidenv1', name:'Hillside NV 1', road:'Ridge webcam', area:'Washoe County, NV',
+    lat:39.525974, lng:-119.675804, feet:5590, groups:['scenic'],
+    firecam:'nv-hillside-nv-1',
+  },
+  {
+    id:'marble1', name:'Marble 1', road:'Ridge webcam', area:'Washoe County, NV',
+    lat:39.874194, lng:-119.382917, feet:4520, groups:['scenic'],
+    firecam:'nv-marble-1',
+  },
+  {
+    id:'tahoedonner1', name:'Tahoe Donner 1', road:'Ridge webcam', area:'Truckee, CA',
+    lat:39.345982, lng:-120.281319, feet:7820, groups:['scenic','tahoe','ca'],
+    firecam:'ca-tahoe-donner-1',
   },
   {
     id:'dlbliss', name:'D.L. Bliss State Park', road:'Lakeshore webcam', area:'West Lake Tahoe',

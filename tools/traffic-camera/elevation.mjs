@@ -1,4 +1,4 @@
-import { colorAt, selectProfile, stops } from './relief.mjs?v=30';
+import { colorAt, selectProfile, stops } from './relief.mjs?v=31';
 import { resorts } from './resorts.mjs';
 import { skiProfiles } from './ski-profiles.mjs';
 import { profiles as local } from './profiles.mjs?v=28';

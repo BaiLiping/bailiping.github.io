@@ -228,22 +228,51 @@ test('the Gardnerville mountain view is easy to find and keeps its NDOT link', (
   }
 });
 
-test('Scenic views is a short Lake Tahoe selection, independent of road and resort lists', () => {
-  const views = results('scenic');
-  assert.deepEqual(views.map(c=>c.id),['idlehour-slaketahoe','johnsonmeadow','diamondpeak','dlbliss','blackwoodcanyon']);
+test('Scenic views shares each entry with All cameras without duplicate pins', () => {
+  const views=results('scenic'), all=results('all');
+  assert.deepEqual(views.filter(c=>c.embed).map(c=>c.id),['idlehour-slaketahoe','johnsonmeadow','heavenlytram']);
   assert.deepEqual(results('all','scenic views'),views);
-  assert.deepEqual(results('tahoe','scenic webcams'),views);
-  assert.deepEqual(results('scenic','wildfire').map(c=>c.firecam),
-    ['nv-diamond-peak-nv-1','ca-dl-bliss-state-park-1','ca-blackwood-canyon-temporary-1']);
-  assert.equal(results('scenic','DL Bliss')[0].id,'dlbliss');
+  assert.deepEqual(all.slice(2,2+views.length),views);
+  assert.equal(all.length,catalog.length);
+  assert.deepEqual(new Set(all),new Set(catalog));
+  for (const c of views) {
+    assert.equal(all.filter(row=>row.id===c.id).length,1);
+    assert.equal(cameraHash('all',c),'#camera/'+c.id);
+    assert.ok(!c.groups.some(key=>key==='rno' || key==='truckee' || key.startsWith('sj') || key.startsWith('sf')));
+  }
+  const tahoe = results('tahoe','scenic webcams');
+  assert.deepEqual(new Set(tahoe),new Set(views.filter(c=>c.groups.includes('tahoe'))));
+  assert.deepEqual(new Set(results('scenic','Lake Tahoe')),new Set(tahoe));
+  assert.ok(tahoe.every(c=>c.lat>38.85 && c.lat<39.35 && c.lng> -120.3 && c.lng< -119.88));
   assert.equal(results('scenic','San Francisco').length,0);
   assert.equal(results('scenic','airport').length,0);
   assert.equal(views[0].embed,'https://player.brownrice.com/embed/idlehour1');
-  for (const c of views) {
-    assert.ok(c.lat>38.85 && c.lat<39.30 && c.lng> -120.3 && c.lng< -119.88,c.name);
-    assert.ok(c.groups.every(key=>['scenic','ca','tahoe'].includes(key)));
-    assert.equal(cameraHash('all',c),'#camera/'+c.id);
-  }
+  const tram=results('scenic','Top of Tram')[0];
+  assert.equal(tram,results('heavenly','Top of Tram')[0]);
+  assert.equal(tram.embed,'https://player.brownrice.com/embed/heavenlytram');
+  assert.equal(cameraHash('scenic',tram),'#scenic/heavenlytram');
+});
+
+test('scenic lookouts preserve the provider IDs and local camera links', () => {
+  const sites = {
+    mindenwildfire:'nv-minden-1', diamondpeak:'nv-diamond-peak-nv-1',
+    hillsidenv1:'nv-hillside-nv-1', marble1:'nv-marble-1', tahoedonner1:'ca-tahoe-donner-1',
+    dlbliss:'ca-dl-bliss-state-park-1', blackwoodcanyon:'ca-blackwood-canyon-temporary-1',
+    fallenleaflake1:'ca-fallen-leaf-lake-1', edgewoodtahoe1:'nv-edgewood-tahoe-resort-1',
+    heavenlyskiarea1:'ca-heavenly-ski-area-1', heavenlyskiarea2:'ca-heavenly-ski-area-2',
+  };
+  const views=results('scenic','wildfire');
+  assert.deepEqual(Object.fromEntries(views.map(c=>[c.id,c.firecam])),sites);
+  for (const c of views) assert.equal(cameraHash('scenic',c),'#scenic/'+c.id);
+  const minden=results('scenic','Minden')[0];
+  assert.equal(results('valley','Minden wildfire')[0],minden);
+  assert.deepEqual(minden.groups,['valley','scenic']);
+  const marble=results('scenic','Marble 1')[0];
+  assert.deepEqual([marble.lat,marble.lng],[39.874194,-119.382917]);
+  const hillside=results('scenic','Hillside NV 1')[0];
+  assert.deepEqual([hillside.lat,hillside.lng],[39.525974,-119.675804]);
+  assert.equal(results('scenic','Tahoe Donner 1')[0].firecam,'ca-tahoe-donner-1');
+  assert.equal(results('scenic','DL Bliss')[0].id,'dlbliss');
   assert.equal(results('valley','Heavenly Sunset')[0].id,'carsoncitycam');
   assert.equal(results('valley','KMEV')[0].id,'mindenairport');
   assert.deepEqual(results('valley','seismic').map(c=>c.id),['genoapeak','mindenwildfire']);
@@ -290,6 +319,12 @@ test('each mountain feed is a distinct camera and each road stream has a valid p
   assert.ok(catalog.every(c => !c.stream || !c.stream.includes('.stream.stream/')));
   for (const c of catalog.filter(c=>!c.embed && !c.stream)) {
     const alternative = nearby(c);
+    // Marble is beyond the 18-mile video radius. Keep its own camera link.
+    if (c.id==='marble1') {
+      assert.equal(alternative,undefined);
+      assert.ok(catalog.filter(o=>o.stream || o.embed).every(o=>milesBetween(c,o)>18));
+      continue;
+    }
     assert.ok(alternative?.stream || alternative?.embed);
     assert.notEqual(nearby(c,new Set([alternative.id]))?.id,alternative.id);
   }

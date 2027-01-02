@@ -1,10 +1,10 @@
-import { stops } from './relief.mjs?v=30';
-import { colors } from './coverage.mjs?v=30';
+import { stops } from './relief.mjs?v=31';
+import { colors } from './coverage.mjs?v=31';
 import { summits } from './peak-data.mjs';
 
 // The DEM is a local set of 256px XYZ tiles. Both sources use the same files
 // so the geometry and the hill shading can request different levels of detail.
-export const coverage = [-122.78, 37.12, -119.04, 39.865];
+export const coverage = [-122.78, 37.12, -119.04, 39.90];
 export const emptyLine = () => ({ type: 'FeatureCollection', features: [] });
 const range = (...entries) => ['interpolate', ['linear'], ['zoom'], ...entries];
 const labels = {

@@ -1,4 +1,4 @@
-import { nearbyVideo } from './catalog.mjs?v=30';
+import { nearbyVideo } from './catalog.mjs?v=31';
 import { hasLivePlaylist, unavailablePhoto } from './caltrans.mjs?v=27';
 import { isPanorama, loadPhoto } from './photos.mjs?v=30';
 
@@ -146,6 +146,7 @@ export function showCamera(c, filter, play = false) {
     isPanorama(c) ? 'Open panorama' : 'Open '+c.provider+' camera page');
   photo.parentElement.classList.toggle('wildfire',Boolean(c.firecam));
   document.querySelector('#centerville-link').hidden = c.id!=='7876';
+  document.querySelector('#marble-note').hidden = c.id!=='marble1';
   document.querySelector('#lab-credit').hidden = c.provider!=='ALERTWildfire';
   document.querySelector('#carson-presets').hidden = c.id!=='carsoncitycam';
   frameInfo.textContent = c.id==='carsoncitycam' ? 'Approximate downtown pin.' :
