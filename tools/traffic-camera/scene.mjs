@@ -1,10 +1,10 @@
 import { Map as TerrainMap, LngLatBounds, NavigationControl, FullscreenControl, Marker, Popup } from './vendor/maplibre/maplibre-gl.mjs';
 import { setupSnow } from './snow.mjs?v=25';
 import { peakControls } from './peaks.mjs';
-import { sceneStyle, emptyLine } from './scene-style.mjs?v=28';
-import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=28';
+import { sceneStyle, emptyLine } from './scene-style.mjs?v=30';
+import { groupPoints, catalog, cameraHash } from './catalog.mjs?v=30';
 import { skiMap } from './heavenly.mjs?v=20';
-import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=28';
+import { routeFeatures, driveLabels, siteFeatures, gapFeatures } from './coverage.mjs?v=30';
 
 const pin = '<svg aria-hidden="true" viewBox="0 0 34 44"><path d="M17 42C12.8 35 1.5 24.9 1.5 17a15.5 15.5 0 0 1 31 0C32.5 24.9 21.2 35 17 42Z" stroke="white" stroke-width="2" fill="currentColor"/><path fill="white" fill-rule="evenodd" d="M8 13h4l2-2.5h6l2 2.5h4v11H8Zm9 1.5a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"/></svg>';
 
@@ -171,7 +171,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
     routeColors ??= map.getPaintProperty('drive-line','line-color');
     map.setPaintProperty('drive-line','line-color',gapToggle.checked ? routeColors : '#264054');
     map.setLayoutProperty('drive-unknown','visibility',gapToggle.checked ? 'visible' : 'none');
-    map.getSource('blackouts').setData(!resort && gapToggle.checked ? gapFeatures(drive) : emptyLine());
+    map.getSource('blackouts').setData(!state.scenic && !resort && gapToggle.checked ? gapFeatures(drive) : emptyLine());
   }
   function displayPins(visible) {
     if (drive) tripPins.checked = visible;
@@ -291,6 +291,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
     if (ready) map.setPaintProperty('imagery','raster-opacity',$('#shade').checked ? .82 : 1);
   }
   function update(next, resetView) {
+    const changedScenic = state.scenic !== next.scenic;
     state = next;
     peaks.close();
     snow.update();
@@ -298,6 +299,7 @@ export function createScene({select, heights, state, trip, unavailable}) {
     $('#scene-focus').disabled = !state.camera;
     if (!ready) return;
     setDrive();
+    if (changedScenic) displayGaps();
     mountain.update(resort,state.requestedTrack,resetView,resort && cameraHash(resort,state.camera));
     if (resort) {
       if (!resetView) focus(state.camera,true);

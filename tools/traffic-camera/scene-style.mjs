@@ -1,5 +1,5 @@
-import { stops } from './relief.mjs?v=28';
-import { colors } from './coverage.mjs?v=28';
+import { stops } from './relief.mjs?v=30';
+import { colors } from './coverage.mjs?v=30';
 import { summits } from './peak-data.mjs';
 
 // The DEM is a local set of 256px XYZ tiles. Both sources use the same files

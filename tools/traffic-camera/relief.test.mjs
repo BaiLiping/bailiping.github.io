@@ -24,6 +24,7 @@ test('every camera has a profile and airport routes end at the terminal', () => 
       assert.ok(Number.isFinite(height) && height>=-50 && height<12000);
     }
   }
+  assert.ok(results('scenic').every(c=>selectProfile(c,'scenic')==='tahoe'));
   for (const key of ['rno','truckee']) {
     assert.equal(profiles[key].end,'Reno airport');
     assert.ok(results(key).every(c=>selectProfile(c,key)===key));

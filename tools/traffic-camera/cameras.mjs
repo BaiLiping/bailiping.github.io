@@ -6,26 +6,24 @@ export const cameras = [
   {"id": "7852", "road": "US-395", "name": "US-395 Gardnerville", "area": "Carson Valley", "lat": 38.9204, "lng": -119.7223, "groups": ["valley", "rno"], "query": "US-395 @ Gardnerville RWIS", "stream": "https://d2wse2.its.nv.gov/renoxcd02/44734406-68e7-4c19-bfc5-2942181d2aa2_hspflirxcd02_public.stream/playlist.m3u8", "feet": 4810},
   {
     id:'carsoncitycam', name:'Carson City Cam', road:'Rotating webcam', area:'Carson City',
-    lat:39.1638, lng:-119.7674, feet:4680, groups:['valley','scenic'],
+    lat:39.1638, lng:-119.7674, feet:4680, groups:['valley'],
     provider:'Carson City Cam', url:'https://carsoncitycam.com/#presets-grid',
     preview:'https://i.ytimg.com/vi/dA0R00HYNlY/maxresdefault_live.jpg',
     embed:'https://www.youtube.com/embed/dA0R00HYNlY?autoplay=1&mute=1&playsinline=1&rel=0',
   },
   {
     id:'genoapeak', name:'Genoa Peak', road:'Ridge webcam', area:'Lake Tahoe',
-    lat:39.043013, lng:-119.881413, feet:9120, groups:['valley','scenic','tahoe'],
-    provider:'ALERTWildfire', alertId:'18268',
-    url:'https://www.alertwildfire.org/?currentFirecam=nv-genoa-peak-1&viewMode=Grid',
+    lat:39.043013, lng:-119.881413, feet:9120, groups:['valley','tahoe'],
+    firecam:'nv-genoa-peak-1',
   },
   {
     id:'mindenwildfire', name:'Minden · Wildfire camera', road:'Valley webcam', area:'Minden',
-    lat:38.955833, lng:-119.765278, feet:4730, groups:['valley','scenic'],
-    provider:'ALERTWildfire', alertId:'15870',
-    url:'https://www.alertwildfire.org/?currentFirecam=nv-minden-1&viewMode=Grid',
+    lat:38.955833, lng:-119.765278, feet:4730, groups:['valley'],
+    firecam:'nv-minden-1',
   },
   {
     id:'mindenairport', name:'Minden–Tahoe Airport', road:'Rotating webcam', area:'Minden',
-    lat:39.000950, lng:-119.756469, feet:4700, groups:['valley','scenic'],
+    lat:39.000950, lng:-119.756469, feet:4700, groups:['valley'],
     provider:'HDOnTap', url:'https://hdontap.com/stream/705043/minden-tahoe-airport-live-webcam/',
     preview:'https://storage.hdontap.com/wowza_stream_thumbnails/snapshot_hosb6_douglascounty_minden-airport.stream.jpg',
   },
@@ -212,4 +210,37 @@ export const cameras = [
   {"id": "7915", "road": "US-50", "name": "Truck Escape Ramp", "area": "Spooner Grade", "lat": 39.11997, "lng": -119.84024, "groups": ["tahoe"], "query": "US50 @ Truck Escape Ramp", "stream": "https://d2wse2.its.nv.gov/renoxcd02/b9768100-1674-402c-99ec-83558e45f291_hspflirxcd02_public.stream/playlist.m3u8", "feet": 5870},
   {"id": "7938", "road": "US-50", "name": "Fairview", "area": "Carson City", "lat": 39.1802, "lng": -119.7235, "groups": ["reno"], "query": "US50 at Fairview", "stream": "https://d2wse2.its.nv.gov/renoxcd03/b1326bb6-b50c-49c1-b5ac-0be05b606b94_hspflirxcd03_public.stream/playlist.m3u8", "feet": 4630},
   {"id": "7939", "road": "US-50", "name": "Arrowhead", "area": "Carson City", "lat": 39.18922, "lng": -119.70375, "groups": ["reno"], "query": "US50 at Arrowhead", "stream": "https://d2wse2.its.nv.gov/renoxcd03/0b562bd5-6151-487c-bc56-241e5d40fce1_hspflirxcd03_public.stream/playlist.m3u8", "feet": 4650},
+];
+
+// Handpicked Tahoe landscapes. Check the full frame and alternate directions
+// for obstructions before adding a new camera to this short list.
+export const scenicCameras = [
+  {
+    id:'idlehour-slaketahoe', name:'Lake Tahoe · South Shore', road:'Idle Hour', area:'South Lake Tahoe',
+    lat:38.9462818, lng:-119.9695592, feet:6250, groups:['scenic','tahoe','ca'],
+    embed:'https://player.brownrice.com/embed/idlehour1',
+    preview:'https://player.brownrice.com/snapshot/idlehour1',
+  },
+  {
+    id:'johnsonmeadow', name:'Johnson Meadow', road:'Upper Truckee River', area:'South Lake Tahoe',
+    lat:38.9217, lng:-119.9911, feet:6240, groups:['scenic','tahoe','ca'],
+    provider:'SeeTahoe', url:'https://www.youtube.com/watch?v=0m_laVpVw0k',
+    preview:'https://i.ytimg.com/vi/0m_laVpVw0k/maxresdefault_live.jpg',
+    embed:'https://www.youtube.com/embed/0m_laVpVw0k?autoplay=1&mute=1&playsinline=1&rel=0',
+  },
+  {
+    id:'diamondpeak', name:'Diamond Peak', road:'Forest webcam', area:'Incline Village',
+    lat:39.247391, lng:-119.922249, feet:7440, groups:['scenic','tahoe'],
+    firecam:'nv-diamond-peak-nv-1',
+  },
+  {
+    id:'dlbliss', name:'D.L. Bliss State Park', road:'Lakeshore webcam', area:'West Lake Tahoe',
+    lat:38.9739, lng:-120.099899, feet:6900, groups:['scenic','tahoe','ca'],
+    firecam:'ca-dl-bliss-state-park-1',
+  },
+  {
+    id:'blackwoodcanyon', name:'Blackwood Canyon', road:'Ridge webcam', area:'West Lake Tahoe',
+    lat:39.07724, lng:-120.2337, feet:7690, groups:['scenic','tahoe','ca'],
+    firecam:'ca-blackwood-canyon-temporary-1',
+  },
 ];

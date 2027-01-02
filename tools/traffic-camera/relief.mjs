@@ -20,6 +20,7 @@ export function selectProfile(c, filter) {
   if (highway && (c.road === 'SR-4' || c.groups.every(key => key === 'ca' || key.startsWith('s')))) return highway;
   if (filter === 'rno' || filter === 'truckee') return filter;
   if (c.resortIndex) return resortOf(c);
+  if (c.groups.includes('scenic')) return 'tahoe';
   if (c.road === 'SR-207') return 'kingsbury';
   if (c.road === 'SR-431') return 'rose';
   if (c.road === 'SR-267') return 'brockway';

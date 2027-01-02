@@ -1,6 +1,6 @@
-import { nearbyVideo } from './catalog.mjs?v=28';
+import { nearbyVideo } from './catalog.mjs?v=30';
 import { hasLivePlaylist, unavailablePhoto } from './caltrans.mjs?v=27';
-import { isPanorama, loadPhoto } from './photos.mjs?v=24';
+import { isPanorama, loadPhoto } from './photos.mjs?v=30';
 
 const photo = document.querySelector('#photo');
 const preview = document.querySelector('#preview');
@@ -8,9 +8,24 @@ const player = document.querySelector('#player');
 const message = document.querySelector('#media-message');
 const watch = document.querySelector('#watch');
 const frameInfo = document.querySelector('#frame-info');
+const enlarge = document.querySelector('#enlarge');
+const viewer = document.querySelector('#image-viewer');
 const failed = new Set();
 let current, scope, playback, previewFailed = false, streamFailed = false;
 let suggestion;
+
+// Freeze this frame and its caption together while the map keeps refreshing.
+enlarge.onclick = () => {
+  const img = viewer.querySelector('img');
+  img.src = preview.currentSrc;
+  img.alt = preview.alt;
+  document.querySelector('#image-title').textContent = current.name;
+  const credit = document.querySelector('.camera-credit:not([hidden])');
+  viewer.querySelector('p').textContent = frameInfo.textContent+' · '+(credit?.textContent || current.provider);
+  viewer.showModal();
+};
+viewer.querySelector('button').onclick = () => viewer.close();
+viewer.addEventListener('close', () => viewer.querySelector('img').removeAttribute('src'));
 
 async function findVideo(camera, filter, signal) {
   const skip = new Set(failed);
@@ -83,10 +98,11 @@ function showImage() {
     watchLabel('Retry live', 'play');
     status('Live video is temporarily unavailable.', true);
   } else {
-    const external = isPanorama(current) ? 'Open 360°' : current.alertId ? 'Open viewer' :
+    const external = isPanorama(current) ? 'Open 360°' : current.firecam ? 'Open viewer' :
       ['Palisades Tahoe','HDOnTap'].includes(current.provider) ? 'Watch on site' : 'Camera page';
     watchLabel(canPlay ? 'Watch live' : external, canPlay ? 'play' : 'out');
-    if (!canPlay && previewFailed) status('Preview unavailable.', true);
+    if (current.firecam && previewFailed) status('No image available. Check the provider’s viewer for updates.');
+    else if (!canPlay && previewFailed) status('Preview unavailable.', true);
     else status('');
   }
 }
@@ -114,6 +130,9 @@ export function refreshPhoto() {
 
 export function showCamera(c, filter, play = false) {
   cancelSuggestion();
+  if (viewer.open) viewer.close();
+  enlarge.hidden = true;
+  delete frameInfo.dataset.stale;
   current = c;
   scope = filter;
   streamFailed = previewFailed = false;
@@ -121,34 +140,44 @@ export function showCamera(c, filter, play = false) {
   if (!c) return;
   photo.classList.toggle('poster', Boolean(c.poster));
   // Copied links and new tabs should reach the same player as a normal click.
-  photo.href = watch.href = c.stream || c.embed ? '#camera/' + c.id : c.url;
+  const link = (filter==='scenic' ? '#scenic/' : '#camera/') + c.id;
+  photo.href = watch.href = c.stream || c.embed ? link : c.url;
   photo.setAttribute('aria-label',c.stream || c.embed ? 'Play live camera' :
     isPanorama(c) ? 'Open panorama' : 'Open '+c.provider+' camera page');
-  photo.parentElement.classList.toggle('wildfire',Boolean(c.alertId));
+  photo.parentElement.classList.toggle('wildfire',Boolean(c.firecam));
   document.querySelector('#centerville-link').hidden = c.id!=='7876';
-  document.querySelector('#alert-credit').hidden = !c.alertId;
+  document.querySelector('#lab-credit').hidden = c.provider!=='ALERTWildfire';
   document.querySelector('#carson-presets').hidden = c.id!=='carsoncitycam';
   frameInfo.textContent = c.id==='carsoncitycam' ? 'Approximate downtown pin.' :
+    c.id==='johnsonmeadow' ? 'The pin marks the meadow. Camera location is approximate.' :
+    c.id==='idlehour-slaketahoe' ? 'Rotating lake view from the Idle Hour on the south shore.' :
     c.id==='baybridge' ? 'Approximate pin on the San Francisco approach.' :
     c.id==='hopevalley' ? 'Snow conditions on the hotel grounds near Highway 88.' :
     c.id==='bearvalley' ? 'Looking south from the store toward Highway 4 and the meadow.' :
     c.provider==='HDOnTap' ? 'Runway preview. Watch the rotating live camera on HDOnTap.' : '';
-  document.querySelector('#camera-note').hidden = !frameInfo.textContent && !c.alertId && c.id!=='7876';
-  preview.alt = c.road + ' at ' + c.name;
+  document.querySelector('#camera-note').hidden = !frameInfo.textContent && !c.firecam && c.id!=='7876';
+  preview.alt = c.firecam ? c.name+' · '+c.provider : c.road + ' at ' + c.name;
   preview.removeAttribute('src');
   if (c.provider === 'Caltrans') preview.crossOrigin = 'anonymous';
   else preview.removeAttribute('crossorigin');
   preview.classList.remove('narrow');
   preview.onload = () => {
     if (c.provider === 'Caltrans' && unavailablePhoto(preview)) return preview.onerror();
-    if (c.alertId) frameInfo.textContent = preview.dataset.frameInfo;
+    if (c.firecam) {
+      frameInfo.textContent = preview.dataset.frameInfo;
+      frameInfo.dataset.stale = preview.dataset.stale;
+      enlarge.hidden = false;
+    }
     preview.classList.toggle('narrow', preview.naturalWidth / preview.naturalHeight < 1.55);
     previewFailed = false;
     if (player.classList.contains('connecting')) message.classList.add('notice');
     showImage();
   };
   preview.onerror = () => {
-    if (c.alertId) frameInfo.textContent = '';
+    if (c.firecam) {
+      frameInfo.textContent = '';
+      enlarge.hidden = true;
+    }
     previewFailed = true;
     showImage();
   };

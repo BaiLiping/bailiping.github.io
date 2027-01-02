@@ -2,39 +2,49 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { alertFrame, loadPhoto } from './photos.mjs';
 
-const record = (id, pan) => ({
-  site:{id}, position:{pan},
-  image:{time:'2026-12-29T17:42:01Z',
-    url:'https://img.cdn.prod.alertwest.com/data/img/'+id+'/2026/12/29/frame.jpg'},
+const record = (slug, pan, id = '57617243-1b23-11f0-8845-02420a0001ad') => ({
+  id, camera_slug:slug, az_current:pan, last_update_at:'2026-12-29T17:42:01Z',
 });
 
-test('fire camera images follow the selected site and use Pacific time and current headings', () => {
-  const genoa=record('18268','264.93'), minden=record('15870','104.08');
+test('fire frames use the selected site, Pacific time and a normalized heading', t => {
+  const genoa=record('nv-genoa-peak-1',264.93,'1d30611a-f007-4dac-b8d6-f0e720370567');
+  const minden=record('nv-minden-1',104.08);
   const rows=[genoa,minden];
-  assert.deepEqual(alertFrame(rows,'15870'),{src:minden.image.url,label:'Image · Dec 29, 9:42 AM PT · E (104°)'});
-  assert.match(alertFrame(rows,'18268').label,/W \(265°\)$/);
-  genoa.position.pan=null;
-  genoa.image.time='2026-07-12T04:20:00Z';
-  assert.equal(alertFrame(rows,'18268').label,'Image · Jul 11, 9:20 PM PT');
-  assert.throws(()=>alertFrame([], '18268'));
-  assert.throws(()=>alertFrame([{...genoa,image:minden.image}],'18268'));
-  genoa.image.url='https://example.org/data/img/18268/bad.jpg';
-  assert.throws(()=>alertFrame(rows,'18268'));
+  t.mock.method(Date,'now',()=>Date.parse('2026-12-29T17:43:01Z'));
+  const full=alertFrame(rows,minden.camera_slug);
+  assert.equal(full.label,'Image · Dec 29, 2026, 9:42 AM PT · E (104°)');
+  assert.equal(full.stale,false);
+  const url = new URL(full.src);
+  assert.equal(url.origin,'https://s3-us-west-2.amazonaws.com');
+  assert.equal(url.pathname,'/awf-data-public-prod/'+minden.id+'/latest_full.jpg');
+  assert.equal(Number(url.searchParams.get('t')),Date.parse(minden.last_update_at)/1000);
+  assert.match(alertFrame(rows,genoa.camera_slug).label,/W \(265°\)$/);
+  genoa.az_current=-5;
+  assert.match(alertFrame(rows,genoa.camera_slug).label,/N \(355°\)$/);
+  genoa.az_current=null;
+  genoa.last_update_at='2026-07-12T04:20:00Z';
+  const older=alertFrame(rows,genoa.camera_slug,true);
+  assert.equal(older.label,'Older image · Jul 11, 2026, 9:20 PM PT');
+  assert.equal(older.stale,true);
+  assert.ok(older.src.includes('/'+genoa.id+'/latest_thumb.jpg?'));
+  assert.throws(()=>alertFrame([],genoa.camera_slug));
+  assert.throws(()=>alertFrame([{...genoa,id:'../wrong'}],genoa.camera_slug));
+  assert.throws(()=>alertFrame([{...genoa,last_update_at:null}],genoa.camera_slug));
 });
 
 test('the fire cameras share a request and a delayed response cannot replace a different camera', async t => {
-  const rows=[record('18268','265'),record('15870','104')];
+  const rows=[record('nv-genoa-peak-1',265),record('nv-minden-1',104)];
   let resolve;
   const pending=new Promise(done=>{resolve=done;});
   const get=t.mock.method(globalThis,'fetch',()=>pending);
   const image=()=>({parentElement:{removeAttribute(){}},dataset:{}});
   const first=image(), second=image();
-  const genoa=loadPhoto(first,{alertId:'18268'});
-  const minden=loadPhoto(second,{alertId:'15870'});
+  const genoa=loadPhoto(first,{firecam:rows[0].camera_slug});
+  const minden=loadPhoto(second,{firecam:rows[1].camera_slug},true);
   await loadPhoto(first,{photo:'https://example.org/new.jpg',poster:true});
-  resolve({ok:true,json:async()=>rows});
+  resolve({ok:true,json:async()=>({features:rows.map(properties=>({properties}))})});
   await Promise.all([genoa,minden]);
   assert.equal(get.mock.calls.length,1);
   assert.equal(first.src,'https://example.org/new.jpg');
-  assert.equal(second.src,rows[1].image.url);
+  assert.equal(second.src,alertFrame(rows,rows[1].camera_slug,true).src);
 });

@@ -7,7 +7,7 @@ test('each public view has a unique camera link and a matching Google Maps point
   assert.equal(new Set(catalog.map(c => c.url)).size, catalog.length);
   const fields = ['id','lat','lng','name','road','area','provider','query','url','photo',
     'stream','preview','embed','groups','google','search','feet','resortIndex','poster',
-    'videoOnly','approach','alertId'];
+    'videoOnly','approach','firecam'];
   for (const c of catalog) {
     assert.ok(Object.keys(c).every(key => fields.includes(key)));
     assert.ok(c.lat > 37 && c.lat < 40 && c.lng > -123 && c.lng < -119);
@@ -25,12 +25,19 @@ test('each public view has a unique camera link and a matching Google Maps point
       assert.equal(c.photo,undefined);
       assert.ok(c.embed || c.stream);
     }
-    if (c.alertId) {
+    if (c.firecam) {
       assert.equal(c.provider,'ALERTWildfire');
-      assert.equal(new URL(c.url).hostname,'www.alertwildfire.org');
-      assert.equal(new URL(c.url).searchParams.get('currentFirecam'),
-        c.alertId==='18268' ? 'nv-genoa-peak-1' : 'nv-minden-1');
+      const viewer = new URL(c.url);
+      assert.equal(viewer.hostname,'www.alertwildfire.org');
+      assert.equal(viewer.searchParams.get('currentFirecam'),c.firecam);
+      assert.equal(viewer.searchParams.get('pinned'),c.firecam);
+      assert.equal(viewer.searchParams.get('viewMode'),'Grid');
       assert.equal(c.photo,undefined);
+    } else if (c.id==='johnsonmeadow') {
+      const video = new URL(c.url).searchParams.get('v');
+      assert.equal(c.provider,'SeeTahoe');
+      assert.equal(new URL(c.embed).pathname,'/embed/'+video);
+      assert.equal(new URL(c.preview).pathname,'/vi/'+video+'/maxresdefault_live.jpg');
     } else if (c.id==='baybridge') {
       const video = new URL(c.url).searchParams.get('v');
       assert.equal(c.provider,'ABC7 Bay Area');
@@ -221,17 +228,26 @@ test('the Gardnerville mountain view is easy to find and keeps its NDOT link', (
   }
 });
 
-test('the scenic group locates all four webcams without mixing them into airport drives', () => {
+test('Scenic views is a short Lake Tahoe selection, independent of road and resort lists', () => {
   const views = results('scenic');
-  assert.deepEqual(views.map(c=>c.id),['carsoncitycam','genoapeak','mindenwildfire','mindenairport']);
-  assert.deepEqual(results('valley','scenic webcams'),views);
-  assert.deepEqual(results('scenic','wildfire').map(c=>c.alertId),['18268','15870']);
-  assert.equal(results('scenic','Heavenly')[0].id,'carsoncitycam');
-  assert.equal(results('all','KMEV')[0].id,'mindenairport');
+  assert.deepEqual(views.map(c=>c.id),['idlehour-slaketahoe','johnsonmeadow','diamondpeak','dlbliss','blackwoodcanyon']);
+  assert.deepEqual(results('all','scenic views'),views);
+  assert.deepEqual(results('tahoe','scenic webcams'),views);
+  assert.deepEqual(results('scenic','wildfire').map(c=>c.firecam),
+    ['nv-diamond-peak-nv-1','ca-dl-bliss-state-park-1','ca-blackwood-canyon-temporary-1']);
+  assert.equal(results('scenic','DL Bliss')[0].id,'dlbliss');
+  assert.equal(results('scenic','San Francisco').length,0);
+  assert.equal(results('scenic','airport').length,0);
+  assert.equal(views[0].embed,'https://player.brownrice.com/embed/idlehour1');
   for (const c of views) {
+    assert.ok(c.lat>38.85 && c.lat<39.30 && c.lng> -120.3 && c.lng< -119.88,c.name);
+    assert.ok(c.groups.every(key=>['scenic','ca','tahoe'].includes(key)));
     assert.equal(cameraHash('all',c),'#camera/'+c.id);
-    assert.ok(!results('rno').includes(c));
   }
+  assert.equal(results('valley','Heavenly Sunset')[0].id,'carsoncitycam');
+  assert.equal(results('valley','KMEV')[0].id,'mindenairport');
+  assert.deepEqual(results('valley','seismic').map(c=>c.id),['genoapeak','mindenwildfire']);
+  assert.deepEqual(results('valley','alert wildfire').map(c=>c.firecam),['nv-genoa-peak-1','nv-minden-1']);
 });
 
 test('clustering keeps every camera, even at shared coordinates', () => {

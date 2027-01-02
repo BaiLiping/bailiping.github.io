@@ -9,7 +9,7 @@
   <meta property="og:site_name" content="Bai Liping">
   <meta property="og:title" content="Traffic Camera">
   <meta property="og:url" content="https://bailiping.com/tools/traffic-camera/">
-  <meta property="og:description" content="Explore traffic cameras, snow cover and possible cellular dead zones on a 3D map of Lake Tahoe, Carson Valley and the roads to the Bay Area.">
+  <meta property="og:description" content="Explore Lake Tahoe’s scenic webcams, traffic cameras, snow cover and possible cellular dead zones on a 3D map.">
   <meta property="og:image" content="https://bailiping.com/tools/traffic-camera/tahoe-rno-dead-zones.jpg">
   <meta property="og:image:secure_url" content="https://bailiping.com/tools/traffic-camera/tahoe-rno-dead-zones.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="Snowy 3D map of Lake Tahoe and Carson Valley with green camera pins and possible cellular dead zones in red">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Traffic Camera">
-  <meta name="twitter:description" content="Explore traffic cameras, snow cover and possible cellular dead zones on a 3D map of Lake Tahoe, Carson Valley and the roads to the Bay Area.">
+  <meta name="twitter:description" content="Explore Lake Tahoe’s scenic webcams, traffic cameras, snow cover and possible cellular dead zones on a 3D map.">
   <meta name="twitter:image" content="https://bailiping.com/tools/traffic-camera/tahoe-rno-dead-zones.jpg">
   <link rel="image_src" href="https://bailiping.com/tools/traffic-camera/tahoe-rno-dead-zones.jpg">
   <meta name="twitter:image:alt" content="Snowy 3D map of Lake Tahoe and Carson Valley with green camera pins and possible cellular dead zones in red">
@@ -28,8 +28,8 @@
   <link rel="stylesheet" href="/assets/home.css">
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="modulepreload" href="./vendor/maplibre/maplibre-gl.mjs">
-  <link rel="stylesheet" href="./traffic.css?v=28">
-  <script type="module" src="./traffic.mjs?v=29"></script>
+  <link rel="stylesheet" href="./traffic.css?v=30">
+  <script type="module" src="./traffic.mjs?v=30"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -79,6 +79,7 @@
       </label>
       <div class="filters" role="group" aria-label="Filter cameras">
         <button data-filter="all" aria-pressed="true">All cameras</button>
+        <button data-filter="scenic" aria-pressed="false" title="Lake Tahoe landscapes">Scenic views</button>
         <button data-filter="valley" aria-pressed="false">Carson Valley</button>
         <button data-filter="airport" aria-pressed="false">Reno airport <svg aria-hidden="true"><use href="#flight"/></svg></button>
         <button data-filter="tahoe" aria-pressed="false">Lake Tahoe</button>
@@ -90,7 +91,7 @@
         <button data-filter="sf" aria-pressed="false">San Francisco</button>
       </div>
     </div>
-    <section class="workspace" aria-label="Explore traffic cameras">
+    <section class="workspace" aria-label="Explore traffic and scenic cameras">
       <div class="map-column">
         <div id="ski-header" hidden>
           <label for="ski-track">Heavenly</label>
@@ -171,7 +172,6 @@
             <button data-route="truckee" aria-pressed="false">From Truckee</button>
             <button data-route="valley" aria-pressed="false" hidden>All<span> views</span></button>
             <button data-route="south" aria-pressed="false" hidden>South of Centerville</button>
-            <button data-route="scenic" aria-pressed="false" hidden>Scenic<span> webcams</span></button>
             <button data-route="ca" aria-pressed="false" hidden>All views</button>
             <button data-route="ca-video" aria-pressed="false" hidden>With video</button>
             <button data-route="sf" aria-pressed="false" hidden>Reno route</button>
@@ -307,9 +307,10 @@
             <p><span id="road"></span> · <a id="source"></a> · <span id="camera-height" title="Approximate ground elevation"></span></p>
             <div id="camera-note" hidden>
               <span id="frame-info"></span>
+              <button id="enlarge" type="button" aria-haspopup="dialog" hidden>Enlarge image</button>
               <a id="centerville-link" href="#south" hidden>Cameras south of Centerville</a>
               <a id="carson-presets" href="https://carsoncitycam.com/#presets-grid" hidden>Heavenly snapshots &amp; timelapse ↗</a>
-              <span id="alert-credit" hidden>Nevada Seismological Laboratory, UNR · <a href="https://www.alertwest.org/crediting-and-branding">ALERTWest's Situational Awareness Platform</a></span>
+              <span id="lab-credit" class="camera-credit" hidden><a href="https://www.unr.edu/nevada-seismo-lab/research">Nevada Seismological Laboratory</a> · University of Nevada, Reno</span>
             </div>
             <div class="actions">
               <a class="primary" id="watch"><svg aria-hidden="true"><use href="#play"/></svg><span>Watch live</span></a>
@@ -332,10 +333,16 @@
         </template>
       </div>
     </section>
+    <dialog id="image-viewer" aria-labelledby="image-title">
+      <div><strong id="image-title"></strong><button type="button" autofocus>Close</button></div>
+      <img alt="">
+      <p></p>
+    </dialog>
     <footer>
       <nav aria-label="Camera sources">
         <a href="https://www.nvroads.com/cctv">Nevada 511</a> ·
         <a href="https://cwwp2.dot.ca.gov/vm/streamlist.htm">Caltrans</a> ·
+        <a href="https://www.alertwildfire.org/">ALERTWildfire</a> ·
         <a href="https://tahoeweathercam.com/">Tahoe Weather Cam</a> ·
         <a href="https://www.skiheavenly.com/the-mountain/mountain-conditions/mountain-cams.aspx">Heavenly</a> ·
         <a href="https://www.palisadestahoe.com/mountain-information/webcams">Palisades</a> ·

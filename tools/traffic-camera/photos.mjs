@@ -8,20 +8,20 @@ const stamp = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:
   minute:'2-digit',timeZone:'UTC'});
 export const captureTime = seconds => stamp.format(new Date(seconds*1000))+' PT';
 
-// Both fire cameras use one public, time-stamped directory. Fetch it only
-// while a corresponding image or list thumbnail is visible.
-const alertApi = 'https://api.cdn.prod.alertwest.com/api/firecams/v0/cameras';
-const pacific = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',
-  minute:'2-digit',timeZone:'America/Los_Angeles'});
+// ALERTWildfire publishes a shared GeoJSON directory for its public viewer.
+// Only request it while a lookout or a corresponding thumbnail is visible.
+const fireRoot = 'https://s3-us-west-2.amazonaws.com/awf-data-public-prod/';
+const pacific = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',
+  hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'});
 let directory, fetchedAt;
 function alertDirectory() {
   if (!directory || Date.now()-fetchedAt >= 55000) {
     fetchedAt = Date.now();
-    directory = fetch(alertApi,{cache:'no-cache',signal:AbortSignal.timeout(15000)})
+    directory = fetch(fireRoot+'all-cameras.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)})
       .then(response => {
         if (!response.ok) throw new Error('Camera directory unavailable');
         return response.json();
-      }).catch(error => {
+      }).then(data => data.features.map(f=>f.properties)).catch(error => {
         directory = null;
         throw error;
       });
@@ -29,30 +29,32 @@ function alertDirectory() {
   return directory;
 }
 
-export function alertFrame(rows,id) {
-  const camera = rows.find(row=>String(row.site?.id)===id);
-  const time = Date.parse(camera?.image?.time);
-  const url = new URL(camera?.image?.url);
-  if (!Number.isFinite(time) || url.origin!=='https://img.cdn.prod.alertwest.com' ||
-      !url.pathname.startsWith('/data/img/'+id+'/') || !url.pathname.endsWith('.jpg'))
+export function alertFrame(rows,slug,thumbnail=false) {
+  const camera = rows.find(row=>row.camera_slug===slug);
+  const time = Date.parse(camera?.last_update_at);
+  if (!Number.isFinite(time) || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(camera.id))
     throw new Error('Invalid camera image');
-  const bearing = Number.parseFloat(camera.position?.pan);
-  const heading = ['N','NE','E','SE','S','SW','W','NW'][Math.round(bearing/45)%8];
-  const direction = heading ? ' · '+heading+' ('+Math.round(bearing)%360+'°)' : '';
-  return {src:url.href, label:'Image · '+pacific.format(time)+' PT'+direction};
+  const bearing = Number.parseFloat(camera.az_current);
+  const degrees = (Math.round(bearing)%360+360)%360;
+  const heading = ['N','NE','E','SE','S','SW','W','NW'][Math.round(degrees/45)%8];
+  const direction = heading ? ' · '+heading+' ('+degrees+'°)' : '';
+  const stale = Date.now()-time > 5*60000;
+  const src = fireRoot+camera.id+'/latest_'+(thumbnail ? 'thumb' : 'full')+'.jpg?t='+Math.floor(time/1000);
+  return {src, stale, label:(stale ? 'Older image' : 'Image')+' · '+pacific.format(time)+' PT'+direction};
 }
 
-export async function loadPhoto(img,camera) {
+export async function loadPhoto(img,camera,thumbnail=false) {
   const token={};
   loads.set(img,token);
   const parent=img.parentElement;
   parent.removeAttribute('data-captured');
   if (camera.videoOnly) return;
-  if (camera.alertId) {
+  if (camera.firecam) {
     try {
-      const frame = alertFrame(await alertDirectory(),camera.alertId);
+      const frame = alertFrame(await alertDirectory(),camera.firecam,thumbnail);
       if (loads.get(img)!==token) return;
       img.dataset.frameInfo = frame.label;
+      img.dataset.stale = String(frame.stale);
       img.src = frame.src;
     } catch {
       if (loads.get(img)===token) img.onerror?.();

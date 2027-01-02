@@ -1,11 +1,11 @@
-import { catalog, filters, results, cameraHash, unlistedCamera } from './catalog.mjs?v=28';
-import { showCamera, offerVideo } from './player.mjs?v=28';
-import { elevation } from './elevation.mjs?v=28';
+import { catalog, filters, results, cameraHash, unlistedCamera } from './catalog.mjs?v=30';
+import { showCamera, offerVideo } from './player.mjs?v=30';
+import { elevation } from './elevation.mjs?v=30';
 import { resorts } from './resorts.mjs';
-import { loadPhoto, isPanorama } from './photos.mjs?v=24';
+import { loadPhoto, isPanorama } from './photos.mjs?v=30';
 import { unavailablePhoto } from './caltrans.mjs?v=27';
 import { drives } from './drives.mjs?v=15';
-import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=28';
+import { routeControls, reverseDrive, cityRoute } from './coverage.mjs?v=30';
 
 const $ = selector => document.querySelector(selector);
 const search = $('#search');
@@ -44,7 +44,7 @@ const observer = new IntersectionObserver(entries => {
 
 function loadThumb(img) {
   img.dataset.loaded = Date.now();
-  loadPhoto(img,thumbs.get(img));
+  loadPhoto(img,thumbs.get(img),true);
 }
 
 setInterval(() => {
@@ -55,9 +55,9 @@ const thumbs = new WeakMap();
 const buttons = new Map(catalog.map(c => {
   const button = $('#row').content.firstElementChild.cloneNode(true);
   button.dataset.id = c.id;
-  button.href = '#camera/'+c.id;
   button.querySelector('strong').textContent = c.name;
-  button.querySelector('small').textContent = c.alertId ? c.area+' · ALERTWildfire · Image' :
+  const caption = button.querySelector('small');
+  caption.textContent = c.firecam ? c.area+' · '+c.provider :
     c.provider==='HDOnTap' ? 'Runway webcam · HDOnTap' : c.resortIndex ? c.area :
     c.road + ' · ' + c.area + (c.approach ? ' · Nearby' : '') +
     (c.stream || c.embed ? ' · Video' : ' · Image');
@@ -72,16 +72,21 @@ const buttons = new Map(catalog.map(c => {
     img.remove();
     return [c,button];
   }
-  if (c.alertId) img.parentNode.classList.add('wildfire');
+  if (c.firecam) img.parentNode.classList.add('wildfire');
   if (c.poster) img.parentNode.classList.add('poster');
   if (c.provider === 'Caltrans') img.crossOrigin = 'anonymous';
   thumbs.set(img,c);
   img.onerror = () => {
+    if (c.firecam) caption.textContent = c.area+' · '+c.provider;
     img.hidden = true;
     img.parentNode.dataset.unavailable = c.stream || c.embed ? 'Try video' : 'No image';
   };
   img.onload = () => {
     if (c.provider === 'Caltrans' && unavailablePhoto(img)) return img.onerror();
+    if (c.firecam) {
+      caption.textContent = c.area+' · '+c.provider+(img.dataset.stale==='true' ? ' · Older image' : '');
+      img.title = img.dataset.frameInfo;
+    }
     delete img.parentNode.dataset.unavailable;
     img.hidden = false;
   };
@@ -115,7 +120,7 @@ function choose(camera, {reset = false, track, unlisted, play = true} = {}) {
   if (!camera) return;
   buttons.get(camera).hidden = true;
   $('#name').textContent = camera.name;
-  $('#road').textContent = camera.resortIndex ? camera.area :
+  $('#road').textContent = camera.resortIndex || camera.firecam ? camera.area :
     camera.road + (camera.approach ? ' · Nearby street' : '');
   $('#source').textContent = camera.resortIndex && !isPanorama(camera) ? 'Resort cams' : camera.provider;
   if (camera.provider === 'Caltrans') $('#source').removeAttribute('href');
@@ -135,9 +140,9 @@ function reveal(selector) {
 
 function render(id, track) {
   if (filter.startsWith('sf') && drives[filter]) sfRoute = filter;
-  if ((filter==='sf-video' || filter==='south') && !$('#profile').hidden) $('#profile-toggle').click();
+  if ((filter==='sf-video' || filter==='south' || filter==='scenic') && !$('#profile').hidden) $('#profile-toggle').click();
   const views = filter === 'rno' || filter === 'truckee' ? ['rno','truckee'] :
-    ['valley','south','scenic'].includes(filter) ? ['valley','south','scenic'] :
+    ['valley','south'].includes(filter) ? ['valley','south'] :
     filter === sfRoute || filter === 'sf-video' ? ['sf','sf-video'] :
     filter === 'ca' || filter === 'ca-video' ? ['ca','ca-video'] : [];
   routes.hidden = !views.length;
@@ -156,7 +161,7 @@ function render(id, track) {
     for (const [i,button] of [...document.querySelectorAll('.ski-views button:not(#ski-fit)')].entries())
       button.textContent = resort.sides[i];
   }
-  $('#gap-tools').hidden = $('#gap-legend').hidden = Boolean(resort) || $('#scene-controls').hidden;
+  $('#gap-tools').hidden = $('#gap-legend').hidden = filter==='scenic' || Boolean(resort) || $('#scene-controls').hidden;
   if (drive?.id !== filter || Boolean(drive?.reversed) !== toReno) {
     drive = drives[filter];
     if (drive && toReno) drive = reverseDrive(drive);
@@ -175,7 +180,11 @@ function render(id, track) {
   $('#count').setAttribute('aria-label', matches.length + ' matching cameras');
   observer.disconnect();
   visible.clear();
-  list.replaceChildren(...matches.map(c => buttons.get(c)));
+  list.replaceChildren(...matches.map(c => {
+    const row = buttons.get(c);
+    row.href = (filter==='scenic' ? '#scenic/' : '#camera/')+c.id;
+    return row;
+  }));
   list.scrollTop = 0;
   // Play on an explicit camera selection, never just from typing or filtering.
   const selected = matches.find(c => c.id === id);
@@ -193,6 +202,8 @@ function switchTo(next) {
 function load() {
   const [area, id, number] = location.hash.slice(1).split('/');
   filter = filters.includes(area) ? area : 'all';
+  // Keep the four old Carson Valley bookmarks on their original camera.
+  if (filter==='scenic' && ['carsoncitycam','mindenairport','mindenwildfire','genoapeak'].includes(id)) filter='valley';
   search.value = '';
   const track = resorts[filter] && id === 'trail' && /^\d+$/.test(number) ? number : undefined;
   render(id,track);
@@ -271,6 +282,6 @@ function unavailable() {
 
 load();
 // The directory, player and profile chart can run even if WebGL is unavailable.
-import('./scene.mjs?v=29').then(({createScene}) => {
+import('./scene.mjs?v=30').then(({createScene}) => {
   scene = createScene({select: choose, heights, trip, state: sceneState(), unavailable});
 }).catch(unavailable);

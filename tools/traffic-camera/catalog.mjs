@@ -1,4 +1,4 @@
-import { cameras } from './cameras.mjs?v=28';
+import { cameras, scenicCameras } from './cameras.mjs?v=30';
 import { highwayCameras, driveOrder } from './drive-cameras.mjs?v=28';
 import { resorts, resortCameras, resortOf } from './resorts.mjs';
 
@@ -21,7 +21,14 @@ function links(camera) {
       photo: preview,
     };
   }
-  if ((preview || camera.videoOnly || camera.alertId) && camera.provider) {
+  if (camera.firecam) {
+    const slug = encodeURIComponent(camera.firecam);
+    return {
+      provider:'ALERTWildfire',
+      url:'https://www.alertwildfire.org/?currentFirecam='+slug+'&viewMode=Grid&pinned='+slug,
+    };
+  }
+  if ((preview || camera.videoOnly) && camera.provider) {
     return {provider: camera.provider, url: camera.url, photo: preview};
   }
   if (embed) {
@@ -45,14 +52,14 @@ function normalize(text) {
   return text.toLowerCase().replace(/highway|hwy/g, '').replace(/[^a-z0-9]/g, '');
 }
 
-const inventory = [...cameras, ...highwayCameras, ...resortCameras].map(c => {
+const inventory = [...cameras, ...highwayCameras, ...resortCameras, ...scenicCameras].map(c => {
   const source = links(c);
   const airport = c.groups.includes('rno') || c.groups.includes('truckee');
   const extra = c.id === '7780' ? 'Reno Tahoe International Airport RNO terminal' :
     c.id === '7852' ? 'Tahoe mountains mountain view northwest Carson Range camera' :
     c.id === 'carsoncitycam' ? 'Heavenly Sunset Slide Mountain' :
     c.id === 'mindenairport' ? 'KMEV MEV runways' :
-    c.alertId ? 'wildfire ALERTWest UNR' :
+    c.firecam ? 'wildfire fire lookout seismic seismological laboratory UNR NSL ALERTWest '+c.firecam :
     c.id === '116wb580corralhollowrd' ? 'CR J2 CRJ2 Tesla Road' :
     c.groups.includes('palisades') ? 'Palisades Tahoe' :
     c.id === '7826' ? 'Daggett Pass Kingsbury summit' : '';
@@ -60,14 +67,14 @@ const inventory = [...cameras, ...highwayCameras, ...resortCameras].map(c => {
     c.groups.includes('sf-video') ? 'SF Bay video' : '',
     c.groups.includes('south') ? 'SouthCenterville' : '',
     c.id==='baybridge' || c.id.startsWith('tvd') && c.road==='I-80' ? 'Bay Bridge SFOBB' : '',
-    c.groups.includes('scenic') ? 'scenic webcams' : '',
+    c.groups.includes('scenic') ? 'scenic views webcams nature landscape Lake Tahoe' : '',
     c.groups.includes('ca') ? c.road.replace(/^SR-/, 'CA') : '',
     c.groups.includes('ca') ? 'California CA' : 'Nevada NV', airport ? 'RNO' : ''].join(' ');
   return {
     ...c, ...source, groups: [...c.groups],
     google: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.lat + ',' + c.lng),
     // Match word starts. For example, “Forni” must not match every California pin.
-    search: [...new Set([normalize(c.road), ...terms.toLowerCase().split(/[^a-z0-9]+/)])],
+    search: [...new Set([normalize(c.road), normalize(c.name), ...terms.toLowerCase().split(/[^a-z0-9]+/)])],
   };
 });
 
@@ -98,7 +105,7 @@ function truckeeOrder(a, b) {
 }
 
 export function results(filter, text = '', toReno = false) {
-  const query = text.replace(/\bsouth\s+(?:of\s+)?centerville\b/gi, 'southcenterville');
+  const query = text.replace(/\balert\s+wildfire\b/gi, 'alertwildfire').replace(/\bsouth\s+(?:of\s+)?centerville\b/gi, 'southcenterville');
   const terms = query.trim().split(/\s+/).map(normalize).map(term=>term.replace(/^i(?=\d+$)/,'')).filter(Boolean);
   const matches = (corridors.get(filter) || catalog).filter(c =>
     (filter === 'all' || c.groups.includes(filter) ||
